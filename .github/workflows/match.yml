@@ -67,20 +67,21 @@ jobs:
         if: env.DOCS_ONLY != 'true'
         uses: ./.github/actions/toolchain
 
-      # c2scope at a fixed commit: its tools/prove_layout.py forces each new or changed `forced` marker's lines in a
+      # c2scope at a fixed commit: its tools/prove_layout.py forces the lines of each `forced` marker that is new or
+      # changed, stands in a changed source file, or can be reached by a changed header (then: all of them), in a
       # traced copy of the same compiler (made from the files above, nothing else downloaded) and the result has to be
       # byte-exact. The code is compiled, never run.
       - name: Prove the new forced markers
         if: env.DOCS_ONLY != 'true'
         env:
-          C2SCOPE: 4960f73da739a16f8c9a2a594b04cf29dd2fc404
+          C2SCOPE: ce58c1da449008e0b1417a676b8f739e26a26752
           ALL: ${{ inputs.all_forced }}
           # the prefix tools/setup.py prepared; without the overrides a new prefix waits on wine's Mono and Gecko installers
           VS8_PREFIX: ${{ github.workspace }}/work/wineprefix
           WINEDEBUG: -all
           WINEDLLOVERRIDES: mscoree,mshtml=
         run: |
-          if [ "$ALL" = true ]; then python3 tools/ci/forced_claims.py --all; else python3 tools/ci/forced_claims.py "$RUNNER_TEMP/base.json"; fi > "$RUNNER_TEMP/claims.txt"
+          if [ "$ALL" = true ]; then python3 tools/ci/forced_claims.py --all; else python3 tools/ci/forced_claims.py "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/changed.txt"; fi > "$RUNNER_TEMP/claims.txt"
           if [ ! -s "$RUNNER_TEMP/claims.txt" ]; then echo "no new forced markers"; exit 0; fi
           cat "$RUNNER_TEMP/claims.txt"
           git clone -q https://github.com/NoahBPeterson/c2scope "$RUNNER_TEMP/c2scope"
