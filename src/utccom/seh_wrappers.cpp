@@ -23,6 +23,17 @@ struct ICOFFSymRW {
 };
 
 namespace CCOFF {
+// The read-only table embeds a writer at offset 4.  Emitting the symbol table
+// on that writer is its seventh virtual (vtable slot 0x18).
+struct ISymTabWriter {
+    virtual long __stdcall QueryInterface();
+    virtual long __stdcall AddRef();
+    virtual long __stdcall Release();
+    virtual long __stdcall PbSym();
+    virtual long __stdcall ISymNext();
+    virtual long __stdcall GetIndex();
+    virtual long __stdcall EmitCOFFSymbolTable(unsigned char *, unsigned long);
+};
 struct XCOFFSymTabRW {
     virtual long __stdcall EmitCOFFSymbolTable(unsigned char *, unsigned long);
     virtual long __stdcall ISYMNextCOFFSymRW(ICOFFSymRW *, unsigned long *);
@@ -30,6 +41,7 @@ struct XCOFFSymTabRW {
 struct XCOFFSymTabRO {
     virtual long __stdcall EmitCOFFSymbolTable(unsigned char *, unsigned long);
     virtual long __stdcall ISYMNextCOFFSymRO(ICOFFSymRO *, unsigned long *);
+    ISymTabWriter writer;
 };
 }
 
@@ -89,9 +101,11 @@ long CCOFF::XCOFFSymTabRW::EmitCOFFSymbolTable(unsigned char *, unsigned long)
 }
 
 // @ 0x10224410 open other: same SEH scope-table mismatch
-long CCOFF::XCOFFSymTabRO::EmitCOFFSymbolTable(unsigned char *, unsigned long)
+long CCOFF::XCOFFSymTabRO::EmitCOFFSymbolTable(unsigned char *buffer, unsigned long size)
 {
     __try {
+        ISymTabWriter *p = &writer;
+        return p->EmitCOFFSymbolTable(buffer, size);
     }
     __except (ComExceptFilter(GetExceptionCode(), GetExceptionInformation()))
     {
