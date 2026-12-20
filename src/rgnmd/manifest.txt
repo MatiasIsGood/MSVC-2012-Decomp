@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 rgnmd/padding.cpp  ?RgnMdInsertNopAfter@@YIPAVTuple@@PAV1@HPAUtagREGION@@@Z  1004d6c0  ltcg /Ob1
+rgnmd/unwind_labels.cpp  ?RgnMdInitializeUWHelper@@YIXPAUtagFUNC@@@Z  10103370  ltcg
 rgnmd/padding.cpp  ?RgnMdPadEhOpen@@YIXPAVTuple@@PAUtagREGION@@@Z  101b2d00  ltcg /Ob1
 rgnmd/padding.cpp  ?RgnMdPadEhClose@@YIXPAVTuple@@PAUtagREGION@@@Z  101b2d10  ltcg /Ob1
