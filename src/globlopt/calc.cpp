@@ -35,7 +35,7 @@ void __fastcall LoptScratchInit()
     tls_ddec->next = tls_ddf0;
 }
 
-// @ 0x1015be50 forced reg t140 ecx; order 0:8<9
+// @ 0x1015be50 forced reg t140 ecx; order 0 8 < 9
 void __fastcall LoptCalcInit()
 {
     tls_dde4 = Tuple::MakeBlock();
