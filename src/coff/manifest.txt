@@ -7,4 +7,5 @@ coff/sections.cpp  ?coff_closesection@@YIXPAUtagSYMBOL@@@Z  101aefb0  /Ob1
 coff/writemeta.cpp  ?CoffWriteMeta@@YIKPAEK@Z  101b23f0
 coff/sections.cpp  ?add_section@@YIPAUsection_s@@PAUtagSYMBOL@@@Z  101b3d10  /Ob1
 coff/coff.cpp  ?FixTokenOffset@DATABUF@@QAEXKPAUtagSYMBOL@@E@Z  101b6210
+coff/coff.cpp  ?coff_comdat_type@@YIEE@Z  101b6300
 coff/coff.cpp  ?coff_type@@YIGPAUtagSYMBOL@@@Z  101b64e0

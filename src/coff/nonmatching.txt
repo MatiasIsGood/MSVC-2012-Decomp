@@ -5,4 +5,3 @@
 10100610  layout  -
 101219c0  open  87% layout: whole body; original splits at 0x80 under PGO, assumes power-of-two in the 0x20/0x40 cold path, and flips the sete/setne branchless 4096/8192 tail
 101b61e0  open  frame: the original reserves a dead 4-byte stack slot (push ecx / pop ecx, no [ebp-4] use); no source construct found that keeps the slot without extra code
-101b6300  open  other: with __assume(0) in the default, all code bytes match except the jump table contents/order

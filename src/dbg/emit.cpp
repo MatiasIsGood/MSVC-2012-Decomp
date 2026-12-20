@@ -1,32 +1,47 @@
+// build: ltcg /Ob0
 // Emitting the collected debug sections.
 #include "dbg.h"
 
+struct DbgInfo;
+extern "C" void __fastcall DbgEmitDebugInfo(DbgInfo *info);
+
 namespace DebugInfoClasses {
+
+struct V7DebugSSectionWriter;
 
 struct DebugSSectionWriter {
     unsigned char field_0[0x1430];
-    DebugSSectionWriter *next;             // at 0x1430
+    V7DebugSSectionWriter *next;           // at 0x1430
 
-    void sub_10119a10();                    // PadLastSubsection
-    unsigned sub_101198d0();               // EmitSection
-    void sub_101b2dc0(unsigned);            // scalar deleting destructor
+    unsigned long EmitSection();           // at 0x101198d0
+};
+
+class V7DebugSSectionWriter : public DebugSSectionWriter {
+    friend void __fastcall ::DbgEmitDebugInfo(DbgInfo *);
+    void PadLastSubsection();              // at 0x10119a10
+public:
+    ~V7DebugSSectionWriter();
+    static void operator delete(void *);
 };
 
 }
 
 struct DbgInfo {
     unsigned char field_0[0x104];
-    DebugInfoClasses::DebugSSectionWriter *head;  // at 0x104
+    DebugInfoClasses::V7DebugSSectionWriter *head;  // at 0x104
 };
 
-// @ 0x101bf2c0 open frame: the original saves ecx in the prologue and passes ecx (not the constant 1) to the deleting destructor
+// @ 0x101bf2c0 open 90% frame: the original saves ecx in the prologue and passes ecx (not the constant 1) to the deleting destructor
 extern "C" void __fastcall DbgEmitDebugInfo(DbgInfo *info)
 {
-    DebugInfoClasses::DebugSSectionWriter *w = info->head;
+    DebugInfoClasses::V7DebugSSectionWriter *w = info->head;
     while (w) {
-        w->sub_10119a10();
-        w->sub_101198d0();
-        w->sub_101b2dc0(1);
+        w->PadLastSubsection();
+        w->EmitSection();
+        // The loop condition already proves w is non-null; tell c2 so it omits
+        // the redundant null test in front of the deleting destructor.
+        __assume(w != 0);
+        delete w;
         w = w->next;
     }
     info->head = 0;

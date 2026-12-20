@@ -3,7 +3,7 @@
 struct tagSYMBOL;
 
 extern void coff_setsection(tagSYMBOL *);
-extern void IfilePutNbytes(void *, unsigned long, int);
+extern void IfilePutNbytes(const char *, unsigned int, int);
 
 #pragma pack(push, 1)
 struct tagSYMBOL {
@@ -78,12 +78,12 @@ void CoffWriteSegmentInit(tagSYMBOL *s, long len, char *buf)
     *(unsigned long *)((char *)s + 0x18) += (unsigned long)len;
 }
 
-// @ 0x101b6300 open other: with __assume(0) in the default, all code bytes match except the jump table contents/order
+// @ 0x101b6300 exact
 unsigned char coff_comdat_type(unsigned char c)
 {
     switch (c) {
-    case 1: return 2;
-    case 2: return 1;
+    case 2: return 2;
+    case 1: return 1;
     case 3: return 3;
     case 4: return 4;
     case 5: return 5;

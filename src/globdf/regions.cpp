@@ -28,7 +28,7 @@ struct tagFUNC {
     GdfFuncNode *field_8;         // 8
 };
 
-// @ 0x1017b360 open layout: the original places the second clear loop in a cold block after the epilogue and jumps into it; ours keeps it inline with an extra entry jmp; all other instructions match
+// @ 0x1017b360 forced 0,1,2,3,4,5,6,8,9,10,7
 void GdfResetRegionConstants(tagFUNC *func)
 {
     GdfRegion *region = (GdfRegion *)*(void **)((char *)func->field_8->field_0 + 0x1c);
@@ -37,13 +37,11 @@ void GdfResetRegionConstants(tagFUNC *func)
         if (region->flags & 1) {
             for (GdfConstNode *p = (GdfConstNode *)region->field_30; p; p = p->next)
                 p->field_1c &= mask;
-        }
-        if (region->field_34) {
-            GdfConstNode *p = (GdfConstNode *)region->field_34;
-            do {
-                p->field_1c &= mask;
-                p = p->next;
-            } while (p);
+            GdfConstNode *p2 = (GdfConstNode *)region->field_34;
+            while (p2) {
+                p2->field_1c &= mask;
+                p2 = p2->next;
+            }
         }
         region = region->next;
     }
