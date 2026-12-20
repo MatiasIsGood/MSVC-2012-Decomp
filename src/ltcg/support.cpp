@@ -225,25 +225,6 @@ void LtcgAddToMappedILByteCount(unsigned bytes)
 
 int __fastcall LtcgUnmapAnObj(tagOBJMAPLIST *, int) throw();
 
-// @ 0x101d1c10 open schedule: the original pushes uninitialised ecx as the lock ctor's file/line, duplicates the
-// inline destructor check at both returns and returns through eax; the build pushes explicit values and shares
-// the destructor block
-int __fastcall LtcgUnmapAFileOrAnObj()
-{
-    AutoWriteLock lock(global_symtab_lock, 0, 0);
-    tagFILEMAPLIST *f = FileMapListEnd.ptr;
-    for (; f; f = f->prev) {
-        if (LtcgUnmapAFile(f))
-            return 1;
-    }
-    tagOBJMAPLIST *o = g_103e7f98;
-    for (; o; o = o->prev) {
-        if (LtcgUnmapAnObj(o, 0))
-            return 1;
-    }
-    return 0;
-}
-
 struct PchNode {
     PchNode *next;          // 0
     char field_4[0x18];
