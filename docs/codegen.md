@@ -59,8 +59,9 @@ shows it.
   and `CallGraph::EdgeIterator::operator++` (0x101b5ef0) calls `SetLast` after `increment` with no `mov ecx` in between.
   What the body does decides it, so write it to leave the register alone: a range test (`op >= 0x5b9 && op <= 0x5c0`)
   took ecx as its scratch and the caller copied its argument to edx (`SzoInstrSrc2HiGarb`); one compare did not. The
-  caller relies only on what the callee does not write: a `FindSrcSym` that uses ecx and leaves edx gives `PpDstUsedInAddr`
-  (0x100e8610) its esi and edx. `increment` is private in the original (`?increment@EdgeIterator@CallGraph@@AAEXXZ`);
+  caller relies only on what the callee does not write: `FindSrcSym`'s own body (`src/tuple/findsrcsym.cpp`) uses ecx
+  and leaves edx, which gives `PpDstUsedInAddr` (0x100e8610), `FindNextUseBB` (0x101e74d0, byte-exact with it) and
+  `LoptUseOrDefInRange` (0x101a6330) their registers. Try the callee's matched body before a stand-in. `increment` is private in the original (`?increment@EdgeIterator@CallGraph@@AAEXXZ`);
   declared public it is another function, and the check says so. With the registers right the first three are layout
   functions, which `prove_layout.py` proves (`0,8,9,1,3,6,7,2,4,5`, `0,6,1,2,3,4,5,7`, `0,1,2,3,7,8,4,5,6`). A
   conditional tail jump out of the function is refused by the check (`tools/lib/compare.py`), to an extern as to the
