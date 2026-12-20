@@ -9,7 +9,8 @@
   python3 tools/task.py --easy                only functions never run while the compiler was profiled (see docs/PLAN.md)
   python3 tools/task.py --open                ones somebody started: the notes say what still differs
   python3 tools/task.py --library             instantiations of the C++ library (the source is in the headers)
-  python3 tools/task.py 0x100e4df0            one function: object file, profile, state, its disassembly
+  python3 tools/task.py 0x100e4df0            one function: object file, profile, state, its disassembly,
+                                              similar finished functions, and a c2scope hint for an open one
 
 In the list: the functions of data/first.csv before all others, by tier: the coloring the 2005 and 2008 compilers use, the
 new coloring, then scheduling, shared values, addresses, loops and inlining. After them the groups of data/priority.csv,
@@ -100,6 +101,32 @@ def one(what):
         print("  -- cold piece at %08x" % va)
         for l in check.lines(im, im.bytes(va, n), va):
             print("  " + l)
+    near(im, f)
+
+
+def near(im, f):
+    """Finished functions that resemble this one, and the published c2scope hint."""
+    import hints, similar
+    marks = markers.read()[0]
+    done = [v for v, m in marks.items() if m[0] in ("exact", "forced")]
+    print("\nsimilar     finished functions whose original code is most like this one's (100: the same)")
+    found = similar.similar(im, f.va, done)
+    for score, v in found:
+        print("  %3d  0x%08x %-40s %s" % (score, v, target.base_name(im.by_va[v].name)[:40], marks[v][2]))
+    if not found:
+        print("  none close enough to help: read the neighbours in src/%s/" % f.object.split(":")[-1].replace(".obj", ""))
+    m = marks.get(f.va)
+    if not m or m[0] != "open":
+        return
+    print("\nc2scope     what forcing one choice of the compiler changes (AGENTS.md, *Hints*)")
+    h = hints.published().get(f.va)
+    if not h:
+        print("  no published hint; `python3 tools/hints.py 0x%08x` works one out" % f.va)
+        return
+    for l in hints.say(h):
+        print("  " + l)
+    if h["file"] != m[2] or h["source"] != hints.digest(m[2]):
+        print("  (for an older version of the source: `python3 tools/hints.py 0x%08x` works it out again)" % f.va)
 
 
 def main():

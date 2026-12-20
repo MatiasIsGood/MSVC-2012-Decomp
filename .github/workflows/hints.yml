@@ -1,0 +1,69 @@
+# Work out a hint for every open function (tools/hints.py: which choice of the compiler, when forced, brings the source
+# closest) and publish them on the `hints` branch, which tools/task.py reads. Runs main's code only.
+name: Hints
+
+on:
+  schedule:
+    - cron: "43 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hints
+
+jobs:
+  work:
+    if: ${{ !github.event.repository.fork }}
+    name: Part ${{ matrix.part }} of 8
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      VS8_PREFIX: ${{ github.workspace }}/work/wineprefix
+      WINEDEBUG: -all
+      WINEDLLOVERRIDES: mscoree,mshtml=
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --quiet --break-system-packages -r requirements.txt
+      - uses: ./.github/actions/toolchain
+      - name: c2scope, at the commit the match check uses
+        run: |
+          pin=$(sed -n 's/^ *C2SCOPE: \([0-9a-f]\{40\}\)$/\1/p' .github/workflows/match.yml)
+          git clone -q https://github.com/NoahBPeterson/c2scope "$RUNNER_TEMP/c2scope"
+          cd "$RUNNER_TEMP/c2scope" && git checkout -q "$pin"
+          timeout 10m python3 tools/c2stage_vs2012.py --x86 "$GITHUB_WORKSPACE/work/vc11"
+          timeout 10m python3 tools/c2build.py setup --c2 17.00-x86
+      - run: python3 tools/hints.py --c2scope "$RUNNER_TEMP/c2scope" --jobs 4 --shard ${{ matrix.part }}/8 --out "hints-${{ matrix.part }}.jsonl"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hints-${{ matrix.part }}
+          path: hints-*.jsonl
+
+  publish:
+    if: ${{ !github.event.repository.fork && github.ref_name == github.event.repository.default_branch }}
+    needs: work
+    name: Publish hints.jsonl
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write          # to push the hints branch
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          merge-multiple: true
+      - run: |
+          mkdir pub && sort parts/*.jsonl > pub/hints.jsonl && wc -l pub/hints.jsonl
+          cd pub && git init -q && git add hints.jsonl
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "hints.jsonl: a c2scope hint per open function ($GITHUB_SHA)"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:hints

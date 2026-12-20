@@ -14,8 +14,9 @@ See *Start* in [`README.md`](README.md). `python3 tools/setup.py --check` says w
    functions that can come out byte-exact without the profile. `--open` shows ones somebody started, with a note on what
    still differs.
 2. **Read.** `python3 tools/task.py <address or name>` prints the object file, the disassembly with the names of what it
-   calls, and whether the 2005 or 2008 compiler had a function of that name. Also read its neighbours in `src/` and the
-   headers in `src/include/`.
+   calls, and whether the 2005 or 2008 compiler had a function of that name. Below that stand finished functions whose
+   original code resembles it, with their files, and for an open function a hint (*Hints* below). Also read its
+   neighbours in `src/` and the headers in `src/include/`.
 3. **Claim.** Open a draft pull request early with a line `claim: 0x100c6910 0x100c8770` in its text. Those functions
    then disappear from everybody else's list. Put 10 to 50 functions into one pull request. A claim nobody has
    worked on for 7 days is free again. A function your pull request adds a marker for is claimed too, with or
@@ -144,6 +145,20 @@ uv run tools/prove_layout.py 0x10044ac0 --with shrinkwrap:off --record    # the 
 
 The marker becomes `forced shrinkwrap off`, or `forced 0,2,1; shrinkwrap off`, and counts. It needs c2scope 4960f73 or
 later. `--force shrinkwrap:esi=entry` moves one register only, to find out what differs; it does not count.
+
+### Hints
+
+`python3 tools/task.py <address>` ends with a hint for an open function: how many instructions differ from the original,
+and how many still do when c2scope forces one thing: the padding, the registers saved at the start, the function for speed
+or for size, or the registers that `derive17.py` finds. A workflow works them out for every open function once a day and
+publishes them on the `hints` branch. With c2scope set up, get one for the source as it is now, in about 10 seconds:
+
+```sh
+python3 tools/hints.py 0x10192be0
+```
+
+A hint says where to look, and proves nothing. When a line helps, go on from it with `prove_layout.py`. When none does,
+what is left is the block order, the source, or a choice that was not tried.
 
 ### Force anything in one function
 
