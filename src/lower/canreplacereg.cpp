@@ -22,5 +22,5 @@ int __fastcall LoMdCanReplaceRegWithReg(Tuple *a, Tuple *b)
         return 1;
     if (d->opcode == 0x504)
         return 0;
-    return g_10006908[op * 11] != 2;
+    return g_10006908[b->opcode * 11] != 2;
 }
