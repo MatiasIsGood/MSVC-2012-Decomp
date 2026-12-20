@@ -2,6 +2,7 @@
 tuple/list.cpp  ?FindNextBB@Tuple@@SIPAV1@PAV1@E@Z  10047160  0,4,1,2,6,5,3
 tuple/leaf_constructors.cpp  ?MakeCodeAddr@Tuple@@SIPAV1@KPAUtagSYMBOL@@@Z  10047ce0  0,1,3/2
 tuple/leaf_constructors.cpp  ?MakeSymSet@Tuple@@SIPAV1@I@Z  10047d60  0,1,3/2; frame align pad
+tuple/instruction_nodes.cpp  ?MakeUserAddr@Tuple@@SIPAV1@PAUtagSYMBOL@@@Z  10048030  0,9,10,11,1,2,3,6,8,7/4,5; frame align pad
 tuple/leaf_constructors.cpp  ?MakeCaseListNext@Tuple@@SIPAV1@PAV1@0JJ0@Z  10048190  0,1,3/2
 tuple/navigation.cpp  ?FindNextInstrBB@Tuple@@SIPAV1@PAV1@@Z  100482e0  0,4,1,6,2,3,5
 tuple/edits.cpp  ?InvertCBranch@Tuple@@SIXPAV1@@Z  10048300  0,2,1
@@ -12,6 +13,7 @@ tuple/list.cpp  ?FindLeafPrev@Tuple@@SIPAV1@PAV1@0@Z  1004cd00  0,3,1,4,2
 tuple/list_edits.cpp  ?Replace@Tuple@@SIXPAV1@0@Z  1004cf90  frame align pad
 tuple/copydebugtags.cpp  ?CopyDebugTags@Tuple@@SIXPAV1@0@Z  1004d750  0,1,3,2
 tuple/operands.cpp  ?GetSymbolTag@Tuple@@SIPAUtagSYM@@PAV1@@Z  1004d780  0,2,1; speed off
+tuple/instruction_nodes.cpp  ?MakeInstr@Tuple@@SIPAV1@KVTupleType@@P6IXPAV1@1@Z1@Z  1004d7a0  0,1,3/2; frame align pad
 tuple/operands.cpp  ?GetSymRef@Tuple@@SIPAUtagSYM@@PAV1@@Z  10051a30  0,1,3,6,7,2,4,5
 tuple/findsrcsym.cpp  ?FindSrcSym@Tuple@@SIPAV1@PAV1@PAUtagSYM@@@Z  10060880  0,7,1,2,3,6,4,5,8
 tuple/operands.cpp  ?HasVolatileSrc@Tuple@@SIHPAV1@@Z  100643b0  0,3,1,2,4,6,7,5
@@ -22,6 +24,8 @@ tuple/def_lookup.cpp  ?FindDefSymBBLimited@Tuple@@SIPAV1@PAV1@PAUtagSYM@@PAPAV1@
 tuple/range_edits.cpp  ?RemoveRange@Tuple@@SIXPAV1@0@Z  10086fc0  0,1,2,3,4,5,9,10,8,6,7; frame align pad
 tuple/leaf_constructors.cpp  ?MakeRho@Tuple@@SIPAV1@VTupleType@@@Z  1008f630  0,1,3/2
 tuple/navigation.cpp  ?FindReg@Tuple@@SIPAV1@PAV1@PAUtagSYM@@@Z  1008f8d0  0,4,1,2,5,3
+tuple/recycled_nodes.cpp  ?MakeReg@Tuple@@SIPAV1@KVTupleType@@PAUtagSYM@@1@Z  10093320  0,1,3,6,2/4,5
+tuple/recycled_nodes.cpp  ?MakePragma@Tuple@@SIPAV1@K@Z  10097a00  0,2,3,6,1/4,5
 tuple/queries.cpp  ?FindPrev@Tuple@@SIPAV1@PAV1@E@Z  10097a70  0,3,1,4,2
 tuple/operands.cpp  ?HasVolatileDst@Tuple@@SIHPAV1@@Z  10099530  0,3,4,6,7,1,2,5
 tuple/replacememrefreg.cpp  ?ReplaceMemRefReg@Tuple@@SIXPAV1@00@Z  10099560  0,1,3,2
@@ -33,14 +37,17 @@ tuple/search.cpp  ?FindPrevInstr@Tuple@@SIPAV1@PAV1@@Z  100b5780  0,3,1,5,2,4; s
 tuple/navigation.cpp  ?FindPrevLabelOrInstrBB@Tuple@@SIPAV1@PAV1@@Z  100b57a0  0,5,1,7,2,3,4,6
 tuple/operand_lists.cpp  ?UnlinkMemRefRegs@Tuple@@SIXPAV1@0@Z  100b8140  0,1,2,3,6,4,5
 tuple/def_lookup.cpp  ?RemoveEx@Tuple@@SIXPAV1@@Z  100b9800  0,2,1
+tuple/recycled_nodes.cpp  ?MakeExcept@Tuple@@SIPAV1@KVTupleType@@@Z  100bb850  0,2,3,6,1/4,5
 tuple/list_builders.cpp  ?MakeBlock@Tuple@@SIPAV1@XZ  100be380  0,2,3,1; order 2 2 < 4; order 2 3 < 4
 tuple/builder_symbols.cpp  ?MapOpcode@@YIKK@Z  100c0750  0,3,4/1,2
 tuple/symbol_makers.cpp  ?MakeTmpVar@Tuple@@SIPAV1@VTupleType@@@Z  100cec10  frame align pad
 tuple/hash_builders.cpp  ?MakeHshBinary@Tuple@@SIPAV1@KVTupleType@@PAV1@1P6IX11@Z1@Z  100cecb0  frame align pad
 tuple/symbol_makers.cpp  ?MakeHshSym@Tuple@@SIPAV1@KVTupleType@@PAV1@1@Z  100cf2b0  frame align pad
+tuple/recycled_nodes.cpp  ?MakeSym@Tuple@@SIPAV1@KVTupleType@@PAUtagSYM@@@Z  100cf500  0,1,3,6,2/4,5; frame align pad
 tuple/search.cpp  ?FindNextLabelOrInstr@Tuple@@SIPAV1@PAV1@@Z  100de920  0,4,1,6,2,3,5; speed off
 tuple/builder_symbols.cpp  ?MarkAsManagedPtrType@Tuple@@SIXPAV1@@Z  100ef650  0,3,4,1,2
 tuple/search.cpp  ?IsInBranchList@Tuple@@SIHPAV1@0@Z  101014a0  0,3,1,2,4,6,7,5; speed off
+tuple/instruction_nodes.cpp  ?MakeUnaryNoDst@Tuple@@SIPAV1@KVTupleType@@PAV1@P6IX11@Z1@Z  10102860  0,1,3/2
 tuple/navigation.cpp  ?FindPrevInstrBB@Tuple@@SIPAV1@PAV1@@Z  10103200  0,4,1,6,2,5,3
 tuple/search.cpp  ?FindNextOpcode@Tuple@@SIPAV1@PAV1@K@Z  10104fd0  0,3,1,2,4,5; speed off
 tuple/leaf_constructors.cpp  ?MakePhi@Tuple@@SIPAV1@VTupleType@@@Z  101126b0  0,1,3/2
@@ -51,8 +58,10 @@ tuple/leaf_constructors.cpp  ?MakeFloatConst@Tuple@@SIPAV1@VTupleType@@PAUs_real
 tuple/leaf_constructors.cpp  ?MakeEntry@Tuple@@SIPAV1@PAUtagFUNC@@@Z  1014d0a0  0,1,3/2; frame align pad
 tuple/leaf_constructors.cpp  ?MakeExit@Tuple@@SIPAV1@PAUtagFUNC@@@Z  1014d100  0,1,3/2; frame align pad
 tuple/maketmpinstrnosrc.cpp  ?MakeTmpInstrNoSrc@Tuple@@SIPAV1@KVTupleType@@P6IXPAV1@1@Z1@Z  1014d2c0  frame align pad
+tuple/instruction_nodes.cpp  ?MakeInstrNoSrc@Tuple@@SIPAV1@KVTupleType@@PAV1@P6IX11@Z1@Z  1014df50  0,1,3/2
 tuple/navigation.cpp  ?FindNextOp@Tuple@@SIPAV1@PAV1@@Z  1015cd80  0,4,1,6,2,3,5
 tuple/edits.cpp  ?ReplaceDst@Tuple@@SIPAV1@PAV1@00@Z  1015d800  frame align pad
+tuple/instruction_nodes.cpp  ?MakeQuestion@Tuple@@SIPAV1@KVTupleType@@PAV1@111EP6IX11@Z1@Z  10163080  0,1,3/2; frame align pad
 tuple/hash_builders.cpp  ?MakeTmpCompare@Tuple@@SIPAV1@KVTupleType@@PAV1@1P6IX11@Z1@Z  10163110  frame align pad
 tuple/search.cpp  ?FindPrevOpcode@Tuple@@SIPAV1@PAV1@K@Z  10166a30  0,3,1,2,4,5; speed off
 tuple/navigation.cpp  ?FindNextLabelOrInstrBB@Tuple@@SIPAV1@PAV1@@Z  1016b660  0,5,1,2,7,3,4,6
@@ -84,6 +93,7 @@ tuple/def_lookup.cpp  ?FindDefSym@Tuple@@SIPAV1@PAV1@PAUtagSYM@@PAPAV1@@Z  1019f
 tuple/addvolatilepas.cpp  ?AddVolatilePAS@Tuple@@SIXPAV1@HP6IPAV1@0I@Z@Z  101a2530  0,2,3,1
 tuple/navigation.cpp  ?FindPrevInstrEBB@Tuple@@SIPAV1@PAV1@@Z  101a4440  0,4,1,2,6,3,5
 tuple/cmpival.cpp  ?CmpIval@Tuple@@SIHPAV1@_J@Z  101a4970  0,1,2,9,4,5,6,8,7,3
+tuple/instruction_nodes.cpp  ?MakeTernary@Tuple@@SIPAV1@KVTupleType@@PAV1@111P6IX11@Z1@Z  101ac8c0  0,1,3/2; frame align pad
 tuple/renametmpsym.cpp  ?GetRenameTmpSym@Tuple@@SIPAUtagSYM@@PAU2@@Z  101ada60  0,2,3,1
 tuple/ranges.cpp  ?FindNextLoweredInstr@Tuple@@SIPAV1@PAV1@@Z  101b2d90  0,4,5,1,2,3,7,6; speed off
 tuple/operands.cpp  ?QueryDefsLeaf@Tuple@@SIEPAV1@0@Z  101b3df0  0,3,4,1,5,2,6,7
