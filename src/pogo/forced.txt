@@ -2,4 +2,5 @@
 pogo/tuples.cpp  ?PogoRemoveIllegalTuples@@YIXPAUtagFUNC@@@Z  10207140  frame align pad
 pogo/status.cpp  ?PogoSetBranchStatusDammit@@YIXPAUtagPROBEINFO@@W4POGOBRANCHSTATUS@@@Z  10207380  frame align pad
 pogo/pogo.cpp  ?PogoSetCallIntrInfo@@YIPAUtagPROBEINFO@@PAVTuple@@I@Z  10207400  frame align pad
+pogo/pogo.cpp  ?PogoSetExceptInfo@@YIPAUtagPROBEINFO@@PAVTuple@@I@Z  102074a0  frame align pad
 pogo/pogo.cpp  ?PogoSetValueInfo@@YIPAUtagPROBEINFO@@PAVTuple@@I@Z  10207540  frame align pad

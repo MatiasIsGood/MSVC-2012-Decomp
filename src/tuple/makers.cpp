@@ -54,7 +54,7 @@ extern int g_103f3878;
 extern __declspec(thread) char tls_8[];
 extern __declspec(thread) unsigned short tls_dcbc;
 
-// @ 0x101e77b0 open regalloc: the original saves ecx with push/pop ecx around the body and loads g_103f3878 into ecx before storing field_24; this compiler keeps text in edi and loads the global into ecx after the store. No /O or ltcg setting changed it. Otherwise the source matches (64 of 66 bytes).
+// @ 0x101e77b0 forced frame align pad
 Tuple * __fastcall Tuple::MakeTextConst(char *text)
 {
     Tuple *newed = (Tuple *)Tuple::operator new(0x28, MP_HEAP);
@@ -67,8 +67,9 @@ Tuple * __fastcall Tuple::MakeTextConst(char *text)
         t = 0;
     }
     t->opcode = MapOpcode(0x4fa);
+    unsigned typeBits = g_103f3878;
     t->field_24 = (int)text;
-    t->type.bits = g_103f3878;
+    t->type.bits = typeBits;
     return t;
 }
 

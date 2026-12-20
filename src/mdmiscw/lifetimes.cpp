@@ -43,22 +43,16 @@ void WvmRenameLifetimes(tagFUNC *func)
     WvmReplaceSyms(func, syms);
 }
 
-static __forceinline tagWVMUNDOINFO *UndoListForSym(tagSYM *sym)
+// @ 0x101f9450 exact
+tagWVMUNDOINFO *WvmUndoGetUndoInfo(tagSYM *list, Tuple *t)
 {
-    void *mid = *(void **)((char *)sym->undo_list + 0x24);
-    return *(tagWVMUNDOINFO **)((char *)mid + 0x38);
-}
-
-// @ 0x101f9450 open schedule: the original keeps the two chain loads in ecx/eax, the compiler reuses eax
-tagWVMUNDOINFO *WvmUndoGetUndoInfo(tagSYM *unused, Tuple *t)
-{
-    (void)unused;
     tagSYM *sym = (tagSYM *)t;
-    tagWVMUNDOINFO *u;
-    if (sym->kind == 0x17)
-        u = (tagWVMUNDOINFO *)sym->undo_list;
+    void *mid;
+    if (sym->kind != 0x17)
+        mid = *(void **)((char *)sym->undo_list + 0x24);
     else
-        u = UndoListForSym(sym);
+        mid = list;
+    tagWVMUNDOINFO *u = *(tagWVMUNDOINFO **)((char *)mid + 0x38);
     if (u) {
         do {
             if (*(tagSYM **)((char *)u + 8) == sym)

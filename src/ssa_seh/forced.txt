@@ -1,0 +1,2 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+ssa_seh/stubs.cpp  ?SsaSehMarkWriteThru@@YIXKPAUtagREGION@@@Z  101e5560  frame align pad

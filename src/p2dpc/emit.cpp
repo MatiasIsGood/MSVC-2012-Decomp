@@ -8,6 +8,16 @@ struct tagLOOP {
 class Tuple;
 struct ptrInfo;
 
+// The emitter's write path is dispatched virtually; the slot at +0x14 performs the write.
+struct WriteVtbl {
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void GenWrite(int tmp, unsigned a, ptrInfo const &p, Tuple *t);
+};
+
 enum BASE_TYPE_ID_TYPE { BT_VOID = 0 };
 
 class DPCCodeEmitter {
@@ -72,11 +82,12 @@ template <> void DPCCodeEmitter::GenMemoryOp<1>(unsigned a, ptrInfo const &p, Tu
     GenReadWrite<0>(tmp, a, p, t);
 }
 
-// @ 0x102270f0 open other: the original dispatches the write through a vtable slot, this build calls the GenReadWrite template directly
+// @ 0x102270f0 exact
 template <> void DPCCodeEmitter::GenMemoryOp<3>(unsigned a, ptrInfo const &p, Tuple *t, unsigned b, unsigned c, BASE_TYPE_ID_TYPE d, unsigned e)
 {
     int tmp = GenMemResourceNameToTmp(a, p);
-    GenReadWrite<1>(tmp, a, p, t);
+    WriteVtbl *self = (WriteVtbl *)this;
+    self->GenWrite(tmp, a, p, t);
 }
 
 // @ 0x102337c0 open regalloc: the original saves ecx in the prologue and passes it as the third argument, this build passes esi and omits the save

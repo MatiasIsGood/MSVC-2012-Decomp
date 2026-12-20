@@ -133,15 +133,15 @@ struct tagCORSIGBUILDER {
     unsigned capacity;
 };
 
-// @ 0x101ee780 open schedule: the store of capacity lands after push 8/pop ecx instead of before
+// @ 0x101ee780 exact
 void IMetaCheckSize(tagCORSIGBUILDER *b, unsigned long size)
 {
     unsigned cap = b->capacity;
-    if (cap - b->used >= size) return;
-    do { cap += cap; } while (cap - b->used < size);
-    volatile unsigned *pcap = &b->capacity;
-    *pcap = cap;
-    unsigned char *p = (unsigned char *)getmem(8, *pcap);
+    if (cap - b->used < size) {
+        do { cap += cap; } while (cap - b->used < size);
+        b->capacity = cap;
+    }
+    unsigned char *p = (unsigned char *)getmem(8, b->capacity);
     memcpy(p, b->buffer, b->used);
     b->buffer = p;
 }

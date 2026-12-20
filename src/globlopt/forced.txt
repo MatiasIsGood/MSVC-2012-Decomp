@@ -24,3 +24,4 @@ globlopt/subsume.cpp  ?LoptGetSubsumeInfo@@YIPAVTuple@@PAV1@PAUtagLOOP@@@Z  101a
 globlopt/lists.cpp  ?LoptGetArg@@YIPAVTuple@@HPAV1@@Z  101ad850  0,5,1,2,3,4
 globlopt/symset.cpp  ?LoptFindSymSet@@YIPAVTuple@@PAV1@@Z  101b0c80  0,3,1,4,2
 globlopt/dominate.cpp  ?LoptHasDominateDef@@YIHPAVTuple@@PAUtagSYM@@@Z  101b1740  0,3,4,6,7/1,2,5
+globlopt/hash_t085.cpp  ?LoptSearchScalarReplaceHash@@YIPAUtagHASHENTRY@@PAUtagSYM@@@Z  101b4160  0,3,4,1,5,2,6,7

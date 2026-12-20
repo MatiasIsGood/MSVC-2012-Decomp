@@ -1,13 +1,11 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101daa00  open  frame: the original saves ecx on entry and jumps over an xor eax,eax on the return path, this build drops both
-101daa40  open  frame: the compiler drops the push ecx/pop ecx pair and the jmp-over-xor block that the original has
 101dacb0  open  inline: the original calls the list allocator's constructor out of line with the list itself as the allocator, this build inlines it
 101dad00  open  frame: the original pushes two uninitialized words as the hash/alloc args and pops them explicitly, this build zeroes the hasher temp and uses leave
 101dad30  open  -
 101dadd0  open  -
 101dae80  open  -
 101daf00  open  -
-101db010  open  -
 101db140  open  -
 101db230  open  -
 101db430  open  -

@@ -2,6 +2,12 @@
 #include "ssa_seh.h"
 #include "fleet/warn_s075.h"
 
+// The original calls BvAllocPbv with a tagMEMPOOL enum, not the int overload
+// declared in warn_s075.h.  Give the enum overload so the call binds to
+// ?BvAllocPbv@@YIPAUtagBV@@W4tagMEMPOOL@@@Z (0x10126710).
+enum tagMEMPOOL { MEMPOOL_DEFAULT = 0 };
+extern "C++" tagBV *__fastcall BvAllocPbv(tagMEMPOOL pool);
+
 // @ 0x101e52d0 open other: the original keeps edx across calls and uses a tail jmp for the assert
 tagREGION *__fastcall SsaFindContainingSehTry(Tuple *t)
 {
@@ -15,11 +21,11 @@ tagREGION *__fastcall SsaFindContainingSehTry(Tuple *t)
     return 0;
 }
 
-// @ 0x101e5560 open frame: the original has an extra push ecx / pop ecx pair
+// @ 0x101e5560 forced frame align pad
 void __fastcall SsaSehMarkWriteThru(unsigned long bit, tagREGION *r)
 {
     if (!r->writeThru) {
-        tagBV *bv = BvAllocPbv(0x1b);
+        tagBV *bv = BvAllocPbv((tagMEMPOOL)0x1b);
         bv->data[0] = 0x1b;
         r->writeThru = bv;
     } else if (SbvTestBit(r->writeThru, bit)) {

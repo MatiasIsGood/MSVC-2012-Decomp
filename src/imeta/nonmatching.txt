@@ -8,7 +8,6 @@
 101ee460  open  -
 101ee530  open  -
 101ee6e0  open  -
-101ee780  open  schedule: the store of capacity lands after push 8/pop ecx instead of before
 101ee810  open  regalloc: the original saves ecx twice in the prologue
 101ee860  open  -
 101ee8d0  open  -

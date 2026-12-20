@@ -15,3 +15,4 @@ reader/operand_checks.cpp  ?RdrIsVolatileAssignToken@@YIHPAVTuple@@@Z  101ad240 
 reader/stack.cpp  ?RdrFreePostList@@YIXPAUtagTUPSTACK@@@Z  101e1f10  reg t148 eax
 reader/stack.cpp  ?RdrFreePreList@@YIXPAUtagTUPSTACK@@@Z  101e1f50  reg t148 eax
 reader/merge.cpp  ?RdrMergePrelists@@YIXPAUtagTUPSTACK@@@Z  101e20b0  frame align pad
+reader/annot.cpp  ?RdrUnlinkAndFreeArgsOf_IV_ANNOTATION@@YIXPAVTuple@@@Z  101e25d0  shrinkwrap off

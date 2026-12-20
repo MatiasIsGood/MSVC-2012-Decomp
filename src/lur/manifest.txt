@@ -12,6 +12,7 @@ lur/push.cpp  ?LurListPush@@YIXPAVTuple@@0PAPAUtagCONS_CELL@@@Z  101ac260
 lur/candidates.cpp  ?LurPushBMoveCandidate@@YIXPAVTuple@@PAUtagBLOCK@@PAPAUtagCONS_CELL@@@Z  101acb10
 lur/loops_t109.cpp  ?LurBlockOutside@@YIPAUtagBLOCK@@PAUtagLOOP@@PAU1@@Z  101d1f60
 lur/loops.cpp  ?LurContainedInNests@@YIHPAUtagLOOP@@0@Z  101d2070
+lur/loops2.cpp  ?LurFindInsertionPoint@@YIPAVTuple@@PAUtagLOOP@@@Z  101d2570
 lur/findsdsuuse.cpp  ?LurFindSdsuUseInstr@@YIPAVTuple@@PAUtagBLOCK@@PAV1@PAPAV1@@Z  101d25b0
 lur/simple.cpp  ?LurFindTuple@@YIHPAVTuple@@PAPAV1@H@Z  101d2620
 lur/loops.cpp  ?LurIsExitBlock@@YIHPAUtagLOOP@@PAUtagBLOCK@@@Z  101d2e50

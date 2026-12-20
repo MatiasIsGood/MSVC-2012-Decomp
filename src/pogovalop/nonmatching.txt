@@ -8,7 +8,6 @@
 1021bc30  open  other: the original lowers each value probe into a runtime check
 1021be70  open  other: the original prunes redundant value probes from a function
 1021c090  open  other: large jump-table annotation routine with three stack arguments and two allocated 64-bit arrays
-1021c190  open  schedule: after the PogoPrint call the build schedules the load of a->prev before add esp,0x20; the original adds esp first
 1021c270  open  other: the original expands all switch probes of a function with an ebp frame
 1021c690  open  other: the original uses a 64-bit scan with an ebp frame and a stack slot for node counts; the build keeps the counts in registers
 1021c7b0  open  frame: the original constructs a switch tuple from a case tree with an ebp frame

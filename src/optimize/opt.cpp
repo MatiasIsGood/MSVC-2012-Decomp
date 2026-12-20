@@ -1,8 +1,46 @@
 // Optimisation passes over the instruction list.
-#include "fleet/tuple_s076.h"
+// The few declarations this file needs, at the offsets read off the code.
+struct tagSYM;
+struct tagBLOCK;
+
+class TupleType {
+public:
+    // The base type is the five bits at 12..16; comparing it as a bit-field gives the xor/test-mask code.
+    union {
+        unsigned bits;
+        struct {
+            unsigned low : 12;
+            unsigned base : 5;
+            unsigned rest : 15;
+        };
+    };
+    static bool __fastcall EquivType(const TupleType &a, const TupleType &b);
+};
+
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    int opcode;
+    unsigned char kind;
+    unsigned char flags;
+    unsigned char field_e;
+    unsigned char condition;
+    TupleType type;
+    int field_14;
+    Tuple *prev;
+    tagBLOCK *block;
+    unsigned short line;
+    unsigned short field_22;
+    int field_24;
+    int field_28;
+    int field_2c;
+    Tuple *src;
+    Tuple *dst;
+    static void Free(Tuple *t);
+};
 
 // Helpers whose bodies live in the DLL; only their signatures are needed here.
- unsigned char __fastcall EquivType(TupleType *a, TupleType *b);
  static Tuple *UnlinkSrcStatic(Tuple *instr, Tuple *leaf);
  static Tuple *InsertAfterLeafStatic(Tuple *instr, Tuple *after, Tuple *leaf);
  Tuple *__fastcall OptLiftSrc(Tuple *instr, Tuple *src);
@@ -68,7 +106,7 @@ unsigned short __fastcall OptDemotedIntrinsicNum(Tuple *t)
 
 // OptPopOpr (0x101ddd50) is in optimize/popopr_ltcg.cpp (FindLeafPrev keeps edx: needs ltcg).
 
-// @ 0x101de130 open regalloc: the build saves ebx/esi later and reverses the operands of xor
+// @ 0x101de130 forced shrinkwrap off
 void __fastcall OptRemoveLengthenShorten(Tuple *instr, Tuple *src)
 {
     if (instr->opcode != 0x514)
@@ -80,12 +118,10 @@ void __fastcall OptRemoveLengthenShorten(Tuple *instr, Tuple *src)
     unsigned short b = (unsigned short)(instr->type.bits & 0xfff);
     if (b >= a)
         return;
-    if (!EquivType(&instr->type, &dst->src->type))
+    if (!TupleType::EquivType(instr->type, dst->src->type))
         return;
-    unsigned wa = instr->type.bits;
-    unsigned wb = *(unsigned *)&dst->type;
-    unsigned delta = wb ^ wa;
-    if (delta & 0x1f000)
+    // Same base type: the differing bits must all be outside the 12..16 field.
+    if (instr->type.base != dst->type.base)
         return;
     Tuple *r = OptLiftSrc(instr, src);
     OptLiftSrc(r, src);

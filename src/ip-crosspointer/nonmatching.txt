@@ -1,4 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101cd0f0  open  regalloc: the original saves esi in the prologue and keeps the result bool in dh, this build does neither
 101cd190  open  other: the 819-byte walk over tuple kinds and bit vectors is not reconstructed yet
-101cd4d0  open  regalloc: the original saves esi in the prologue with ebx and edi, this build saves it at first use

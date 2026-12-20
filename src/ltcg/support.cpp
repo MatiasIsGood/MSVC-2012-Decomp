@@ -362,17 +362,16 @@ struct IsymArg {
     LtcgMod4 *mod;   // 8
 };
 
-// @ 0x101d17a0 open regalloc: the original forms edi = loop pointer + 2 (lea edi,[edx+2]); the build uses esi instead
+// @ 0x101d17a0 exact
 void __fastcall LtcgGetISymModuleName(unsigned __int64 input, void *output)
 {
-    wchar_t *s = ((IsymArg *)input)->mod->name;
-    wchar_t *p = s;
-    char *base = (char *)p + 2;
+    wchar_t *p = ((IsymArg *)input)->mod->name;
+    wchar_t *base = p + 1;
     while (*p++ != 0)
         ;
-    int n = (int)((char *)p - base) >> 1;
+    int n = p - base;
     int *o = (int *)output;
-    o[0] = (int)s;
+    o[0] = (int)(((IsymArg *)input)->mod->name);
     o[1] = n * 2 + 2;
 }
 

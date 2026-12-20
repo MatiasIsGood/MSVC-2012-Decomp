@@ -4,6 +4,16 @@
 
 template<class T> T *__fastcall MscListNew(int, T **);
 
+// The real finder, kept in this file so the link sees what the call leaves alone.
+__declspec(noinline) tagCALLGRAPHEDGE *CgFindCalleeEdge(tagCALLGRAPHNODE *caller, tagCALLGRAPHNODE *callee)
+{
+    for (tagCALLGRAPHEDGE *e = caller->callees; e; e = e->calleeNext) {
+        if (e->callee == callee)
+            return e;
+    }
+    return 0;
+}
+
 // @ 0x101b6040 exact
 tagCALLGRAPHEDGE *CgAllocCallee(tagCALLGRAPHNODE *callee)
 {
@@ -29,7 +39,7 @@ tagCALLGRAPHEDGE *CgAllocCallEdge(tagCALLGRAPHNODE *caller, tagCALLGRAPHNODE *ca
     return edge;
 }
 
-// @ 0x101b5f30 open schedule: the compiler emits push esi / mov esi,ecx / push edi; the original pushes esi and edi before copying the arguments
+// @ 0x101b5f30 exact
 tagCALLGRAPHEDGE *CgAddCalleeEdge(tagCALLGRAPHEDGE *edge, tagCALLGRAPHNODE *node)
 {
     tagCALLGRAPHEDGE *existing = CgFindCalleeEdge(node, (tagCALLGRAPHNODE *)edge->callee);

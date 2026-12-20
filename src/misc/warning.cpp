@@ -10,17 +10,16 @@ struct FuncSym {
 
 struct tagFUNC { FuncSym *sym; };
 
-extern "C" {
-    void __cdecl warning(int level, ...);            // ?warning@@YAXIHZZ
-    wchar_t *__fastcall und_namew(tagSYMBOL *sym, int); // ?und_namew@@YIPAGPAUtagSYMBOL@@H@Z
-    tagSYMBOL *__fastcall get_nonimport(tagSYMBOL *sym); // ?get_nonimport@@YIPAUtagSYMBOL@@PAU1@@Z
-}
+void __cdecl warning(unsigned int, int, ...);          // ?warning@@YAXIHZZ
+unsigned short *__fastcall und_namew(tagSYMBOL *sym, int); // ?und_namew@@YIPAGPAUtagSYMBOL@@H@Z
+tagSYMBOL *__fastcall get_nonimport(tagSYMBOL *sym);  // ?get_nonimport@@YIPAUtagSYMBOL@@PAU1@@Z
 
-// @ 0x101d5f70 open frame: the original reserves a stack slot with push/pop ecx and keeps the symbol pointer in eax; the build reuses ecx
+// @ 0x101d5f70 forced frame align pad
 void __fastcall MscEmitWarning(tagFUNC *f, Tuple *, unsigned long level)
 {
-    tagFUNC *self = f;
-    FuncSym *s = self->sym;
+    FuncSym *s = f->sym;
+    tagSYMBOL *sym = (tagSYMBOL *)s;
     if (s->flags & 0x400)
-        warning(1, level, und_namew(get_nonimport((tagSYMBOL *)s), 0));
+        sym = get_nonimport(sym);
+    warning(1, level, und_namew(sym, 0));
 }

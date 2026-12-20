@@ -22,7 +22,7 @@ extern void *g_103fa16c;
 extern int g_103fa170;
 
 void __fastcall IMetaExeReadFinish(tagCILMETASCOPE *);
-int __fastcall IMetaIsMethodToken(tagCILMETASCOPE *, unsigned);
+int __fastcall IMetaIsMethodToken(tagCILMETASCOPE *, unsigned long);
 tagSYMBOL *__fastcall MSILMakeTokenSym(tagCILMETASCOPE *, unsigned long, int);
 Tuple *__fastcall MSILGetArgSym(unsigned);
 Tuple *__fastcall MSILGetLocSym(unsigned);
@@ -108,11 +108,11 @@ Tuple *__fastcall MSILLoweredUnary(unsigned long opcode, Tuple *t, Tuple *b, int
     return r;
 }
 
-// @ 0x101fd1a0 open frame: an extra push/pop ecx slot and a push/mov TupleType argument remain around the calls
+// @ 0x101fd1a0 forced frame align pad
 Tuple *__fastcall MSILExceptSrc(Tuple *t, unsigned long code, Tuple *b)
 {
     Tuple *e = Tuple::MakeExcept(code, t->type);
-    Tuple::AppendSrc(e, t, b);
+    Tuple::AppendSrc(e, t);
     Tuple::InsertBefore(b, e);
     return t->prev;
 }
@@ -202,7 +202,7 @@ Tuple *__fastcall MSILReadAnnPhi(tagCILMETASCOPE *scope, unsigned char **instr, 
     return 0;
 }
 
-// @ 0x101ff580 open other: the original reserves one stack slot with push ecx/pop ecx around the call, the build does not
+// @ 0x101ff580 forced frame align pad
 tagSYMBOL *__fastcall MSILMakeSsrFromToken(tagCILMETASCOPE *scope, unsigned long token)
 {
     int isMethod = IMetaIsMethodToken(scope, token);

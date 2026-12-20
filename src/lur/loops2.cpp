@@ -29,17 +29,17 @@ Tuple *__fastcall LurExitLabel(tagBLOCK *block)
     return label;
 }
 
-// @ 0x101d2570 open  regalloc: header kept in ecx here, original keeps it in edx with the counter in ecx
+// @ 0x101d2570 exact
 Tuple *__fastcall LurFindInsertionPoint(tagLOOP *loop)
 {
-    int n = 0;
     tagBLOCK *header = loop->header;
+    int n = 0;
     Tuple *b = *(Tuple **)((char *)header + 8);
     while (b) {
         b = b->next;
         ++n;
     }
-    if (n <= 2)
+    if (n > 2)
         return 0;
     Tuple *p = Tuple::FindNextInstrBB((Tuple *)*(char **)((char *)header + 0x1c));
     while (p) {
@@ -47,5 +47,5 @@ Tuple *__fastcall LurFindInsertionPoint(tagLOOP *loop)
             return p;
         p = p->next;
     }
-    return 0;
+    return p;
 }

@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+ssapeeps/driver.cpp  ?SsaPeeps@@YIXPAUtagFUNC@@H@Z  1007ce80  ltcg
 ssapeeps/initializers.cpp  sub_10296380  10296380
 ssapeeps/initializers.cpp  sub_10296390  10296390
 ssapeeps/initializers.cpp  sub_102963a0  102963a0

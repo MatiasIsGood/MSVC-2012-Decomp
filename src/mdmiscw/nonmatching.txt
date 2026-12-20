@@ -18,7 +18,6 @@
 101f74e0  open  -
 101f75d0  open  -
 101f7790  open  regalloc: the original keeps the function in edi and the flags in edx
-101f7950  open  regalloc: the original loads 0xffffff into ecx after pushing ecx
 101f79b0  open  layout: the original jumps to a shared exit, the compiler duplicates the tail
 101f7a50  open  regalloc: the original keeps abits in ecx and bbits in eax; compiler swaps them
 101f7aa0  open  frame: the original reserves a stack slot for the MakeSym argument
@@ -37,7 +36,6 @@
 101f8e40  open  regalloc: the original keeps the TLS base in ebx and reuses edi as zero; call sequence matches
 101f8f30  open  -
 101f90c0  open  -
-101f9450  open  schedule: the original keeps the two chain loads in ecx/eax, the compiler reuses eax
 101f9470  open  -
 101f95b0  open  other: the original walks the tuple list undoing dead phis
 101f9640  open  other: the original walks uses through FindUse

@@ -22,7 +22,6 @@
 101fcec0  open  type: the debug-info record layout is not fully reconstructed
 101fd070  open  -
 101fd110  open  -
-101fd1a0  open  frame: an extra push/pop ecx slot and a push/mov TupleType argument remain around the calls
 101fd200  open  other: 626-byte MSILFixMkRefAny; CIL scope/symbol struct layout and rewrite helpers unknown
 101fd4c0  open  other: the array bounds-check and element-size expression are not fully reconstructed
 101fd840  open  other: the field-offset and metadata-token conversion are not fully reconstructed
@@ -53,7 +52,6 @@
 101ff400  open  -
 101ff4a0  open  schedule: the original reserves a stack slot with push/mov for the TupleType argument, the build pushes it directly
 101ff4d0  open  regalloc: the original spills the first operand to [ebp-8] and builds the TupleType argument with a reserve-and-store pair; this build keeps it in a register
-101ff580  open  other: the original reserves one stack slot with push ecx/pop ecx around the call, the build does not
 101ff5a0  open  -
 101ff600  open  other: the metadata token lookup that builds a symbol is not fully reconstructed
 101ff830  open  other: the intrinsic opcode and helper-call argument order are inferred from the disassembly

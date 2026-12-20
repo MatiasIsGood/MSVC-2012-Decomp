@@ -1,7 +1,7 @@
 // Predicates and small transformations from bgi.obj.
 #include "fleet/bgi_s028.h"
 
-// @ 0x101c8880 open other: return-value normalisation uses `neg/sbb/neg` instead of `test/je/xor/inc`
+// @ 0x101c8880 exact
 int IsVaAList(Tuple *t, Tuple *t2)
 {
     if (t->field_48 == 0xdd) {
@@ -9,9 +9,8 @@ int IsVaAList(Tuple *t, Tuple *t2)
         if (b->kind == 3) {
             Tuple *c = (Tuple *)b->field_24;
             if (*(unsigned char *)&c->opcode == 5) {
-                if (!HasVaAListName((tagSYM *)c))
-                    return 0;
-                return 1;
+                if (HasVaAListName((tagSYM *)c))
+                    return 1;
             }
         }
     }

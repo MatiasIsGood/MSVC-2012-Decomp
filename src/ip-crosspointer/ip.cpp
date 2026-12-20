@@ -6,7 +6,7 @@ struct tagFUNC;
 struct tagSYMBOL;
 struct _WPAANALYSIS;
 
-void __fastcall SbvSetBit(tagBV *, unsigned);
+void __fastcall SbvSetBit(tagBV *, unsigned long);
 unsigned char __fastcall SbvTestBit(tagBV *, unsigned);
 void __fastcall SbvFree(tagBV *);
 _WPAANALYSIS *__fastcall SSGetWpaAnalysis(tagSYMBOL *);
@@ -64,7 +64,7 @@ bool __fastcall MarkArguments(tagFUNC *, tagBV *);
 void __fastcall MarkBlocks(tagFUNC *, unsigned long);
 }
 
-// @ 0x101cd4d0 open regalloc: the original saves esi in the prologue with ebx and edi, this build saves it at first use
+// @ 0x101cd4d0 forced frame align pad
 void InterProceduralCrossPointer::MarkGenBlock(Tuple *t, tagBV *bv)
 {
     GenRange *g = (GenRange *)t->field_24;

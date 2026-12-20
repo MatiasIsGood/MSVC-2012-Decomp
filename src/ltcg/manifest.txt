@@ -13,6 +13,7 @@ ltcg/module.cpp  ?LtcgInitCodegen@@YIXXZ  101a7570  /Ob1
 ltcg/support.cpp  ?LtcgAddToDifferentSizeSymbolList@@YIXPAUtagSYMBOL@@0@Z  101d1690
 ltcg/support.cpp  ?LtcgGenerateWinMDOnly@@YIXXZ  101d1700
 ltcg/support.cpp  ?LtcgGetCOFFFileName@@YIHPAX0@Z  101d1760
+ltcg/support.cpp  ?LtcgGetISymModuleName@@YIX_KPAX@Z  101d17a0
 ltcg/support.cpp  ?LtcgGetSymToken@@YIXPAUtagSYMBOL@@PA_K@Z  101d17e0
 ltcg/support.cpp  ?LtcgMappingIsSubset@@YIHPAUtagOBJMAPLIST@@HH@Z  101d18e0
 ltcg/support.cpp  ?LtcgObjtkFromSzSymbol@@YI_KPAD@Z  101d1920

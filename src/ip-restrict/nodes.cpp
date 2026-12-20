@@ -18,16 +18,21 @@ struct tagCALLGRAPHNODE {
     BottomUpInformation summary;
 };
 
+__forceinline bool ReadRestrictness(tagCALLGRAPHNODE *entry)
+{
+    return entry->summary.get_ipIsRestrict();
+}
+
 int WpaEntryParamIsAlmostRestrict(tagSYMBOL *entry, int number);
 int WpaWpaParamIsRestrict(tagSYMBOL *entry, unsigned char number);
 void WpaFinalizeRestrictParamInfo(tagSYMBOL *entry);
 
 namespace InterProceduralRestrictAnalysis {
 
-// @ 0x101379e0 open regalloc: the original forms the summary address with lea ecx from eax; forcing the entry into eax still produces add followed by mov
+// @ 0x101379e0 exact
 bool FunctionRestrictnessNode::IsRestrict()
 {
-    return symbol->entry->summary.get_ipIsRestrict();
+    return ReadRestrictness(symbol->entry);
 }
 
 // @ 0x101afc00 exact

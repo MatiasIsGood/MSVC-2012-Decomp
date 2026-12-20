@@ -24,6 +24,7 @@ imeta/sections.cpp  ?DataSize@COR_ILMETHOD_SECT@@QBEIXZ  101ee250
 imeta/imeta.cpp  ?EHCount@COR_ILMETHOD_DECODER@@QBEIXZ  101ee2c0
 imeta/imeta.cpp  ?EHCount@COR_ILMETHOD_SECT_EH@@QBEIXZ  101ee2d0
 imeta/imeta.cpp  ?GetSect@tagCOR_ILMETHOD_FAT@@QBEPBUCOR_ILMETHOD_SECT@@XZ  101ee300
+imeta/imeta.cpp  ?IMetaCheckSize@@YIXPAUtagCORSIGBUILDER@@K@Z  101ee780
 imeta/imeta.cpp  ?IMetaEncodeByte@@YIXPAUtagCORSIGBUILDER@@E@Z  101ef3b0
 imeta/read.cpp  ?IMetaExeReadFinish@@YIXPAUtagCILMETASCOPE@@@Z  101ef5f0  ltcg
 imeta/extract.cpp  ?IMetaExtractLanguage@@YIHPAUtagCILMETASCOPE@@@Z  101efb00  /GS

@@ -1,4 +1,4 @@
-// build: ltcg /GS /Zc:wchar_t-
+// build: /GS /Zc:wchar_t-
 #include <string.h>
 
 struct tagILMAP { char *cursor, *start; };
@@ -33,7 +33,7 @@ int ModPchMatches(unsigned short *name, char *signature, tagPCHFILELIST *pch)
     return 1;
 }
 
-// @ 0x1012ccf0 open 92% frame: reserves twelve bytes instead of sixteen for the timestamp and security cookie
+// @ 0x1012ccf0 forced 0,2/1; frame align pad
 void ModCheckPchTimestamp(tagMOD *module)
 {
     tagPCHFILELIST *pch = module->pch;

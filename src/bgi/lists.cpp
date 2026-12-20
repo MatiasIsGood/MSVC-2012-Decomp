@@ -74,15 +74,16 @@ void MergeLists(_tag_NSYMLIST *dst, _tag_NSYMLIST *src)
     }
 }
 
-// @ 0x101c5ec0 open regalloc: original saves src in ECX on the stack and re-reads fields after getmem
+// @ 0x101c5ec0 forced frame align pad; reg pool ecx
 _tag_NSYMLIST *CloneList(_tag_NSYMLIST *src)
 {
     _tag_NSYMLIST *dst = (_tag_NSYMLIST *)getmem(src->pool, 16);
+    unsigned pool = src->pool;
+    tagSYMLIST *p = src->head;
     dst->count = 0;
     dst->head = 0;
     dst->tail = 0;
-    dst->pool = src->pool;
-    tagSYMLIST *p = src->head;
+    dst->pool = pool;
     while (p) {
         InsertSymbolTail(dst, p->sym);
         p = p->next;
@@ -90,14 +91,15 @@ _tag_NSYMLIST *CloneList(_tag_NSYMLIST *src)
     return dst;
 }
 
-// @ 0x101c8d00 open regalloc: original saves src in ECX on the stack and re-reads fields after getmem
+// @ 0x101c8d00 forced frame align pad
 _tag_NSYMLIST *ReverseList(_tag_NSYMLIST *src)
 {
     _tag_NSYMLIST *dst = (_tag_NSYMLIST *)getmem(src->pool, 16);
+    unsigned pool = src->pool;
     dst->count = 0;
     dst->head = 0;
     dst->tail = 0;
-    dst->pool = src->pool;
+    dst->pool = pool;
     for (tagSYMLIST *p = src->head; p; p = p->next)
         InsertSymbol(dst, p->sym);
     return dst;

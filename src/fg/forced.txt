@@ -1,6 +1,7 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 fg/labels_t191.cpp  ?FgMakeLabelInBlock@@YIPAVTuple@@PAUtagSYMBOL@@PAUtagBLOCK@@@Z  10045790  frame align pad
 fg/blocks.cpp  ?FgInsertBlock@@YIPAUtagBLOCK@@PAUtagFUNC@@PAU1@PAVTuple@@2@Z  10045860  0,2,1; frame align pad
+fg/make_branch.cpp  ?FgMakeGoto@@YIPAVTuple@@PAV1@0@Z  10048440  frame align pad
 fg/transfer_t192.cpp  ?FgIsTransferTarget@@YIPAVTuple@@PAV1@0@Z  100485d0  0,9,10,12,13,1,8,2,3,4,5,6,7,11
 fg/loops.cpp  ?FgLoopRecog@@YIXPAUtagFUNC@@H@Z  10081e10  frame align pad
 fg/dominator.cpp  ?FgFreeDomInfoGraph@@YIXPAUtagFLOWGRAPH@@@Z  10083950  0,1,2,3,4,6,7,8,5
