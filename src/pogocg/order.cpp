@@ -82,7 +82,7 @@ unsigned __fastcall PogoCgGenerateLTCGOrderList()
         return LayoutThreadLayoutNodes((tagCALLGRAPHNODE **)&EntryOrderList);
     tagSYMBOL **link = (tagSYMBOL **)&EntryOrderList;
     unsigned i = 0;
-    while (++i < g_103fa208) {
+    while (g_103fa208 > ++i) {
         tagSYMBOL *sym = (tagSYMBOL *)g_103fa204[i];
         if (!sym)
             break;
