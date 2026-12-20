@@ -78,5 +78,3 @@ void MTDependencyGraph::MarkForInstantiation(tagSYMBOL *sym)
     if (SSMarkIsInstantiate(sym) && g_WorkQueue.value)
         MarkEdgeCompleted(0, sym);
 }
-
-bool MTDependencyGraph::MarkFirstInitializerReady();
