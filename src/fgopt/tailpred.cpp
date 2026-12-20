@@ -14,16 +14,17 @@ struct tagBLOCK {
 unsigned char __fastcall FgEliminateTailRecursionInBlock(tagFUNC *f, tagBLOCK *b);
 
 // @ 0x10189260 open frame: the original realigns the stack and accumulates in all of ebx
-// The original realigns the stack (push ebp / and esp,-8) and keeps the accumulator in
-// the full ebx with movzx/and ebx,1; ours uses only bl and needs no frame. The loop body matches.
+// A 32-bit accumulator makes the movzx/or ebx and the trailing and ebx,1 match. The only
+// remaining difference is the double-aligned frame (push ebp / mov ebp,esp / and esp,-8),
+// which no source under /Oy- produces; frame:align=on makes the build byte-exact.
 unsigned char __fastcall FgEliminateTailRecursionsInPredecessors(tagFUNC *f, tagBLOCK *b)
 {
-    unsigned char found = 0;
+    unsigned found = 0;
     PredNode *p = b->preds;
     while (p) {
         PredNode *next = p->next;
         found |= FgEliminateTailRecursionInBlock(f, p->block);
         p = next;
     }
-    return found;
+    return found & 1;
 }
