@@ -1,3 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 1017deb0  open  78% frame: whole body; every instruction matches except original aligns esp to 8 bytes with a push ecx slot and splits the loop test
+10180cf0  open  96% frame: layout 0,2,3,11,12,13,16,17,18,4,5,6,1/7,8,14,9,10,15 lacks one push ecx; padding moves the EBX/ESI saves too early.
 101e0ba0  open  regalloc: the original keeps the search key in edi and the entry pointer in ecx, the build swaps them
