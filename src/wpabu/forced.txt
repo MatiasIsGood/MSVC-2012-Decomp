@@ -4,6 +4,8 @@ wpabu/usedef.cpp  ?WpaBUAddUse@@YIXPAUtagSYM@@PAVTuple@@@Z  1009b680  0,1,2,4,3
 wpabu/restrict.cpp  ?WpaBottomUpSetSymNoRestrict@@YIXPAUtagSYM@@PAVTuple@@W4WPA_PHASE@@@Z  100ceaf0  0,1,3,2
 wpabu/address_chain.cpp  ?WpaBUSetNotRestrictAddrExprChain@@YIXPAVTuple@@0W4WPA_PHASE@@@Z  10101b60  0,5,6,1,2,8,3,4,7
 wpabu/restrict.cpp  ?WpaSideEffectOfCalleeKnown@@YIHPAVTuple@@@Z  1016a550  0,2,3,4,1
+wpabu/caller_marks.cpp  ?WpaBUMarkCallerPrecision@@YIXPAUtagCALLGRAPHNODE@@H@Z  10199d00  0,2,3,4,9,5,6,8,10,11,1,7
 wpabu/propalloca.cpp  ?WpaBUPropagateAlloca@@YIXPAUtagCALLGRAPHNODE@@@Z  1019d1f0  0,6,1,2,5,7,9/3,4,8; codemotion L7#1 off
 wpabu/temp_sdsu.cpp  ?WpaBUIsTempSDSU@@YIHPAVTuple@@@Z  1019ff30  0,3,10,11,1/9,2,4,5,6,7,8
+wpabu/caller_marks.cpp  ?WpaBUSetUnoptimizedCaller@@YIXPAUtagCALLGRAPHNODE@@@Z  101a4d70  0,1,2,9,10,11,3,4,7,8/5,6; shrinkwrap off
 wpabu/noaliveptr.cpp  ?WpaBUInstrHasNoAlivePtrResults@@YIHPAVTuple@@@Z  101acad0  0,7,8,10,11,1,2,3,4,5,6,9
