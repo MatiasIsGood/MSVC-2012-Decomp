@@ -12,7 +12,7 @@ marker may record how close it is (`open 36% frame: ...`, tools/check.py --recor
 It counts when it is at least STEP points above main's figure for that function, or, for a function main has no
 marker for at all, when a whole body (not `partial:`) reaches FIRST percent. A `forced` marker says that the function is byte-exact with
 the block order it gives forced inside c2 (and any other lines it names). This program has no patched c2: it checks that
-the function is `layout` (with other lines: that it builds), and
+the function builds, and
 fails on every new or changed claim unless --forced-proven says they were proven: the pull-request workflow runs c2scope's
 tools/prove_layout.py on them first (docs/acceptance.md). A change that only touches comments (notes on open
 functions) needs no new match. --notes-only says that the caller has seen that; --cleanup that a maintainer allowed it.
@@ -94,9 +94,9 @@ def main():
             bad.append("%s: nothing in the build is 0x%08x %s" % (p, va, f.name))
             continue
         verdict, why = check.judge(image, f, code)
-        extra = state == "forced" and (markers.forced_parts(_note) or ("", []))[1]
-        # a forced marker with lines besides the block order: no layout check can see it, a maintainer proves it
-        true[va] = ("forced" if (verdict, state) == ("layout", "forced") or (extra and verdict == "differs") else
+        # what a forced marker claims only a forced build can show (prove_layout.py): the plain one may differ in more
+        # than the block order, also when the order is all that is forced (docs/acceptance.md, a dropped `xor eax, eax`)
+        true[va] = ("forced" if state == "forced" and verdict != "exact" else
                     "open" if verdict == "differs" else verdict)
         claim = markers.percent(_note) if state == "open" else None
         if claim is not None and verdict == "differs":

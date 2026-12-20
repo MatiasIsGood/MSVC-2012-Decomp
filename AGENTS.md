@@ -106,7 +106,9 @@ uv run tools/prove_layout.py 0x10153c20 --force layout:0,3,1,5,7,2/4,6 --force '
 It reads the block order off the original, forces it, and asks this project's own check whether the result is
 byte-exact. The numbers in the marker are our blocks in the original's order; after a slash, the ones in the cold area. `2~` means
 that block 2 tests its condition the other way round (`jne A; jmp B` for `je B; jmp A`).
-The pull-request check runs the same command on every new or changed `forced` marker (c2scope at a fixed commit, set up
+The plain build does not have to be `layout`: forcing the order can also bring back an instruction c2 left out, usually a
+second `xor eax, eax` (`docs/acceptance.md`). Give such an order with `--force layout:...`.
+The pull-request check runs the same command on every `forced` marker that is new or changed or stands in a file you changed (all of them when you change a header; c2scope at a fixed commit, set up
 from the compiler files it already has) and fails unless each one is byte-exact with its lines forced. Functions with rare blocks moved away work too: the comparison joins the cold piece.
 A marker may carry other c2force lines after the order (`forced 0,3,1,5,7,2/4,6; reg * ecx`): registers, spills,
 instruction order, inlining and the other choices the profile steers count, and so do `frame align pad` and `shrinkwrap off` (both below);

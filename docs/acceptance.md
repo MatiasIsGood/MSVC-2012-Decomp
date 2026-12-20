@@ -91,7 +91,8 @@ code (which free register, which block order, spill or not, which of two indepen
 not, share a value or not), with c2's own checks still in force. So the stock compiler's code for the same source does the
 same as the forced build, which is to say the source is right. Two kinds change what code does and never count: `fpreg`
 (an x87 value kept on the stack or stored has another precision) and `conv` (another calling convention, which callers
-would have to share). `tools/lib/markers.py` lists the kinds that count. The evidence that each kind keeps behaviour is
+would have to share). `tools/lib/markers.py` lists the kinds that count, `swap`
+among them (which of the two operands of a commutative operation c2 takes first). The evidence that each kind keeps behaviour is
 c2scope's tests, which run both versions and compare what they print; it is a test, not a proof.
 
 **The stack padding counts** (decided 2026-12-19). `frame align pad` gives a function the 4 unused bytes with which the
@@ -106,6 +107,14 @@ function does and what its callers see stay the same. Such a proof shows that th
 was built this way: where the original has no padding, the reason is not known. So `frame align pad` is tried first, and
 `shrinkwrap off` is for functions it does not make byte-exact. Only this whole line counts; `shrinkwrap REG entry`, which
 moves one register, does not.
+
+**The forced build decides, not the plain one** (decided 2026-12-20). A marker that gives only a block order used to need
+a plain build that is `layout`. The order can also change an instruction: c2 leaves out a second `xor eax, eax` when its
+block is reached by falling through from the `test eax, eax` / `je` that showed `eax` to be zero, and keeps it when the
+original's order puts a jump there. `WGFindLoop` (0x10199320) is 2 bytes short as compiled and byte-exact with
+`layout:0,3,1,2,4,5`. So a block order is judged as the other lines are: the build with the marker's lines forced has to be
+byte-exact. The plain build no longer shows when such a function breaks, so the pull-request check also proves again
+every forced function of a source file that the pull request changes, and all of them when it changes a header.
 
 What is judgement here and not measurement: that the share of exact functions does not depend on who wrote the source;
 that block placement is most of what the profile changed for small functions and inlining most of it for large ones.
