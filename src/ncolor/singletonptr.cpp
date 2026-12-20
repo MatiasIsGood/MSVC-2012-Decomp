@@ -18,25 +18,26 @@ public:
     static tagBV **create_new_value();
 };
 
-tagBV **volatile NColPhysregOverlapsBvs;
-
 template<class T, rwlock *&Lock, class Init>
-struct SingletonPtr {
+class SingletonPtr {
+public:
+    T volatile value;
     operator T();
 };
+extern SingletonPtr<tagBV **, global_symtab_lock, InitNColPhsyregOverlapsBvs> NColPhysregOverlapsBvs;
 
-// @ 0x101080a0 open regalloc: the original uses ecx as the zero register for the two lock arguments and compares the global with an immediate; this build uses esi for that value. The lazy-init flow and the two loads of the volatile global agree.
+// @ 0x101080a0 forced 0,5,1,2,3,4; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 template<class T, rwlock *&Lock, class Init>
 SingletonPtr<T, Lock, Init>::operator T()
 {
-    if (!NColPhysregOverlapsBvs) {
+    if (!NColPhysregOverlapsBvs.value) {
         AutoWriteLock lock(Lock, 0, 0);
-        if (!NColPhysregOverlapsBvs)
-            NColPhysregOverlapsBvs = Init::create_new_value();
+        if (!NColPhysregOverlapsBvs.value)
+            NColPhysregOverlapsBvs.value = Init::create_new_value();
         if (lock.locked)
             lock.m_lock->Release();
     }
-    return NColPhysregOverlapsBvs;
+    return NColPhysregOverlapsBvs.value;
 }
 
-template struct SingletonPtr<tagBV **, global_symtab_lock, InitNColPhsyregOverlapsBvs>;
+template class SingletonPtr<tagBV **, global_symtab_lock, InitNColPhsyregOverlapsBvs>;

@@ -1,6 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100f5dd0  open  other: the original reserves the last IfileCopyToBufferOrFile argument with push ecx instead of push 0
-100fd7c0  open  frame: the original reserves an extra word and leaves the lock constructor's file and line arguments uninitialized
 101007e0  open  78% schedule: one byte: the store is [edx+eax] here where the original has [eax+edx]; the
 10136150  open  91% regalloc: count and sym swap esi and edi; forcing both still leaves byte comparisons instead of movzx and dword comparisons
 101361b0  open  74% frame: switch restores movzx and dec but the eight-byte-aligned frame and local word are missing
@@ -12,5 +11,3 @@
 101d1950  open  other: the original keeps a 4-byte stack home for `str` (push ecx / leave); the build has no frame
 101d1980  open  regalloc: the original computes &sym in eax and pushes a dead ecx as MSILInit's flag before
 101d1ab0  open  schedule: same reorder as LtcgPromoteObj (ctor args pushed from esi instead of ecx, the head
-101d1b20  open  schedule: the original pushes ecx for the lock ctor's file/line, saves map to esi
-101d1c10  open  schedule: the original pushes uninitialised ecx as the lock ctor's file/line, duplicates the

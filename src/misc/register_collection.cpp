@@ -89,7 +89,7 @@ void MscCollectRegsKilledByInstr(Tuple *instr, tagFUNC *func, tagBV *regs, int *
     }
 }
 
-// @ 0x1016d460 open 95% frame: call spills at -8 instead of -4 and the original leaves the status argument unused
+// @ 0x1016d460 open 95% frame: even with dead=3 for MscCollectRegsKilledByInstr and dead=0 for CanWriteRealValue, the setter holds the node across the guard and spills regs, moving call to -8
 void MscCollectRegsKilledByTailcall(Tuple *call, tagFUNC *func)
 {
     if (!MscCanCollectInterProcRegInfo(func))

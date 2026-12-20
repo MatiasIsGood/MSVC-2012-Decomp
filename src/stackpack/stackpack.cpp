@@ -52,7 +52,7 @@ void StackPack::FreeLocals(tagFUNC *func)
     StkInitAllocation(func);
 }
 
-// @ 0x1017c6a0 open other: the original reserves AllocateAutomatics' unused argument with push ecx and omits the final this reload
+// @ 0x1017c6a0 forced conv ?AllocateAutomatics@StackPack@@AAEXPAUtagFUNC@@@Z dead=1; conv ?StkAllocateLocals@StackPack@@AAEXPAUtagFUNC@@H@Z dead=0
 void StackPack::StkBuildFreshStack(tagFUNC *func, int)
 {
     FreeLocals(func);

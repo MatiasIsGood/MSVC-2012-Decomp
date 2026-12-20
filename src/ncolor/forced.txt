@@ -24,6 +24,7 @@ ncolor/pointreaches.cpp  ?NColPointReachesPoint@@YIHII@Z  100c9ff0  0,1,2,3,5,4
 ncolor/killpoints.cpp  ?NColSetKillPoints@@YIXPAUtagNCOLLIFETIME@@II@Z  100ca260  0,4,1,2,3,5; reg node edx
 ncolor/loadinterf.cpp  ?NColPhysregLoadInterf@@YIHPAUtagNCOLLIFETIME@@PAUtagNCOLLOAD@@I@Z  100ca2d0  0,6,7,1,5,9,10,2,3,4,8
 ncolor/check.cpp  ?NColCheckForUncolored@@YIHIH@Z  100ca350  0,7,8,1,6,10,11,2,3,4,5,9
+ncolor/singletonptr.cpp  ??B?$SingletonPtr@PAPAUtagBV@@$E?global_symtab_lock@@3PAVrwlock@@AVInitNColPhsyregOverlapsBvs@@@@QAEPAPAUtagBV@@XZ  101080a0  0,5,1,2,3,4; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 ncolor/leaf_bits.cpp  ?NColDdsGetLeafBits@@YIIPAVTuple@@H@Z  1017a6c0  0,2,3,4,5,7,8,9,10,14,21,15,18,20,22,23,24,25,26,27,28,16,17~,11,13,1,6,19,12
 ncolor/ddsflags.cpp  ?NColDdsGetSymBits@@YIIPAUtagSYM@@@Z  1017a780  0,6,1,2,3,5,4,7
 ncolor/uses.cpp  ?NColDdsDeleteCand@@YIXPAUtagSYM@@@Z  1017ad50  0,2,1

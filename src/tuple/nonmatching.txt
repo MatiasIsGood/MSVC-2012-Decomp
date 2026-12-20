@@ -21,7 +21,6 @@
 10142010  open  81% frame: missing ebp frame and local word; mask seed in ebx instead of edi
 10146cd0  open  92% frame: byte-exact with diagnostic frame align on and layout 0,1,4,5,2,3; the original aligns esp down to eight bytes
 10157200  open  schedule: even with 0,1,5/3,2,4 the build loads item->next before comparing the setter
-1015d6d0  open  94% inline: LTCG drops both unused volatility arguments but links the TLS variable at a different displacement
 10178980  open  84% frame: omits the original ebp frame and spare stack word before saving esi and edi
 101863a0  open  74% regalloc: layout 0,2,5,3,4,1 with t162 in dl still merges the cl copy into the table lookup in al
 10197300  open  schedule: mov esi,edx precedes push edi instead of following it; the remaining instructions match

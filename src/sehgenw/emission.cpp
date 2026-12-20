@@ -39,7 +39,7 @@ int WvmEHIsUnmanaged(tagSYMBOL *sym)
 
 extern TupleType g_103fa150;
 
-// @ 0x101b3230 open frame: the original reserves a stack word and pushes ecx for the unused extra operand
+// @ 0x101b3230 forced frame align pad; conv ?MakeSwitch@Tuple@@SIPAV1@KVTupleType@@PAV1@11P6IX11@Z1@Z dead=4
 Tuple *ExceptMakeScopeExit(void (*insert)(Tuple *, Tuple *), Tuple *where, Tuple *target)
 {
     return Tuple::MakeSwitch(0x551, g_103fa150, 0, target, 0, insert, where);
