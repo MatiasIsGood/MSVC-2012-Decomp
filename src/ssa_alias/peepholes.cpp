@@ -142,7 +142,7 @@ int SsaOptHshInstr(Tuple *t);
 tagOPTRENAME *SsaOptPushDefRename(Tuple *t, SSA_CONTEXT ctx, Tuple *t2, int hash, tagBLOCK *block);
 void SsaThreadKillActions(Tuple *t, tagOPTRENAME *renamed, int flag);
 
-// @ 0x101e6040 open frame: the original saves edi in the prologue, the build saves it just before its first use
+// @ 0x101e6040 forced shrinkwrap off
 void SsaOptRenameOperation(Tuple *t, tagBLOCK *block)
 {
     if (SsaOptIgnoreOperation(t))
@@ -353,7 +353,7 @@ int SsaOptHshEa(Tuple *t)
 }
 
 // @ 0x101e5b10 open other: large instruction hash function with many opcode cases not yet reconstructed
-int SsaOptHshInstr(Tuple *t) { return 0; }
+__declspec(noinline) int SsaOptHshInstr(Tuple *t) { return 0; }
 
 // 0x101e5640 SsaGoptPopTup: not yet reconstructed (MSVC name-compression mismatch prevents declaring the exact symbol)
 

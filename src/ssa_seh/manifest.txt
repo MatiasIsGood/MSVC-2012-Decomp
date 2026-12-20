@@ -1,5 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
-ssa_seh/seh.cpp  ?SsaAccumulate@@YIXPAVTuple@@PAPAUtagTUPLELIST@@PAH@Z  101e4d40
-ssa_seh/seh.cpp  ?SsaDefIsTryWithExcept@@YIHPAUtagREGION@@PAPAU1@@Z  101e4ea0
-ssa_seh/seh.cpp  ?SsaDefIsTryWithFinally@@YIHPAUtagREGION@@PAPAU1@@Z  101e4ec0
-ssa_seh/seh.cpp  ?SsaTryRegionLCA@@YIHPAVTuple@@00@Z  101e55b0
+ssa_seh/seh.cpp  ?SsaAccumulate@@YIXPAVTuple@@PAPAUtagTUPLELIST@@PAH@Z  101e4d40  ltcg
+ssa_seh/seh.cpp  ?SsaDefIsTryWithExcept@@YIHPAUtagREGION@@PAPAU1@@Z  101e4ea0  ltcg
+ssa_seh/seh.cpp  ?SsaDefIsTryWithFinally@@YIHPAUtagREGION@@PAPAU1@@Z  101e4ec0  ltcg
+ssa_seh/seh.cpp  ?SsaTryRegionLCA@@YIHPAVTuple@@00@Z  101e55b0  ltcg

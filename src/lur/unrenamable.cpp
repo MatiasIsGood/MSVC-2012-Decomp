@@ -21,21 +21,17 @@ struct LurState {
 
 } // namespace
 
-// @ 0x1008b300 open layout: the profiled build inverts the leaf-compare branch (je to the secondary-IV call), tests the chain at the top of the loop and merges into the shared epilogue with `inc eax`; this compiler branches past the call, rotates the loop and materialises the return value with xor/inc
+// @ 0x1008b300 forced 0,1,2,6,3,5,7,9,10,4,8
 int __fastcall LurIsUnrenamableIV(Tuple *t, tagLOOP *loop)
 {
     LurState *lur = (LurState *)loop->lur;
     Tuple *candidate = lur->field_48;
     if (candidate && Tuple::CmpLeafs(t, candidate) == 0)
         return 0;
-    SecondaryIV *sec = (SecondaryIV *)loop->field_44;
-    for (;;) {
-        if (!sec)
-            return 0;
-        if (Tuple::CmpLeafs(t, sec->primary) == 0) {
-            if (!LurCanRenameSecondaryIV((tagSEC *)sec))
-                return 1;
-        }
-        sec = sec->next;
+    for (SecondaryIV *sec = (SecondaryIV *)loop->field_44; sec; sec = sec->next) {
+        if (Tuple::CmpLeafs(t, sec->primary) == 0 &&
+            !LurCanRenameSecondaryIV((tagSEC *)sec))
+            return 1;
     }
+    return 0;
 }

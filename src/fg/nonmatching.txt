@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100470c0  open  layout: the original moves the transfer-target, new-label and jump blocks into the cold area; the build keeps them inline
 100471f0  open  other: the build merges the two cold PogoFgAirlockCount paths and keeps the arc weights in registers; the original's [ebp-8]/[ebp-0xc] weights, InsertBefore/FgInsertBlock pair and the FgMakeGoto tail are present
-10048d00  open  96% layout: registers and size now the original's (Unlink's body above); the original puts the opcode-0x547 test with Unlink/Free in a cold block and the false return inline
 10048d50  open  layout: the instructions match but the build keeps the compiler-phase branch inline while the original moves it to the cold area
 10049be0  open  layout: the PGO copies of the arc's pogo fields are cold blocks in the original; the build keeps them inline, and its stack slots and register assignment differ
 1004b190  open  regalloc: the build keeps oldNext in a stack slot and uses different registers
@@ -16,7 +15,6 @@
 100b71c0  open  layout: the original keeps the loop-numbering and pogo blocks out of line; the build emits them inline with different stack slots
 100b7280  open  layout: the original moves the PGO field copy and the fresh-arc allocation into cold blocks and uses six stack words; the build keeps both inline
 101068b0  open  other: the build merges the two node-allocation paths and the cold Pogo hook is reached directly; the original keeps [ebp-8]/[ebp-4] and two separate allocation blocks
-10106a70  open  other: the build delays the next arc load until after the comparison and keeps the target in eax rather than esi
 101070e0  open  other: the build drops the dead ecx push and folds the kind dispatch differently; the TLS line stores and the FgAddArc/FgSplitBlock paths are present but placed differently
 10107f20  open  layout: the Pogo branch is in a cold piece at the end of the original
 10108620  open  layout: the original moves the tls != 0 branch and both delete calls into cold blocks; the build keeps them inline and assigns the two loops to different registers

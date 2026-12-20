@@ -55,22 +55,25 @@ int __fastcall ThreeByteVexNeeded(Tuple *t, unsigned char x)
 }
 
 struct tagSYMBOL;
-struct DATABUF { void __fastcall FixX8664Offset(unsigned long, tagSYMBOL *); };
-extern __declspec(thread) unsigned long tls_115d4;
-extern __declspec(thread) unsigned short tls_115d8;
-extern __declspec(thread) unsigned short tls_115da;
-extern __declspec(thread) DATABUF *tls_115dc;
+struct DATABUF { void __thiscall FixX8664Offset(unsigned long, tagSYMBOL *); };
+struct FixupState {
+    unsigned long offset;
+    short type;
+    unsigned short kind;
+    DATABUF *buf;
+};
+extern __declspec(thread) FixupState tls_115d4;
 extern __declspec(thread) unsigned long tls_58f8;
 extern __declspec(thread) unsigned long tls_115d0;
 
 // Set up the relocation fixup state for the current instruction.
-// @ 0x10250a40 open other: the compiler's push/pop scratch allocation differs
+// @ 0x10250a40 exact
 void __fastcall sub_10250a40(unsigned long off, tagSYMBOL *sym, unsigned short x, unsigned short)
 {
-    tls_115d4 = off;
-    tls_115d8 = x;
-    tls_115da = x;
-    tls_115dc->FixX8664Offset(off, sym);
+    tls_115d4.offset = off;
+    tls_115d4.type = x;
+    tls_115d4.kind = 4;
+    tls_115d4.buf->FixX8664Offset(off, sym);
     tls_115d0 = tls_58f8;
     tls_58f8 = 0;
 }

@@ -1,0 +1,2 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+switchmd/twolevel.cpp  ?SwMdTwoLevelJumpTable@@YIHPAVTuple@@@Z  10155540  0,1,2,3,4,5,6,7,8,9,11,12,13,14,10

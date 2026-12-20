@@ -9,5 +9,6 @@ optimize/isdataref.cpp  ?OptIsDataRef@@YIHPAVTuple@@@Z  10170220  0,2,7,8,3,4,5,
 optimize/equaltrees.cpp  ?OptAreEqualTrees@@YIHPAVTuple@@0@Z  10170b80  0,3,4,1,2
 optimize/hasconst.cpp  ?OptHasConst@@YIPAVTuple@@PAV1@@Z  101a4c00  0,4,5,1,2,3,6,7,8
 optimize/source_tree.cpp  ?OptChangeSrcType@@YIXPAVTuple@@VTupleType@@@Z  101a84f0  frame align pad
+optimize/pushshortconv.cpp  ?OptPushShortConvertWayDown@@YIPAVTuple@@PAV1@0@Z  101b07d0  0,6,1,2,4,5,3; frame align pad; shrinkwrap off
 optimize/popopr_ltcg.cpp  ?OptPopOpr@@YIXPAVTuple@@00@Z  101ddd50  frame align pad
 optimize/opt.cpp  ?OptRemoveLengthenShorten@@YIXPAVTuple@@0@Z  101de130  shrinkwrap off

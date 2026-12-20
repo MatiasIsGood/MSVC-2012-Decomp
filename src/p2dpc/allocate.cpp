@@ -34,8 +34,11 @@ GroupSharedSymMap *__cdecl sub_102268d0()
     return p;
 }
 
-// @ 0x10226920 open other: the original uses an overflow-checking multiply (or 0x80000000 into the size), this build just shifts n
-unsigned short *__cdecl sub_10226920(unsigned n)
+inline void *__cdecl operator new[](unsigned size) { return getmem(8, size); }
+
+// @ 0x10226920 forced order 0 3 < 2
+unsigned short *__fastcall sub_10226920(unsigned n)
 {
-    return (unsigned short *)getmem(8, n * 2);
+    unsigned short *p = new unsigned short[n];
+    return p;
 }

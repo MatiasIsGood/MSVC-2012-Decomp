@@ -70,20 +70,21 @@ void FgTakenNotTaken(tagBLOCK *block, tagARC **taken, tagARC **notTaken)
     }
 }
 
-// @ 0x10106a70 open other: the build delays the next arc load until after the comparison and keeps the target in eax rather than esi
+// @ 0x10106a70 forced 0,1,4,5,2,3
 void FgDeleteArcBlks(tagBLOCK *from, tagBLOCK *to, tagFUNC *func)
 {
     tagARC *arc = from->outgoing;
     if (!arc)
         return;
+    tagARC *next;
     do {
-        tagARC *next = arc->nextOut;
+        next = arc->nextOut;
         if (arc->destination == to) {
             GrDeleteEdge((tagGRAPH *)func->graph, (tagGRAPHEDGE *)arc);
             return;
         }
         arc = next;
-    } while (arc);
+    } while (next);
 }
 
 // @ 0x1017e5b0 forced frame align pad

@@ -10,6 +10,8 @@ lur/rename.cpp  ?LurNothingToRename@@YIHPAUtagLOOP@@@Z  1008a4c0  0,3,6,4,5,7,8,
 lur/renamable.cpp  ?LurTupIsPrimaryOrRenamableSecondary@@YIHPAVTuple@@PAUtagLOOP@@@Z  1008a560  0,1,2,3,5,9,6,7,8,4,11,10; reg t194 eax
 lur/small.cpp  ?LurCanRenameSecondaryIV@@YIHPAUtagSEC@@@Z  1008a5c0  0,1,3,4,2
 lur/small.cpp  ?LurSymsEqual@@YIHPAUtagSYM@@0@Z  1008ab20  0,3,4,1,2
+lur/unrenamable.cpp  ?LurIsUnrenamableIV@@YIHPAVTuple@@PAUtagLOOP@@@Z  1008b300  0,1,2,6,3,5,7,9,10,4,8
+lur/findrename.cpp  ?LurFindInIvRenameHash@@YIPAUtagSYM@@PAU1@W4SR_Action@@@Z  1008f5d0  0,5,6,1,2,7,9,8,3,4
 lur/reduction.cpp  ?LurUnrollReduction@@YIXPAUtagFUNC@@PAUtagLOOP@@@Z  1016ff90  0,2,3,1
 lur/uppercheck.cpp  ?LurGenUpperCheck@@YIPAVTuple@@PAPAV1@PAV1@_JH@Z  10172840  frame align pad
 lur/stride_t113.cpp  ?LurLinearStrideOverhead@@YIHPAVTuple@@PAUtagLOOP@@@Z  10172e00  0,1,2,6,7,9,3,4,5,8
@@ -25,6 +27,7 @@ lur/rotate.cpp  ?LurGetRotateOpcode@@YIGHH@Z  1019bbc0  0,1,2,4,3,6,7/5
 lur/insert.cpp  ?LurInsertTreeForSrc@@YIXPAVTuple@@0@Z  1019c620  0,1,3,4,2
 lur/unroll_t110.cpp  ?LurCompletelyUnroll@@YIHPAUtagLOOP@@_J@Z  101a0370  0,1,2,3,4,5,7,6
 lur/classifywhile.cpp  ?LurClassifyWhile@@YIHPAUtagLOOP@@_J11@Z  101a50b0  0,1,3,2
+lur/sdumove.cpp  ?LurSduMoveTreeBefore@@YIXPAVTuple@@0PAUtagBLOCK@@@Z  101aa3a0  0,1,2,4,5,6,3
 lur/consttype.cpp  ?LurMakeConstWithType@@YIPAVTuple@@PAV1@VTupleType@@@Z  101aef50  0,1,3,2
 lur/newblock.cpp  ?LurNewBlock@@YIPAUtagBLOCK@@PAUtagFUNC@@PAU1@1@Z  101b2e80  frame align pad
 lur/blocks.cpp  ?LurDeriveBlock@@YIPAUtagBLOCK@@PAVTuple@@@Z  101d20f0  0,2,1,3

@@ -6,8 +6,8 @@ struct tagILMAP {
 extern "C" __declspec(dllimport) int *__cdecl _errno(void);
 
 short __fastcall shread(tagILMAP *);
-__declspec(noreturn) void __fastcall assert(char const *, short);
-#define CHECK(e) ((e) ? (void)0 : assert(#e, 0x161))
+__declspec(noreturn) void __fastcall assert(unsigned short const *, int);
+#define CHECK(e) ((e) ? (void)0 : assert((const unsigned short *)#e, 0x161))
 unsigned short *__fastcall __NMSG_TEXT(unsigned);
 __declspec(noreturn) void __fastcall io_fatal(int, unsigned short *, unsigned short *);
 
@@ -41,14 +41,21 @@ __declspec(noreturn) void __fastcall ilmap_error(unsigned short *msg, unsigned c
     io_fatal(0x53, __NMSG_TEXT(0xd3), msg);
 }
 
-// @ 0x101edf30 open regalloc: the original keeps the map in ebx and the length in edi/esi, this build swaps those
-// registers; the assert string is g_1001a6b8, whose contents are not in the public tables
+// @ 0x101edf30 forced prio _map$1 first; reg _map$1 ebx
+// The assert string is g_1001a6b8, whose contents are not in the public tables.
+extern "C" const unsigned short g_1001a6b8[];
 short __fastcall lsread(tagILMAP *map, char *buf, int)
 {
     short n = (short)shread(map);
-    CHECK(n <= 0x1020);
-    for (short i = 0; i < n; ++i)
-        *buf++ = (char)*map->p++;
+    int m = n;
+    if (m > 0x1020)
+        assert(g_1001a6b8, 0x161);
+    for (short i = 0; i < m; ++i) {
+        char c = (char)*map->p;
+        ++map->p;
+        *buf = c;
+        ++buf;
+    }
     return n;
 }
 

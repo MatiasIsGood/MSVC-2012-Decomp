@@ -1,6 +1,23 @@
+// build: ltcg
 // The SEH/SSA passes: detecting try regions and write-through scalars.
 #include "ssa_seh.h"
 #include "fleet/warn_s075.h"
+
+// The whole-program link sees that this leaves edx alone, so callers keep their second argument in edx
+// across the call. This is the real body (rgn.cpp).
+__declspec(noinline) int __fastcall RgnIs1DominatedBy2(tagREGION *a, tagREGION *b)
+{
+    if (!a || !b)
+        return 0;
+    do {
+        if (a == b)
+            return 1;
+        a = a->parent;
+        if (a == b)
+            return 1;
+    } while (a);
+    return 0;
+}
 
 // @ 0x101e4ea0 exact
 int __fastcall SsaDefIsTryWithExcept(tagREGION *r, tagREGION **out)
@@ -53,14 +70,12 @@ int __fastcall SsaTryRegionLCA(Tuple *t1, Tuple *unused, Tuple *t2)
     return 0;
 }
 
-// @ 0x101e53b0 open other: the original keeps c in edx across the helper calls and uses branchy returns
+// @ 0x101e53b0 forced 0,2,3,4,1,5
 int __fastcall SsaReachesThroughHandler(tagREGION *a, tagREGION *b, tagREGION *c)
 {
-    if (c != RgnFindContainingHandler(b))
+    if (RgnFindContainingHandler(b) != c)
         return 1;
-    if (!RgnIs1DominatedBy2(b, c))
-        return 1;
-    if (!RgnIs1DominatedBy2(a, c))
+    if (RgnIs1DominatedBy2(b, c) && !RgnIs1DominatedBy2(a, c))
         return 1;
     return 0;
 }

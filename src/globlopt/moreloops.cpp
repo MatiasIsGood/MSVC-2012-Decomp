@@ -1,8 +1,28 @@
 // Assorted loop-optimisation helpers.
-#include "globopt.h"
+
+// Tuple::Copy's pool argument is a tagMEMPOOL enum in the public symbol, not the int of the shared header.
+enum tagMEMPOOL { MP_HEAP = 0 };
 
 struct tagBV;
+struct tagBLOCK;
 struct tagSBVNEXTPOS { char pad[12]; };
+
+class Tuple {
+public:
+    char pad_0[4];                              // vtable
+    Tuple *next;                                // +4
+    int opcode;                                 // +8
+    char pad_c[0x34 - 0xc];
+    Tuple *dst;                                 // +0x34
+    static Tuple *Copy(Tuple *t, tagMEMPOOL pool);
+};
+
+#pragma pack(push, 1)
+struct tagSYM {
+    char pad_0[0x20];
+    unsigned field_20;                          // flags
+};
+#pragma pack(pop)
 
 struct tagLOOP {
     int field_0;
@@ -22,7 +42,7 @@ unsigned long SbvNextEx(tagBV *bv, tagSBVNEXTPOS *pos);
 tagSYM *SymKeyToSym(unsigned key);
 void SbvOr(tagBV *a, tagBV *b);
 unsigned char LoptIsInductionVariable(Tuple *t);
-void *getmem(unsigned, unsigned);
+char *getmem(unsigned, unsigned);
 
 struct LoopBlock {
     char pad_0[4];
@@ -36,7 +56,8 @@ struct LoopBlock {
 
 struct InitNode {
     InitNode *next;                             // +0
-    char pad_4[0x3c - 4];
+    Tuple *tuple;                               // +4, the saved tuple copy
+    char pad_8[0x3c - 8];
     void *field_3c;                             // +0x3c
 };
 
@@ -53,7 +74,7 @@ struct AlterState {
 };
 extern __declspec(thread) AlterState tls_alter;
 
-// @ 0x1015dd10 open schedule: the original starts the scan at the first tuple and iterates until the list tail; this build starts one tuple later and the compiler emitted a different prologue and loop test
+// @ 0x1015dd10 forced 0,5,1,4,2,3,6; frame align pad
 void LoptSaveInitInfo(tagLOOP *loop)
 {
     LoopBlock *b = (LoopBlock *)loop->field_10;
@@ -61,10 +82,9 @@ void LoptSaveInitInfo(tagLOOP *loop)
     while ((char *)t != (char *)b->last) {
         if (t->opcode == 0x510) {
             if (LoptIsInductionVariable((Tuple *)t->dst)) {
-                InitNode *node = (InitNode *)getmem(8, 0xc);
-                Tuple *copy = Tuple::Copy(t, 0);
-                *((Tuple **)((char *)node + 4)) = copy;
-                node->field_3c = loop->field_3c;
+                InitNode *node = (InitNode *)getmem(0xc, 8);
+                node->tuple = Tuple::Copy(t, MP_HEAP);
+                node->next = (InitNode *)loop->field_3c;
                 loop->field_3c = node;
             }
         }

@@ -549,14 +549,12 @@ void __fastcall PogoOptMergeSEHRegions(tagFUNC *func)
     RgnWalkRegionBoundaries(func, PogoOptStartSEHRegion, PogoOptEndSEHRegion, 0, 0, 0);
 }
 
-// @ 0x102161a0 open regalloc: the original stores an immediate 0 into the two tails, the build reuses esi (which is 0 at that point)
+// @ 0x102161a0 forced 0,5,1,3,2,4,6
 void __fastcall PogoOptSplitTraces(tagTRACE *t, tagTRACE **live, tagTRACE **dead)
 {
     tagTRACE **dp = dead;
     tagTRACE **lp = live;
-    for (;;) {
-        if (!t)
-            break;
+    while (t) {
         if (PogoOptTraceIsDead(t)) {
             *dp = t;
             dp = (tagTRACE **)t;

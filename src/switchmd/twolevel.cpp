@@ -1,5 +1,5 @@
 // Two-level jump table decision.
-// @ 0x10155540 open schedule: val/seen loads and the count increment are scheduled differently, and the zero flag test uses dl instead of an immediate 0
+// @ 0x10155540 forced 0,1,2,3,4,5,6,7,8,9,11,12,13,14,10
 class Tuple {
 public:
     char pad[0x24];
@@ -15,8 +15,7 @@ struct CaseNode {
     int field_14;
     Tuple *t;
 };
-extern int tls_index;
-extern "C" unsigned long __readfsdword(unsigned long);
+extern __declspec(thread) int tls_dd08;
 
 int __fastcall SwMdTwoLevelJumpTable(Tuple *t)
 {
@@ -29,14 +28,12 @@ int __fastcall SwMdTwoLevelJumpTable(Tuple *t)
 
     int count = 0;
     CaseNode *first = (CaseNode *)p->field_40;
-    if (first) {
-        Tuple *seen = first->t;
-        val = first->field_14;
+    for (node = first; node; node = node->next) {
+        Tuple *seen = node->t;
+        val = node->field_14;
         if (seen->field_24 == 0) {
-            for (node = first; node; node = node->next) {
-                ++count;
-                seen->field_24 = one;
-            }
+            ++count;
+            seen->field_24 = one;
         }
     }
     val += one - ((CaseNode *)p->field_40)->field_10;
@@ -44,9 +41,7 @@ int __fastcall SwMdTwoLevelJumpTable(Tuple *t)
         return 0;
     unsigned scaled = (unsigned)val * 4;
     unsigned limit = (unsigned)val + (count + 4) * 4;
-    unsigned idx = tls_index;
-    char *tls = *(char **)(__readfsdword(0x2c) + idx * 4);
-    if (*(int *)(tls + 0xdd08) != 0)
+    if (tls_dd08 != 0)
         limit += 0x19;
     return limit < scaled;
 }

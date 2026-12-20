@@ -6,6 +6,7 @@ dpcdbg/debug_symbols.cpp  ??0DPCDebugSSymbols@DebugInfoClasses@@QAE@XZ  1023dc40
 dpcdbg/local_sym_info.cpp  ??0LocalSymInfo@@QAE@ABU0@@Z  1023dd10
 dpcdbg/b_singletonptr_paud3dcompilerblobfuncshandle_e_g_1023dd30.cpp  ??B?$SingletonPtr@PAUD3DCompilerBlobFuncsHandle@@$E?global_symtab_lock@@3PAVrwlock@@AUInitD3DCompilerBlobFuncsHandle@@@@QAEPAUD3DCompilerBlobFuncsHandle@@XZ  1023dd30  ltcg /Ob1 /Oy /EHs-c-
 dpcdbg/hard_functions.cpp  ??MBytecodeRange@DebugInfoClasses@@QBE_NABU01@@Z  1023dd80
+dpcdbg/hard_functions.cpp  ??MTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@QBE_NABU012@@Z  1023dda0
 dpcdbg/memory_stream.cpp  ?AddRef@CMemoryIStream@@UAGKXZ  1023de90  /O2
 dpcdbg/addsymtagmapping_1023deb0.cpp  ?AddSymTagMapping@CDPCDbgInfoGenerator@DebugInfoClasses@@AAEXIJ@Z  1023deb0
 dpcdbg/memory_stream.cpp  ?Clone@CMemoryIStream@@UAGJPAPAUIStream@@@Z  1023df20  /O2
@@ -13,6 +14,7 @@ dpcdbg/memory_stream.cpp  ?Commit@CMemoryIStream@@UAGJK@Z  1023e140  /O2
 dpcdbg/code_loc.cpp  ?Compare@HLSLCodeLoc@@SIHABU1@0@Z  1023e150
 dpcdbg/info_generator.cpp  ?EmitDebugInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@QAEXXZ  1023e670
 dpcdbg/findgroupsharedsym_1023e700.cpp  ?FindGroupSharedSym@GroupSharedSymMap@@QAEPAUtagSYM@@PAE@Z  1023e700
+dpcdbg/debug.cpp  ?GenerateGroupSharedLocalSym@CDPCDbgInfoGenerator@DebugInfoClasses@@IAEXKUCV_LVARFLAGS@@GGPBD@Z  1023ecf0  /Zc:wchar_t- /GS /Oi
 dpcdbg/generatelocalsym_1023ee70.cpp  ?GenerateLocalSym@CDPCDbgInfoGenerator@DebugInfoClasses@@IAEXGKUCV_LVARFLAGS@@PBD@Z  1023ee70  /GS
 dpcdbg/generatesym_1023f030.cpp  ?GenerateSym@CDPCDbgInfoGenerator@DebugInfoClasses@@IAEXGPBUSYMTYPE@@@Z  1023f030
 dpcdbg/getglobalsyminfo_1023f9b0.cpp  ?GetGlobalSymInfo@HLSLDbgInfo@DebugInfoClasses@@QAEPBUDATASYMHLSL@@PBE@Z  1023f9b0

@@ -3,10 +3,12 @@ fg/labels_t191.cpp  ?FgMakeLabelInBlock@@YIPAVTuple@@PAUtagSYMBOL@@PAUtagBLOCK@@
 fg/blocks.cpp  ?FgInsertBlock@@YIPAUtagBLOCK@@PAUtagFUNC@@PAU1@PAVTuple@@2@Z  10045860  0,2,1; frame align pad
 fg/make_branch.cpp  ?FgMakeGoto@@YIPAVTuple@@PAV1@0@Z  10048440  frame align pad
 fg/transfer_t192.cpp  ?FgIsTransferTarget@@YIPAVTuple@@PAV1@0@Z  100485d0  0,9,10,12,13,1,8,2,3,4,5,6,7,11
+fg/removelabel.cpp  ?FgRemoveLabelIfUnused@@YIEPAVTuple@@@Z  10048d00  0,1,2,3,6,7,8,9,4,5
 fg/loops.cpp  ?FgLoopRecog@@YIXPAUtagFUNC@@H@Z  10081e10  frame align pad
 fg/dominator.cpp  ?FgFreeDomInfoGraph@@YIXPAUtagFLOWGRAPH@@@Z  10083950  0,1,2,3,4,6,7,8,5
 fg/queries.cpp  ?FgFindBlock2@@YIPAUtagBLOCK@@HPAU1@@Z  10084760  0,4,5,1,7,9,2,6,8,3
 fg/deleteblock.cpp  ?FgDeleteBlock@@YIXPAUtagFUNC@@PAUtagBLOCK@@@Z  100b70d0  0,1,2,4,5,6,7,8,3~; frame align pad
+fg/queries.cpp  ?FgDeleteArcBlks@@YIXPAUtagBLOCK@@0PAUtagFUNC@@@Z  10106a70  0,1,4,5,2,3
 fg/addarc.cpp  ?FgAddArc@@YIPAUtagARC@@PAUtagFUNC@@PAUtagBLOCK@@1@Z  10106bd0  0,2,3,1; frame align pad
 fg/queries.cpp  ?FgFindLastTuple@@YIPAVTuple@@PAUtagBLOCK@@@Z  10107210  0,2,1,3
 fg/numblocks.cpp  ?FgNumberBlocksDFO@@YIXPAUtagFUNC@@@Z  101087a0  0,2,3,1,4,5,6,8/7

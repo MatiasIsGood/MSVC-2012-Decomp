@@ -10,6 +10,7 @@ ssapeepscommon/definitions.cpp  ?CleanSsaBaseSet@@YIII@Z  1013f760  0,2,3,1
 ssapeepscommon/worklist.cpp  ?MatchPattern1@PpSsaFoldMemOpEqNS@@YI_NPAVTuple@@0AAPAV2@@Z  10185960  0,1,3,4,2
 ssapeepscommon/pattern.cpp  ?MatchPattern2@PpSsaFoldMemOpEqNS@@YI_NPAVTuple@@0AAPAV2@@Z  10185990  frame align pad
 ssapeepscommon/worklist.cpp  ?MatchPattern3@PpSsaFoldMemOpEqNS@@YI_NPAVTuple@@0@Z  101859d0  0,1,3,4,2; reg t131 edx
+ssapeepscommon/propagate.cpp  ?PpCanPropagateForwardStep@@YIHPAVTuple@@PAUtagBLOCK@@@Z  10191de0  0,2,6,3,4,8,10,11,5,9,1,7
 ssapeepscommon/replacespecificdst.cpp  ?PpSsaTupReplaceSpecificDst@@YIXPAVTuple@@00@Z  1019e550  0,1,2,3,4,5,7,6
 ssapeepscommon/definitions.cpp  ?PpSsaTupRemoveSrc@@YIXPAVTuple@@0@Z  1019e5b0  frame align pad
 ssapeepscommon/data.cpp  ?CleanSsaAddToSetData@@YIXIPAVTuple@@@Z  101a05d0  reg _copy$1 edi; reg t142 eax; reg t141 eax

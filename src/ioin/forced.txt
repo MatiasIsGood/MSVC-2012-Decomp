@@ -6,3 +6,4 @@ ioin/shread.cpp  ?shread@@YIFPAUtagILMAP@@@Z  10130090  0,1,3,2
 ioin/zsread.cpp  ?zsread@@YIXPAUtagILMAP@@PADH@Z  10187bf0  0,1,2,3,5/4
 ioin/encoded_values.cpp  ?primtype_read@@YIIPAUtagILMAP@@@Z  10197950  0,1,3,4,6,5/2; reg map edx; prio map first; reg prefix ebx; reg ch#2 cl; reg ch#3 ch; speed off
 ioin/encoded_values.cpp  ?int64read@@YIXPAUtagILMAP@@PAJ1@Z  1019f000  0,2,3,1; reg low edx; prio low first; reg ch cl; speed off
+ioin/io.cpp  ?lsread@@YIFPAUtagILMAP@@PADH@Z  101edf30  prio _map$1 first; reg _map$1 ebx

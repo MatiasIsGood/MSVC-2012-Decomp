@@ -8,13 +8,18 @@ struct ReaderState {
     char field_8[0x848];
     tagMOD *module;
 };
-extern __declspec(thread) ReaderState tls_8;
+// The thread's block has eight bytes before the compiler's context at offset 8 (?tlsContext@@3UCContext@@A).
+struct ThreadBlock {
+    int field_0[2];
+    ReaderState state;
+};
+extern __declspec(thread) ThreadBlock tls_0;
 
-static __forceinline tagMOD *CurrentModule()
+static __forceinline ReaderState *CurrentState()
 {
-    ReaderState *state = &tls_8;
+    ReaderState *state = &tls_0.state;
     __assume(state != 0);
-    return state->module;
+    return state;
 }
 
 struct tagRICHTYPE {
@@ -40,11 +45,11 @@ namespace TypeSystem {
 }
 void RdrMatchArgument(tagILTREE *, tagRICHTYPE *&);
 
-// @ 0x10135040 open 85% layout: forcing state and the kind test to ecx leaves a different back edge in the underlying-type walk
+// @ 0x10135040 forced 0,1,2,3~,5,7,4~,6
 tagRICHTYPE *RdrGetStaticType(tagILTREE *tree)
 {
     TreeData *data = tree->data;
-    tagRICHTYPE *entry = TypeSystem::GetType(CurrentModule(), data->typeIndex);
+    tagRICHTYPE *entry = TypeSystem::GetType(CurrentState()->module, data->typeIndex);
     if (data->typeIndex < 0x1000 || !entry)
         return 0;
     tagRICHTYPE *type = entry->type;
@@ -82,7 +87,7 @@ tagTUPSTACK *RdrRevArgs(tagTUPSTACK *args)
     if (!rest)
         return args;
     tagTUPSTACK *reversed = 0;
-    if (CurrentModule()->flags & 2) {
+    if (CurrentState()->module->flags & 2) {
         Tuple *intrinsic = Tuple::FindPrev(args->tail, 0x12);
         if (intrinsic && intrinsic->intrinNum == 0x220) {
             first = args;

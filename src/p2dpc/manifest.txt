@@ -49,6 +49,8 @@ p2dpc/intrinsic.cpp  ?IsDPWrappedIntrinsic@@YIHPAVTuple@@@Z  10234920  ltcg
 p2dpc/misc_s015.cpp  ?IsTuplePtr@DPCCodeEmitter@@KIHPAVTuple@@@Z  10234b10
 p2dpc/emit.cpp  ?LoopFastOptCheckNests@DPCCodeEmitter@@QAEXPAUtagLOOP@@@Z  10234c60
 p2dpc/marksym.cpp  ?MarkSymToDeclCallback@DPCCodeEmitter@@KIXPAUtagSYMWALKDATA@@@Z  102352f0
+p2dpc/emit.cpp  ?NewLine@TextBuffer@DPCCodeEmitter@@QAEXXZ  10235350
+p2dpc/includeopen.cpp  ?Open@IntrinsicsIncludeHandler@@UAGJW4_D3D_INCLUDE_TYPE@@PBDPBXPAPBXPAI@Z  10235380
 p2dpc/populate.cpp  ?PopulateSym@PointsToAnalysis@@CIXPAUtagSYM@@@Z  102353f0
 p2dpc/propagate.cpp  ?PropagateAddrOfForMBSyms@PointsToAnalysis@@CIXPAUtagSYM@@0PATAddrOf@1@@Z  10235f90
 p2dpc/com.cpp  ?Release@IntrinsicsIncludeHandler@@UAGKXZ  102365f0  /O2

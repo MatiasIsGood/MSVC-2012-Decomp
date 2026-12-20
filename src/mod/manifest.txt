@@ -12,6 +12,7 @@ mod/ssr.cpp  ?ModCheckLocalGlobalSsr@@YIPAUtagSYMBOL@@PAU1@@Z  101d72c0
 mod/nametab.cpp  ?ModDeleteSsrInNameSymtab@@YIXPAUtagSYMBOL@@@Z  101d72e0
 mod/find.cpp  ?ModFindL2GlobDefSymByName@@YIPAUtagSYMBOL@@PAD@Z  101d7340  /Oi
 mod/corsig.cpp  ?ModGetCorSigInTable@@YIPAUtagCORSIG@@PAUtagSYMBOL@@HPAUtagMOD@@@Z  101d76d0
+mod/merge.cpp  ?ModIsNativeAndManagedPointersToMembers@@YIHPAUtagSYMBOL@@0@Z  101d7780
 mod/merge.cpp  ?ModManagedGlobalRefLinkWithNativeOnlyGlobalDef@@YIHPAUtagSYMBOL@@@Z  101d77d0
 mod/ssr.cpp  ?ModRemoveFromSsrList@@YIXPAUtagSYMBOL@@@Z  101d7830
 mod/symlist.cpp  ?ModWalkToBeEmittedSyms@@YIXP6IXPAUtagSYMBOL@@@Z@Z  101d79e0
