@@ -1,11 +1,14 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 btopt/issunflower.cpp  ?BtIsSunflower@btopt@@AAEH_K0@Z  100425d0  0,1,2,4,3
+btopt/intervals.cpp  ?BtIsSunflowerOffsetAtFirstArg@btopt@@AAEH_K0@Z  10042610  0,1,3,2
 btopt/bitmasks.cpp  ?bitMasks@@YI_KHH@Z  10042670  0,1,3,2
 btopt/less.cpp  ?less@btopt@@AAEH_J0@Z  10043210  0,4,5,3,6,8,7,1,2~
+btopt/intervals.cpp  ?addNewInterval@btopt@@AAEPAUINTERVAL_LIST@@_J00PAU2@@Z  10043240  0,4,1,2,3; swap 21; speed off
 btopt/lesseq.cpp  ?lesseq@btopt@@AAEH_J0@Z  100432c0  0,4,5,3,6,7,8,1,2~
 btopt/splitcost.cpp  ?BtEstimateSplitCodeCost@btopt@@AAEFXZ  100436b0  0,3,5,6,1,2,4
 btopt/intervalcost.cpp  ?getIntervalCost@btopt@@AAEHUINTERVAL@@@Z  100438c0  0,1,2,3,4,5,7,6,8
 btopt/poweroftwo.cpp  ?isPowerOfTwo@btopt@@AAEH_K@Z  10044730  0,1,3,4,2
 btopt/blocklabel.cpp  ?BtGetBlkLabel@@YIPAVTuple@@PAUtagBLOCK@@@Z  10044760  0,2,1
+btopt/intervals.cpp  ??0btopt@@QAE@PAUtagFUNC@@@Z  10102b70  0,4,1,2,3,5,7,6; reg f ebx; reg block edi; speed off
 btopt/btopt.cpp  ?getArcMatchingFirstIdx@btopt@@AAEPAUtagARC@@KK@Z  101c2ed0  reg t141 eax; reg t140 ecx; reg t145 edx
 btopt/btopt.cpp  ?setPogoInfo@btopt@@AAEXPAVTuple@@_J1H@Z  101c2fa0  frame align pad
