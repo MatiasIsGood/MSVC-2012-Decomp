@@ -1,4 +1,8 @@
-#include "fleet/p2dpc_s016.h"
+struct tagSYM { char pad[0xc]; unsigned int f0c; };
+class Tuple;
+enum BASE_TYPE_ID_TYPE { BT_VOID = 0, BT_FLOAT, BT_INT, BT_UINT, BT_BOOL, BT_DOUBLE };
+
+struct __declspec(align(8)) ptrInfo { char pad[8]; };
 
 extern "C" void *__fastcall sub_102342d0();
 
@@ -7,9 +11,15 @@ struct GlobalGetter {
     void *field_8c;
 };
 
-struct Sym { char pad[0xc]; unsigned int f0c; };
+class DPCCodeEmitter {
+protected:
+    template <int N> int GenNoOp(unsigned int a, const ptrInfo &pi, Tuple *t, unsigned int b,
+                                 BASE_TYPE_ID_TYPE type, unsigned int c);
+    static unsigned GetSymHLSLSize(tagSYM *s);
+    static unsigned GetTupHLSLSize(Tuple *t);
+};
 
-// @ 0x10227c70 open 97% schedule: logic read off the targets (pass 9: equal -> 1; the sizes come from pi and t); left the load of &pi, hoisted above the branch here and repeated in each branch in the original
+// @ 0x10227c70 forced reg t167 ecx
 template <int N>
 int DPCCodeEmitter::GenNoOp(unsigned int a, const ptrInfo &pi, Tuple *t, unsigned int b,
                             BASE_TYPE_ID_TYPE type, unsigned int c)
@@ -25,7 +35,7 @@ int DPCCodeEmitter::GenNoOp(unsigned int a, const ptrInfo &pi, Tuple *t, unsigne
         if (!info[0] || !info[1])
             r = 1;
     } else {
-        Sym *s = *(Sym **)((char *)&pi + 0x20);
+        tagSYM *s = *(tagSYM **)((char *)&pi + 0x20);
         unsigned sa = GetSymHLSLSize(s);
         unsigned ta = GetTupHLSLSize(t);
         if (sa < ta)

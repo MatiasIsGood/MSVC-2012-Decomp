@@ -528,16 +528,17 @@ struct EHMarker {
     int kind;
 };
 
-// @ 0x101f1da0 open layout: the original places the -1 and +1 epilogue blocks in the other order
+// @ 0x101f1da0 exact
 int __cdecl MSILEHMarkerSort(const void *pa, const void *pb)
 {
     const EHMarker *a = (const EHMarker *)pa;
     const EHMarker *b = (const EHMarker *)pb;
     if (a->field_0 != b->field_0) return a->field_0 - b->field_0;
     int result;
-    if (a->kind == 7 || b->kind == 0) result = 1;
-    else if (b->kind == 7 || a->kind == 0) result = -1;
-    else result = (b->kind != 5) * 2 - 1;
+    if (a->kind == 7 || b->kind == 0)
+        result = -1;
+    else
+        result = (b->kind == 7 || a->kind == 0) ? 1 : (b->kind != 5) * 2 - 1;
     return result;
 }
 

@@ -34,13 +34,14 @@ protected:
 };
 
 // A node of the list that holds the elements: the value at 0x08.
-template <class Val> struct _List_val : public _List_simple_types<Val> {
+template <class Val> class _List_val : public _List_simple_types<Val> {
+public:
     struct _Node {
         _Node *_Next, *_Prev;                          // 0x00, 0x04
         Val _Myval;                                    // 0x08
     };
 };
-template <class Val> class _List_iterator {};
+template <class Val> class _List_iterator { void *_Ptr; };
 
 template <class Val> class _List_const_iterator : public _String_const_iterator<_String_val<_Simple_types<char> > > {
     typedef _String_const_iterator<_String_val<_Simple_types<char> > > _Mybase;
@@ -64,9 +65,10 @@ public:
     typedef typename Traits::key_type key_type;
     typedef typename Traits::value_type value_type;
     typedef typename Traits::const_iterator const_iterator;
+    typedef pair<_List_iterator<_List_val<_List_simple_types<value_type> > >, bool> insert_result;
     const_iterator end() const { return const_iterator(_Myhead); }
     const_iterator lower_bound(const key_type &key) const;
-    pair<_List_iterator<typename Traits::value_type>, bool> insert(value_type &&value);
+    insert_result insert(value_type &&value);
 };
 }
 
@@ -97,10 +99,9 @@ unsigned StringOffsetMap::Lookup(const char *text) const
 }
 
 // Put the string in the map with its offset. The map keeps a copy of the string of its own.
-// @ 0x1018d400 open 95% frame: the original reserves 0x14 bytes of frame and takes the result pair of insert at
-// [ebp - 0x10]; this build reserves two pushed slots and passes the dead argument area ([ebp + 0xa]) for the result
+// @ 0x1018d400 forced frame align pad
 void StringOffsetMap::Insert(const char *text, unsigned offset)
 {
     char *copy = pstrdup(text, MEMPOOL_4);
-    offsets.insert(std::make_pair(copy, offset));
+    StringOffsets::insert_result inserted = offsets.insert(std::make_pair(copy, offset));
 }

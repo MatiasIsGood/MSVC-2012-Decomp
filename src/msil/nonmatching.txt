@@ -50,7 +50,6 @@
 101ff0c0  open  -
 101ff160  open  other: 577-byte call lowering; CIL scope/callsite struct layout and ~11 callees unknown
 101ff400  open  -
-101ff4a0  open  schedule: the original reserves a stack slot with push/mov for the TupleType argument, the build pushes it directly
 101ff4d0  open  regalloc: the original spills the first operand to [ebp-8] and builds the TupleType argument with a reserve-and-store pair; this build keeps it in a register
 101ff5a0  open  -
 101ff600  open  other: the metadata token lookup that builds a symbol is not fully reconstructed

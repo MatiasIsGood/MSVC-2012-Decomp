@@ -26,8 +26,8 @@ template<class T, class A> class list {
     typedef _List_unchecked_const_iterator<_List_val<_List_simple_types<T> >, _Iterator_base0> Iterator;
     Iterator end;
     unsigned count;
-    template<class U> void _Insert(Iterator, U &&);
 public:
+    template<class U> void _Insert(Iterator, U &&);
     __forceinline void push_back(const T &item) { _Insert(end, item); }
 };
 }
@@ -50,15 +50,16 @@ void RunAfterBottomUpPassInitialize()
         GlobalCallGraphPass.value = Allocate<43, CallGraphPass>(CallGraphInstance);
 }
 
-// @ 0x10137590 open frame: the build omits the stack word below ebp and places the false return before the epilogue
+// @ 0x10137590 forced 0,1,3,2; frame align pad
 bool CallGraphPass::RegisterCallGraphSolver(CallGraphSolver *solver)
 {
     if (solver->field_10 > 0) {
         CallGraphSolver *registered = solver;
         solvers.push_back(solver);
         registered->field_8 = this;
-        return true;
+    } else {
+        return false;
     }
-    return false;
+    return true;
 }
 }

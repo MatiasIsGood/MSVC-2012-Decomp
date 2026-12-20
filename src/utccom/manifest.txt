@@ -68,6 +68,7 @@ utccom/accessors.cpp  ?FNative@XObjFile2@CC2@@UAGJPAH@Z  10224540
 utccom/accessors.cpp  ?ISection@XObjectContrib@CObjectContrib@@UAGJPAK@Z  10224620
 utccom/handlers.cpp  ?LoadPchObject@XObjHandler6@CC2@@UAGJPAGKK@Z  10224680
 utccom/accessors.cpp  ?Machine@XObjFile2@CC2@@UAGJPAG@Z  102246b0
+utccom/enum_next.cpp  ?Next@XEnumExternalFilenames@CEnumExternalFilenames@@UAGJKPAPAGPAK@Z  102247b0
 utccom/linkerror_accessors.cpp  ?Objtk1@XLinkError2@CLinkError@@UAGJPA_K@Z  102247d0
 utccom/linkerror_accessors.cpp  ?Objtk2@XLinkError2@CLinkError@@UAGJPA_K@Z  10224800
 utccom/obj.cpp  ?ObjtkFromSzSymbol@XCOFFObj@CC2@@UAGJPAUILinkDataRO@@PA_K@Z  10224830

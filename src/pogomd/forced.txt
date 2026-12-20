@@ -1,0 +1,2 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+pogomd/probe.cpp  ?PogoMdLegalize@@YIXPAVTuple@@@Z  1021df50  shrinkwrap off

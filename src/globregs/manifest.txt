@@ -2,6 +2,7 @@
 globregs/lists.cpp  ?GrgComputeMinimalSets@@YIXPAUtagFUNC@@@Z  1016b690
 globregs/extendliveness.cpp  ?CanExtendLiveness@@YIHKPAUtagBLOCK@@0@Z  1016ba50
 globregs/extendliveness.cpp  ?DoExtendLiveness@@YIXPAUtagBV@@PAUtagBLOCK@@1@Z  1016bee0
+globregs/immedhash.cpp  ?GrgAddToImmedHashTable@@YIPAUtagIMMEDHASH@@PAUtagSYM@@I@Z  10188e10
 globregs/lists.cpp  ?GrgIsDummyGlobreg@@YIHPAUtagSYM@@@Z  101a12e0
 globregs/newlifetime.cpp  ?NewLifetime@@YIHPAUtagSYM@@H@Z  101aa7e0
 globregs/lists.cpp  ?AddSymToList@@YIPAUtagSYM@@PAU1@0@Z  101ad3c0

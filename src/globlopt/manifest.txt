@@ -12,9 +12,11 @@ globlopt/getlists.cpp  ?LoptGetCandidate@@YIPAVTuple@@XZ  1015f3f0
 globlopt/ivctor.cpp  ??0IVCombineData@@QAE@PAVTuple@@@Z  1015f460  ltcg
 globlopt/lists.cpp  ?LoptAddCandidate@@YIXPAVTuple@@@Z  10160f60
 globlopt/lists.cpp  ?LoptAddScratch@@YIXPAVTuple@@@Z  10160fd0
+globlopt/cantpropsym.cpp  ?LoptCantCopyPropSym@@YIEPAUtagSYM@@@Z  10199ef0
 globlopt/loptstate.cpp  ?LoptTermFunc@@YIXPAUtagFUNC@@@Z  1019a750
 globlopt/livein.cpp  ?LoptIsLoopLiveIn@@YIEPAVTuple@@@Z  1019dc20
 globlopt/addrmode.cpp  ?LoptUpdateUseInAddressMode@@YIXPAVTuple@@00@Z  1019fe30
+globlopt/srccandidate.cpp  ?LoptSrcIsBadSRCandidateMul@@YIHPAVTuple@@@Z  101a5530
 globlopt/getinduc.cpp  ?LoptGetInduc@@YIPAU_induct@@PAUtagSYM@@PAVTuple@@K0@Z  101af120
 globlopt/init_type.cpp  ?LoptGetBlockMoveInitType@@YI?AVTupleType@@PAVTuple@@PAE@Z  101af820
 globlopt/hash.cpp  ?LoptAddToScalarReplaceHash@@YIXPAUtagSYM@@PAUtagHASHENTRY@@@Z  101b0ba0

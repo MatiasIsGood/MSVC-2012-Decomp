@@ -3,5 +3,4 @@
 101c0430  open  other: STL stream iteration and comparison; source shape not recovered
 101c04d0  open  frame: the original aligns esp to 8 and keeps the key at [esp+0xc]; the build uses a frame
 101c0660  open  schedule: the original pushes ecx first and loads tls_index before fs:[0x2c]
-101c06d0  open  frame: the original saves and restores ecx around the call; the build drops the dead pair
 101c0710  open  schedule: the original keeps the security cookie at [ebp-8] and the size constant at 0x412

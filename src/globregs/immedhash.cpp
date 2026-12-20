@@ -1,34 +1,21 @@
 // Immediate-value hash table of the global-register pass.
 
-extern int tls_index;
-extern "C" unsigned long __readfsdword(unsigned long offset);
-
 struct tagSYM;
 struct tagIMMEDHASH {
     tagIMMEDHASH *next;                             // 0x0
     tagSYM *sym;                                    // 0x4
     char pad_8[0x20];                               // 0x8
 };
-struct TlsState {
-    char pad_0[0xdfa0];                             // 0x0
-    tagIMMEDHASH *buckets[1];                       // 0xdfa0
-};
+extern __declspec(thread) tagIMMEDHASH *tls_dfa0[1]; // 0xdfa0 in the thread block
 
 char *__fastcall getmem(unsigned pool, unsigned size);
 
-__forceinline TlsState *getTls(unsigned int idx)
-{
-    TlsState **table = (TlsState **)__readfsdword(0x2c);
-    return table[idx];
-}
-
-// @ 0x10188e10 open regalloc: the body and TLS access match byte for byte except that the build puts the fs base in edi and the thread index in esi where the original does the reverse (mov edi,[tls_index] / mov esi,fs:[0x2c]); explicit __readfsdword, __declspec(thread), reordered loads, a forceinline helper taking the index and a volatile slot all chose the same registers
+// @ 0x10188e10 exact
 tagIMMEDHASH *__fastcall GrgAddToImmedHashTable(tagSYM *sym, unsigned int index)
 {
     tagIMMEDHASH *node = (tagIMMEDHASH *)getmem(8, 0x28);
-    TlsState *tls = getTls(tls_index);
-    node->next = tls->buckets[index];
-    tls->buckets[index] = node;
+    node->next = tls_dfa0[index];
+    tls_dfa0[index] = node;
     node->sym = sym;
     return node;
 }

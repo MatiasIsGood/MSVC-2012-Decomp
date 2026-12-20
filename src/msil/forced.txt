@@ -5,4 +5,5 @@ msil/helpers.cpp  ?MSILJmp@@YIXPAVTuple@@0@Z  101fe5d0  frame align pad
 msil/helpers.cpp  ?MSILLoadFieldA@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAV1@11@Z  101feac0  frame align pad
 msil/intrinsic.cpp  ?MSILLoadToken@@YIPAVTuple@@PAV1@00@Z  101feed0  frame align pad
 msil/branch_s025.cpp  ?MSILLoweredBranch@@YIPAVTuple@@KPAV1@0IPAUtagLABELOFFSETLIST@@@Z  101ff120  frame align pad
+msil/helpers.cpp  ?MSILLoweredUnary@@YIPAVTuple@@KPAV1@0H@Z  101ff4a0  frame align pad
 msil/helpers.cpp  ?MSILMakeSsrFromToken@@YIPAUtagSYMBOL@@PAUtagCILMETASCOPE@@K@Z  101ff580  frame align pad

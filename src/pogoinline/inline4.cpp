@@ -1,11 +1,11 @@
 // PGO inlining analysis (continued).
 #include "fleet/pogoinline_s056.h"
 
-// @ 0x10210a80 open    regalloc: /O1 omits the dead push/pop ecx that the 2005/2008 compiler emitted, and keeps the first pgd load in ecx rather than edx
+// @ 0x10210a80 forced frame align pad
 void __fastcall PogoInlineMarkDataAddrParam(tagCALLGRAPHNODE *node, unsigned long index, unsigned long bit)
 {
     if (node->pgd->field_48 == 0) {
-        node->pgd->field_48 = getmem(node->pgd->num_entries * 4, 0x14);
+        node->pgd->field_48 = getmem(0x14, node->pgd->num_entries * 4);
     }
     if (((tagBV **)node->pgd->field_48)[index] == 0) {
         tagBV *bv = BvAllocPbv((tagMEMPOOL)0x14);

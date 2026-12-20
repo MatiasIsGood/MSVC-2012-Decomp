@@ -39,7 +39,6 @@
 102053a0  open  other: lowers probes over a whole function; not reconstructed
 102054f0  open  other: measures block counts and marks labels hot or cold; not reconstructed
 102055c0  open  other: the original uses lea ecx,[ecx+0x50] for the nested this, the build uses add ecx,0x50
-10205600  open  schedule: the original pops esi in the final epilogue, the build pops it after reading PogoLogFile
 10205650  open  other: needs the Pogo database imports and tagMOD fields; not reconstructed
 10205710  open  regalloc: the original keeps the total in esi:edi and the probe in eax, the build swaps them
 10205750  open  other: needs PogoDb* imports and the override struct; not reconstructed

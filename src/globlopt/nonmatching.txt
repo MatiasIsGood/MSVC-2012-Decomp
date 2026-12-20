@@ -48,13 +48,11 @@
 10160e20  open  layout: the original moves the seven SbvTestBit/SbvSetBit cases into a cold piece; the build keeps them in line with a different loop rotation
 101935a0  open  schedule: the original walks the two instruction chains with edi/esi and keeps the bit-vector state in stack slots; the build differs in register allocation.
 10193a60  open  regalloc: the original keeps t in edx, one in ebx and src in esi; the build uses esi, edx and edi and merges the second kind test into a block.
-10199ef0  open  regalloc: the original reads sym->field_20 into edx first, then fs:[0x2c] into eax and __tls_index into ecx, adds 8 to the module base and reads the bitvector at +0xdd98. The build loads the index into edx, keeps fs:[0x2c] in ecx, saves esi, and folds 8+0xdd98 into one displacement. __declspec(thread) changes neither the folding nor the register order.
 1019ca10  open  schedule: the build rotates the work-list loop and merges the two ConsistencyType tests; the original keeps a separate delayed-add path
 1019cfc0  open  regalloc: right instructions and stack frame, but the compiler puts the use pointer in esi and the tuple in edi (the original has them the other way), and places the 0x510 block last
 1019d0f0  open  layout: the induction test is folded into setcc here, and the two return blocks are placed in the other order
 1019fe80  open  frame: the original reserves a second unused stack slot with push ecx and places the MakeDataAddr block in the cold area; no source form reproduces both
 101a4b80  open  regalloc: the original keeps t in ebx and the return slot in edi, does add eax,8 and puts the 0xad test in a cold block; the build swaps the registers and folds the offset.
-101a5530  open  regalloc: the original keeps the masked size as a 16-bit value in dx and saves esi at the start of the second block; this build zero-extends size into edx (extra movzx) and saves esi after the null test
 101a6260  open  regalloc: the original keeps the loop block in edi and computes its range with lea edx+0x1c; this build reloads the block into a different register and orders the stores differently
 101a62d0  open  regalloc: the original keeps the loop block in ebx and the use/def range in esi/edi and pushes ebx as a call argument; this build recomputes the range from ecx and rotates the registers
 101a6480  open  regalloc: the build spills the regenerated tuples in a different order; the original keeps the candidate in ebx and reuses [ebp-0x10] as the return value

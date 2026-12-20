@@ -6,7 +6,6 @@
 100e5950  open  other: the original's late block at 0x100e59c4 picks the related node and writes the out parameter; the compiler here folds the availability test differently and cannot keep the distance result in the same registers, so the fallback paths do not come out byte-exact.
 100e5a30  open  78% layout: whole body; profile places the rare operand/condition checks cold and keeps separate cmp/jae range tests instead of lea/cmp folding
 100e5d80  open  other: the original walks both operand chains inline and computes the final index with a neg/sbb/and shift from the two memory flags; this source expresses both walks as one helper, so the register assignment and the branch shape of the tail differ.
-100e5f30  open  regalloc: the original loads fs:[2c] into eax and __tls_index into ecx; every source form here emits the two loads in the opposite registers. The loop body and the final clear otherwise match byte for byte.
 100e5f70  layout  -
 100e6460  layout  -
 100e6520  open  layout: the original's rare opcode cases live in a cold area reached through a jump table; this source keeps every case in one switch, so the block placement cannot match without forcing the layout.

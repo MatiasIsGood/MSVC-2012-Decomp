@@ -188,7 +188,7 @@ extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned n);
 struct SsaTls {
     char pad_11460[0x11460];
     void **table1;                                    // 0x11460
-    char pad_11464[4];
+    SsaKillObject **killObjects;                      // 0x11464
     char **table2;                                    // 0x11468
     char pad_11498[0x11498 - 0x1146c];
     int limit;                                        // 0x11498
@@ -240,19 +240,17 @@ struct ScalarList {
 int ItfPartialInterf(Tuple *a, Tuple *b);
 tagSYM *SsaOptUnaliasedScalarSym(Tuple *t);
 
-// @ 0x101e58c0 open layout: the original keeps the early-exit epilogue within the function, the build moves it to a cold block afterward
+// @ 0x101e58c0 exact
 void SsaKillCurrentUnaliasedScalars(Tuple *t)
 {
     int hash = SsaOptHshLeaf(t);
-    SsaKillObject *obj = tls_11464[hash];
-    ScalarList *p = 0;
-    if (obj && obj->child) {
+    SsaKillObject *obj = tls_0.killObjects[hash];
+    if (obj && obj->child)
         SsaOptKillWith(obj->child);
-        p = (ScalarList *)SsaOptUnaliasedScalarSym(t)->field_c;
-    }
+    ScalarList *p = (ScalarList *)SsaOptUnaliasedScalarSym(t)->field_c;
     while (p) {
         int h2 = SsaOptHshLeaf(t);
-        SsaKillObject *obj2 = tls_11464[h2];
+        SsaKillObject *obj2 = tls_0.killObjects[h2];
         if (obj2 && ItfPartialInterf((Tuple *)obj->field_4[1], (Tuple *)obj2->field_4[1]))
             SsaOptKillWith(obj2->child);
         p = p->field_10;

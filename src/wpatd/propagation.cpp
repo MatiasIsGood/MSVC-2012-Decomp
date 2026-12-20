@@ -84,21 +84,18 @@ int WpaTDLeafHasMemRefAlignInfo(Tuple *leaf, unsigned char *alignment)
 }
 
 // Alignment is encoded as one plus the exponent, with zero for unknown.
-// @ 0x1007ad00 open schedule: the compiler rotates the second loop and reloads the exponent through al instead of directly into bl
+// @ 0x1007ad00 forced 0,1,2,5,6,3,4,7,9,8
 unsigned char WpaTDConvertIntValToAlign(__int64 value)
 {
     unsigned bits = 0;
     for (unsigned limit = 32; limit; limit >>= 1)
         ++bits;
-    unsigned char alignment = (unsigned char)(bits + 1);
-    for (;;) {
-        if (alignment <= 1)
-            return 0;
+    for (unsigned char alignment = (unsigned char)(bits + 1); alignment > 1; --alignment) {
         unsigned char exponent = alignment - 1;
         if (value % ((__int64)1 << exponent) == 0)
             return alignment;
-        alignment = exponent;
     }
+    return 0;
 }
 
 // @ 0x1007a2c0 forced 0,4,1,3,2; frame align pad

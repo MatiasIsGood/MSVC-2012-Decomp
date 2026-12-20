@@ -10,6 +10,7 @@ lur/tree.cpp  ?LurInsertTree@@YIXPAVTuple@@@Z  1019c600
 lur/negate.cpp  ?LurNegate@@YIPAVTuple@@PAV1@@Z  101ab710
 lur/push.cpp  ?LurListPush@@YIXPAVTuple@@0PAPAUtagCONS_CELL@@@Z  101ac260
 lur/candidates.cpp  ?LurPushBMoveCandidate@@YIXPAVTuple@@PAUtagBLOCK@@PAPAUtagCONS_CELL@@@Z  101acb10
+lur/loops2.cpp  ?LurBlockDominatesAllExits@@YIHPAUtagBLOCK@@PAUtagLOOP@@@Z  101d1f20
 lur/loops_t109.cpp  ?LurBlockOutside@@YIPAUtagBLOCK@@PAUtagLOOP@@PAU1@@Z  101d1f60
 lur/loops.cpp  ?LurContainedInNests@@YIHPAUtagLOOP@@0@Z  101d2070
 lur/loops2.cpp  ?LurFindInsertionPoint@@YIPAVTuple@@PAUtagLOOP@@@Z  101d2570

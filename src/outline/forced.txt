@@ -1,2 +1,3 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+outline/volatile.cpp  ?OtlMakeVolatile@@YIXPAVTuple@@0@Z  101def90  0,9,1,2,3,4,5,6,7,8,10; frame align pad
 outline/record.cpp  ?OtlRecordOutlineEntry@@YIPAUtagSYMBOL@@PAU1@PADH@Z  101df1f0  frame align pad

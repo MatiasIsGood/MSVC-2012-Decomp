@@ -22,7 +22,7 @@ struct VolBlock {
 };
 #pragma pack(pop)
 
-// @ 0x101def90 open schedule: the build rotates the outer loop (checks at the bottom with cmp/jne); the original keeps the check at the top with a jmp back, and saves esi in the prologue
+// @ 0x101def90 forced 0,9,1,2,3,4,5,6,7,8,10; frame align pad
 void __fastcall OtlMakeVolatile(Tuple *ta, Tuple *tb)
 {
     VolTuple *a = (VolTuple *)ta;
@@ -35,12 +35,10 @@ void __fastcall OtlMakeVolatile(Tuple *ta, Tuple *tb)
         if (outer->flags & 1) {
             inner = outer->dst;
             while (inner) {
-                if (((1 << inner->opcode) & 6) != 0) {
-                    VolBlock *blk = (VolBlock *)inner->field_24;
-                    if (blk->kind != 3) {
-                        inner->field_1c |= 0x100;
-                        Tuple::Volatilize((Tuple *)outer, 1);
-                    }
+                VolBlock *blk = (VolBlock *)inner->field_24;
+                if (((1 << inner->opcode) & 6) == 0 || blk->kind != 3) {
+                    inner->field_1c |= 0x100;
+                    Tuple::Volatilize((Tuple *)outer, 1);
                 }
                 inner = inner->next;
             }

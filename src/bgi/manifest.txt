@@ -7,6 +7,7 @@ bgi/analysis.cpp  ?CollectCatchObjects@@YIXPAUtagSYMBOL@@@Z  101c5f00
 bgi/predicates.cpp  ?ColorMemoryFunctionName@@YIPBDHW4PadType@@@Z  101c63f0
 bgi/lists.cpp  ?Contains@@YIHPAU_tag_NSYMLIST@@PAUtagSYMBOL@@@Z  101c6810  ltcg
 bgi/functions.cpp  ?HasEmptyBody@@YIHPAUtagFUNC@@@Z  101c6dd0
+bgi/security.cpp  ?InsertSecuritySideEffect@@YIXPAUtagFUNC@@PAVTuple@@@Z  101c7840
 bgi/lists.cpp  ?InsertSymbol@@YIXPAU_tag_NSYMLIST@@PAUtagSYMLIST@@@Z  101c78b0  ltcg
 bgi/lists.cpp  ?InsertSymbolTail@@YIXPAU_tag_NSYMLIST@@PAUtagSYMBOL@@@Z  101c78d0  ltcg
 bgi/functions.cpp  ?IsBlockBoundary@@YIHPAVTuple@@@Z  101c8700

@@ -59,7 +59,6 @@
 101ae450  open  schedule: the two reallocations keep the old byte count in a stack slot here
 101e5640  open  other: the two walks over a tuple's sources and its dst, and the SsaGoptPopDef calls, are reconstructed, but the kind/opcode tables and the carry of the returned value differ
 101e57b0  open  frame: the original saves ebx in the prologue, the build saves it just before its first use
-101e58c0  open  layout: the original keeps the early-exit epilogue within the function, the build moves it to a cold block afterward
 101e5950  open  other: Lopt rename function with RegAttrib table not yet reconstructed
 101e5b10  open  other: large instruction hash function with many opcode cases not yet reconstructed
 101e5e20  open  other: unaliased-use inclusion walk not yet reconstructed

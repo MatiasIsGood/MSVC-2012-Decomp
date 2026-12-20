@@ -53,13 +53,13 @@ void __fastcall PogoMdFunctionInit(tagFUNC *func)
     SbvSetBit(tls_119dc, 0x161);
 }
 
-// @ 0x1021df50 open regalloc: the original saves ebx, esi and edi in the prologue; this build saves them at first use.
+// @ 0x1021df50 forced shrinkwrap off
 void __fastcall PogoMdLegalize(Tuple *t)
 {
-    __int64 value = 0;
-    tagPROBEINFO *info = 0;
     if (t->kind != 0x11)
         return;
+    __int64 value = 0;
+    tagPROBEINFO *info = 0;
     if (t->field_3c == 0 && t->opcode != 0x54d) {
         if ((unsigned)t->opcode <= 0x5bb)
             return;
@@ -68,9 +68,9 @@ void __fastcall PogoMdLegalize(Tuple *t)
         unsigned op = t->opcode;
         if (op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af)
             return;
-        if (t->field_28 != 0)
-            return;
     }
+    if (t->field_28 != 0)
+        return;
     info = PogoSetBranchInfo(t, (POGOBRANCHTYPE)3, 0);
     if (tls_1073c != 2)
         return;

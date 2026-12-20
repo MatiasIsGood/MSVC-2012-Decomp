@@ -2,18 +2,17 @@
 #include "fleet/pogo_s021.h"
 
 // Finish a module's profile processing.
-// @ 0x10205600 open schedule: the original pops esi in the final epilogue, the build pops it after reading PogoLogFile
+// @ 0x10205600 forced shrinkwrap off
 void __fastcall PogoModuleDone(int finish)
 {
     volatile int *flagp = (volatile int *)&PogoMasterFlag.value;
     int flag = *flagp;
-    if (flag == 1) {
-        if (!finish)
-            PogoCgWriteCallGraph();
+    if (flag == 1 && !finish) {
+        PogoCgWriteCallGraph();
         flag = *flagp;
-        if (flag == 2 && finish)
-            PogoDbCloseFunction();
     }
+    if (flag == 2 && finish)
+        PogoDbCloseFunction();
     if (PogoLogFile.value) {
         void *f = PogoLogFile.value;
         fclose((FILE *)f);

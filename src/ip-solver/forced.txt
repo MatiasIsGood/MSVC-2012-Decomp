@@ -1,6 +1,7 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 ip-solver/register.cpp  ?RunAfterBottomUpPassInitialize@InterProceduralSolver@@YIXXZ  10136410  frame align pad
 ip-solver/allocate.cpp  ??$Allocate@$0CL@VCallGraphPass@InterProceduralSolver@@AAV?$AccessControlled@PAVCallGraph@@VValidateNoWorkerWrite@@@@@@YIPAVCallGraphPass@InterProceduralSolver@@AAV?$AccessControlled@PAVCallGraph@@VValidateNoWorkerWrite@@@@@Z  10136430  frame align pad
+ip-solver/register.cpp  ?RegisterCallGraphSolver@CallGraphPass@InterProceduralSolver@@QAE_NPAVCallGraphSolver@2@@Z  10137590  0,1,3,2; frame align pad
 ip-solver/worklist.cpp  ??8iterator@UniqueCallGraphNodeList@InterProceduralSolver@@QBE_NABU012@@Z  10137ee0  0,1,3,4,2
 ip-solver/worklist.cpp  ?pop@iterator@UniqueCallGraphNodeList@InterProceduralSolver@@QAEPAUtagCALLGRAPHNODE@@XZ  10137f00  reg t135 eax
 ip-solver/worklist.cpp  ?IsEntryPoint@CallGraphPass@InterProceduralSolver@@QBE_NPAUtagCALLGRAPHNODE@@@Z  101383f0  0,2,3,1

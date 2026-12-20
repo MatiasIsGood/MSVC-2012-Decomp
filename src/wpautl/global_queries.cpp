@@ -26,11 +26,13 @@ extern __declspec(thread) int tls_dd00, tls_dcf4;
 int WpaSymbolCanBeGlobConst(tagSYMBOL *);
 unsigned SSGetIsWpaNoConst(tagSYMBOL *);
 
-// @ 0x10181510 open regalloc: the linked code uses lea ecx from eax; forcing eax still leaves add followed by mov
+// @ 0x10181510 exact
 tagSSRTREE *WpaGet_SS_EEIPKILLEDSAFEGLOBS(tagSYMBOL *sym)
 {
-    if (CGnodes.value && !tls_dd00 && sym && (sym->attributes & 0x8000))
-        return sym->entry->info.get_ipKilledSafeGlobs();
+    if (CGnodes.value && !tls_dd00 && sym && (sym->attributes & 0x8000)) {
+        tagCALLGRAPHNODE *node = sym->entry;
+        return node->info.get_ipKilledSafeGlobs();
+    }
     return 0;
 }
 

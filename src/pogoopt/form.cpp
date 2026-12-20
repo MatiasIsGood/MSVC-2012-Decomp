@@ -22,7 +22,7 @@ tagTRACE *__fastcall PogoOptBuildRuns(tagFUNC *);
 extern char g_1003ca58;
 extern __declspec(thread) int tls_107c8;
 
-// @ 0x10213fc0 open regalloc: two bytes differ (the final free's push/pop pair), otherwise byte-exact with the right TLS relocations
+// @ 0x10213fc0 exact
 void __fastcall PogoOptCodeMotion(tagFUNC *func)
 {
     __int64 total;
@@ -31,8 +31,8 @@ void __fastcall PogoOptCodeMotion(tagFUNC *func)
         PogoOptTotalTaken(func, 0, total);
         PogoOptPeeps(func);
         PogoOptBuildRuns(func);
-    }
-    if (tls_1073c) {
+        if (!tls_1073c)
+            return;
         PogoOptTotalTaken(func, &g_1003ca58, total);
         PogoOptBranchPairPeep(func);
     }

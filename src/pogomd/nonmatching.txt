@@ -8,7 +8,6 @@
 1021dc20  open  other: MakeDataAddr's opcode comes from SymAddressOpcode through a moved index.
 1021dc80  open  other: the many helper calls need the profile's register allocation to line up.
 1021ddc0  open  other: the original keeps several probe values in callee-saved registers across calls.
-1021df50  open  regalloc: the original saves ebx, esi and edi in the prologue; this build saves them at first use.
 1021e000  open  other: the outgoing arguments for MakeIntConst and MakeUnary are shared through one stack area.
 1021e050  open  other: MakeSym's TupleType argument is stored through a pushed scratch slot in the original.
 1021e160  open  other: PogoEmitTemplateData's result is kept live in a specific register across calls.
