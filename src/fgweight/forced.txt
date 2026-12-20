@@ -1,0 +1,2 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+fgweight/findloop.cpp  ?WGFindLoop@@YIPAULoopExitStruct@@PAUtagLOOP@@@Z  10199320  0,3,1,2,4,5

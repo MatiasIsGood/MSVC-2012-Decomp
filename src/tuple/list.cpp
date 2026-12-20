@@ -49,7 +49,7 @@ Tuple *Tuple::FindNextInstrSegment(Tuple *t)
     return 0;
 }
 
-// @ 0x100b4520 open other: the original sets eax to 0 again before the last ret, the build knows it is 0
+// @ 0x100b4520 forced 0,4,1,6,2,3,5
 Tuple *Tuple::FindPrevLabelOrInstr(Tuple *t)
 {
     for (t = t->prev; t; t = t->prev) {

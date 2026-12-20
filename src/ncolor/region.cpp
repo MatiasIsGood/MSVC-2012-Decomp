@@ -38,7 +38,7 @@ void NColTreeSortByRange(tagNCOLREGION **root, tagNCOLREGION *region)
         NColTreeSortByRange(&r->longer, region);
 }
 
-// @ 0x101874a0 open other: the original sets eax to 0 again before the last ret, the build knows it is 0
+// @ 0x101874a0 forced 0,3,4,1,2,5,6,7
 int NColHasComponents(Tuple *instr)
 {
     for (Tuple *t = instr->src; t; t = t->next) {

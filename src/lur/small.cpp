@@ -75,7 +75,7 @@ int LurIsInstrInLoop(tagLOOP *loop, Tuple *t)
     return LgIsParentLoop(((tagLOOPBLOCK *)t->field_2c)->loop, loop);
 }
 
-// @ 0x10087150 open other: same code, but after the loop the original sets eax to 0 again although the loop just found it 0 (the open item in docs/codegen.md); a while loop, a flag and a break did not keep it
+// @ 0x10087150 forced 0,3,4,1,2,6,7,5
 int LurMultipleExits(tagLOOP *loop)
 {
     int count = 0;

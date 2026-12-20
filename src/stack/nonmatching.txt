@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-1008fba0  open  other: the compiler reuses the null list pointer in eax instead of clearing eax again on the false return
 100914e0  open  regalloc: the original keeps the symbol in ebx, the begin offset in esi, the size in edi and the scanned node in eax; this compiler assigns edx/ebx/edi/ecx to those values instead. All /O and ltcg settings tried keep the difference.
 10092af0  open  regalloc: the original keeps align in esi and the three type constants in esi/eax/edi with a 0x18-byte frame; this compiler uses edi for align, compares the constants in memory and has a 0x14-byte frame. Its rare final block is also moved to the cold area. No /O or ltcg setting changes this.
 100cc8f0  open  regalloc: the original keeps the symbol in esi and the result in edi; this compiler assigns them to edi and esi instead. The original also duplicates the 16-bit `(bits & 0xfff) <= 16` check into three case blocks while this compiler merges them. No /O or ltcg setting changes either.

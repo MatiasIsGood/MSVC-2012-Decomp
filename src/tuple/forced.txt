@@ -40,6 +40,7 @@ tuple/register_makers.cpp  ?MakePhysReg@Tuple@@SIPAV1@KVTupleType@@@Z  100b0030 
 tuple/register_search.cpp  ?FindSrcRegInterf@Tuple@@SIPAV1@PAV1@PAUtagSYM@@@Z  100b2980  0,10,1,2,3,7,9,4,11,5,6/8
 tuple/search.cpp  ?FindNextInstr@Tuple@@SIPAV1@PAV1@@Z  100b29e0  0,3,1,2,4,5; speed off
 tuple/navigation.cpp  ?HasBranchLabel@Tuple@@SIHPAV1@@Z  100b33d0  reg found ecx; reg src edx
+tuple/list.cpp  ?FindPrevLabelOrInstr@Tuple@@SIPAV1@PAV1@@Z  100b4520  0,4,1,6,2,3,5
 tuple/search.cpp  ?FindPrevInstr@Tuple@@SIPAV1@PAV1@@Z  100b5780  0,3,1,5,2,4; speed off
 tuple/navigation.cpp  ?FindPrevLabelOrInstrBB@Tuple@@SIPAV1@PAV1@@Z  100b57a0  0,5,1,7,2,3,4,6
 tuple/operand_lists.cpp  ?UnlinkMemRefRegs@Tuple@@SIXPAV1@0@Z  100b8140  0,1,2,3,6,4,5

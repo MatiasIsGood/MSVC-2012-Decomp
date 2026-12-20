@@ -5,6 +5,7 @@ mod/references.cpp  ?ModNewSymHasMoreMetaInfo@@YIHPAUtagSYMBOL@@0@Z  100f45b0  0
 mod/addtossrlist.cpp  ?ModAddToSsrList@@YIXPAUtagSYMBOL@@@Z  100f45d0  0,1,3,4,2~
 mod/keys.cpp  ?ModGetL2KeyFromL1Key@@YIKKPAUtagMOD@@@Z  100f4ea0  frame align pad
 mod/current.cpp  ?ModSaveLtcgModule@@YIXXZ  100f7820  0,2/1
+mod/hash.cpp  ?ModHashFileName@@YIKPAG@Z  100ff890  0,2,3,4,6,7,1,5
 mod/symbol_walks.cpp  ?ModResetSsrList@@YIXXZ  101172c0  0,1,2,6,7,8,3,4,5
 mod/symbol_walks.cpp  ?ModPatchSegmentName@@YIXPAUtagSYMBOL@@@Z  10117330  0,1,2,3,4,5,6,7,8,9,11,12,14,15,13,10
 mod/resolution.cpp  ?ModDoTransitiveReferenceClosure@@YIXPAUtagSYMBOL@@H@Z  10117b80  0,1,2,3,6,4,5; speed off

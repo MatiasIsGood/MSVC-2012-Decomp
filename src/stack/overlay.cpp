@@ -14,7 +14,7 @@ struct Overlay {
 extern __declspec(thread) Overlay *tls_11500;
 tagSYMLIST *StkGetOverlayedSyms(tagSYM *);
 
-// @ 0x1008fba0 open other: the compiler reuses the null list pointer in eax instead of clearing eax again on the false return
+// @ 0x1008fba0 forced 0,3,4,1,2,6,7,5
 int StkIsOverlayedWithAddrTakenSyms(tagSYM *sym)
 {
     for (tagSYMLIST *p = StkGetOverlayedSyms(sym); p; p = p->next)
