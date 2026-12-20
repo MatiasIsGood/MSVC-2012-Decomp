@@ -8,7 +8,19 @@ int __fastcall ComExceptFilter(unsigned long, _EXCEPTION_POINTERS *);
 
 struct ILinkDataRO { virtual void f(); };
 struct ICOFFSymRO { virtual void f(); };
-struct ICOFFSymRW { virtual void f(); };
+
+// The read-only symbol holds the read/write interface it delegates to at offset 4.
+// SzFile is the eighth virtual of that interface (vtable slot 0x1c).
+struct ICOFFSymRW {
+    virtual long __stdcall QueryInterface();
+    virtual long __stdcall AddRef();
+    virtual long __stdcall Release();
+    virtual long __stdcall CAuxSym();
+    virtual long __stdcall ISection();
+    virtual long __stdcall ISym();
+    virtual long __stdcall StorageClass();
+    virtual long __stdcall SzFile(ILinkDataRO **);
+};
 
 namespace CCOFF {
 struct XCOFFSymTabRW {
@@ -25,6 +37,7 @@ namespace CCOFFSym {
 struct XCOFFSymRO {
     virtual long __stdcall FCOMSymbol(int *);
     virtual long __stdcall SzFile(ILinkDataRO **);
+    ICOFFSymRW writable;
 };
 struct XCOFFSymRW {
     virtual long __stdcall SzFile(ILinkDataRO **);
@@ -131,9 +144,11 @@ long CCOFF::XCOFFSymTabRW::ISYMNextCOFFSymRW(ICOFFSymRW *, unsigned long *)
 }
 
 // @ 0x10224bd0 open other: same SEH scope-table mismatch
-long CCOFFSym::XCOFFSymRO::SzFile(ILinkDataRO **)
+long CCOFFSym::XCOFFSymRO::SzFile(ILinkDataRO **name)
 {
     __try {
+        ICOFFSymRW *p = &writable;
+        return p->SzFile(name);
     }
     __except (ComExceptFilter(GetExceptionCode(), GetExceptionInformation()))
     {
