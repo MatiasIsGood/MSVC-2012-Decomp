@@ -14,7 +14,6 @@
 1016d9d0  open  94% schedule: both deadParamMap calls use add ecx, 0x50 instead of lea even with speed on
 1016e290  open  87% frame: whole body; original checks kind via bitmask (1<<kind)&6, reserves two push ecx frame slots with leave, and stores t->offset to [ebp-4] before MakeIndir
 10171b90  open  88% frame: whole body; original saves esi after the early null/align exit and places the kind==6 check after kind==2
-1018ece0  open  84% other: whole body; original relies on LTCG dropping MscQuestionToAbs's unused edx argument (omits saving edx in edi)
 10193300  open  81% regalloc: spilling def with last in esi, sym in edi and frame padding recovers the frame; the kind mask uses test al and the opcode is cached in a register
 1019ce60  open  frame: the original realigns esp to eight bytes before pushing the symbol arguments
 1019d3d0  open  schedule: forcing 0,3,4,1,2 leaves and esi,ecx before the last subtraction instead of and ecx,esi after masking the remainder
@@ -26,9 +25,6 @@
 101d5ff0  open  layout: the original has the xor/eax return-1 block before the range tests; the build places it after
 101d6060  open  other: the read lock and the symbol-list walk differ in register allocation
 101d60d0  open  schedule: the source/opcode adjustment order differs
-101d62e0  open  other: the original reserves a stack slot with push/pop ecx and passes an uninitialised dead argument; the build passes a clean literal
-101d6300  open  other: the original reserves a stack slot with push/pop ecx and passes an uninitialised dead argument
-101d6320  open  other: the original reserves a stack slot with push/pop ecx and passes an uninitialised dead argument
 101d6440  open  other: the string-cat lowering sequence does not reproduce the exact code
 101d6780  open  other: the string-length lowering sequence does not reproduce the exact code
 101d69f0  open  other: the string-set lowering sequence does not reproduce the exact code

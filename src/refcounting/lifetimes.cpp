@@ -185,14 +185,14 @@ void RefCounting::FindRefPtrLifetimes(tagFUNC *func)
     }
 }
 
-// @ 0x1008c2d0 open other: the original pushes ecx for the unused func parameter of PropagateRefLifetimesBB instead of saving func in ebx
+// @ 0x1008c2d0 forced conv ?PropagateRefLifetimesBB@RefCounting@@AAEXPAUtagFUNC@@PAUtagBLOCK@@@Z dead=1
 void RefCounting::PropagateRefLifetimes(tagFUNC *func)
 {
     for (tagBLOCK *block = func->graph->first; block; block = block->next)
         PropagateRefLifetimesBB(func, block);
 }
 
-// @ 0x1008b810 open other: the original omits the unused edx argument of SsaOptimize and places the failure return first
+// @ 0x1008b810 forced 0,1,5,2,4,3; conv ?SsaOptimize@@YIXPAUtagFUNC@@HHH@Z dead=1
 bool RefCounting::BuildRefPtrLifetimes(tagFUNC *func)
 {
     FindRefPtrLifetimes(func);

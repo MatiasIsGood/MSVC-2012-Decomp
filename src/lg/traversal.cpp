@@ -143,7 +143,7 @@ void LgFindExitBlocks1(tagLOOP *loop, tagFUNC *, int depth)
     }
 }
 
-// @ 0x10188fc0 open frame: the original spills func in an aligned frame and omits the unused edx argument to LgFindExitBlocks1
+// @ 0x10188fc0 forced 0,3,1,2~; frame align on; conv ?LgFindExitBlocks1@@YIXPAUtagLOOP@@PAUtagFUNC@@H@Z dead=1
 void LgFindExitBlocks(tagLOOP *loop, tagFUNC *func, int depth)
 {
     for (; loop; loop = loop->next) {

@@ -46,7 +46,7 @@ unsigned long ModGetL2KeyFromL1Key(unsigned long key, tagMOD *module)
     return entry ? entry->GetL2Key() : 0;
 }
 
-// @ 0x1018e790 open frame: the original reserves a stack word on entry and leaves the unused GetL2Ssr argument uninitialized
+// @ 0x1018e790 forced frame align pad; conv ?GetL2Ssr@tagSSRMAP@@QAEPAUtagSYMBOL@@_N@Z dead=1
 tagSYMBOL *ModSymLook(unsigned long key, tagMOD *module)
 {
     tagSSRMAP *entry = ModGetSsrMapFromL1Key(key, module);

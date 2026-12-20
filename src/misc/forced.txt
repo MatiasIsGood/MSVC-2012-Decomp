@@ -42,6 +42,7 @@ misc/register_collection.cpp  ?MscCollectRegsKilledByInstr@@YIXPAVTuple@@PAUtagF
 misc/ssrtree.cpp  ?SsrTreeCardinality@@YIKPAUtagSSRTREE@@@Z  101814d0  0,1,3,2; frame align pad
 misc/question_branch.cpp  ?MscQuestionRemoveBranch@@YIXAAUQuestionInfo@@@Z  10181760  0,2,3,4,5,6,7,8,1; prio info last; prio next first; prio stop first; reg stop ebx; reg next edi; reg end edi; speed off
 misc/parameters.cpp  ?MscRestrictAlign@@YIEVTupleType@@E@Z  10188e60  0,1,8,9,2,3,4,5,6,7
+misc/questionintrin.cpp  ?MscQuestionToIntrinsic@@YIHPAVTuple@@HPAPAV1@@Z  1018ece0  0,1,2,3,5,4; conv ?MscQuestionToAbs@@YIHPAVTuple@@HPAPAV1@@Z dead=1; reg t129 ecx
 misc/hoistintrin.cpp  ?MscHoistIntrinTuple@@YIHPAVTuple@@@Z  1018f3c0  0,1,2,5,6,7,3,4
 misc/leaf_checks.cpp  ?MscReplaceLeafsForLVO@@YIHPAVTuple@@PAUtagSYM@@1@Z  10193380  0,1,3,4,5,7,8,2,6
 misc/warning_state.cpp  ?MscSetSkipLinenumber@@YIXPAUtagFUNC@@@Z  10198a10  frame align pad
@@ -61,3 +62,6 @@ misc/sse_masks.cpp  ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVr
 misc/sse_masks.cpp  ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantNegDoubleMask256@@@@QAEPAUtagSYMBOL@@XZ  101d54a0  conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?MscCreateSpecialSSEConstant@@YIPAUtagSYMBOL@@QADHHEE@Z dead=0
 misc/sse_masks.cpp  ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantNegFloatMask256@@@@QAEPAUtagSYMBOL@@XZ  101d5500  conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?MscCreateSpecialSSEConstant@@YIPAUtagSYMBOL@@QADHHEE@Z dead=0
 misc/warning.cpp  ?MscEmitWarning@@YIXPAUtagFUNC@@PAVTuple@@K@Z  101d5f70  frame align pad
+misc/filename_maps.cpp  ?MscProcessPchMap@@YIXXZ  101d62e0  frame align pad; conv @sub_101d61a0@12 dead=2
+misc/filename_maps.cpp  ?MscProcessPdbMap@@YIXXZ  101d6300  frame align pad; conv @sub_101d61a0@12 dead=2
+misc/filename_maps.cpp  ?MscProcessWinmdMap@@YIXXZ  101d6320  frame align pad; conv @sub_101d61a0@12 dead=2

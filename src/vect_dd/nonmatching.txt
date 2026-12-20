@@ -5,9 +5,7 @@
 100edbd0  open  regalloc: the build keeps the doubled level in edi rather than reusing ecx after testing distance
 1015f5b0  open  80% schedule: clears the reference count before setting the graph flag and reuses al to clear the flag on failure
 1015f700  open  85% schedule: the original loads each kind into al and reloads the operand before parsing; this build compares in memory and reuses the operand
-101a0fb0  open  frame: missing the stack word at entry; both coefficient calls still receive the unused expression argument
 101a1090  open  97% schedule: loads the definition before testing it instead of comparing the member to zero first
-101a1150  open  frame: the build omits the stack word before saving esi and reloads edx for DD_CreateNPushCoeff
 101a4570  open  regalloc: the original loads kind into al and reloads stride after the comparison instead of keeping it in eax
 101a4c60  open  71% inline: the original repeats the kind mask at each definition lookup; this build shares it and saves edi for the second operand
 101a6930  open  schedule: the build saves ebx and repeats the sibling test at the bottom instead of jumping to the loop head

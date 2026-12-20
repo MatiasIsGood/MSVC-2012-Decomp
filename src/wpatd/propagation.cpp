@@ -138,7 +138,7 @@ void WpaFinalizeRestrictParamInfo(tagSYMBOL *entry)
         SbvAnd(params, almost);
 }
 
-// @ 0x101b3a80 open other: the original leaves edx unset and pushes ecx for the unused middle stack argument
+// @ 0x101b3a80 forced conv ?WpaTDCollectSSABasedInfo@@YIXPAUtagFUNC@@HHHH@Z dead=1,3
 void WpaGlobOpt(tagFUNC *func)
 {
     WpaTDCollectSSABasedInfo(func, 0, 0, 0, 0);
