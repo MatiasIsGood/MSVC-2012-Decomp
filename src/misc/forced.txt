@@ -1,19 +1,24 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+misc/tree_compression.cpp  ?PosOfHighBit@@YIH_K@Z  10042540  0,1,3,4,5,6,7,8,9,10,12,13,14,15,16,18,17,11,2
 misc/buildquestion.cpp  ?BuildQuestion@@YIPAVTuple@@PAUtagFUNC@@PAV1@H@Z  1004e3d0  0,4,3,6,5/1,2
 misc/buildtuples.cpp  ?MscQuestionSkipDuringWalk@@YI_NPAVTuple@@@Z  1004e6c0  0,1,2,4,3,6,7,5
 misc/queries.cpp  ?MscInitializerOptsAreAllowed@@YIHPAUtagFUNC@@@Z  1004eeb0  0,1,5,6,2,3,4
+misc/tree_compression.cpp  ?SsrTreeCompressTree@@YIPAUtagSSRTREE@@PAU1@PAUtagBV@@W4tagMEMPOOL@@@Z  10050da0  0,1,15,2,3,14,4,6,7,13,5,8,12,9,11,10
 misc/sort_segments.cpp  ?MscAddToSegment@@YIXPAUtagSYMBOL@@@Z  10064cb0  frame align pad
+misc/dom_walk.cpp  ?MscDeriveDomTree@@YIXPAUtagBLOCK@@PAPAU1@1H@Z  10072260  0,1,2,5,7,11,8,9,10,12,3,4,6
 misc/properties.cpp  ?MscCheckNoReturn@@YIXPAUtagFUNC@@@Z  10084fd0  0,2,1
 misc/noreturnblock.cpp  ?MscCheckNoReturnBlock@@YIHPAUtagBLOCK@@@Z  10085000  0,7,1,4,5,9,2,3,6,8,10,11
 misc/savelocations.cpp  ?MscSaveLocationsDontReachExit@@YIHPAUtagFUNC@@PAPAUtagSHRINKLOC@@K@Z  10085a70  0,1,10,2,3,5,8,9,4,6,7
 misc/rvo.cpp  ?MscRVOCleanup@@YIXPAUtagFUNC@@@Z  100954f0  0,1,2,3,10,11,4,5,9,6,7,8
 misc/rvo.cpp  ?MscClearParamUsedAttrib@@YIXPAVTuple@@@Z  10097750  0,8,1,2,7,3,4,5,6
 misc/queries.cpp  ?MscAvoidGlobalRefetching@@YIEPAVTuple@@@Z  1009b080  0,5,6/1,2,3,4
+misc/dom_walk.cpp  ?MscAddSWLocToList@@YIXPAPAUtagSHRINKLOC@@HPAUtagBLOCK@@PAUtagARC@@W4SWLOC_ENUM@@PAUtagBV@@@Z  100b6150  0,4,5/1,2,3
 misc/formal_count.cpp  ?MscNumFormalParameters@@YIHPAUtagSYMBOL@@@Z  100be3e0  0,2,1
 misc/parameters.cpp  ?MscHasStructParam@@YIHHVTupleType@@K@Z  100be590  0,1,2,6,10,9,3,4,5,7,8
 misc/group_flow.cpp  ?MscGetNearestEnclosingTryRegion@@YIPAUtagREGION@@PAVTuple@@PAU1@@Z  100c71b0  0,3,4,9,11,12,1,2,5,8,6,7,10; speed off; reg t193 ecx
 misc/vectorzero.cpp  ?MscIsLoadingZero@@YIHPAVTuple@@@Z  100caa80  0,2,1
 misc/vectorzero.cpp  ?MscIsVectorZero@@YIHTtagYMMVALTYPE@@H@Z  100caad0  frame align pad
+misc/leaf_checks.cpp  ?MscCheckSymSizeConstraint@@YIHPAVTuple@@0PAH@Z  100ccf40  0,5,6,9,10,1/7,8,2,3,4
 misc/queries.cpp  ?MscCanReorderParams@@YIHPAUtagSYMBOL@@@Z  100ceab0  0,3/1,2
 misc/round_real.cpp  ?MscRoundFloatToSize@@YIXPAVTuple@@@Z  100f5150  0,2,3,4,1; frame align pad
 misc/numactualparameters.cpp  ?MscNumActualParameters@@YIHPAVTuple@@@Z  10107080  0,7,1,2,3,5,6,8,4~
@@ -29,17 +34,21 @@ misc/buildtuples.cpp  ?MscMakeVectorConstTuple@@YIPAVTuple@@VTupleType@@PAE@Z  1
 misc/unlinkandfreeargs_ltcg.cpp  ?MscUnlinkAndFreeArgs@@YIXPAVTuple@@@Z  10152e60  0,4,1,2,3,5
 misc/pas.cpp  ?MscGetSrcPasIndex@@YIIPAVTuple@@@Z  10153c00  0,1,2,3,5,7/4,6; reg * ecx
 misc/pas.cpp  ?MscGetDstPasIndex@@YIIPAVTuple@@@Z  10153c20  0,3,1,5,7,2/4,6; reg * ecx
+misc/leaf_checks.cpp  ?MscInterferesWithInitializers@@YIHPAVTuple@@@Z  1016a400  0,1,3,4,5,6,7,8,9,10,2,11,12
 misc/register_collection.cpp  ?MscCanCollectInterProcRegInfo@@YIHPAUtagFUNC@@@Z  1016d570  0,1,2,3,4,5,6,7,8,10,11,9
 misc/register_collection.cpp  ?MscCollectRegsKilledByInstr@@YIXPAVTuple@@PAUtagFUNC@@PAUtagBV@@PAH@Z  1016d970  0,1,3,9,4,7,8,5,6,10,2; frame align pad
 misc/ssrtree.cpp  ?SsrTreeCardinality@@YIKPAUtagSSRTREE@@@Z  101814d0  0,1,3,2; frame align pad
+misc/question_branch.cpp  ?MscQuestionRemoveBranch@@YIXAAUQuestionInfo@@@Z  10181760  0,2,3,4,5,6,7,8,1; prio info last; prio next first; prio stop first; reg stop ebx; reg next edi; reg end edi; speed off
 misc/parameters.cpp  ?MscRestrictAlign@@YIEVTupleType@@E@Z  10188e60  0,1,8,9,2,3,4,5,6,7
 misc/hoistintrin.cpp  ?MscHoistIntrinTuple@@YIHPAVTuple@@@Z  1018f3c0  0,1,2,5,6,7,3,4
+misc/leaf_checks.cpp  ?MscReplaceLeafsForLVO@@YIHPAVTuple@@PAUtagSYM@@1@Z  10193380  0,1,3,4,5,7,8,2,6
 misc/warning_state.cpp  ?MscSetSkipLinenumber@@YIXPAUtagFUNC@@@Z  10198a10  frame align pad
 misc/runtime.cpp  ?MscCreateIsaAvailableSymbol@@YIXXZ  1019ce40  frame align pad
 misc/rvo.cpp  ?MscIsConstructorForRVO@@YIHPAVTuple@@PAUtagSYM@@@Z  1019ff60  0,11,12,1,2,3,4,5,6,8,9,10,7; reg def eax
 misc/parameters.cpp  ?MscStructParam@@YIXPAUtagFUNC@@PAVTuple@@@Z  1019ffd0  0,2,1
 misc/tree_insert.cpp  ?SsrTreeAddSymToTree@@YIPAUtagSSRTREE@@PAU1@PAUtagBV@@PAUtagSYMBOL@@W4tagMEMPOOL@@@Z  101a4070  0,2,7,1,3,4,5,6
 misc/findsymintree.cpp  ?SsrTreeFindSymInTree@@YIHPAUtagSSRTREE@@PAUtagSYMBOL@@@Z  101a40e0  0,1,2,3,7,5,6,4
+misc/leaf_checks.cpp  ?MscQuestionMatchLhs@@YI_NPAVTuple@@0@Z  101a91d0  0,1,9,2,8,3,4,5,6,7
 misc/tree_insert.cpp  ?SsrTreeAddTreeToTree@@YIPAUtagSSRTREE@@PAU1@PAUtagBV@@0W4tagMEMPOOL@@@Z  101a99c0  0,1,4,5,7,9,2,3,8,6; frame align pad
 misc/findaddtree.cpp  ?SsrTreeFindAddTreeInTreeBv@@YIHPAUtagBV@@PAUtagSSRTREE@@@Z  101a9a30  0,2,1
 misc/movableinrange.cpp  ?MscMovableInRange@@YIHPAVTuple@@00@Z  101acb80  0,1,6,2,3,4,5
