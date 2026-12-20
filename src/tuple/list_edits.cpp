@@ -12,7 +12,7 @@ void Tuple::UnlinkList(Tuple *first, Tuple *last)
     last->next = 0;
 }
 
-// @ 0x100a9fd0 open frame: the original aligns esp to eight bytes and calls Free; LTCG emits a frameless tail jump
+// @ 0x100a9fd0 forced frame align on; reg t131 edx; reg t133 edx
 void Tuple::Remove(Tuple *t, int)
 {
     t->prev->next = t->next;

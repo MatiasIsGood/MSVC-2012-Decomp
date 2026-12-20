@@ -20,9 +20,7 @@ void __fastcall PogoFindPostDominators(tagFUNC *func);
 extern __declspec(thread) int tls_1073c;   // profile state: 2 means the pogo path
 
 // Walks the flowgraph once, handing every block to BpBlockProbabilities.
-// @ 0x100829e0 open 64% frame: the original has the double-aligned frame (push ebp / mov ebp, esp / and esp, -8 /
-// push ecx) and the build has no frame; no source gave the alignment in a one-file compile. Same cause as
-// LgoEvaluateZero 0x1006d150
+// @ 0x100829e0 forced frame align on
 void __fastcall BpComputeFlowgraphStaticProbabilities(tagFUNC *func)
 {
     for (tagBLOCK *block = func->graph->first; block; block = block->next)

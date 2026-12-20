@@ -11,7 +11,7 @@ struct tagLOOP {
 
 void __fastcall SbvOr(tagBV *dst, tagBV *src);
 
-// @ 0x1016b700 open frame: the original has push ebp / mov ebp,esp / and esp,-8 / push ecx before push esi; no source form (while, do-while, for, extra __int64 local) emits that realignment here, and the loop test also lands at the bottom in this build
+// @ 0x1016b700 forced 0,4,5,1,3,2; frame align on
 void PropagateRefsUp(tagLOOP *loop)
 {
     if (!loop)
