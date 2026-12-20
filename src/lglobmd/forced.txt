@@ -1,0 +1,3 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+lglobmd/dead_extend.cpp  ?LmdTryDeadExtendOpt@@YIXPAVTuple@@I@Z  10199430  0,3,1,2; prio base first; prio size first; reg base eax; reg size ecx; speed off
+lglobmd/dead_extend.cpp  ?LmdDeadExtendToMoveWorthIt@@YIHPAVTuple@@@Z  101996f0  0,1,3,4,2,15,5,6,7,11,14,10,12,13,8,9~; reg dst ebx; reg worthIt edi

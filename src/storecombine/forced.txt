@@ -1,2 +1,4 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 storecombine/memleaf.cpp  ?PpSsaHasMemLeaf@@YIPAVTuple@@PAV1@PAJ@Z  1007d8a0  0,1,9,2,5,6,3,4,7,8
+storecombine/find_chain.cpp  ?PpSsaFindChainFromStore@@YIHAAUChaintbl@@PAVTuple@@H@Z  1007dac0  0,2,3,7,4,5,6,1; speed off
+storecombine/interference.cpp  ?PpSsaInterferenceCheckChainTable@@YIHAAUChaintbl@@@Z  101a3870  0~,10,12,13,1,2,3,4,5,6,7,8,9~,11
