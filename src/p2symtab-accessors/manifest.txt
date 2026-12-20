@@ -11,5 +11,6 @@ p2symtab-accessors/map.cpp  ?SSGetIsBottomUpSafe@@YIHPAUtagSYMBOL@@@Z  10197eb0
 p2symtab-accessors/map.cpp  ?SSSetIsVisited@@YIHPAUtagSYMBOL@@H@Z  1019b210
 p2symtab-accessors/symtab.cpp  ?SSGetFunctionAssignedID@@YIKPAUtagSYMBOL@@@Z  101b2400
 p2symtab-accessors/symtab.cpp  ?SSGetClosedListerBuffer@@YIPAVLISTER_BUFFER@@PAUtagSYMBOL@@@Z  101e0b10
+p2symtab-accessors/symtab.cpp  ?SSGetUnameW@@YIPAGPAUtagSYMBOL@@@Z  101e0b30
 p2symtab-accessors/symtab.cpp  ?SSMarkIsPogoLive@@YI_NPAUtagSYMBOL@@@Z  101e0b70
 p2symtab-accessors/wpa.cpp  ?SSSetWpaAnalysis@@YIPAU_WPAANALYSIS@@PAUtagSYMBOL@@PAU1@@Z  101e0b80  ltcg

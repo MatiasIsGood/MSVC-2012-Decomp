@@ -25,14 +25,24 @@ struct SymLike {
 
 void __fastcall SymSetSyDef(tagSYM *, Tuple *);
 
-// @ 0x1019e550 open other: the original uses `and eax, 6` where this compiler emits `test al, 6`, and places the SymSetSyDef block after the epilogue; no /O or ltcg choice changes either
+// Keeping the kind mask in a local and returning it by value keeps the full-width
+// `and eax, 6` instead of the narrower `test al, 6`.
+static __forceinline int RegKindMask(Tuple *t)
+{
+    int mask = (1 << t->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x1019e550 forced 0,1,2,3,4,5,7,6
 void __fastcall PpSsaTupReplaceSpecificDst(Tuple *a, Tuple *b, Tuple *t)
 {
     if (t->flag_1c & 0x40)
         Tuple::UnlinkDst(t->udLink, t);
     Tuple::ReplaceDst(a, b, t);
     t->udLink = a;
-    if (((1u << t->kind) & 6) != 0) {
+    if (RegKindMask(t)) {
         SymLike *sym = (SymLike *)t->field_24;
         if (sym->field_18) {
             if (!sym->field_c->field_10)

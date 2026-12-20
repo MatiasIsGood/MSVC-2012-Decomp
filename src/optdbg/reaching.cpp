@@ -1,3 +1,4 @@
+// build: ltcg
 // ReachingNameAnalyzer constructors (optdbg.obj).
 #include "fleet/optdbg_s038.h"
 #include <unordered_map>
@@ -8,8 +9,8 @@ namespace ReachingName {
 
 class ReachingNameAnalyzer {
 public:
-    struct SymRegPairHash {
-        unsigned field_0;
+    class SymRegPairHash {
+    public:
         unsigned operator()(const std::pair<unsigned long, unsigned long> &) const;
     };
 private:
@@ -17,6 +18,7 @@ private:
     typedef UTCPoolAllocator<9, std::pair<Key, tagBV *> > Alloc;
     typedef std::unordered_map<Key, tagBV *, SymRegPairHash, std::equal_to<Key>, Alloc> Map;
     Map map;                                        // +0
+    tagSYMBOL *symbol;                              // +0x20
     tagFUNC *func;                                  // +0x24
     OptDbg::CDbgInfoGenerator *gen;                 // +0x28
 public:
@@ -29,7 +31,7 @@ unsigned ReachingNameAnalyzer::SymRegPairHash::operator()(
     return (unsigned)(p.first ^ p.second);
 }
 
-// @ 0x101dad00 open frame: the original pushes two uninitialized words as the hash/alloc args and pops them explicitly, this build zeroes the hasher temp and uses leave
+// @ 0x101dad00 forced frame align pad
 ReachingNameAnalyzer::ReachingNameAnalyzer(tagFUNC *f, OptDbg::CDbgInfoGenerator *g)
     : func(f), gen(g)
 {

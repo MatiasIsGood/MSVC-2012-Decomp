@@ -10,6 +10,7 @@ mdmisc/frame.cpp  ?MdmIsOneOfFrameRegs@@YIHPAUtagFUNC@@K@Z  101917e0  0,1,2,3,5,
 mdmisc/alignment.cpp  ?allocate@@YIXPAUtagSYMBOL@@@Z  10196790  0,2,1
 mdmisc/matches.cpp  ?MdmIsFirstInstruction@@YIHPAVTuple@@@Z  10196b10  0,4,5,1,2,6,7,8,3
 mdmisc/alignment.cpp  ?MdmSizeBasedAlignment@@YIHHH@Z  10197f60  0,3,7,10,4,5,6,8,9,1,2
+mdmisc/matches_t130.cpp  ?MdmRegArgInfoUpdate@@YIHPAUtagFUNC@@@Z  101988d0  0,1,4,5,2,3
 mdmisc/matches.cpp  ?MdmRegsEqual@@YIHPAUtagSYM@@0@Z  10198db0  0,2,5,6,3,4,1
 mdmisc/matches.cpp  ?MdmPutShorteningConverts@@YIHXZ  1019a720  0,2,3,1
 mdmisc/def_cost.cpp  ?MdmDefCost@@YIIPAVTuple@@@Z  1019bc00  0,1,7,9,3,14,2~,11,12,8,10/4,5,6,13; speed off

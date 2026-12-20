@@ -89,14 +89,14 @@ void WalkDependenciesOfFunctionArgumentList(T* p, V& v)
 }
 template void WalkDependenciesOfFunctionArgumentList<lfArgList const, TIDependencyVisitor>(lfArgList const*, TIDependencyVisitor&);
 
-// @ 0x101e6bb0 open other: the original reserves and releases a 4-byte stack slot (push/pop ecx) that the build omits
+// @ 0x101e6bb0 forced 0,2,1,3; frame align pad
 template<typename T, typename V>
 void WalkDependenciesOfBaseSymbol(T* p, V& v)
 {
-    const unsigned long* ti = &p->field_4;
     if (p->kind == 0x110b)
-        ti = &p->field_8;
-    v.field_4->AddToWorkList(*ti);
+        v.field_4->AddToWorkList(p->field_8);
+    else
+        v.field_4->AddToWorkList(p->field_4);
 }
 template void WalkDependenciesOfBaseSymbol<SYMTYPE const, TIDependencyVisitor>(SYMTYPE const*, TIDependencyVisitor&);
 

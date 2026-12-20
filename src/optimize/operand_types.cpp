@@ -95,18 +95,20 @@ static __forceinline unsigned ByteSize(Tuple *expr)
 }
 
 // The linked function specializes its long argument to LONG_MIN.
-// @ 0x1016ff00 open 94% regalloc: size word starts in eax rather than ecx and the shift loop counts down in eax
+// @ 0x1016ff00 forced 0,1,2,3,4,5,7,8,6
 __int64 OptAdjustLongVal(Tuple *expr, long)
 {
     const long minimum = -2147483647L - 1;
     unsigned short size = ByteSize(expr);
     if (size == sizeof(long))
         return minimum;
+    unsigned __int64 value;
     if (size > sizeof(long)) {
-        unsigned __int64 value = minimum;
+        value = minimum;
         for (unsigned i = ByteSize(expr) - sizeof(long); i; --i)
             value <<= 8;
-        return value;
+    } else {
+        value = minimum >> (8 * (sizeof(long) - ByteSize(expr)));
     }
-    return minimum >> (8 * (sizeof(long) - ByteSize(expr)));
+    return value;
 }

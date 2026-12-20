@@ -1,6 +1,7 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 msil/rva.cpp  ?MSILBranch@@YIXPAVTuple@@0IPAUtagLABELOFFSETLIST@@@Z  101fa400
 msil/helpers.cpp  ?MSILCkfinite@@YIPAVTuple@@PAV1@0@Z  101fc1a0  ltcg
+msil/rva.cpp  ?MSILCopyStack@@YIPAVTuple@@PAV1@@Z  101fc760
 msil/helpers.cpp  ?MSILFinish@@YIXPAUtagMOD@@@Z  101fd1e0  ltcg
 msil/argloc.cpp  ?MSILGenArgNum0@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  101fd480
 msil/argloc.cpp  ?MSILGenArgNum1@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  101fd490

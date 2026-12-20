@@ -6,5 +6,4 @@
 1007afc0  open  regalloc: the original reads the operand type first and reuses edx for 0x5000, avoiding the ebx save
 101384e0  open  regalloc: the original keeps entry and almost in ecx and edx across calls instead of saving them in esi and ebx
 101b3a80  open  other: the original leaves edx unset and pushes ecx for the unused middle stack argument
-101ed0b0  open  schedule: the original loads the second newseg argument after the pushes and moves the section store later; the build hoists both
 101ed140  open  regalloc: the original saves edi first and uses esi for the inner operand, the build spills ebx as well

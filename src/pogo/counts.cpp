@@ -12,12 +12,13 @@ int __fastcall PogoGetProfileCount(unsigned index, __int64 *out)
     return 0;
 }
 
-// Sum the non-return counts of the instrumented tuples in [first, last).
-// @ 0x10205710 open regalloc: the original keeps the total in esi:edi and the probe in eax, the build swaps them
+// Sum the non-return counts of the instrumented tuples from first through last.
+// @ 0x10205710 forced 0,7,1,2,3,4,5,6,8; reg _p$1 eax
 __int64 __fastcall PogoNonReturnCount(Tuple *first, Tuple *last)
 {
     __int64 total = 0;
-    for (Tuple *t = first; t != last; t = t->next) {
+    Tuple *end = last->next;
+    for (Tuple *t = first; t != end; t = t->next) {
         if ((t->flags & TUPLE_IS_INSTR) && t->field_28) {
             PogoProbeData *p = (PogoProbeData *)t->field_28;
             if (p->field_4 == 0x12 && !(p->field_49 & 0x20))
@@ -28,14 +29,13 @@ __int64 __fastcall PogoNonReturnCount(Tuple *first, Tuple *last)
 }
 
 // Called when the profile no longer matches the tuples: stop generating code.
-// @ 0x10206cf0 open frame: the original adds a push/pop ecx pair for stack alignment, the build does not
+// @ 0x10206cf0 forced frame align pad; reg t141 ecx
 void __fastcall PogoProbedTupleMismatch(tagFUNC *func)
 {
     struct SymbolFlagsHolder { int field_0[0x16]; FuncFlags *flags; }; // 0x58
     FuncFlags *flags = ((SymbolFlagsHolder *)func->field_0)->flags;
-    if (NoCodeGenPass.value != 0) {
+    if (NoCodeGenPass.value != 0)
         flags->flags &= ~0x2000;
-        tls_1073c = 0;
-        PogoEarlyBailout(func);
-    }
+    tls_1073c = 0;
+    PogoEarlyBailout(func);
 }

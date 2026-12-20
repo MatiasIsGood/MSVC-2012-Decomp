@@ -1,5 +1,42 @@
 // Machine-probe (PGO) support: turning the counts recorded by a profiled build into instructions.
-#include "fleet/pogomd_s063.h"
+// The shared TupleType has a user-declared copy constructor, so a TupleType passed by value is
+// built in a stack temporary (docs/codegen.md, CreateRestrictUserVarDef). The fleet copy of
+// TupleType has no constructor and would only push the raw bits.
+#include "tuple.h"
+
+// The rest of this object's declarations, from pogomd.h.
+struct tagBV { int field_0; unsigned char field_4; };
+struct tagFUNCBody { char pad[0x1c]; Tuple *first; };
+struct tagFUNC { char pad[8]; struct { tagFUNCBody *body; } *field_8; };
+enum tagMEMPOOL { MEMPOOL_DEFAULT };
+struct tagPOGOVALUETEMPLATE;
+struct tagPROBEINFO {
+    char pad0[0x14];
+    unsigned char cc;
+    unsigned char inverse;
+    unsigned short flags;
+    char pad18[8];
+    __int64 first;
+    __int64 second;
+};
+struct BranchCounts { char pad[0xd0]; __int64 value; };
+
+enum POGOBRANCHTYPE { PogoBranchDefault, PogoBranchTaken, PogoBranchNotTaken, PogoBranchOther };
+enum POGOBRANCHSTATUS { PogoBranchStatusDefault, PogoBranchStatusKnown, PogoBranchStatusUnknown };
+enum POGO_VECTOR_ENUM { PogoVectorNone = 0, PogoVectorXmm = 1, PogoVectorYmm = 2, PogoVectorZmm = 3 };
+enum POGOCALLPROBETYPES { PogoCallBefore, PogoCallAfter };
+
+extern TupleType g_103fa294;
+extern TupleType g_103fa2a0;
+
+extern __declspec(thread) int tls_1073c;
+extern __declspec(thread) char *tls_113f4;
+extern __declspec(thread) tagBV *tls_119dc;
+
+int __fastcall PogoIsLocalUnwind(Tuple *t);
+tagPROBEINFO *__fastcall PogoSetBranchInfo(Tuple *t, POGOBRANCHTYPE type, unsigned count);
+tagBV *__fastcall BvAllocPbv(tagMEMPOOL pool);
+void __fastcall SbvSetBit(tagBV *bv, unsigned long bit);
 
 // @ 0x1021e570 exact
 void __fastcall PogoMdProbeFinallyCall(Tuple *from, Tuple *to)
@@ -29,7 +66,7 @@ Tuple *__fastcall PogoMdExceptProbeLoc(Tuple *t)
     return PogoIsLocalUnwind(t) ? t->prev : t;
 }
 
-// @ 0x1021d900 open other: MakePhysReg's TupleType argument is stored through a pushed scratch slot in the original.
+// @ 0x1021d900 exact
 void __fastcall PogoMdAddProbeInterf(tagFUNC *func)
 {
     for (Tuple *t = func->field_8->body->first; t; t = t->next) {

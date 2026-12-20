@@ -41,15 +41,12 @@ int __fastcall MdmRegsEqual(tagSYM *a, tagSYM *b);
 
 int __fastcall MdmPutShorteningConverts();
 
-// @ 0x101988d0 open schedule: the last test is a shared branch in the original, a setcc in the build
+// @ 0x101988d0 forced 0,1,4,5,2,3
 int __fastcall MdmRegArgInfoUpdate(tagFUNC *fn)
 {
     unsigned flags = fn->field_e4;
-    if ((flags & 0x4a00000) || !(flags & 0x80000))
-        return 1;
-    if (*(int *)((char *)fn->field_2c + 4) == 7)
-        return 1;
-    return 0;
+    return (flags & 0x4a00000) || !(flags & 0x80000) ||
+           (*(int *)((char *)fn->field_2c + 4) == 7);
 }
 
 unsigned short __fastcall coff_GetFixOffsetType(tagSYMBOL *sym, unsigned short type);

@@ -3,6 +3,7 @@ p2dpc/allocate_spec.cpp  ??$Allocate@$04UD3DCompilerHandle@@@@YIPAUD3DCompilerHa
 p2dpc/allocate_spec.cpp  ??$Allocate@$07VIntrinsicsIncludeHandler@@@@YIPAVIntrinsicsIncludeHandler@@XZ  102267a0
 p2dpc/allocate_spec.cpp  ??$Allocate@$0A@UHLSLCodeSegLoc@@AAU1@@@YIPAUHLSLCodeSegLoc@@AAU0@@Z  102267c0
 p2dpc/allocate_s017.cpp  ??$Allocate@$0A@UcallStubInfo@@@@YIPAUcallStubInfo@@XZ  102267e0
+p2dpc/allocate.cpp  ??$Allocate@$0A@VGroupSharedSymMap@@@@YIPAVGroupSharedSymMap@@XZ  102268d0  /O1
 p2dpc/allocate_spec.cpp  ??$Allocate@$0A@VTupleToHLSLCodeSegLocMap@@AAPAVTuple@@@@YIPAVTupleToHLSLCodeSegLocMap@@AAPAVTuple@@@Z  10226900
 p2dpc/allocate_array.cpp  ??$AllocateArray@$0A@G@@YIPAGI@Z  102269c0
 p2dpc/allocate_array.cpp  ??$AllocateArray@$0A@I@@YIPAII@Z  102269e0

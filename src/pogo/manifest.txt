@@ -23,6 +23,7 @@ pogo/counts.cpp  ?PogoGetProfileCount@@YIHIPA_J@Z  102043e0
 pogo/pogo.cpp  ?PogoIgnoreCallTuple@@YIHPAVTuple@@@Z  10204570
 pogo/rest.cpp  ?PogoInlineWarn@@YIXPAUtagFUNC@@PAVTuple@@PAD@Z  102045a0  /GS
 pogo/pogo.cpp  ?PogoIsCallProbe@@YIHI@Z  10204b40
+pogo/pogo.cpp  ?PogoIsLocalUnwind@@YIHPAVTuple@@@Z  10204b70
 pogo/pogo.cpp  ?PogoIsNormalInlinee@@YIHPAVTuple@@@Z  10204ba0
 pogo/pogo.cpp  ?PogoIsProbeableLoopBranch@@YIHPAVTuple@@@Z  10204bc0
 pogo/pogo.cpp  ?PogoIsScaledInlinee@@YIHPAUtagPROBEINFO@@PAUtagSYMBOL@@H@Z  10204be0

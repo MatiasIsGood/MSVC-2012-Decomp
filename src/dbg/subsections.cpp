@@ -17,13 +17,17 @@ namespace DebugInfoClasses {
 using CPPCollectionClasses::Buffer;
 using CPPCollectionClasses::Array;
 
+template<int N>
+class SymbolBuffer : public Buffer<N, PoolAlloc0> {
+public:
+    unsigned count;
+    SymbolBuffer() : count(0) {}
+    void AppendDWord(unsigned long);
+};
+
 struct DebugSSectionWriter {
     tagSYMBOL *section;
-    struct SectionBytes : Buffer<4096, PoolAlloc0> {
-        unsigned count;
-        SectionBytes() : count(0) {}
-        void sub_10119330(unsigned long); // AppendDWord
-    } bytes;
+    SymbolBuffer<4096> bytes;
     Buffer<1024, PoolAlloc0> relocations;
     unsigned relocationCount;
     DebugSSectionWriter(tagSYMBOL *);
@@ -43,21 +47,21 @@ DebugSSectionWriter::DebugSSectionWriter(tagSYMBOL *sym)
 {
 }
 
-// @ 0x100ffbb0 open frame: the build omits the stack word at entry and tail-jumps to assert instead of calling it in the cold block
+// @ 0x100ffbb0 forced 0,3,5,4/1,2; frame align pad; reg t140 eax
 void V7DebugSSectionWriter::db_signature()
 {
     if (bytes.count)
         assert(g_10027880, 145);
     if (lastSubsection != ~0u)
         assert(g_10027880, 146);
-    bytes.sub_10119330(4); // CV_SIGNATURE_C13
+    bytes.AppendDWord(4); // CV_SIGNATURE_C13
 }
 
-// @ 0x10119a10 open frame: the original reserves an extra stack word and keeps padding in edi instead of esi
+// @ 0x10119a10 forced frame align pad; reg _padding$1 edi; reg _buffer$1 esi
 void V7DebugSSectionWriter::PadLastSubsection()
 {
-    SectionBytes &buffer = bytes;
-    unsigned padding = -buffer.count & 3;
+    unsigned padding = -bytes.count & 3;
+    SymbolBuffer<4096> &buffer = bytes;
     buffer.Append(g_100165a0, padding, 0);
     buffer.count += padding;
 }

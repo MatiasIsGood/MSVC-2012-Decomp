@@ -1,5 +1,30 @@
 // msil.obj: MSIL branches, RVA mapping and stack copying.
-#include "tuple.h"
+struct tagLABELOFFSETLIST;
+
+enum tagMEMPOOL { MEMPOOL_DEFAULT = 0 };
+
+class TupleType {
+public:
+    unsigned bits;
+};
+
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    int opcode;
+    unsigned char kind, flags, field_e, condition;
+    TupleType type;
+    int field_14;
+    Tuple *prev;
+    char pad[0x20];
+
+    static void Free(Tuple *);
+    static void InsertBefore(Tuple *, Tuple *);
+    static Tuple *Copy(Tuple *, tagMEMPOOL);
+    static Tuple *MakeBranch(unsigned long, unsigned char, Tuple *, Tuple *, Tuple *,
+                             void (__fastcall *)(Tuple *, Tuple *), Tuple *);
+};
 
 struct tagCILMETASCOPE {
     void *field_0;
@@ -61,17 +86,20 @@ void *__fastcall MSILRvaToVa(tagCILMETASCOPE *scope, unsigned long rva)
     return (char *)s->field_0 + (section->virtAddr - section->field_c) + rva;
 }
 
-// @ 0x101fc760 open schedule: the build hoists the empty-list test ahead of push edi and splits the return path
+// @ 0x101fc760 exact
 Tuple *__fastcall MSILCopyStack(Tuple *list)
 {
-    if (!list)
-        return 0;
-    Tuple *first = Tuple::Copy(list, 0);
-    Tuple *cur = first;
-    for (Tuple *p = list; p; p = p->prev) {
-        Tuple *c = Tuple::Copy(p, 0);
-        cur->prev = c;
-        cur = c;
+    Tuple *first;
+    if (list) {
+        first = Tuple::Copy(list, MEMPOOL_DEFAULT);
+        Tuple *cur = first;
+        for (Tuple *p = list->prev; p; p = p->prev) {
+            Tuple *c = Tuple::Copy(p, MEMPOOL_DEFAULT);
+            cur->prev = c;
+            cur = c;
+        }
+    } else {
+        first = 0;
     }
     return first;
 }

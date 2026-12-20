@@ -22,7 +22,6 @@
 101c5150  open  other: body needs the exact list and SDSU walks
 101c5550  open  other: body needs the exact intrinsic SDSU walks
 101c5670  open  regalloc: original saves t in ECX/ESI/EDI and returns the result from EDI
-101c56b0  open  regalloc: the original saves t with push ecx/pop ecx and uses edi for it, then branches on al with an extra mov ecx,esi before each call; the build keeps t in edi without the push and folds the ecx setup
 101c5720  open  other: body needs the exact source SDSU walks
 101c5810  open  regalloc: the original keeps fn in ebx, the end tuple in edi, and the iteration tuple in edx with a single [ebp-4] slot; the build needs two ebp slots and keeps fn in ebx but uses esi/edi differently
 101c5870  open  other: needs the range-check logic

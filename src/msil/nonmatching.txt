@@ -14,7 +14,6 @@
 101fc1d0  open  type: 790-byte MSILCmp; type-arithmetic result struct and conversion helpers unknown
 101fc4f0  open  other: the condition-code decoding and fixup-list walk are not fully reconstructed
 101fc640  open  other: the conversion opcode and the two integer arguments are not fully decoded
-101fc760  open  schedule: the build hoists the empty-list test ahead of push edi and splits the return path
 101fc7a0  open  other: the cpobj element-type handling is not fully reconstructed
 101fc860  open  other: the block-copy size expression is not fully reconstructed
 101fc9a0  open  other: 1182-byte MSILCreateGlobalVars; module/segment/init struct layouts unknown

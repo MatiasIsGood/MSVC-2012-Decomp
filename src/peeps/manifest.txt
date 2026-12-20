@@ -1,2 +1,3 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+peeps/retype.cpp  ?PpRetypeTmpVar@@YIXPAVTuple@@VTupleType@@@Z  1019bfa0
 peeps/shorten.cpp  ?PpCanShortenTest@@YIHPAVTuple@@I@Z  10253730

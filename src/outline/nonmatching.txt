@@ -16,5 +16,4 @@
 101dfba0  open  other: a 1171-byte shared-symbol splitter; not reduced to source
 101e0040  open  other: a 554-byte symbol-table rebuild with SymSwapSymtab; not reduced to source
 101e0270  open  schedule: the original loads the 'other' byte into al then compares (mov al,[eax+0xc]; cmp al,3); the build folds it into one cmp byte [eax+0xc],3
-101e02d0  open  regalloc: the original keeps the second symbol in eax and loads the walk data's other pointer into ecx late; the build uses edx and spends an extra register move on the 0x101 store
 101e0300  open  other: a 497-byte symtab-walk callback with many opcode branches; not reduced to source

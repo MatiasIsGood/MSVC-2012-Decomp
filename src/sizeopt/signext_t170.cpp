@@ -5,11 +5,11 @@ extern int __fastcall SmdInstrHiSignExtensionOfLo8(Tuple *);
 extern int __fastcall SmdInstrHiSignExtensionOfLo16(Tuple *);
 extern int __fastcall SmdInstrHiSignExtensionOfLo32(Tuple *);
 
-extern TupleType *g_103f3380;
-extern TupleType *g_103f3384;
-extern TupleType *g_103f3388;
+extern TupleType g_103f3380;
+extern TupleType g_103f3384;
+extern TupleType g_103f3388;
 
-// @ 0x10143620 open layout: the rare 0x514 body is placed after the zero-return block in the original
+// @ 0x10143620 forced 0,1,2,6,3,4,5,7
 int __fastcall SzoInstrHiSignExtensionOfLo8(Tuple *t)
 {
     unsigned opcode = t->opcode;
@@ -19,7 +19,7 @@ int __fastcall SzoInstrHiSignExtensionOfLo8(Tuple *t)
         Tuple *src = t->src;
         unsigned short a = (unsigned short)t->type.bits & 0xfff;
         unsigned short b = (unsigned short)src->type.bits & 0xfff;
-        if (a > b && TupleType::EquivType(src->type, *g_103f3388))
+        if (a > b && TupleType::EquivType(src->type, g_103f3388))
             return 1;
     }
     return 0;
@@ -35,7 +35,7 @@ int __fastcall SzoInstrHiSignExtensionOfLo16(Tuple *t)
         Tuple *src = t->src;
         unsigned short a = (unsigned short)t->type.bits & 0xfff;
         unsigned short b = (unsigned short)src->type.bits & 0xfff;
-        if (a > b && TupleType::EquivType(src->type, *g_103f3384))
+        if (a > b && TupleType::EquivType(src->type, g_103f3384))
             return 1;
     }
     return 0;
@@ -51,7 +51,7 @@ int __fastcall SzoInstrHiSignExtensionOfLo32(Tuple *t)
         Tuple *src = t->src;
         unsigned short a = (unsigned short)t->type.bits & 0xfff;
         unsigned short b = (unsigned short)src->type.bits & 0xfff;
-        if (a > b && TupleType::EquivType(src->type, *g_103f3380))
+        if (a > b && TupleType::EquivType(src->type, g_103f3380))
             return 1;
     }
     return 0;

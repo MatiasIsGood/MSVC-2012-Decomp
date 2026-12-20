@@ -10,7 +10,8 @@ struct tagSYMBOL {
     char pad_10[0x29];
     unsigned char field_39;
     unsigned char field_3a;
-    unsigned short field_3b;
+    unsigned char field_3b;
+    unsigned char field_3c;
     unsigned char field_3d;
     char pad_3e[2];
     unsigned char field_40;
@@ -33,18 +34,20 @@ struct tagSYMWALKDATA {
     tagOTHER *other;
 };
 
-// @ 0x101e02d0 open regalloc: the original keeps the second symbol in eax and loads the walk data's other pointer into ecx late; the build uses edx and spends an extra register move on the 0x101 store
+// @ 0x101e02d0 exact
 void __fastcall OtlSplitSymtabCallbackOld(tagSYMWALKDATA *d)
 {
-    tagOTHER *o = d->other;
     tagSYMBOL *sym = *d->syms;
     if (sym->field_8 == 1)
         return;
     tagSYMBOL *s2 = sym->field_c;
     s2->field_39 = 1;
+    tagOTHER *o = d->other;
     if (!o)
         return;
     if (o->field_c != 3)
         return;
-    s2->field_3b = 0x101;
+    // Two adjacent byte stores combine into the original's mov word [s2+0x3b], 0x101.
+    s2->field_3b = 1;
+    s2->field_3c = 1;
 }

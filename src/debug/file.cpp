@@ -11,16 +11,16 @@ public:
 
 extern int g_103e707c;
 extern AccessControlled<tagMOD *, ValidateNoWorkerWrite> ModListHead;
-extern __declspec(thread) int tls_850;          // warning-already-printed flag
+extern __declspec(thread) int tls_850;          // flag for printing the warning
 extern char g_10027964;                         // format string
 
-extern "C" int __cdecl LiPrintW(unsigned short const *, ...);
+int __cdecl LiPrintW(unsigned short const *, ...);
 int __fastcall OutputToFile(_iobuf *, unsigned short const *);
 
-// @ 0x101bfd00 open schedule: the original pushes esi before the first branch and loads tls_index before fs:[2c]
+// @ 0x101bfd00 forced shrinkwrap off
 int __fastcall sub_101bfd00(_iobuf *file, unsigned short const *s)
 {
-    if (g_103e707c && !ModListHead.value && tls_850)
+    if (g_103e707c && (ModListHead.value || tls_850))
         return LiPrintW((unsigned short const *)&g_10027964, s);
     return OutputToFile(file, s);
 }

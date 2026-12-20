@@ -1,9 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101349c0  open  96% layout: repeats the vector end comparison at the loop latch and delays saving ebx
 10134bd0  open  88% frame: lower_bound uses its own return slot instead of sharing the comparison iterator at -4
-10134c60  open  regalloc: the build keeps next in eax and copies it to edx at the loop head; the original keeps tail in eax and advances it after the null test
 101350a0  open  89% frame: no frame pointer or spare word; the original also drops this at AddEllipsisParameter
 10135110  open  85% regalloc: LTCG with AddEllipsisParameter visible spills this as expected but loses the L2Symtab end relocation
 1013b180  open  97% regalloc: builder in esi instead of edi and the iterator save is delayed past the null check
 101b3fa0  open  other: the build turns the memcmp result into a boolean with neg/sbb/inc rather than test/sete
-101e6bb0  open  other: the original reserves and releases a 4-byte stack slot (push/pop ecx) that the build omits
