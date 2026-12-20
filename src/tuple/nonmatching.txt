@@ -11,6 +11,7 @@
 100b4520  open  other: the original sets eax to 0 again before the last ret, the build knows it is 0
 100b5570  open  95% layout: skips PAS leaves inline instead of branching to the two advances after the return
 100b8590  open  82% frame: frameless list walk also shares one kind shift between both masks
+100b9780  open  71% frame: no ebp frame; the source loop shares the shifted kind mask and both loops use immediate 0x8000 instead of ebx
 100bb8e0  open  regalloc: the free list head uses esi instead of edi and the recycled path precedes getmem
 100bd910  open  schedule: the build hoists the first next load and puts the empty-suffix return after the splice
 100bfeb0  layout  -
@@ -18,8 +19,10 @@
 100e16d0  open  73% frame: the original has an ebp frame with a 4-byte local it never uses, and tests the mask with and eax, 0x1e; the build needs no frame and tests with test al, 0x1e
 101056e0  open  91% layout: forward search stays inline and the backward search loses its initial null test
 10142010  open  81% frame: missing ebp frame and local word; mask seed in ebx instead of edi
+10146cd0  open  92% frame: byte-exact with diagnostic frame align on and layout 0,1,4,5,2,3; the original aligns esp down to eight bytes
 10157200  open  schedule: even with 0,1,5/3,2,4 the build loads item->next before comparing the setter
 101578b0  open  80% frame: no ebp frame or local word; memory operand check uses test dl instead of and edx
+1015d6d0  open  94% inline: LTCG drops both unused volatility arguments but links the TLS variable at a different displacement
 10178980  open  84% frame: omits the original ebp frame and spare stack word before saving esi and edi
 10197300  open  schedule: mov esi,edx precedes push edi instead of following it; the remaining instructions match
 101a24d0  open  86% other: LTCG folds the TLS base adjustment into the volatility test
