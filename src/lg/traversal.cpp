@@ -81,7 +81,7 @@ int LgMakeSinkPad(tagLOOP *loop, tagFUNC *func)
     return changed;
 }
 
-// @ 0x10106400 open frame: the traversal matches but the original aligns esp to eight and reserves one word
+// @ 0x10106400 forced frame align on
 int LgMakeLandingPad(tagLOOP *loop, tagFUNC *func)
 {
     int changed = 0;

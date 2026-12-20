@@ -17,7 +17,7 @@ void GrowableBuffer<Alloc>::Append(const void *src, unsigned len, void **out)
 
 // @ 0x100fe4b0 forced 0,2,3,5,1,4
 template void GrowableBuffer<PoolAlloc4>::Append(const void *, unsigned, void **);
-// @ 0x10119fb0 open frame: unlike pool 4, the original aligns esp to eight and reserves a stack word
+// @ 0x10119fb0 forced 0,2,3,5,1,4; frame align on
 template void GrowableBuffer<PoolAlloc0>::Append(const void *, unsigned, void **);
 
 }

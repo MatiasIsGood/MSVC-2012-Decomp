@@ -63,7 +63,7 @@ void UWBuildEpilogUnwindInfo(tagFUNC *func, tagWRAPRGN *region)
     UWBuildEpilogUnwindInfo(func, region->children);
 }
 
-// @ 0x10114ea0 open frame: with inlining disabled the loop matches but the original additionally aligns esp to eight bytes
+// @ 0x10114ea0 forced frame align on
 void UWBuildEpilogUnwindInfo(tagFUNC *func, tagWRAPLST *regions)
 {
     for (; regions; regions = regions->next)

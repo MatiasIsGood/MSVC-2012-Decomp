@@ -80,7 +80,7 @@ struct DebugState {
 };
 extern __declspec(thread) DebugState *tls_850;
 
-// @ 0x1018d020 open frame: missing the aligned frame and the TLS state is loaded into ecx rather than eax
+// @ 0x1018d020 forced frame align on; reg t132 eax
 extern "C" unsigned __fastcall DbgAddStringToStringTable(const char *text)
 {
     rwlock *lock = global_symtab_lock;

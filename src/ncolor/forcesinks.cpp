@@ -11,7 +11,7 @@ int NColForceSinkAndLandingPads(tagHOTZONE *, tagFUNC *);
 int NColForceSinkPadsAux(tagHOTZONE *, tagFUNC *);
 int NColForceLandingPadsAux(tagHOTZONE *, tagFUNC *);
 
-// @ 0x10082290 open frame: the original has an ebp frame with `and esp, -8` and a dead 4-byte slot; every instruction in the loop already matches, but this build uses a plain prologue without the frame and slot.
+// @ 0x10082290 forced frame align on
 int NColForceSinkAndLandingPads(tagHOTZONE *zone, tagFUNC *func)
 {
     int result = 0;

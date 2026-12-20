@@ -6,7 +6,7 @@ tagSYMBOL *newlabel();
 tagSYMBOL *newnametabwithname(char *, tagSYMTAB *, unsigned, long, unsigned short,
                               tagMEMPOOL, int, unsigned long, unsigned char, int, int);
 
-// @ 0x101a4a10 open frame: the original aligns esp to eight bytes before forwarding and restores it from ebp
+// @ 0x101a4a10 forced frame align on
 tagSYMBOL *newnametabwithname(char *name, tagSYMTAB *table, unsigned kind, long size,
                               unsigned short type, tagMEMPOOL pool, int storage,
                               unsigned long flags, unsigned char alignment, int insert)

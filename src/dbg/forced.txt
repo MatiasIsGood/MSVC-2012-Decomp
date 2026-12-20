@@ -12,10 +12,12 @@ dbg/locations.cpp  ?CompilingDynamicInitializer@@YI_NXZ  1010b410  0,1,3,4,2
 dbg/records.cpp  ?ResetFileBlock@DebugSLines@DebugInfoClasses@@IAEXK@Z  10119150  0,2/1
 dbg/file_blocks.cpp  ?FlushFileBlock@DebugSLines@DebugInfoClasses@@MAEXXZ  10119350  0,3,1/2; frame align pad
 dbg/subsections.cpp  ?PadLastSubsection@V7DebugSSectionWriter@DebugInfoClasses@@AAEXXZ  10119a10  frame align pad; reg _padding$1 edi; reg _buffer$1 esi
+dbg/append.cpp  ?Append@?$GrowableBuffer@V?$PooledMemoryAllocator@$0A@@CPPCollectionClasses@@@CPPCollectionClasses@@QAEXPBXIPAPAX@Z  10119fb0  0,2,3,5,1,4; frame align on
 dbg/idscope.cpp  ?IsIdCrossScope@IdScopeManager@@QAE_NPAUtagMOD@@K@Z  1018bae0  0,5,6,1,2,3,4
 dbg/arrays.cpp  ??0DecoratedItemId@CodeViewInfo@@QAE@_NK@Z  1018bbe0  0,2,1
 dbg/section_writer.cpp  ?WriteSubsection@V7DebugSSectionWriter@DebugInfoClasses@@QAEXHPBXI@Z  1018c2d0  frame align pad
 dbg/file_blocks.cpp  ?StartNewFileBlock@DebugSLines@DebugInfoClasses@@IAEXPBGEEPAE@Z  1018ce10  frame align pad
+dbg/strings.cpp  @DbgAddStringToStringTable@4  1018d020  frame align on; reg t132 eax
 dbg/strings.cpp  ?AddString@?$StringTable@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@QAEIPBD@Z  1018d070  0,1,3,2
 dbg/strings.cpp  ?Find@?$StringTable@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@IBE_NPBDPAI@Z  1018d0a0  0,2,3,1
 dbg/locations.cpp  ??RByteStringEqualTo@Stl@@QBE_NPBD0@Z  1018d1b0  0,1,2,3,4,5,7,6
@@ -23,6 +25,7 @@ dbg/map_entries.cpp  ?Find@?$Map@_KK$0BAA@V?$PooledMemoryAllocator@$03@CPPCollec
 dbg/hashed.cpp  ??8Pair@?$Map@_KK$0BAA@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@QBE_NABU012@@Z  1018d350  0,1,2,4,3
 dbg/strings.cpp  ?Add@?$StringTable@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@IAEIPBD@Z  1018d3b0  frame align pad
 dbg/stringoffsetmap.cpp  ?Insert@StringOffsetMap@@QAEXPBDI@Z  1018d400  frame align pad
+dbg/hashed.cpp  ?AppendHashed@?$HashedArray@UPair@?$Map@_KK$0BAA@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@$0BAA@UPairHash@23@V?$PooledMemoryAllocator@$03@3@@CPPCollectionClasses@@QAEXABUPair@?$Map@_KK$0BAA@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@2@PAI@Z  1018d510  frame align on
 dbg/location_pool.cpp  ?LexicalBlockAddBlockBinaryLocation@@YIXPAUtagLOCBLK@@PAUtagSYMBOL@@K@Z  1019f870  0,3,4,6,7,1,2/5
 dbg/subsections.cpp  ?AddLineNumber@DebugSLines@DebugInfoClasses@@IAEXIK@Z  101a0570  frame align pad
 dbg/locations.cpp  ?LexicalBlockUpdateBlockBinaryLocation@@YIXPAUtagLOCBLK@@PAUtagSYMBOL@@K@Z  101a4920  0,3,4,1,5,6,2
