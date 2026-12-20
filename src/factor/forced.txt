@@ -1,4 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+factor/remainder.cpp  ?FactGetRem@@YIPAVTuple@@PAV1@0KK@Z  1004d2d0  0,2,3,4,5,7,9,10,12,11,6,1,8; speed off
 factor/cmpusecount.cpp  ?FactCmpUseCount@@YIHPAVTuple@@0@Z  100aec00  0,2,3,1
 factor/usecounts.cpp  ?FactUseCounts@@YIXPAVTuple@@KK@Z  10189a50  0,1,2,4,5,6,8,9,7,3; frame align pad
+factor/hash_add.cpp  ?FactHashAdd@@YIXPAVTuple@@@Z  10189aa0  0,5,6,1,2,3,4
 factor/candidate.cpp  ?FactIsCandidate@@YIHPAVTuple@@KK@Z  101983c0  0,5,6,1,3,4,8,9,7,2
