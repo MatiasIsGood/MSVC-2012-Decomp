@@ -8,7 +8,7 @@ Measured on 179 finished functions (2026-12-20), by how alike the sources are (d
 best suggestion 0.56 against 0.39 for a finished function of the same object file and about the same size; below 20 hardly
 better than that neighbour (0.30 against 0.27), so nothing under 20 is suggested.
 """
-import collections, hashlib, json, math, os, re
+import collections, functools, hashlib, json, math, os, re
 
 import compare
 from target import FUNCTIONS, GLOBALS, ROOT
@@ -50,6 +50,7 @@ def features(image, f):
     return out
 
 
+@functools.lru_cache(None)
 def index(image):
     """{va: {feature number: weight}} of every function, unit length. Kept in work/; made anew when the tables change."""
     key = hashlib.sha256(b"".join(open(p, "rb").read() for p in (FUNCTIONS, GLOBALS, __file__))).hexdigest()

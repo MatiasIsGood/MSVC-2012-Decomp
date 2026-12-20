@@ -15,8 +15,8 @@ See *Start* in [`README.md`](README.md). `python3 tools/setup.py --check` says w
    still differs.
 2. **Read.** `python3 tools/task.py <address or name>` prints the object file, the disassembly with the names of what it
    calls, and whether the 2005 or 2008 compiler had a function of that name. Below that stand finished functions whose
-   original code resembles it, with their files, and for an open function a hint (*Hints* below). Also read its neighbours in `src/` and the
-   headers in `src/include/`.
+   original code resembles it, with their files, and for an open function a hint (*Hints* below). Also read its
+   neighbours in `src/` and the headers in `src/include/`.
 3. **Claim.** Open a draft pull request early with a line `claim: 0x100c6910 0x100c8770` in its text. Those functions
    then disappear from everybody else's list. Put 10 to 50 functions into one pull request. A claim nobody has
    worked on for 7 days is free again. A function your pull request adds a marker for is claimed too, with or

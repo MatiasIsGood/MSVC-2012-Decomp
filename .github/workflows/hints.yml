@@ -6,8 +6,6 @@ on:
   schedule:
     - cron: "43 8 * * *"
   workflow_dispatch:
-  push:                      # TEMPORARY: test run
-    branches: [task-hints]
 
 permissions:
   contents: read
