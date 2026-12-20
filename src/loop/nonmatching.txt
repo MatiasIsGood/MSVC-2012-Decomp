@@ -1,2 +1,0 @@
-# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10187e60  open  100% regalloc: old head in esi instead of edx, saving ebx instead of reserving a stack word

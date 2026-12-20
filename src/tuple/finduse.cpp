@@ -1,13 +1,54 @@
+// build: ltcg
 // Finding the next use of a symbol.
-#include "fleet/tuple_s045.h"
+struct tagSYM;
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    int opcode;
+    unsigned char kind;
+    unsigned char flags;
+    char field_e[10];
+    Tuple *prev;
+    int type;
+    char field_20[4];
+    tagSYM *sym;
+    char field_28[8];
+    Tuple *src;
+    Tuple *dst;
+    static Tuple *FindNextUseBB(Tuple *t, tagSYM *sym);
+    static Tuple *FindSrcSym(Tuple *t, tagSYM *sym);
+    static Tuple *FindDstSym(Tuple *t, tagSYM *sym);
+};
+struct tagSYM {
+    char field_0[0xc];
+    void *base;
+    char field_10[0x14];
+    int size;
+    int offset;
+};
 
-// @ 0x101e74d0 open regalloc: the original keeps the loop pointer in esi (with push esi/pop esi) and sym in edx, relying on the whole-program link to know FindSrcSym preserves edx. This compiler either saves sym into edi (no ltcg) or keeps the loop pointer in ecx (ltcg with FindSrcSym in the file). Neither gives 44 bytes.
-Tuple * __fastcall Tuple::FindNextUseBB(Tuple *t, tagSYM *sym)
+// The original was linked knowing that FindSrcSym leaves edx alone (its own file: tuple/findsrcsym.cpp).
+__declspec(noinline) Tuple *Tuple::FindSrcSym(Tuple *t, tagSYM *sym)
+{
+    Tuple *leaf;
+    for (leaf = t->src; leaf; leaf = leaf->next)
+        if ((1 << leaf->kind) & 6) {
+            tagSYM *s = leaf->sym;
+            if (s == sym || (s->base == sym->base && (s->offset < sym->size + sym->offset && sym->offset < s->size + s->offset)))
+                break;
+        }
+    return leaf;
+}
+
+// The next instruction of the block that reads a symbol.
+// @ 0x101e74d0 exact
+Tuple *Tuple::FindNextUseBB(Tuple *t, tagSYM *sym)
 {
     for (Tuple *p = t->next; p; p = p->next) {
-        if (p->kind == KIND_BLOCK)
+        if (p->kind == 0x19)                        // the next block starts
             return 0;
-        if ((p->flags & TUPLE_IS_INSTR) && Tuple::FindSrcSym(p, sym))
+        if ((p->flags & 1) && Tuple::FindSrcSym(p, sym))
             return p;
     }
     return 0;
