@@ -33,7 +33,8 @@ int DoAtExitFuncs()
     int failed = 0;
     while (g_103e7084 > 0) {
         __try {
-            g_103e7088[--g_103e7084]();
+            ExitFunction fn = g_103e7088[--g_103e7084];
+            fn();
         } __except (0) {
             failed = 1;
         }
