@@ -1,10 +1,13 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 emit/reset.cpp  ?EmitResetEmitLists@@YIXXZ  100f4430
 emit/comments.cpp  ?obj_comments@@YIXH@Z  101005d0
+emit/segments.cpp  ?extract_base_text_segm@@YIPAUtagSYMBOL@@PAU1@@Z  10116930
+emit/segments.cpp  ?GetSymbolSegment@@YIPAUtagSYMBOL@@PAU1@@Z  1011c9b0
 emit/initsyms.cpp  ?obj_initsyms@@YIXPAUtagSYMLIST@@@Z  1011edf0
 emit/addcomment.cpp  ?add_comment@@YIXHPAD@Z  10187bb0
 emit/tobeemitted.cpp  ?db_to_be_emitted@@YIXPAPAUtagSYMLIST@@PAUtagSYMBOL@@@Z  101a4940
 emit/ltcgcomments.cpp  ?obj_ltcg_comments@@YIXH@Z  101abf20
+emit/reset.cpp  ?Reset@V7DebugSSectionWriter@DebugInfoClasses@@QAEXPAUtagSYMBOL@@@Z  101b24a0
 emit/emit.cpp  ?EmitClearEmitList@@YIXXZ  101c1b00
 emit/emit.cpp  ?build_septext_segm_comdat@@YIPAUtagSYMBOL@@PAU1@@Z  101c1b50
 emit/emit.cpp  ?enop_psym_psym_i_u@@YIXPAUtagSYMBOL@@0HI@Z  101c1b80
