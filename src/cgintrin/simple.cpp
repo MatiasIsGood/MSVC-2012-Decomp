@@ -19,9 +19,8 @@ Tuple *CgiAddGS(Tuple *instr, Tuple **args)
 {
     Tuple *t = args[1];
     if (t->kind == 7 && t->field_28 == 1) {
-        if (t->field_2c != 0) {
-            CgiIncAddGS(instr, args[0], t, *(TupleType *)&g_103fa5ec);
-        }
+        if (t->field_2c != 0)
+            return CgiIncAddGS(instr, args[0], t, t->type);
     }
     return instr->next;
 }
