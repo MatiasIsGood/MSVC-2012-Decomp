@@ -119,15 +119,6 @@ int TypeIsConflicting(tagRICHTYPE *type)
     return conflictingTypeIDs && SbvTestBit(conflictingTypeIDs, type->id);
 }
 
-// @ 0x10134390 open layout: the build shares the null and found returns and tests the pointer at the loop bottom
-Vftable *VftableAtOffset(tagRICHTYPE *type, unsigned long offset)
-{
-    Vftable *table = type->vftables;
-    while (table && offset != table->offset)
-        table = table->next;
-    return table;
-}
-
 // @ 0x101354c0 exact
 int DoTypeOptimizations()
 {
