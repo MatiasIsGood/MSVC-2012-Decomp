@@ -43,7 +43,7 @@ __declspec(noinline) void __fastcall Tuple::Remove(Tuple *t, int n)
     Tuple::Free(t);
 }
 
-// @ 0x1009c020 open regalloc: the original keeps the tuple in ecx and next in esi, saves esi before edi, and places the Remove call block after the epilogue; ours saves edi first and keeps the call inline
+// @ 0x1009c020 forced 0,1,3,4,2; shrinkwrap off
 void GdfRemoveArtificialAssigns(tagFUNC *func)
 {
     GdfRemoveHead *node = (GdfRemoveHead *)func->field_8;

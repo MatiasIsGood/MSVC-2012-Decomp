@@ -60,7 +60,6 @@
 101c7700  open  frame: the original pushes the TupleType stack argument through ecx=esp and passes InsertBefore as the callback; the build pushes it directly and drops the callback to zero because of a calling-convention mismatch
 101c7780  open  -
 101c7840  open  frame: the original reserves the stack argument with push ecx and writes through ecx=esp to form the TupleType argument to MakeExcept; the build pushes the value directly and has a two-byte shorter prologue
-101c7890  open  schedule: register/issue order after getmem differs (8 bytes)
 101c7900  open  other: needs the full write-check walk
 101c7d80  open  other: needs the write-check walk
 101c7e80  open  other: needs the BLK intrinsic walk

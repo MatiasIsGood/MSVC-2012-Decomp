@@ -305,7 +305,7 @@ bool DD_ReferenceInLoop(Tuple *loop, tagDDReference *ref)
     return loop == block->loop;
 }
 
-// @ 0x10191350 open schedule: the build restores edi and esi before testing the old head; forced block order still gives a separate return
+// @ 0x10191350 forced 0,2,1; shrinkwrap off
 void DataDependence::DD_PushStmtIntoContainingSCC(tagBLOCK *block, tagDD_SCC *component)
 {
     StatementLink *link = (StatementLink *)getmem(DependencePool, sizeof(StatementLink));

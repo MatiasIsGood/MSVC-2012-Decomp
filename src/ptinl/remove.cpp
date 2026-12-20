@@ -15,7 +15,7 @@ __declspec(noinline) void Tuple::Remove(Tuple *t, int)
     Free(t);
 }
 
-// @ 0x10044ac0 open frame: LTCG drops the second argument but saves esi only after the empty-block check
+// @ 0x10044ac0 forced 0,1,2,4,5,3; shrinkwrap off
 void PtInlDeleteBlockStartEnd(tagBLOCK *block)
 {
     Tuple *end = block->end;

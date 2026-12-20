@@ -16,7 +16,7 @@ void InsertSymbol(_tag_NSYMLIST *list, tagSYMLIST *node)
     list->head = node;
 }
 
-// @ 0x101c7890 open schedule: register/issue order after getmem differs (8 bytes)
+// @ 0x101c7890 forced shrinkwrap off
 void InsertSymbol(_tag_NSYMLIST *list, tagSYMBOL *sym)
 {
     tagSYMLIST *node = (tagSYMLIST *)getmem(list->pool, 8);

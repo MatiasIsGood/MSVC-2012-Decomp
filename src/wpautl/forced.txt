@@ -20,6 +20,7 @@ wpautl/entries.cpp  ?WpaSymCanBeGlobConst@@YIHPAUtagSYM@@@Z  10156180  0,1,2,4,3
 wpautl/global_queries.cpp  ?WpaSymbolIsGlobConst@@YIHPAUtagSYMBOL@@@Z  101561b0  0,1,2,4,5,6,9,11,10,3~,7,8
 wpautl/global_constant.cpp  ?WpaSymbolCanBeGlobConst@@YIHPAUtagSYMBOL@@@Z  10156220  0,1,2,3,4,11,12,5,6,7,8,9,10
 wpautl/entries.cpp  ?WpaGetEntryUnaliasedGlobalsAccessed@@YIPAUtagBV@@PAUtagSYMBOL@@H@Z  1016a590  0,1,3,2,4,5
+wpautl/noise.cpp  ?WpaRemoveNoiseTuples@@YIXPAUtagFUNC@@@Z  1018a640  0,1,6,7,2,3,4,5; shrinkwrap off
 wpautl/formalparampos.cpp  ?WpaGetFormalParamPos@@YIEPAUtagFUNC@@PAUtagSYM@@@Z  1019b580  0,4,5,8,9,6,7,11,12,1,3,2,10
 wpautl/params.cpp  ?WpaGetRangeParameterInfo@@YIPAUtagWPARANGEDESC@@PAUtagWPARANGEPARAMINFO@@H@Z  1019e9c0  0,3,4,1,2
 wpautl/sets.cpp  ?WpaSymIsListMember@@YIHPAUtagBESYMLIST@@PAUtagSYM@@@Z  101a3270  0,3,4,1,2,5,6,7

@@ -105,7 +105,7 @@ int ModRemoveFromToBeEmitted(tagSYMBOL *sym)
     return 1;
 }
 
-// @ 0x100f17a0 open 81% frame: edi and esi restored before the branches instead of separately at each tail jump
+// @ 0x100f17a0 forced shrinkwrap off
 void ModMarkWeakEntryReferenced(tagSYMBOL *weak, int follow)
 {
     to_be_emitted(weak);

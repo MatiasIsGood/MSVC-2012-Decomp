@@ -1,5 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 ptinl/redirectdead.cpp  ?PtInlRedirectDeadCondBranches@@YIXPAUtagBLOCK@@00@Z  10043660  0,1,2,3,9,4/5,6,7,8; frame align pad
+ptinl/remove.cpp  ?PtInlDeleteBlockStartEnd@@YIXPAUtagBLOCK@@@Z  10044ac0  0,1,2,4,5,3; shrinkwrap off
 ptinl/invariantargs.cpp  ?PtInlProcessCallSiteInvariantArgs@@YIXPAUtagBLOCK@@PAVTuple@@PAUtagSYMBOL@@@Z  10107a40  0,1,2,3,8,4,5,6,7
 ptinl/decision.cpp  ?PtInlDecision@@YIXPAUtagCALLGRAPHNODE@@@Z  1013bda0  0,1,4,5,6,7,8,9,2,3
 ptinl/motion.cpp  ?PtInlCodeMotionCand@@YIHPAVTuple@@@Z  1017d270  0,13,14,1,2,3,11,4,5,9,10,12,6,7,8

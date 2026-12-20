@@ -1,0 +1,2 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+pogolayout/arcs.cpp  ??$MscListNew@UtagCOMPARC@@@@YIPAUtagCOMPARC@@HPAPAU0@@Z  10212060  shrinkwrap off

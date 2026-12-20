@@ -6,7 +6,6 @@
 100edbd0  open  regalloc: the build keeps the doubled level in edi rather than reusing ecx after testing distance
 1015f5b0  open  80% schedule: clears the reference count before setting the graph flag and reuses al to clear the flag on failure
 10165c60  open  88% frame: omits the ebp frame and spare word and tests both kind masks in al
-10191350  open  schedule: the build restores edi and esi before testing the old head; forced block order still gives a separate return
 101a0fb0  open  frame: missing the stack word at entry; both coefficient calls still receive the unused expression argument
 101a1090  open  97% schedule: loads the definition before testing it instead of comparing the member to zero first
 101a1150  open  frame: the build omits the stack word before saving esi and reloads edx for DD_CreateNPushCoeff

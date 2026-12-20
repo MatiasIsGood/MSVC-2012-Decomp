@@ -14,6 +14,7 @@ vect_dd/referenceinloop.cpp  ?DD_SomeReferenceAppearsInLoop@@YI_NPAVTuple@@AAUta
 vect_dd/graph.cpp  ?DD_BuildSCC@DataDependence@@SIXPAUtagFUNC@@@Z  101910b0  frame align pad
 vect_dd/graph.cpp  ?DD_InitializeLoopSCCDiscovery@DataDependence@@CIXPAVTuple@@@Z  10191120  0,1,2,4,6,7,8,9,3,5
 vect_dd/graph.cpp  ?DD_DiscoverLoopSCCs@DataDependence@@CIXHPAVTuple@@PAH1QAPAUtagBLOCK@@1@Z  10191180  0,1,9,2,4,5,6,8,10,3,7; frame align pad
+vect_dd/loops.cpp  ?DD_PushStmtIntoContainingSCC@DataDependence@@CIXPAUtagBLOCK@@PAUtagDD_SCC@@@Z  10191350  0,2,1; shrinkwrap off
 vect_dd/loops.cpp  ?DD_CreateNPushCoeff@DataDependence@@CIPAUCoefficient@@PAUSubscript@@PAVTuple@@@Z  101a11a0  0,2,1; frame align pad
 vect_dd/subscriptnotcanonical.cpp  ?DD_SubscriptNotCanonical@DataDependence@@CI_NPAUSubscript@@@Z  101a4520  0,1,8,9,10,11,13,14,2,3,4,5,6,7,12
 vect_dd/loops.cpp  ?DD_SetDoLoopLevelsInner@DataDependence@@CIXPAVTuple@@H@Z  101a6960  0,5,1,3,4,2

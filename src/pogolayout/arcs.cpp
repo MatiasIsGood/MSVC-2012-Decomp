@@ -9,7 +9,7 @@
 extern tagCOMPARC *g_103fa224;                      // head of the free-arc list
 
 // Take an arc from the free list, or allocate one and clear it.
-// @ 0x10212060 open frame: the original pushes edi at the top and keeps it across the tail; the build pushes later
+// @ 0x10212060 forced shrinkwrap off
 template <class T>
 T *__fastcall MscListNew(int, T **freeList)
 {

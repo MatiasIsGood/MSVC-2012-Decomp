@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-1021ad00  open  schedule: the build pops edi before moving the new probe into ecx for the tail call; the original moves first, then pops
 1021ad20  open  other: the original analyses a virtual-call probe and its target tuple
 1021b040  open  other: the original classifies a value probe and annotates the instruction tuple
 1021b240  open  regalloc: the original keeps the TLS base in edx and loads fs:2Ch before __tls_index; the build uses eax and reverses the two loads

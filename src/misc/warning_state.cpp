@@ -25,7 +25,7 @@ void MscMemCpyWarning(Tuple *dst, Tuple *count, int size)
         MscAssignWarning(dst, count->value * size);
 }
 
-// @ 0x100fa2f0 open 77% frame: edi is saved only on the non-null path, even with layout 0,1,2,4,5,6,7,8,3
+// @ 0x100fa2f0 forced 0,1,2,4,5,6,7,3; shrinkwrap off
 void MscProcessWarnings(warning_struct *warnings)
 {
     if (warnings) {
