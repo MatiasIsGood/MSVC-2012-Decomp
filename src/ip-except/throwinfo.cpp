@@ -71,7 +71,7 @@ bool CppEHRegionNode::UpdateCumulativeThrownTypes(tagBV *types)
     return SbvOrWithChange(cumulativeThrownTypes, types) ? true : false;
 }
 
-// @ 0x1013a5b0 open 88% frame: the compiler saves ebx only around BvAllocPbv and omits the stack word
+// @ 0x1013a5b0 forced 0,2,1; frame align pad; reg t85 eax
 bool CppEHRegionNode::AddInFlightThrowInfoSymbol(tagSYMBOL *symbol)
 {
     if (!inFlight) {

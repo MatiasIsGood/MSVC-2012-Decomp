@@ -17,7 +17,6 @@
 10215080  open  other: a sequence of small instruction-pair rewrites over every tuple of the function; the
 10215480  open  regalloc: TLS setup keeps 1 in ebx across calls in the original; the dominator-walk loop and the
 10215630  open  other: the original relocates each separated block through FgSplitBlock; register allocation differs
-102157b0  open  regalloc: the original's call to Tuple::Remove needs no edx setup (the LTCG-built Remove ignores the flag); the build emits xor edx,edx
 10215820  open  other: the original branches through several cold skip targets; register allocation differs
 102158d0  open  other: body is a nested walk of trace/block lists with 64-bit weight sums and graph-edge
 10215ab0  open  other: the original walks three parallel arrays of blocks, symbols and regions; register allocation differs

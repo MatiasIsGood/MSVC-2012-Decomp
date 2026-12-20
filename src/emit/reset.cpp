@@ -30,7 +30,7 @@ void EmitResetEmitLists()
     freemem(EmitPool);
 }
 
-// @ 0x101879e0 open schedule: even with the tail call last, esi is restored before the flags test rather than on each exit
+// @ 0x101879e0 forced 0,1,2,3,5,4; shrinkwrap off
 void obj_add_comments()
 {
     if ((tls_850->flags_394 & 0x40000) && !CilToObjPass.value)

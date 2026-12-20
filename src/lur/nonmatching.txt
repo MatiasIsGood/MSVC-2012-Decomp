@@ -43,9 +43,7 @@
 100dcea0  open  layout: the profile keeps the inner test at the loop top and all callee-saved pushes in the prologue; /O1 rotates the loop and sinks the ebx/esi saves into the loop entry block
 1015b780  open  other: case bodies and registers match, but c2 checks case 1 first with `dec` here while the original compares with 7 first and decrements; the profile chose the reverse comparison order
 101728a0  open  other: the guard/peel helper-call sequence and its cold blocks are not reproduced
-10172c20  open  frame: esi is saved at the start of the main block here, in the original's prologue; the rare block is also placed inline instead of in the cold area
 10172c90  open  regalloc: the branches, calls and TLS counters match; c2 keeps lur in esi and the complete-unroll count in edi, the original does the reverse, and the profile moves the peel block to a cold piece
-10172da0  open  frame: registers, compares and call match, but the original reserves 12 bytes of locals (sub esp,0xc) where this build reserves 8 (two push ecx), and it places the loop test above the shared advance block
 10172e60  open  other: source matches all but the compiler's choice of `test reg,reg` here where the original uses `cmp reg,esi` against the returned zero value, and one `mov eax,esi` scheduling
 10172e90  open  other: the copy chain, SSA list walks and frame shape are
 101730e0  open  other: profile-moved cold blocks plus idiv-by-64 (build emits shift strength reduction) and an early push edi; candidate scan and SduRemoveTree paths are complete

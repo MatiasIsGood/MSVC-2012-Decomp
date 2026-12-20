@@ -3,7 +3,7 @@
 extern __declspec(thread) int tls_1073c;
 Tuple *CgiStringLengthMain(Tuple *, Tuple *[], int);
 
-// @ 0x101508d0 open 81% frame: omits the spare word and saves t in esi rather than using esi for the intrinsic number
+// @ 0x101508d0 forced 0,1,7/2,3,4,5,6; frame align pad; reg _t$1 ecx; reg t180 esi; reg t183 edx
 Tuple *CgiStringLength(Tuple *t, Tuple *args[], int *)
 {
     if (t->dst)

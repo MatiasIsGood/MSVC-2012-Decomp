@@ -1,11 +1,13 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 cgintrin/argument_lookup.cpp  ?CgiEnsureAlignedArg@@YIPAVTuple@@PAV1@0@Z  1014ff00  0,1,4,9,2,3,6,7,5/8; frame align pad; order 4 5 < 4; speed off
+cgintrin/string_length.cpp  ?CgiStringLength@@YIPAVTuple@@PAV1@QAPAV1@PAH@Z  101508d0  0,1,7/2,3,4,5,6; frame align pad; reg _t$1 ecx; reg t180 esi; reg t183 edx
 cgintrin/memory_align.cpp  ?CgiFindMemIntrinAlignmentInBytes@@YIHGPAVTuple@@QAPAV1@@Z  10153650  0,1,2,3,6,5,4; speed off; reg _args$2 eax; reg _args$1 edx
 cgintrin/memory_align.cpp  ?CgiGetBlockIntrinArgAlign@@YIHPAVTuple@@0HH@Z  101536c0  0,1,2,5,6,7,8,9,10,12,11,4,3; speed off; reg alignment ecx
 cgintrin/memory_align.cpp  ?CgiPromoteMemIntrinOprAlignIfPossible@@YIXPAVTuple@@0HPAH@Z  10153740  0,1,2,8,3,4,5,6,7
 cgintrin/memblocktype.cpp  ?CgiGcpuClassifyMemBlockType@@YIH_K@Z  10153800  0,2,3,4,5,16,1,15,6,7,8,10,11,12,13,9,14
 cgintrin/memory_cost.cpp  ?CgiGcpuBlkInitOrMovUnrollWorthIt@@YIHPAVTuple@@QAPAV1@H@Z  101553a0  0,1,2,4,5,6,7,9,8,3
 cgintrin/blkmovtocall.cpp  ?CgiBlkMovToCallLegal@@YIHPAVTuple@@QAPAV1@@Z  10155420  0,2,4,5,6,1,3
+cgintrin/memory_sources.cpp  ?CgiBlockIntrinToCallRemoveExtraSources@@YIXPAVTuple@@@Z  10155890  0,1,2,5,6,7,8,9,10,4,3; shrinkwrap off; reg t ebx; reg next edi
 cgintrin/memory_cost.cpp  ?CgiGcpuMemsetUnrollWorthIt@@YIHPAVTuple@@QAPAV1@H_KH@Z  101ae970  0,1,11,12,2,3,5,6,7,8,10,9,4
 cgintrin/memory_loop.cpp  ?CgiGcpuBlkInitOrMovToLoopWorthIt@@YIHPAVTuple@@QAPAV1@H_KHH@Z  101af000  0,1,7,8,2,4,6,5,3~
 cgintrin/copycost.cpp  ?CgiGcpuMemcpyToLoopWorthIt@@YIHPAVTuple@@QAPAV1@H_KHH@Z  101af0e0  0,1,3,2
@@ -19,4 +21,5 @@ cgintrin/geteflags.cpp  ?CgiGetEflags@@YIPAVTuple@@PAV1@@Z  1024a9f0  reg _fn$1 
 cgintrin/simple.cpp  ?CgiMMIntrinFMA3Reorder@@YIXPAVTuple@@@Z  1024c3b0  frame align pad
 cgintrin/transfer.cpp  ?CgiTransferDestinationPAS@@YIXPAVTuple@@0@Z  1024f1c0  frame align pad
 cgintrin/pas.cpp  ?CgiTransferPAS@@YIXPAVTuple@@0@Z  1024f220  frame align pad
+cgintrin/transfer.cpp  ?CgiTransferSourcePAS@@YIXPAVTuple@@0@Z  1024f240  frame align pad
 cgintrin/barriers.cpp  ?CgiWriteBarrier@@YIPAVTuple@@PAV1@@Z  1024fcb0  frame align pad

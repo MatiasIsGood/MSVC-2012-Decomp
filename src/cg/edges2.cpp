@@ -30,7 +30,7 @@ __declspec(noinline) void CgRemoveOneCallSite(tagCALLGRAPHCALLSITE *site)
     g_103e5f4c = site;
 }
 
-// @ 0x101b6020 open regalloc: the original keeps caller in esi and callee in edi and saves ecx across the pool allocation
+// @ 0x101b6020 forced frame align pad; reg _callee$1 edi; reg _caller$1 esi
 tagCALLGRAPHEDGE *CgAllocCallEdge(tagCALLGRAPHNODE *caller, tagCALLGRAPHNODE *callee)
 {
     tagCALLGRAPHEDGE *edge = MscListNew<tagCALLGRAPHEDGE>((int)caller, &g_103e5f48);

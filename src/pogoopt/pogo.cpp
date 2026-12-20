@@ -527,7 +527,7 @@ tagBLOCK *__fastcall PogoOptFormMetaBlock(tagFUNC *func, tagTRACE *t)
     return first;
 }
 
-// @ 0x102157b0 open regalloc: the original's call to Tuple::Remove needs no edx setup (the LTCG-built Remove ignores the flag); the build emits xor edx,edx
+// @ 0x102157b0 exact
 void __fastcall PogoOptRemoveCodesegAnnotation(tagFUNC *func)
 {
     tagFLOWGRAPH *g = func->graph;

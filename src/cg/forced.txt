@@ -25,4 +25,5 @@ cg/allocation.cpp  ??$AllocateArray@$0BC@PAUtagCALLGRAPHNODE@@@@YIPAPAUtagCALLGR
 cg/addcallee.cpp  ?CgAddCallee@@YIPAUtagCALLGRAPHEDGE@@PAUtagCALLGRAPHNODE@@PAUtagSYMBOL@@I@Z  101b5f00  frame align pad
 cg/build.cpp  ?CgAddCalleeInteral@@YIPAUtagCALLGRAPHEDGE@@PAUtagCALLGRAPHNODE@@PAUtagSYMBOL@@H@Z  101b5f60  frame align pad; reg e esi
 cg/build.cpp  ?CgAddVirtualCallee@@YIXPAUtagCALLGRAPHNODE@@PAUtagSYMBOL@@@Z  101b5fe0  frame align pad
+cg/edges2.cpp  ?CgAllocCallEdge@@YIPAUtagCALLGRAPHEDGE@@PAUtagCALLGRAPHNODE@@0@Z  101b6020  frame align pad; reg _callee$1 edi; reg _caller$1 esi
 cg/build.cpp  ?CgBottomUpVirtualCall@@YIXPAUtagCALLGRAPHNODE@@@Z  101b6060  frame align pad

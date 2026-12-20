@@ -8,7 +8,5 @@
 10142a60  open  layout: the Init/FixIval body matches, but the compiler places the kind==0 return and the frame differently
 10142ae0  open  regalloc: the original keeps the value in ebx and caches field_2c in the temporary
 101430e0  open  other: whole body; with SmdOpcodeIsShift's body in a `// build: ltcg` file, written so that it does not write ecx, and the block order 0,1,2,3,5,7,6,4 forced, the code is the original's but for its last instruction, a conditional tail jump to SzoLeafHiZero, which tools/lib/compare.py does not compare by name ("a conditional jump out of the function")
-101437d0  open  layout: the rare 0x514 body is placed after the zero-return block in the original
-10143820  open  layout: the rare 0x514 body is placed after the zero-return block in the original
 101e4990  open  other: not attempted; 579-byte rewrite with many helper calls
 101e4be0  open  frame: a volatile local reproduces the frame but adds a read; without it there is no frame

@@ -41,7 +41,7 @@ void __fastcall GoptCalcLoopAltered(tagLOOP *loop)
     }
 }
 
-// @ 0x1015d140 open regalloc: the original keeps e->block in edx and pushes edi before loading the TLS base; ours uses eax and spills edi later
+// @ 0x1015d140 forced 0,1,2,3,5,6,4; shrinkwrap off; reg t150 edx
 void __fastcall GoptCalcLoopExitAvailOut(tagLOOP *loop)
 {
     bool first = true;

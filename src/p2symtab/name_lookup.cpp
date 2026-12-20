@@ -10,7 +10,7 @@ class ValidateNoWorkerWrite;
 template<class T, class V> class AccessControlled { public: T value; };
 extern AccessControlled<int, ValidateNoWorkerWrite> Ltcg, AllowCompatibleILVersions;
 
-// @ 0x10090a00 open 85% frame: forcing size into edi and TLS index into esi still saves esi only on the local table path
+// @ 0x10090a00 forced 0,2,3/1; reg _size$1 edi; reg t130 esi; shrinkwrap off
 tagSYMBOL *newname(unsigned kind, long size, unsigned short type, tagMEMPOOL pool,
                    int storage, unsigned long flags)
 {

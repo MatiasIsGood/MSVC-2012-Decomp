@@ -22,7 +22,7 @@ void CgiTransferDestinationPAS(Tuple *to, Tuple *from)
     }
 }
 
-// @ 0x1024f240 open regalloc: the original keeps the list pointer in esi across the Copy/AppendSrc pair
+// @ 0x1024f240 forced frame align pad
 void CgiTransferSourcePAS(Tuple *to, Tuple *from)
 {
     ThreadState *state = (ThreadState *)&tls_0[8];

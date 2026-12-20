@@ -2,5 +2,4 @@
 100f3490  open  51% frame: even with /Oy the double-aligned frame is absent and the last call becomes a tail jump
 10116930  open  other: the original loads both segmentKind and the unused association byte into al
 1011c9b0  open  regalloc: the first comparison uses the memory operand instead of loading segmentKind into al
-101879e0  open  schedule: even with the tail call last, esi is restored before the flags test rather than on each exit
 101b24a0  open  schedule: the lastSubsection reset precedes the two byte buffer stores instead of following them

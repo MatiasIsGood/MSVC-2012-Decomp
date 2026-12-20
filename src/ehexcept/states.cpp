@@ -87,7 +87,7 @@ tagSYMBOL *extract_base_text_segm(tagSYMBOL *);
 tagSYMBOL *build_ehtext_segm(tagSYMBOL *);
 void reinit_ehinfo();
 
-// @ 0x1009b2b0 open frame: the build omits the stack word and loads the initial state before testing it
+// @ 0x1009b2b0 forced 0,2,1; frame align pad; reg t131 eax; spill t135; reg t134 ecx
 void EhInitEhCodegen(tagFUNC *func)
 {
     build_ehtext_segm(extract_base_text_segm(func->symbol->segment));

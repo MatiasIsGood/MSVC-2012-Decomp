@@ -33,7 +33,7 @@ tagSEHINFO *__fastcall TCFenclosingSEHTryOrHandler(void)
     return 0;
 }
 
-// @ 0x101f9720 open regalloc: the original keeps the walk in ecx and the candidate in eax; the build swaps them
+// @ 0x101f9720 forced reg _p$1 ecx
 tagSEHINFO *__fastcall TCFenclosingSEHTry(void)
 {
     tagSEHINFO *p = tls_129a4;

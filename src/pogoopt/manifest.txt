@@ -11,6 +11,7 @@ pogoopt/pogo.cpp  ?PogoOptFormMetaBlock@@YIPAUtagBLOCK@@PAUtagFUNC@@PAUtagTRACE@
 pogoopt/form.cpp  ?PogoOptFormTraces@@YIPAUtagTRACE@@PAUtagFUNC@@PAPAUtagBLOCK@@@Z  10214820
 pogoopt/pogo.cpp  ?PogoOptMergeCatchRegions@@YIXPAUtagFUNC@@@Z  10214dd0  ltcg
 pogoopt/pogo.cpp  ?PogoOptMergeSEHRegions@@YIXPAUtagFUNC@@@Z  10214eb0  ltcg
+pogoopt/pogo.cpp  ?PogoOptRemoveCodesegAnnotation@@YIXPAUtagFUNC@@@Z  102157b0  ltcg
 pogoopt/pogo.cpp  ?PogoOptRemoveCodesegInBB@@YIXPAUtagBLOCK@@@Z  102157f0  ltcg
 pogoopt/pogo.cpp  ?PogoOptReorderTrace@@YIPAUtagBLOCK@@PAU1@PAUtagTRACE@@PAUtagFUNC@@H@Z  102158a0  ltcg
 pogoopt/pogo.cpp  ?PogoOptStartCatchRegion@@YIXPAVTuple@@PAUtagREGION@@@Z  102161e0  ltcg
