@@ -1,0 +1,2 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10064330  open  85% regalloc: the original reloads the second operand into eax and copies it to edx before loading its type
