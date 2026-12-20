@@ -185,34 +185,6 @@ Subscript *DataDependence::DD_SortSubscriptList(Subscript *head)
     return sorted;
 }
 
-// @ 0x101a1150 open frame: the build omits the stack word before saving esi and reloads edx for DD_CreateNPushCoeff
-Coefficient *DataDependence::DD_GetCoefficientNode(Tuple *owner, Tuple *expr, Coefficient *current,
-                                                   int *count, Subscript **sub)
-{
-    if (!*sub) {
-        *sub = DD_CreateNPushSubscript(owner);
-        (*sub)->number = ++*count;
-    }
-    if ((unsigned char)expr->field_24 || !(*sub)->coefficients || DD_SimpleIVExpression(expr))
-        return DD_CreateNPushCoeff(*sub, expr);
-    return current;
-}
-
-// @ 0x101a0fb0 open frame: missing the stack word at entry; both coefficient calls still receive the unused expression argument
-Coefficient *DataDependence::DD_GetCoefficientNodeDoubleIV(Tuple *owner, Tuple *expr, Coefficient *current,
-                                                           int *count, Subscript **sub)
-{
-    if (!*sub) {
-        *sub = DD_CreateNPushSubscript(owner);
-        (*sub)->number = ++*count;
-    }
-    if (expr->opcode == 0x52c || expr->opcode == 0x52d) {
-        DD_CreateNPushCoeff(*sub, expr);
-        return DD_CreateNPushCoeff(*sub, expr);
-    }
-    return current;
-}
-
 static __forceinline VectInfo *LoopForIv(Tuple *iv)
 {
     Tuple *loop = iv->prev;
