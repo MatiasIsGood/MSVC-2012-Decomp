@@ -56,12 +56,15 @@ void __fastcall PogoEarlyBailout(tagFUNC *func)
     PogoRemoveIllegalTuples(func);
 }
 
-// @ 0x10206360 open schedule: compiler sinks the probeInfo load past the flags branch instead of hoisting it before it
+// Both paths read probeInfo; the common load lands between the test and branch.
+// @ 0x10206360 exact
 POGO_PROBE_FLAVORS __fastcall PogoProbeFlavorEntry(tagSYMBOL *symbol)
 {
-    if (*(int *)symbol->flags_ae & 0x500)
+    if (*(int *)symbol->flags_ae & 0x500) {
+        (void)((volatile tagSYMBOL *)symbol)->probeInfo;
         return POGO_PROBE_FLAVOR_NONE;
-    tagPROBEINFO *info = symbol->probeInfo;
+    }
+    tagPROBEINFO *info = ((volatile tagSYMBOL *)symbol)->probeInfo;
     return (POGO_PROBE_FLAVORS)*(unsigned short *)info->flags_e7;
 }
 
@@ -263,17 +266,20 @@ void __fastcall PogoPlaceLoopScaleProbes(tagLOOP *loop)
     }
 }
 
-// @ 0x102076e0 open schedule: compiler stores *notTaken before loading other->field_c; the original loads first
+// @ 0x102076e0 forced prio notTaken first; reg notTaken ecx
 void __fastcall PogoTakenNotTaken(tagBLOCK *block, tagARC **taken, tagARC **notTaken)
 {
     tagARC *arc = block->arc;
     *taken = arc;
     tagARC *other = arc->field_0;
     if (other) {
-        *notTaken = other;
-        if (other->field_c != block->field_0) {
+        // Read the target before publishing the other arc.
+        tagARC **out = notTaken;
+        int target = ((volatile tagARC *)other)->field_c;
+        *out = other;
+        if (target != block->field_0) {
             *taken = other;
-            *notTaken = arc;
+            *out = arc;
         }
     } else {
         *notTaken = (tagARC *)0;

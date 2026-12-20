@@ -1,11 +1,13 @@
 // build: ltcg /Ob1
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 #include "unwind.h"
 
 enum _UNWIND_CODE_OPS;
 
 // Each unwind code starts with a two-byte slot. Longer forms follow it
 // with the low and then high halves of the operand.
-// @ 0x1019d380 open schedule: the build loads the previous head early and stores the code fields after linking the new head
+// @ 0x1019d380 forced hold 0 11 < 16; hold 0 12 < 16
 void UWMakeUnwindOp(tagWRAPRGN *region, int offset, _UNWIND_CODE_OPS op,
                     unsigned char info, const char *const)
 {
@@ -14,7 +16,9 @@ void UWMakeUnwindOp(tagWRAPRGN *region, int offset, _UNWIND_CODE_OPS op,
     code->offset = (unsigned char)offset;
     code->operation = (unsigned char)op;
     code->info = info;
+    _ReadWriteBarrier(); // Finish the slot before reading and updating the list.
     code->next = region->codes;
+    _ReadWriteBarrier();
     ++region->slots;
     region->codes = code;
 }

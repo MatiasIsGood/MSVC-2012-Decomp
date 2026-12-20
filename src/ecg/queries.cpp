@@ -1,5 +1,7 @@
 // Extended call graph: virtual call sites and types entering the program.
 #include "tuple.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 #include "ip-analysis.h"
 #include <string.h>
 
@@ -73,12 +75,13 @@ public:
     VftableSlot *GetSlot(unsigned long);
 };
 
-// @ 0x10054180 open regalloc: the build keeps begin in eax across the bounds check; the original reloads it after the check
+// @ 0x10054180 forced 0,1,2,4,3
 VftableSlot *Vftable::GetSlot(unsigned long index)
 {
     Slots *table = slots;
     if (!table || index >= (unsigned long)(table->end - table->begin))
         return 0;
+    _ReadWriteBarrier(); // Reload begin after checking the slot index.
     return table->begin[index];
 }
 }

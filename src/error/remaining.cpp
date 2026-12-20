@@ -91,8 +91,14 @@ void __cdecl print(const unsigned short *fmt, ...)
     (void)fmt;
 }
 
-// @ 0x101edba0 open schedule: the original loads ecx before lea/push; ours loads it after the two pushes
-void __cdecl warning_sz(unsigned int a, int b, ...)
+#include <stdarg.h>
+void __cdecl warning_helper(unsigned, int, int, va_list);
+
+// @ 0x101edba0 open 66% frame: the linked warning_helper takes location and code in ecx and edx, but its public cdecl declaration passes both on the stack
+void __cdecl warning_sz(unsigned location, int code, ...)
 {
-    (void)a; (void)b;
+    va_list args;
+    va_start(args, code);
+    warning_helper(location, code, 1, args);
+    va_end(args);
 }

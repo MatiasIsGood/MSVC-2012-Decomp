@@ -6,6 +6,7 @@ ecg/type_sets.cpp  ?EgressFilterFunction@@YIHPAUtagSYMBOL@@PAUtagRICHTYPE@@@Z  1
 ecg/queries.cpp  ?EntryFilterFunction@@YIHPAUtagSYMBOL@@PAUtagRICHTYPE@@@Z  10053420  0,2,1; frame align pad
 ecg/fromentrytype.cpp  ?ECGGetInvadingTypesFromEntryType@@YIXPAUtagRICHTYPE@@PAUtagBV@@P6IPAU1@01H@Z@Z  10053440  0,1,6,2,4,5,7,3~
 ecg/type_sets.cpp  ?ECGInvasionAnalysisGetEscapingTypeClosure@@YIPAUtagRICHTYPE@@PAU1@PAUtagBV@@H@Z  10053610  frame align pad
+ecg/queries.cpp  ?GetSlot@Vftable@TypeSystem@@QAEPAUVftableSlot@2@K@Z  10054180  0,1,2,4,3
 ecg/queries.cpp  ?ECGMarkAddressTakenFunction@@YIXPAUtagSYMBOL@@@Z  10071500  0,1,4,2,3; frame align pad
 ecg/invasion_sets.cpp  ?ECGInvasionAnalysisProcessInvadingCall@@YIHPAVTuple@@PAUtagBV@@1@Z  100718d0  0,8,9,1,2,3,4,6,7,5; speed off
 ecg/queries.cpp  ?ECGUniqueizeVirtualCallees@@YIXPAUtagCALLGRAPHNODE@@@Z  100fcc40  0,4,1,2,3; frame align pad
