@@ -31,7 +31,7 @@ struct ISymTabWriter {
     virtual long __stdcall Release();
     virtual long __stdcall PbSym();
     virtual long __stdcall ISymNext();
-    virtual long __stdcall GetIndex();
+    virtual long __stdcall NextCOFFSym(ICOFFSymRO *, unsigned long *);
     virtual long __stdcall EmitCOFFSymbolTable(unsigned char *, unsigned long);
 };
 struct XCOFFSymTabRW {
@@ -135,10 +135,12 @@ long CCOFFSym::XCOFFSymRO::FCOMSymbol(int *)
     }
 }
 
-// @ 0x10224560 open other: same SEH scope-table mismatch
-long CCOFF::XCOFFSymTabRO::ISYMNextCOFFSymRO(ICOFFSymRO *, unsigned long *)
+// @ 0x10224560 open 95% other: the method body is byte-exact, delegating to ISymTabWriter's slot-5 method; only the SEH scope table differs (local funclet $LN5 vs the original's named g_1022458b)
+long CCOFF::XCOFFSymTabRO::ISYMNextCOFFSymRO(ICOFFSymRO *sym, unsigned long *pindex)
 {
     __try {
+        ISymTabWriter *p = &writer;
+        return p->NextCOFFSym(sym, pindex);
     }
     __except (ComExceptFilter(GetExceptionCode(), GetExceptionInformation()))
     {
