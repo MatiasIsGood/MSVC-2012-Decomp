@@ -11,7 +11,7 @@ void Tuple::Remove(Tuple *t, int)
     Tuple::FreeList(t);
 }
 
-// @ 0x101e25d0 open schedule: the original rotates the loop test to the bottom; this build keeps a test at the top
+// @ 0x101e25d0 forced shrinkwrap off
 void RdrUnlinkAndFreeArgsOf_IV_ANNOTATION(Tuple *t)
 {
     for (Tuple *a = t->src; a; a = a->next) {
@@ -19,12 +19,13 @@ void RdrUnlinkAndFreeArgsOf_IV_ANNOTATION(Tuple *t)
             continue;
         Tuple *prev = a->field_24->prev;
         int x = (int)prev->src;
-        if (!((1 << ((Tuple *)x)->kind) & 6))
-            continue;
-        Tuple *y = ((Tuple *)x)->field_24->prev;
-        if (!y)
-            continue;
-        Tuple::Remove(y, x);
+        // The bit test and the null test guard only the first Remove; the
+        // second (prev) runs on every non-PAS element.
+        if (((1 << ((Tuple *)x)->kind) & 6) != 0) {
+            Tuple *y = ((Tuple *)x)->field_24->prev;
+            if (y)
+                Tuple::Remove(y, x);
+        }
         Tuple::Remove(prev, x);
     }
 }

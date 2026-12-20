@@ -13,3 +13,4 @@ mdmiscw/args.cpp  ?WvmParamIsDirectSubstCandidate@@YIHPAUtagSYMBOL@@H@Z  101f7f3
 mdmiscw/loops.cpp  ?WvmRemoveLifetime@@YIXPAUtagSYM@@PAUtagBV@@@Z  101f8520
 mdmiscw/lifetimes.cpp  ?WvmRenameLifetimes@@YIXPAUtagFUNC@@@Z  101f8560
 mdmiscw/rest.cpp  ?WvmReplaceSyms@@YIXPAUtagFUNC@@PAPAUtagSYM@@@Z  101f85c0
+mdmiscw/lifetimes.cpp  ?WvmUndoGetUndoInfo@@YIPAUtagWVMUNDOINFO@@PAUtagSYM@@PAVTuple@@@Z  101f9450

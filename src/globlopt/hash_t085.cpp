@@ -35,7 +35,7 @@ struct tagHASHENTRY {
 
 extern __declspec(thread) tagHASHENTRY *tls_de80[32];
 
-// @ 0x101b4160 open  layout: the compiler rotates the hash-chain loop to test the head at the bottom; the original tests at the top and puts the empty return after the found return
+// @ 0x101b4160 forced 0,3,4,1,5,2,6,7
 tagHASHENTRY *LoptSearchScalarReplaceHash(tagSYM *sym)
 {
     Tuple *t = (Tuple *)sym->field_c;

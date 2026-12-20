@@ -22,13 +22,13 @@ void __fastcall WrnSymListNodeFree(WRNSYMLIST *p)
     tls_1155c = p;
 }
 
-// @ 0x101ec690 open schedule: the build hoists the p->sym store just after the call; the original sinks it past pop edi
+// @ 0x101ec690 forced prio sym first
 void __fastcall WrnAddToSymList(WRNSYMLIST **list, tagSYM *sym)
 {
     WRNSYMLIST *p = WrnSymListNodeAlloc();
-    p->sym = sym;
     WRNSYMLIST *old = *list;
     *list = p;
+    p->sym = sym;
     p->next = old;
 }
 

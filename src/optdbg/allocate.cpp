@@ -6,14 +6,15 @@ template <int Pool, class T, class A, class B>
 T *Allocate(A &&func, B &&syms)
 {
     char *mem = getmem(Pool, sizeof(T));
-    if (!mem) {
-        T *result = 0;
-        return result;
-    }
-    return new (mem) T(func, syms);
+    T *result;
+    if (mem)
+        result = new (mem) T(func, syms);
+    else
+        result = 0;
+    return result;
 }
 
-// @ 0x101daa40 open frame: the compiler drops the push ecx/pop ecx pair and the jmp-over-xor block that the original has
+// @ 0x101daa40 forced frame align pad
 
 template <int Pool, class T, class A, class B, class C>
 T *Allocate(A &&a, B &&b, C &&c)

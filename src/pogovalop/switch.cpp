@@ -28,7 +28,7 @@ struct SwitchData {
     ValueRange *range;
 };
 
-void __cdecl PogoPrint(unsigned code, void *fmt, int, int, int, int, int, int);
+int __cdecl PogoPrint(int, const char *, ...);
 extern char g_1003d060[];
 
 // @ 0x1021c690 open other: the original uses a 64-bit scan with an ebp frame and a stack slot for node counts; the build keeps the counts in registers
@@ -62,7 +62,7 @@ casenode_st *__fastcall PogoSwFrequentCase(casenode_st *a, tagPROBEINFO *info, i
     return copy;
 }
 
-// @ 0x1021c190 open schedule: after the PogoPrint call the build schedules the load of a->prev before add esp,0x20; the original adds esp first
+// @ 0x1021c190 exact
 void __fastcall PogoSwCombineCase(casenode_st *a, casenode_st *b, int mode)
 {
     if (mode == 0) {
@@ -75,10 +75,10 @@ void __fastcall PogoSwCombineCase(casenode_st *a, casenode_st *b, int mode)
         if (a->delta.value != 0) {
             PogoPrint(0x85, g_1003d060, a->field_8, a->field_c, a->field_10,
                       a->field_14, a->delta.parts.low, a->delta.parts.high);
-            if (a->prev)
-                a->prev->next = a->next;
         }
     }
+    if (a->prev)
+        a->prev->next = a->next;
 }
 
 // @ 0x1021bff0 exact

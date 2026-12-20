@@ -41,11 +41,13 @@ bool VectorOpcodeTable::exists(unsigned long key, TupleType type, int x, ISA_AVA
 
 // The same with the type given twice: what the table finds for it decides, and the code 0 says there is
 // none.
-// @ 0x10174cd0 open 90%
+// @ 0x10174cd0 exact
 bool VectorOpcodeTable::exists(unsigned long key, TupleType type, TupleType type2, int x, ISA_AVAILABILITY &isa) const
 {
     unsigned short none = 0;
-    return lookup(key, type, type2, x, isa) != none;
+    unsigned short code = lookup(key, type, type2, x, isa);
+    // `none` first so c2 keeps it in a register: xor edx,edx / cmp dx,ax, not test ax,ax.
+    return none != code;
 }
 
 // The lookup, whose marker is in src/vect_opcode/table.cpp: this file is built on its own, and the

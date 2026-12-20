@@ -4,3 +4,4 @@ mdmiscw/loops.cpp  ?WvmEncodeOmpParams@@YIPAPAUtagCORSIG@@PADK@Z  101f7240  fram
 mdmiscw/args.cpp  ?WvmFixLocalCorSigs@@YIXPAUtagFUNC@@0@Z  101f72f0  frame align pad
 mdmiscw/loops.cpp  ?WvmGetCorsigFromTupleList@@YIKPAUtagCORSIGBUILDER@@PAVTuple@@E@Z  101f7480  frame align pad
 mdmiscw/lifetimes.cpp  ?WvmIdentifyLifetimes@@YIXPAUtagFUNC@@@Z  101f7900  0,1,2,6,7,8,9,3,4,5,10,11,12
+mdmiscw/meta.cpp  ?WvmIsBaseClassInitialization@@YIHPAUtagCILMETASCOPE@@II0II@Z  101f7950  frame align pad

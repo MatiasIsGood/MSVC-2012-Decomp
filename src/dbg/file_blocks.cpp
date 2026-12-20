@@ -43,7 +43,7 @@ void DebugSLines::FlushFileBlock()
         bytes.Append((const unsigned char *)columns.data, columns.Count() * sizeof(CV_Column_t));
 }
 
-// @ 0x1018ce10 open 94% frame: two pushes rather than twelve bytes of locals and the stack restore is four bytes higher
+// @ 0x1018ce10 forced frame align pad
 void DebugSLines::StartNewFileBlock(const unsigned short *path, unsigned char kind,
                                     unsigned char size, unsigned char *checksum)
 {
@@ -51,10 +51,9 @@ void DebugSLines::StartNewFileBlock(const unsigned short *path, unsigned char ki
     char *utf8 = (char *)_alloca(length);
     WideCharToMultiByte(65001, 0, path, -1, utf8, length, 0, 0);
     unsigned long id = DbgNewSourceFile(utf8, kind, size, checksum);
-    if (file != id) {
+    if (file != id)
         FlushFileBlock();
-        ResetFileBlock(id);
-    }
+    ResetFileBlock(id);
 }
 
 }

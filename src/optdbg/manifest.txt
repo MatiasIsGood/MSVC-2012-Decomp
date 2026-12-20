@@ -7,6 +7,7 @@ optdbg/emitter.cpp  ??0BinaryAnnotationEmitter@OptDbg@@QAE@PAUtagFUNC@@HPAUInlin
 optdbg/ranges.cpp  ??8ReachingNameRange@OptDbg@@QBE_NABU01@@Z  101dad90
 optdbg/symdefrange.cpp  ?AddReachingNameRanges@SymDefRangeInfo@OptDbg@@QAEXW4SYM_ENUM_e@@IIPAUtagSYMBOL@@IIW4RangeAttrib@2@@Z  101daf70
 optdbg/growable.cpp  ?AllocBuffer@?$GrowableBuffer@V?$PooledMemoryAllocator@$07@CPPCollectionClasses@@@CPPCollectionClasses@@IAEXI_N0@Z  101dafc0  ltcg
+optdbg/alloc.cpp  ?AllocBytes@?$PooledMemoryAllocator@$07@CPPCollectionClasses@@KIPAXI@Z  101db010
 optdbg/arrays.cpp  ?Append@?$Array@D$0BAA@V?$PooledMemoryAllocator@$07@CPPCollectionClasses@@@CPPCollectionClasses@@QAEXABD@Z  101db070
 optdbg/arrays.cpp  ?Append@?$Array@UCV_LVAR_ADDR_GAP@@$0EA@V?$PooledMemoryAllocator@$07@CPPCollectionClasses@@@CPPCollectionClasses@@QAEXABUCV_LVAR_ADDR_GAP@@@Z  101db090
 optdbg/arrays.cpp  ?Append@?$Array@UCV_LVAR_ADDR_RANGE@@$0EA@V?$PooledMemoryAllocator@$07@CPPCollectionClasses@@@CPPCollectionClasses@@QAEXABUCV_LVAR_ADDR_RANGE@@@Z  101db0b0

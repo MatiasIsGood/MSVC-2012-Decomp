@@ -1,11 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10057f40  open  regalloc: the original keeps the TLS base in ebx and the block in edi, stores the three fields before computing the TLS base, and keeps the top-check loop; this build swaps those registers and rotates the loop
 10057fc0  open  regalloc: in the three inlined SbvFreeList copies the chain head lands in ecx and the pool id in edx; the original swaps those (head in edx, pool in ecx) and saves esi/edi in the prologue instead of at first use
-100861a0  open  frame: the original pushes ecx and edi in the prologue and calls (not jumps to) freemem before a three-pop epilogue; this build shrink-wraps push edi and tail-calls freemem
 1009b9d0  open  other: the original's cold blocks (cleared SDSU flags and the tuple-wide CSE scan) are placed far away; this body performs the same flag clearing, intrinsic CSE marking and final helper call
 1009ba10  open  other: the two SbvNextEx passes and the base/delta comparisons are steered by the profile, which puts several comparison arms in cold blocks; the ordinary build keeps them together
 1009bfd0  open  frame: the original aligns the stack to 8 with push ebp/mov ebp,esp/and esp,-8 and places the unlink block after the epilogue; ours has neither
-1009cb50  open  other: the original saves the incoming ecx with push/pop ecx; ours keeps the list in esi instead; all other instructions match
 100d6bc0  open  other: 828-byte build against the original's 1423 in the hot piece; the original inlines its bit-vector walking, reserves sub esp,0x34 with thirteen stack slots and keeps the region base in ebx, so every register and scheduling choice differs.
 100db9a0  open  layout: this is a split function whose rare GdfInstrSdsu path lives in the cold area; the ordinary build places all blocks together, so the cold piece cannot match
 1016e980  open  regalloc: the bit-vector word walk and the SbvAlloc insertion are register-allocated differently from the original, and the profile moves the rare allocation path out of line

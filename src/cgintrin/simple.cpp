@@ -1,7 +1,7 @@
 // Simple intrinsic expansions that build one instruction and return it.
 #include "fleet/decls_s032.h"
 
-// @ 0x1024c3b0 open schedule: the compiler schedules `xor edx,edx` after the epilogue instead of before MscMoveFMA3Src3
+// @ 0x1024c3b0 forced frame align pad
 void CgiMMIntrinFMA3Reorder(Tuple *instr)
 {
     Tuple *dst = instr->src;
@@ -9,11 +9,9 @@ void CgiMMIntrinFMA3Reorder(Tuple *instr)
     Tuple *leaf = mid->next;
     if (((1 << leaf->kind) & 0x60) != 0)
         return;
-    if (((1 << dst->kind) & 0x60) != 0 && ((1 << mid->kind) & 0x60) != 0)
-        return;
-    int zero = 0;
-    SwapSrcs(instr);
-    MscMoveFMA3Src3(instr, zero);
+    if (((1 << dst->kind) & 0x60) != 0 && ((1 << mid->kind) & 0x60) == 0)
+        SwapSrcs(instr);
+    MscMoveFMA3Src3(instr, 0);
 }
 
 // @ 0x10248d80 open regalloc: the original keeps the argument array and the tuple in different registers around CgiIncAddGS

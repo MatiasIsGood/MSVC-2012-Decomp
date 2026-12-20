@@ -13,6 +13,7 @@ dbg/file_blocks.cpp  ?FlushFileBlock@DebugSLines@DebugInfoClasses@@MAEXXZ  10119
 dbg/idscope.cpp  ?IsIdCrossScope@IdScopeManager@@QAE_NPAUtagMOD@@K@Z  1018bae0  0,5,6,1,2,3,4
 dbg/arrays.cpp  ??0DecoratedItemId@CodeViewInfo@@QAE@_NK@Z  1018bbe0  0,2,1
 dbg/section_writer.cpp  ?WriteSubsection@V7DebugSSectionWriter@DebugInfoClasses@@QAEXHPBXI@Z  1018c2d0  frame align pad
+dbg/file_blocks.cpp  ?StartNewFileBlock@DebugSLines@DebugInfoClasses@@IAEXPBGEEPAE@Z  1018ce10  frame align pad
 dbg/strings.cpp  ?AddString@?$StringTable@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@QAEIPBD@Z  1018d070  0,1,3,2
 dbg/strings.cpp  ?Find@?$StringTable@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@IBE_NPBDPAI@Z  1018d0a0  0,2,3,1
 dbg/locations.cpp  ??RByteStringEqualTo@Stl@@QBE_NPBD0@Z  1018d1b0  0,1,2,3,4,5,7,6
@@ -25,5 +26,6 @@ dbg/locations.cpp  ?LexicalBlockUpdateBlockBinaryLocation@@YIXPAUtagLOCBLK@@PAUt
 dbg/poolzero.cpp  ?AllocBuffer@?$GrowableBuffer@V?$PooledMemoryAllocator@$0A@@CPPCollectionClasses@@@CPPCollectionClasses@@IAEXI_N0@Z  101a5490  0,3,1,2
 dbg/location_pool.cpp  ?AllocBytes@?$PooledMemoryAllocator@$0A@@CPPCollectionClasses@@KIPAXI@Z  101a54e0  0,5,7,9,8/1,2,3,6,4
 dbg/subsections.cpp  ?LastSubsectionLength@V7DebugSSectionWriter@DebugInfoClasses@@AAEAAKXZ  101a90f0  0,2/1
+dbg/buffer.cpp  ?SetSize@?$GrowableBuffer@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@IAEXI_N0@Z  101beb30  frame align pad
 dbg/symbols.cpp  ?db_sepstart@DebugSSymbols@DebugInfoClasses@@AAEXPAUtagSYMBOL@@0JJ@Z  101bef30  frame align pad
 dbg/sourcefile.cpp  @DbgNewSourceFileW@16  101bf300  frame align pad

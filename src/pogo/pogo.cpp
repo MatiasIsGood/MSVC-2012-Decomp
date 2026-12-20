@@ -71,12 +71,10 @@ void __fastcall PogoAnnotateBranch(Tuple *t, __int64 a, __int64 b)
     PogoAnnotateBranchInfo((tagPROBEINFO *)t->field_28, a, b);
 }
 
-// @ 0x102074a0 open regalloc: prologue pushes ecx before esi; the original pushes esi first
+// @ 0x102074a0 forced frame align pad
 tagPROBEINFO *__fastcall PogoSetExceptInfo(Tuple *t, unsigned value)
 {
-    typedef tagPROBEINFO *(__stdcall *Fn)(_pogo_probe_type, int);
-    Fn fn = (Fn)PogoAllocProbeInfoFromPool;
-    tagPROBEINFO *info = fn(POGO_PROBE_EXCEPT, 0);
+    tagPROBEINFO *info = PogoAllocProbeInfoFromPool(POGO_PROBE_EXCEPT, 0);
     t->field_28 = (int)info;
     info->value = value;
     return info;

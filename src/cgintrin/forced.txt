@@ -16,5 +16,6 @@ cgintrin/packing.cpp  ?CgiRequireScalarStoresForPacking@@YIHH@Z  101b40e0  0,1,5
 cgintrin/barriers.cpp  ?CgiReadWriteBarrier@@YIPAVTuple@@PAV1@@Z  101b4470  0,3,4/1,2; frame align pad
 cgintrin/slwpcb.cpp  ?CgiExpandSLWPCB@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024a040  reg _result$1 ebx
 cgintrin/geteflags.cpp  ?CgiGetEflags@@YIPAVTuple@@PAV1@@Z  1024a9f0  reg _fn$1 ecx
+cgintrin/simple.cpp  ?CgiMMIntrinFMA3Reorder@@YIXPAVTuple@@@Z  1024c3b0  frame align pad
 cgintrin/pas.cpp  ?CgiTransferPAS@@YIXPAVTuple@@0@Z  1024f220  frame align pad
 cgintrin/barriers.cpp  ?CgiWriteBarrier@@YIPAVTuple@@PAV1@@Z  1024fcb0  frame align pad

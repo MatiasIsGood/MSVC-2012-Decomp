@@ -51,13 +51,13 @@ void DbgGrowableBuffer::AllocBuffer(unsigned size, bool zero, bool copy)
     ownsBuffer = 1;
 }
 
-// @ 0x101beb30 open frame: the original saves ecx in the prologue and restores it before ret
+// @ 0x101beb30 forced frame align pad
 void DbgGrowableBuffer::SetSize(unsigned size, bool zero, bool copy)
 {
     if (this->size < size) {
         AllocBuffer(size, zero, false);
-        length = size;
     }
+    length = size;
 }
 
 // @ 0x101be980 exact

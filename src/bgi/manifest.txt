@@ -15,6 +15,7 @@ bgi/globals.cpp  ?IsObjectParam@@YIHPAUtagSYM@@@Z  101c8780
 bgi/globals.cpp  ?IsTemp@@YIHPAUtagSYM@@@Z  101c8820
 bgi/globals.cpp  ?IsUnsafeGlobal@@YIHPAUtagSYM@@@Z  101c8840
 bgi/globals.cpp  ?IsUnsafeLocal@@YIHPAUtagSYM@@@Z  101c8860
+bgi/predicates.cpp  ?IsVaAList@@YIHPAVTuple@@0@Z  101c8880
 bgi/analysis.cpp  ?MaxAlignment@@YIHPAU_tag_NSYMLIST@@@Z  101c8940
 bgi/lists.cpp  ?MergeLists@@YIXPAU_tag_NSYMLIST@@0@Z  101c8980  ltcg
 bgi/move_intrinsic.cpp  ?MoveLgMbargIntrinsic@@YIPAVTuple@@PAV1@0@Z  101c89c0

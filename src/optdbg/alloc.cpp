@@ -1,7 +1,7 @@
 #include "fleet/optdbg_s039.h"
 
-// @ 0x101db010 open
-// layout: one branch displacement differs: the busy-node jump goes to a second copy of the mark-busy block
+// @ 0x101db010 exact
+// A node is only claimed when it is free (field_8 == 0) and its size matches; busy nodes are skipped
 
 char *__fastcall getmem(unsigned int n, unsigned int m);
 
@@ -16,12 +16,7 @@ void *PooledMemoryAllocator<N>::AllocBytes(unsigned int n)
     PooledMemoryAllocatorFreelist *p = head;
     bool found = false;
     while (p && index < 0x100) {
-        if (p->field_8 != 0) {
-            p->field_8 = 1;
-            found = true;
-            break;
-        }
-        if (p->field_c == size) {
+        if (p->field_8 == 0 && p->field_c == size) {
             p->field_8 = 1;
             found = true;
             break;

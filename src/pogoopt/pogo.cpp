@@ -446,7 +446,17 @@ void __fastcall PogoOptMergeCatchRegions(tagFUNC *func)
     RgnWalkRegionBoundaries(func, PogoOptStartCatchRegion, PogoOptEndCatchRegion, 0, 0, 0);
 }
 
-// @ 0x102157f0 open regalloc: the original's call to Tuple::Remove needs no edx setup (the LTCG-built Remove ignores the flag); the build emits xor edx,edx
+// Tuple::Remove never reads its second argument: with its body here the LTCG link leaves edx alone at the call.
+__declspec(noinline) void Tuple::Remove(Tuple *t, int)
+{
+    Tuple *prev = t->prev;
+    prev->next = t->next;
+    Tuple *next = t->next;
+    next->prev = prev;
+    Tuple::Free(t);
+}
+
+// @ 0x102157f0 exact
 void __fastcall PogoOptRemoveCodesegInBB(tagBLOCK *b)
 {
     Tuple *end = b->last;

@@ -4,11 +4,11 @@
 
 void __fastcall GdfInitFlowGraphNode(tagBLOCK *block, int phase);
 
-// @ 0x1009cb50 open other: the original saves the incoming ecx with push/pop ecx; ours keeps the list in esi instead; all other instructions match
+// @ 0x1009cb50 forced frame align pad
 void GdfInitFlowGraph(tagFUNC *func, int phase)
 {
-    freemem(MEMPOOL_GLOBAL);
     GdfFlowNode *node = (GdfFlowNode *)func->field_8;
-    for (; node; node = node->next)
+    freemem(MEMPOOL_GLOBAL);
+    while (node = node->next)
         GdfInitFlowGraphNode((tagBLOCK *)node, phase);
 }

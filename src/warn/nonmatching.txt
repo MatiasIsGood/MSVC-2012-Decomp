@@ -3,7 +3,6 @@
 101ebf70  open  other: recursive use search with nesting depth, not byte-exact
 101ec340  open  other: finds multiple uses of a symbol, not byte-exact
 101ec520  open  other: searches for an HRESULT constraint, not byte-exact
-101ec690  open  schedule: the build hoists the p->sym store just after the call; the original sinks it past pop edi
 101ec6b0  open  other: fixes up return and jump labels, not byte-exact
 101ec810  open  other: injects a return of 0, not byte-exact
 101eca20  open  regalloc: the original keeps the constant 1 in edx and bits in ecx; this compiler uses eax for both

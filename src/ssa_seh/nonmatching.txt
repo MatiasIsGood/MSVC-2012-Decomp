@@ -7,4 +7,3 @@
 101e5320  open  regalloc: the original saves ecx and ebx, keeps the region in edi
 101e53b0  open  other: the original keeps c in edx across the helper calls and uses branchy returns
 101e53f0  open  other: recursive use collection with a BV visited-set, not byte-exact
-101e5560  open  frame: the original has an extra push ecx / pop ecx pair

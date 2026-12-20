@@ -16,4 +16,3 @@
 101e2300  open  other: the disassembly's masked-kind loop and constant-building sequence do not follow from a straightforward source yet
 101e23b0  open  other: the end-to-start comparison loop and the trailing-zero scan do not match yet
 101e2430  open  other: the long chain of MakeTmpBinary/MdmGetTlsArrayBase calls does not match yet
-101e25d0  open  schedule: the original rotates the loop test to the bottom; this build keeps a test at the top

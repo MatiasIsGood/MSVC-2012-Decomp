@@ -120,3 +120,4 @@ tuple/operand_links.cpp  ?RemoveMemRefRegs@Tuple@@SIXPAV1@0@Z  101b1e80  0,1,2,3
 tuple/ranges.cpp  ?FindNextLoweredInstr@Tuple@@SIPAV1@PAV1@@Z  101b2d90  0,4,5,1,2,3,7,6; speed off
 tuple/operands.cpp  ?QueryDefsLeaf@Tuple@@SIEPAV1@0@Z  101b3df0  0,3,4,1,5,2,6,7
 tuple/append.cpp  ?AppendTmpregDst@Tuple@@SIXPAV1@0@Z  101e7320  frame align pad
+tuple/makers.cpp  ?MakeTextConst@Tuple@@SIPAV1@PAD@Z  101e77b0  frame align pad

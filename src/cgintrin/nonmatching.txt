@@ -52,7 +52,6 @@
 1024b630  open  other: 955-byte expansion; requires the original's register allocation
 1024bd80  open  other: 992-byte expansion with stack arguments; frame layout differs
 1024c160  open  other: 591-byte expansion with stack arguments; frame layout differs
-1024c3b0  open  schedule: the compiler schedules `xor edx,edx` after the epilogue instead of before MscMoveFMA3Src3
 1024c400  open  other: 545-byte expansion; conditionals and temporaries differ
 1024c950  open  regalloc: the build picks different registers for the fence opcode and Tuple pointer.
 1024ca20  open  other: 1092-byte expansion; requires the original's temporaries and scheduling

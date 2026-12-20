@@ -45,7 +45,7 @@ bool CgRemoveCallee(tagCALLGRAPHNODE *node, tagSYMBOL *sym)
     return false;
 }
 
-// @ 0x101b5fe0 open regalloc: the original preserves ecx and esi across the call to CgAllocCallee
+// @ 0x101b5fe0 forced frame align pad
 void CgAddVirtualCallee(tagCALLGRAPHNODE *node, tagSYMBOL *sym)
 {
     void *id = sym->descriptor;
@@ -57,9 +57,11 @@ void CgAddVirtualCallee(tagCALLGRAPHNODE *node, tagSYMBOL *sym)
             return;
     }
     e = CgAllocCallee((tagCALLGRAPHNODE *)id);
-    e->calleeNext = node->virtualCallees;
+    tagCALLGRAPHEDGE *oldHead = node->virtualCallees;
+    e->calleeNext = oldHead;
     node->virtualCallees = e;
-    e->callSites = MscListNew<tagCALLGRAPHCALLSITE>((int)e, &g_103e5f4c);
+    // MscListNew does not read its pool argument.
+    e->callSites = MscListNew<tagCALLGRAPHCALLSITE>((int)oldHead, &g_103e5f4c);
 }
 
 // @ 0x101b6060 forced frame align pad

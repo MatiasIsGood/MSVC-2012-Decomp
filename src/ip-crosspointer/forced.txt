@@ -1,0 +1,2 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+ip-crosspointer/ip.cpp  ?MarkGenBlock@InterProceduralCrossPointer@@YIXPAVTuple@@PAUtagBV@@@Z  101cd4d0  frame align pad

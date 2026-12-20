@@ -49,7 +49,7 @@ struct tagSYMLIST {
     int field_c;
 };
 
-int SbvNext(tagBV *bv);
+unsigned long SbvNext(tagBV *bv);
 void DagAddSymRef(tagSYM *sym, tagDAGNODE *node);
 void DagChkSymRefs(tagSYM *sym, tagDAGNODE *node, unsigned int mode, Tuple *tuple);
 void DagChkSymDefs(tagSYM *sym, tagDAGNODE *node, unsigned int mode, Tuple *tuple);
@@ -57,8 +57,7 @@ void DagChkSymDefs(tagSYM *sym, tagDAGNODE *node, unsigned int mode, Tuple *tupl
 extern __declspec(thread) unsigned char *tls_113f4;
 
 // Add a dependence on every symbol in a bit vector.
-// @ 0x101bdb70 open
-// regalloc: the original saves ecx and esi as well as edi around the calls.
+// @ 0x101bdb70 forced frame align pad; shrinkwrap off
 void DagAddRegsetRef(tagBV *bv, tagDAGNODE *node)
 {
     tagBV *b = bv;

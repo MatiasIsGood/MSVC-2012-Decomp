@@ -12,6 +12,7 @@ mod/hash.cpp  ?ModHashName@@YIKPBD@Z  101183e0  0,2,3,4,6,7,1,5; speed on
 mod/keys.cpp  ?GetL2Key@tagSSRMAP@@QBEKXZ  1011a700  0,2,3,1
 mod/resolution.cpp  ?ModL2SymLook@@YIPAUtagSYMBOL@@K@Z  1011db50  0,3,1,2,4,5; speed off
 mod/keys.cpp  ?ModGetSsrMapFromL1Key@@YIPAUtagSSRMAP@@KPAUtagMOD@@@Z  1011db80  0,2,5,3,4,6,7,1
+mod/pch_match.cpp  ?ModCheckPchTimestamp@@YIXPAUtagMOD@@@Z  1012ccf0  0,2/1; frame align pad
 mod/external_filename.cpp  ?ModEnumerateOneExternalFilename@@YIKPAUtagPDBFILELIST@@PAGI@Z  10194620  0,1,2,3,5,4; reg t86 eax; reg t84 eax
 mod/symbol_walks.cpp  ?ModProcessNotReadyList@@YIXXZ  101af0a0  0,5/1,2,3,4; reg sym ecx; reg next edx
 mod/pch_data.cpp  ?ModMapPch@@YIPAUtagILMAP@@PAUtagPCHFILELIST@@@Z  101b1550  0,3,4/1,2

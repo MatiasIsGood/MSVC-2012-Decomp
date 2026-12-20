@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100470c0  open  layout: the original moves the transfer-target, new-label and jump blocks into the cold area; the build keeps them inline
 100471f0  open  other: the build merges the two cold PogoFgAirlockCount paths and keeps the arc weights in registers; the original's [ebp-8]/[ebp-0xc] weights, InsertBefore/FgInsertBlock pair and the FgMakeGoto tail are present
-10048440  open  frame: every instruction matches except the original's dead push ecx / pop ecx pair around the call
 10048d00  open  96% layout: registers and size now the original's (Unlink's body above); the original puts the opcode-0x547 test with Unlink/Free in a cold block and the false return inline
 10048d50  open  layout: the instructions match but the build keeps the compiler-phase branch inline while the original moves it to the cold area
 10049be0  open  layout: the PGO copies of the arc's pogo fields are cold blocks in the original; the build keeps them inline, and its stack slots and register assignment differ

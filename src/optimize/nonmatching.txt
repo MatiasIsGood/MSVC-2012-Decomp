@@ -11,5 +11,4 @@
 101dd9e0  open  other: jump table through g_101ddae8 / g_101ddaf8 needs the table data
 101ddb30  open  other: large opcode switch with OptRemoveCvt calls
 101ddda0  open  other: large opcode switch with Init/SymMakeEquiv calls
-101de130  open  regalloc: the build saves ebx/esi later and reverses the operands of xor
 101de1d0  open  regalloc: the build holds instr in edi and prev in esi, the original the other way round; it also emits test where the original emits and
