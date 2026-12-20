@@ -364,4 +364,5 @@ void SsaLoptRenameInstrOperation(Tuple *t, tagBLOCK *block, int arg) {}
 void SsaOptIncludeAllUnaliasedUses(tagFUNC *func) {}
 
 // @ 0x101e60f0 open other: thread-kill-actions walk not yet reconstructed
-void SsaThreadKillActions(Tuple *t, tagOPTRENAME *ren, int flag) {}
+// Not under its name: c2 would see the empty body and drop the calls to SsaThreadKillActions above.
+void sub_101e60f0(Tuple *t, tagOPTRENAME *ren, int flag) {}
