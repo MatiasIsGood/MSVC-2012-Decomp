@@ -31,17 +31,19 @@ extern __declspec(thread) tagBV *tls_de08;
 void __fastcall LoptOptimizeLandingPadRange(Tuple *first, Tuple *last, tagLOOP *loop, tagFUNC *func)
 {
     tagFUNC *f = loop->func;
+    Tuple *savedFirst = first;
     tls_de08 = f->field_50;
     tagBV *bv = BvAllocPbv((tagMEMPOOL)9);
     bv->field_4 = 9;
     SbvCopy(bv, f->field_50);
     tls_de08 = bv;
-    for (Tuple *t = first; t != last->next; t = t->next) {
-        if (t->flags & TUPLE_IS_INSTR) {
-            GoptCopyPropagation(t);
-            GoptUpdateAvail(t, 0);
+    while (first != last->next) {
+        if (first->flags & TUPLE_IS_INSTR) {
+            GoptCopyPropagation(first);
+            GoptUpdateAvail(first, 0);
         }
+        first = first->next;
     }
     SbvFree(tls_de08);
-    GoptOptimizeExpressionRange(first, last, func);
+    GoptOptimizeExpressionRange(savedFirst, last, func);
 }
