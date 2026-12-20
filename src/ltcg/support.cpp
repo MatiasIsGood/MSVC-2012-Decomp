@@ -182,25 +182,6 @@ struct tagFILEMAPLIST {
 extern LockedAccess<tagFILEMAPLIST *, global_symtab_lock> FileMapList;
 extern LockedAccess<tagFILEMAPLIST *, global_symtab_lock> FileMapListEnd;
 
-// @ 0x101d1ab0 open schedule: same reorder as LtcgPromoteObj (ctor args pushed from esi instead of ecx, the head
-// store moved after the destructor check); the list logic itself is byte-identical
-void __fastcall LtcgPromoteFile(tagFILEMAPLIST *map)
-{
-    AutoWriteLock lock(global_symtab_lock, (char *)map, (int)map);
-    if (map->prev) {
-        map->prev->next = map->next;
-        if (map->next)
-            map->next->prev = map->prev;
-        else
-            FileMapListEnd.ptr = FileMapListEnd.ptr->prev;
-    }
-    FileMapListEnd.ptr->next = 0;
-    map->prev = 0;
-    map->next = FileMapList.ptr;
-    FileMapList.ptr->prev = map;
-    FileMapList.ptr = map;
-}
-
 extern "C" __declspec(dllimport) int __stdcall UnmapViewOfFile(const void *);
 extern unsigned g_103e7f9c; // mapped IL bytes
 unsigned roundUp(unsigned) throw();

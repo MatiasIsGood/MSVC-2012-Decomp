@@ -79,20 +79,6 @@ s_realt *MscFindFloatValue(tagSYMBOL *symbol, int size, long offset)
     return result;
 }
 
-// @ 0x100f4f00 open 86% inline: the two return paths share one lock release instead of separate destructor calls
-tagSYMBOL *MscIsXmmConst(tagSYMBOL *symbol, tagXMMVALTYPE *value)
-{
-    AutoReadLock guard(global_symtab_lock, 0, 0);
-    for (VectorEntry<tagXMMVALTYPE> *entry = g_103e800c; entry; entry = entry->next) {
-        if (symbol == entry->symbol) {
-            if (value)
-                *value = entry->value;
-            return symbol;
-        }
-    }
-    return 0;
-}
-
 template<class T>
 static __forceinline void addVector(VectorEntry<T> *&head, unsigned char *data, tagSYMBOL *symbol)
 {
@@ -101,14 +87,4 @@ static __forceinline void addVector(VectorEntry<T> *&head, unsigned char *data, 
     entry->symbol = symbol;
     entry->value = *(const T *)data;
     head = entry;
-}
-
-// @ 0x1014ed60 open 83% frame: guard at ebp-8 instead of ebp-12 and the 32-byte case stays in the hot body
-void MscAddVectorConstSsr(unsigned char *data, tagSYMBOL *symbol, int size)
-{
-    AutoWriteLock guard(global_symtab_lock, 0, 0);
-    if (size == 32)
-        addVector(g_103e8014, data, symbol);
-    else
-        addVector(g_103e800c, data, symbol);
 }

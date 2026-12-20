@@ -37,17 +37,6 @@ void __fastcall MscRemoveSsrFromToBeAllocated(tagSYMBOL *sym)
     }
 }
 
-// @ 0x101d6060 open other: the read lock and the symbol-list walk differ in register allocation
-tagSYMBOL *__fastcall MscIsYmmConst(tagSYMBOL *sym, tagYMMVALTYPE *value)
-{
-    (void)value;
-    for (tagSYMBOL *p = g_103e8014; p; p = *(tagSYMBOL **)p) {
-        if (p == sym)
-            return sym;
-    }
-    return 0;
-}
-
 // @ 0x101d60d0 open schedule: the source/opcode adjustment order differs
 int __fastcall MscMoveFMA3Src3(Tuple *t, int flag) { (void)t; (void)flag; return 0; }
 
