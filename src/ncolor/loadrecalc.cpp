@@ -1,5 +1,6 @@
 // Whether a load of a spilled candidate can be replaced by computing its value again: the instruction that defined it
 // is repeated at the load, so everything it reads has to be in the same register there as at the definition.
+#include <string.h>
 #include "tuple.h"
 
 struct SymHome {
@@ -11,11 +12,19 @@ struct tagSYM {
     char pad_2[0xa];
     SymHome *home;                                  // 0xc
 };
+struct tagBV;
+struct tagNCOLTUPNUMLIST {
+    tagNCOLTUPNUMLIST *next;
+    unsigned position;                              // 0x4
+};
 struct tagNCOLLOAD {
-    char pad_0[0x10];
+    tagNCOLLOAD *next;
+    int field_4;
+    Tuple *def;                                     // 0x8: the definition it reloads
+    int field_c;
     unsigned block;                                 // 0x10: for a load at a block's start, the block
     unsigned position;                              // 0x14
-    char pad_18[4];
+    unsigned defPosition;                           // 0x18
     unsigned char flags;                            // 0x1c
 };
 enum {
@@ -24,14 +33,29 @@ enum {
     LOAD_8 = 8,
     LOAD_10 = 0x10,
 };
+struct tagNCOLREGION {
+    tagNCOLREGION *next;
+    char pad_4[0x10];
+    tagNCOLTUPNUMLIST *defs;                        // 0x14
+    tagNCOLTUPNUMLIST *uses;                        // 0x18
+    int field_1c;
+    tagNCOLLOAD *loads;                             // 0x20
+    char pad_24[0x14];
+    unsigned char flags;                            // 0x38
+};
+enum { REGION_FLAG_2 = 2 };
 struct tagNCOLLIFETIME {
-    char pad_0[8];
-    void *regions;                                  // 0x8: none when the candidate has no register anywhere
-    char pad_c[0x40];
+    int field_0;
+    tagSYM *sym;                                    // 0x4
+    tagNCOLREGION *regions;                         // 0x8: none when the candidate has no register anywhere
+    char pad_c[0x14];
+    tagBV *field_20;                                // 0x20: positions tested by SbvTestBit
+    tagBV *field_24;                                // 0x24
+    char pad_28[0x24];
     unsigned flags;                                 // 0x4c
     char pad_50[0xc];
 };
-enum { LIFE_FLAG_2 = 2 };
+enum { LIFE_FLAG_2 = 2, LOAD_FLAG_4 = 4 };
 struct BlockData {
     char pad_0[0x24];
     unsigned firstPosition;                         // 0x24
@@ -49,12 +73,20 @@ extern __declspec(thread) BlockData *tls_f648;
 extern __declspec(thread) Tuple **tls_f654;         // the tuple at a position
 extern __declspec(thread) FuncInfo *tls_dccc;
 extern __declspec(thread) tagREGION *tls_113f8;
+extern __declspec(thread) int tls_dd08;             // optimise for speed
+extern __declspec(thread) unsigned *tls_f674;       // the loop depth at a position
 
 tagSYM *NColGetPhysregAssignedAtAppear(unsigned, tagNCOLLIFETIME *);
 int NColInSpillRange(tagSYM *, unsigned);
 int NColCanExtendAlreadyProcessed(unsigned, tagNCOLLIFETIME *, Tuple *, tagNCOLLIFETIME *);
 int NColHasLoadAtPoint(tagNCOLLIFETIME *, unsigned);
 tagREGION *MscGetNearestEnclosingTryRegion(Tuple *, tagREGION *);
+int NColMdIsFoldableDef(Tuple *);
+int NColMdNoFoldBenefit(Tuple *, Tuple *, tagSYM *, unsigned char);
+void NColRemoveDummyComponentUses(Tuple *, Tuple *, unsigned);
+void NColFoldAwayRegion(tagNCOLREGION *, tagNCOLLIFETIME *, Tuple *);
+unsigned char SbvTestBit(tagBV *, unsigned long);
+int NColCanRecalc(tagNCOLLIFETIME *, unsigned);
 
 #define CANDIDATE(sym) (&tls_f640[(sym)->home->candidate])
 // The register has the operand's size.
@@ -124,4 +156,91 @@ int NColLoadCanBeRecalcd(tagNCOLLIFETIME *life, tagNCOLLOAD *load, unsigned def)
         }
     }
     return 1;
+}
+
+// The weight of a point: 1 << its loop depth.
+#define WEIGHT(position) (1u << tls_f674[position])
+
+// For each region of a spilled candidate with one definition: repeat the definition at every use instead of loading
+// the value, when every use can take it (NColLoadCanBeRecalcd) and the uses weigh no more than the loads they replace.
+// @ 0x100ca6f0 open 87% layout: whole body; the original has the 8-aligned frame (and esp, -8, frame align on), puts the size-mode count and the noFold test in its cold area, and enters the loop at its test
+void NColFoldRecalcs(tagNCOLLIFETIME *life)
+{
+    tagNCOLLOAD load;
+    memset(&load, 0, sizeof load);
+    tagSYM *sym = life->sym;
+    tagBV *noFold = life->field_24;
+    for (tagNCOLREGION *region = life->regions; region; region = region->next) {
+        if (!region->field_1c)
+            continue;
+        unsigned def;
+        Tuple *defTuple;
+        if (!region->defs) {
+            // no definition in the region: every load reloads the same one
+            if (!(region->flags & REGION_FLAG_2))
+                continue;
+            tagNCOLLOAD *first = region->loads;
+            if (!(first->flags & LOAD_FLAG_4))
+                continue;
+            def = first->defPosition;
+            tagNCOLLOAD *l = first->next;
+            while (l && (l->flags & LOAD_FLAG_4) && l->defPosition == def)
+                l = l->next;
+            if (l)
+                continue;
+            defTuple = first->def;
+            if (!NColMdIsFoldableDef(defTuple))
+                continue;
+        } else {
+            if (region->defs->next)
+                continue;
+            def = region->defs->position;
+            if (region->loads || SbvTestBit(life->field_20, def))
+                continue;
+            defTuple = tls_f654[def];
+            if (!NColMdIsFoldableDef(defTuple) || !NColCanRecalc(life, def))
+                continue;
+        }
+        tagNCOLTUPNUMLIST *use;
+        for (use = region->uses; use; use = use->next) {
+            unsigned position = use->position;
+            if (noFold && SbvTestBit(noFold, position))
+                break;
+            if (NColMdNoFoldBenefit(tls_f654[position], defTuple, sym, 0) == 0x7fffffff)
+                break;
+            load.position = position;
+            if (!NColLoadCanBeRecalcd(life, &load, def))
+                break;
+        }
+        if (use)
+            continue;
+        // what the loads cost against what computing again at every use costs: by count when optimising for size,
+        // weighted by loop depth for speed
+        unsigned loads = 0, uses = 0;
+        if (tls_dd08) {
+            if (region->defs)
+                loads = WEIGHT(def);
+            else
+                for (tagNCOLLOAD *l = region->loads; l; l = l->next)
+                    loads += WEIGHT(l->position);
+            for (use = region->uses; use; use = use->next)
+                uses += WEIGHT(use->position);
+        } else {
+            if (region->defs)
+                loads = 1;
+            else
+                for (tagNCOLLOAD *l = region->loads; l; l = l->next)
+                    loads++;
+            for (use = region->uses; use; use = use->next)
+                uses++;
+        }
+        if (uses > loads)
+            continue;
+        for (tagNCOLLOAD *l = region->loads; l; l = l->next)
+            if (!(l->flags & (LOAD_AT_BLOCK | LOAD_2 | LOAD_8)))
+                NColRemoveDummyComponentUses(tls_f654[l->position], defTuple, l->position);
+        NColFoldAwayRegion(region, life, defTuple);
+        region->loads = 0;
+        region->field_1c = 0;
+    }
 }
