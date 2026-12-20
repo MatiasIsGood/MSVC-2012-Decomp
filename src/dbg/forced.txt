@@ -16,6 +16,7 @@ dbg/section_writer.cpp  ?WriteSubsection@V7DebugSSectionWriter@DebugInfoClasses@
 dbg/strings.cpp  ?AddString@?$StringTable@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@QAEIPBD@Z  1018d070  0,1,3,2
 dbg/strings.cpp  ?Find@?$StringTable@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@IBE_NPBDPAI@Z  1018d0a0  0,2,3,1
 dbg/locations.cpp  ??RByteStringEqualTo@Stl@@QBE_NPBD0@Z  1018d1b0  0,1,2,3,4,5,7,6
+dbg/map_entries.cpp  ?Find@?$Map@_KK$0BAA@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@QBE_NAB_KPAK@Z  1018d220  0,1,3,2; frame align pad
 dbg/hashed.cpp  ??8Pair@?$Map@_KK$0BAA@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@QBE_NABU012@@Z  1018d350  0,1,2,4,3
 dbg/strings.cpp  ?Add@?$StringTable@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@IAEIPBD@Z  1018d3b0  frame align pad
 dbg/location_pool.cpp  ?LexicalBlockAddBlockBinaryLocation@@YIXPAUtagLOCBLK@@PAUtagSYMBOL@@K@Z  1019f870  0,3,4,6,7,1,2/5

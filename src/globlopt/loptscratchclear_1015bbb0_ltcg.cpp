@@ -28,7 +28,7 @@ __declspec(noinline) void __fastcall Tuple::Remove(Tuple *t, int)
     Free(t);
 }
 
-// @ 0x1015bbb0 open 82% other: the whole-program link drops Remove's unused second argument and puts its call in a cold block; a plain build zeroes edx and calls it inline
+// @ 0x1015bbb0 forced 0,1,3,4,2; frame align pad
 void LoptScratchClear()
 {
     for (Tuple *t = tls_10.scratchList; t; ) {
@@ -42,7 +42,7 @@ void LoptScratchClear()
     }
 }
 
-// @ 0x10160ba0 open 82% other: the whole-program link drops Remove's unused second argument and puts its call in a cold block; a plain build zeroes edx and calls it inline
+// @ 0x10160ba0 forced 0,1,3,4,2; frame align pad
 void LoptCalcClear()
 {
     Tuple *t = tls_10.calcList;

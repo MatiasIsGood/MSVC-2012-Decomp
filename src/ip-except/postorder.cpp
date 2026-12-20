@@ -39,7 +39,7 @@ void CppEHRegionNode::PostOrderTraversal(CppEHRegionNodeVisitorBase *visitor)
     }
 }
 
-// @ 0x1013a890 open 75% frame: esi is saved only on the enabled path, so the disabled return has no pop
+// @ 0x1013a890 forced frame align pad
 void RunAfterBottomUpPass()
 {
     if (IsEnabled()) {

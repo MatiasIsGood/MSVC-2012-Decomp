@@ -6,7 +6,7 @@ namespace OptDbg {
 
 typedef std::vector<tagSYM *, UTCPoolAllocator<8, tagSYM *> > SymVector;
 
-// @ 0x101dcd70 open 100% frame: only the push of esi differs (the original pushes it in the prologue, this build after the early exit: profile delayed push)
+// @ 0x101dcd70 forced frame align pad
 void CDbgInfoGenerator::MergeSymList(tagLOCBLK *blk, CDbgInfoGenerator::LocBlkList *list)
 {
     tagLOCBLK *s2 = blk->next;

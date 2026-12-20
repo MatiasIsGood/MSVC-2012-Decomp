@@ -27,7 +27,7 @@ typedef Map<unsigned __int64, unsigned long, 256, PoolAlloc4> TheMap;
 typedef TheMap::Pair ThePair;
 typedef HashedArray<ThePair, 256, TheMap::PairHash, PoolAlloc4> TheArray;
 
-// @ 0x1018d220 open 91% frame: pair begins at ebp-20 instead of ebp-24 and the frame is eight bytes smaller
+// @ 0x1018d220 forced 0,1,3,2; frame align pad
 bool TheMap::Find(const unsigned __int64 &key, unsigned long *value) const
 {
     Pair pair;

@@ -27,7 +27,6 @@
 1015b400  open  schedule: the original places its early-return blocks at the end and top-tests the dependency chain; this build's blocks are ordered with the tests inline and the loop bottom-tested
 1015b9e0  open  regalloc: the build keeps the candidate in esi and the increment in ebx with a different spill order; the original reloads the loop and function pointers from the frame between calls
 1015bb20  open  schedule: the original pushes both stack arguments early and reserves a stack slot at the prologue
-1015bbb0  open  82% other: the whole-program link drops Remove's unused second argument and puts its call in a cold block; a plain build zeroes edx and calls it inline
 1015be10  open  schedule: the compiler hoists the load of tls_ddec above the store to tls_ddf0; volatile adds reloads
 1015be50  open  schedule: the compiler hoists the load of tls_dde4 above the store to tls_dde8; volatile adds reloads
 1015bed0  open  schedule: same calls and bit vectors; the compiled build rotates the two SbvNextEx loops differently and orders the trailing Free/CalcTerm/ScratchTerm blocks unlike the original
@@ -45,7 +44,6 @@
 1015edb0  open  schedule: the build hoists the GoptOptimizeBlock call and merges the two inner overload tests; the original keeps a redundant loop-boundary comparison on each path
 1015eef0  open  regalloc: the build keeps the current block in esi and the last block in eax with a different spill set; the original tests the 0xde60 flag again after the nested-init path
 1015f0b0  open  regalloc: the original routes the result through al and a stack temp, keeps the key in ecx and tests it at the top of the loop; the build uses bl/eax and rotates the loop.
-10160ba0  open  82% other: the whole-program link drops Remove's unused second argument and puts its call in a cold block; a plain build zeroes edx and calls it inline
 10160be0  open  schedule: the original keeps the node in edx across the call to GoptIsOnList and places the zero-return block in the cold area
 10160e20  open  layout: the original moves the seven SbvTestBit/SbvSetBit cases into a cold piece; the build keeps them in line with a different loop rotation
 101935a0  open  schedule: the original walks the two instruction chains with edi/esi and keeps the bit-vector state in stack slots; the build differs in register allocation.

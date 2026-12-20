@@ -8,7 +8,6 @@
 1018cea0  open  77% schedule: forcing name=ebx, kind=edi, lock=eax, t128=esi, t131=eax leaves the lock store two moves early
 1018d020  open  frame: missing the aligned frame and the TLS state is loaded into ecx rather than eax
 1018d0d0  open  92% frame: the original builds the end() iterator in the dead home of its parameter ([ebp + 8]);
-1018d220  open  91% frame: pair begins at ebp-20 instead of ebp-24 and the frame is eight bytes smaller
 1018d400  open  95% frame: the original reserves 0x14 bytes of frame and takes the result pair of insert at
 1018d510  open  frame: the original aligns esp to eight and addresses the index from esp rather than ebp
 1018d550  open  89% frame: omits the spare word and reuses twice the capacity instead of recomputing it on the growth path
