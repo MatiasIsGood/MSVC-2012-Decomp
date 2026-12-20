@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100fa1c0  open  other: the linked warning_helper takes location and code in ecx and edx instead of stack arguments
 10193ff0  open  other: without the body of do_format the compiler pushes buffer and capacity instead of using ecx and edx
-101942a0  open  92% regalloc: edi is saved only on the IDE path instead of across both outputs, even with layout 0,4,5,1/2,3
 101aaad0  open  91% regalloc: forcing caller to di still puts Disabled in esi instead of ebx and leaves the TLS index in ecx
 101ed780  open  type: the STL map operator[] and TLS layout fix a register/frame shape ours does not reproduce
 101ed860  open  frame: the original reserves a 4-byte push ecx slot and clears it with two pop ecx; LTCG drops it

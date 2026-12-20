@@ -59,7 +59,7 @@ bool RestrictSolver::InitializeBottomUp(tagCALLGRAPHNODE *node)
     return node->pending->edges && !node->pending->edges->empty();
 }
 
-// @ 0x10136930 open 77% frame: esi is saved only on the enabled path instead of across IsEnabled and the pool argument setup
+// @ 0x10136930 forced frame align pad
 void RunAfterBottomUpPass()
 {
     if (IsEnabled()) {

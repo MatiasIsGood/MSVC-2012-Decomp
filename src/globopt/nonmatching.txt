@@ -18,6 +18,7 @@
 1010d710  open  other: a 946-byte profile-driven function; the original keeps the list nodes in its TLS free pool and places the equivable/interference checks in a cold piece, and the rebuild of the use chain differs
 1010da20  open  regalloc: the original loads __tls_index into edx before fs:[2Ch] into eax; the build reverses the two loads
 10111310  open  schedule: the original pushes ebx before esi, tests 0x514 ahead of the interior-pointer call, and puts the 0x51c and TLS paths in a cold piece; ours places those blocks differently
+101119f0  open  89%
 10156070  open  layout: the original places the wide-string branch in the cold area and keeps the result in a different register
 10156380  open  other: the original carries the small-loop flag and the two block pointers in registers and tail-merges the two data-flow calls; this build uses a larger frame and reloads them
 101564e0  open  other: the build assigns the loop's bit sets to different registers and merges the allocation blocks

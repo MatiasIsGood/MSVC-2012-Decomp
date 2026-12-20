@@ -119,15 +119,6 @@ int TypeIsConflicting(tagRICHTYPE *type)
     return conflictingTypeIDs && SbvTestBit(conflictingTypeIDs, type->id);
 }
 
-// @ 0x10134390 open layout: the build shares the null and found returns and tests the pointer at the loop bottom
-Vftable *VftableAtOffset(tagRICHTYPE *type, unsigned long offset)
-{
-    Vftable *table = type->vftables;
-    while (table && offset != table->offset)
-        table = table->next;
-    return table;
-}
-
 // @ 0x101354c0 exact
 int DoTypeOptimizations()
 {
@@ -136,7 +127,7 @@ int DoTypeOptimizations()
     return 0;
 }
 
-// @ 0x1013b1e0 open frame: the build tail-calls SbvOrWithChange instead of reserving a stack word and returning after the call
+// @ 0x1013b1e0 forced 0,2,3,1; frame align pad
 unsigned char AnnotateDetectedOpenTypes(tagBV *types)
 {
     if (!fTypesAreClosedByDefault)
@@ -187,7 +178,7 @@ unsigned char TypeHasVftable(tagRICHTYPE *type)
 
 }
 
-// @ 0x101e70f0 open regalloc: the original saves ecx across the call and does not tail-call; the build tail-calls
+// @ 0x101e70f0 forced 0,2,3,1; frame align pad
 unsigned char __fastcall TypeSystem::AnnotateIfTypeIsKnownOpen(unsigned id)
 {
     if (!fTypesAreClosedByDefault)

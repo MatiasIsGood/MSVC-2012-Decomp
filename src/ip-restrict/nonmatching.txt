@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10136930  open  77% frame: esi is saved only on the enabled path instead of across IsEnabled and the pool argument setup
 101372a0  open  frame: after layout 0,2,1 only the edge slot differs; forcing it to +8 conflicts with source
 101379e0  open  regalloc: the original forms the summary address with lea ecx from eax; forcing the entry into eax still produces add followed by mov
 10138470  open  86% frame: this spills at -12 and the first vector comparison is repeated before the loop

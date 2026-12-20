@@ -1,3 +1,4 @@
+// build: ltcg
 // Split-point insertion and subsumption in the old register allocator.
 enum GLOBREGLASS_ENUM { GLOBREGLASS_I, GLOBREGLASS_F };
 enum tagMEMPOOL { MEMPOOL_9 = 9 };
@@ -59,10 +60,19 @@ public:
 struct tagDEFLIST { tagDEFLIST *next; Tuple *instr; };
 extern const int RegClass[];
 extern const unsigned short g_100277b0[];
-extern __declspec(thread) tagBV *tls_115e0[];
-extern __declspec(thread) tagBV *tls_da28;
-extern __declspec(thread) tagDEFLIST *tls_da2c;
-extern __declspec(thread) unsigned tls_dcb0, tls_dcbc;
+// The standalone LTCG link places this part of the thread block at +0x1b0.
+struct SplitTls {
+    char field_1b0[0xda28 - 0x1b0];
+    tagBV *da28;                                  // 0xda28
+    tagDEFLIST *da2c;                             // 0xda2c
+    char pad_da30[0xdcb0 - 0xda30];
+    unsigned dcb0;                                // 0xdcb0: line of the current function's base
+    char pad_dcb4[0xdcbc - 0xdcb4];
+    unsigned dcbc;                                // 0xdcbc: current line
+    char pad_dcc0[0x115e0 - 0xdcc0];
+    tagBV *regs[2];                               // 0x115e0: registers of each class
+};
+extern __declspec(thread) SplitTls tls_1b0;
 
 tagBV *BvAllocPbv(tagMEMPOOL);
 unsigned char SbvTestBit(tagBV *, unsigned long);
@@ -84,8 +94,17 @@ int UsedAgain(Tuple *);
 tagSYM *SpillPseudo(tagFUNC *, GLOBREGLASS_ENUM, Tuple *, tagBV *);
 Tuple *GrgChangeRegToImmed(Tuple *, Tuple *, tagSYM *);
 Tuple *ColMakeSplitPoint(Tuple *, tagBV *, tagBV *, tagBV *);
-tagBV *ProcessFoldableDefs(tagDEFLIST *, tagSYM *);
-__declspec(noreturn) void assert(const unsigned short *, int);
+void assert(const unsigned short *, int);
+extern const unsigned short g_1001b2f0[];
+
+// ProcessFoldableDefs (0x101bae30, color/misc.cpp) never reads `sym`; the whole-program link knows it, so
+// InsertSplitPoints does not load edx for the call.
+__declspec(noinline) tagBV *ProcessFoldableDefs(tagDEFLIST *defs, tagSYM *)
+{
+    if (defs)
+        assert(g_1001b2f0, 0x1bd);
+    return 0;
+}
 
 static __forceinline tagBV *NewSet()
 {
@@ -107,7 +126,7 @@ tagBV *__fastcall InitialSplitPoints(tagFUNC *func, GLOBREGLASS_ENUM cls, tagBV 
     (void)func; (void)cls; (void)a; (void)b; return 0;
 }
 
-// @ 0x101ba150 open 92% regalloc: destination and source walks differ in temporary lifetimes and split selection
+// @ 0x101ba150 open 93% regalloc: destination and source walks differ in temporary lifetimes and split selection
 tagBV *InsertSplitPoints(tagFUNC *func, tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV *candidates,
                          tagBV *conflicts, tagBV *exclude, int limit)
 {
@@ -122,7 +141,7 @@ tagBV *InsertSplitPoints(tagFUNC *func, tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV
             SbvCopy(live, block->liveOut);
             SbvCopy(physical, block->physOut);
             SbvAnd(live, candidates);
-            SbvAnd(physical, tls_115e0[cls]);
+            SbvAnd(physical, tls_1b0.regs[cls]);
             int pressure = SbvCount(physical);
             int active;
             if (SbvTestBit(live, number)) {
@@ -137,15 +156,15 @@ tagBV *InsertSplitPoints(tagFUNC *func, tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV
                 prev = t->prev;
                 if (!(t->flags & 1))
                     continue;
-                tls_dcbc = t->line;
+                tls_1b0.dcbc = t->line;
                 if (t->line)
-                    tls_dcb0 = func->baseLine + t->line;
+                    tls_1b0.dcb0 = func->baseLine + t->line;
                 int defs = 0, uses = 0;
                 for (Tuple *dst = t->dst; dst; dst = dst->next) {
                     if (dst->kind != 1) {
                         if (dst->kind == 0xa) {
                             for (unsigned long bit = SbvNext(dst->set); bit != -1UL; bit = SbvNext(0))
-                                if (SbvTestBit(tls_115e0[cls], bit))
+                                if (SbvTestBit(tls_1b0.regs[cls], bit))
                                     ++defs;
                         }
                         continue;
@@ -155,7 +174,7 @@ tagBV *InsertSplitPoints(tagFUNC *func, tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV
                     tagSYM *reg = dst->reg;
                     switch (reg->kind) {
                     case 1:
-                        if (!SbvTestBit(tls_115e0[cls], reg->root->number))
+                        if (!SbvTestBit(tls_1b0.regs[cls], reg->root->number))
                             break;
                         if (dst->sym->kind == 1) {
                             ++defs;
@@ -206,12 +225,12 @@ tagBV *InsertSplitPoints(tagFUNC *func, tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV
                             if (MscIsTupCopy(t, 0) && t->src->kind == 1 && t->src->reg->kind == 2) {
                                 tagSYM *from = t->src->reg;
                                 if (from->assigned) {
-                                    AddDef(tls_da2c, t);
+                                    AddDef(tls_1b0.da2c, t);
                                 } else {
                                     if (!SbvTestBit(conflicts, from->number))
                                         omit = from->number;
                                     if ((t->src->flags2 & 0x4000) || omit)
-                                        SbvSetBit(tls_da28, t->src->reg->number);
+                                        SbvSetBit(tls_1b0.da28, t->src->reg->number);
                                 }
                             }
                             SbvOr(conflicts, live);
@@ -238,6 +257,7 @@ tagBV *InsertSplitPoints(tagFUNC *func, tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV
                         break;
                     default:
                         assert(g_100277b0, 0x128a);
+                        __assume(0);
                     }
                 }
 
@@ -251,7 +271,7 @@ tagBV *InsertSplitPoints(tagFUNC *func, tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV
                     tagSYM *reg = src->reg;
                     switch (reg->kind) {
                     case 1:
-                        if (SbvTestBit(tls_115e0[cls], reg->root->number) && src->sym->kind != 1 &&
+                        if (SbvTestBit(tls_1b0.regs[cls], reg->root->number) && src->sym->kind != 1 &&
                             (src->flags2 & 0x4000) && !SbvTestBit(physical, reg->root->number)) {
                             ++pressure;
                             ++uses;
@@ -276,7 +296,7 @@ tagBV *InsertSplitPoints(tagFUNC *func, tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV
                                 ++uses;
                                 active = 1;
                                 if (MscIsTupCopy(t, 0) && t->dst->kind == 1 && t->dst->reg->kind == 2)
-                                    SbvSetBit(tls_da28, t->dst->reg->number);
+                                    SbvSetBit(tls_1b0.da28, t->dst->reg->number);
                             }
                             Tuple *dst = t->dst;
                             if (dst && dst->kind == 1 && dst->reg->kind == 2 && !(dst->reg->flags & 4) &&
@@ -287,7 +307,7 @@ tagBV *InsertSplitPoints(tagFUNC *func, tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV
                                 dst = t->dst;
                                 if ((dst->reg->kind == 1 && dst->sym->kind == 3) ||
                                     (dst->reg->kind == 2 && dst->reg->assigned))
-                                    AddDef(tls_da2c, t);
+                                    AddDef(tls_1b0.da2c, t);
                             }
                         } else if (!UsedAgain(src)) {
                             if (t->opcode != 0x519 && src->sym->kind != 0xd)
@@ -306,6 +326,7 @@ tagBV *InsertSplitPoints(tagFUNC *func, tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV
                         break;
                     default:
                         assert(g_100277b0, 0x137d);
+                        __assume(0);
                     }
                 }
 

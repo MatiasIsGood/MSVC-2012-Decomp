@@ -98,19 +98,4 @@ void MTDependencyGraph::MarkCompleted(tagSYMBOL *sym)
     }
 }
 
-// @ 0x100f2e30 layout
-void MTDependencyGraph::Schedule()
-{
-    if (scheduled)
-        return;
-    unsigned limit = 24000;
-    if (MTSchedLimit.value)
-        limit = MTSchedLimit.value;
-    for (tagSYMBOL *sym = first; sym; sym = sym->nextEntry) {
-        ScheduleInfo *info = sym->schedule;
-        if (info && info->size > limit) {
-            for (IncomingEdge *edge = info->incoming; edge; edge = edge->next)
-                RemoveEdge(edge->source->symbol, sym);
-        }
-    }
-}
+void MTDependencyGraph::Schedule();

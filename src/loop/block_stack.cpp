@@ -24,7 +24,7 @@ tagBLOCKSTACK *LpGetBlockStackElement()
     return entry;
 }
 
-// @ 0x10187e60 open 100% regalloc: old head in esi instead of edx, saving ebx instead of reserving a stack word
+// @ 0x10187e60 forced reg old edx; reg block esi; reg stack edi; frame align pad
 void LpPushOntoBlockStack(tagBLOCKSTACK **stack, tagBLOCK *block)
 {
     tagBLOCKSTACK *entry = LpGetBlockStackElement();

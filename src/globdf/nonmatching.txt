@@ -9,7 +9,6 @@
 1009cb50  open  other: the original saves the incoming ecx with push/pop ecx; ours keeps the list in esi instead; all other instructions match
 100d6bc0  open  other: 828-byte build against the original's 1423 in the hot piece; the original inlines its bit-vector walking, reserves sub esp,0x34 with thirteen stack slots and keeps the region base in ebx, so every register and scheduling choice differs.
 100db9a0  open  layout: this is a split function whose rare GdfInstrSdsu path lives in the cold area; the ordinary build places all blocks together, so the cold piece cannot match
-1015d190  layout  -
 1016e980  open  regalloc: the bit-vector word walk and the SbvAlloc insertion are register-allocated differently from the original, and the profile moves the rare allocation path out of line
 1017b360  open  layout: the original places the second clear loop in a cold block after the epilogue and jumps into it; ours keeps it inline with an extra entry jmp; all other instructions match
 1017cb20  open  regalloc: the four bit-vector walks are register-allocated differently and the profile moves several allocation paths into cold blocks

@@ -104,22 +104,6 @@ int __fastcall LoptHasMoreUses(Tuple *t, Tuple *b)
     }
 }
 
-// @ 0x101a6330 open 100% schedule: the original keeps the symbol in edx across both Find calls and tests the loop condition at the top
-Tuple *__fastcall LoptUseOrDefInRange(Tuple *t, Tuple *end, Tuple *symTuple)
-{
-    tagSYM *sym = (tagSYM *)symTuple->field_24;
-    Tuple *stop = end->next;
-    for (Tuple *s = t; s != stop; s = s->next) {
-        if (s->flags & 1) {
-            if (Tuple::FindSrcSym(s, sym))
-                return s;
-            if (Tuple::FindDstSym(s, sym))
-                return s;
-        }
-    }
-    return 0;
-}
-
 struct LengthenedLink { LengthenedLink *next; Tuple *tuple; };
 struct LengthenedSym { char pad_0[0x60]; LengthenedLink *defs; };
 

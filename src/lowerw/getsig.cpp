@@ -13,7 +13,7 @@ struct TypeSigSym {
     tagSYMBOL *field_4;
 };
 
-// @ 0x101b4350 open frame: original reserves a dead push ecx / pop ecx slot and makes a full call; build drops it and tail-calls.
+// @ 0x101b4350 forced 0,1,3,4,2; frame align pad
 tagCORSIG *__fastcall WvmGetTypeSigSymSrc(Tuple *t)
 {
     TypeSigSym *sym = (TypeSigSym *)t->field_24;

@@ -20,7 +20,7 @@ int IsRunningUnderIDE(void **handle)
     return 1;
 }
 
-// @ 0x101942a0 open 92% regalloc: edi is saved only on the IDE path instead of across both outputs, even with layout 0,4,5,1/2,3
+// @ 0x101942a0 forced 0,4,5,1/2,3; frame align pad
 void OutputToStdErr(const unsigned short *message)
 {
     void *handle;

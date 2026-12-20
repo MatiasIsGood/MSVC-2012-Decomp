@@ -27,6 +27,7 @@ p2dpc/descriptor.cpp  ?GetDescriptorSize@ShaderDescriptor@@CIII@Z  10234110
 p2dpc/fileinfo_s016.cpp  ?GetFileData@EncodedFileInfo@folder_encoder_details@@QAEPBXPAH@Z  10234130
 p2dpc/fileinfo.cpp  ?GetFileName@EncodedFileInfo@folder_encoder_details@@QAEPBDXZ  10234160
 p2dpc/misc_s015.cpp  ?GetLastInstrTup@DPCCodeEmitter@@KIPAVTuple@@PAUtagBLOCK@@@Z  10234180
+p2dpc/analyze.cpp  sub_10234230  10234230  ltcg
 p2dpc/size.cpp  ?GetSymHLSLSize@DPCCodeEmitter@@KIIPAUtagSYM@@@Z  10234340  ltcg
 p2dpc/size.cpp  ?GetTupHLSLSize@DPCCodeEmitter@@KIIPAVTuple@@@Z  10234360  ltcg
 p2dpc/loops.cpp  ?InLoopNest@DPCCodeEmitter@@KIHPAUtagLOOP@@PAUtagBLOCK@@@Z  102343e0
@@ -35,6 +36,8 @@ p2dpc/shader.cpp  ?Init@ShaderDescriptor@@AAEXXZ  10234420
 p2dpc/invmb.cpp  ?InvaidateMBSym@PointsToAnalysis@@AAEXPAUtagSYM@@PATAddrOf@1@@Z  10234740
 p2dpc/invalidate.cpp  ?InvalidateAddrOf@PointsToAnalysis@@AAEXPATAddrOf@1@@Z  102347a0
 p2dpc/debug.cpp  ?IsDPDebugInfoGenerationEnabled@@YIHXZ  10234830
+p2dpc/analyze.cpp  sub_102348a0  102348a0  ltcg
+p2dpc/analyze.cpp  sub_102348c0  102348c0  ltcg
 p2dpc/intrinsic.cpp  ?IsDPWrappedIntrinsic@@YIHPAVTuple@@@Z  10234920  ltcg
 p2dpc/misc_s015.cpp  ?IsTuplePtr@DPCCodeEmitter@@KIHPAVTuple@@@Z  10234b10
 p2dpc/emit.cpp  ?LoopFastOptCheckNests@DPCCodeEmitter@@QAEXPAUtagLOOP@@@Z  10234c60

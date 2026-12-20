@@ -108,7 +108,7 @@ that block 2 tests its condition the other way round (`jne A; jmp B` for `je B; 
 The pull-request check runs the same command on every new or changed `forced` marker (c2scope at a fixed commit, set up
 from the compiler files it already has) and fails unless each one is byte-exact with its lines forced. Functions with rare blocks moved away work too: the comparison joins the cold piece.
 A marker may carry other c2force lines after the order (`forced 0,3,1,5,7,2/4,6; reg * ecx`): registers, spills,
-instruction order, inlining and the other choices the profile steers count, and so does `frame align pad` (below);
+instruction order, inlining and the other choices the profile steers count, and so do `frame align pad` and `shrinkwrap off` (both below);
 `fpreg`, `conv` and `frame align on` do not (`docs/acceptance.md`). Files with `// build: ltcg` work the same way: the forcing happens in the traced link.
 
 ### The unused stack slot: padding
@@ -130,6 +130,20 @@ leave it `open` with a note `frame: padding, and ...` that says what else is wro
 
 `and esp, -8` after `mov ebp, esp` is the other form of the same alignment. `--force frame:align=on` gives it, to find
 out what else differs, but it does not count for a marker.
+
+### Registers saved at the start
+
+The original pushes `esi`, `edi` or `ebx` first thing, and yours pushes it later, after an early return: c2 delayed the
+save ("shrink-wrapping"). Try the padding above first; it has the same effect and explains more. If the function is not
+byte-exact with it, switch the delay off:
+
+```sh
+uv run tools/prove_layout.py 0x10212060 --force shrinkwrap:off --record   # nothing else differs
+uv run tools/prove_layout.py 0x10044ac0 --with shrinkwrap:off --record    # the block order differs too: it is searched
+```
+
+The marker becomes `forced shrinkwrap off`, or `forced 0,2,1; shrinkwrap off`, and counts. It needs c2scope 4960f73 or
+later. `--force shrinkwrap:esi=entry` moves one register only, to find out what differs; it does not count.
 
 ### Force anything in one function
 
@@ -157,6 +171,7 @@ before and after. `--force` can be repeated. Each line ends in one of:
 | stack slot; two swapped | `slot:VAR=-8`, `sswap:A=B` | a wrong name lists them, if the function has any |
 | order, width of stack slots | `corder:A<B`, `cwidth:VAR=8` | the same |
 | two variables in one slot, or not | `cjoin:A=B`, `csplit:VAR` | the same |
+| registers saved at the start, not later | `shrinkwrap:off`, `shrinkwrap:esi=entry` | |
 | 4 bytes of padding; the 8-aligned frame | `frame:align=pad`, `frame:align=on` | |
 | instruction order | `order:0:5<3`, `hold:0:5<3` (region 0: node 5 before 3) | no list: count from 0 |
 | operands of an expression swapped | `swap:0` (the first sort) | no list: count from 0 |

@@ -1,4 +1,6 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 code/csize.cpp  ?csize@@YIHPAUtagFUNC@@PAVTuple@@@Z  100494b0  /GS
+code/output_fixups.cpp  ?code_fixrelative@@YIXKPAUtagSYMBOL@@@Z  100c3e70
 code/labelimagebase.cpp  ?labelimagebase@@YIXPAUtagSYMBOL@@@Z  100c3f80
+code/output_fixups.cpp  ?code_fixaddr32nb@@YIXKPAUtagSYMBOL@@GG@Z  100c4080
 code/code.cpp  ?sign_extend@@YIHJ@Z  10250fb0

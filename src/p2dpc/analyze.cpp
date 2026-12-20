@@ -1,3 +1,4 @@
+// build: ltcg
 // Points-to sets for the data-parallel code generator.
 #include "pool.h"
 #include <map>
@@ -21,9 +22,10 @@ unsigned long FbvNextEx(tagBV *, tagFBVNEXTPOS *);
 void freemem(tagMEMPOOL);
 
 class Tuple;
+struct SymInfo { char pad[0x20]; unsigned flags; };
 struct tagSYM {
     unsigned type;
-    int field_4;
+    SymInfo *info;                       // 0x4
     unsigned char kind;
     char pad_9[3];
     tagSYM *base;                        // 0xc
@@ -55,7 +57,12 @@ struct SymChunk {
     tagSYM symbols[1];
 };
 struct SymTable { char pad[0x10]; SymChunk *chunks; };
-extern __declspec(thread) SymTable *tls_11534;
+// The standalone LTCG link places this part of the thread block at +0x110.
+struct AnalyzeTls {
+    char field_110[0x11534 - 0x110];
+    SymTable *symbols;                   // 0x11534
+};
+extern __declspec(thread) AnalyzeTls tls_110;
 class Tuple {
 public:
     void *vtable;
@@ -80,21 +87,62 @@ struct ShaderState {
     int field_5c;                        // 0x5c
 };
 struct ptrInfo {
-    unsigned field_0;                    // 0x0
-    int field_4;                         // 0x4
-    int mode;                            // 0x8
-    int field_c;
-    int readOnly, unused;                // 0x10, 0x14
+    int field_0;                         // 0x0
+    int mode;                            // 0x4
+    int field_8;
+    int unused, readOnly;                // 0xc, 0x10
 };
 typedef std::map<unsigned, ptrInfo, std::less<unsigned>,
                  UTCPoolAllocator<8, std::pair<unsigned, ptrInfo> > > TagMap;
 tagSYM *SymKeyToSym(unsigned long);
-extern "C" Tuple *sub_10234230(Tuple *, unsigned);
-extern "C" int sub_102348c0(unsigned);
 extern "C" int sub_10234a50(Tuple *);
 extern "C" int sub_10234a20(tagSYM *);
-extern "C" int sub_102348a0(tagSYM *);
 extern "C" ShaderState *sub_102342d0();
+
+// The intrinsic's argument number `which` (1 or 2) for the two-pointer copies, else the pointer argument.
+// @ 0x10234230 exact
+extern "C" __declspec(noinline) Tuple *sub_10234230(Tuple *t, unsigned which)
+{
+    switch (t->intrinsic) {
+    case 0x94e:
+    case 0x96d: case 0x96e: case 0x96f: case 0x970: case 0x971: case 0x972:
+    case 0xb7e: case 0xb7f: case 0xb80: case 0xb81:
+        return t->src;
+    case 0x9d1:
+    case 0xa18:
+        return t->src->next->next;
+    case 0xb7c:
+    case 0xb7d:
+        if (which == 1)
+            return t->src;
+        return t->src->next;
+    case 0x96c: case 0x982: case 0x98e: case 0x9b9: case 0x9c1: case 0x9c7:
+    case 0x9d8: case 0xa00: case 0xa08: case 0xa0e: case 0xa1f:
+        return t->src->next;
+    }
+    return 0;
+}
+
+// Intrinsics that read through their pointer argument.
+// @ 0x102348c0 exact
+extern "C" __declspec(noinline) int sub_102348c0(unsigned short id)
+{
+    switch (id) {
+    case 0x96d: case 0x96e: case 0x96f: case 0x970: case 0x971: case 0x972:
+    case 0xb7e: case 0xb7f: case 0xb80: case 0xb81:
+        return 1;
+    }
+    return 0;
+}
+
+// @ 0x102348a0 exact
+extern "C" __declspec(noinline) int sub_102348a0(tagSYM *s)
+{
+    SymInfo *info = s->base->info;
+    if (info)
+        return info->flags & 0x10000000;
+    return 0;
+}
 
 class PointsToAnalysis {
     tagFUNC *func;
@@ -104,6 +152,7 @@ class PointsToAnalysis {
     unsigned count;
     tagBV *tracked;
     void TrackSym(tagSYM *);
+    int TrackMultiDep(tagSYM *, tagSYM *);
     int TrackDep(tagSYM *, tagSYM *);
     void WalkSDSU(tagSYM *, Tuple *, int, int);
     void WalkMBAssignSDSU(tagSYM *, tagSYM *);
@@ -116,6 +165,48 @@ class PointsToAnalysis {
 public:
     void Analyze();
 };
+
+// The three dependency helpers never read `this`; the whole-program link knows it, so Analyze does not load ecx
+// for them (0x10237230, 0x102371c0, 0x10237990 have their own files; these copies keep the calls).
+__declspec(noinline) int PointsToAnalysis::TrackMultiDep(tagSYM *a, tagSYM *b)
+{
+    int changed = 0;
+    if (!SbvTestBit(a->deps, b->key)) {
+        SbvSetBit(a->deps, b->key);
+        changed = 1;
+    }
+    if (!b->base->read) {
+        b->base->read = 1;
+        changed = 1;
+    }
+    if (!a->base->written) {
+        a->base->written = 1;
+        changed = 1;
+    }
+    return changed;
+}
+
+__declspec(noinline) int PointsToAnalysis::TrackDep(tagSYM *a, tagSYM *b)
+{
+    int aggregate = a->Aggregate();
+    if (b->Aggregate() && aggregate)
+        return TrackMultiDep(a, b);
+    if (SbvTestBit(a->deps, b->key))
+        return 0;
+    SbvSetBit(a->deps, b->key);
+    return 1;
+}
+
+__declspec(noinline) void PointsToAnalysis::WalkMBAssignSDSU(tagSYM *a, tagSYM *b)
+{
+    Tuple *def;
+    while ((def = b->def) != 0) {
+        if (def->src->kind == 6)
+            return;
+        b = def->src->sym->base;
+    }
+    TrackMultiDep(a, b);
+}
 
 static __forceinline tagBV *NewSet(tagMEMPOOL pool)
 {
@@ -136,10 +227,10 @@ static __forceinline int Merge(tagBV *&set, tagBV *other, tagBV *&scratch)
     return 1;
 }
 
-// @ 0x1022b360 open 94% regalloc: set iterator homes and the dependency and tag walks differ
+// @ 0x1022b360 open 96% regalloc: set iterator homes and the dependency and tag walks differ
 void PointsToAnalysis::Analyze()
 {
-    for (SymChunk *chunk = tls_11534->chunks; chunk; chunk = chunk->next) {
+    for (SymChunk *chunk = tls_110.symbols->chunks; chunk; chunk = chunk->next) {
         for (tagSYM *s = chunk->symbols; s < chunk->end; ++s) {
             if (s->kind == 0x10)
                 continue;
@@ -189,11 +280,11 @@ void PointsToAnalysis::Analyze()
         if (!dst)
             continue;
         unsigned op = t->opcode;
-        Tuple *src = t->src;
         if (dst->kind == 6) {
             tagSYM *address = dst->src->sym;
             address->flags |= 1;
             address->access |= 2;
+            Tuple *src = t->src;
             TrackAccess(address);
             if (src->HasSymbol() && (sub_10234a50(src) || op == 0x525)) {
                 tagSYM *value = src->sym;
@@ -204,8 +295,8 @@ void PointsToAnalysis::Analyze()
                     SbvSetBit(address->stores, value->key);
                 }
             }
-        } else if (src->kind == 6) {
-            tagSYM *address = src->src->sym;
+        } else if (t->src->kind == 6) {
+            tagSYM *address = t->src->src->sym;
             address->flags |= 1;
             address->access |= 1;
             TrackAccess(address);
@@ -224,14 +315,15 @@ void PointsToAnalysis::Analyze()
         } else if (op == 0x525 && (!dst->HasSymbol() || !dst->sym->def)) {
             tagSYM *base = dst->sym->base;
             if (!sub_102348a0(base)) {
-                tagSYM *other = src->sym->base;
+                tagSYM *other = t->src->sym->base;
                 TrackSym(base);
                 WalkMBAssignSDSU(base, other);
             }
         } else if (sub_10234a50(dst) && (!dst->HasSymbol() || !dst->sym->def) &&
                    (op == 0x510 || op == 0x50d || op == 0x52c || op == 0x52d || op == 0x552)) {
-            TrackSym(dst->sym);
-            WalkSrcs(dst->sym, t, 0, 0);
+            tagSYM *d = dst->sym;
+            TrackSym(d);
+            WalkSrcs(d, t, 0, 0);
         }
     }
 
@@ -342,7 +434,7 @@ void PointsToAnalysis::Analyze()
     tagBV *notRead = FbvCreate(Scratch, count + 1);
     FbvSetAll(notRead, count + 1);
     FbvClrBit(notRead, 0);
-    for (SymChunk *chunk = tls_11534->chunks; chunk; chunk = chunk->next) {
+    for (SymChunk *chunk = tls_110.symbols->chunks; chunk; chunk = chunk->next) {
         for (tagSYM *s = chunk->symbols; s < chunk->end; ++s) {
             if (s->kind == 0x10)
                 continue;
@@ -375,20 +467,19 @@ void PointsToAnalysis::Analyze()
         int unused = FbvTestBit(notRead, tag);
         FbvClrBit(notRead, tag);
         TagMap::iterator it = tags->find(tag);
-        ptrInfo &info = it->second;
         if (unused)
-            info.unused = 1;
+            it->second.unused = 1;
         else
-            info.readOnly = 1;
-        if (info.mode == 1 && sub_102342d0()->count < 128 && (!info.field_4 || unused)) {
-            info.mode = 0;
+            it->second.readOnly = 1;
+        if (it->second.mode == 1 && sub_102342d0()->count < 128 && (!it->second.field_0 || unused)) {
+            it->second.mode = 0;
             ++sub_102342d0()->count;
         }
     }
     for (tag = FbvNextEx(notRead, &pos); tag != -1U; tag = FbvNextEx(0, &pos)) {
-        ptrInfo &info = tags->find(tag)->second;
-        if (info.mode == 1)
-            info.mode = 2;
+        TagMap::iterator it = tags->find(tag);
+        if (it->second.mode == 1)
+            it->second.mode = 2;
     }
 
     // Transfer pointer flags to untracked definitions.
@@ -471,7 +562,7 @@ void PointsToAnalysis::Analyze()
         }
     }
     if (t) {
-        for (SymChunk *chunk = tls_11534->chunks; chunk; chunk = chunk->next) {
+        for (SymChunk *chunk = tls_110.symbols->chunks; chunk; chunk = chunk->next) {
             for (tagSYM *s = chunk->symbols; s < chunk->end; ++s) {
                 if (s->kind == 0x10 || sub_102348a0(s))
                     continue;
