@@ -8,5 +8,5 @@
 100f5330  open  frame: layout 0,1,2,3,6,7/4,5 leaves only the float spill at ebp-4 instead of the reused argument at ebp+8
 100f6eb0  open  other: as for addition, the input pointers arrive in ecx and edx and the frame is not realigned
 1014e140  open  regalloc: the relation occupies ecx instead of eax, spilling the mask to esi; both double slots are four bytes higher
-1018f4b0  open  other: memcmp matches but the compiler tests its result with neg/sbb/inc rather than test/sete
+1018f4b0  open  80% other: memcmp matches but the compiler tests its result with neg/sbb/inc rather than test/sete
 101afc50  open  frame: the float occupies a four-byte frame instead of the original twelve bytes, and edi is saved only on the narrowing path

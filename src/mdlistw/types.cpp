@@ -1,7 +1,7 @@
 // The spelling of a type, for the emitted listing.
 #include "fleet/mdlistw_s058.h"
 
-// @ 0x101f4810 open schedule: the build emits a jne-forward/fallthrough switch tree and saves esi locally; the original uses je-forward and saves esi in the prologue
+// @ 0x101f4810 open 87% schedule: with shrinkwrap:off and case 0x2001 added, the build emits the original's sub eax,0xff9 and je-forward, but has one extra 2-byte jne (goes to the global default g_1003b2c8 instead of falling through to g_1001ac50; the original's low range defaults to g_1001ac50)
 char *__fastcall WvmMdGetType2(TupleType type, long value)
 {
     unsigned int kind = (type.bits >> 12) & 0x1f;
@@ -15,6 +15,7 @@ char *__fastcall WvmMdGetType2(TupleType type, long value)
     case 0x1002: return g_1001ac50;
     case 0x1004: return g_1001ac50;
     case 0x1008: return g_1003b2bc;
+    case 0x2001: return g_1001ac50;
     case 0x2004: return g_1001ac50;
     case 0x2008: return g_1001ac50;
     case 0x3004: return g_1002b9f8;

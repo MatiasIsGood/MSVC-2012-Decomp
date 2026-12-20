@@ -4,5 +4,5 @@
 101e4fc0  open  other: walks all blocks and removes uses from the PAS index
 101e5160  open  other: two nested loops over uses and defs, not byte-exact
 101e52d0  open  other: the original keeps edx across calls and uses a tail jmp for the assert
-101e5320  open  regalloc: the original saves ecx and ebx, keeps the region in edi
+101e5320  open  94% regalloc: the original saves ecx and ebx, keeps the region in edi
 101e53f0  open  other: recursive use collection with a BV visited-set, not byte-exact

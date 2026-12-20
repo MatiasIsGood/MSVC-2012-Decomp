@@ -77,11 +77,13 @@ Tuple *RdrTopStackDst(tagTUPSTACK *, int, TupleType);
 TupleType type_aryth(TupleType, TupleType);
 Tuple *RdrAddCvts(Tuple **, TupleType, Tuple **);
 
-// @ 0x10164be0 open 90% frame: eight rather than twelve bytes and reloads the arithmetic type from its local rather than through eax
+// @ 0x10164be0 open 92% frame: eight rather than twelve bytes and reloads the arithmetic type from its local rather than through eax
 void RdrUnaryOp(tagTUPSTACK **stack, unsigned long opcode)
 {
-    Tuple *src = RdrTopStackDst(*stack, 0, g_103ea4cc);
-    TupleType type = type_aryth(src->type, g_103ea4bc);
+    TupleType type;
+    tagTUPSTACK *s = *stack;
+    Tuple *src = RdrTopStackDst(s, 0, g_103ea4cc);
+    type = type_aryth(src->type, g_103ea4bc);
     RdrAddCvts(&src, type, &(*stack)->tail);
     (*stack)->tail = Tuple::MakeTmpUnary(opcode, src->type, src, Tuple::InsertListAfter, (*stack)->tail);
 }

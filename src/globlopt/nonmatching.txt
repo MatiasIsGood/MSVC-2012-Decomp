@@ -13,7 +13,7 @@
 10157e20  open  schedule: the original loads fs:[0x2c] before __tls_index and keeps the thread base in ecx; the build reverses the loads, keeps it in ebx and picks different callee-saved registers.
 10158100  open  frame: the original reserves a 0x10-byte frame and saves ebx/esi/edi; this build needs no frame and drops most of the reconstruction
 10158230  open  regalloc: the original moves the first argument into edi and keeps the two bit-vector heads in esi/ebx; this build starts with mov esi,ecx
-10158a40  open  regalloc: the original saves edi later and keeps the found tuple in a different register; this build emits an early push edi and a different cold-block order and is six bytes longer
+10158a40  open  100% regalloc: the original saves edi later and keeps the found tuple in a different register; this build emits an early push edi and a different cold-block order and is six bytes longer
 10158e20  open  regalloc: the original keeps fs:[0x2c] in eax and tls_index in esi, loads loop->block between the two, and pops esi after the two byte writes; the build swaps eax and esi, pops esi early and loads the block last. Using __declspec(thread) makes the fs read a relocation to tls_array, which is worse. No source order or /O or ltcg setting changed the allocation.
 101596a0  open  regalloc: the original keeps the region in ebp-4 and the candidate tuple in esi and uses a top-tested loop; this build recomputes the type from the tuple and the compiler emitted a bottom-tested loop in different registers
 10159ab0  open  regalloc: the build keeps the two operands in edi/esi with a different spill set; the original rereads the combine data and the candidate through its frame slots
@@ -51,7 +51,7 @@
 101a6260  open  regalloc: the original keeps the loop block in edi and computes its range with lea edx+0x1c; this build reloads the block into a different register and orders the stores differently
 101a62d0  open  regalloc: the original keeps the loop block in ebx and the use/def range in esi/edi and pushes ebx as a call argument; this build recomputes the range from ecx and rotates the registers
 101a6480  open  regalloc: the build spills the regenerated tuples in a different order; the original keeps the candidate in ebx and reuses [ebp-0x10] as the return value
-101a65e0  open  schedule: the original keeps the TLS base in edi, the start in esi and the end in ebx; the build reloads the base and rotates the loop into a bottom test.
+101a65e0  open  87% schedule: the original keeps the TLS base in edi, the start in esi and the end in ebx; the build reloads the base and rotates the loop into a bottom test.
 101a8560  open  layout: the original moves the rare range-overlap blocks to a cold area at 0x102a054f
 101a9ce0  open  75% other: pass 10 rule C: a search over the symbol's definition list for the 0x514 tuple
 101abb40  open  layout: the original moves the small-constant call sequence into a cold piece; the build keeps the four MakeTmpBinary calls in line with a different stack-argument order

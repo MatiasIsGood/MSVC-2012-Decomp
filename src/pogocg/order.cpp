@@ -75,14 +75,14 @@ void __fastcall PogoCgDontProbe(tagSYMBOL *sym)
     sym->flags_ae |= 0x900;
 }
 
-// @ 0x10208f20 open schedule: original loops back with an unconditional jmp to the count test; ours duplicates the test
+// @ 0x10208f20 open 75% schedule: original loops back with an unconditional jmp to the count test; ours duplicates the test
 unsigned __fastcall PogoCgGenerateLTCGOrderList()
 {
     if (PogoPagePacker.value)
         return LayoutThreadLayoutNodes((tagCALLGRAPHNODE **)&EntryOrderList);
     tagSYMBOL **link = (tagSYMBOL **)&EntryOrderList;
     unsigned i = 0;
-    while (++i < g_103fa208) {
+    while (g_103fa208 > ++i) {
         tagSYMBOL *sym = (tagSYMBOL *)g_103fa204[i];
         if (!sym)
             break;

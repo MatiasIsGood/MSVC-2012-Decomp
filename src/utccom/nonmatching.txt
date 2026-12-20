@@ -34,18 +34,18 @@
 101ad320  open  89% other: SEH table filter at 0x102d2325 has no public counterpart
 101ad370  open  89% other: SEH table filter at 0x102d27b2 has no public counterpart
 10224230  open  other: same SEH scope-table mismatch
-10224410  open  other: same SEH scope-table mismatch
+10224410  open  95% other: same SEH scope-table mismatch
 10224460  open  other: SEH scope table has no public counterpart; filter funclet is g_10224470
 102244d0  open  other: same SEH scope-table mismatch
 10224520  open  other: call to SEH_epilog4 is scheduled before mov eax; a direct
-10224560  open  other: same SEH scope-table mismatch
+10224560  open  95% other: the method body is byte-exact, delegating to ISymTabWriter's slot-5 method; only the SEH scope table differs (local funclet $LN5 vs the original's named g_1022458b)
 102245b0  open  other: same SEH scope-table mismatch
 10224640  open  other: same SEH scope-table mismatch; COMDAT-folded with CLineNo/CRelocs/ImgAuxSym
 102246d0  open  other: same SEH scope-table mismatch
 10224740  open  other: same SEH scope-table mismatch
 10224aa0  open  schedule: compiler hoists the out pointer into edi and materialises the vtable addresses into eax; original uses direct relocations
 10224b10  open  other: same SEH scope-table mismatch
-10224bd0  open  other: same SEH scope-table mismatch
+10224bd0  open  95% other: same SEH scope-table mismatch
 10224c20  open  schedule: same allocation prologue mismatch as RgLineNo
 10224c90  open  other: same SEH scope-table mismatch
 10224d40  open  other: same SEH scope-table mismatch

@@ -32,7 +32,7 @@ public:
     tagBLOCK *block;
     unsigned short line;
     unsigned short field_22;
-    int field_24;
+    Tuple *field_24;
     int field_28;
     int field_2c;
     Tuple *src;
@@ -127,20 +127,19 @@ void __fastcall OptRemoveLengthenShorten(Tuple *instr, Tuple *src)
     OptLiftSrc(r, src);
 }
 
-// @ 0x101de1d0 open regalloc: the build holds instr in edi and prev in esi, the original the other way round; it also emits test where the original emits and
+// @ 0x101de1d0 open 93% regalloc: the build holds instr in edi and prev in esi, the original the other way round; it also emits test where the original emits and
 Tuple *__fastcall OptTreeToTuples(Tuple *t)
 {
-    Tuple *tree = OptLeftWeightTree(t);
-    Tuple *instr = OptRebuildTuples(tree);
+    Tuple *instr = OptRebuildTuples(OptLeftWeightTree(t));
     unsigned mask = (1u << instr->kind) & 0xffe;
     if (mask) {
-        Tuple *sym = (Tuple *)instr->field_24;
-        Tuple *prev = (Tuple *)(*(int *)((char *)sym + 0x18));
         Tuple *use = 0;
+        Tuple *prev = instr->field_24->prev;
+        Tuple *node = instr;
+        instr = prev;
         FindUse(prev, &use);
-        use->field_28 = instr->field_28;
-        Tuple::Free(instr);
-        return prev;
+        use->field_28 = node->field_28;
+        Tuple::Free(node);
     }
     return instr;
 }

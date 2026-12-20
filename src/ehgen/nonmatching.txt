@@ -1,2 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10251040  open  regalloc: the original spills the second argument to a stack slot; this build keeps it in esi
+10251040  open  90% regalloc: the original spills b to a stack slot (push edx and push InsertBefore early, pop ecx); this build keeps b in esi and pushes both stack args late

@@ -22,7 +22,7 @@ struct LeafFields {
     Tuple *dst;                     // +0x34
 };
 
-// @ 0x10158a40 open regalloc: the original saves edi later and keeps the found tuple in a different register; this build emits an early push edi and a different cold-block order and is six bytes longer
+// @ 0x10158a40 open 100% regalloc: the original saves edi later and keeps the found tuple in a different register; this build emits an early push edi and a different cold-block order and is six bytes longer
 Tuple *LoptFindIncrementAddSub(tagSYM *sym)
 {
     AddSubUse *use = sym->uses;
@@ -34,9 +34,8 @@ Tuple *LoptFindIncrementAddSub(tagSYM *sym)
     Tuple *sub = ((AddSubHead *)add)->candidate;
     if (sub->opcode != 0x52c && sub->opcode != 0x52d)
         return 0;
-    if (Tuple::CmpLeafs(((LeafFields *)sub)->dst, ((LeafFields *)add)->src))
-        return 0;
-    if (Tuple::CmpLeafs(((LeafFields *)add)->dst, ((LeafFields *)sub)->src))
+    if (Tuple::CmpLeafs(((LeafFields *)sub)->dst, ((LeafFields *)add)->src) ||
+        Tuple::CmpLeafs(((LeafFields *)add)->dst, ((LeafFields *)sub)->src))
         return 0;
     return sub;
 }
