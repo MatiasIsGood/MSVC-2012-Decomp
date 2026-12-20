@@ -20,6 +20,7 @@ misc/vectorzero.cpp  ?MscIsLoadingZero@@YIHPAVTuple@@@Z  100caa80  0,2,1
 misc/vectorzero.cpp  ?MscIsVectorZero@@YIHTtagYMMVALTYPE@@H@Z  100caad0  frame align pad
 misc/leaf_checks.cpp  ?MscCheckSymSizeConstraint@@YIHPAVTuple@@0PAH@Z  100ccf40  0,5,6,9,10,1/7,8,2,3,4
 misc/queries.cpp  ?MscCanReorderParams@@YIHPAUtagSYMBOL@@@Z  100ceab0  0,3/1,2
+misc/guarded_constants.cpp  ?MscIsXmmConst@@YIPAUtagSYMBOL@@PAU1@PATtagXMMVALTYPE@@@Z  100f4f00  0,3,1,2,5,6,7,8,9,13,4,10,11,12; frame align pad; conv ??0AutoReadLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 misc/round_real.cpp  ?MscRoundFloatToSize@@YIXPAVTuple@@@Z  100f5150  0,2,3,4,1; frame align pad
 misc/warning_state.cpp  ?MscProcessWarnings@@YIXPAUwarning_struct@@@Z  100fa2f0  0,1,2,4,5,6,7,3; shrinkwrap off
 misc/numactualparameters.cpp  ?MscNumActualParameters@@YIHPAVTuple@@@Z  10107080  0,7,1,2,3,5,6,8,4~
@@ -28,11 +29,16 @@ misc/intrinsics.cpp  ?MscCorObjectAccessIntrin@@YIHG@Z  1013c4e0  0,3,4,1,2
 misc/groups.cpp  ?MscFindGroup@@YIPAUtagSYM@@PAU1@0@Z  101413d0  0,5,6,1,2,3,4,8,9,7
 misc/memopndnotvalid.cpp  ?MemOpndNotValid@@YIHPAVTuple@@0@Z  101413f0  0,2,3,4,5,7,9,10,8,6,1
 misc/group_flow.cpp  ?AddToGroups@@YIPAUtagSYM@@PAU1@0PAVTuple@@@Z  10141440  0,1,2,3,4,5,6,10,9,11,7,8~
+misc/sse_masks.cpp  ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantAbsFloatMask@@@@QAEPAUtagSYMBOL@@XZ  1014cb40  0,5,1,2,3,4; frame align on; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?MscCreateSpecialSSEConstant@@YIPAUtagSYMBOL@@QADHHEE@Z dead=0
 misc/intrinsics.cpp  ?our_abs64@@YI_J_J@Z  1014df30  0,1,2,4,3
+misc/sse_masks.cpp  ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantNegFloatMask@@@@QAEPAUtagSYMBOL@@XZ  1014e980  0,5,1,2,3,4; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?MscCreateSpecialSSEConstant@@YIPAUtagSYMBOL@@QADHHEE@Z dead=0
+misc/sse_masks.cpp  ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantNegDoubleMask@@@@QAEPAUtagSYMBOL@@XZ  1014eab0  0,5,1,2,3,4; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?MscCreateSpecialSSEConstant@@YIPAUtagSYMBOL@@QADHHEE@Z dead=0
 misc/srcnpas.cpp  ?MscGetSrcNPasIndex@@YIIPAVTuple@@H@Z  1014ecb0  0,1,3,4,5,2,6,8/7; reg _s$1 ecx; reg _count$1 esi
+misc/guarded_constants.cpp  ?MscAddVectorConstSsr@@YIXPAEPAUtagSYMBOL@@H@Z  1014ed60  0,2,3,4,5/1; frame align pad; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 misc/queries.cpp  ?IsStringLiteral@@YIHPAUtagSYMBOL@@@Z  1014f220  0,1,4,5,6/2,3~
 misc/getstringconst.cpp  ?GetStringConst@@YI_NPAVTuple@@_NPAPBEPAI@Z  10150570  0,1,9,2,4,5,6,7,8,3
 misc/buildtuples.cpp  ?MscMakeVectorConstTuple@@YIPAVTuple@@VTupleType@@PAE@Z  10150900  frame align pad
+misc/sse_masks.cpp  ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantAbsDoubleMask@@@@QAEPAUtagSYMBOL@@XZ  10150db0  0,5,1,2,3,4; frame align on; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?MscCreateSpecialSSEConstant@@YIPAUtagSYMBOL@@QADHHEE@Z dead=0
 misc/unlinkandfreeargs_ltcg.cpp  ?MscUnlinkAndFreeArgs@@YIXPAVTuple@@@Z  10152e60  0,4,1,2,3,5
 misc/pas.cpp  ?MscGetSrcPasIndex@@YIIPAVTuple@@@Z  10153c00  0,1,2,3,5,7/4,6; reg * ecx
 misc/pas.cpp  ?MscGetDstPasIndex@@YIIPAVTuple@@@Z  10153c20  0,3,1,5,7,2/4,6; reg * ecx
@@ -62,6 +68,7 @@ misc/sse_masks.cpp  ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVr
 misc/sse_masks.cpp  ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantNegDoubleMask256@@@@QAEPAUtagSYMBOL@@XZ  101d54a0  conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?MscCreateSpecialSSEConstant@@YIPAUtagSYMBOL@@QADHHEE@Z dead=0
 misc/sse_masks.cpp  ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantNegFloatMask256@@@@QAEPAUtagSYMBOL@@XZ  101d5500  conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?MscCreateSpecialSSEConstant@@YIPAUtagSYMBOL@@QADHHEE@Z dead=0
 misc/warning.cpp  ?MscEmitWarning@@YIXPAUtagFUNC@@PAVTuple@@K@Z  101d5f70  frame align pad
+misc/guarded_constants.cpp  ?MscIsYmmConst@@YIPAUtagSYMBOL@@PAU1@PATtagYMMVALTYPE@@@Z  101d6060  conv ??0AutoReadLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 misc/filename_maps.cpp  ?MscProcessPchMap@@YIXXZ  101d62e0  frame align pad; conv @sub_101d61a0@12 dead=2
 misc/filename_maps.cpp  ?MscProcessPdbMap@@YIXXZ  101d6300  frame align pad; conv @sub_101d61a0@12 dead=2
 misc/filename_maps.cpp  ?MscProcessWinmdMap@@YIXXZ  101d6320  frame align pad; conv @sub_101d61a0@12 dead=2
