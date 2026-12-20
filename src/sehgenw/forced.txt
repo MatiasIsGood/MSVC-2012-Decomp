@@ -1,5 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 sehgenw/emission.cpp  ?WvmEHIsUnmanaged@@YIHPAUtagSYMBOL@@@Z  100c5750  0,2,3,1,4,5
+sehgenw/handler_var.cpp  ?WvmEHMakeVar@@YIPAUtagSYM@@IJPBDH@Z  100c6420  0,1,2,4/3
 sehgenw/common_states.cpp  ?WvmEHLoInit@@YIXXZ  100f1050  0,2,1
 sehgenw/catch.cpp  ?TCFnewNode@@YIXXZ  10182540  0,2,3,1
 sehgenw/traversal.cpp  ?WvmEhgSetUnknownEhState@@YIXPAUtagFUNC@@@Z  10182bd0  0,1,2,3,4,6,7,5
