@@ -1,10 +1,107 @@
 // Liveness computation over blocks.
 #include "fleet/color_main.h"
 
-// @ 0x101b80e0 open other: walks a block list accumulating gen/kill bit-vectors and testing them against block liveness; source shape not yet found
-void __fastcall ComputeNewLiveness(tagCOBLOCKLIST *a, tagCOBLOCKLIST *b, int c)
+struct LiveBlock;
+struct LiveEdge {
+    LiveEdge *nextSucc, *nextPred;
+    LiveBlock *from, *to;
+};
+struct LiveBlock {
+    char pad[8];
+    LiveEdge *pred, *succ;
+    char pad_10[0x14];
+    unsigned liveIn, liveOut;             // 0x24, 0x28
+    unsigned def, use, kill;              // 0x2c..0x34
+    unsigned in, out;                     // 0x38, 0x3c
+    char pad_40[0x1c];
+    unsigned extraUse, extraKill;         // 0x5c, 0x60
+};
+struct tagCOBLOCKLIST {
+    tagCOBLOCKLIST *next, *prev;
+    LiveBlock *block;
+};
+
+// @ 0x101b80e0 open 90% regalloc: change mask stays in a register through the edge walks
+void __fastcall ComputeNewLiveness(tagCOBLOCKLIST *first, tagCOBLOCKLIST *last, int extra)
 {
-    (void)a; (void)b; (void)c;
+    unsigned changed;
+    do {
+        changed = 0;
+        for (tagCOBLOCKLIST *p = last; p; p = p->prev) {
+            LiveBlock *b = p->block;
+            unsigned out = 0;
+            for (LiveEdge *e = b->succ; e; e = e->nextSucc)
+                out |= e->to->in;
+            if (out != b->out) {
+                b->out = out;
+                unsigned updated = (out & ~b->kill) | b->use;
+                changed |= updated ^ b->in;
+                b->in = updated;
+            }
+        }
+    } while (changed);
+
+    for (tagCOBLOCKLIST *p = first; p; p = p->next) {
+        LiveBlock *b = p->block;
+        b->liveIn = b->in;
+        b->liveOut = b->out;
+        b->in = 0;
+        b->out &= b->def;
+    }
+    do {
+        changed = 0;
+        for (tagCOBLOCKLIST *p = first; p; p = p->next) {
+            LiveBlock *b = p->block;
+            unsigned in = 0;
+            for (LiveEdge *e = b->pred; e; e = e->nextPred)
+                in |= e->from->out;
+            in &= b->liveIn;
+            if (in != b->in) {
+                b->in = in;
+                unsigned updated = ((in & ~b->kill) | b->def) & b->liveOut;
+                changed |= updated ^ b->out;
+                b->out = updated;
+            }
+        }
+    } while (changed);
+
+    if (extra) {
+        for (tagCOBLOCKLIST *p = first; p; p = p->next) {
+            LiveBlock *b = p->block;
+            b->liveIn = b->in;
+            b->in = b->extraUse;
+            b->liveOut = b->out;
+            b->out = 0;
+        }
+        do {
+            changed = 0;
+            for (tagCOBLOCKLIST *p = last; p; p = p->prev) {
+                LiveBlock *b = p->block;
+                unsigned out = 0;
+                for (LiveEdge *e = b->succ; e; e = e->nextSucc)
+                    out |= e->to->in;
+                if (out != b->out) {
+                    b->out = out;
+                    unsigned updated = (out & ~b->extraKill) | b->extraUse;
+                    changed |= updated ^ b->in;
+                    b->in = updated;
+                }
+            }
+        } while (changed);
+        for (tagCOBLOCKLIST *p = first; p; p = p->next) {
+            LiveBlock *b = p->block;
+            b->extraUse = b->out;
+            b->in = b->out = 0;
+        }
+    } else {
+        for (tagCOBLOCKLIST *p = first; p; p = p->next) {
+            LiveBlock *b = p->block;
+            b->liveIn = b->in;
+            b->in = 0;
+            b->liveOut = b->out;
+            b->out = b->extraUse = 0;
+        }
+    }
 }
 
 // @ 0x101b8620 open other: builds gen/kill sets by walking instructions and propagating globalreg masks; source shape not yet found

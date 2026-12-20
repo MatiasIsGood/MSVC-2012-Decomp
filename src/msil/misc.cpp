@@ -2,7 +2,6 @@
 #include "fleet/tuple_s026.h"
 
 struct tagCORSIG;
-struct tag_TARGETFIXUPLIST;
 
 extern unsigned long g_103fa16c;
 extern unsigned long g_103fa170;
@@ -26,20 +25,6 @@ Tuple * __fastcall MSILUntangleExprs(Tuple *first, Tuple *where)
     return result;
 }
 
-// @ 0x101fdaf0 open other: the fixup-list walk and target-label lookup are not fully reconstructed
-Tuple * __fastcall MSILHandleNonEmptyStack(Tuple *first, unsigned int count,
-                                            tag_TARGETFIXUPLIST **fixups, Tuple *where)
-{
-    TupleType ty = first->type;
-    Tuple *reg = Tuple::MakeTmpReg(ty);
-    Tuple *u1 = Tuple::MakeTmpUnary(0x50d, first->type, first, &Tuple::InsertBefore, where);
-    Tuple *intr = Tuple::MakeIntrinsic(0x50d, ty, reg, u1->dst, 0, 0, 0, 0, &Tuple::InsertBefore, where);
-    reg->field_24->definer = intr;
-    Tuple *result = Tuple::Copy(reg, MEMPOOL_DEFAULT);
-    result->prev = first->prev;
-    return result;
-}
-
 // @ 0x101fcec0 open type: the debug-info record layout is not fully reconstructed
 void __fastcall MSILCreateSsrExtEntry(char *a, char *b, unsigned int c, unsigned int d,
                                        unsigned int e, tagCORSIG *sig, int f, unsigned long g,
@@ -49,12 +34,81 @@ void __fastcall MSILCreateSsrExtEntry(char *a, char *b, unsigned int c, unsigned
     (void)g; (void)h; (void)i; (void)j; (void)k; (void)m;
 }
 
-// @ 0x101fa440 open other: the metadata scan that builds the label-offset list is not fully reconstructed
-tagLABELOFFSETLIST * __fastcall MSILBuildLabelOffsetList(tagCILMETASCOPE *scope, tagFUNC *func,
-                                                          unsigned char *p, unsigned int count)
+typedef Tuple *(__fastcall *OperandReader)(tagCILMETASCOPE *, unsigned char **, unsigned *);
+extern OperandReader g_1001fadc[];
+extern unsigned g_10021758[], g_100217e0[];
+extern __declspec(thread) int tls_129b0;
+extern const unsigned short g_1003be00[];
+void assert(const unsigned short *, int);
+tagLABELOFFSETLIST *MSILAddLabelOffset(tagLABELOFFSETLIST *, unsigned, tagFUNC *);
+
+// @ 0x101fa440 forced frame align pad; swap 39
+tagLABELOFFSETLIST *__fastcall MSILBuildLabelOffsetList(tagCILMETASCOPE *scope, tagFUNC *func,
+                                                      unsigned char *p, unsigned count)
 {
-    (void)scope; (void)func; (void)p; (void)count;
-    return 0;
+    tls_129b0 = 1;
+    unsigned offset = 0;
+    tagLABELOFFSETLIST *labels = 0;
+    while (count) {
+        unsigned before = count;
+        --count;
+        unsigned op = *p++;
+        if (op == 0xfe) {
+            --count;
+            op = *p++;
+            if (op >= 0x21) {
+                assert(g_1003be00, 0x7ee);
+                __assume(0);
+            }
+            op = g_10021758[op];
+        } else {
+            op = g_100217e0[op];
+        }
+        if (op == 0x5bb) {
+            assert(g_1003be00, 0x7f4);
+            __assume(0);
+        }
+
+        switch (op) {
+        case 0x627: case 0x628: case 0x629: case 0x62a: case 0x62b:
+        case 0x62c: case 0x62d: case 0x62e: case 0x62f: case 0x630:
+        case 0x631: case 0x632: case 0x633: case 0x6ae: {
+            int delta = *(int *)p;
+            p += 4;
+            count -= 4;
+            labels = MSILAddLabelOffset(labels, offset + (before - count) + delta, func);
+            break;
+        }
+        case 0x634: case 0x635: case 0x636: case 0x637: case 0x638:
+        case 0x63a: case 0x63b: case 0x63c: case 0x63d: case 0x63e:
+        case 0x63f: case 0x640: case 0x641: case 0x6af: {
+            int delta = (signed char)*p++;
+            --count;
+            labels = MSILAddLabelOffset(labels, offset + (before - count) + delta, func);
+            break;
+        }
+        case 0x66e: {
+            unsigned n = *(unsigned *)p;
+            count -= 4;
+            p += 4;
+            unsigned base = offset + (before - count) + 4 * n;
+            for (; n; --n) {
+                int delta = *(int *)p;
+                count -= 4;
+                p += 4;
+                labels = MSILAddLabelOffset(labels, delta + base, func);
+            }
+            break;
+        }
+        default:
+            if (g_1001fadc[op])
+                g_1001fadc[op](scope, &p, &count);
+            break;
+        }
+        offset += before - count;
+    }
+    tls_129b0 = 0;
+    return labels;
 }
 
 // @ 0x101fa600 open other: the local-symbol table construction is not fully reconstructed

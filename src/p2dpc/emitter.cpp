@@ -6,23 +6,14 @@
 // @ 0x10229e90 open other: constructor copies fields from tagFUNC; helper layout not reconstructed
 DPCCodeEmitter::DPCCodeEmitter(tagFUNC *) {}
 
-// @ 0x1022f3e0 open other: needs UseArray/GenPrimType/GenSymName calls and string globals
-void DPCCodeEmitter::GenDeclFromBaseSym(tagSYM *) {}
-
 // @ 0x1022f1b0 open other: needs the array-declaration helper calls and thread-local state
 void DPCCodeEmitter::GenDeclForSymUsingArray(tagSYM *, int) {}
 
 // @ 0x1022f540 open other: iterates every symbol and calls the declaration helpers
 void DPCCodeEmitter::GenDecls() {}
 
-// @ 0x10233640 open other: switch on operand kind and format; needs exact Format/Append signatures
-void DPCCodeEmitter::GenVar(Tuple *, int, int, int, int) {}
-
 // @ 0x10233860 open other: needs the double-use helper and the exact format string
 void DPCCodeEmitter::GenWriteDouble(Tuple *, Tuple *, const char *, unsigned int) {}
-
-// @ 0x10232a60 open other: array-use loop needs GenArrayUse and the flag-bit test
-void DPCCodeEmitter::GenSideEffectsForSym(tagSYM *) {}
 
 // @ 0x10232850 open other: walks the symbol table and needs exact callback signatures
 void DPCCodeEmitter::GenSideEffects() {}

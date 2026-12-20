@@ -1,72 +1,85 @@
+// build: ltcg /Ob1
 // Resolving a register conflict by spilling one of the two values.
-#include "regasg.h"
+#include "tuple.h"
 
-struct tagBV;
-struct tagSBVNEXTPOS { char data[12]; };
-unsigned long __fastcall SbvNextEx(tagBV *, tagSBVNEXTPOS *);
-void __fastcall SbvSetBit(tagBV *, unsigned long);
-void __fastcall SbvOr(tagBV *, tagBV *);
-void __fastcall SbvFree(tagBV *);
-tagBV *__fastcall BvAllocPbv(int pool);
-Tuple *__fastcall RegFindInDstList(tagSYM *, Tuple *);
-Tuple *__fastcall RegFindPseudoUse(tagSYM *, Tuple *, Tuple **);
-Tuple *__fastcall MakeRegSet(tagFUNC *);
-void __fastcall AppendDst(Tuple *, Tuple *);
-void __fastcall RemoveDst(Tuple *, Tuple *);
-tagSYM *__fastcall RegAssign(Tuple *, Tuple *);
-tagSYM *__fastcall RegGetSubReg(tagSYM *, unsigned, unsigned, unsigned);
-void __fastcall RegSpill(unsigned long, Tuple *, Tuple *);
+struct tagSYM {
+    char pad[8];
+    unsigned char kind;
+    char pad_9[3];
+    tagSYM *base;
+    char pad_10[0x10];
+    unsigned long number;                // 0x20
+    int field_24;                        // 0x24
+    int offset;
+};
+struct tagBV { void *head; unsigned char pool; };
+enum tagMEMPOOL { Temp = 9 };
+struct RegState {
+    char pad[0x108f4 - 0xb0];
+    tagSYM *regmap[0x160];               // 0x108f4
+};
+extern __declspec(thread) RegState tls_b0;
+void SbvSetBit(tagBV *, unsigned long);
+void SbvOr(tagBV *, tagBV *);
+void SbvFree(tagBV *);
+tagBV *BvAllocPbv(tagMEMPOOL);
+__declspec(noinline) Tuple *RegFindInDstList(tagSYM *sym, Tuple *t)
+{
+    for (Tuple *dst = t->dst; dst; dst = dst->next)
+        if (dst->kind == 1 && dst->reg == sym)
+            return dst;
+    return 0;
+}
+Tuple *RegFindPseudoUse(tagSYM *, Tuple *, Tuple **);
+tagSYM *RegAssign(Tuple *, Tuple *);
+tagSYM *RegGetSubReg(tagSYM *, int, int);
+void RegSpill(unsigned long, Tuple *, Tuple *);
 
-// @ 0x101e3b50 open other: the build differs in stack-slot assignment and in how the bit-vector loop is
-// re-entered; the source below follows the original's branches but cannot be made byte-exact here
+static __forceinline void SetSubReg(Tuple *operand, tagSYM *assigned)
+{
+    int size = (unsigned short)operand->type.bits & 0xfff;
+    operand->reg = RegGetSubReg(assigned, size * 8, operand->sym->offset * 8);
+}
+
+// @ 0x101e3b50 open 96% frame: padding, TLS base spill and retained pseudo across RegFindInDstList
 void __fastcall RegFixConflict(Tuple *t, unsigned long reg)
 {
-    REGSTATE *st = &tls_0;
-    if (!RegFindInDstList(st->regmap[reg], t)) {
-        Tuple *found = 0;
-        Tuple *use = RegFindPseudoUse(st->regmap[reg], t->next, &found);
+    tagSYM *pseudo = tls_b0.regmap[reg];
+    if (RegFindInDstList(pseudo, t)) {
+        Tuple *use = t->src;
+        for (; use; use = use->next)
+            if (use->kind == 1 && use->reg->base->number == reg)
+                break;
+        use->reg = tls_b0.regmap[reg];
+        RegSpill(reg, t, t);
+
+        tagBV *bv = BvAllocPbv(Temp);
+        bv->pool = Temp;
+        for (Tuple *p = t->src; p; p = p->next)
+            if (p->kind == 1 && p->reg->kind == 1)
+                SbvSetBit(bv, p->reg->base->number);
+        for (Tuple *p = t->dst; p; p = p->next) {
+            if (p->kind == 1) {
+                if (p->reg->kind == 1)
+                    SbvSetBit(bv, p->reg->base->number);
+            } else if (p->kind == 0xa) {
+                SbvOr(bv, (tagBV *)p->field_24);
+            }
+        }
+        Tuple *prev = t->prev;
+        Tuple *set = Tuple::MakeRegSet(bv);
+        Tuple::AppendDst(prev, set);
+        Tuple *dst = prev->dst;
+        tagSYM *assigned = RegAssign(dst, prev);
+        SbvFree((tagBV *)set->field_24);
+        Tuple::RemoveDst(prev, set);
+        SetSubReg(dst, assigned);
+        SetSubReg(use, assigned);
+        tls_b0.regmap[reg] = 0;
+    } else {
+        Tuple *found;
+        Tuple *use = RegFindPseudoUse(pseudo, t->next, &found);
         RegSpill(reg, t, use);
-        st->regmap[reg] = 0;
-        return;
+        tls_b0.regmap[reg] = 0;
     }
-    Tuple *u = *(Tuple **)((char *)t + 0x30);
-    for (; u; u = u->next) {
-        if (u->kind != 1)
-            continue;
-        tagSYM *s = (tagSYM *)u->field_28;
-        if (s->field_8 != 1)
-            continue;
-        tagSYM *cls = (tagSYM *)s->field_c;
-        if (cls->field_20 == reg)
-            break;
-    }
-    if (!u)
-        u = *(Tuple **)((char *)t + 0x34);
-    tagBV *bv = BvAllocPbv(9);
-    *((unsigned char *)bv + 4) = 9;
-    for (Tuple *v = *(Tuple **)((char *)t + 0x30); v; v = v->next) {
-        if (v->kind == 1 && ((tagSYM *)v->field_28)->field_8 == 1)
-            SbvSetBit(bv, ((tagSYM *)((tagSYM *)v->field_28)->field_c)->field_20);
-    }
-    for (Tuple *v = *(Tuple **)((char *)t + 0x34); v; v = v->next) {
-        if (v->kind == 1 && ((tagSYM *)v->field_28)->field_8 == 1)
-            SbvSetBit(bv, ((tagSYM *)((tagSYM *)v->field_28)->field_c)->field_20);
-        else if (v->kind == 0xa)
-            SbvOr(bv, *(tagBV **)((char *)v + 0x24));
-    }
-    Tuple *rs = MakeRegSet(*(tagFUNC **)((char *)t + 0x18));
-    AppendDst((Tuple *)((char *)t + 0x18), rs);
-    Tuple *dst = *(Tuple **)((char *)t + 0x34);
-    tagSYM *a = RegAssign(t, dst);
-    SbvFree(*(tagBV **)((char *)rs + 0x24));
-    RemoveDst((Tuple *)((char *)t + 0x18), rs);
-    dst->field_28 = (int)RegGetSubReg(a, 0,
-        (*(unsigned short *)((char *)dst + 0x10) & 0xfff) * 8,
-        ((tagSYM *)dst->field_24)->field_28 * 8);
-    if (u) {
-        u->field_28 = (int)RegGetSubReg(a, 0,
-            (*(unsigned short *)((char *)u + 0x10) & 0xfff) * 8,
-            ((tagSYM *)u->field_24)->field_28 * 8);
-    }
-    st->regmap[reg] = 0;
 }

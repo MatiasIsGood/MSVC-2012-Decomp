@@ -55,8 +55,6 @@ void WvmUndoAttemptUndo(tagSYM *, Tuple *, tagWVMUNDOINFO *, int);
 int WvmUndoUsedInAddr(void *, void *);
 void WvmUndoGetInfo(tagFUNC *);
 void WvmFixLocalCorSigsTups(tagFUNC *, tagFUNC *, Tuple *);
-void FgBuildFlowGraphMinimal(tagFUNC *, bool);
-void GrgPropagateSetsBackwards(tagFUNC *, tagBV *);
 void AddrTryToBuildAddr(void *);
 
 int IMetaHasSecurityCheck(tagCILMETASCOPE *, unsigned);
@@ -365,42 +363,6 @@ void WvmUndoCanonAssigns(tagFUNC *fn)
         else if (op < 0x4f5) op = MapOpcode(op);
         t->opcode = op;
     }
-}
-
-// @ 0x101f6b70 open
-// regalloc: the bit-vector lifetime sets and their propagation are not reproduced.
-void WvmComputeLiveOnDef(tagFUNC *fn, tagSYM *sym)
-{
-    FgBuildFlowGraphMinimal(fn, false);
-    tagBV *live = BvAllocPbv(8);
-    live->size = 8;
-    tagBV *out = BvAllocPbv(8);
-    out->size = 8;
-    fn->first->live = live;
-    fn->first->liveOut = out;
-    for (MdTuple *t = fn->first->first; t; t = t->next) {
-        if (t->kind == 0x19 && ld(t, 0x28)) {
-            MdTuple *blk = (MdTuple *)ld(t, 0x28);
-            tagBV *b = BvAllocPbv(8);
-            b->size = 8;
-            tagBV *c = BvAllocPbv(8);
-            c->size = 8;
-            st(blk, 0x30, (int)b);
-            st(blk, 0x34, (int)c);
-        }
-        if (t->opcode == 0x5c8) {
-            tagSYM *s = (tagSYM *)ld((void *)ld((void *)ld(t, 0x30), 0x24), 0x18);
-            if (s->field_14)
-                SbvSetBit(live, s->field_3c);
-        } else if (t->opcode == 0x5ce) {
-            tagSYM *s = (tagSYM *)ld((void *)ld((void *)ld(t, 0x30), 0x24), 0x18);
-            if (s->field_14) {
-                SbvSetBit(out, s->field_3c);
-                SbvClrBit(live, s->field_3c);
-            }
-        }
-    }
-    GrgPropagateSetsBackwards(fn, out);
 }
 
 // @ 0x101f8ca0 open

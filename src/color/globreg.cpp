@@ -1,58 +1,89 @@
 // Updating the global registers affected by a split.
-#include "fleet/color_main.h"
+struct tagFUNC;
+class Tuple;
+enum GLOBREGLASS_ENUM { GRE_CLASS0, GRE_CLASS1, GRE_CLASS2, GRE_CLASS3 };
+enum tagMEMPOOL { Temp = 9 };
+struct tagBV { void *head; unsigned char pool; };
+struct tagSYM {
+    char pad[9];
+    unsigned char flags;
+    char pad_a[0xa];
+    tagSYM *field_14;                    // 0x14
+    char pad_18[8];
+    unsigned long number;                // 0x20
+    tagBV *interference;                 // 0x24
+    char pad_28[0x18];
+    Tuple *field_40;                     // 0x40
+};
+struct ColorState {
+    char pad[0x115d8];
+    tagBV *sets[4];                      // TLS offset 0x115e0
+};
+extern __declspec(thread) ColorState tls_8;
 
-__declspec(thread) void *tls_115e0[4];
+unsigned long SbvNext(tagBV *);
+void SbvClrBit(tagBV *, unsigned long);
+void SbvSetBit(tagBV *, unsigned long);
+void SbvFree(tagBV *);
+tagBV *BvAllocPbv(tagMEMPOOL);
+tagSYM *ColGetGlobreg(unsigned long);
+__declspec(noreturn) int BetterToDefer(tagSYM *);
+int CanRecalc(Tuple *);
+void TryToRecalc(tagSYM *);
+void InsertAdditionalSplits(tagFUNC *, tagBV *, tagBV *);
 
-// @ 0x101bcf60 open other: source reconstructs both walks but the compiler emits fs:[0] instead of the original's fs:[0x2c] for the thread-local table, and register allocation differs in the defer path
-tagBV *__fastcall UpdateAffectedGlobregs(tagFUNC *func, GLOBREGLASS_ENUM cls, tagSYM *sym, tagBV *affected, tagBV *extra)
+// @ 0x101bcf60 open 97% regalloc: first cursor in edi and folded TLS adjustment
+tagBV *__fastcall UpdateAffectedGlobregs(tagFUNC *func, GLOBREGLASS_ENUM cls, tagSYM *sym,
+                                        tagBV *affected, tagBV *extra)
 {
-    tagBV *volatile result = 0;
-    tagFUNC *volatile saved_func = func;
-    void *volatile table = tls_115e0[cls];
-    unsigned bit;
-
-    if (affected->field_0) {
-        tagBV *walk = sym->field_14->field_20;
-        bit = SbvNext(walk);
-        if (bit != (unsigned)-1) {
+    ColorState *state = &tls_8;
+    tagBV *table = state->sets[cls];
+    tagBV *splits = 0;
+    if (affected->head) {
+        unsigned long number = sym->field_14->number;
+        for (unsigned long bit = SbvNext(affected); bit != -1UL; bit = SbvNext(0)) {
             tagSYM *gr = ColGetGlobreg(bit);
-            SbvClrBit(gr->field_24, sym->field_20);
-            if (gr->field_24->field_0 == 0 && (gr->flags_9 & 4)) {
-                if (!result) {
-                    result = BvAllocPbv(MEMPOOL_9);
-                    result->field_4 = 9;
-                    SbvSetBit(result, bit);
-                    while ((bit = SbvNext(result)) != (unsigned)-1) { }
+            SbvClrBit(gr->interference, number);
+            if (!gr->interference->head) {
+                if (!(gr->flags & 4))
+                    BetterToDefer(gr);
+                if (!splits) {
+                    splits = BvAllocPbv(Temp);
+                    splits->pool = Temp;
                 }
+                SbvSetBit(splits, bit);
             }
         }
     }
     SbvFree(affected);
-    if (sym) {
-        tagSYM *gr = ColGetGlobreg((unsigned)BetterToDefer(sym));
-        gr->flags_9 |= 2;
-        if ((gr->flags_9 & 4) && !(gr->flags_9 & 8) && CanRecalc(gr->field_40) && gr->field_24->field_0)
-            TryToRecalc(gr);
-    }
-    if (result) {
-        InsertAdditionalSplits(saved_func, result, (tagBV *)table);
-        tagBV *bv = result;
-        bit = SbvNext(bv);
-        if (bit != (unsigned)-1) {
+    if (extra) {
+        for (unsigned long bit = SbvNext(extra); bit != -1UL; bit = SbvNext(0)) {
             tagSYM *gr = ColGetGlobreg(bit);
-            gr->flags_9 |= 2;
-            if (!(gr->flags_9 & 8) && CanRecalc(gr->field_40))
+            gr->flags |= 2;
+            if (!(gr->flags & 4))
+                BetterToDefer(gr);
+            if (!(gr->flags & 8) && CanRecalc(gr->field_40) && gr->interference->head)
                 TryToRecalc(gr);
-            if (!extra) {
-                extra = BvAllocPbv(MEMPOOL_9);
-                SbvSetBit(extra, bit);
-                extra->field_4 = 9;
-            }
-            while ((bit = SbvNext(bv)) != (unsigned)-1) { }
         }
     }
-    SbvFree(result);
-    if (extra && extra->field_0 == 0)
+    if (splits) {
+        InsertAdditionalSplits(func, splits, table);
+        for (unsigned long bit = SbvNext(splits); bit != -1UL; bit = SbvNext(0)) {
+            tagSYM *gr = ColGetGlobreg(bit);
+            gr->flags |= 2;
+            if (!(gr->flags & 8) && CanRecalc(gr->field_40))
+                TryToRecalc(gr);
+            if (!extra) {
+                extra = BvAllocPbv(Temp);
+                extra->pool = Temp;
+            }
+            SbvSetBit(extra, bit);
+        }
+        SbvFree(splits);
+    }
+    if (extra && !extra->head) {
         SbvFree(extra);
+        return 0;
+    }
     return extra;
 }

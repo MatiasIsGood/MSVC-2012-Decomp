@@ -1,9 +1,6 @@
 // HLSLEmitter: private virtual overrides and buffer helpers.
 #include "fleet/p2dpc_main.h"
 
-// @ 0x1022e290 open other: needs the buffer-list walk and exact TextBuffer appends
-void HLSLEmitter::GenBufferDecl() {}
-
 // @ 0x1022e820 open other: needs the interface declarations and string globals
 void HLSLEmitter::GenBufferInterfaceDecls() {}
 

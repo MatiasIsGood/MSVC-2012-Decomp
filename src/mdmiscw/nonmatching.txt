@@ -9,7 +9,6 @@
 101f6870  open  other: the original builds a chain of unary tuples
 101f6900  open  other: the original builds a cast tuple through iltype and newname
 101f6a80  open  other: the original walks the tuple list calling FindNext
-101f6b70  open  -
 101f6d10  open  other: the original tests and sets bits in a bit vector
 101f6db0  open  frame: the original has no frame pointer and pushes the last call argument from ecx
 101f6e20  open  other: the original has a branch between the symlook and direct-symbol paths
