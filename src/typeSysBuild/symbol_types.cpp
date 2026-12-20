@@ -52,7 +52,7 @@ static __forceinline unsigned TypeIndex(tagSYMBOL *symbol, unsigned char kind)
     return index;
 }
 
-// @ 0x101350a0 open 89% frame: no frame pointer or spare word; the original also drops this at AddEllipsisParameter
+// @ 0x101350a0 open 89% frame: AddEllipsisParameter dead=0 and layout 0,1,2,11,3,6,7,9,10,12,13,14,4,5,8 leave only the ebp frame and spare word; frame align pad also moves the esi save to entry
 void Builder::TypeSymbolsInPrivateTable()
 {
     if (!symbols)

@@ -9,7 +9,7 @@
 1014ed60  open  83% frame: guard at ebp-8 instead of ebp-12 and the 32-byte case stays in the hot body
 101505c0  open  94% regalloc: whole body; original keeps symbol in edx across IsStringLiteral and loads bytes before the null checks without pushing edi
 101540d0  open  92% frame: the original aligns esp to eight bytes before the multiply; even an aligned local is optimized away
-1016d460  open  95% frame: call spills at -8 instead of -4 and the original leaves the status argument unused
+1016d460  open  95% frame: even with dead=3 for MscCollectRegsKilledByInstr and dead=0 for CanWriteRealValue, the setter holds the node across the guard and spills regs, moving call to -8
 1016d510  open  97% frame: passing the status address requires ebp; LTCG drops it but also removes the original spare word
 1016d9d0  open  94% schedule: both deadParamMap calls use add ecx, 0x50 instead of lea even with speed on
 1016e290  open  87% frame: whole body; original checks kind via bitmask (1<<kind)&6, reserves two push ecx frame slots with leave, and stores t->offset to [ebp-4] before MakeIndir

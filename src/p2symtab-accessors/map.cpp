@@ -20,7 +20,7 @@ int SSGetIsBottomUpSafe(tagSYMBOL *sym)
     return tls_858.GetIsBottomUpSafe(sym);
 }
 
-// @ 0x100f5480 open other: the original pushes ecx for the ignored second argument to SetIsBottomUpSafe; the build pushes 1
+// @ 0x100f5480 forced conv ?SetIsBottomUpSafe@FESYMMAP@@QAEXPAUtagSYMBOL@@H@Z dead=2
 void SSMarkIsBottomUpSafe(tagSYMBOL *sym)
 {
     tls_858.SetIsBottomUpSafe(sym, 1);

@@ -25,7 +25,7 @@ void LISTER_BUFFER::Print(_iobuf *f) const
 void Print_use(LISTER_BUFFER *p, _iobuf *f) { p->Print(f); }
 void Append_use(LISTER_BUFFER *p, char *s) { p->Append(s); }
 
-// @ 0x101ce430 open regalloc: the original pushes ecx twice for the lock's unused arguments and keeps esi across the branch
+// @ 0x101ce430 forced shrinkwrap off; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 void LISTER_BUFFER::Close()
 {
     AutoWriteLock lock(ListingBufferSpillLock, 0, 0);

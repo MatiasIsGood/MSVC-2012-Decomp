@@ -154,22 +154,21 @@ public:
 extern tagOBJMAPLIST *g_103e7f94;
 extern tagOBJMAPLIST *g_103e7f98;
 
-// @ 0x101d1b20 open schedule: the original pushes ecx for the lock ctor's file/line, saves map to esi
-// afterwards, and stores g_103e7f94 before the destructor check; the build reorders all three
+// @ 0x101d1b20 forced shrinkwrap off; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 void __fastcall LtcgPromoteObj(tagOBJMAPLIST *map)
 {
-    AutoWriteLock lock(global_symtab_lock, (char *)map, (int)map);
+    AutoWriteLock lock(global_symtab_lock, 0, 0);
     if (map->prev) {
         map->prev->next = map->next;
         if (map->next)
             map->next->prev = map->prev;
         else
             g_103e7f98 = g_103e7f98->prev;
+        map->next = g_103e7f94;
+        map->prev = 0;
+        g_103e7f94->prev = map;
+        g_103e7f94 = map;
     }
-    map->next = g_103e7f94;
-    map->prev = 0;
-    g_103e7f94->prev = map;
-    g_103e7f94 = map;
 }
 
 struct tagFILEMAPLIST {
@@ -217,7 +216,7 @@ int LtcgUnmapAFile(tagFILEMAPLIST *file) throw()
     return 1;
 }
 
-// @ 0x100fd7c0 open frame: the original reserves an extra word and leaves the lock constructor's file and line arguments uninitialized
+// @ 0x100fd7c0 forced frame align pad; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 void LtcgAddToMappedILByteCount(unsigned bytes)
 {
     AutoWriteLock lock(global_symtab_lock, 0, 0);

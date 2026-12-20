@@ -11,7 +11,7 @@ tagSYMBOL *__fastcall CiCreateNativeEntrySymbol(tagSYMBOL *sym, int flag);
 void __fastcall CiEmitNativeToManagedEntryData(tagSYMBOL *sym, tagSYMBOL *entry);
 void __fastcall CiEmitManagedToManagedEntryData(tagSYMBOL *sym, tagSYMBOL *entry);
 
-// @ 0x100ee190 open 90% frame: whole body; original reserves a dead push ecx/pop ecx slot, saves edi at entry, drops CiCreateNativeEntrySymbol's dead arg under LTCG, and places is_entrypoint_helper after ret
+// @ 0x100ee190 forced 0,2,3,4,5,1~; frame align pad; conv ?CiCreateNativeEntrySymbol@@YIPAUtagSYMBOL@@PAU1@H@Z dead=1
 void __fastcall CiEmitM2NandN2Mentries(tagSYMBOL *sym)
 {
     if ((sym->flags & 0x0c) == 0x0c && is_entrypoint_helper(sym, 0))
