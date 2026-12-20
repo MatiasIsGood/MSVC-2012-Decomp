@@ -1,6 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100f3370  open  89% other: layout 0,1,2,3,5,4 and speed off leave only the linked TLS offset (0x70 instead of 0x3b8)
-100f4ab0  open  89% schedule: with layout 0,2,3,4,1 the list head loads before the symbol store instead of after
 10116fe0  open  89% regalloc: hash in edx instead of eax and TLS offset folded into the bucket load
 101173a0  open  100% regalloc: saves sym in edi instead of keeping ecx across MdmParamAlignment and SSGetBESym
 10120180  layout  -
