@@ -51,7 +51,7 @@ tagRICHTYPE *ECGInvasionAnalysisGetEscapingTypeClosure(tagRICHTYPE *type, tagBV 
     return result;
 }
 
-// @ 0x100533d0 open 79% other: the sparse walk rechecks the node after the loop instead of returning directly on exhaustion
+// @ 0x100533d0 forced 0,1,2,8,4,7,5,6,3; speed on
 int EgressFilterFunction(tagSYMBOL *symbol, tagRICHTYPE *)
 {
     unsigned long bit = symbol->id;

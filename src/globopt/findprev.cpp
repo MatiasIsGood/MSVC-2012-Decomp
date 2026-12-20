@@ -19,7 +19,7 @@ struct tagSYM {
     void *field_18;
 };
 
-// @ 0x101b2f60 open layout: the loop body is byte-exact; the original moves it to a cold section and keeps one top-of-loop comparison with an immediate, while the ordinary build duplicates the comparison and holds 0x57a in ebx
+// @ 0x101b2f60 forced 0,6,7/1,2,3,4,5; spill t150
 Tuple *GoptFindPrevTupNoArgPopState(Tuple *t, Tuple *cur)
 {
     while (cur->opcode == 0x57a) {

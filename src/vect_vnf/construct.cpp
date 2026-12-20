@@ -54,7 +54,7 @@ void __fastcall VNF_ConstructDoLoopGraphHelper(Tuple *);
 void __fastcall VNF_WalkLoopsHelper(tagFUNC *, Tuple *, VNFWalkCallback);
 Tuple *__fastcall sub_101639d0(tagFUNC *, Tuple *);
 
-// @ 0x10104f60 open regalloc: the inner-loop body loads x->field_3c into ecx and stores outer before reloading ecx for the recursive call; the build uses eax and sets ecx earlier
+// @ 0x10104f60 forced reg t161 ecx
 void __fastcall VNF_ConstructDoLoopGraphHelper(Tuple *t)
 {
     VectInfoRec **ppinfo;

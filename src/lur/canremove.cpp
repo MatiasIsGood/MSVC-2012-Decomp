@@ -1,6 +1,6 @@
 #include "decls.h"
 
-// @ 0x10172da0 open  frame: registers, compares and call match, but the original reserves 12 bytes of locals (sub esp,0xc) where this build reserves 8 (two push ecx), and it places the loop test above the shared advance block
+// @ 0x10172da0 forced 0,5,6,7,1,2,3,4,9,11,8,10; frame align pad
 int __fastcall LurCanRemoveEntireLoop(tagLOOP *loop)
 {
     Tuple *t = loop->header->field_1c->next;

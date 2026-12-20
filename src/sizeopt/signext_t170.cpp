@@ -25,7 +25,7 @@ int __fastcall SzoInstrHiSignExtensionOfLo8(Tuple *t)
     return 0;
 }
 
-// @ 0x10143820 open layout: the rare 0x514 body is placed after the zero-return block in the original
+// @ 0x10143820 forced 0,1,2,6,7,3,4,5
 int __fastcall SzoInstrHiSignExtensionOfLo16(Tuple *t)
 {
     unsigned opcode = t->opcode;
@@ -41,7 +41,7 @@ int __fastcall SzoInstrHiSignExtensionOfLo16(Tuple *t)
     return 0;
 }
 
-// @ 0x101437d0 open layout: the rare 0x514 body is placed after the zero-return block in the original
+// @ 0x101437d0 forced 0,1,2,6,7,3,4,5
 int __fastcall SzoInstrHiSignExtensionOfLo32(Tuple *t)
 {
     unsigned opcode = t->opcode;

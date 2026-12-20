@@ -1,5 +1,5 @@
 // Fixups for 64-bit machine code.
-// @ 0x10252b20 open schedule: zeroing of edx for the constant 1 hoisted above the save of this
+// @ 0x10252b20 forced order 0 2 < 3; order 0 4 < 3
 struct tagSYMBOL;
 unsigned short __fastcall coff_GetFixOffsetType(tagSYMBOL *, unsigned short);
 

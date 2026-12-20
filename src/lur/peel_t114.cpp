@@ -3,7 +3,7 @@
 
 Tuple *LurDeriveBottomOfCopy(Tuple *copy);
 
-// @ 0x10172c20 open frame: esi is saved at the start of the main block here, in the original's prologue; the rare block is also placed inline instead of in the cold area
+// @ 0x10172c20 forced 0,1,3/2; shrinkwrap off; reg t142 ecx
 Tuple *__fastcall LurPeelBody(tagLOOP *loop, Tuple *t, Tuple **out, Tuple *a, int b)
 {
     (void)a; (void)b;

@@ -9,7 +9,7 @@ void Tuple::Remove(Tuple *t, int)
     Free(t);
 }
 
-// @ 0x10155890 open 97% frame: forcing t to ebx and next to edi with the original block order still sinks push edi into the loop preheader
+// @ 0x10155890 forced 0,1,2,5,6,7,8,9,10,4,3; shrinkwrap off; reg t ebx; reg next edi
 void CgiBlockIntrinToCallRemoveExtraSources(Tuple *t)
 {
     int op = t->intrinsic;

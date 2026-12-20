@@ -2,6 +2,7 @@
 ecg/fromentrypoints.cpp  ?ECGGetEscapingTypesFromEntryPoints@@YIXPAUtagBV@@0@Z  10052dc0  0,4,1,2,3,5
 ecg/invasion.cpp  ?ECGGetInvadingTypesFromEntryPoints@@YIXPAUtagBV@@0@Z  10052e00  0,5,1,2,4,6,3; frame align pad
 ecg/fromegresstype.cpp  ?ECGGetInvadingTypesFromEgressType@@YIXPAUtagRICHTYPE@@PAUtagBV@@P6IPAU1@01H@Z@Z  10053250  0,1,6,2,4,5,7,3~
+ecg/type_sets.cpp  ?EgressFilterFunction@@YIHPAUtagSYMBOL@@PAUtagRICHTYPE@@@Z  100533d0  0,1,2,8,4,7,5,6,3; speed on
 ecg/queries.cpp  ?EntryFilterFunction@@YIHPAUtagSYMBOL@@PAUtagRICHTYPE@@@Z  10053420  0,2,1; frame align pad
 ecg/fromentrytype.cpp  ?ECGGetInvadingTypesFromEntryType@@YIXPAUtagRICHTYPE@@PAUtagBV@@P6IPAU1@01H@Z@Z  10053440  0,1,6,2,4,5,7,3~
 ecg/type_sets.cpp  ?ECGInvasionAnalysisGetEscapingTypeClosure@@YIPAUtagRICHTYPE@@PAU1@PAUtagBV@@H@Z  10053610  frame align pad

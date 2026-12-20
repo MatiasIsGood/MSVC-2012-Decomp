@@ -25,7 +25,7 @@ struct OPPUSHSTATE {
 char *__fastcall getmem(unsigned pool, unsigned size);
 _eh_info *__fastcall new_copy_ehinfo(_eh_info *);
 
-// @ 0x10224fc0 open schedule: the original saves edi before the early-out branch and schedules the block copy and
+// @ 0x10224fc0 forced shrinkwrap off; reg t171 ecx
 // the spilled destination reload a little differently; same instructions and length otherwise
 void __fastcall EhCopyOPPUSHSTATE(Tuple *src, Tuple *dest)
 {
