@@ -22,13 +22,24 @@ void __fastcall PogoTupRemove(Tuple *t)
     t->field_28 = 0;
 }
 
+struct ArgSymbol {
+    char field_0[0x18];
+    Tuple *definition;
+};
+
 // Remove a call tuple and its argument tuples from the profile data.
-// @ 0x10207ce0 open frame: the original adds push ebp/ecx and reads the kind mask with and eax,6, the build uses test al,6
+// @ 0x10207ce0 forced conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1
 void __fastcall PogoTupRemoveCallAndArgs(Tuple *t)
 {
-    for (Tuple *arg = t->src->next; arg; arg = arg->next) {
-        if ((1 << arg->kind) & 6)
-            Tuple::Remove(*(Tuple **)((char *)arg->field_24 + 0x18), 0);
+    Tuple *arg = t->src->next;
+    while (arg) {
+        unsigned mask = (1u << arg->kind) & 6;
+        __assume(mask <= 6); // Keep the full-width and before branching.
+        // The original advances only on the symbol path.
+        if (mask) {
+            Tuple::Remove(((ArgSymbol *)arg->field_24)->definition, 0);
+            arg = arg->next;
+        }
     }
     Tuple::Remove(t, 0);
 }

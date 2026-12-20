@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+bgi/break_sdsu.cpp  ?BreakSDSU@@YIPAVTuple@@PAV1@@Z  101c5670  frame align pad
 bgi/sdsu_break.cpp  ?BreakSDSUList@@YIXPAVTuple@@@Z  101c56b0  frame align pad
 bgi/lists.cpp  ?CloneList@@YIPAU_tag_NSYMLIST@@PAU1@@Z  101c5ec0  frame align pad; reg pool ecx
 bgi/functions.cpp  ?FirstInstruction@@YIPAVTuple@@PAUtagFUNC@@@Z  101c6c30  0,2,1,3

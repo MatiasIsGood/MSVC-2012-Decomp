@@ -1,4 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+lowerw/branch.cpp  ?WvmMakeBranch@@YIPAVTuple@@KVTupleType@@EPAV1@@Z  100eb0d0  frame align pad
+lowerw/dst.cpp  ?WvmLoDst@@YIXPAUtagFUNC@@PAVTuple@@@Z  100eb220  0,2,3/1; frame align pad; reg opcode bl; reg t167 eax; reg s9 ecx; reg t esi
 lowerw/indirect.cpp  ?WvmLoIsIndirectStore@@YIHPAVTuple@@@Z  100ebbb0  0,1,2,4,6,7,8,5,3
 lowerw/operand.cpp  ?WvmGetIntrinArg@@YIPAVTuple@@PAV1@@Z  100ef270  0,1,3,2
 lowerw/visited.cpp  ?WvmClearVisitedSym@@YIXPAUtagFUNC@@@Z  100efd50  0,3,6,7,8,9,1,2,4,5,10

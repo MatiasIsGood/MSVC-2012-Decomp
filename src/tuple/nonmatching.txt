@@ -15,7 +15,6 @@
 100bd910  open  schedule: the build hoists the first next load and puts the empty-suffix return after the splice
 100da710  open  frame: missing the eight-byte stack alignment and the kind mask uses test instead of and
 100db760  open  60% other: the heap flag uses one sete and a shared store instead of two separate bitfield updates.
-100e16d0  open  73% frame: the original has an ebp frame with a 4-byte local it never uses, and tests the mask with and eax, 0x1e; the build needs no frame and tests with test al, 0x1e
 101056e0  open  91% layout: forward search stays inline and the backward search loses its initial null test
 10141b20  open  87% regalloc: instr uses edi and the shared shift seed uses ebx instead of the reverse
 10142010  open  81% frame: missing ebp frame and local word; mask seed in ebx instead of edi

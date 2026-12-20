@@ -16,7 +16,6 @@
 1009ab40  open  95% regalloc: whole body; the thread block is kept in esi, the original has it in edx and [ebp-4], which moves the other
 1009ae10  open  92% frame: the original reserves 8 bytes more that nothing uses; it reloads the thread's block before the test at the end of the first loop, ours on the way back to the top (with a replayed profile that keeps the loop unrotated c2 does the first); else block order only
 1009cbb0  open  -
-100c64b0  open  regalloc: the original saves ecx, esi and edi in the prologue and keeps the load in edi and the index in esi across the test; c2 shrink-wraps esi into the cold block or swaps the two registers
 100c6520  open  layout: all instructions and registers match, but the build rotates the search loop: it keeps the first iteration's end test on edi (which is invariant) and moves the later tests to the bottom with an extra branch, while the original tests esi at the top each time
 100c6580  open  regalloc: the original keeps the point in edi, the instruction detail in edx and tls_index in ebx; the build uses edx/ecx/edi
 100c65e0  open  regalloc: the original keeps the lifetime's candidate tuple in ebx from the prologue and moves the "src is a coaligned leaf" block to a cold area; this compiler keeps the candidate in edi and inlines that block, and lays the two return-1 paths out differently.

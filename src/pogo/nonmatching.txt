@@ -74,7 +74,6 @@
 102079e0  open  other: not yet reconstructed
 10207a90  open  other: removes a branch tuple and fixes its neighbours; not reconstructed
 10207bb0  open  other: removes a call tuple and fixes its neighbours; not reconstructed
-10207ce0  open  frame: the original adds push ebp/ecx and reads the kind mask with and eax,6, the build uses test al,6
 10207d20  open  other: not yet reconstructed
 10207d70  open  other: the original loads the inverse table with movzx, the build uses an 8-bit mov al
 10207db0  open  other: writes the function's profile information to the database; not reconstructed

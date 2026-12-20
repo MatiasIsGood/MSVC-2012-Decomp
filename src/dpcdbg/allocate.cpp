@@ -11,7 +11,7 @@ struct BytecodeRange {
     BytecodeRange() : a(0x7fffffff), b(0x80000000) {}
 };
 
-class HLSLDbgInfo { public: HLSLDbgInfo(); char filler[0x28]; };
+class HLSLDbgInfo { public: __declspec(nothrow) HLSLDbgInfo(); char filler[0x28]; };
 
 class DPCDebugSSymbols;
 class CDPCDbgInfoGenerator {
@@ -41,7 +41,7 @@ template <int Pool, class T, class A1, class A2> T *__fastcall Allocate(A1 a1, A
 // @ 0x1023c6e0 exact
 template DebugInfoClasses::BytecodeRange *__fastcall Allocate<8, DebugInfoClasses::BytecodeRange>();
 
-// @ 0x1023c7c0 open other: the build tail-calls the constructor, the original reserves a stack slot and calls it
+// @ 0x1023c7c0 forced frame align pad
 template DebugInfoClasses::HLSLDbgInfo *__fastcall Allocate<8, DebugInfoClasses::HLSLDbgInfo>();
 
 // @ 0x1023c790 exact

@@ -31,7 +31,7 @@ struct DbgInfo {
     DebugInfoClasses::V7DebugSSectionWriter *head;  // at 0x104
 };
 
-// @ 0x101bf2c0 open 90% frame: the original saves ecx in the prologue and passes ecx (not the constant 1) to the deleting destructor
+// @ 0x101bf2c0 forced frame align pad
 extern "C" void __fastcall DbgEmitDebugInfo(DbgInfo *info)
 {
     DebugInfoClasses::V7DebugSSectionWriter *w = info->head;
