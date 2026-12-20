@@ -17,7 +17,7 @@ struct tagSYM {
     tagBV *field_4c;                        // 0x4c
 };
 
-// @ 0x101a6420 open frame: the original aligns the stack to 8 and spills the argument below the pushed registers; ours keeps a plain ebp frame
+// @ 0x101a6420 forced 0,1,2,3,10,4/5,6,7,8,9; frame align on
 void __fastcall GoptKillAssigns(tagSYM *sym, tagSYM *arg)
 {
     tagBV *bv = sym->field_4c;

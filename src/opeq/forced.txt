@@ -1,3 +1,4 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 opeq/nop.cpp  ?nop_const@@YIPAVTuple@@PAV1@@Z  1004cef0  0,1,5,2,3,4
 opeq/bitassign.cpp  ?OpeqBitAssigns@@YIXPAUtagFUNC@@@Z  1009a970  0,1,2,7,8,9,3,4,5,6
+opeq/search.cpp  ?OpeqSearchForAndOfOpr@@YIPAVTuple@@PAV1@0@Z  101a4720  0,4,9,5,6,8,7,10,1,2,3; frame align on

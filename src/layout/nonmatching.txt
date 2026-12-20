@@ -6,4 +6,3 @@
 10213110  open  other: the build passes the 64-bit key on the stack rather than in ecx:edx, and lacks the aligned prolog
 10213160  open  other: the instrumentation-count and symbol walk does not match yet
 102132a0  open  other: qsort and segment linking do not match yet
-10213430  open  other: needs the whole-program link to know GrFindEdge leaves ecx/edx alone; plain builds spill from/to

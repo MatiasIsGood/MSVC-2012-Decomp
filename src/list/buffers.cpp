@@ -38,11 +38,22 @@ typedef std::set<LISTER_BUFFER *, LISTER_BUFFER::ListBufferSorter,
 typedef std::map<tagMOD *, ListBufferSet, std::less<tagMOD *>,
                  UTCPoolAllocator<8, std::pair<tagMOD *, ListBufferSet> > > ListBufferMap;
 
+static __forceinline LISTER_BUFFER *ListerBuffer(tagSYMBOL *sym)
+{
+    return sym->buffer;
+}
+
 // Put a symbol's lister buffer into its module's set (the map is keyed by the symbol's segment), when the
 // symbol is of kind 4, has flag 15 and owns a buffer.
-// @ 0x101cebc0 open frame: the original aligns esp to 8 and keeps its two temporaries at [esp+4] and [esp+0xc], where the build has ebp-relative locals; it also tests the flag with test [sym+0x3b], 0x8000 where the original reads it with shr 15 and and 1
+// @ 0x101cebc0 forced frame align on; inline ?insert@?$set@PAVLISTER_BUFFER@@UListBufferSorter@1@V?$UTCPoolAllocator@$07PAVLISTER_BUFFER@@@@@std@@QAE?AU?$pair@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@PAVLISTER_BUFFER@@@std@@@std@@@std@@_N@2@$$QAPAVLISTER_BUFFER@@@Z no
 void __fastcall LiInsertListerBuffer(void *buffers, tagSYMBOL *sym)
 {
-    if (sym->kind == 4 && ((sym->flags >> 15) & 1) && sym->buffer != 0)
-        (*(ListBufferMap *)buffers)[(tagMOD *)sym->segment].insert(sym->buffer);
+    if (sym->kind != 4)
+        return;
+    unsigned enabled = (sym->flags >> 15) & 1;
+    __assume(enabled <= 1); // Materialize the flag before testing it.
+    if (enabled && sym->buffer) {
+        ListBufferSet &set = (*(ListBufferMap *)buffers)[(tagMOD *)sym->segment];
+        set.insert(ListerBuffer(sym));
+    }
 }
