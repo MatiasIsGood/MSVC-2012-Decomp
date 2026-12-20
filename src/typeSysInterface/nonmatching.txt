@@ -1,5 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10134390  open  layout: the build shares the null and found returns and tests the pointer at the loop bottom
+10134390  layout  -
 10134c90  open  85% frame: two iterator words instead of three stack words and a delayed esi save
 1013b1e0  open  frame: the build tail-calls SbvOrWithChange instead of reserving a stack word and returning after the call
 1018e380  open  46% inline: whole body; original keeps the vector iterator operator!= out-of-line with an ebp frame, whereas stock /O1 inlines it
