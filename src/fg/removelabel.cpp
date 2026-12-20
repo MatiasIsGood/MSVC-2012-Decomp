@@ -16,7 +16,7 @@ __declspec(noinline) void Tuple::Unlink(Tuple *t)
     t->next = 0;
 }
 
-// @ 0x10048d00 open 96% layout: registers and size now the original's (Unlink's body above); the original puts the opcode-0x547 test with Unlink/Free in a cold block and the false return inline
+// @ 0x10048d00 forced 0,1,2,3,6,7,8,9,4,5
 unsigned char __fastcall FgRemoveLabelIfUnused(Tuple *t)
 {
     Tuple *a = t->src;
@@ -29,9 +29,8 @@ unsigned char __fastcall FgRemoveLabelIfUnused(Tuple *t)
             }
         }
     }
-    if (FgCanRemoveLabel(t)) {
-        Tuple::RemoveLabel(t);
-        return 1;
-    }
-    return 0;
+    if (!FgCanRemoveLabel(t))
+        return 0;
+    Tuple::RemoveLabel(t);
+    return 1;
 }

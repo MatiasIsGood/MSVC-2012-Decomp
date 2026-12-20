@@ -39,9 +39,7 @@
 1008a5e0  open  layout: the build shares the two LurProcessIndirInterf calls and the prologue registers differ
 1008a910  open  frame: the build reserves one dword less and shares the two rename calls
 1008ac50  open  other: needs the exact type/opcode layout and the profiled block order
-1008b300  open  layout: the profiled build inverts the leaf-compare branch (je to the secondary-IV call), tests the chain at the top of the loop and merges into the shared epilogue with `inc eax`; this compiler branches past the call, rotates the loop and materialises the return value with xor/inc
 1008b350  open  layout: the instruction stream is the same length and the same instructions, but the compiler puts the early-return and advance blocks in a different order and reverses the entry test, so the block-pair walk cannot line them up
-1008f5d0  open  regalloc: the original keeps the hash base in eax and the entry in esi; the build's registers and its chained walk differ
 1009b6f0  open  layout: instructions and TLS stores match; the build saves esi in the prologue and falls through
 100dcea0  open  layout: the profile keeps the inner test at the loop top and all callee-saved pushes in the prologue; /O1 rotates the loop and sinks the ebx/esi saves into the loop entry block
 1015b780  open  other: case bodies and registers match, but c2 checks case 1 first with `dec` here while the original compares with 7 first and decrements; the profile chose the reverse comparison order
@@ -66,7 +64,6 @@
 101a3c80  open  other: needs the exact flag/symbol layout and the large cold block order
 101a5120  open  layout: the build shares the profile-driven cold branches and reserves one dword less
 101a8610  open  other: the NoCodeGenPass guard and kind dispatch are reproduced; the cold block is inline here
-101aa3a0  open  other: the unlink/insert, the block retarget and the recursive walk are present; the build's branch and block order differ
 101aa560  open  layout: this function has cold blocks moved to the far area; the build keeps the flag in a register
 101aa610  open  other: the nested loop walk and both match tests are present; the build lays out the early exits and the out-parameter store differently
 101ab860  open  other: the original reads TLS with the fs:[2c] baked-offset model and loads the TLS array before tls_index; this build emits the array access second with a zero addend, so the prologue cannot match (the same artifact is noted for 0x101ebca0). The rare blocks are also moved to a cold area.

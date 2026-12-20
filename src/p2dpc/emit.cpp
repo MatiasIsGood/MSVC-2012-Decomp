@@ -1,4 +1,15 @@
 // DPC/HLSL emitter methods.
+#include <sstream>
+#include "pool.h"
+
+typedef std::basic_stringstream<char, std::char_traits<char>, UTCPoolAllocator<7, char> > PoolStringStream;
+
+// The real TextBuffer lays out its stream at +0 and count fields at +0xb0.  This view
+// lets NewLine name those members without changing the (shared) TextBuffer layout.
+struct TextBufferView {
+    PoolStringStream streamObj;
+    int field_b0, field_b4, field_b8, field_bc;
+};
 
 struct tagLOOP {
     tagLOOP *field_0;
@@ -49,15 +60,21 @@ class HLSLEmitter {
     virtual void GenGroupVarStorageClass();
 };
 
+extern char g_100187a0[];
 extern char g_10021e68[];
 extern char g_10022030[];
 extern char g_100176cc[];
 extern char g_1002853c[];
 extern char g_1003afdc[];
 
-// @ 0x10235350 open other: the original passes the endl manipulator through a global function pointer and calls operator<< by name, this build uses the DLL-imported std::endl
+// @ 0x10235350 exact
 void DPCCodeEmitter::TextBuffer::NewLine()
 {
+    TextBufferView *v = (TextBufferView *)this;
+    std::ostream *out = this ? &v->streamObj : 0;
+    *out << g_100187a0;
+    ++v->field_b0;
+    v->field_b8 = 1;
 }
 
 // @ 0x10234c60 exact

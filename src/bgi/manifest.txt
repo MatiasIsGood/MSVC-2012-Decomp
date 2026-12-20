@@ -1,6 +1,7 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 bgi/misc.cpp  ??B?$AccessControlledBase@U_tag_NSYMLIST@@VValidateNoWorkerWrite@@@@QBE?BU_tag_NSYMLIST@@XZ  101c3ab0
 bgi/globals.cpp  ?AnalyzeGlobal@@YIXPAUtagSYMBOL@@@Z  101c3c10
+bgi/blk_intrinsic.cpp  ?BLKIntrinsicIsSafe@@YIHPAUtagFUNC@@PAVTuple@@@Z  101c4f60
 bgi/globals.cpp  ?CeilDiv@@YIIII@Z  101c5c30
 bgi/globals.cpp  ?ChangeSymDef@@YIXPAUtagSYM@@PAVTuple@@@Z  101c5c40
 bgi/analysis.cpp  ?CollectCatchObjects@@YIXPAUtagSYMBOL@@@Z  101c5f00
@@ -17,6 +18,7 @@ bgi/globals.cpp  ?IsTemp@@YIHPAUtagSYM@@@Z  101c8820
 bgi/globals.cpp  ?IsUnsafeGlobal@@YIHPAUtagSYM@@@Z  101c8840
 bgi/globals.cpp  ?IsUnsafeLocal@@YIHPAUtagSYM@@@Z  101c8860
 bgi/predicates.cpp  ?IsVaAList@@YIHPAVTuple@@0@Z  101c8880
+bgi/intrinsic.cpp  ?MEMIntrinsicIsSafe@@YIHPAUtagFUNC@@PAVTuple@@@Z  101c88f0
 bgi/analysis.cpp  ?MaxAlignment@@YIHPAU_tag_NSYMLIST@@@Z  101c8940
 bgi/lists.cpp  ?MergeLists@@YIXPAU_tag_NSYMLIST@@0@Z  101c8980  ltcg
 bgi/move_intrinsic.cpp  ?MoveLgMbargIntrinsic@@YIPAVTuple@@PAV1@0@Z  101c89c0

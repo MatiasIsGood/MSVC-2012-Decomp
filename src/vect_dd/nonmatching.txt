@@ -2,7 +2,6 @@
 100e9050  open  93% other: whole body; original relies on LTCG dropping an unused parameter in DD_Test_MIV so out sits at [ebp+0x20] instead of [ebp+0x24]
 100eae70  open  regalloc: forcing level to esi and loop to edi still pushes esi rather than ecx and uses eax for the outer-loop walk
 100ec990  open  88% frame: one fewer push ecx and passes func to DD_TestReferences where the original drops it
-100ed0d0  open  frame: the build omits the second stack slot holding the initial predecessor of the scan
 100edbd0  open  regalloc: the build keeps the doubled level in edi rather than reusing ecx after testing distance
 1015f5b0  open  80% schedule: clears the reference count before setting the graph flag and reuses al to clear the flag on failure
 10165c60  open  88% frame: omits the ebp frame and spare word and tests both kind masks in al

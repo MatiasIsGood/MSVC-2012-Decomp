@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10226920  open  other: the original uses an overflow-checking multiply (or 0x80000000 into the size), this build just shifts n
 10226940  open  inline: the build expands the array-constructor loop; the original calls the ??_H helper
 10226980  open  regalloc: the build loads the count into ebx and uses edx as the element size; the original uses edi and ebx
 10226a00  open  regalloc: frame 0x30 vs 0x34; otherwise identical structure.
@@ -21,7 +20,6 @@
 10228070  open  regalloc: same shared body, register/frame difference
 10228110  open  regalloc: same shared body, register/frame difference
 102281b0  open  regalloc: same shared body, register/frame difference
-10228260  open  regalloc: same shared body, register/frame difference
 10229e90  open  other: constructor copies fields from tagFUNC; helper layout not reconstructed
 1022a080  open  frame: original reserves 4 more stack bytes and uses push ecx twice; otherwise matches
 1022a890  open  inline: the original's SingletonPtr casts use a lock and a global; the build inlines the constructor differently
@@ -83,8 +81,6 @@
 10234330  open  other: the original keeps idiv for the divide by 4, this compiler always strength-reduces it to shifts
 10234ac0  open  regalloc: the original keeps this in edi, a in edx, b in ecx, i in esi and factors a-b; the build assigns other registers
 10234c90  open  other: large intrinsic switch with exact opcode constants
-10235350  open  other: the original passes the endl manipulator through a global function pointer and calls operator<< by name, this build uses the DLL-imported std::endl
-10235380  open  regalloc: original keeps index in esi and byte offset in ebx; this build uses different registers.
 10235510  open  schedule: original keeps this in edi and uses fs:[0x2c] TLS access inline; this build uses different registers.
 102356d0  open  other: needs the thread-local list walk and symbol flag updates
 10235be0  open  type: the nested TAddrOf* parameter's tag cannot be reproduced by a C++ declaration

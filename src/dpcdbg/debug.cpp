@@ -1,7 +1,8 @@
-// build: /Zc:wchar_t- /GS
+// build: /Zc:wchar_t- /GS /Oi
 // DPC debug info generation (dpcdbg.obj).
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <cwchar>
 #include <new>
 
@@ -33,35 +34,38 @@ void CMemoryIStream::DumpToFile(const wchar_t *filename)
 }
 
 struct CV_LVARFLAGS { unsigned short bits; };
-struct BufferBase { void Append(unsigned, const void *); };
-struct Buffer { char pad[8]; BufferBase base; };
-struct HLSLDbgInfo { void UpdateOffset(); };
+namespace CPPCollectionClasses {
+template<int N> class PooledMemoryAllocator {};
+template<class T, int N, class Alloc> struct Array {
+    void Append(const T *const data, unsigned size);
+};
+}
+struct Buffer { char pad[8]; CPPCollectionClasses::Array<unsigned char, 1024, CPPCollectionClasses::PooledMemoryAllocator<0> > base; };
+namespace DebugInfoClasses { struct DPCDebugSSymbols { void UpdateOffset(); }; }
+using DebugInfoClasses::DPCDebugSSymbols;
 struct CDPCDbgInfoGenerator {
     void *vtable;
     Buffer *buffer;
     char filler[0x38];
-    HLSLDbgInfo *hlsl;
+    DPCDebugSSymbols *hlsl;
 };
 namespace DebugInfoClasses { typedef CDPCDbgInfoGenerator Gen; }
 
-// @ 0x1023ecf0 open schedule: order of zeroing, pushes and add ecx,8 differs
+// @ 0x1023ecf0 exact
 void __fastcall sub_1023ecf0(DebugInfoClasses::Gen *self, unsigned dummy, unsigned a1, unsigned flags, unsigned a3, unsigned a4, const char *name)
 {
-    const char *s = name;
-    const char *p = s;
-    const char *q = s + 1;
-    while (*p++)
-        ;
-    size_t len = p - q + 1;
+    size_t len = strlen(name) + 1;
+#pragma pack(push, 2)
     struct Sym { unsigned short a, b; unsigned c; unsigned short d, e, f; } sym = {};
+#pragma pack(pop)
     sym.a = (unsigned short)(len + 12);
     sym.b = 0x1154;
     sym.c = a1;
     sym.d = (unsigned short)flags;
     sym.e = (unsigned short)a3;
     sym.f = (unsigned short)a4;
-    self->buffer->base.Append(0xe, &sym);
-    self->buffer->base.Append(len, name);
+    self->buffer->base.Append((const unsigned char *)&sym, 0xe);
+    self->buffer->base.Append((const unsigned char *)name, len);
     self->hlsl->UpdateOffset();
 }
 

@@ -160,19 +160,20 @@ int DataDependence::DD_ExtractLoopBoundCoeff_ForRef(int level, int index, bool u
     return DD_ExtractLoopBound(loop, upper, level, index);
 }
 
-// @ 0x100ed0d0 open frame: the build omits the second stack slot holding the initial predecessor of the scan
+// @ 0x100ed0d0 forced 0,1,2,3,4,6,7,8,10,11,12,5,9
 Subscript *DataDependence::DD_SortSubscriptList(Subscript *head)
 {
     Subscript *sorted = 0;
     while (head) {
-        Subscript *largest = head, *before = 0;
-        Subscript *prev = 0;
-        for (Subscript *s = head; s; s = s->next) {
+        Subscript *prev = 0, *before = 0;
+        Subscript *s = head, *largest = head;
+        while (s) {
             if (s->number > largest->number) {
                 largest = s;
                 before = prev;
             }
             prev = s;
+            s = s->next;
         }
         if (before)
             before->next = largest->next;

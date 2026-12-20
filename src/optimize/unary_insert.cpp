@@ -13,12 +13,13 @@ Tuple *Tuple::FindLeafPrev(Tuple *list, Tuple *leaf)
 }
 
 // The linked version always constructs a detached instruction.
-// @ 0x1004cc90 open 91% regalloc: keeps opcode in edi instead of spilling it and reloads the type for each call
+// @ 0x1004cc90 exact
 Tuple *OptTupMakeTmpUnary(unsigned long opcode, TupleType type, Tuple *src, InsertFn, Tuple *)
 {
     Tuple *placeholder = Tuple::MakeTmpReg(type);
-    Tuple *dst = Tuple::MakeTmpReg(type);
-    Tuple *instr = Tuple::MakeUnary(opcode, type, dst, placeholder, 0, 0);
+    TupleType t = type;
+    Tuple *dst = Tuple::MakeTmpReg(t);
+    Tuple *instr = Tuple::MakeUnary(opcode, t, dst, placeholder, 0, 0);
     dst->sym->sdsu.definition = instr;
     Tuple *old = instr->src;
     Tuple::ReplaceAndUnlinkSrc(instr, old, src);

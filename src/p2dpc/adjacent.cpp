@@ -16,14 +16,14 @@ bool HLSLCodeSegLoc::AreCodeSegsAdjacent(HLSLCodeSegLoc &a, const HLSLCodeSegLoc
     const HLSLCodeSegLoc *pb = &b;
     int zero = 0, one = 1;
     (void)zero;
-    bool adjacent = false;
+    // Either form of adjacency falls through to the shared update below.
     if (pb->file == pa->offset + one && pb->line == one)
-        adjacent = true;
+        ;
     else if (pb->file == pa->offset && (short)pb->line <= (short)pa->seg + one)
-        adjacent = true;
-    if (adjacent) {
-        pa->offset = pb->offset;
-        pa->seg = pb->seg;
-    }
-    return adjacent;
+        ;
+    else
+        return false;
+    pa->offset = pb->offset;
+    pa->seg = pb->seg;
+    return true;
 }

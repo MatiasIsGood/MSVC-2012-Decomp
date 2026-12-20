@@ -181,8 +181,7 @@ tagBLOCK *__fastcall PogoFgI64SplitBlock(tagFUNC *func, tagBLOCK *block, Tuple *
 }
 
 // Can a tail call be represented by a return?
-// @ 0x1020a1b0 open
-// layout: the original inverts the first branch and merges the two returns differently.
+// @ 0x1020a1b0 exact
 int __fastcall PogoFgAllowTRE(Tuple *tuple)
 {
     PogoTuple *t = (PogoTuple *)tuple;
@@ -191,10 +190,11 @@ int __fastcall PogoFgAllowTRE(Tuple *tuple)
         return 0;
     __int64 count;
     tls_107c0 = *(int *)counts;
-    if (PogoGetCallInfoCount((tagPROBEINFO *)counts, POGOCALLPROBETYPES_ZERO, &count))
-        return 1;
-    PogoPrint(0x7f, (const char *)g_1003c960, *(int *)((char *)counts + 8));
-    return 0;
+    if (!PogoGetCallInfoCount((tagPROBEINFO *)counts, POGOCALLPROBETYPES_ZERO, &count)) {
+        PogoPrint(0x7f, (const char *)&g_1003c960, *(int *)((char *)counts + 8));
+        return 0;
+    }
+    return 1;
 }
 
 // Forget the probability mode: clear the scale word of every label.
@@ -211,17 +211,13 @@ void __fastcall PogoFgDisengageProbabilityMode(tagFUNC *func)
     tls_1075c = 0;
 }
 
-// @ 0x1020a210 open
-// frame: the original spills ecx for a non-tail call; ours tail-calls.
+// @ 0x1020a210 forced frame align pad
 int __fastcall PogoFgAnnotateFlowGraph(tagFUNC *func)
 {
-    int result;
     tls_10774 = 0;
-    if (!tls_10744 && !tls_1074c)
-        result = 0;
-    else
-        result = PogoFgAnnotationPropagation(func);
-    return result;
+    if (!tls_10744 || tls_1074c)
+        return 0;
+    return PogoFgAnnotationPropagation(func);
 }
 
 // Does the checksum recorded in the Pogo database match this function?

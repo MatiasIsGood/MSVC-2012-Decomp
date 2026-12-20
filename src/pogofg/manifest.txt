@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+pogofg/pogo_s048.cpp  ?PogoFgAllowTRE@@YIHPAVTuple@@@Z  1020a1b0
 pogofg/pogo_s048.cpp  ?PogoFgComputeChecksum@@YIJPAUtagFUNC@@@Z  1020aa70
 pogofg/pogo_s048.cpp  ?PogoFgFixLoopInversion@@YIXPAVTuple@@0@Z  1020b410
 pogofg/switch_counts.cpp  ?PogoFgGatherSwitchCounts@@YIXPAUtagBLOCK@@PAVTuple@@PAUtagPROBEINFO@@@Z  1020c280

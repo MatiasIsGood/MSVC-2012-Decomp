@@ -9,7 +9,6 @@
 100b16f0  open  regalloc: the original saves the incoming ECX with push ecx / pop ecx around the whole body; every source form here keeps reg in esi and omits that pair
 100b2520  open  regalloc: the original keeps the tuple in edi, the shift result in esi and spills one to [ebp-4]; the build assigns the first two the other way round and needs no spill
 100c0550  open  layout: profiled; the rebuild of the register/op tuples and the rare copy path were moved cold.
-100e8c10  open  other: the original reads the probe flag as `add eax,8; cmp [eax+0x10734],0` and jumps back to a shared epilogue; this build folds the TLS offset into the displacement and duplicates the epilogue in the cold block
 10142750  open  schedule: the original walks the two bit vectors and the destination list in one interleaved loop with the allocations in the cold area; this build keeps the three walks separate
 10144830  open  schedule: the original runs the destination pass before the source pass and shares one insert-a-copy tail; this build duplicates that tail and orders the two loops differently
 10144c70  open  other: the pass ordering, the per-operand lowering state machine and its cold block placement all differ; every pass and cold path is invoked

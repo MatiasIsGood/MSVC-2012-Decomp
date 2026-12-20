@@ -7,6 +7,7 @@ vect_dd/checked.cpp  ?Cast@?$SafeCastHelper@H_JVDDSafeIntException@@$03@details@
 vect_dd/loops.cpp  ?DD_ExtractLoopBoundCoeff@DataDependence@@CIHHH_NHQAPAVTuple@@PAUtagDDReference@@2@Z  100eaea0  0,2,3/1; prio level first
 vect_dd/analyze.cpp  ?DD_AnalyzeSubscripts@DataDependence@@CIHPAUSubscript@@0QAD@Z  100ece90  0,1,2,4,5,6,11,12,13,3,7,8,9,10
 vect_dd/loops.cpp  ?DD_IsZIV@DataDependence@@CI_NPAUSubscript@@0@Z  100ecf00  0,3,1,2,4,6,9,7,8,5,10,11
+vect_dd/loops.cpp  ?DD_SortSubscriptList@DataDependence@@CIPAUSubscript@@PAU2@@Z  100ed0d0  0,1,2,3,4,6,7,8,10,11,12,5,9
 vect_dd/testziv.cpp  ?DD_Test_ZIV@DataDependence@@CI_NQAPAVTuple@@PAUSubscript@@1@Z  100ed580  0,1,2,3,4,5,6,7,8,10,9
 vect_dd/reversedirection.cpp  ?DD_ReverseDirectionVector@DataDependence@@CIII@Z  100eeef0  0,1,2,3,4,6,7,8,5
 vect_dd/loops.cpp  ?DD_CreateNPushSubscript@DataDependence@@CIPAUSubscript@@PAVTuple@@@Z  10160330  0,2,1; frame align pad

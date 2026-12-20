@@ -12,7 +12,8 @@ struct BytecodeRange {
 };
 class CDPCDbgInfoGenerator {
     struct TupleBytecodeInfo {
-        // @ 0x1023dda0 open schedule: same branch-order difference as BytecodeRange::operator<.
+        // @ 0x1023dda0 exact
+        unsigned int a, b, c;
         bool operator<(const TupleBytecodeInfo &) const;
     };
     // @ 0x1023f8b0 open regalloc: needs /O2 for the right registers, but /O2 inserts a nop and uses mov esp,ebp; pop ebp where the original has leave.
@@ -28,7 +29,14 @@ bool DebugInfoClasses::BytecodeRange::operator<(const BytecodeRange &o) const {
     if (a != o.a) return a < o.a;
     return b < o.b;
 }
-bool DebugInfoClasses::CDPCDbgInfoGenerator::TupleBytecodeInfo::operator<(const TupleBytecodeInfo &) const { return false; }
+bool DebugInfoClasses::CDPCDbgInfoGenerator::TupleBytecodeInfo::operator<(const TupleBytecodeInfo &o) const {
+    if (a == o.a) {
+        if (b == o.b)
+            return c < o.c;
+        return b < o.b;
+    }
+    return a < o.a;
+}
 unsigned long DebugInfoClasses::CDPCDbgInfoGenerator::GetCrossScopeTI(tagSYMBOL *, tagLOCBLK *) { return 0; }
 void DebugInfoClasses::DPCDebugSSymbols::db_typedef(tagSYMBOL *, unsigned long) {}
 

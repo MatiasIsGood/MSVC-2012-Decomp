@@ -19,15 +19,20 @@ public:
     static void __fastcall InsertBefore(Tuple *where, Tuple *t);
 };
 
-struct TlsProbe { int pad[2]; int active; };
-extern __declspec(thread) TlsProbe tls_10734;
+struct ThreadState {
+    char pad[0x10734];
+    int probe;                                  // 0x10734
+};
+extern __declspec(thread) ThreadState tls_8;
 
-// @ 0x100e8c10 open other: the original reads the probe flag as `add eax,8; cmp [eax+0x10734],0` and jumps back to a shared epilogue; this build folds the TLS offset into the displacement and duplicates the epilogue in the cold block
+// @ 0x100e8c10 forced 0,4/1,2,3
 Tuple *__fastcall LoMakeCall(unsigned long op, TupleType type, Tuple *a, Tuple *b,
                              unsigned char cc, void (__fastcall *cb)(Tuple *, Tuple *), Tuple *tail)
 {
     Tuple *call = Tuple::MakeCall(0x18, type, a, b, 0, Tuple::InsertBefore, tail);
-    if (tls_10734.active != 0 && (tail->flags & 1) && tail->reg) {
+    ThreadState *state = &tls_8;
+    __assume(state != 0);
+    if (state->probe != 0 && (tail->flags & 1) && tail->reg) {
         call->reg = tail->reg;
         tail->reg = 0;
     }

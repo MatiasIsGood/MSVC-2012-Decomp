@@ -35,11 +35,11 @@ void __fastcall LoptScratchInit()
     tls_ddec->next = tls_ddf0;
 }
 
-// @ 0x1015be50 open schedule: the compiler hoists the load of tls_dde4 above the store to tls_dde8; volatile adds reloads
+// @ 0x1015be50 forced reg t140 ecx; order 0:8<9
 void __fastcall LoptCalcInit()
 {
     tls_dde4 = Tuple::MakeBlock();
-    *(Tuple * volatile *)&tls_dde8 = Tuple::MakeBlock();
+    tls_dde8 = Tuple::MakeBlock();
     tls_dde8->field_18 = tls_dde4;
     tls_dde4->next = tls_dde8;
 }

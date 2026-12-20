@@ -3,17 +3,23 @@
 
 // True when one symbol is a native pointer-to-member and the other a managed
 // one. The two cases are asymmetric in the symbol's TypeInfo bits.
-// @ 0x101d7780 open regalloc: cl 17 keeps the constant 1 as an immediate and puts b's type info in ecx; the original materialises 1 in ecx (xor ecx,ecx; inc ecx) and uses eax for b's type info, sharing the tail at 0x101d77c5.
+// @ 0x101d7780 exact
 int ModIsNativeAndManagedPointersToMembers(tagSYMBOL *a, tagSYMBOL *b)
 {
-    if (!(a->module->flags398 & 2) || !(b->module->flags398 & 2))
-        return 0;
-    unsigned info = a->typeInfo & 0x1f;
-    if (info == 1 || info == 4) {
-        if ((b->typeInfo & 0x1f) == 6 && a->type == 4 && b->type == 4)
-            return 1;
+    int result;
+    if ((a->module->flags398 & 2) || !(b->module->flags398 & 2)) {
+        result = 0;
+    } else {
+        unsigned info = a->typeInfo & 0x1f;
+        result = 1;
+        if (info == (unsigned)result || info == 4) {
+            if ((b->typeInfo & 0x1f) != 6 || a->type != 4 || b->type != 4)
+                result = 0;
+        } else {
+            result = 0;
+        }
     }
-    return 0;
+    return result;
 }
 
 // Visual C++'s built-in vector symbols: the second symbol's TypeInfo selects

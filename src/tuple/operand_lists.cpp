@@ -1,6 +1,19 @@
+// build: ltcg
 #include "operand_lists.h"
 
 void GCSetPtrRefTuple(Tuple *);
+
+// FindLeafPrev leaves its second argument in edx, so the original passes dst on to
+// RemoveMemRefRegs without reloading it after the call. The walk is tuple/list.cpp (0x1004cd00).
+__declspec(noinline) Tuple *Tuple::FindLeafPrev(Tuple *list, Tuple *leaf)
+{
+    Tuple *prev = 0;
+    while (list && list != leaf) {
+        prev = list;
+        list = list->next;
+    }
+    return prev;
+}
 
 // The only caller, MscQuestionRemoveBranch, uses the InsertBefore specialization.
 // @ 0x101817d0 forced 0,1,2,4,5,6/3
@@ -82,7 +95,7 @@ void Tuple::RemoveSrc(Tuple *t, Tuple *src)
     Free(src);
 }
 
-// @ 0x1004cb70 open 82% frame: no local word, so Free is a tail jump; edx reloaded for RemoveMemRefRegs
+// @ 0x1004cb70 forced 0,2,3,5,1/4; frame align pad
 void Tuple::RemoveDst(Tuple *t, Tuple *dst)
 {
     Tuple *prev = FindLeafPrev(t->dst, dst);

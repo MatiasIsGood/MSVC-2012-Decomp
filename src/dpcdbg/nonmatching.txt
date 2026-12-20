@@ -2,7 +2,6 @@
 1023c7c0  open  other: the build tail-calls the constructor, the original reserves a stack slot and calls it
 1023da00  open  type: constructor with inlined STL allocator calls
 1023dc60  open  type: the two std::map allocator types match, but the D3D singleton conversion
-1023dda0  open  schedule: same branch-order difference as BytecodeRange::operator<.
 1023df40  open  other: pool-allocator range iteration
 1023e180  open  other: walks function tuples and internal helpers
 1023e3e0  open  other: tuple manipulation with internal helpers
@@ -12,7 +11,6 @@
 1023e9b0  open  type: needs LOCBLK internals and helper calls
 1023ead0  open  other: pool-allocated std::map iteration with inlined string compare
 1023ec10  open  other: needs entry-point tables and internal helpers
-1023ecf0  open  schedule: order of zeroing, pushes and add ecx,8 differs
 1023ed90  open  other: needs alias tables and internal helpers
 1023ef00  open  type: needs tagFUNC/tagSYM internals, WideCharToMultiByte inlining and alloca
 1023f090  open  other: 1512-byte symbol emitter with many helper calls

@@ -40,7 +40,6 @@
 10185ab0  open  regalloc: the original calls MscIsTupCopy without an edx setup (dead second argument), while the build materialises 0 in edx; the profile also places the copy branch after the false return
 10185b60  open  other: the walk over the backward propagation chain and the two rare blocks at 0x102cb6ad and 0x102cb718 are not reproduced exactly.
 10186410  open  frame: the original reserves two stack words and moves the SymSetSyDef path to 0x102cd4b9; the build drops the frame and uses different flags tests.
-10191de0  open  layout: the loop's continue block and both return blocks stand in the profile's order; the built code has the same instructions but a rotated loop
 1019a890  open  other: the immediate-range tests, interference checks and rewrite sequence are not reproduced
 1019aac0  open  regalloc: the original keeps the range cursor in edi and the source cursor in esi; this compiler swaps them and also spills the range end to a stack slot
 1019ab30  open  92% regalloc: the original keeps the first tuple in esi and the second in edi; this compiler keeps them in edi and ebx and needs a third callee-saved register
