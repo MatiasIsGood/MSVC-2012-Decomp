@@ -89,7 +89,7 @@ Tuple *Tuple::InsertBeforeSrc(Tuple *t, Tuple *before, Tuple *src)
     return src;
 }
 
-// @ 0x10098b30 open 80% frame: missing eight-byte stack alignment, Free becomes a tail jump
+// @ 0x10098b30 forced 0,1,2,3,4,6,8,5,7; frame align on
 void Tuple::RemoveSrc(Tuple *t, Tuple *src)
 {
     Tuple *prev = 0;

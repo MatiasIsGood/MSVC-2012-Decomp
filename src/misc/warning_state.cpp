@@ -18,7 +18,7 @@ void MscAssignWarning(Tuple *, __int64);
 void SetUserWarningLevel(short, short);
 unsigned long LinSetLinenum(unsigned long);
 
-// @ 0x101540d0 open 92% frame: the original aligns esp to eight bytes before the multiply; even an aligned local is optimized away
+// @ 0x101540d0 forced frame align on
 void MscMemCpyWarning(Tuple *dst, Tuple *count, int size)
 {
     if (dst->kind == 3 && count->kind == 7)

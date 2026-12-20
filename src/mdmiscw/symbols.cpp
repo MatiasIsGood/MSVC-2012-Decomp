@@ -1,24 +1,55 @@
+// build: ltcg
 // Symbol helpers in mdmiscw.obj.
-#include "fleet/mdmiscw_s046.h"
+struct tagSYMBOL {
+    char field_0[0x20];
+    unsigned flags;
+    char field_24[4];
+    unsigned hash;
+    char field_2c[8];
+    unsigned char kind, field_35, flags36;
+    char field_37[8];
+    unsigned char flags3f;
+};
+struct tagSYM {
+    char field_0[8];
+    unsigned char field_8;
+};
+struct MapEntry {
+    MapEntry *next;
+    tagSYMBOL *sym;
+    tagSYM *beSym;
+};
+extern __declspec(thread) MapEntry *tls_858[1024];
 
-// @ 0x101f6260 open frame: the original aligns esp to 8 and tail-merges the failure path
+// The lookup preserves ecx for SymMakeUserVar on a miss.
+__declspec(noinline) tagSYM *SSGetBESym(tagSYMBOL *sym)
+{
+    MapEntry *entry = tls_858[sym->hash & 0x3ff];
+    while (entry && entry->sym != sym)
+        entry = entry->next;
+    return entry ? entry->beSym : 0;
+}
+tagSYM *SymMakeUserVar(tagSYMBOL *);
+int to_be_emitted(tagSYMBOL *, int);
+void WvmAllocLocal(tagSYM *);
+
+// @ 0x101f6260 forced frame align on
 void WvmAllocUnrefLocal(tagSYMBOL *sym)
 {
-    unsigned char *s = (unsigned char *)sym;
-    if (s[0x34] != 1)
+    if (sym->kind != 1)
         return;
-    if ((s[0x3f] & 0xe) != 2)
+    if ((sym->flags3f & 0xe) != 2)
         return;
-    if (s[0x35] == 0x26)
+    if (sym->field_35 == 0x26)
         return;
-    if (*(unsigned *)(s + 0x20) & 0x800)
+    if (sym->flags & 0x800)
         return;
-    tagSYM *be = (tagSYM *)SSGetBESym(sym);
+    tagSYM *be = SSGetBESym(sym);
     if (!be)
-        be = (tagSYM *)SymMakeUserVar(sym);
-    if (*(unsigned char *)((char *)be + 8) != 4)
+        be = SymMakeUserVar(sym);
+    if (be->field_8 != 4)
         return;
-    int addr_taken = (s[0x36] >> 5) & 1;
+    int addr_taken = (sym->flags36 >> 5) & 1;
     to_be_emitted(sym, addr_taken);
     WvmAllocLocal(be);
 }

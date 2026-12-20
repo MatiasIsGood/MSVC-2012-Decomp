@@ -16,17 +16,15 @@ struct tagARCLIST {
 
 void __fastcall PtInlCopyExprOneBlock(Tuple *t, tagBLOCK *b);
 
-// @ 0x1017deb0 open 78% frame: whole body; every instruction matches except original aligns esp to 8 bytes with a push ecx slot and splits the loop test
+// @ 0x1017deb0 forced 0,2,3,6,7,8,1,9,4,5; frame align on
 void __fastcall PtInlCopyExprToAllSuccs(Tuple *t, tagBLOCK *b, tagBLOCK *stop)
 {
     for (tagARCLIST *arc = b->succs; arc; arc = arc->next) {
         tagBLOCK *succ = arc->target;
         unsigned int flags = succ->flags;
-        if (flags & 2) {
-            if (flags & 1)
-                PtInlCopyExprToAllSuccs(t, succ, stop);
-        } else if ((flags & 1) && b == stop) {
+        if ((flags & 2) || ((flags & 1) && b == stop))
             PtInlCopyExprOneBlock(t, succ);
-        }
+        else if (flags & 1)
+            PtInlCopyExprToAllSuccs(t, succ, stop);
     }
 }
