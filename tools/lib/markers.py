@@ -19,14 +19,15 @@ LINE = re.compile(r"^\s*//\s*@\s*0x([0-9a-fA-F]{8})\s+(exact|forced|layout|open)
 ANY = re.compile(r"^\s*//\s*@\s*(.*)$", re.M)
 # a forced marker's block order; after a slash, the cold blocks; `2~`: block 2 tests its condition the other way round
 ORDER = re.compile(r"0~?(,\d+~?)*(/\d+~?(,\d+~?)*)?")
-# c2force kinds a forced marker may name besides the block order: choices c2 itself makes among equivalent code. Not
-# fpreg (x87 precision) or conv (a calling convention: callers would have to change too). docs/acceptance.md
+# c2force kinds a forced marker may name besides the block order: choices c2 itself makes among equivalent code, a
+# guessed profile (counts), and the calling convention the whole-program link gives a callee (conv). Not fpreg (x87
+# precision). docs/acceptance.md
 KINDS = ("reg", "slot", "spill", "unspill", "swap", "order", "hold", "prio", "corder", "cwidth", "csplit", "cjoin", "sswap",
          "scratch", "speed", "inline", "tailmerge", "codemotion", "blockmove", "headmerge", "ftail", "crossjump",
-         "copyprop", "cse")
-# whole lines that count, where other lines of the same kind do not: 4 unused bytes that keep the stack 8-aligned, and
-# every callee-saved register saved at the entry
-WHOLE = ("frame align pad", "shrinkwrap off")
+         "copyprop", "cse", "counts", "conv")
+# whole lines that count, where other lines of the same kind do not: the stack kept 8-aligned (4 unused bytes, or
+# `and esp, -8`), and every callee-saved register saved at the entry
+WHOLE = ("frame align pad", "frame align on", "shrinkwrap off")
 
 
 def forced_parts(note):

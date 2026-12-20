@@ -111,8 +111,9 @@ second `xor eax, eax` (`docs/acceptance.md`). Give such an order with `--force l
 The pull-request check runs the same command on every `forced` marker that is new or changed or stands in a file you changed (all of them when you change a header; c2scope at a fixed commit, set up
 from the compiler files it already has) and fails unless each one is byte-exact with its lines forced. Functions with rare blocks moved away work too: the comparison joins the cold piece.
 A marker may carry other c2force lines after the order (`forced 0,3,1,5,7,2/4,6; reg * ecx`): registers, spills,
-instruction order, inlining and the other choices the profile steers count, and so do `frame align pad` and `shrinkwrap off` (both below);
-`fpreg`, `conv` and `frame align on` do not (`docs/acceptance.md`). Files with `// build: ltcg` work the same way: the forcing happens in the traced link.
+instruction order, inlining and the other choices the profile steers count, and so do `frame align pad`, `frame align on`
+and `shrinkwrap off` (below), a guessed profile (`counts`) and a callee's calling convention (`conv`); `fpreg` does not
+(`docs/acceptance.md`). Files with `// build: ltcg` work the same way: the forcing happens in the traced link.
 
 ### The unused stack slot: padding
 
@@ -131,8 +132,8 @@ function to be byte-exact with the padding alone; `--with` is for one that becom
 function has no call and no 8-byte data, or an aligned frame already. If the function still differs with the padding,
 leave it `open` with a note `frame: padding, and ...` that says what else is wrong.
 
-`and esp, -8` after `mov ebp, esp` is the other form of the same alignment. `--force frame:align=on` gives it, to find
-out what else differs, but it does not count for a marker.
+`and esp, -8` after `mov ebp, esp` is the other form of the same alignment. `--force frame:align=on` gives it, and the
+marker gets `frame align on`.
 
 ### Registers saved at the start
 
