@@ -1,12 +1,12 @@
 // build: /EHs-c-
-extern "C" char *getmem(unsigned pool, unsigned size);
+char *__fastcall getmem(unsigned pool, unsigned size);
 
-struct CFInfoBase { char pad[0x28]; };
+struct CFInfoBase { char pad[0x30]; };
 
 namespace DPCCodeEmitter {
     struct CFInfo : CFInfoBase {
         CFInfo();
-        static void *__cdecl operator new[](unsigned n) { return getmem(9, n); }
+        static void *__cdecl operator new[](unsigned n) { return getmem(8, n); }
     };
 }
 
