@@ -196,6 +196,8 @@ before and after. `--force` can be repeated. Each line ends in one of:
 | instruction order | `order:0:5<3`, `hold:0:5<3` (region 0: node 5 before 3) | no list: count from 0 |
 | operands of an expression swapped | `swap:0` (the first sort) | no list: count from 0 |
 | shared values, copies, merged or moved code | `cse:SITE=off`, `copyprop:`, `ftail:`, `tailmerge:`, `headmerge:`, `crossjump:`, `codemotion:`, `blockmove:` | `flowlog:` prints the sites, such as `L3#2`; `call 0` there means the compiler declined it anyway |
+| a constant kept in a register, or used as an immediate | `reg:k0x54d=ebx`, `spill:k0`, `prio:k1357=first` (constants are named `k` and their value) | `reg:*=esi` |
+| a spilled value computed again at each use, or kept in its register | `recalc:VAR=on`, `recalcload:VAR=off` | `ncollog:` |
 | an argument nobody reads dropped from the calls | `conv:CALLEE=dead=1` (counted from 0) | |
 | float arguments of the calls in xmm registers | `conv:CALLEE=sse` | |
 
