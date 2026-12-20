@@ -1,4 +1,4 @@
-// build: ltcg /Ob1 /EHs-c-
+// build: /Ob1 /EHs-c-
 #include "pool.h"
 #include <map>
 
@@ -55,16 +55,11 @@ void freemem(tagMEMPOOL);
 struct RefLifetimeInfo { char field_0[0x24]; };
 typedef UTCPoolAllocator<8, std::pair<int, RefLifetimeInfo *> > LifetimeAllocator;
 typedef std::map<int, RefLifetimeInfo *, std::less<int>, LifetimeAllocator> LifetimeMap;
-// Define the tree allocator's constructor here, out of line and noinline as in the original: the link then sees
-// it never reads its empty allocator argument, so callers reserve the argument slot with push ecx. _Tidy and
-// operator[] still have separate bodies in refcounting.obj.
+// These library members have separate bodies in refcounting.obj.
 typedef std::_Tree_alloc<false, std::_Tree_base_types<std::pair<const int, RefLifetimeInfo *>,
     LifetimeAllocator> > LifetimeTreeAlloc;
 typedef std::_Tree<std::_Tmap_traits<int, RefLifetimeInfo *, std::less<int>, LifetimeAllocator, false> > LifetimeTree;
-template<> __declspec(noinline) LifetimeTreeAlloc::_Tree_alloc(const LifetimeAllocator &)
-{
-    _Myhead = _Buyheadnode();
-}
+template<> LifetimeTreeAlloc::_Tree_alloc(const LifetimeAllocator &);
 template<> void LifetimeTree::_Tidy();
 template<> RefLifetimeInfo *&LifetimeMap::operator[](const int &);
 
@@ -101,7 +96,7 @@ public:
     void OptimizeLifetimes(tagFUNC *);
 };
 
-// @ 0x1004e8f0 exact
+// @ 0x1004e8f0 open frame: the tree constructor takes the address of an empty allocator; the original only reserves its argument slot
 RefCounting::RefCounting() : field_8(false), lifetimeCount(0), field_10(false)
 {
 }
