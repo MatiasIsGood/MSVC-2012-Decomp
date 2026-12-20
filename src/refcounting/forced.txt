@@ -1,8 +1,13 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 refcounting/ssalifetime.cpp  ?IsTrackableLifetimeInSsa@RefCountingOpt@@AAE_NPAVTuple@@@Z  1004b9b0  0,2,3,1
 refcounting/lifetimes.cpp  ?CanCreateLifetime@RefCounting@@AAE_NPAVTuple@@@Z  1004eab0  0,3,4,1,2
+refcounting/lifetime_map.cpp  ?FindRefPtrEHInfo@RefCounting@@AAEXPAUtagFUNC@@@Z  1004ece0  0,1,2,6,7,8,3,4,5
+refcounting/call_birth.cpp  ?IsBirthedByCall@RefCounting@@AAEPAVTuple@@PAV2@@Z  1008cf70  0,1,2,3,10,11,12,13,14,16,4,15,5,6,7,8,9; speed off
 refcounting/lifetimes.cpp  ?DefinedByRefBirth@RefCounting@@AAEPAVTuple@@PAV2@@Z  1008d370  0,2,5,6,1/3,4
 refcounting/lifetimes.cpp  ?IsEnabled@RefCountingOpt@@SI_NXZ  100ba600  0,1,5,2,3,4; speed off
+refcounting/ref_cleanup.cpp  ?SummarizeAndCleanupRefInstr@RefCounting@@SIXPAVTuple@@@Z  10103d70  0,1,2,6,7,9,10,11,13,3,5,12,14,8,4
 refcounting/lifetimes.cpp  ?Instr1ReachesInstr2@RefCountingOpt@@AAE_NPAVTuple@@0@Z  1017bb10  0,1,3,2
+refcounting/lifetime_queries.cpp  ?DefinedBySingleLifetime@RefCountingOpt@@AAEPAVTuple@@PAV2@PAURefLifetimeInfo@@@Z  1017c3a0  0,11,12,14,15,1,2,3,5,6,8,9,10,4,7,13; copyprop L3#8 off; speed off
 refcounting/lifetimes.cpp  ?NumberInstrsPerBlock@RefCountingOpt@@AAE_NPAUtagFUNC@@@Z  10194c20  0,3,1,2,4,6,7,5; reg end eax
+refcounting/lifetime_queries.cpp  ?IsTrackableLifetime@RefCountingOpt@@AAE_NPAVTuple@@@Z  1019d850  0,1,2,4,5,6,10,11,12,13,15,17,3,16,7,8,9,14; reg sym edx; speed off
 refcounting/lifetimes.cpp  ?Instr1PostDominatesInstr2@RefCountingOpt@@AAE_NPAVTuple@@0@Z  101aabd0  0,1,3,2
