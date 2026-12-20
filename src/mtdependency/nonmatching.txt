@@ -1,4 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100f2b70  layout  -
-100f2e30  layout  -
 101d7a10  open  regalloc: the original keeps the graph in ecx and the symbol in ebx/edx, walking the edge list from [ecx+0xbe]; the build uses eax/edx/edi and reverses the load order.

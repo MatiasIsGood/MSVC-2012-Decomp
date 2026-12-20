@@ -8,6 +8,7 @@ lowerw/sig.cpp  ?WvmSigIsET@@YIHPAUtagCORSIG@@W4CorElementType@@@Z  101b0ee0
 lowerw/label.cpp  ?WvmLoMoveOpcode@@YIXPAUtagFUNC@@PAVTuple@@@Z  101b1680
 lowerw/fdescr.cpp  ?WvmFuncDescrType@@YIGXZ  101b1e40
 lowerw/compare.cpp  ?WvmLoCompare@@YIXPAUtagFUNC@@PAVTuple@@@Z  101b1e60
+lowerw/corsig_next.cpp  ?WvmCorsigGetNextElement@@YIPAEPAE@Z  101f2bd0  ltcg /Ob1
 lowerw/remaining2_t123.cpp  ?WvmCorsigsAreSame@@YIHPAUtagCORSIG@@0@Z  101f2c10
 lowerw/wvm.cpp  ?WvmGetNativeIntSig@@YIPAUtagCORSIG@@H@Z  101f3100
 lowerw/cbranch.cpp  ?WvmLoCorrectCBranch@@YIXPAVTuple@@@Z  101f3220

@@ -42,7 +42,6 @@
 101f27f0  open  frame: the original uses TLS, a struct temporary and several globals
 101f2930  open  frame: the original homes ECX/EDX and uses stack arguments to choose a type
 101f2a30  open  regalloc: the original returns STATETYPE and has a large switch over opcodes
-101f2bd0  layout  -
 101f2c50  open  regalloc: the original uses a table lookup for opcode classes and several EBP locals
 101f2d10  open  frame: the original aligns the stack and calls assert() with a global
 101f2f60  open  frame: the original has two ECX home slots and EBP locals; plain source differs in stack layout
