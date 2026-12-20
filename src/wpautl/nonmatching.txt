@@ -4,10 +4,13 @@
 10103640  open  85% schedule: forcing the branch order leaves add rather than lea for the bottom-up member address
 10108800  open  93% frame: saves edi before the tracking checks and merges the two zero returns
 101093b0  open  94% regalloc: keeps the symbol in esi instead of edx and merges the two zero returns
+1012dd90  open  86% inline: LTCG specializes the equality mask instead of passing one in ecx, even with frame padding.
+1012dec0  open  94% regalloc: the destination pointer spills instead of the two type words; forcing src to ebx only fixes the initial loads.
 10138a30  open  regalloc: forcing the index into bl still saves ebx before the early returns and merges the failed lookup exit
 10181570  open  other: the compiler uses add ecx,0x50 instead of lea ecx,[ecx+0x50] for the summary
 101976c0  open  88% regalloc: TLS index uses edx rather than esi and forcing esi spills the symbol
 10197720  open  frame: the build omits the stack word and lowers the final equality to sub/neg/sbb instead of sete
+1019cf70  open  86% inline: the specialized comparison drops the mask argument and ends the flag check with sete.
 101a8510  open  other: LTCG specialized SSSetIsWpaNoConst for 1, dropping the edx argument and allowing a conditional tail jump
 101b3ef0  open  layout: the successful return at 0x102c2f0e is outside the recorded function; forcing 0,3,4,6,7,1,2/5 produces an extra cold piece
 101ed2a0  open  regalloc: the original copies the FindNext result into edx before loading field_2c; the build loads from eax directly
