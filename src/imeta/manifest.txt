@@ -51,6 +51,7 @@ imeta/imeta.cpp  ?MSILEHClauseSort@@YAHPBX0@Z  101f1d70
 imeta/imeta.cpp  ?MSILEHMarkerSort@@YAHPBX0@Z  101f1da0
 imeta/imeta.cpp  ?Next@COR_ILMETHOD_SECT@@QBEPBU1@XZ  101f1df0
 imeta/decoder.cpp  _DecoderInit@8  101f20c0  /Oi
+imeta/all.cpp  _SectEH_EHClause@12  101f2160
 imeta/initializers.cpp  sub_10295420  10295420
 imeta/initializers.cpp  sub_10295430  10295430
 imeta/initializers.cpp  sub_10295440  10295440
