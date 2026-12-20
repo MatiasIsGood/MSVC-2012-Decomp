@@ -3,14 +3,20 @@ p2symtab/attributes.cpp  ?SsrIsAllocateGlobal@@YIHPAUtagSYMBOL@@@Z  1007adc0  0,
 p2symtab/name_lookup.cpp  ?SsrIsExternGlobal@@YIHPAUtagSYMBOL@@@Z  1007b020  0,1,12,13,2,3,4,6,7,11,5/8,9,10
 p2symtab/names.cpp  ?funcnewlabel@@YIPAUtagSYMBOL@@PAUtagFUNC@@@Z  1008cf40  frame align pad
 p2symtab/names.cpp  ?newname_mustalign@@YIPAUtagSYMBOL@@IJGW4tagMEMPOOL@@HKE@Z  1008f740  reg t81 esi; reg kind ecx; prio kind first
+p2symtab/initializer_order.cpp  ?SsrOrderInitializer@@YIXXZ  100f27e0  0,1,2,15,3,4,11,12,13,14,5,6,7,8,10,9; reg link edx; copyprop L3#15 off; reg last ebx; reg tail edi; speed off
 p2symtab/lookup.cpp  ?SsrRemoveFromDynamicInit@@YIXPAUtagSYMBOL@@@Z  100f3350  frame align pad
 p2symtab/lookup.cpp  ?SsrRemoveFromSymList@@YIPAUtagSYMLIST@@PAUtagSYMBOL@@PAPAU1@@Z  100f33d0  0,1,2,3,5,4
 p2symtab/lookup.cpp  ?SsrInitGetFirstSymbolic@@YIPAUtagSYMBOL@@PAU1@@Z  100f48e0  0,1,3,2,4
+p2symtab/initializer_segment.cpp  ?SsrFindInitializerSeg@@YIPAUtagSYMBOL@@PAU1@@Z  100f4b10  0,1,2,13,14,15,16,3,4,5,6,7,8,10,11,12,9; frame align pad
+p2symtab/initializer_order.cpp  ?read_initil@@YIXXZ  100fbc30  0,6,1,3,4,5,7/2; speed off
 p2symtab/attributes.cpp  ?new_init@@YIPAUinitil@@W4INIT_TYPE@@@Z  101159e0  0,2,3,1
 p2symtab/lookup.cpp  ?put_init@@YIPAUinitil@@PAU1@@Z  10115b80  frame align pad
 p2symtab/symbols.cpp  ?SsrGetKind@@YI?AW4tagSSR_TYPE@@PAUtagSYMBOL@@@Z  10116a20  0,1,2,8,9,5,6,7,3,4
 p2symtab/name_lookup.cpp  ?remove_segment@@YIXPAUtagSYMBOL@@@Z  10118570  0,1,14/2,3,4,5,6,7,9,8,10,11,12,13
+p2symtab/record_types.cpp  ?ssr_sizeof@@YIHW4tagSSR_TYPE@@@Z  101239c0  0,1,2,3,4,5,6,13,16,26,17,18,19,24,27,7,12,15,20,23,8,9,10,14,11,21,22,25/28,30,31,32,29
+p2symtab/record_input.cpp  ?ReadCorSig@@YIPAUtagCORSIG@@PAUtagILMAP@@HH@Z  1012cf30  0,3,4,6,7,1,2,5; shrinkwrap off; speed off
 p2symtab/name_lookup.cpp  ?compare_il_version_compatibility@@YIHHH@Z  1012e170  0,12,13/1,2,3,4,5,6,7,8,9,10,11
+p2symtab/record_input.cpp  ?read_comment@@YIXPAUtagILMAP@@H@Z  10187b20  0,4,5,1,2,3; reg p edx; prio p first; prio text last; speed off
 p2symtab/listnew.cpp  ??$MscListNew@UtagSYMKEYLIST@@@@YIPAUtagSYMKEYLIST@@HPAPAU0@@Z  10197690  0,1,2,4,3
 p2symtab/listnew.cpp  ??$MscListNew@UtagSYMLISTOFKEYS@@@@YIPAUtagSYMLISTOFKEYS@@HPAPAU0@@Z  1019b140  0,1,2,4,3; frame align pad
 p2symtab/listnew.cpp  ??$MscListNew@Uimport_st@@@@YIPAUimport_st@@HPAPAU0@@Z  101a7770  0,1,3,4,2
