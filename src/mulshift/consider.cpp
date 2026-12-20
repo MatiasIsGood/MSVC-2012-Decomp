@@ -1,0 +1,54 @@
+class Tuple {
+public:
+    void *vtable;
+    Tuple *volatile next; // The original reloads the operand after checking its kind.
+    int opcode;
+    unsigned char kind;
+    unsigned type;
+    char field_14[0x14];
+    unsigned __int64 value;
+    Tuple *src;
+    unsigned char Kind() const { return kind; }
+    unsigned __int64 Value() const { return value; }
+};
+
+// @ 0x101a63b0 open 78% frame: keeps both halves of the constant in registers; original spills the low word at ebp-8.
+int MsIntConsiderDiv(Tuple *t)
+{
+    unsigned base = (t->type >> 12) & 31;
+    unsigned mask = (1u << base) & 0x1e;
+    if (mask) {
+        Tuple *src = t->src;
+        unsigned char kind = src->next->Kind();
+        if (kind == 7 && src->Kind() != kind) {
+            unsigned __int64 value = src->next->Value();
+            if ((value & 0xffffffff00000000ui64) == 0)
+                return 1;
+            if (base == 1 && (value & 0xffffffff80000000ui64) == 0xffffffff80000000ui64)
+                return 1;
+        }
+    }
+    return 0;
+}
+
+// @ 0x1004d9e0 open 71% frame: no low-word spill as in MsIntConsiderDiv; the power-of-two test uses add/adc instead of sub/sbb.
+int MsIntConsiderMul(Tuple *t)
+{
+    unsigned base = (t->type >> 12) & 31;
+    unsigned mask = (1u << base) & 0x1e;
+    if (mask) {
+        Tuple *src = t->src;
+        unsigned char kind = src->next->Kind();
+        if (kind == 7) {
+            unsigned __int64 value = src->next->Value();
+            if ((value & 0xffffffff00000000ui64) == 0)
+                return 1;
+            if (base == 1 && (value & 0xffffffff80000000ui64) == 0xffffffff80000000ui64)
+                return 1;
+            unsigned __int64 multiplier = src->next->Value();
+            if (!(multiplier & (multiplier - 1)))
+                return 1;
+        }
+    }
+    return 0;
+}

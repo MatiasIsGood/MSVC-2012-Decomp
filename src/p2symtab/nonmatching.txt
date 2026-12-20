@@ -7,6 +7,7 @@
 101173a0  open  100% regalloc: saves sym in edi instead of keeping ecx across MdmParamAlignment and SSGetBESym
 10120180  layout  -
 1012d3b0  open  63% frame: missing a local word and the lookup result stays in eax instead of ecx
+101978d0  open  67% other: c2 folds the second kind test and uses an immediate instead of keeping 1 in EDI.
 101a4a10  open  frame: the original aligns esp to eight bytes before forwarding and restores it from ebp
 101ab7b0  open  regalloc: the build reuses zero in ebx across MdmDataAlignment instead of clearing ecx after the call
 101e0630  open  other: 326-byte name-shortener; the build's loop and register allocation differ from the original

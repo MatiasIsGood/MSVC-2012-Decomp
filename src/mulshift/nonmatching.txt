@@ -1,2 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1004d9e0  open  71% frame: no low-word spill as in MsIntConsiderDiv; the power-of-two test uses add/adc instead of sub/sbb.
 101583c0  open  72% schedule: the original's two negations are cold blocks after the returns, reached by js with the common case falling through, and its zero test is a signed jle; no force of this build places them so
+10195d00  open  84% frame: original aligns ESP to eight; even with alignment forced the MsLookup call lacks the extra push/pop.
+101a63b0  open  78% frame: keeps both halves of the constant in registers; original spills the low word at ebp-8.
