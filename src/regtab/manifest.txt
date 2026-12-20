@@ -1,2 +1,3 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+regtab/create.cpp  ?RegCreateRegTable@@YIPAUtagSYM@@XZ  10093c30  ltcg /Ob1 /Ot /EHs-c-
 regtab/regtab.cpp  ?RegAllocate@@YIXK@Z  101e40d0
