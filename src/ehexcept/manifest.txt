@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+ehexcept/funclet_graph.cpp  ?EhMakeFunclet@@YIPAUtagFUNC@@PAUtagSYMBOL@@PAUtagSYMTAB@@@Z  100457c0
 ehexcept/states.cpp  ?ehstate_pop@@YIPAU_eh_info@@XZ  1007cce0
 ehexcept/states.cpp  ?EhSetEhStates@@YIXPAUtagFUNC@@@Z  10085040
 ehexcept/state_stack.cpp  ?EhTopologicalEhState@@YIXPAUtagFUNC@@@Z  10085090
@@ -7,6 +8,7 @@ ehexcept/states.cpp  ?EhInitializeBlocks@@YIXPAUtagFUNC@@@Z  10085310
 ehexcept/states.cpp  ?reinit_ehinfo@@YIXXZ  10099720
 ehexcept/states.cpp  ?EhFuncletTuples@@YIPAVTuple@@PAV1@@Z  10099750
 ehexcept/states.cpp  ?new_finally@@YIPAU_finally_info@@XZ  100c4c40
+ehexcept/catch_labels.cpp  ?EhNewCatchLabel@@YIPAUtagSYMBOL@@XZ  100c5530  /Oi
 ehexcept/states.cpp  ?ehtry_pop@@YIPAU_eh_try_info@@XZ  100c55c0
 ehexcept/states.cpp  ?new_ehtry@@YIPAU_eh_try_info@@XZ  100c55e0
 ehexcept/state_init.cpp  ?init_ehinfo@@YIXXZ  100c5630

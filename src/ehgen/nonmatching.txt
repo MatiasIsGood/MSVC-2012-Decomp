@@ -1,2 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100b9ca0  open  90% frame: diagnostic frame align on reproduces the original exactly.
 10251040  open  90% regalloc: the original spills b to a stack slot (push edx and push InsertBefore early, pop ecx); this build keeps b in esi and pushes both stack args late
