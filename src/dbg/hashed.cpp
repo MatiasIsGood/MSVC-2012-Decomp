@@ -79,7 +79,7 @@ FixedSizeArray<TheArray::Row, 256, PoolAlloc4>::FixedSizeArray(unsigned n, bool)
 }
 
 // No caller of this specialization requests the resulting index.
-// @ 0x1018d510 open frame: the original aligns esp to eight and addresses the index from esp rather than ebp
+// @ 0x1018d510 forced frame align on
 void TheArray::AppendHashed(const ThePair &item, unsigned *)
 {
     unsigned index;

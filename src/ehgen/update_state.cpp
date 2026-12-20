@@ -9,7 +9,7 @@ struct StateUpdate {
 extern TupleType g_103fa630;
 char *getmem(unsigned, unsigned);
 
-// @ 0x100b9ca0 open 90% frame: diagnostic frame align on reproduces the original exactly.
+// @ 0x100b9ca0 forced frame align on
 Tuple *EhgUpdateEhState(int state, int previous, _eh_info *info, Tuple *where)
 {
     Tuple *t = Tuple::MakeExcept(0x581, g_103fa630);

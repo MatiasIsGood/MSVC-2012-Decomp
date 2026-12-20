@@ -80,7 +80,7 @@ tagSYMBOL *SymbolEmission::FindInitializerSymbol(tagSYMBOL *sym, int remove)
     return 0;
 }
 
-// @ 0x100f4110 open 70% frame: byte-exact with diagnostic frame align on and layout 0,8,9,10,11,1,2,6,7,3,4,5; the original aligns esp down to eight bytes
+// @ 0x100f4110 forced 0,8,9,10,11,1,2,6,7,3,4,5; frame align on
 void SymbolEmission::MarkInitializersForEmission()
 {
     tagMOD *saved = tls_850;

@@ -27,7 +27,7 @@ unsigned long Tuple::FindPrevLineOffset(Tuple *instr)
     return line;
 }
 
-// @ 0x10146cd0 open 92% frame: byte-exact with diagnostic frame align on and layout 0,1,4,5,2,3; the original aligns esp down to eight bytes
+// @ 0x10146cd0 forced 0,1,4,5,2,3; frame align on
 Tuple *Tuple::ChangeLeafType(Tuple *leaf, TupleType type)
 {
     switch (leaf->kind) {

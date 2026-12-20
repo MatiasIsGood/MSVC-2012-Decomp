@@ -3,6 +3,7 @@ ncolor/candidate.cpp  ?NColProcessCandidate@@YIXPAUtagNCOLLIFETIME@@@Z  10068300
 ncolor/uses.cpp  ?NColIsLoadPoint@@YIHPAUtagNCOLREGION@@I@Z  1006b640  0,4,5,8,1,2,6,7,3
 ncolor/problematic.cpp  ?NColZoneIsProblematic@@YIHPAUtagHOTZONE@@@Z  10082120  0,2,4,5,9,6,7,8,10,11,13,14,15,16,12,1,3
 ncolor/walks.cpp  ?NColHotZoneIsParent@@YIHPAUtagHOTZONE@@0@Z  10082270  0,3,4,1,5,6,7,2
+ncolor/forcesinks.cpp  ?NColForceSinkAndLandingPads@@YIHPAUtagHOTZONE@@PAUtagFUNC@@@Z  10082290  frame align on
 ncolor/replsym.cpp  ?NColGetReplacementSym@@YIPAUtagSYM@@PAU1@0@Z  1008f7b0  0,1,12,2,9,10,3,4,5,6,7,8,11
 ncolor/removeuse2.cpp  ?NColRemoveUse@@YIXPAUtagNCOLLIFETIME@@I@Z  1009a9c0  0,2,9,10,12,3,4,5,6,7,11,1,8
 ncolor/walks.cpp  ?NColRemoveFromTupList@@YIXPAPAUtagNCOLTUPNUMLIST@@I@Z  1009adf0  copyprop L3#12 off

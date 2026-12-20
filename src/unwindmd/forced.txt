@@ -1,6 +1,7 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 unwindmd/wrap_lists.cpp  ?UWVerifyUnwindInfo@@YIXPAUtagFUNC@@@Z  101148f0  0,1,7,8,11,4,5,6,9,10/2,3
 unwindmd/wrap_lists.cpp  ?UWAttachPogoSeparatedCodeChain@@YIXPAUtagFUNC@@@Z  10114da0  0,7/1,2,3,4,5,6
+unwindmd/regions.cpp  ?UWBuildEpilogUnwindInfo@@YIXPAUtagFUNC@@PAUtagWRAPLST@@@Z  10114ea0  frame align on
 unwindmd/emitpdata.cpp  ?UWEmitPDataRecord@@YIXPAUtagWRAPRGN@@@Z  10114f60  frame align pad
 unwindmd/locations.cpp  ?UWGetFuncLoc@@YIPAUtagFUNCLOC@@PAVTuple@@@Z  10116480  0,2,3,1
 unwindmd/locations.cpp  ?UWIsSepSeg@@YIHPAUtagSEGDSCR@@@Z  10117050  0,2,3,1
