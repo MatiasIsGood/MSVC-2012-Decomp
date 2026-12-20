@@ -24,7 +24,9 @@ ORDER = re.compile(r"0~?(,\d+~?)*(/\d+~?(,\d+~?)*)?")
 KINDS = ("reg", "slot", "spill", "unspill", "swap", "order", "hold", "prio", "corder", "cwidth", "csplit", "cjoin", "sswap",
          "scratch", "speed", "inline", "tailmerge", "codemotion", "blockmove", "headmerge", "ftail", "crossjump",
          "copyprop", "cse")
-FRAME = "frame align pad"          # the one frame line that counts: 4 unused bytes that keep the stack 8-aligned
+# whole lines that count, where other lines of the same kind do not: 4 unused bytes that keep the stack 8-aligned, and
+# every callee-saved register saved at the entry
+WHOLE = ("frame align pad", "shrinkwrap off")
 
 
 def forced_parts(note):
@@ -32,7 +34,7 @@ def forced_parts(note):
     parts = [x.strip() for x in note.split(";")]
     order = parts[0] if parts and ORDER.fullmatch(parts[0]) else ""
     rest = parts[1:] if order else parts
-    if not (order or rest) or any(not x or (x.split()[0] not in KINDS and x != FRAME) for x in rest):
+    if not (order or rest) or any(not x or (x.split()[0] not in KINDS and x not in WHOLE) for x in rest):
         return None
     return order, rest
 SOURCES = (".cpp", ".c")
@@ -61,7 +63,7 @@ def parse(text):
     good = [(int(m.group(1), 16), m.group(2), m.group(3)) for m in LINE.finditer(text)]
     bad = [m.group(0).strip() for m in ANY.finditer(text) if not LINE.match(m.group(0))]
     bad += ["// @ 0x%08x forced: give the block order and the other forced lines, as tools/prove_layout.py of c2scope "
-            "writes them (kinds: %s)" % (va, ", ".join(KINDS + (FRAME,)))
+            "writes them (kinds: %s)" % (va, ", ".join(KINDS + WHOLE))
             for va, state, note in good if state == "forced" and forced_parts(note) is None]
     return good, bad
 

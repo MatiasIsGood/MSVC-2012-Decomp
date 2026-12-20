@@ -99,5 +99,13 @@ original keeps the stack 8-aligned (`docs/codegen.md`, *The frame*). The whole-p
 so no source of the function shows it. It adds stack space that nothing reads or writes; what the function does and what
 its callers see stay the same. The other form, `frame align on` (`and esp, -8`), does not count yet.
 
+**Saving the registers at the entry counts** (decided 2026-12-20). c2 may save a callee-saved register late, after an
+early return, instead of at the entry ("shrink-wrapping"). `shrinkwrap off` switches that off for one function. Saving at
+the entry is always correct, and c2 does it itself, for one in every function whose stack it keeps 8-aligned; what the
+function does and what its callers see stay the same. Such a proof shows that the source is right, not why the original
+was built this way: where the original has no padding, the reason is not known. So `frame align pad` is tried first, and
+`shrinkwrap off` is for functions it does not make byte-exact. Only this whole line counts; `shrinkwrap REG entry`, which
+moves one register, does not.
+
 What is judgement here and not measurement: that the share of exact functions does not depend on who wrote the source;
 that block placement is most of what the profile changed for small functions and inlining most of it for large ones.
