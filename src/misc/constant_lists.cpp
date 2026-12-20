@@ -53,7 +53,7 @@ extern FloatEntry *g_103e8008;
 extern VectorEntry<tagXMMVALTYPE> *g_103e800c;
 extern VectorEntry<tagYMMVALTYPE> *g_103e8014;
 
-// @ 0x100f40b0 open 92% frame: eight bytes instead of twelve and the head store moves after the value copy
+// @ 0x100f40b0 open 92% schedule: without LTCG, frame align pad and AutoWriteLock dead=2,3 recover the head store and frame; the held check follows the size and symbol stores instead of preceding them
 void MscAddFloatConstSsr(s_realt *value, tagSYMBOL *symbol, int size, long)
 {
     AutoWriteLock guard(global_symtab_lock, 0, 0);

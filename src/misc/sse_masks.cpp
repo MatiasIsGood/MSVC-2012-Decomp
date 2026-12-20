@@ -38,6 +38,10 @@ class InitSSEConstantAllOnesMask256;
 class InitSSEConstantAllOnesMask;
 class InitSSEConstantNegDoubleMask256;
 class InitSSEConstantNegFloatMask256;
+class InitSSEConstantAbsFloatMask;
+class InitSSEConstantAbsDoubleMask;
+class InitSSEConstantNegFloatMask;
+class InitSSEConstantNegDoubleMask;
 
 extern SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantAbsDoubleMask256> SSEAbsDoubleMask256;
 extern SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantAbsFloatMask256> SSEAbsFloatMask256;
@@ -45,6 +49,34 @@ extern SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantAllOnesMask2
 extern SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantAllOnesMask> SSEAllOnesMask;
 extern SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantNegDoubleMask256> MscSSENegDoubleMask256;
 extern SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantNegFloatMask256> MscSSENegFloatMask256;
+extern SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantAbsFloatMask> SSEAbsFloatMask;
+extern SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantAbsDoubleMask> SSEAbsDoubleMask;
+extern SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantNegFloatMask> MscSSENegFloatMask;
+extern SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantNegDoubleMask> MscSSENegDoubleMask;
+
+// @ 0x1014cb40 forced 0,5,1,2,3,4; frame align on; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?MscCreateSpecialSSEConstant@@YIPAUtagSYMBOL@@QADHHEE@Z dead=0
+template<> SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantAbsFloatMask>::operator tagSYMBOL *()
+{
+    return SSEAbsFloatMask.mask(16, 4, 0xff, 0x7f);
+}
+
+// @ 0x10150db0 forced 0,5,1,2,3,4; frame align on; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?MscCreateSpecialSSEConstant@@YIPAUtagSYMBOL@@QADHHEE@Z dead=0
+template<> SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantAbsDoubleMask>::operator tagSYMBOL *()
+{
+    return SSEAbsDoubleMask.mask(16, 8, 0xff, 0x7f);
+}
+
+// @ 0x1014e980 forced 0,5,1,2,3,4; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?MscCreateSpecialSSEConstant@@YIPAUtagSYMBOL@@QADHHEE@Z dead=0
+template<> SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantNegFloatMask>::operator tagSYMBOL *()
+{
+    return MscSSENegFloatMask.mask(16, 4, 0, 0x80);
+}
+
+// @ 0x1014eab0 forced 0,5,1,2,3,4; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?MscCreateSpecialSSEConstant@@YIPAUtagSYMBOL@@QADHHEE@Z dead=0
+template<> SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantNegDoubleMask>::operator tagSYMBOL *()
+{
+    return MscSSENegDoubleMask.mask(16, 8, 0, 0x80);
+}
 
 // @ 0x101d5320 forced conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?MscCreateSpecialSSEConstant@@YIPAUtagSYMBOL@@QADHHEE@Z dead=0
 template<> SingletonPtr<tagSYMBOL *, global_symtab_lock, InitSSEConstantAbsDoubleMask256>::operator tagSYMBOL *()

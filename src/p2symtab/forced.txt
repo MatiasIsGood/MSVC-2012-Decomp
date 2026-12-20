@@ -15,6 +15,7 @@ p2symtab/undnamew.cpp  ?und_namew@@YIPAGPAUtagSYMBOL@@H@Z  100fa9c0  cse L4#4 of
 p2symtab/initializer_order.cpp  ?read_initil@@YIXXZ  100fbc30  0,6,1,3,4,5,7/2; speed off
 p2symtab/attributes.cpp  ?new_init@@YIPAUinitil@@W4INIT_TYPE@@@Z  101159e0  0,2,3,1
 p2symtab/lookup.cpp  ?put_init@@YIPAUinitil@@PAU1@@Z  10115b80  frame align pad
+p2symtab/eh_data_segment.cpp  ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitEHDataSeg@@@@QAEPAUtagSYMBOL@@XZ  101168e0  0,5,1,2,3,4; frame align on; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 p2symtab/symbols.cpp  ?SsrGetKind@@YI?AW4tagSSR_TYPE@@PAUtagSYMBOL@@@Z  10116a20  0,1,2,8,9,5,6,7,3,4
 p2symtab/name_lookup.cpp  ?remove_segment@@YIXPAUtagSYMBOL@@@Z  10118570  0,1,14/2,3,4,5,6,7,9,8,10,11,12,13
 p2symtab/record_types.cpp  ?ssr_sizeof@@YIHW4tagSSR_TYPE@@@Z  101239c0  0,1,2,3,4,5,6,13,16,26,17,18,19,24,27,7,12,15,20,23,8,9,10,14,11,21,22,25/28,30,31,32,29
