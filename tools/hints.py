@@ -109,7 +109,7 @@ def say(r):
     if r["state"] == "exact":
         return ["the source is byte-exact as it stands: run `python3 tools/check.py %s --record`" % r["va"]]
     if r["state"] == "layout":
-        return ["only the block order differs: c2scope's `tools/prove_layout.py %s --record` can prove it" % r["va"]]
+        return ["only the block order differs: c2scope's `tools/prove_layout.py %s --record` may prove it" % r["va"]]
     force = lambda arg: " ".join("--force " + x for x in arg.split())
     order = [t[0] for t in TRIES]
     rank = lambda x: ({"exact": 0, "layout": 1}.get(x[1][0], 2), x[1][1], order.index(x[0]) if x[0] in order else 9)
@@ -120,7 +120,7 @@ def say(r):
         out.append("with `%s` %s" % (force(a), {"exact": "it is byte-exact: add --record in prove_layout.py", "layout":
                    "only the block order differs"}.get(state, "%d differ" % k)))
         if state == "layout":
-            out[-1] += ": prove_layout.py %s %s --record" % (r["va"], " ".join("--with " + x for x in a.split()))
+            out[-1] += "; try prove_layout.py %s %s --record" % (r["va"], " ".join("--with " + x for x in a.split()))
     if not better:
         out.append("no line that was tried brings it closer (%s): what is left is the block order, the source, or a choice "
                    "not tried here" % (", ".join(a if a in order else "registers" for a, _t in best) or "none applied"))
