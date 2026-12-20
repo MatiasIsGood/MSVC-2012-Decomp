@@ -2,6 +2,10 @@
 imeta/members.cpp  ?IMetaClassToken@@YIKPAUtagCILMETASCOPE@@PBG@Z  100c4b50  0,2,4,1/3
 imeta/members.cpp  ?IMetaGetSystemMethod@@YIXPAUtagCILMETASCOPE@@PBG1PAXHPAI@Z  100c4c10  0,2/1
 imeta/members.cpp  ?IMetaGetMSCorLibScope@@YIIPAUtagCILMETASCOPE@@@Z  100c6490  0,2/1
+imeta/token_kinds.cpp  ?IMetaIsMethodToken@@YIHPAUtagCILMETASCOPE@@K@Z  100ee010  0,1,2,4,6,8,9,3,7/5
+imeta/type_signature.cpp  ?IMetaGetTypeSig@@YIKPBEKPAPAUtagCORSIG@@H@Z  100ee080  0,2,3,5/1,4; prio total first; reg total ebx; reg t190 edx; reg t191 ecx; reg t192 ecx; reg pinSize ecx; speed off
+imeta/global_field.cpp  ?IMetaMakeGlobal@@YIKPAUtagCILMETASCOPE@@PBDPAEHH@Z  100ee810  0,1,2,5,6,7,9,8/3,4
+imeta/modifier_scan.cpp  ?IMetaSkipSigModifier@@YIKPBEK@Z  100eecb0  0,5,6,7,11,8,10/1,4,2,9,3
 imeta/compressed.cpp  ?CorSigUncompressData@@YIKPBEPAK@Z  100eed20  0,2,3,1
 imeta/compressed.cpp  ?CorSigUncompressData@@YIJPBEKPAK1@Z  100eed50  0,1,7,2,3/4,5,6
 imeta/compressed.cpp  ?CorSigCompressData@@YIKKPAX@Z  100eedb0  0,1/2,3,5,6,4,7,8
@@ -10,8 +14,10 @@ imeta/members.cpp  ?IMetaEmitSig@@YIIPAUtagCILMETASCOPE@@PAEI@Z  100f1980  0,2/1
 imeta/imported_scopes.cpp  ?IMetaGetImportedMetaData@@YIXXZ  1013c090  0,1,6,7,2,5,3,4,8,9,10,11
 imeta/isstaticfield.cpp  ?IMetaIsStaticField@@YIHPAUtagCILMETASCOPE@@I@Z  1013c3c0  0,2,3,1
 imeta/members.cpp  ?IMetaGetClassFromMember@@YIIPAUtagCILMETASCOPE@@I@Z  1013c480  0,3,4,1,2
+imeta/type_lookup.cpp  ?IMetaFindTypeDefByName@@YIIPAUtagCILMETASCOPE@@PBGIPAH@Z  1013d2e0  0,1,2,3,9,4,7,8/5,6; speed off
 imeta/assembly.cpp  ?IMetaFindAssemblyByToken@@YIPAUtagCILMETASCOPE@@I@Z  1013d360  0,3,1,2,5,7,4,6; speed off
 imeta/imported_scopes.cpp  ?IMetaFindAssemblyByName@@YIPAUtagCILMETASCOPE@@PBGI@Z  1013d3b0  0,3,4,5,6,7,9,10,11,1,2,12,14,15,13,8; speed off
+imeta/weak_name.cpp  ?IMetaFindAssemblyByWeakName@@YIPAUtagCILMETASCOPE@@PAGI@Z  1013d730  0,1,2,7,8,3,4,5,6,10,11/9; shrinkwrap off
 imeta/clr_hosts.cpp  ?GetCLRStrongName@Util@LegacyActivationShim@@YIJPAPAUICLRStrongName@@@Z  1013dc50  0,1,2,3,4,6,7,5
 imeta/holders.cpp  ?Lock@ZeroInitGlobalSpinLock@Util@LegacyActivationShim@@CIXAAPAV123@@Z  1013dd00  0,2,3,1
 imeta/activation_libraries.cpp  ?LoadLibraryShim@LegacyActivationShim@@YIJPBG0PAXPAPAUHINSTANCE__@@@Z  1013dd90  0,1,2,3,5/4
@@ -25,10 +31,12 @@ imeta/holders.cpp  ?Release@?$Holder@PAUHINSTANCE__@@$1??$DoNothingHelper@PAUHIN
 imeta/holders.cpp  ?Assign@?$ZeroInitGlobalHolder@PAUICLRMetaHostPolicy@@$1??$DoNothingHelper@PAUICLRMetaHostPolicy@@@Util@LegacyActivationShim@@YIXAAPAU1@@Z$1??$ReleaseHelper@PAUICLRMetaHostPolicy@@@23@YIX0@Z@Util@LegacyActivationShim@@QAEXABQAUICLRMetaHostPolicy@@@Z  1013e6b0  0,2/1
 imeta/holders.cpp  ?Assign@?$ZeroInitGlobalHolder@PAUHINSTANCE__@@$1??$DoNothingHelper@PAUHINSTANCE__@@@Util@LegacyActivationShim@@YIXAAPAU1@@Z$1?FreeLibraryHelper@23@YIX0@Z@Util@LegacyActivationShim@@QAEXABQAUHINSTANCE__@@@Z  1013e6e0  0,2/1
 imeta/holders.cpp  ?Assign@?$ZeroInitGlobalHolder@PAUICLRStrongName@@$1??$DoNothingHelper@PAUICLRStrongName@@@Util@LegacyActivationShim@@YIXAAPAU1@@Z$1??$ReleaseHelper@PAUICLRStrongName@@@23@YIX0@Z@Util@LegacyActivationShim@@QAEXABQAUICLRStrongName@@@Z  1013e710  0,2/1
+imeta/store_filename.cpp  ?IMetaGetSymbolStoreFileName@@YIHPAUtagCILMETASCOPE@@PAGPAK@Z  10194990  0,5,6/1,2,3,4
 imeta/holders.cpp  ??1?$ZeroInitGlobalReleaseHolder@PAURuntimeInfo@Util@LegacyActivationShim@@@Util@LegacyActivationShim@@QAE@XZ  101ada90  0,2,1
 imeta/holders.cpp  ??1?$ZeroInitGlobalReleaseHolder@PAUICLRMetaHost@@@Util@LegacyActivationShim@@QAE@XZ  101adc60  0,2,1
 imeta/holders.cpp  ??1?$ZeroInitGlobalReleaseHolder@PAUICLRMetaHostPolicy@@@Util@LegacyActivationShim@@QAE@XZ  101adc80  0,2,1
 imeta/holders.cpp  ??1?$ZeroInitGlobalReleaseHolder@PAUICLRStrongName@@@Util@LegacyActivationShim@@QAE@XZ  101adcf0  0,2,1
+imeta/token_kinds.cpp  ?IMetaIsSafeLayout@@YIHPAUtagCILMETASCOPE@@K@Z  101b1a40  0,2,4,6,8,9,10,1,7,3/5
 imeta/imported_scopes.cpp  ?IMetaCloseImportedScopes@@YIXXZ  101b25f0  0,1,2,3,4,5,6,7,8,9,10,14,15,16,17,11,12,13
 imeta/members.cpp  ?IMetaTokenIsDefOfMethodSpec@@YIHPAUtagCILMETASCOPE@@KK@Z  101b3fc0  0,2,4,1/3; speed off
 imeta/imeta.cpp  ?IMetaEncodeCorsig@@YIXPAUtagCORSIGBUILDER@@PAUtagCORSIG@@@Z  101ef3d0  frame align pad
