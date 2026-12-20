@@ -9,7 +9,7 @@ struct tagLOOP {
     tagBLOCKLIST *exits;
 };
 
-// @ 0x101a12c0 open other: the original clears eax again on failure; the build reuses the null list pointer
+// @ 0x101a12c0 forced 0,3,4,1,2,6,7,5
 int BpIsExitBlock(tagLOOP *loop, tagBLOCK *block)
 {
     for (tagBLOCKLIST *exit = loop->exits; exit; exit = exit->next)

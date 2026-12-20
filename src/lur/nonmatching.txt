@@ -13,7 +13,6 @@
 10086940  open  other: the guard and the per-tuple rewrite call are reproduced, but the TLS test and block order differ
 100869c0  open  other: needs the exact unroll-amount interface and the profiled block order
 10086ac0  open  other: the heuristic tree is reconstructed but its many
-10087150  open  other: same code, but after the loop the original sets eax to 0 again although the loop just found it 0 (the open item in docs/codegen.md); a while loop, a flag and a break did not keep it
 10087170  open  other: the allocation and field stores are reproduced; the profile has placed the blocks differently
 100871f0  open  other: the original keeps the loop in edi and walks the sibling chain with esi, testing the head
 10087300  open  layout: profile moved the NoCodeGenPass and kind-2 checks into a cold block; this compiler keeps one body and also turns the final opcode test into branchless masking

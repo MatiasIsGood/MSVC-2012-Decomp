@@ -1,3 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10158390  open  94% inline: the original keeps the tuple in edx across the call (whole-program knowledge), so
 101583c0  open  72% schedule: the original's two negations are cold blocks after the returns, reached by js with the common case falling through, and its zero test is a signed jle; no force of this build places them so

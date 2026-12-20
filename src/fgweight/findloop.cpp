@@ -11,8 +11,7 @@ struct LoopExitStruct {
 extern __declspec(thread) unsigned char tls_0[];      // the thread state, read by offset
 
 // The first exit of the thread's list that leaves this loop; 0 when there is none.
-// @ 0x10199320 open 75% layout: the original keeps the loop's test at its top and jumps back to it (a loop the
-// profile left unrotated); this build rotates the loop and so needs no separate zero return
+// @ 0x10199320 forced 0,3,1,2,4,5
 LoopExitStruct *__fastcall WGFindLoop(tagLOOP *loop)
 {
     for (LoopExitStruct *e = *(LoopExitStruct **)&tls_0[0xdc6c]; e; e = e->next) {

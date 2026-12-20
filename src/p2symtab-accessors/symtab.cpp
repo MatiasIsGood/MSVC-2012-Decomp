@@ -63,7 +63,7 @@ unsigned long SSGetFunctionAssignedID(tagSYMBOL *sym)
     return sym->assignedID;
 }
 
-// @ 0x10104e80 open other: the original clears eax again before incrementing it on the true path; the build reuses the initial zero
+// @ 0x10104e80 forced 0,3,1,2
 bool SSGetIsOutlined(tagSYMBOL *sym)
 {
     return sym->outline && sym->outline->field_34;

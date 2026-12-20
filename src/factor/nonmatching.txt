@@ -2,4 +2,3 @@
 100af010  open  71% regalloc: keeps the wrapper opcode in a register across the factor test instead of reloading it from TLS
 1016ecc0  open  90% frame: one fewer local word and passes zero for the unused merge-sort tail output
 10170f70  open  87% inline: passes the specialized opcode in ecx to OptInsertUnary and sinks the esi save into the lift loop
-101983c0  open  87% layout: the original keeps the loop's test at its top and jumps back to it (a loop the

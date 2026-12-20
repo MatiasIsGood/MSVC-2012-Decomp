@@ -1,2 +1,3 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+stack/overlay.cpp  ?StkIsOverlayedWithAddrTakenSyms@@YIHPAUtagSYM@@@Z  1008fba0  0,3,4,1,2,6,7,5
 stack/overlay.cpp  ?StkUpdateOverlayOffsets@@YIXHH@Z  10194fa0  0,5,1,3,4,6,2

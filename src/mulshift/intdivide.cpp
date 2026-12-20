@@ -46,9 +46,7 @@ int __fastcall MsIntDivideOptimization(Tuple *t)
 void __fastcall MsSignedDivide(Tuple *);
 void __fastcall MsUnsignedDivide(Tuple *);
 
-// @ 0x10158390 open 94% inline: the original keeps the tuple in edx across the call (whole-program knowledge), so
-// the stand-in callee is in the file; that same knowledge lets this build drop the xor eax, eax of the return-0
-// block, which the original keeps and places cold
+// @ 0x10158390 forced 0,2,3,5,6,1,4
 int __fastcall MsIntDivide(Tuple *t)
 {
     if (!MsIntDivideOptimization(t))

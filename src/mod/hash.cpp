@@ -19,7 +19,7 @@ unsigned long __fastcall ModHashName(const char *name)
     return hash;
 }
 
-// @ 0x100ff890 open 93% other: as ModHashName: speed on gives the loop's instructions, and the null-name exit lacks its own xor and ret
+// @ 0x100ff890 forced 0,2,3,4,6,7,1,5
 unsigned long __fastcall ModHashFileName(unsigned short *name)
 {
     unsigned long hash = 0;

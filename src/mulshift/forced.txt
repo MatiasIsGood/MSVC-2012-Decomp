@@ -1,3 +1,4 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 mulshift/opmulltcg.cpp  ?MsOpmul@@YIHPAVTuple@@@Z  1004da60  0,1,2,3,7,8,4,5,6
+mulshift/intdivide.cpp  ?MsIntDivide@@YIHPAVTuple@@@Z  10158390  0,2,3,5,6,1,4
 mulshift/findlea.cpp  ?MsFindLea@@YI?AW4MulOp@@_J@Z  10195f00  0,1,9,11,2,3,7,4,5,6,8,10
