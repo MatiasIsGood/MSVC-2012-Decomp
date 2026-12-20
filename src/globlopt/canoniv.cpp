@@ -17,7 +17,7 @@ struct CanonSym {
     CanonIVHolder *canon;
 };
 
-// @ 0x101a69a0 open regalloc: the compiler swaps edx and ecx for the second symbol's record and its tuple; the rest agrees.
+// @ 0x101a69a0 forced 0,2,4,5,6,7,8,1,3; reg _h2$1 edx
 int __fastcall LoptGetCanonIV(tagLOOP *loop, tagSYM *sym, Tuple **p1, Tuple **p2, Tuple **p3)
 {
     CanonIVHolder *h = ((CanonSym *)sym)->canon;

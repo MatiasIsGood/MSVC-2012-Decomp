@@ -2,7 +2,6 @@
 10048330  open  81% regalloc: forcing the original condition into bl still folds the copy to dl and drops the one-bit mask on sense
 10048ab0  open  100% inline: MakeLabelRef still gets a zero in edx and ebx is saved only on the ordinary branch path
 10048b10  open  90% regalloc: label stays in esi and branch in edi instead of edi and edx
-10048b60  open  89% schedule: intrinsic memset restores rep stosd but edi is saved and restored only on the free-list path
 1004b660  open  96% inline: CopyOneUnique ignores its second argument in the original; both calls here clear edx
 1004cb70  open  82% frame: no local word, so Free is a tail jump; edx reloaded for RemoveMemRefRegs
 1004cd20  open  86% regalloc: separate kind shifts but the seed stays in eax instead of esi and both masks use test

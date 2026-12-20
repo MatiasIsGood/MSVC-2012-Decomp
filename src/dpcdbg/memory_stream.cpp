@@ -70,7 +70,7 @@ long __stdcall CMemoryIStream::Stat(tagSTATSTG *st, unsigned long)
     return 0;
 }
 
-// @ 0x1023fb30 open
+// @ 0x1023fb30 forced 0,1,3,2,4; speed off
 long __stdcall CMemoryIStream::QueryInterface(const _GUID &riid, void **ppv)
 {
     if (!IsEqualGUID(riid, IID_IStream) && !IsEqualGUID(riid, IID_IUnknown)) {

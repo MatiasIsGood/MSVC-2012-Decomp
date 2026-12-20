@@ -82,7 +82,7 @@ tagSYMBOL *GetSymbolSegment(tagSYMBOL *seg)
     return seg;
 }
 
-// @ 0x101b0a10 open layout: forcing sym into ecx and order 0,2,4,1,3 leaves the second kind branch inverted
+// @ 0x101b0a10 forced 0,2,4,1~,3; reg _sym$1 ecx
 tagSYMBOL *EmitGetSsrFromKey(unsigned long key)
 {
     tagSYMBOL *sym = symlook(key, tls_850);
