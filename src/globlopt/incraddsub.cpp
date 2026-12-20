@@ -34,9 +34,8 @@ Tuple *LoptFindIncrementAddSub(tagSYM *sym)
     Tuple *sub = ((AddSubHead *)add)->candidate;
     if (sub->opcode != 0x52c && sub->opcode != 0x52d)
         return 0;
-    if (Tuple::CmpLeafs(((LeafFields *)sub)->dst, ((LeafFields *)add)->src))
-        return 0;
-    if (Tuple::CmpLeafs(((LeafFields *)add)->dst, ((LeafFields *)sub)->src))
+    if (Tuple::CmpLeafs(((LeafFields *)sub)->dst, ((LeafFields *)add)->src) ||
+        Tuple::CmpLeafs(((LeafFields *)add)->dst, ((LeafFields *)sub)->src))
         return 0;
     return sub;
 }
