@@ -79,17 +79,4 @@ void MTDependencyGraph::MarkForInstantiation(tagSYMBOL *sym)
         MarkEdgeCompleted(0, sym);
 }
 
-// @ 0x100f2b70 layout
-bool MTDependencyGraph::MarkFirstInitializerReady()
-{
-    tagSYMBOL *entry = FindNextEntryMarkedForInstantiation(first);
-    if (entry) {
-        if (entry->pendingEdges != 1) {
-            assert(L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\mtdependency.cpp", 289);
-            __assume(0);
-        }
-        MarkEdgeCompleted(0, entry);
-        return true;
-    }
-    return false;
-}
+bool MTDependencyGraph::MarkFirstInitializerReady();

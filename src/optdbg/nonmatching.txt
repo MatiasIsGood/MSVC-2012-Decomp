@@ -32,7 +32,6 @@
 101dcbf0  open  -
 101dccc0  open  regalloc: the compiler uses esi instead of a stack frame, and test al instead of and eax
 101dcce0  open  regalloc: one load uses [esi+0xc] instead of [edx+0xc] where both hold the same value
-101dcd70  open  100% frame: only the push of esi differs (the original pushes it in the prologue, this build after the early exit: profile delayed push)
 101dce40  open  -
 101dcf00  open  schedule: the compiler hoists the load of field_6 ahead of the shifts and combines (v>>17)<<4 into (v>>13)&0xfff0
 101dcf90  open  -

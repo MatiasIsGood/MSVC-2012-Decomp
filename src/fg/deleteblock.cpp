@@ -42,7 +42,7 @@ void __fastcall GrDeleteEdge(tagGRAPH *, tagGRAPHEDGE *);
 void __fastcall GrDeleteNode(tagGRAPH *, tagGRAPHNODE *);
 void __fastcall BvFreePbv(tagBV *);
 
-// @ 0x100b70d0 open layout: the tail reloads func->graph in a different order and places the cold BvFreePbv block elsewhere
+// @ 0x100b70d0 forced 0,1,2,4,5,6,7,8,3~; frame align pad
 void __fastcall FgDeleteBlock(tagFUNC *func, tagBLOCK *block)
 {
     Tuple *last = block->last;

@@ -1,4 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1011ab50  open  84% regalloc: forcing local to ebx, param to edi and the block and symbol to esi and edx recovers the frame; the two offset loops still allocate the adjustment differently
 101e6720  open  other: the bitvector-copy and chunk-walk details have not been reconstructed byte-exactly
 101e6830  open  other: the 620-byte name-formatting decision tree has not been reconstructed
 101e6aa0  open  other: the iltype argument passing and newnametab argument list have not been reconstructed byte-exactly

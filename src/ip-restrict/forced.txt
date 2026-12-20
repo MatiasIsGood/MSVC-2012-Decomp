@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+ip-restrict/bottom_up.cpp  ?RunAfterBottomUpPass@InterProceduralRestrictAnalysis@@YIXXZ  10136930  frame align pad
 ip-restrict/pending.cpp  ?SymbolRestrictnessPending@InterProceduralRestrictAnalysis@@YI_NPAUtagSYMBOL@@@Z  10136c50  0,3,4,1,2
 ip-restrict/dependencies.cpp  ??$Allocate@$0CN@VParameterPreservesRestrictnessNode@InterProceduralRestrictAnalysis@@AAPAUtagSYMBOL@@AAH@@YIPAVParameterPreservesRestrictnessNode@InterProceduralRestrictAnalysis@@AAPAUtagSYMBOL@@AAH@Z  10137270  0,1,3,2
 ip-restrict/dependencies.cpp  ??$Allocate@$0CN@VRestrictToRestrictDependencyEdge@InterProceduralRestrictAnalysis@@AAPAVRestrictnessNode@2@AAPAV32@@@YIPAVRestrictToRestrictDependencyEdge@InterProceduralRestrictAnalysis@@AAPAVRestrictnessNode@1@0@Z  101372f0  0,1,3,2

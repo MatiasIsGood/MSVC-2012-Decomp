@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100850e0  open  schedule: with the link moved cold, the state reset still precedes the stack head store
 10098370  open  56% other: signed bucket index uses shifts and masking instead of idiv by 32
-100996c0  open  78% layout: order 0,1,4,6,5,2,3 still shares the final return and moves ecx before incrementing edx
 1009b2b0  open  frame: the build omits the stack word and loads the initial state before testing it
 10182ba0  open  other: the compiler replaces signed remainder by 32 with masking and sign correction even with speed forced off; the original uses idiv
 101a2bc0  open  90% regalloc: keeps the predecessor address in edi and spills the pop tuple instead of the address

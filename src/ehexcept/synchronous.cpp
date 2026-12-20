@@ -5,7 +5,7 @@ struct tagFUNC {
 extern __declspec(thread) int tls_123f4, tls_db34;
 int EhSyncWalk(tagFUNC *, int);
 
-// @ 0x100996c0 open 78% layout: order 0,1,4,6,5,2,3 still shares the final return and moves ecx before incrementing edx
+// @ 0x100996c0 forced 0,1,4,6,5,2,3~; frame align pad
 void EhSynchronousCleanup(tagFUNC *func)
 {
     if ((func->flags & 0x200000) &&

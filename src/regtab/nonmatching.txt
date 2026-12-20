@@ -1,0 +1,2 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10093cb0  open  50% inline: LTCG tail-calls getmem; forcing padding restores the call but not the null-result branch

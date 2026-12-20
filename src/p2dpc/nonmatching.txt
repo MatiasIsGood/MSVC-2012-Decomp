@@ -35,7 +35,7 @@
 1022ac80  open  schedule: the compiler moves the load of the tree pointer past the pair stores, the original loads it first
 1022acc0  open  other: needs the array allocations and the AddressOfPhase1 calls
 1022afd0  open  other: needs the thread-local state and symbol-table walk
-1022b360  open  94% regalloc: set iterator homes and the dependency and tag walks differ
+1022b360  open  96% regalloc: set iterator homes and the dependency and tag walks differ
 1022c110  open  regalloc: the original keeps a in edi and b in esi; the build uses esi and edx
 1022c160  open  regalloc: original keeps this in edx and uses a memory copy for the map value; this build uses different registers.
 1022c3b0  open  other: needs CFInfo layout and the dominance/tree helper calls
@@ -48,7 +48,7 @@
 1022d340  open  regalloc: original keeps this in edi and sym in esi; this build uses different registers.
 1022d3c0  open  other: the multiple stack arguments and the recursive call differ in ordering from the original
 1022d470  open  schedule: the original hoists one add ecx,0x18 into the middle branch and keeps another at the merge; the build emits just one
-1022d4b0  open  86% inline: statement helpers, memory operation arguments and block traversal spills differ
+1022d4b0  open  89% inline: statement helpers, memory operation arguments and block traversal spills differ
 1022e290  open  other: needs the buffer-list walk and exact TextBuffer appends
 1022e420  open  other: needs the ptrInfo map and interface-class emission
 1022e820  open  other: needs the interface declarations and string globals
@@ -107,8 +107,7 @@
 10236ef0  open  schedule: TLS reads are ordered fs:[0x2c] then __tls_index in the original, reversed here; the limit compare also uses a register constant.
 10237030  open  83% other: whole body; original drops the unused bool argument to FgBuildFlowGraphMinimal under LTCG and orders tls_dccc before tls_dcbc
 10237160  open  regalloc: original keeps curTuple in ecx with push/pop save; this build uses eax. 91 vs 95 bytes, logic and offsets match.
-102371c0  open  regalloc: original keeps the result in esi with ebx saved; this build uses eax directly and shares return points differently.
-10237230  open  regalloc: the original saves `this` on the stack (push ecx) and reloads it after the calls
+102371c0  open  98% layout: with the order 0,1,2,3,4,7,8,9,10,5,6 forced only the prologue push of ebx differs (this build delays it into block 7, codegen.md Open)
 102372d0  open  other: the original passes the type through a stack slot and returns via a register, this build pushes directly
 10237300  open  other: needs the thread-local symbol flags and their exact offsets
 10237930  open  regalloc: the original keeps the result in edx and the type bits in ecx; this build swaps them

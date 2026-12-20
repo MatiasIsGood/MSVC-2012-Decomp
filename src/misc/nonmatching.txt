@@ -17,6 +17,7 @@
 10171b90  open  88% frame: whole body; original saves esi after the early null/align exit and places the kind==6 check after kind==2
 1017f8f0  open  other: the original reserves both trailing p2type arguments with push ecx instead of passing explicit zeros
 1018ece0  open  84% other: whole body; original relies on LTCG dropping MscQuestionToAbs's unused edx argument (omits saving edx in edi)
+10193300  open  81% regalloc: spilling def with last in esi, sym in edi and frame padding recovers the frame; the kind mask uses test al and the opcode is cached in a register
 1019ce60  open  frame: the original realigns esp to eight bytes before pushing the symbol arguments
 1019d3d0  open  schedule: forcing 0,3,4,1,2 leaves and esi,ecx before the last subtraction instead of and ecx,esi after masking the remainder
 101b59f5  open  other: a compiler-generated SEH epilogue, not expressible in C++
