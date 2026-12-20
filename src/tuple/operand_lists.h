@@ -19,6 +19,9 @@ public:
     static void Free(Tuple *);
     static void AppendSrcMemRefRegs(Tuple *, Tuple *);
     static void RemoveMemRefRegs(Tuple *, Tuple *);
+    static Tuple *AppendMemRefReg(Tuple *, Tuple *);
+    static Tuple *InsertAfterLeaf(Tuple *, Tuple *, Tuple *);
+    static Tuple *UnlinkDst(Tuple *, Tuple *);
     static void UnlinkMemRefRegs(Tuple *, Tuple *);
     static Tuple *UnlinkSrc(Tuple *, Tuple *);
     static void RemoveSrc(Tuple *, Tuple *);
