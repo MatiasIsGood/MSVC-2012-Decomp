@@ -59,7 +59,6 @@
 101a5530  open  regalloc: the original keeps the masked size as a 16-bit value in dx and saves esi at the start of the second block; this build zero-extends size into edx (extra movzx) and saves esi after the null test
 101a6260  open  regalloc: the original keeps the loop block in edi and computes its range with lea edx+0x1c; this build reloads the block into a different register and orders the stores differently
 101a62d0  open  regalloc: the original keeps the loop block in ebx and the use/def range in esi/edi and pushes ebx as a call argument; this build recomputes the range from ecx and rotates the registers
-101a6330  open  100% schedule: the original keeps the symbol in edx across both Find calls and tests the loop condition at the top
 101a6480  open  regalloc: the build spills the regenerated tuples in a different order; the original keeps the candidate in ebx and reuses [ebp-0x10] as the return value
 101a65e0  open  schedule: the original keeps the TLS base in edi, the start in esi and the end in ebx; the build reloads the base and rotates the loop into a bottom test.
 101a69a0  open  regalloc: the compiler swaps edx and ecx for the second symbol's record and its tuple; the rest agrees.

@@ -49,6 +49,7 @@ tuple/hash.cpp  ?RefTIHashTabFunc@@YIKK@Z  101e7310
 tuple/copy.cpp  ?CopyList@Tuple@@SIPAV1@PAV1@@Z  101e73e0
 tuple/ops.cpp  ?FindAnAdjacentLabel@Tuple@@SIPAV1@PAV1@@Z  101e7490
 tuple/list.cpp  ?FindNextInstrSegment@Tuple@@SIPAV1@PAV1@@Z  101e74b0
+tuple/finduse.cpp  ?FindNextUseBB@Tuple@@SIPAV1@PAV1@PAUtagSYM@@@Z  101e74d0  ltcg
 tuple/ops.cpp  ?FindPrevBB@Tuple@@SIPAV1@PAV1@E@Z  101e7500
 tuple/ops.cpp  ?FindPrevPragmaEBB@Tuple@@SIPAV1@PAV1@@Z  101e7520
 tuple/reguse.cpp  ?FindRegUseBB@Tuple@@SIPAV1@PAV1@PAUtagSYM@@PAPAV1@@Z  101e75d0
