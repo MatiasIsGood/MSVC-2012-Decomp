@@ -14,7 +14,6 @@
 100b2b10  open  layout: the original places the flag-setting and NB-ref blocks after the loop; the build emits them in path order
 100b2e60  open  regalloc: the build hoists the TLS load and uses different registers for t and sym
 100b53a0  open  other: the build folds the kind dispatch into a jump table and keeps the branch-label result in registers; the original's cold FgPragmasMatch path and the FgMdMatchSimpleInstrs tail are present but placed differently
-100b70d0  open  layout: the tail reloads func->graph in a different order and places the cold BvFreePbv block elsewhere
 100b71c0  open  layout: the original keeps the loop-numbering and pogo blocks out of line; the build emits them inline with different stack slots
 100b7280  open  layout: the original moves the PGO field copy and the fresh-arc allocation into cold blocks and uses six stack words; the build keeps both inline
 101068b0  open  other: the build merges the two node-allocation paths and the cold Pogo hook is reached directly; the original keeps [ebp-8]/[ebp-4] and two separate allocation blocks
@@ -36,7 +35,6 @@
 1016c070  open  other: the build keeps the two interference lists in registers and merges the two DAG-node passes; the original uses [ebp-0x14]/[ebp-0x10] and separate loops
 10178800  open  layout: the original splits the two merge loops into profile-ordered cold blocks; the build keeps them inline
 101788f0  open  regalloc: the original spills t2 to [ebp-4], keeps the kind in bl and keeps a top-tested scan; the build keeps t2 in ebx and rotates the scan loop
-10178a60  open  schedule: the original pushes ebx first and loops back to the load; the build tests the head at the top of the loop
 10178ac0  open  layout: the original keeps the count block and the getmem path out of line; the build emits them inline with two stack words
 10178bb0  open  layout: 60 bytes of the original are in a cold piece, and the branch-opcode tests are rearranged there
 1017d6d0  open  layout: 60 bytes of the original are in a cold piece; the branch-opcode tests are rearranged there

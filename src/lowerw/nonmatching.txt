@@ -34,7 +34,6 @@
 101b27f0  open  other: the original switches on a metadata signature byte through a byte table and compares the result with the per-type table g_103f9c68; its rare blocks are moved to the cold area
 101b36f0  open  layout: most of the body lives in the cold area; the compiler must place those blocks
 101b41a0  open  other: a 415-byte profile-driven function with two BV liveness passes and a cold area; not reduced to source
-101b4350  open  frame: original reserves a dead push ecx / pop ecx slot and makes a full call; build drops it and tail-calls.
 101b4550  open  other: a 295-byte profile-driven switch with a cold area and metadata lookups; not reduced to source
 101f2340  open  layout: this is a static table initializer emitted as a constructor
 101f2390  open  frame: the original is a large liveness pass over a basic-vector (tagBV)

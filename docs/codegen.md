@@ -179,6 +179,15 @@ The check compares mangled names, so a callee declared with other types is a dif
   such a local, 117 are byte-exact with `pad` alone and 18 more with the block order forced too
   (`prove_layout.py ADDRESS --with frame:align=pad`). `frame align pad` counts for a
   `forced` marker, `frame align on` does not (AGENTS.md, *The unused stack slot*).
+
+  The padding also decides where registers are saved. This compiler delays `push esi` past an early exit that doesn't
+  need it, and ends that exit with a `ret` of its own, but never in a function whose stack it keeps aligned
+  (`MdmCanShrinkWrap` of the x86 compiler, traced by c2scope). So when the original saves everything in its prologue and
+  this build doesn't, look for the `push ecx` and force the padding: that alone makes `CDbgInfoGenerator::MergeSymList`
+  (0x101dcd70), both `RunAfterBottomUpPass` (0x10136930, 0x1013a890), `RgnAddErrorTargets` (0x101a2e70) and
+  `ItfAddBvToPasBvPairs` (0x101cc7d0) byte-exact, and with the block order `OutputToStdErr` (0x101942a0),
+  `NColRemovePlaceholders` (0x1018a510) and `FactUseCounts` (0x10189a50). Open: some originals save everything in the
+  prologue and have no padding (`GdfRemoveArtificialAssigns`, 0x1009c020).
 * In `ThrownExceptionSolver::FinalizeNode` (`0x10138780`), aligning the local `CollectDeadCatchesVisitor`
   to eight bytes produced `and esp, -8` and esp-relative accesses instead of `[ebp - 8]` and `[ebp - 4]`.
   The ordinary `ltcg /Ob1` build then matched.
@@ -248,12 +257,6 @@ The check compares mangled names, so a callee declared with other types is a dif
   `ecx`. An extern declaration under `// build: ltcg` did not do it.
 * Not reproduced: a `kind == 3 || kind == 2` test whose second compare sits in a cold block (`cmp al, 2`) in
   `ItfManagedParseObjectField`; `||` gives it inline, `case 3: case 2:` gives `sub al, 2 / cmp al, 1 / ja`.
-* The original pushes a callee-saved register in its prologue where this build delays the push past an early exit and
-  ends that exit with a `ret` of its own: `NColRemovePlaceholders` (0x1018a510), `GdfRemoveArtificialAssigns`
-  (0x1009c020), `ItfAddBvToPasBvPairs` (0x101cc7d0), and the same in `FactUseCounts` (0x10189a50), `RgnAddErrorTargets`
-  (0x101a2e70) and `GoptSingleUseCpropDef` (0x101a7ba0). With the block order forced it is the only difference in the
-  first. `speed:on` changes nothing there, and no spelling of the loop changed it. It is the profile's doing: c2force's
-  `counts` line replays one (c2scope after its pin), and `counts entry=1000 fill L2=1/999` on `GoptSingleUseCpropDef`
-  puts `push esi` and `push edi` back in the prologue (registers and block order still differ after it). The merge of two
-  returns is the profile's too: `PogoMdExceptProbeLoc` (0x1021d980) is byte-exact with `counts entry=1000 fill`. The
-  project does not count that line yet.
+* The original merges two returns that this build keeps apart, and a replayed profile does the same:
+  `PogoMdExceptProbeLoc` (0x1021d980) is byte-exact with c2force's `counts entry=1000 fill`, a line the project does not
+  count yet.

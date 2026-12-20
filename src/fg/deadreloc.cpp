@@ -11,7 +11,7 @@ struct RelocLabel {
 
 extern __declspec(thread) RelocLabel *tls_dc5c;
 
-// @ 0x10178a60 open schedule: the original pushes ebx first and loops back to the load; the build tests the head at the top of the loop
+// @ 0x10178a60 forced 0,5,1,2,3,4~; frame align pad
 void __fastcall FgRemoveDeadRelocatedLabels()
 {
     while (tls_dc5c) {
