@@ -78,7 +78,7 @@ char *__fastcall getmem(unsigned pool, unsigned size);
 int __fastcall FbvTestBit(void *bv, void *bit);
 void __fastcall SsaRemoveAllUses(Tuple *t);
 void __fastcall SsaBuildIndirBvs(tagFUNC *func);
-bool __fastcall SsaIsIndirRangeChecked(Tuple *t, tagBLOCK *block, unsigned value, bool flag);
+bool __fastcall SsaIsIndirRangeChecked(tagFUNC *func, tagBLOCK *block, unsigned value, int flag);
 void __fastcall SsaAllocateForwardVects();
 void __fastcall SsaFillForwardVects(tagFUNC *func);
 void __fastcall InsertAfter(Tuple *where, Tuple *t);
@@ -142,10 +142,10 @@ void __fastcall SsaOptRangeCheck(tagFUNC *func)
     SsaBuildIndirBvs(func);
     p = (RangeEntry *)tls_114bc;
     while (p) {
-        bool checked = SsaIsIndirRangeChecked(p->tuple, (tagBLOCK *)p->field_8,
-                                              p->field_c, p->field_10 != 0);
-        unsigned char mask = ((unsigned char)checked ^ p->tuple->tail[5]) & 1;
-        p->tuple->tail[5] ^= mask;
+        Tuple *tup = p->tuple;
+        tup->tail[5] ^= (SsaIsIndirRangeChecked(func, (tagBLOCK *)p->field_8,
+                                                p->field_c, p->field_10)
+                         ^ tup->tail[5]) & 1;
         p = p->next;
     }
 }
