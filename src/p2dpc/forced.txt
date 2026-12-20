@@ -15,6 +15,7 @@ p2dpc/rules.cpp  ?GenDisabledRules@HLSLEmitter@@AAEXXZ  1022f730  frame align pa
 p2dpc/gendouble.cpp  ?GenDoubleAssignRhs@DPCCodeEmitter@@IAEXPAVTuple@@@Z  1022f890  frame align pad
 p2dpc/dwordoffset.cpp  ?GenDwordOffset@DPCCodeEmitter@@IAEXPAVTuple@@I@Z  1022fa50  frame align pad
 p2dpc/physicalid.cpp  ?GenGetPhysicalId@DPCCodeEmitter@@IAEXPAVTuple@@@Z  102302e0  frame align pad
+p2dpc/offset.cpp  ?GenOffset@DPCCodeEmitter@@IAEXPAVTuple@@I@Z  102316e0  frame align pad
 p2dpc/hlsl_emit.cpp  ?GenReadDouble@DPCCodeEmitter@@IAEXPAVTuple@@0@Z  102323e0  frame align pad
 p2dpc/genreinterp.cpp  ?GenReinterpreter@DPCCodeEmitter@@IAEXVTupleType@@@Z  102326d0  0,1,2,3,4,5,6,7,8,19,20,9,10,11,12,13,14,15,16,17,18
 p2dpc/types.cpp  ?GenShortVectorType@DPCCodeEmitter@@IAEXW4BASE_TYPE_ID_TYPE@@I@Z  10232760  frame align pad

@@ -40,18 +40,35 @@ void __fastcall PogoAnnotateCase(Tuple *t, __int64 a, __int64 b, __int64 c)
     ann->c = c;
 }
 
-// @ 0x10204c10 open frame: the original uses a push ebp/leave frame and a movzx word test, the build narrows it to a byte test
+#pragma pack(push, 1)
+struct LabelInfo {
+    char field_0[4];
+    int field_4;
+    char field_8[0x3f];
+    unsigned short flags;
+};
+#pragma pack(pop)
+struct LabelUse {
+    char field_0[4];
+    LabelUse *next;
+    char field_8[8];
+    Tuple *tuple;
+};
+// @ 0x10204c10 forced reg u ecx; reg v edx; reg w eax
 int __fastcall PogoLabelNeedsExceptProbe(Tuple *t)
 {
-    Tuple *info = *(Tuple **)&t->field_2c;
-    if (*(int *)((char *)info + 4) == 0 ||
-        !((*(unsigned short *)((char *)info + 0x47)) & 1))
+    LabelInfo *info = (LabelInfo *)t->field_2c;
+    if (!info->field_4)
         return 0;
-    for (Tuple *u = t->src; u; u = u->next) {
-        Tuple *v = *(Tuple **)&u->type;
-        if (*(unsigned char *)((char *)v + 0xc) == 0x1d) {
-            Tuple *w = *(Tuple **)((char *)v + 0x1c);
-            if (w && *(int *)((char *)w + 8) == 0x551)
+    unsigned enabled = info->flags & 1;
+    __assume(enabled <= 1); // Preserve the word load and masked value.
+    if (!enabled)
+        return 0;
+    for (LabelUse *u = (LabelUse *)t->src; u; u = u->next) {
+        Tuple *v = u->tuple;
+        if (v->kind == 0x1d) {
+            Tuple *w = (Tuple *)v->block;
+            if (w && w->opcode == 0x551)
                 return 1;
         }
     }

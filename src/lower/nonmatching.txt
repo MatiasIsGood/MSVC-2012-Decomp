@@ -19,7 +19,6 @@
 1014d410  open  regalloc: the original keeps the tuple in edi, the operand bits in esi and the 0xfff mask in ebx across LoDivBody; every source form here assigns those three values to other registers and moves the rare bits-1 block to the cold area
 1014d4a0  open  other: the original has three intertwined loops over the divisor symbol and keeps the sign test in the cold area; this build expresses the same checks with a single helper and different branches
 1014dfb0  open  other: the original walks each instruction of the function with a security cookie and three shape-dependent conversion tails; this build expresses the same conversions with a single pass and no cookie
-10150610  open  regalloc: the original keeps `a` in ebx and the masked type in edi and reserves an extra stack slot; every source form here puts them in the opposite registers and the MakeUnary callback comes out as 0
 10152db0  open  layout: the two base-type-6/7 cases sit in the original's cold area and share their tail; this build leaves them inline and emits a different order of the symbol tests
 10153950  open  regalloc: the original uses edx for the opcode and folds the comparisons into 16-bit tests, with part of the switch in the cold area; this build uses eax and a different block order
 10153fe0  open  layout: the original has two conversion tails chosen by a 16-bit type comparison and keeps the stack frame eight-byte aligned; this build chooses the tails in the opposite order and uses a plain frame
