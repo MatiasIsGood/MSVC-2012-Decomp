@@ -2,6 +2,7 @@
 mdmiscw/freelocals.cpp  ?WvmFreeLocals@@YIXXZ  100f1640
 mdmiscw/thunksegment.cpp  ?WvmChangeNativeToManagedThunkSegment@@YIXPAUtagSYMBOL@@@Z  1014d1c0
 mdmiscw/wvmcheckforlifedef_101f69b0.cpp  ?WvmCheckForLifeDef@@YIXPAVTuple@@0@Z  101f69b0
+mdmiscw/liveondef.cpp  ?WvmComputeLiveOnDef@@YIXPAUtagFUNC@@PAUtagSYM@@@Z  101f6b70  ltcg /Ob1
 mdmiscw/overlay.cpp  ?WvmExtractRegCandidates@@YIPAUtagSYM@@PAU1@PAPAU1@@Z  101f7290
 mdmiscw/loops.cpp  ?WvmGetDefLifetime@@YIPAUtagBV@@PAUtagSYM@@I@Z  101f74b0
 mdmiscw/hash.cpp  ?WvmHashLookupToken@@YIPAUtagSYMBOL@@K@Z  101f7810

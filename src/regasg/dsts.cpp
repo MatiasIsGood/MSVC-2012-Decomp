@@ -2,55 +2,44 @@
 #include "regasg.h"
 
 struct tagBV;
-struct tagSBVNEXTPOS { char data[12]; };
+struct tagSBVNEXTPOS { void *node; unsigned bits[2]; };
 unsigned long __fastcall SbvNextEx(tagBV *, tagSBVNEXTPOS *);
 tagSYM *__fastcall RegFindAssignedReg(tagSYM *);
 tagSYM *__fastcall RegAssign(Tuple *, Tuple *);
-tagSYM *__fastcall RegGetSubReg(tagSYM *, unsigned, unsigned, unsigned);
+tagSYM *__fastcall RegGetSubReg(tagSYM *, int, int);
 void __fastcall RegFixConflict(Tuple *, unsigned long);
 
-// @ 0x101e2dd0 open other: the 0xa case keeps `SbvNextEx` walking until -1 after fixing a conflict, and the
-// compiler keeps `t` and the TLS state in different stack slots; the source below is functionally faithful
+// @ 0x101e2dd0 open 90% regalloc: sparse bit index in eax and early destination test
 void __fastcall RegAssignDsts(Tuple *t)
 {
-    REGSTATE *st = &tls_0;
-    for (Tuple *u = *(Tuple **)((char *)t + 0x34); u; u = u->next) {
-        if (u->kind == 1) {
-            tagSYM *sym = (tagSYM *)u->field_28;
+    for (Tuple *u = t->dst; u; u = u->next) {
+        if (u->kind == KIND_REG) {
+            tagSYM *sym = u->reg;
             if (sym->field_8 == 1) {
                 tagSYM *cls = (tagSYM *)sym->field_c;
                 unsigned long reg = cls->field_20;
                 if (reg < 0x160) {
-                    tagSYM *held = st->regmap[reg];
-                    if (held && held->field_8 == 3 && held->field_18) {
+                    tagSYM *held = tls_0.regmap[reg];
+                    if (held && held->field_8 == 3 && held->field_18)
                         RegFixConflict(t, reg);
-                        cls = (tagSYM *)sym->field_c;
-                    }
-                    tagSYM *dst = (tagSYM *)u->field_24;
-                    if (dst->field_8 != 1)
-                        st->regmap[reg] = cls;
+                    if (u->sym->field_8 != 1)
+                        tls_0.regmap[reg] = cls;
                 }
             } else {
                 tagSYM *assigned = RegFindAssignedReg(sym);
-                if (assigned == (tagSYM *)st->temp) {
-                    assigned = RegAssign(t, u);
-                    tagSYM *dst = (tagSYM *)u->field_24;
-                    unsigned long wide = dst->field_28 * 8;
-                    unsigned long narrow = (*(unsigned short *)((char *)u + 0x10) & 0xfff) * 8;
-                    u->field_28 = (int)RegGetSubReg(assigned, 0, narrow, wide);
-                }
+                if (assigned == (tagSYM *)tls_0.temp)
+                    assigned = RegAssign(u, t);
+                int size = (unsigned short)u->type.bits & 0xfff;
+                u->reg = RegGetSubReg(assigned, size * 8, u->sym->field_28 * 8);
             }
         } else if (u->kind == 0xa) {
-            tagBV *bv = *(tagBV **)((char *)u + 0x24);
             tagSBVNEXTPOS pos;
-            for (unsigned long reg = SbvNextEx(bv, &pos); reg != -1; reg = SbvNextEx(0, &pos)) {
+            tagBV *bv = (tagBV *)u->field_24;
+            for (unsigned long reg = SbvNextEx(bv, &pos); reg != -1UL; reg = SbvNextEx(0, &pos)) {
                 if (reg < 0x160) {
-                    tagSYM *held = st->regmap[reg];
-                    if (held && held->field_8 != 1) {
+                    tagSYM *held = tls_0.regmap[reg];
+                    if (held && held->field_8 != 1)
                         RegFixConflict(t, reg);
-                        while (SbvNextEx(0, &pos) != -1)
-                            ;
-                    }
                 }
             }
         }

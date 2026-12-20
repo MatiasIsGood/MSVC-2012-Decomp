@@ -1,9 +1,6 @@
 // PointsToAnalysis: address-of propagation and preprocessing passes.
 #include "fleet/p2dpc_main.h"
 
-// @ 0x10237ac0 open other: needs SymWalkFunction/GetSymHLSLArraySize and exact helpers
-void PointsToAnalysis::WalkSrcs(tagSYM *, Tuple *, int, int) {}
-
 // @ 0x1022acc0 open other: needs the array allocations and the AddressOfPhase1 calls
 void PointsToAnalysis::AddressOfPropagation() {}
 
@@ -20,4 +17,3 @@ void PointsToAnalysis::ReplaceMemsetMemcpy(Tuple *) {}
 
 // @ 0x102356d0 open other: needs the thread-local list walk and symbol flag updates
 void PointsToAnalysis::Preprocess() {}
-

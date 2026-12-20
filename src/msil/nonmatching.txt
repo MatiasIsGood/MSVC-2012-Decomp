@@ -6,7 +6,6 @@
 101fa100  open  regalloc: the binary-operator opcode selection uses a chain this build does not reproduce
 101fa220  open  other: the fixup-list walk and label lookup are not fully reconstructed
 101fa2e0  open  other: the boxed-type constant and the runtime helper call are not fully reconstructed
-101fa440  open  other: the metadata scan that builds the label-offset list is not fully reconstructed
 101fa600  open  other: the local-symbol table construction is not fully reconstructed
 101fa800  open  -
 101fa890  open  91% regalloc: decode state spills and case layout differ, unused helper arguments inferred
@@ -30,7 +29,7 @@
 101fd980  open  -
 101fd9e0  open  -
 101fda40  open  regalloc: the original keeps the base in eax and the found index in edx, the build uses edi/eax
-101fdaf0  open  other: the fixup-list walk and target-label lookup are not fully reconstructed
+101fdaf0  open  97% frame: padding and duplicated insertion link load
 101fdc80  open  other: 1608-byte MSILInit; PE/CLI header layouts and Win32 import thunks unknown
 101fe2d0  open  -
 101fe370  open  other: the RVA-map record layout and the global base pointer are not fully reconstructed

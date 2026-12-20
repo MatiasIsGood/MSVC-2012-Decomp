@@ -89,7 +89,7 @@
 101d2030  open  layout: loop rotated, loop argument kept in esi
 101d20a0  open  other: not attempted yet
 101d2100  open  other: not attempted yet
-101d2380  open  other: not attempted yet
+101d2380  open  94% frame: four-byte padding and different operand walk registers
 101d2570  open  regalloc: header kept in ecx here, original keeps it in edx with the counter in ecx
 101d2640  open  other: not attempted yet
 101d26d0  open  other: not attempted yet
