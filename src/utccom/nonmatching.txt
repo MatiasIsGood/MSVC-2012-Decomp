@@ -1,12 +1,17 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100f5880  open  87% other: SEH table cannot pair the local filter with the cold filter at 0x102d25f4
 100f5940  open  85% other: unnamed SEH filter at 0x102d24e6; size passed where LTCG pushes ecx
+100f59b0  open  87% other: SEH table cannot pair the local filter with the cold filter at 0x102d274e
 100f5b70  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d26fc
 100f5e30  open  88% other: SEH table filter at 0x102d2615 has no public counterpart
+100f6f00  open  87% other: SEH table cannot pair the local filter with the cold filter at 0x102d2528
 100f7350  open  81% other: the SEH scope table has no public counterpart: the original's handler is sub_102d25b2, a function
 100f73b0  open  86% other: SEH table cannot pair the local filter with the cold filter at 0x102d1ed0
 100f7460  open  82% other: the SEH scope table has no public counterpart: the original's handler is sub_102d2591, a function
 100f74a0  open  83% other: SEH table cannot pair the local filter with the cold filter at 0x102d217c
 100f81b0  open  81% other: the SEH scope table has no public counterpart: the original's handler is sub_102d25d3, a function
+101173f0  open  75% other: SEH filter at 0x102d26db is unpaired and the subtype branches share different output stores
+1011af90  open  78% frame: the original stores a lock pointer and held flag; a scoped guard prevents Find from inlining, and the SEH filter at 0x102d2815 is unpaired
 1011e200  open  81% other: the SEH scope table has no public counterpart: the original's handler is sub_102d2570, a function
 1011e380  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d1eaf
 10187cc0  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d2699
@@ -31,8 +36,10 @@
 10199cb0  open  88% other: the filter and the handler are cold functions without names in the original; here they are funclets of this function, and the state is stored before this is read
 1019aba0  open  88% other: as VirtualAddress above
 1019b2d0  open  89% other: SEH table filter at 0x102d22d9 has no public counterpart
+101a9600  open  92% schedule: layout 0,1,2,4,5,3 with shrinkwrap off, t175 in esi and speed off leaves inc ecx and pop esi swapped
 101ad320  open  89% other: SEH table filter at 0x102d2325 has no public counterpart
 101ad370  open  89% other: SEH table filter at 0x102d27b2 has no public counterpart
+101b2560  open  87% other: SEH table cannot pair the local filter with the cold filter at 0x102d2507
 10224230  open  other: same SEH scope-table mismatch
 10224410  open  95% other: same SEH scope-table mismatch
 10224460  open  other: SEH scope table has no public counterpart; filter funclet is g_10224470
