@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10196b30  open  88% frame: delays saving esi and edi until after testing the module flags
 101977d0  open  68% regalloc: range moves to esi rather than staying in eax and the TLS index uses ecx instead of esi
-101edfc0  open  schedule: the build keeps a guard test at the loop entry; the original jumps to the bottom test
 101ee0a0  open  regalloc: the original keeps the argument in ecx across the call, the build saves it in esi

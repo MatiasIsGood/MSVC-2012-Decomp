@@ -1,3 +1,4 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 vlines/ranges.cpp  ?LinVirtualToLineRange@@YIPAUtagLINERANGE@@K@Z  100c0220  0,1,2,4,5,10,7,6,8,9,11,12,3
 vlines/ranges.cpp  ?LinVirtualToPhysicalExtended@@YIKKPAPAGPAPAUtagSOURCEHASH@@@Z  10194250  0,1,3/2; speed off; headmerge L3#1 off; reg t141 eax; reg t142 eax; reg t143 eax; reg line ebx; reg file edi; reg range esi; reg t140 ecx
+vlines/lines.cpp  ?LinCloneLineMap@@YIXPAPAUtagLINERANGE@@0@Z  101edfc0  shrinkwrap off

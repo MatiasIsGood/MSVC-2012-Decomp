@@ -2,7 +2,6 @@
 1023c7c0  open  other: the build tail-calls the constructor, the original reserves a stack slot and calls it
 1023da00  open  type: constructor with inlined STL allocator calls
 1023dc60  open  type: the two std::map allocator types match, but the D3D singleton conversion
-1023dd80  open  schedule: the original loads eax from [ecx] then compares with [edx], and ends with cmp/sbb/neg for b < o.b; cl 17 always loads [edx] first for the first compare (tried 10 source shapes and /O2).
 1023dda0  open  schedule: same branch-order difference as BytecodeRange::operator<.
 1023df40  open  other: pool-allocator range iteration
 1023e180  open  other: walks function tuples and internal helpers

@@ -44,10 +44,20 @@ Tuple *Tuple::PrependSrc(Tuple *t, Tuple *src)
     return src;
 }
 
-// @ 0x101aa6a0 open 97% other: leaf check uses test eax instead of and eax before the UseLeaf branch
+// Returning the mask by value (rather than a bool) keeps the full-width `and eax, 0xffe`
+// instead of letting the compiler narrow it to `test eax, 0xffe`.
+static __forceinline unsigned LeafKindMask(const Tuple *t)
+{
+    unsigned mask = (1u << t->kind) & 0xffe;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x101aa6a0 forced 0,1,2,4,5/3
 Tuple *Tuple::InsertBeforeSrc(Tuple *t, Tuple *before, Tuple *src)
 {
-    if (src->IsLeaf())
+    if (LeafKindMask(src))
         src = UseLeaf(src);
     if (before == t->src)
         return InsertSrc1(t, src);

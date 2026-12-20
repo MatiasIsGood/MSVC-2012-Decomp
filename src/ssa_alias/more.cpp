@@ -71,7 +71,7 @@ Tuple *__fastcall SsaRewriteAndStoreForward(Tuple *t, Tuple *a, Tuple *b, int ar
 tagOPTRENAME *__fastcall SsaOptCheckAssociateDef(tagOPTRENAME *ren, Tuple *t, Tuple *a, tagBLOCK *block, int arg);
 int __fastcall SsaOptHshLeaf(Tuple *t);
 tagOPTRENAME *__fastcall SsaOptTos(int hash, Tuple *t);
-unsigned __fastcall MapOpcode(unsigned op);
+unsigned long __fastcall MapOpcode(unsigned long op);
 int __fastcall SsaDetermineIndirBucket(Tuple *t);
 int __fastcall SsaOptLookupIndir(Tuple *t, int bucket);
 char *__fastcall getmem(unsigned pool, unsigned size);
@@ -159,7 +159,7 @@ extern __declspec(thread) IndirEntry **tls_1148c;
 extern __declspec(thread) int tls_1149c;
 
 // Look up an indirect tuple, inserting a fresh entry with a new serial number when absent.
-// @ 0x1017bc10 open frame: the original saves esi in the prologue in register order, the build pushes it just before getmem
+// @ 0x1017bc10 forced shrinkwrap off
 int __fastcall SsaOptHshIndir(Tuple *t)
 {
     int bucket = SsaDetermineIndirBucket(t);
@@ -168,12 +168,11 @@ int __fastcall SsaOptHshIndir(Tuple *t)
         return found;
     IndirEntry *e = (IndirEntry *)getmem(0x17, 0xc);
     e->tuple = t;
-    IndirEntry **table = tls_1148c;
-    e->field_0 = (int)table[bucket];
-    int id = ++tls_1149c;
-    e->id = id;
-    table[bucket] = e;
-    return id;
+    e->field_0 = (int)tls_1148c[bucket];
+    ++tls_1149c;
+    e->id = tls_1149c;
+    tls_1148c[bucket] = e;
+    return tls_1149c;
 }
 
 // Drop phi definitions that have no real uses, unlinking their source and destination lists.
@@ -208,7 +207,7 @@ void __fastcall SsaRemoveDeadPhis(tagFUNC *func)
 }
 
 // Rewrite an aliased use, changing the leaf type and opcode of the instruction that reads it.
-// @ 0x1008d6f0 open regalloc: the original keeps the instruction in edi and the new leaf in ebx, the build has them the other way round
+// @ 0x1008d6f0 forced reg _copy$1 ebx; reg _t$1 edi; frame align pad
 Tuple *__fastcall SsaRewriteAliasedUse(Tuple *t, Tuple *b, Tuple *c)
 {
     TupleType type;
@@ -216,15 +215,13 @@ Tuple *__fastcall SsaRewriteAliasedUse(Tuple *t, Tuple *b, Tuple *c)
     copy->set_ssa_DefNo(0);
     copy->field_14 &= ~3;
     copy->prev = c;
-    if (t->opcode == 0x529) {
+    if (t->opcode != 0x529) {
         type = b->type;
         Tuple::ChangeLeafType(copy, type);
     }
-    if (t->opcode == 0x512) {
+    if (t->opcode == 0x512)
         t->opcode = MapOpcode(0x510);
-        Tuple::ReplaceSrc(t, b, copy);
-    }
-    return copy;
+    return Tuple::ReplaceSrc(t, b, copy);
 }
 
 // Blocks are held in a list with a sentinel head: next is the first field, the walk flag is at 0x18.

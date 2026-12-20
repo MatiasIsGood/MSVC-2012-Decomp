@@ -2,4 +2,3 @@
 100541b0  open  regalloc: the build saves esi for the hash instead of adding 8 to the TLS base in edx
 1005fc70  open  regalloc: the hash uses esi rather than eax and the TLS offset folds into the bucket load
 100f5480  open  other: the original pushes ecx for the ignored second argument to SetIsBottomUpSafe; the build pushes 1
-101164b0  open  type: the saturation test uses cmp si,cx instead of widening the snapshot and comparing eax with ecx

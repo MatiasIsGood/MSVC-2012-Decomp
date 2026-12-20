@@ -14,15 +14,15 @@ int __fastcall WpaSymIsUserRestrict(tagSYM *sym);
 int __fastcall WpaSymCanBeRestrict(tagSYM *sym);
 struct tagSYMBOL;
 unsigned __fastcall SSGetIsWpaNoRestrict(tagSYMBOL *scope);
-unsigned __fastcall SbvNext(tagBV *bv);
+unsigned long __fastcall SbvNext(tagBV *bv);
 
-// @ 0x1010e650 open regalloc: the original reloads sym->field_38 into eax then ecx=[eax] before SbvNext and places the return block before the loop block; this build loads ecx directly and puts the return last
+// @ 0x1010e650 forced 0,1,2,5,3,4; reg t143 eax
 unsigned __fastcall ItfGetDummyDefNo(tagSYM *sym)
 {
     unsigned result = ((SymDefInfo *)sym->field_38)->field_4;
     if (WpaSymIsUserRestrict(sym) ||
         (WpaSymCanBeRestrict(sym) && !SSGetIsWpaNoRestrict((tagSYMBOL *)((SymScope *)sym->field_c)->field_4))) {
-        SbvNext(0 ? 0 : *(tagBV **)sym->field_38);
+        SbvNext(0 ? 0 : ((SymDefInfo *)sym->field_38)->field_0);
         unsigned next = SbvNext(0);
         if (next != (unsigned)-1)
             result = next;

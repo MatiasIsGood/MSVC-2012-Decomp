@@ -1,5 +1,35 @@
 // Building the value a loop's induction variable starts from.
-#include "tuple.h"
+
+// The pool argument of Tuple::Copy is a tagMEMPOOL enum in the public symbol, not the int of the shared header.
+enum tagMEMPOOL { MP_HEAP = 0 };
+
+class TupleType {
+public:
+    unsigned bits;
+    TupleType() : bits(0) {}
+    TupleType(const TupleType &other) : bits(other.bits) {}
+};
+
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    int opcode;
+    unsigned char kind;
+    unsigned char flags;
+    unsigned char field_e;
+    unsigned char condition;
+    TupleType type;
+    char pad_14[0x1c];
+    Tuple *src;
+
+    static Tuple *MakeBlock();
+    static Tuple *MakeUnary(unsigned long opcode, TupleType type, Tuple *a, Tuple *b,
+                            void (__fastcall *insert)(Tuple *, Tuple *), Tuple *c);
+    static void InsertListAfter(Tuple *where, Tuple *list);
+    static void Free(Tuple *t);
+    static Tuple *Copy(Tuple *t, tagMEMPOOL pool);
+};
 
 struct tagLOOP;
 unsigned char __fastcall GoptCopyPropagation(Tuple *t);
@@ -19,14 +49,16 @@ struct LoopState {
 };
 extern __declspec(thread) LoopState tls_8;
 
-// @ 0x101597f0 open regalloc: the original computes the TLS pointer in ecx with add ecx,8 and reloads loop->info into eax; the build keeps it in esi and uses edx as the TLS pointer.
+// @ 0x101597f0 forced reg state ecx
 Tuple *__fastcall LoptGetInitValue(Tuple *t, tagLOOP *loop)
 {
     Tuple *block = Tuple::MakeBlock();
     Tuple *u = Tuple::MakeUnary(0x510, t->type, t, t, Tuple::InsertListAfter, block);
-    tls_8.initValue = ((Loop *)loop)->info->value;
+    LoopState *state = &tls_8;
+    __assume(state != 0);
+    state->initValue = ((Loop *)loop)->info->value;
     GoptCopyPropagation(u);
-    Tuple *copy = Tuple::Copy(u->src, 0);
+    Tuple *copy = Tuple::Copy(u->src, MP_HEAP);
     Tuple::Free(block);
     Tuple::Free(u);
     return copy;

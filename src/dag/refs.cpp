@@ -86,16 +86,16 @@ void DagChkRegsetRefs(tagBV *bv, tagDAGNODE *node, unsigned int mode, Tuple *tup
 }
 
 // Check definitions of every symbol in a bit vector.
-// @ 0x101bdc30 open
-// other: the original saves ecx and esi as well as edi around the calls.
+// @ 0x101bdc30 forced shrinkwrap off
 void DagChkRegsetDefs(tagBV *bv, tagDAGNODE *node, unsigned int mode, Tuple *tuple)
 {
-    unsigned int index;
-    while ((index = SbvNext(bv)) != -1) {
+    unsigned int index = SbvNext(bv);
+    if (index == -1)
+        return;
+    do {
         tagSYM *sym = (tagSYM *)(tls_113f4 + index * 0x64);
         DagChkSymDefs(sym, node, mode, tuple);
-        SbvNext((tagBV *)0);
-    }
+    } while ((index = SbvNext(0)) != -1);
 }
 
 // Placeholder for the three aliases at this address.

@@ -2,8 +2,16 @@
 #include "vect.h"
 #include "vnf.h"
 
-extern __declspec(thread) int tls_1073c;
-extern __declspec(thread) int tls_10760;
+// The compiler's thread state: the profile mode and the flaky-counts flag.
+struct VnfThreadState {
+    char pad_0[0x1073c];
+    int profileMode;                 // 0x1073c: 2 when profile counts are in use
+    char pad_10740[0x20];
+    int flakyCounts;                 // 0x10760: the counts are not to be trusted
+};
+extern __declspec(thread) VnfThreadState tls_0;
+#define tls_1073c tls_0.profileMode
+#define tls_10760 tls_0.flakyCounts
 
 // Is the loop triangular?
 // @ 0x101ebb80 exact
@@ -33,18 +41,17 @@ void __fastcall VNF_RemoveAllDoLoops(tagFUNC *func)
     GoptCleanUp(func);
 }
 
-// @ 0x101ebca0 open other: the original reads TLS with the fs:[2c] baked-offset model, the build uses fs:[0]
+// @ 0x101ebca0 forced frame align pad
 void __fastcall VNF_RepairDoLoops(tagFUNC *func)
 {
     VNF_ConstructDoLoopGraph(func, 0);
     VNF_WalkLoopsHelper(func, (Tuple *)func->field_10, sub_101ebd20);
     int saved = tls_10760;
-    if (tls_1073c == 2) {
+    if (tls_1073c == 2)
         tls_10760 = 1;
-        GoptRebuildFlowGraph(func, 0);
-        if (tls_1073c == 2)
-            tls_10760 = saved;
-    }
+    GoptRebuildFlowGraph(func, 0);
+    if (tls_1073c == 2)
+        tls_10760 = saved;
     VNF_InitStmtForm(func);
     VNF_WalkLoopsHelper(func, (Tuple *)func->field_10, sub_101ebc00);
     VNF_ConstructDoLoopGraph(func, 1);

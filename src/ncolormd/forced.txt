@@ -1,6 +1,7 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 ncolormd/subreg.cpp  ?NColMdGetSubreg@@YIPAUtagSYM@@PAVTuple@@PAU1@1@Z  100c67f0  0,2,3,1
 ncolormd/mdtransform.cpp  ?NColMdCanReplaceCandWithMemWithAlignment@@YIHPAVTuple@@PAUtagSYM@@H@Z  100cb8d0  0,2,1
+ncolormd/availreg.cpp  ?NColMdClrAvailReg@@YIXK@Z  10197f00  0,1,2,3,4,7,8,9,6,5
 ncolormd/mdtransform.cpp  ?NColMdLeaPref@@YIPAVTuple@@PAV1@@Z  101a3080  0,2,4,5,1,3
 ncolormd/regclass.cpp  ?NColMdCanEnregType@@YIHVTupleType@@@Z  101ab430  0,1,2,4,3
 ncolormd/insert.cpp  ?NColMdInsertPhysregLoad@@YIXPAVTuple@@PAUtagSYM@@1@Z  10222a80  frame align pad

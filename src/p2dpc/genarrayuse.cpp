@@ -5,30 +5,34 @@ extern char g_1003da00[];
 extern char g_1001d544[];
 int __fastcall sub_102348a0(tagSYM *);
 
-struct TextBuffer {
-    template <class T> void __thiscall Append(T v);
-    void __cdecl Format(const char *fmt, ...);
-};
-
 struct DPCCodeEmitter {
+    struct TextBuffer {
+        template <class T> void __thiscall Append(T v);
+        void __cdecl Format(const char *fmt, ...);
+    };
     char pad[0x18];
     TextBuffer buf;
 protected:
-    static int __fastcall GetSymHLSLArraySize(tagSYM *);
+    static unsigned __fastcall GetSymHLSLArraySize(tagSYM *);
     void __thiscall GenSymName(tagSYM *, int);
     void __thiscall GenArrayUse(tagSYM *, unsigned, int);
 };
 
-// @ 0x1022d340 open regalloc: original keeps this in edi and sym in esi; this build uses different registers.
+// @ 0x1022d340 forced frame align pad
 void __thiscall DPCCodeEmitter::GenArrayUse(tagSYM *sym, unsigned index, int arg)
 {
-    if (index >= (unsigned)GetSymHLSLArraySize(sym)) {
+    if (index < GetSymHLSLArraySize(sym)) {
         GenSymName(sym, arg);
-        if (tls_dcf4 && !sub_102348a0(sym)) {
-            const char *fmt = (sym->field_50 & 8) ? g_1003da00 : g_1003da24;
-            buf.Format(fmt, index);
-            return;
+        const char *fmt;
+        if (!tls_dcf4 || sub_102348a0(sym)) {
+            fmt = g_1003da00;
+        } else {
+            fmt = g_1003da24;
+            if (sym->field_50 & 8)
+                fmt = g_1003da00;
         }
+        buf.Format(fmt, index);
+    } else {
         buf.Append<char *>(g_1001d544);
     }
 }

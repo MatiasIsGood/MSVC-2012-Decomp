@@ -1,3 +1,4 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+pogofg/pogo_s048.cpp  ?PogoFgConnectScaleBlock@@YIXPAUtagFUNC@@PAUtagBLOCK@@1@Z  1020ab30  frame align pad
 pogofg/pogo_s048.cpp  ?PogoFgDisengageProbabilityMode@@YIXPAUtagFUNC@@@Z  1020af50  reg _t$1 ecx
 pogofg/pogo_s048.cpp  ?PogoFgExpandFlow@@YIHPAUtagFUNC@@@Z  1020b0a0  frame align pad

@@ -1,13 +1,12 @@
 #include "p2dpc.h"
 
-// @ 0x10226b40 open regalloc: delta in ecx vs eax; otherwise identical structure.
+// @ 0x10226b40 exact
 template <class T>
 void __thiscall DPCCodeEmitter::TextBuffer::Append(T v)
 {
     std::streampos oldPos = streamObj.tellp();
     streamObj << v;
-    std::streampos newPos = streamObj.tellp();
-    int delta = (int)(std::streamoff)(newPos - oldPos);
+    int delta = (int)((std::streamoff)streamObj.tellp() - (std::streamoff)oldPos);
     int saved = field_b0;
     field_b8 += delta;
     field_b4 = saved;

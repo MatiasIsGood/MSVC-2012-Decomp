@@ -12,14 +12,20 @@ struct ListerTls {
 extern __declspec(thread) ListerTls tls_8;
 
 // The pool allocation of a lister buffer is instantiated out of line in the original (0x101cd9f0).
+// Its body here lets c2 see the reference is read only, so the caller keeps sym in esi across the call.
 template <int Pool, class T, class Arg>
-T *__fastcall Allocate(Arg &&arg);
+__declspec(noinline) T *__fastcall Allocate(Arg &&arg)
+{
+    T *p = (T *)getmem(Pool, sizeof(T));
+    return p ? new (p) T(arg) : 0;
+}
 
 // Append s to the lister buffer of the symbol being printed, giving it one first if it has none.
-// @ 0x101d0a70 open other: the original takes the thread block's address for tls_8 (add eax, 8) and reads the symbol at +0xdd1c through it, keeping the symbol in esi and s in edi; the build folds both into one load and keeps the symbol in ecx
+// @ 0x101d0a70 exact
 int __fastcall PrintToBuffer(char *s)
 {
     ListerTls *tl = &tls_8;
+    __assume(tl != 0);                      // keeps the original's `add eax, 8` (docs/codegen.md, Thread-local state)
     tagSYMBOL *sym = tl->sym;
     if (sym->buffer == 0)
         sym->buffer = Allocate<4, LISTER_BUFFER, tagSYMBOL *&>(sym);

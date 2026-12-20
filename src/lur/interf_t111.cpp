@@ -30,7 +30,7 @@ struct LurState {
 
 } // namespace
 
-// @ 0x101790b0 open regalloc: the profiled build keeps the node in EDX and the constant bit in ESI (with a push esi frame) and rotates the chain loop; this compiler keeps the bit in EDX and the node in EAX and emits the simple bottom-tested loop
+// @ 0x101790b0 forced 0,1,2,3,6,7,4,5~
 void __fastcall LurIntermediateLoopInterfInfo(tagLOOP *loop)
 {
     if (loop->nested)
@@ -42,10 +42,11 @@ void __fastcall LurIntermediateLoopInterfInfo(tagLOOP *loop)
     if (!node)
         return;
     unsigned short bit = 1;
-    Flags *flags = node->flags;
-    flags->bits |= bit;
-    flags->nested->bits |= bit;
+    node->flags->bits |= bit;
+    node->flags->nested->bits |= bit;
     InterfNode *p = (InterfNode *)loop->field_44;
-    while ((p = p->next) != 0)
+    while (p) {
         p->wrapper->flags->bits |= bit;
+        p = p->next;
+    }
 }

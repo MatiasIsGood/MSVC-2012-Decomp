@@ -8,16 +8,11 @@ struct ContigInfo {
     unsigned char field_30;
 };
 
-// @ 0x101750c0 open other: profile-driven block placement keeps the false blocks cold, which stops the setcc fold and yields xor/inc instead
+// @ 0x101750c0 forced 0,2,3,4,6,5,1
 bool __fastcall VECT_ContiguousMemoryAccess(Tuple *a, Tuple *b)
 {
     bool contiguous;
     if (!VECT_VectorizeMemoryAccess(a, b, &contiguous))
         return false;
-    if (!contiguous)
-        return false;
-    ContigInfo *info = (ContigInfo *)a->field_14;
-    if (info->field_30 != 0)
-        return false;
-    return true;
+    return contiguous && ((ContigInfo *)a->field_14)->field_30 == 0;
 }

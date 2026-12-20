@@ -4,18 +4,16 @@
 extern __declspec(thread) int tls_dd08;
 unsigned long __fastcall MapOpcode(unsigned long op);
 
-// @ 0x100b56f0 open schedule: the original back-edge returns to the call at the entry; this build rotates the loop and tests at the top.
+// @ 0x100b56f0 forced 0,1,4,5,2,3; reg t ecx
 int __fastcall LoFinalIsBranchTarget(Tuple *t)
 {
-    Tuple *p;
     do {
-        p = Tuple::FindPrevLabelOrInstr(t);
-        if (!p)
+        t = Tuple::FindPrevLabelOrInstr(t);
+        if (!t)
             return 0;
-        if (p->kind != KIND_LABEL)
+        if (t->kind != KIND_LABEL)
             return 0;
-        t = p;
-    } while (!p->src);
+    } while (!t->src);
     return 1;
 }
 

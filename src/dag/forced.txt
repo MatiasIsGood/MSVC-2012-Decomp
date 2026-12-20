@@ -5,3 +5,4 @@ dag/control.cpp  ?DagMakeBackwardControlDep@@YIXPAUtagDAGNODE@@@Z  100e71d0  0,1
 dag/control.cpp  ?DagMakeForwardControlDep@@YIXPAUtagDAGNODE@@@Z  100e7200  0,1,2,3,4,5,7/6
 dag/symbols.cpp  ?DagGetSymListNode@@YIPAUtagDAGSYMLIST@@XZ  10196750  0,1,3,2
 dag/refs.cpp  ?DagAddRegsetRef@@YIXPAUtagBV@@PAUtagDAGNODE@@@Z  101bdb70  frame align pad; shrinkwrap off
+dag/refs.cpp  ?DagChkRegsetDefs@@YIXPAUtagBV@@PAUtagDAGNODE@@IPAVTuple@@@Z  101bdc30  shrinkwrap off

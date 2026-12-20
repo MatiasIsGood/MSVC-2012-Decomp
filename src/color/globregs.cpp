@@ -25,16 +25,14 @@ tagSYM *__fastcall RemoveSplitGlobregs(tagSYM *list)
 }
 
 // Find the global register with the given number (hashed into the TLS table).
-// @ 0x101b7460 open layout: epilogue shared after noreturn assert; compiler puts it before.
+// @ 0x101b7460 forced 0,1,2,3,4,5
 tagSYM *__fastcall ColGetGlobreg(unsigned long reg)
 {
     tagSYM *sym = tls_ca20[reg & 0x3ff];
-    for (;;) {
+    while (sym) {
         if (sym->globalRegno == reg)
             return sym;
         sym = sym->classNext;
-        if (!sym)
-            break;
     }
     assert(g_100277b0, 0x1b15);
 }
