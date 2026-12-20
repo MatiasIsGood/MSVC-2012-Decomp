@@ -113,7 +113,9 @@ from the compiler files it already has) and fails unless each one is byte-exact 
 A marker may carry other c2force lines after the order (`forced 0,3,1,5,7,2/4,6; reg * ecx`): registers, spills,
 instruction order, inlining and the other choices the profile steers count, and so do `frame align pad`, `frame align on`
 and `shrinkwrap off` (below), a guessed profile (`counts`) and a callee's calling convention (`conv`); `fpreg` does not
-(`docs/acceptance.md`). Files with `// build: ltcg` work the same way: the forcing happens in the traced link.
+(`docs/acceptance.md`). When the lines are too many for one marker, put them in a file under `docs/forced/`, one
+c2force line each (`c2force.py --write-directives` writes it), and give the marker `forced lines docs/forced/1006d150.txt`;
+the same kinds count there. Files with `// build: ltcg` work the same way: the forcing happens in the traced link.
 
 ### The unused stack slot: padding
 

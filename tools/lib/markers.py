@@ -24,10 +24,34 @@ ORDER = re.compile(r"0~?(,\d+~?)*(/\d+~?(,\d+~?)*)?")
 # precision). docs/acceptance.md
 KINDS = ("reg", "slot", "spill", "unspill", "swap", "order", "hold", "prio", "corder", "cwidth", "csplit", "cjoin", "sswap",
          "scratch", "speed", "inline", "tailmerge", "codemotion", "blockmove", "headmerge", "ftail", "crossjump",
-         "copyprop", "cse", "counts", "conv")
+         "copyprop", "cse", "counts", "conv", "lines")
 # whole lines that count, where other lines of the same kind do not: the stack kept 8-aligned (4 unused bytes, or
 # `and esp, -8`), and every callee-saved register saved at the entry
 WHOLE = ("frame align pad", "frame align on", "shrinkwrap off")
+
+
+# `lines docs/forced/X.txt`: c2force lines too many for the marker, in a file under docs/forced/ (one `KIND FUNC ARGS`
+# per line, the function named; blank lines and `#` comments skipped). Its kinds are held to the same list.
+LINES_DIR = "docs/forced/"
+
+
+def lines_ok(path):
+    """Whether a `lines` file exists under docs/forced/ and holds only kinds a forced marker may name."""
+    if not path.startswith(LINES_DIR) or ".." in path.split("/"):
+        return False
+    try:
+        rows = open(os.path.join(ROOT, path)).read().splitlines()
+    except OSError:
+        return False
+    for x in rows:
+        w = x.split()
+        if not w or w[0].startswith("#"):
+            continue
+        # without the function name (the second word), for every kind but conv, which names its callee there
+        part = x.strip() if w[0] == "conv" else " ".join([w[0]] + w[2:])
+        if w[0] == "lines" or (w[0] not in KINDS and part not in WHOLE):
+            return False
+    return True
 
 
 def forced_parts(note):
@@ -36,6 +60,8 @@ def forced_parts(note):
     order = parts[0] if parts and ORDER.fullmatch(parts[0]) else ""
     rest = parts[1:] if order else parts
     if not (order or rest) or any(not x or (x.split()[0] not in KINDS and x not in WHOLE) for x in rest):
+        return None
+    if any(x.split()[0] == "lines" and (len(x.split()) != 2 or not lines_ok(x.split()[1])) for x in rest):
         return None
     return order, rest
 SOURCES = (".cpp", ".c")
