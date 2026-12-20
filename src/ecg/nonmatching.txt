@@ -4,7 +4,6 @@
 100fccd0  open  73% frame: the enclosing-type lookup becomes a tail call without an ebp frame; padding alone does not restore the call
 10136030  open  90% regalloc: symbols in edi rather than ebx, with the other saves delayed past the null checks
 1019f360  open  97% frame: layout 0,5,1,2,3,4 still saves edi only on the allocation path and schedules the site loads earlier
-1019fb10  open  layout: the build branches directly to ECGIsVftableSymbol instead of sharing the earlier false return
 101a0e20  open  95% layout: the first SbvNextEx call is duplicated before the loop instead of sharing the test
 101ae420  open  100% other: the tail call needs whole-program knowledge. The original ends in a tail jne to
 101c1160  open  other: 1758-byte SDSU rewrite; far too large to reconstruct from the disassembly

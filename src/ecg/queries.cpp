@@ -139,10 +139,12 @@ int ECGIsVftableSymbol(tagSYMBOL *symbol)
     return !strncmp(symbol->name, "??_7", 4);
 }
 
-// @ 0x1019fb10 open layout: the build branches directly to ECGIsVftableSymbol instead of sharing the earlier false return
+// @ 0x1019fb10 forced 0,2,1,3,4,5,6
 int ECGIsVftableSettingInstruction(Tuple *t)
 {
-    if (!(t->flags & TUPLE_IS_INSTR) || t->opcode != 0x510)
+    if (!(t->flags & TUPLE_IS_INSTR))
+        return 0;
+    if (t->opcode != 0x510)
         return 0;
     Tuple *src = t->src;
     if (src->kind != 3)
