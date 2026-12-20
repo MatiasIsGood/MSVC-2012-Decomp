@@ -26,7 +26,6 @@
 10197c30  open  regalloc: the original keeps the call tuple in esi, the forwarded tuple in ebx and the input in
 10197df0  open  layout: whole body present; the range-overlap and source-list probes live in the original's cold area
 101a2de0  open  layout: whole body present; the profiled cold blocks that build the two children are placed away from the main loop
-101a3290  open  schedule: the original schedules push edi after the load of field_24 and keeps the result in ebx across the epilogue; the build hoists the push and returns eax through a shared epilogue
 101a9bf0  open  regalloc: the original keeps s in edx across the call and moves m to esi; this build saves both in esi/edi, and also computes the field_394 test as a boolean expression
 101c9aa0  open  other: duplicate loop test and TLS displacement differ from the original
 101c9b00  open  regalloc: the build uses edi for the outer loop, the original uses edx

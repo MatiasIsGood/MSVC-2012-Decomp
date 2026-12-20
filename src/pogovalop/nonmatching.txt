@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 1021ad20  open  other: the original analyses a virtual-call probe and its target tuple
 1021b040  open  other: the original classifies a value probe and annotates the instruction tuple
-1021b240  open  regalloc: the original keeps the TLS base in edx and loads fs:2Ch before __tls_index; the build uses eax and reverses the two loads
 1021b270  open  frame: the original realigns esp to 8 bytes with an ebp frame and saves ecx; the build uses a leaf-style prologue and pushes esi only at the call site
 1021b300  open  frame: the original inserts a virtual-call check with a large register and stack-argument frame
 1021b9c0  open  frame: the original inserts a value check with a large register and stack-argument frame

@@ -6,7 +6,6 @@
 101de750  open  other: a 1281-byte function with alloca, sprintf and security-cookie frame; not reduced to source
 101dec60  open  other: a 747-byte constructor of tagFUNC with TLS state; not reduced to source
 101def50  open  regalloc: the original passes getmem's pool value (left in ecx) as the 5th call argument; the build pushes the constant 8 instead
-101def90  open  schedule: the build rotates the outer loop (checks at the bottom with cmp/jne); the original keeps the check at the top with a jmp back, and saves esi in the prologue
 101defe0  open  frame: the original realigns the stack with 'and esp,0xfffffff8'; not reproduced
 101df240  open  other: a 423-byte procedure retriever with many TLS stores; not reduced to source
 101df3f0  open  frame: the original realigns the stack with 'and esp,0xfffffff8' and restores it with 'mov esp,ebp'; no source construct reproduced that prologue without extra instructions

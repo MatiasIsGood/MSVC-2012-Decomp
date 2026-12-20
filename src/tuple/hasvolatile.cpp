@@ -1,20 +1,21 @@
 // tuple.obj: whether a tuple touches volatile storage.
+// build: /O2
 #include "tuple.h"
 
 // An operand (the kinds 1 to 6) is volatile by a flag of its own; an instruction is when a source of it is
 // or a destination of it is.
-// @ 0x100641c0 open 88% other: the original writes its ones with mov (as a build for speed does) and shares one
-// return of 1 among the three tests; under /O1 this build uses xor and inc, and under /O2 it is seven bytes longer
+// @ 0x100641c0 forced 0,1,6,7,3,4,5,2; reg t136 edx
 int Tuple::HasVolatile(Tuple *t)
 {
+    int r = 0;
     if (((1 << t->kind) & 0x7e) != 0) {
         if (t->operandFlags & 0x100)
-            return 1;
+            r = 1;
     } else if (t->flags & TUPLE_IS_INSTR) {
         if (HasVolatileSrc(t))
-            return 1;
-        if (HasVolatileDst(t))
-            return 1;
+            r = 1;
+        else if (HasVolatileDst(t))
+            r = 1;
     }
-    return 0;
+    return r;
 }

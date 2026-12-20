@@ -3,7 +3,6 @@
 102139b0  open  layout: numbering labels, checking pairs of conditional branches with a C branch-exclusion
 10213cb0  open  other: the original keeps several trace lists on the stack; register allocation differs
 10213dc0  open  other: the original walks predecessors and splices labels; register allocation differs
-10213fc0  open  regalloc: two bytes differ (the final free's push/pop pair), otherwise byte-exact with the right TLS relocations
 10214030  open  other: the original has an ebp frame and a conditional tail, the build is frameless and branchless
 102140e0  open  other: the original compares the two predecessor blocks through Tuple.prev->field_28; register allocation differs
 10214170  open  other: the original uses several temporaries for the two region boundaries; register allocation differs

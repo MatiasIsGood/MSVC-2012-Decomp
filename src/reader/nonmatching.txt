@@ -8,7 +8,6 @@
 101a9b50  open  83% frame: whole body (206B vs 206B); every call and offset matches except two push ecx slots, kind tested via (1<<kind)&6 bitmask, and cold block placement
 101aca50  open  86% type: cold intrinsic comparison uses a memory operand rather than zero-extending the number into eax
 101b0f70  open  25% layout: whole body; original uses a PGO-split jump table without the default ja bounds check, puts cases 3..13 in cold, and keeps a dead push ecx/pop ecx slot
-101e1d70  open  regalloc: the build keeps the start pointer in eax and the scanned byte in cl, the original swaps them
 101e1de0  open  other: the exact sequence of Unlink/InsertListAfter calls and temporary slots does not match yet
 101e1e80  open  other: the by-value small-struct argument pushes of MakeUnary/MakeIndir do not match yet
 101e1f90  open  other: the replicated-definition tree walk and the two InsertListAfter paths do not match yet

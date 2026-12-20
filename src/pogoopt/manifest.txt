@@ -3,6 +3,7 @@ pogoopt/pogo.cpp  ?PogoOptAssignBlockToSegment@@YIPAUtagPOGOSEPCODE@@PAU1@PAUtag
 pogoopt/pogo.cpp  ?PogoOptBlockFindCodesegTuple@@YIPAVTuple@@PAUtagBLOCK@@@Z  10213950  ltcg
 pogoopt/pogo.cpp  ?PogoOptBlockGetRegion@@YIPAUtagREGION@@PAUtagBLOCK@@@Z  10213990  ltcg
 pogoopt/pogo.cpp  ?PogoOptCanonFlowGraph@@YIXPAUtagFUNC@@@Z  10213f60  ltcg
+pogoopt/form.cpp  ?PogoOptCodeMotion@@YIXPAUtagFUNC@@@Z  10213fc0
 pogoopt/pogo.cpp  ?PogoOptCombineTraces@@YIXPAUtagTRACE@@0@Z  10214090  ltcg
 pogoopt/pogo.cpp  ?PogoOptCombineTwoTraces@@YIXPAUtagTRACE@@0@Z  102140b0  ltcg
 pogoopt/best.cpp  ?PogoOptFindBestPredecessorFull@@YIPAUtagBLOCK@@PAU1@00I@Z  10214310  ltcg

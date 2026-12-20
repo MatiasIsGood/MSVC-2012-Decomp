@@ -2,7 +2,6 @@
 10079a20  open  91% frame: shift result spills at -8 rather than reusing the type argument, and the size mask is materialized differently
 1007a270  open  81% regalloc: leaf spills; prioritizing alignment in edi removes the frame but changes the TLS index register and adds a reload
 1007ac30  open  93% schedule: the zero test combines the halves with or instead of comparing each with ebx, and the result stores are reversed
-1007ad00  open  schedule: the compiler rotates the second loop and reloads the exponent through al instead of directly into bl
 1007ad50  open  95% type: forcing the two loop positions leaves the return without the original movzx eax, al
 1007afc0  open  regalloc: the original reads the operand type first and reuses edx for 0x5000, avoiding the ebx save
 101384e0  open  regalloc: the original keeps entry and almost in ecx and edx across calls instead of saving them in esi and ebx

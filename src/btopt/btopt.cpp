@@ -53,17 +53,16 @@ class btopt {
     void setPogoInfo(Tuple *, __int64, __int64, int);
 };
 
-// @ 0x101c2ed0 open
-// regalloc: the original holds `first` in ecx across the two comparisons; cl 17 uses eax.
+// @ 0x101c2ed0 forced reg t141 eax; reg t140 ecx; reg t145 edx
 tagARC *btopt::getArcMatchingFirstIdx(unsigned long first, unsigned long second)
 {
     tagARC *p = field_1adc->field_c;
     int lhs = p->field_c->field_b8;
     int rhs = p->field_0->field_c->field_b8;
     int less = lhs < rhs;
-    if (less != (first < second))
-        return p->field_0;
-    return p;
+    if (less == (first < second))
+        return p;
+    return p->field_0;
 }
 
 // @ 0x101c2f10 exact

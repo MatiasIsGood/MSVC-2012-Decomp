@@ -13,11 +13,11 @@ public:
     int field_10;
     void *field_14;
     int field_18;
-    void __cdecl PostProcessBufAndTexInfoIntrinsics(tagFUNC *func);
+    void __thiscall PostProcessBufAndTexInfoIntrinsics(tagFUNC *func);
     PointsToAnalysis(tagFUNC *func);
 };
 
-// @ 0x1022a040 open regalloc: this is spilled with push edi / pop ecx around a cdecl member call; the original keeps it in ecx
+// @ 0x1022a040 exact
 PointsToAnalysis::PointsToAnalysis(tagFUNC *f)
 {
     this->PostProcessBufAndTexInfoIntrinsics(f);

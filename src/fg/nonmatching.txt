@@ -43,5 +43,4 @@
 101aba30  open  94% schedule: scope store precedes the source symbol load instead of following it
 101abaa0  open  layout: the original moves the opcode-0x54d and cold FindPrev paths out of line; the build keeps them inline with different live ranges
 101c1f80  open  other: the build rotates the label-skipping loop to a bottom test; the original has a top test
-101c2000  open  other: the build omits the dead push/pop ecx and places the first failure inline
 101c20a0  open  other: not attempted; 418-byte function with ten distinct helpers

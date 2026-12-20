@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+pogovalop/value.cpp  ?PogoAppendValueProbe@@YIXPAUtagPOGOVALUEPROBE@@@Z  1021b240
 pogovalop/switch.cpp  ?PogoSwAdjustBinarySplit@@YIXPAUcasenode_st@@@Z  1021bff0
 pogovalop/switch.cpp  ?PogoSwAdjustForRemovedCase@@YIXPAUcasenode_st@@H@Z  1021c050
 pogovalop/switch.cpp  ?PogoSwCombineCase@@YIXPAUcasenode_st@@0H@Z  1021c190

@@ -1,4 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10137590  open  frame: the build omits the stack word below ebp and places the false return before the epilogue
 101378f0  open  86% frame: iterator comparison duplicated at loop entry and the list address spills at -16 instead of -12
 10137ff0  open  95% layout: forcing node to edi and link to esi leaves a second sentinel test instead of the shared loop header

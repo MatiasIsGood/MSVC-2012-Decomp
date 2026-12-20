@@ -19,6 +19,7 @@ optdbg/binary.cpp  ?Encode@BinaryAnnotation@CodeViewInfo@@AAEXK@Z  101dbc60
 optdbg/codeview.cpp  ?EncodeSignedInt32@CodeViewInfo@@YIIH@Z  101dbd30
 optdbg/binary.cpp  ?Finish@BinaryAnnotation@CodeViewInfo@@QAEX_N@Z  101dbee0
 optdbg/range.cpp  ?GenerateOnStackFullRangeRecord@CDbgInfoGenerator@OptDbg@@IAEXJ@Z  101dc6f0
+optdbg/basereg.cpp  ?GetBaseRegister@CDbgInfoGenerator@OptDbg@@SIPAUtagSYM@@PAUtagFUNC@@PAU3@@Z  101dcb20
 optdbg/collections.cpp  ?GetFreeListInstance@?$PooledMemoryAllocator@$07@CPPCollectionClasses@@SIPAUPooledMemoryAllocatorFreelist@@W4tagMEMPOOL@@@Z  101dcc50
 optdbg/normalize.cpp  ?GetNormalizedSym@CDbgInfoGenerator@OptDbg@@SIPAUtagSYM@@PAU3@@Z  101dcc70
 optdbg/normalized.cpp  ?GetPreRenameSymbol@CDbgInfoGenerator@OptDbg@@SIPAUtagSYM@@PAU3@@Z  101dcd10

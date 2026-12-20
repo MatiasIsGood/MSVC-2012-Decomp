@@ -32,17 +32,17 @@ void __fastcall PogoExpandValueProbes(tagFUNC *func)
     }
 }
 
-// @ 0x1021b240 open regalloc: the original keeps the TLS base in edx and loads fs:2Ch before __tls_index; the build uses eax and reverses the two loads
+// @ 0x1021b240 exact
 void __fastcall PogoAppendValueProbe(tagPOGOVALUEPROBE *probe)
 {
-    tagPOGOVALUEPROBE *head = tls_107f0;
-    if (!head) {
+    tagPOGOVALUEPROBE *p = tls_107f0;
+    if (!p) {
         tls_107f0 = probe;
         return;
     }
-    tagPOGOVALUEPROBE *last = head->next;
-    if (!last->next)
-        last->next = probe;
+    while (p->next)
+        p = p->next;
+    p->next = probe;
 }
 
 // @ 0x1021ad00 forced shrinkwrap off

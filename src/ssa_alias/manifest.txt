@@ -6,6 +6,7 @@ ssa_alias/phi_rewrites.cpp  ?SsaOptMakeSimplePhiNode@@YIPAVTuple@@PAV1@PAUtagBLO
 ssa_alias/peepholes.cpp  ?SsaDeriveInstrDef@@YIPAVTuple@@PAV1@@Z  101e5610
 ssa_alias/peepholes.cpp  ?SsaGoptDeriveRvalDefNo@@YIHPAVTuple@@@Z  101e5620
 ssa_alias/peepholes.cpp  ?SsaIncreaseCurrentVarLimit@@YIXXZ  101e5830
+ssa_alias/peepholes.cpp  ?SsaKillCurrentUnaliasedScalars@@YIXPAVTuple@@@Z  101e58c0
 ssa_alias/peepholes.cpp  ?SsaObtainTosAndOperandsForPhi@@YIPAVTuple@@PAV1@PAPAUtagOPTRENAME@@@Z  101e5a30
 ssa_alias/peepholes.cpp  ?SsaOptHshEa@@YIHPAVTuple@@@Z  101e5a80
 ssa_alias/peepholes.cpp  ?SsaOptHshRegOrUnaliasedSym@@YIHPAUtagSYM@@@Z  101e5ce0

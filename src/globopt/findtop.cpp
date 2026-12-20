@@ -8,6 +8,15 @@ struct tagSYM {
     tagSYM *field_24;                            // +0x24
 };
 
+// Testing the mask in a local before returning it keeps the full-width `and eax, 6`.
+static __forceinline int IsSymRef(tagSYM *sym)
+{
+    int isRef = (1 << sym->kind) & 6;
+    if (!isRef)
+        return 0;
+    return isRef;
+}
+
 class Tuple {
 public:
     char pad_0[0xc];
@@ -17,13 +26,15 @@ public:
     static Tuple *__fastcall FindUseSym(Tuple *t, tagSYM *sym, Tuple **out);
 };
 
-// @ 0x1009bd00 open 93% other: the build narrows the kind mask to al and folds the field_24 test; the original keeps a full-width and and reloads field_24 for the call
+// @ 0x1009bd00 exact
 Tuple *__fastcall GoptFindTreeTop(Tuple *t)
 {
     tagSYM *sym = t->dst;
-    if (sym && ((1u << sym->kind) & 6) && sym->field_24->field_18) {
+    if (sym && IsSymRef(sym) && sym->field_24->field_18) {
         Tuple *use;
-        Tuple *found = Tuple::FindUseSym(t, sym->field_24, &use);
+        // Re-read the field through t->dst rather than reuse sym: keeping the two loads
+        // distinct gives the original's second load of field_24 for the call.
+        Tuple *found = Tuple::FindUseSym(t, t->dst->field_24, &use);
         if (found)
             t = GoptFindTreeTop(found);
     }

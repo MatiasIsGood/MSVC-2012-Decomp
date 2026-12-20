@@ -48,5 +48,4 @@
 101f16c0  open  regalloc: the original keeps the signature pointer in ebx, the build uses esi/edi
 101f1700  open  -
 101f1890  open  -
-101f1da0  open  layout: the original places the -1 and +1 epilogue blocks in the other order
 101f2160  open  -

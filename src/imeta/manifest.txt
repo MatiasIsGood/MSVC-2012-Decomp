@@ -48,6 +48,7 @@ imeta/delayload.cpp  ?Init@?$MscoreeFunctor@$$A6GXPAE@Z@Util@LegacyActivationShi
 imeta/imeta.cpp  ?IsFat@tagCOR_ILMETHOD_FAT@@QBE_NXZ  101f1d50
 imeta/imeta.cpp  ?IsTiny@tagCOR_ILMETHOD_TINY@@QBE_NXZ  101f1d60
 imeta/imeta.cpp  ?MSILEHClauseSort@@YAHPBX0@Z  101f1d70
+imeta/imeta.cpp  ?MSILEHMarkerSort@@YAHPBX0@Z  101f1da0
 imeta/imeta.cpp  ?Next@COR_ILMETHOD_SECT@@QBEPBU1@XZ  101f1df0
 imeta/decoder.cpp  _DecoderInit@8  101f20c0  /Oi
 imeta/initializers.cpp  sub_10295420  10295420

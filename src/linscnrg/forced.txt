@@ -1,0 +1,2 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+linscnrg/priqadd.cpp  ?LsraPriQAdd@@YIXPAUtagLSRAPRIQ@@PAUtagLSRAINTERVAL@@@Z  10196a30  0,2/1; frame align pad

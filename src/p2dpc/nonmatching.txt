@@ -13,7 +13,6 @@
 102273f0  open  other: needs the memory-op helper calls and exact operand order
 10227710  open  other: needs the memory-op helper calls and exact operand order
 102279f0  open  other: needs the memory-op helper calls and exact operand order
-10227c70  open  97% schedule: logic read off the targets (pass 9: equal -> 1; the sizes come from pi and t); left the load of &pi, hoisted above the branch here and repeated in each branch in the original
 10227cd0  open  regalloc: the original uses edi for `this` and esi for the result; the build keeps `this` in esi
 10227d20  open  regalloc: zero constant kept in edi and block order differ; offsets and logic match.
 10227d80  open  schedule: original keeps the result in esi and uses sete/imul for the size test.
@@ -27,7 +26,6 @@
 102281b0  open  regalloc: same shared body, register/frame difference
 10228260  open  regalloc: same shared body, register/frame difference
 10229e90  open  other: constructor copies fields from tagFUNC; helper layout not reconstructed
-1022a040  open  regalloc: this is spilled with push edi / pop ecx around a cdecl member call; the original keeps it in ecx
 1022a080  open  frame: original reserves 4 more stack bytes and uses push ecx twice; otherwise matches
 1022a890  open  inline: the original's SingletonPtr casts use a lock and a global; the build inlines the constructor differently
 1022a8e0  open  inline: the original's SingletonPtr casts use a lock and a global; the build inlines the constructor differently
@@ -104,7 +102,6 @@
 102371c0  open  98% layout: with the order 0,1,2,3,4,7,8,9,10,5,6 forced only the prologue push of ebx differs (this build delays it into block 7, codegen.md Open)
 102372d0  open  other: the original passes the type through a stack slot and returns via a register, this build pushes directly
 10237300  open  other: needs the thread-local symbol flags and their exact offsets
-10237930  open  regalloc: the original keeps the result in edx and the type bits in ecx; this build swaps them
 10237990  open  other: the loop walks an SDSU chain from field_18; the source of the chain is not yet known
 10237ac0  open  92% frame: original aligns esp and spills the opcode above the saved registers
 1023af70  open  regalloc: original caches the library name in ebx and reuses eax for GetProcAddress; this build reloads globals and uses different registers.

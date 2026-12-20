@@ -6,14 +6,13 @@ struct CEnumExternalFilenames {
     };
 };
 
-// @ 0x102247b0 open regalloc: the original uses ecx for this and edx for the this-slot address
+// @ 0x102247b0 exact
 long __stdcall CEnumExternalFilenames::XEnumExternalFilenames::Next(
     unsigned long n, unsigned short **names, unsigned long *more)
 {
     void **inner = (void **)((char *)this + 4);
-    XEnumExternalFilenames *selfptr = this;
+    void *outer;
     void ***vt = (void ***)inner;
-    void **slot = (void **)&selfptr;
-    return ((long (__stdcall *)(void **, unsigned long, unsigned short **, unsigned long *))(*vt)[3])
-        (slot, n, names, more);
+    return ((long (__stdcall *)(void *, unsigned long, void **, unsigned short **, unsigned long *))(*vt)[3])
+        (inner, n, &outer, names, more);
 }

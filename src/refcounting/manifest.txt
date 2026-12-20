@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
-refcounting/lifetimes.cpp  ?RefOptimizeLifetimes@@YIXPAUtagFUNC@@@Z  1004e810  /Ob1 /EHs-c-
-refcounting/lifetimes.cpp  ?AddRefLifetime@RefLifetimeInfoArray@@QAEPAURefLifetimeInfo@@H@Z  1004ecb0  /Ob1 /EHs-c-
+refcounting/lifetimes.cpp  ?RefOptimizeLifetimes@@YIXPAUtagFUNC@@@Z  1004e810  ltcg /Ob1 /EHs-c-
+refcounting/lifetimes.cpp  ??0RefCounting@@QAE@XZ  1004e8f0  ltcg /Ob1 /EHs-c-
+refcounting/lifetimes.cpp  ?AddRefLifetime@RefLifetimeInfoArray@@QAEPAURefLifetimeInfo@@H@Z  1004ecb0  ltcg /Ob1 /EHs-c-
 refcounting/removerefinstr_ltcg.cpp  ?RemoveRefInstr@RefCounting@@QAEPAVTuple@@PAUtagFUNC@@PAV2@@Z  1008d4b0  ltcg

@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-1004e8f0  open  frame: the tree constructor takes the address of an empty allocator; the original only reserves its argument slot
 1004e970  open  regalloc: the original hoists 0x521 into ebx and repeats the comparison to select src or dst
 1008b810  open  other: the original omits the unused edx argument of SsaOptimize and places the failure return first
 1008c2d0  open  other: the original pushes ecx for the unused func parameter of PropagateRefLifetimesBB instead of saving func in ebx

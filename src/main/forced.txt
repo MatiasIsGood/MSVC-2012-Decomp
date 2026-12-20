@@ -11,5 +11,6 @@ main/startup.cpp  ?InitializeMainThread@@YIXXZ  100f9a20  frame align pad
 main/startup.cpp  ?create_locks@@YIXXZ  100faac0  frame align pad
 main/startup.cpp  ?RegisterAllocator@MEMALLO@@SIXPAU1@K@Z  100fab30  0,2,1; frame align pad
 main/startup.cpp  ?IlClose@@YIXPAUtagILMAP@@@Z  100faeb0  0,1,3,4,5,2
+main/specialsyms.cpp  ?CreateSpecialSymbols@@YIXXZ  1019cca0  frame align pad
 main/exception.cpp  ?ExceptFilter@@YIHKPAU_EXCEPTION_POINTERS@@@Z  101d4520  frame align pad
 main/exit.cpp  ?ExitP2@@YIXH@Z  101d4550  frame align pad

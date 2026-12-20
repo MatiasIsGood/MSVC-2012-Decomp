@@ -8,7 +8,6 @@
 10064210  open  other: the compiler keeps the source and destination in different registers and merges the two failure tails
 1009b790  open  other: the build keeps the bit-vector base in a stack slot and tail-merges the two free paths
 1009b880  open  frame: the original reserves 0x10 bytes of locals and keeps the kind test, the equality flag and sum1 in named slots; ours reserves 0xc and keeps them in registers; its TLS read is add eax,8 / cmp [eax+0x123ec]
-1009bd00  open  93% other: the build narrows the kind mask to al and folds the field_24 test; the original keeps a full-width and and reloads field_24 for the call
 100a6240  open  other: the profiled build keeps `and eax,6` (this compiler emits `test al,6`), keeps ebx/edi live across the loop (this build spills fn to [ebp-4]) and does not tail-merge the three opcode branches
 100bd950  open  layout: the original has the side-effect and volatile arms in the cold area and keeps the summary in esi; this build keeps the arms inline and uses a frame slot
 100cee50  open  layout: the original moves the insertion of a fresh map entry to the cold area

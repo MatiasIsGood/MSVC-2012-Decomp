@@ -10,10 +10,10 @@ struct tagLSRAPRIQ {
 void __fastcall LsraPriQResize(tagLSRAPRIQ *q);
 void __fastcall LsraPriQUpHeap(tagLSRAPRIQ *q, int idx);
 
-// @ 0x10196a30 open 68% frame: whole body; original reserves a dead push ecx/pop ecx frame slot and places LsraPriQResize in a cold block instead of tail-calling LsraPriQUpHeap
+// @ 0x10196a30 forced 0,2/1; frame align pad
 void __fastcall LsraPriQAdd(tagLSRAPRIQ *q, tagLSRAINTERVAL *item)
 {
-    if (q->count == q->capacity)
+    if (q->capacity == q->count)
         LsraPriQResize(q);
     q->items[q->count] = item;
     LsraPriQUpHeap(q, q->count++);

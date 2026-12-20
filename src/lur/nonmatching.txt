@@ -83,7 +83,6 @@
 101d1d30  open  other: not attempted yet
 101d1dd0  open  other: not attempted yet
 101d1e80  open  other: not attempted yet
-101d1f20  open  layout: empty-exit test placed in a cold block instead of inline
 101d1f80  open  other: not attempted yet
 101d2030  open  layout: loop rotated, loop argument kept in esi
 101d20a0  open  other: not attempted yet

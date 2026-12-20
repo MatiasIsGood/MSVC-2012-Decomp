@@ -18,7 +18,7 @@ int RdrMemcmpValue(char *a, char *b, unsigned n)
     return r;
 }
 
-// @ 0x101e1d70 open regalloc: the build keeps the start pointer in eax and the scanned byte in cl, the original swaps them
+// @ 0x101e1d70 forced reg _c$1 eax
 unsigned RdrArgStringLength(Tuple *t)
 {
     char *p = (char *)t->field_24;
@@ -34,10 +34,9 @@ unsigned RdrArgStringLength(Tuple *t)
         do { c = *p++; } while (c);
         return (unsigned)(p - start) + 1;
     } else {
-        unsigned short wc;
         unsigned short *start = (unsigned short *)s + 1;
         unsigned short *w = (unsigned short *)s;
-        do { wc = *w++; } while (wc);
+        do {} while (*w++);
         return (unsigned)(w - start) * 2 + 2;
     }
 }

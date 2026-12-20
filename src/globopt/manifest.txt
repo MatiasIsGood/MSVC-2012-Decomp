@@ -2,6 +2,7 @@
 globopt/bottomup.cpp  ?get_ipHasOnlyCanCseIntrinsics@BottomUpInformation@@QAE_NXZ  10050f10
 globopt/term.cpp  ?GoptTermFunc@@YIXPAUtagFUNC@@@Z  1009b6a0
 globopt/rebuildsdsu.cpp  ?GoptRebuildSdsu@@YIXPAUtagFUNC@@@Z  1009b970
+globopt/findtop.cpp  ?GoptFindTreeTop@@YIPAVTuple@@PAV1@@Z  1009bd00
 globopt/small.cpp  ?GoptListInit@@YIXXZ  1009c210
 globopt/small.cpp  ?GoptListTerm@@YIXXZ  1009c230
 globopt/blocks.cpp  ?GoptFuncIsHuge@@YIHXZ  1009c250  /Ob1

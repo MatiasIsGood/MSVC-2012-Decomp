@@ -100,7 +100,14 @@ Tuple *__fastcall MSILCkfinite(Tuple *t, Tuple *b)
     return c;
 }
 
-// @ 0x101ff4a0 open schedule: the original reserves a stack slot with push/mov for the TupleType argument, the build pushes it directly
+// The original was linked knowing that this setter leaves ecx alone, so its caller keeps the
+// new tuple in ecx across the call. Keep a body in this file for the whole-program link.
+__declspec(noinline) void Tuple::set_isGcPtrRef(unsigned char value)
+{
+    flags = (unsigned char)((flags & 0x7f) | (value << 7));
+}
+
+// @ 0x101ff4a0 forced frame align pad
 Tuple *__fastcall MSILLoweredUnary(unsigned long opcode, Tuple *t, Tuple *b, int gc)
 {
     Tuple *r = Tuple::MakeUnaryNoDst(opcode, t->type, t, (PFN)&Tuple::InsertBefore, b);

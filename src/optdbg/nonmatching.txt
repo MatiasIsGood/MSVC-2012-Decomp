@@ -25,7 +25,6 @@
 101dc730  open  -
 101dc8b0  open  -
 101dcab0  open  -
-101dcb20  open  -
 101dcb40  open  -
 101dcbf0  open  -
 101dccc0  open  regalloc: the compiler uses esi instead of a stack frame, and test al instead of and eax

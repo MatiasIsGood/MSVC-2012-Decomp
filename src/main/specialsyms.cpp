@@ -4,25 +4,29 @@ struct tagSYMBOL;
 
 class ValidateNoWorkerWrite {};
 
+// A class, not a struct: the original's mangled ModListHead has V, not U.
 template <class T, class V>
-struct AccessControlled {
+class AccessControlled {
+public:
     T value;
 };
 
 extern AccessControlled<tagMOD *, ValidateNoWorkerWrite> ModListHead;
 extern __declspec(thread) tagMOD *tls_850;
 
+extern char g_10018770[];                               // "_fltused"
+
 void __fastcall MdmCreateImageBase();
 void __fastcall MscCreateGlobalSecurityCookie();
 tagSYMBOL *__fastcall libname(char *name, unsigned int a, long b, int c);
 void __fastcall MscCreateIsaAvailableSymbol();
 
-// @ 0x1019cca0 open 47% frame: whole body; every instruction matches except a dead push ecx/pop ecx frame slot that also prevents tail-calling MscCreateIsaAvailableSymbol
+// @ 0x1019cca0 forced frame align pad
 void __fastcall CreateSpecialSymbols()
 {
     tls_850 = ModListHead.value;
     MdmCreateImageBase();
     MscCreateGlobalSecurityCookie();
-    libname((char *)"_fltused", 1, 4, 0);
+    libname(g_10018770, 1, 4, 0);
     MscCreateIsaAvailableSymbol();
 }
