@@ -9,7 +9,7 @@ struct HLSLCodeSegLoc {
     static bool __fastcall AreCodeSegsAdjacent(HLSLCodeSegLoc &a, const HLSLCodeSegLoc &b);
 };
 
-// @ 0x1022c110 open regalloc: the original keeps a in edi and b in esi; the build uses esi and edx
+// @ 0x1022c110 exact
 bool HLSLCodeSegLoc::AreCodeSegsAdjacent(HLSLCodeSegLoc &a, const HLSLCodeSegLoc &b)
 {
     HLSLCodeSegLoc *pa = &a;

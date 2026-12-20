@@ -5,7 +5,6 @@
 10049500  open  layout: the rare blocks are in the cold area (160 of 208 bytes), not inline
 10049530  open  other: too few instructions; source structure and register allocation differ
 10049620  open  layout: the cold flags&8 block keeps a separate return and jne/jmp pair
-1007cd00  open  schedule: the cold block tests the range bounds separately and in a different order
 100b33f0  open  other: the full body is here; the PGO block order and the two cold cleanup chains have not been reproduced byte-exactly
 100b34b0  open  other: the full body is here; the profiled loop rotation and the order in which the two field_30/field_24/field_37 chains are loaded have not been reproduced byte-exactly
 100b3550  open  other: the full body is here; the large profiled cleanup region and the stack layout of FgDoLateFlowOptsOnce's arguments have not been reproduced byte-exactly

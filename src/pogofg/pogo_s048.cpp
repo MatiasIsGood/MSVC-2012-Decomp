@@ -115,24 +115,27 @@ int __fastcall PogoFgExpandFlow(tagFUNC *func)
 
 void __fastcall PogoFgSimulateEHFlow(tagFUNC *func);
 // Find or create a count bucket for the given (low, high) pair.
-// @ 0x1020ce90 open
-// other: source outline; the count pair is passed by value and hashed by its low byte.
+// @ 0x1020ce90 exact
+// The count pair is passed by value and hashed by its low byte.
 tagPOGOCOUNTBUCKET *__fastcall PogoFgGetCountBucket(
     tagPOGOCOUNTBUCKET **table, tagPOGOCOUNTBUCKET *base,
     __int64 value, int *counter)
 {
-    int low = (int)value;
-    int high = (int)(value >> 32);
+    union { __int64 all; int half[2]; } split;
+    split.all = value;
+    int low = split.half[0];
+    int high = split.half[1];
     int hash = (unsigned char)low;
     tagPOGOCOUNTBUCKET *entry = table[hash];
-    for (; entry; entry = entry->next) {
-        if ((int)entry->value == low && (int)entry->field_4 == high)
-            return entry;
-    }
+    tagPOGOCOUNTBUCKET *head = entry;
+    while (entry && (entry->value != low || entry->field_4 != high))
+        entry = entry->next;
+    if (entry)
+        return entry;
     int index = *counter;
     tagPOGOCOUNTBUCKET *slot = (tagPOGOCOUNTBUCKET *)((char *)base + index * 16);
     ++*counter;
-    slot->next = table[hash];
+    slot->next = head;
     slot->value = low;
     slot->field_4 = high;
     table[hash] = slot;

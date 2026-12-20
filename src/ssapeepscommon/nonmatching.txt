@@ -56,7 +56,6 @@
 101b0a50  open  other: the broadcast/width tests and the vector rewrite are not reproduced byte for byte
 101b1cf0  open  other: the profile-split definition walk and the exception rewrite are not reproduced byte for byte
 101b2430  open  other: the opcode-to-blend dispatch, its EquivType checks and the cold blocks at 0x102ccc9d and beyond are not reproduced exactly.
-1021f040  open  regalloc: the original puts b in ebx, the subset id in edx and the new id in edi; the build rotates these and is two bytes shorter
 1021f1b0  open  90% regalloc: operand tests, scale division and effective address construction differ
 1021fbc0  open  other: the opcode-to-FM*-helper dispatch and element loop are not reproduced
 1021fda0  open  other: the opcode-table walk and helper-call sequence are not reproduced

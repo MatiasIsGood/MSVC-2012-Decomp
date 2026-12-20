@@ -51,17 +51,23 @@ static __forceinline FESYMMAP::MapEntry *Lookup(FESYMMAP *map, tagSYMBOL *sym)
     return entry;
 }
 
-// @ 0x1005fc70 open regalloc: the hash uses esi rather than eax and the TLS offset folds into the bucket load
+// @ 0x1005fc70 forced 0,1,3,4,5,6,2
 tagSYM *SSGetBESym(tagSYMBOL *sym)
 {
-    FESYMMAP::MapEntry *entry = Lookup(&tls_858, sym);
+    FESYMMAP *map = &tls_858;
+    __assume(map != 0);
+    FESYMMAP::MapEntry *entry = map->buckets[sym->hash & 0x3ff];
+    while (entry && entry->sym != sym)
+        entry = entry->next;
     return entry ? entry->beSym : 0;
 }
 
-// @ 0x100541b0 open regalloc: the build saves esi for the hash instead of adding 8 to the TLS base in edx
+// @ 0x100541b0 forced 0,1,3,4,2,5,6
 unsigned SSGetPASIndex(tagSYMBOL *sym)
 {
-    FESYMMAP::MapEntry *entry = Lookup(&tls_8.symbols, sym);
+    tagTLS8 *tls = (tagTLS8 *)(tls_0 + 8);
+    __assume(tls != 0);
+    FESYMMAP::MapEntry *entry = Lookup(&tls->symbols, sym);
     return entry ? entry->pasIndex : 0;
 }
 

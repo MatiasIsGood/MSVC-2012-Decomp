@@ -19,6 +19,7 @@ globlopt/scratchclear.cpp  ?LoptScratchPartialClear@@YIXPAVTuple@@@Z  10193ae0  
 globlopt/clearconverts.cpp  ?LoptClearHoistableConverts@@YIXPAUtagLOOP@@@Z  10194e20  0,5,6,7,1,4,2,3
 globlopt/cantcopyvar.cpp  ?LoptCantCopyPropVariable@@YIEPAVTuple@@@Z  10199ec0  0,1,3,4,2
 globlopt/array.cpp  ?LoptAddToArrayIfNotThere@@YIHPAUtagSYM@@PAPAU1@PAHH@Z  1019cba0  0,1,2,3,5,6,7,4
+globlopt/hash_t085.cpp  ?LoptSymHasSRBlockingHshDefs@@YIHPAUtagSYM@@@Z  1019d0f0  0,1,3,5,6,2,4
 globlopt/oplea.cpp  ?LoptUndoOplea@@YIXPAUtagSYM@@@Z  1019fb70  0,3,1,2,4
 globlopt/nonbasicinc.cpp  ?LoptHasNonBasicIncrement@@YIEPAVTuple@@@Z  101a2900  0,3,4,1,2,6,7,5
 globlopt/lftrmakerc.cpp  ?LoptLftrMakeRC@@YIPAVTuple@@VTupleType@@KPAV1@1PAUtagLOOP@@@Z  101a6210  0,2,1

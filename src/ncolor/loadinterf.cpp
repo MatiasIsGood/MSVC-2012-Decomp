@@ -23,7 +23,7 @@ extern __declspec(thread) tagNCOLLIFETIME *tls_f640;    // one per candidate
 tagNCOLREGION *NColRegionPrior(tagNCOLLIFETIME *, unsigned, unsigned *);
 int NColPhysregUseInRange(tagNCOLLIFETIME *, tagSYM *, unsigned, unsigned);
 
-// @ 0x100ca2d0 open 84% regalloc: the original spills life and keeps the load position in edi and the operand in esi; the build keeps life in edi and the operand in eax
+// @ 0x100ca2d0 forced 0,6,7,1,5,9,10,2,3,4,8
 int NColPhysregLoadInterf(tagNCOLLIFETIME *life, tagNCOLLOAD *load, unsigned position)
 {
     unsigned at = load->position;
@@ -35,7 +35,6 @@ int NColPhysregLoadInterf(tagNCOLLIFETIME *life, tagNCOLLOAD *load, unsigned pos
                 if (physreg && NColPhysregUseInRange(life, physreg, position, at))
                     return 1;
             }
-            return 0;
         }
     }
     return 0;

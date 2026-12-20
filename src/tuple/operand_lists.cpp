@@ -3,6 +3,15 @@
 
 void GCSetPtrRefTuple(Tuple *);
 
+// Keep the mask full-width: a bare condition narrows it to `test dl, 0x60`.
+static __forceinline unsigned MemRefMask(const Tuple *t)
+{
+    unsigned mask = (1u << t->kind) & 0x60;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
 // FindLeafPrev leaves its second argument in edx, so the original passes dst on to
 // RemoveMemRefRegs without reloading it after the call. The walk is tuple/list.cpp (0x1004cd00).
 __declspec(noinline) Tuple *Tuple::FindLeafPrev(Tuple *list, Tuple *leaf)
@@ -33,13 +42,13 @@ int Tuple::TransferAnnotationsInRange(Tuple *first, Tuple *last, InsertFn, Tuple
     return moved;
 }
 
-// @ 0x101578b0 open 80% frame: no ebp frame or local word; memory operand check uses test dl instead of and edx
+// @ 0x101578b0 forced 0,3,1,2
 Tuple *Tuple::PrependDst(Tuple *t, Tuple *dst)
 {
     dst = UseLeaf(dst);
     dst->next = t->dst;
     t->dst = dst;
-    if (dst->IsMemRef() && !(dst->operandFlags & 0x8000))
+    if (MemRefMask(dst) && !(dst->operandFlags & 0x8000))
         AppendSrcMemRefRegs(t, dst);
     GCSetPtrRefTuple(t);
     return dst;

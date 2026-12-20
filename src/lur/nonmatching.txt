@@ -31,7 +31,6 @@
 10089aa0  open  schedule: the original tests the kind byte twice at the head of an unrotated loop; this compiler rotates the loop and either caches the byte in al or inverts the head branch. Volatile reads keep both memory compares but not the block order.
 10089ad0  open  layout: the profiled compiler moved the NoCodeGenPass and byte_8 blocks to a cold area
 10089b90  open  60% schedule: whole body; with layout:0,3,4,1,2 and ftail:L10#1=off every instruction matches except pop esi hoisted before loading tls_efcc instead of repeated before each ret
-10089d40  open  regalloc: original keeps the out pointer in esi and the second source in edx; this build keeps the second source in esi and out in edi
 10089e70  open  layout: the profile keeps both test-at-top loops and all callee-saved pushes in the prologue; /O1 rotates the loops, sinks the pushes and allocates edi/esi differently
 10089ee0  open  layout: the profiled build schedules the kind test ahead of the two zero stores, puts the kind-7 body at the end (je forward) and has a one-slot frame (push ecx/pop ecx); this compiler keeps the test after the stores and places that body on the fall-through path
 1008a0f0  open  layout: the profiled build moves all but the TLS guard into a cold piece, keeps the worklist in a fixed 16-entry frame array and rotates several loops; this compiler lays the body out inline, so the block placement and the register assignment of the hot/cold paths cannot be reproduced without the profile
@@ -70,7 +69,6 @@
 101ac130  open  regalloc: the original loads tls_index before fs:[0x2c], keeps the exit in ebx, the element in esi and the cell pointer in edi, and spills the result to [ebp-8]; this build reverses the TLS loads, keeps the result in ebx and moves the cell increment outside the loop
 101ac190  open  frame: the build pushes ecx instead of reserving 0xc and shares the two leaf walks
 101adfd0  open  regalloc: the instructions match, but the original reserves 12 bytes of frame and keeps b in edi
-101b09d0  open  regalloc: the profiled build keeps the LUR state in EBX, `a` in EDI and `b` in ESI, and puts the head-pointer store before the test of the old head; this compiler uses EBX for `b`, EDI for the state, ESI for `a`, and moves the store into the fall-through path
 101b1860  open  other: the TLS tables are cleared and the expression parsed, but the exact stores differ
 101b18f0  open  regalloc: the profiled build keeps t in EDI and the 1 constant in ESI and repeats the two-operand helper; our compiler picks ESI for t, EBX for 1, and a different switch epilogue
 101b1930  open  regalloc: original keeps the constant one in ebx across the calls; this build keeps it in edx and rematerialises it, with a frame and different instruction scheduling
