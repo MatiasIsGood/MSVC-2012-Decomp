@@ -11,6 +11,7 @@
 10085e60  open  other: the build folds the two bit-vector creation paths into one and iterates the block chain with a bottom test; the original's [ebp-0xc]/[ebp-4] worklist and the FbvAnd cold path are present
 100b2b10  open  layout: the original places the flag-setting and NB-ref blocks after the loop; the build emits them in path order
 100b2e60  open  regalloc: the build hoists the TLS load and uses different registers for t and sym
+100b4840  open  85% frame: no EBP frame, and the flag test uses a byte instead of movzx and a mask.
 100b53a0  open  other: the build folds the kind dispatch into a jump table and keeps the branch-label result in registers; the original's cold FgPragmasMatch path and the FgMdMatchSimpleInstrs tail are present but placed differently
 100b71c0  open  layout: the original keeps the loop-numbering and pogo blocks out of line; the build emits them inline with different stack slots
 100b7280  open  layout: the original moves the PGO field copy and the fresh-arc allocation into cold blocks and uses six stack words; the build keeps both inline

@@ -5,8 +5,10 @@ fg/make_branch.cpp  ?FgMakeGoto@@YIPAVTuple@@PAV1@0@Z  10048440  frame align pad
 fg/transfer_t192.cpp  ?FgIsTransferTarget@@YIPAVTuple@@PAV1@0@Z  100485d0  0,9,10,12,13,1,8,2,3,4,5,6,7,11
 fg/removelabel.cpp  ?FgRemoveLabelIfUnused@@YIEPAVTuple@@@Z  10048d00  0,1,2,3,6,7,8,9,4,5
 fg/loops.cpp  ?FgLoopRecog@@YIXPAUtagFUNC@@H@Z  10081e10  frame align pad
+fg/duplicate_arcs.cpp  ?FgRemoveDuplicateArcs@@YIXPAUtagFUNC@@@Z  10081fc0  0,1,2,3,4,14,15,16,17,18,5,6,7,8,9,13/10,11,12
 fg/dominator.cpp  ?FgFreeDomInfoGraph@@YIXPAUtagFLOWGRAPH@@@Z  10083950  0,1,2,3,4,6,7,8,5
 fg/queries.cpp  ?FgFindBlock2@@YIPAUtagBLOCK@@HPAU1@@Z  10084760  0,4,5,1,7,9,2,6,8,3
+fg/label_paths.cpp  ?FgTransferLabelRefsNoRemove@@YIXPAVTuple@@0@Z  100b2ec0  0,13,14,1,2,3,4,10,12,5,6,7,8,9/11; shrinkwrap off; reg t esi; speed off
 fg/deleteblock.cpp  ?FgDeleteBlock@@YIXPAUtagFUNC@@PAUtagBLOCK@@@Z  100b70d0  0,1,2,4,5,6,7,8,3~; frame align pad
 fg/queries.cpp  ?FgDeleteArcBlks@@YIXPAUtagBLOCK@@0PAUtagFUNC@@@Z  10106a70  0,1,4,5,2,3
 fg/addarc.cpp  ?FgAddArc@@YIPAUtagARC@@PAUtagFUNC@@PAUtagBLOCK@@1@Z  10106bd0  0,2,3,1; frame align pad

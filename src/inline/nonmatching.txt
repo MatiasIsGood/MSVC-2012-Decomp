@@ -23,6 +23,7 @@
 1018e810  open  layout: the profiled cold blocks and the TLS current-scope swap do not match byte-exactly
 10192620  open  other: the tree-kill tests and the early-out flag checks do not match byte-exactly
 10193b00  open  layout: whole body present; the TLS-dependent compare and the tree-walk fallback live in cold blocks
+10196350  open  78% regalloc: with padding and sym in EDI the flag test still uses EDX instead of EAX.
 10197c30  open  regalloc: the original keeps the call tuple in esi, the forwarded tuple in ebx and the input in
 10197df0  open  layout: whole body present; the range-overlap and source-list probes live in the original's cold area
 101a2de0  open  layout: whole body present; the profiled cold blocks that build the two children are placed away from the main loop
