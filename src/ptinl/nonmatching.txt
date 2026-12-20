@@ -1,4 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10044ac0  open  frame: LTCG drops the second argument but saves esi only after the empty-block check
 1017deb0  open  78% frame: whole body; every instruction matches except original aligns esp to 8 bytes with a push ecx slot and splits the loop test
 101e0ba0  open  regalloc: the original keeps the search key in edi and the entry pointer in ecx, the build swaps them

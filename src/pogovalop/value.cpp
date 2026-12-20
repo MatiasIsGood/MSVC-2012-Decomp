@@ -45,7 +45,7 @@ void __fastcall PogoAppendValueProbe(tagPOGOVALUEPROBE *probe)
         last->next = probe;
 }
 
-// @ 0x1021ad00 open schedule: the build pops edi before moving the new probe into ecx for the tail call; the original moves first, then pops
+// @ 0x1021ad00 forced shrinkwrap off
 void __fastcall PogoAddValueProbe(Tuple *tuple, unsigned value)
 {
     tagPOGOVALUEPROBE *probe = (tagPOGOVALUEPROBE *)getmem(0, 0x2c);

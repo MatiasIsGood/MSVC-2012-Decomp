@@ -7,7 +7,6 @@
 10138a30  open  regalloc: forcing the index into bl still saves ebx before the early returns and merges the failed lookup exit
 10181510  open  regalloc: the linked code uses lea ecx from eax; forcing eax still leaves add followed by mov
 10181570  open  other: the compiler uses add ecx,0x50 instead of lea ecx,[ecx+0x50] for the summary
-1018a640  open  frame: even with block order forced, esi is saved only after the empty-list check
 101976c0  open  88% regalloc: TLS index uses edx rather than esi and forcing esi spills the symbol
 10197720  open  frame: the build omits the stack word and lowers the final equality to sub/neg/sbb instead of sete
 101a8510  open  other: LTCG specialized SSSetIsWpaNoConst for 1, dropping the edx argument and allowing a conditional tail jump

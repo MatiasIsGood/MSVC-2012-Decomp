@@ -39,7 +39,7 @@ void Tuple::Remove(Tuple *t, int)
     Free(t);
 }
 
-// @ 0x1018a640 open frame: even with block order forced, esi is saved only after the empty-list check
+// @ 0x1018a640 forced 0,1,6,7,2,3,4,5; shrinkwrap off
 void WpaRemoveNoiseTuples(tagFUNC *func)
 {
     Tuple *next;

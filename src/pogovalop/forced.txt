@@ -1,3 +1,4 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+pogovalop/value.cpp  ?PogoAddValueProbe@@YIXPAVTuple@@I@Z  1021ad00  shrinkwrap off
 pogovalop/switch.cpp  ?PogoSwLookupSwitch@@YIPAUtagPOGOVALUEPROBE@@I@Z  1021c790  0,2,1,3
 pogovalop/val.cpp  ?PogoValTupCopy@@YIXPAVTuple@@0@Z  1021d8d0  frame align pad

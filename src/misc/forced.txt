@@ -21,6 +21,7 @@ misc/vectorzero.cpp  ?MscIsVectorZero@@YIHTtagYMMVALTYPE@@H@Z  100caad0  frame a
 misc/leaf_checks.cpp  ?MscCheckSymSizeConstraint@@YIHPAVTuple@@0PAH@Z  100ccf40  0,5,6,9,10,1/7,8,2,3,4
 misc/queries.cpp  ?MscCanReorderParams@@YIHPAUtagSYMBOL@@@Z  100ceab0  0,3/1,2
 misc/round_real.cpp  ?MscRoundFloatToSize@@YIXPAVTuple@@@Z  100f5150  0,2,3,4,1; frame align pad
+misc/warning_state.cpp  ?MscProcessWarnings@@YIXPAUwarning_struct@@@Z  100fa2f0  0,1,2,4,5,6,7,3; shrinkwrap off
 misc/numactualparameters.cpp  ?MscNumActualParameters@@YIHPAVTuple@@@Z  10107080  0,7,1,2,3,5,6,8,4~
 misc/constant_lists.cpp  ?MscFindFloatValue@@YIPAUs_realt@@PAUtagSYMBOL@@HJ@Z  10119620  0,1,2,6,7,3,4,5
 misc/groups.cpp  ?MscFindGroup@@YIPAUtagSYM@@PAU1@0@Z  101413d0  0,5,6,1,2,3,4,8,9,7

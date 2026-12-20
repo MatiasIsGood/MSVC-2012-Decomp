@@ -16,7 +16,7 @@ extern __declspec(thread) RtcUninitNode *tls_e0b4;
 extern __declspec(thread) unsigned int tls_e0b8;
 extern __declspec(thread) unsigned int tls_e0bc;
 
-// @ 0x100faa60 open 66% frame: whole body; every instruction matches except pop edi/pop esi placed before the final tls_e0bc compare-and-update in stock /O1 instead of after it
+// @ 0x100faa60 forced shrinkwrap off
 void __fastcall RtcUninitAddSym(tagSYM *sym)
 {
     RtcUninitNode *node = (RtcUninitNode *)getmem(0, 0xc);

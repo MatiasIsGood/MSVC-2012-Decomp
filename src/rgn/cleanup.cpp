@@ -44,7 +44,7 @@ void Tuple::Remove(Tuple *t, int)
     Free(t);
 }
 
-// @ 0x10098e40 open 96% frame: even with layout 0,1,2,6,7,8,3,4,5 the build saves esi only after the empty graph check
+// @ 0x10098e40 forced 0,1,5,6,2,3,4; shrinkwrap off
 void RgnFinishInitialEHCleanup(tagFUNC *function)
 {
     Tuple *end = function->graph->exit->last;

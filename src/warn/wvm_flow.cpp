@@ -9,7 +9,7 @@ void Tuple::Remove(Tuple *t, int)
     Free(t);
 }
 
-// @ 0x100a8b70 open 93% frame: saves esi only after the empty walk test instead of before loading the end tuple
+// @ 0x100a8b70 forced 0,1,2,6,7,3,5,4~; shrinkwrap off
 void WrnRemoveWarnPragmas(tagFUNC *func)
 {
     Tuple *end = func->graph->last->last;

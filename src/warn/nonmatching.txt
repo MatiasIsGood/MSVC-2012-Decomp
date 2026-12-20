@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100a8b70  open  93% frame: saves esi only after the empty walk test instead of before loading the end tuple
 101ebe70  open  other: emits 4701/4703 with a BV and a symbol table, not byte-exact
 101ebf70  open  other: recursive use search with nesting depth, not byte-exact
 101ec340  open  other: finds multiple uses of a symbol, not byte-exact

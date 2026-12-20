@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10212060  open  frame: the original pushes edi at the top and keeps it across the tail; the build pushes later
 10212090  open  frame: the original aligns esp to 8 and keeps the first component at [esp+0xc]; the build does not
 10212120  open  frame: the original aligns esp to 8 and saves esi; the build uses a plain frame
 10212180  open  frame: the original uses a 0x4c-byte secured frame with PPAFF result slots; the build differs

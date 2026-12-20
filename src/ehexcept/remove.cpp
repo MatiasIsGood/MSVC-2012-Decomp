@@ -9,7 +9,7 @@ void Tuple::Remove(Tuple *t, int)
     Free(t);
 }
 
-// @ 0x10191530 open frame: forcing 0,1,2,4,5,6,3 leaves esi saved only inside the nonempty range
+// @ 0x10191530 forced 0,1,3,4,2; shrinkwrap off
 void EhRemoveTuples(tagFUNC *func, unsigned long)
 {
     Tuple *end = func->graph->last->last;

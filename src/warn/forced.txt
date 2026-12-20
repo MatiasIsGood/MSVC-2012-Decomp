@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+warn/wvm_flow.cpp  ?WrnRemoveWarnPragmas@@YIXPAUtagFUNC@@@Z  100a8b70  0,1,2,6,7,3,5,4~; shrinkwrap off
 warn/visited.cpp  ?WrnVirtualConstantFoldComparePropagateVisited@@YIXPAUtagFUNC@@@Z  10101250  0,1,2,3,4,5,6,10,11,12,7,8,9
 warn/findsym.cpp  ?WrnFindOnSymList@@YIPAUWRNSYMLIST@@PAU1@PAUtagSYM@@@Z  10104f50  0,3,4,1,2
 warn/visited.cpp  ?WrnFixExitGotoArcs@@YIXPAUtagFUNC@@@Z  10108570  0,6/1,2,3,4,5; frame align pad
