@@ -89,16 +89,15 @@ the block order and other c2force lines forced is `forced`, and its marker keeps
 so it behaves as the original does; and each of these lines only picks among choices c2 makes itself among equivalent
 code (which free register, which block order, spill or not, which of two independent instructions first, inline or
 not, share a value or not), with c2's own checks still in force. So the stock compiler's code for the same source does the
-same as the forced build, which is to say the source is right. Two kinds change what code does and never count: `fpreg`
-(an x87 value kept on the stack or stored has another precision) and `conv` (another calling convention, which callers
-would have to share). `tools/lib/markers.py` lists the kinds that count, `swap`
+same as the forced build, which is to say the source is right. One kind changes what code does and never counts: `fpreg`
+(an x87 value kept on the stack or stored has another precision). `counts` and `conv` count since 2026-12-20 (below). `tools/lib/markers.py` lists the kinds that count, `swap`
 among them (which of the two operands of a commutative operation c2 takes first). The evidence that each kind keeps behaviour is
 c2scope's tests, which run both versions and compare what they print; it is a test, not a proof.
 
 **The stack padding counts** (decided 2026-12-19). `frame align pad` gives a function the 4 unused bytes with which the
 original keeps the stack 8-aligned (`docs/codegen.md`, *The frame*). The whole-program link decides it from the callers,
 so no source of the function shows it. It adds stack space that nothing reads or writes; what the function does and what
-its callers see stay the same. The other form, `frame align on` (`and esp, -8`), does not count yet.
+its callers see stay the same. The other form, `frame align on` (`and esp, -8`), counts too (decided 2026-12-20, below).
 
 **Saving the registers at the entry counts** (decided 2026-12-20). c2 may save a callee-saved register late, after an
 early return, instead of at the entry ("shrink-wrapping"). `shrinkwrap off` switches that off for one function. Saving at
@@ -107,6 +106,24 @@ function does and what its callers see stay the same. Such a proof shows that th
 was built this way: where the original has no padding, the reason is not known. So `frame align pad` is tried first, and
 `shrinkwrap off` is for functions it does not make byte-exact. Only this whole line counts; `shrinkwrap REG entry`, which
 moves one register, does not.
+
+**What the whole program decided counts** (decided 2026-12-20). The original was built with a recorded profile and
+linked as one program. Three things come from that and from nothing in the function's own source, so one file compiled
+alone cannot show them:
+
+* `counts`: how often each branch went each way. We do not have the original's profile; a `counts` line is a guessed one
+  (found by search, or by `fill` from an instrumented build), and it steers the same choices the real one did: block
+  order, the hot and cold parts, which values get registers. Counts change no result of the code, only where it is
+  placed and what is kept where.
+* `frame align on`: the stack 8-aligned with `and esp, -8`, which the link decides from the call graph, as it does the
+  padding of `frame align pad`. Nothing the function reads or writes changes.
+* `conv`: the calling convention the link gives a callee whose callers it all knows (an argument nobody reads left out,
+  float arguments in xmm registers). The callers and the callee change together, as they did in the original; the
+  source of both stays the same.
+
+Such a marker shows that the source is right given the program around it; it does not show the profile or the call
+graph were the original's. The lines go into the marker as they are (`forced 0,2,1; counts L12#1=1/0 L30#2=0/1;
+frame align on`).
 
 **The forced build decides, not the plain one** (decided 2026-12-20). A marker that gives only a block order used to need
 a plain build that is `layout`. The order can also change an instruction: c2 leaves out a second `xor eax, eax` when its
