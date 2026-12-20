@@ -1,0 +1,112 @@
+// build: /Zc:wchar_t- /EHs-c-
+#include <stdlib.h>
+#include <string.h>
+#pragma intrinsic(wcscmp)
+class rwlock {
+public:
+    void Release();
+};
+extern rwlock *global_symtab_lock;
+class AutoWriteLock {
+    rwlock *lock;
+    bool held;
+public:
+    AutoWriteLock(rwlock *, char *, int);
+    ~AutoWriteLock() { if (held) lock->Release(); }
+};
+struct tagFILEMAPLIST {
+    tagFILEMAPLIST *next, *prev;
+    unsigned short *name;
+    char field_c[0x10];
+    unsigned flags;
+};
+struct tagOBJMAPLIST { tagOBJMAPLIST *next, *prev; };
+struct tagPCHFILELIST {
+    tagPCHFILELIST *next;
+    int field_4;
+    void *view;
+    unsigned size;
+    int field_10;
+    unsigned short *name;
+};
+template<class T, rwlock *&Lock> class LockedAccess {
+public:
+    T ptr;
+};
+extern LockedAccess<tagFILEMAPLIST *, global_symtab_lock> FileMapList, FileMapListEnd;
+extern LockedAccess<tagPCHFILELIST *, global_symtab_lock> PchList;
+extern tagOBJMAPLIST *g_103e7f94, *g_103e7f98;
+extern unsigned g_103e7f9c; // mapped IL bytes
+extern int g_103e7fb0;
+class ValidateNoWorkerWrite;
+template<class T, class Policy> class AccessControlled { public: T value; };
+extern AccessControlled<unsigned, ValidateNoWorkerWrite> ILMapThreshold;
+unsigned roundUp(unsigned);
+int LtcgUnmapAnObj(tagOBJMAPLIST *, int);
+int LtcgUnmapAFile(tagFILEMAPLIST *);
+enum { PchFile = 0x1000000 };
+
+// @ 0x100f2160 forced 0,2,13,14,15,1,3,8,10,11,12,9/4,6,5,7; frame align pad; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
+void LtcgUnmapAllFiles()
+{
+    tagFILEMAPLIST *prev = 0;
+    AutoWriteLock guard(global_symtab_lock, 0, 0);
+    for (tagOBJMAPLIST *obj = g_103e7f94, *next; obj; obj = next) {
+        next = obj->next;
+        LtcgUnmapAnObj(obj, 0);
+    }
+    g_103e7f94 = g_103e7f98 = 0;
+    tagFILEMAPLIST *file = FileMapList.ptr;
+    FileMapList.ptr = FileMapListEnd.ptr = 0;
+    while (file) {
+        tagFILEMAPLIST *next = file->next;
+        if (file->flags & PchFile) {
+            if (prev)
+                prev->next = file;
+            else
+                FileMapList.ptr = file;
+            file->next = 0;
+            file->prev = prev;
+            FileMapListEnd.ptr = file;
+            prev = file;
+        } else {
+            LtcgUnmapAFile(file);
+            free(file->name);
+            free(file);
+            if (prev)
+                prev->next = next;
+            if (next)
+                next->prev = prev;
+        }
+        file = next;
+    }
+}
+
+// @ 0x100fd990 open 80% layout: the original keeps both eviction loops cold and reloads the mapped byte count and threshold on the path that skips files; this build hoists both loads before the policy branch
+void LtcgCachePolicy(unsigned bytes, int keepFilePolicy)
+{
+    AutoWriteLock guard(global_symtab_lock, 0, 0);
+    unsigned needed = roundUp(bytes);
+    if (!g_103e7fb0) {
+        tagFILEMAPLIST *file = FileMapListEnd.ptr;
+        while (g_103e7f9c + needed > ILMapThreshold.value) {
+            if (!file)
+                break;
+            LtcgUnmapAFile(file);
+            if (file->flags & PchFile) {
+                for (tagPCHFILELIST *pch = PchList.ptr; pch; pch = pch->next) {
+                    if (!wcscmp(file->name, pch->name)) {
+                        pch->view = 0;
+                        pch->size = 0;
+                        break;
+                    }
+                }
+            }
+            file = file->prev;
+        }
+        if (!file && g_103e7f9c + needed > ILMapThreshold.value && !keepFilePolicy)
+            g_103e7fb0 = 1;
+    }
+    for (tagOBJMAPLIST *obj = g_103e7f98; g_103e7f9c + needed > ILMapThreshold.value && obj; obj = obj->prev)
+        LtcgUnmapAnObj(obj, 0);
+}

@@ -16,6 +16,8 @@
 100da710  open  frame: missing the eight-byte stack alignment and the kind mask uses test instead of and
 100db760  open  60% other: the heap flag uses one sete and a shared store instead of two separate bitfield updates.
 100e16d0  open  73% frame: the original has an ebp frame with a 4-byte local it never uses, and tests the mask with and eax, 0x1e; the build needs no frame and tests with test al, 0x1e
+100edc10  open  81% frame: the original puts args before the result type on the stack, including at the call to LookUpCallSignature; a nontrivial copy constructor still gives the opposite order
+100edd00  open  83% frame: the original puts args and hash at ebp+8 and +12 before the result type at +16; this build passes the result type first
 101056e0  open  91% layout: forward search stays inline and the backward search loses its initial null test
 10141b20  open  87% regalloc: instr uses edi and the shared shift seed uses ebx instead of the reverse
 10142010  open  81% frame: missing ebp frame and local word; mask seed in ebx instead of edi

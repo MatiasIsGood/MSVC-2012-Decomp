@@ -22,6 +22,7 @@ misc/leaf_checks.cpp  ?MscCheckSymSizeConstraint@@YIHPAVTuple@@0PAH@Z  100ccf40 
 misc/queries.cpp  ?MscCanReorderParams@@YIHPAUtagSYMBOL@@@Z  100ceab0  0,3/1,2
 misc/guarded_constants.cpp  ?MscIsXmmConst@@YIPAUtagSYMBOL@@PAU1@PATtagXMMVALTYPE@@@Z  100f4f00  0,3,1,2,5,6,7,8,9,13,4,10,11,12; frame align pad; conv ??0AutoReadLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 misc/round_real.cpp  ?MscRoundFloatToSize@@YIXPAVTuple@@@Z  100f5150  0,2,3,4,1; frame align pad
+misc/find_float.cpp  ?MscFindFloatConst@@YIPAUtagSYM@@PAUs_realt@@H@Z  100f51a0  0,4,5,1,2,3,6,8,9,10,11,7; conv ??0AutoReadLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3
 misc/warning_state.cpp  ?MscProcessWarnings@@YIXPAUwarning_struct@@@Z  100fa2f0  0,1,2,4,5,6,7,3; shrinkwrap off
 misc/numactualparameters.cpp  ?MscNumActualParameters@@YIHPAVTuple@@@Z  10107080  0,7,1,2,3,5,6,8,4~
 misc/constant_lists.cpp  ?MscFindFloatValue@@YIPAUs_realt@@PAUtagSYMBOL@@HJ@Z  10119620  0,1,2,6,7,3,4,5
