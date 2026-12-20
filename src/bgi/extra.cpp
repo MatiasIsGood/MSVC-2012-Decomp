@@ -1,7 +1,7 @@
 // Additional bgi.obj helpers.
 #include "fleet/bgi_s028.h"
 
-// @ 0x101c86e0 open other: block layout differs (compiler merges the two zero-return blocks)
+// @ 0x101c86e0 open 86% other: block layout differs (compiler merges the two zero-return blocks)
 int IsBetween(Tuple *a, Tuple *b, Tuple *c)
 {
     return c->prev != b->prev && b->prev == a;

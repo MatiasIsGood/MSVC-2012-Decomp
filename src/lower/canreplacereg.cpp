@@ -3,7 +3,7 @@
 
 extern unsigned char g_10006908[];
 
-// @ 0x1018f850 open regalloc: the original keeps the opcode in ecx and keeps the table index as an imul; this build keeps it in eax and folds the index to a constant
+// @ 0x1018f850 open 87% regalloc: the original keeps the opcode in ecx and keeps the table index as an imul; this build keeps it in eax and folds the index to a constant
 int __fastcall LoMdCanReplaceRegWithReg(Tuple *a, Tuple *b)
 {
     unsigned op = b->opcode;

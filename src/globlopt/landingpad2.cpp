@@ -27,7 +27,7 @@ void __fastcall GoptOptimizeExpressionRange(Tuple *first, Tuple *last, tagFUNC *
 
 extern __declspec(thread) tagBV *tls_de08;
 
-// @ 0x101a65e0 open schedule: the original keeps the TLS base in edi, the start in esi and the end in ebx; the build reloads the base and rotates the loop into a bottom test.
+// @ 0x101a65e0 open 87% schedule: the original keeps the TLS base in edi, the start in esi and the end in ebx; the build reloads the base and rotates the loop into a bottom test.
 void __fastcall LoptOptimizeLandingPadRange(Tuple *first, Tuple *last, tagLOOP *loop, tagFUNC *func)
 {
     tagFUNC *f = loop->func;

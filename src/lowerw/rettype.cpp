@@ -10,7 +10,7 @@ struct tagSYMBOL {
 extern "C" tagCORSIG * __fastcall ModGetCorSig(tagSYMBOL *, int);
 extern "C" unsigned char * __fastcall WvmCorsigSkipCMod(tagCORSIG *);
 
-// @ 0x101b0e90 open regalloc: the original homes ECX (push ecx/pop ecx) and uses a branch chain for the type byte; ours has no home and a branchless mask
+// @ 0x101b0e90 open 90% regalloc: the original homes ECX (push ecx/pop ecx) and uses a branch chain for the type byte; ours has no home and a branchless mask
 tagCORSIG * __fastcall WvmGetNontrivialRetTypeFromSig(tagSYMBOL *sym)
 {
     tagCORSIG *sig = ModGetCorSig(sym, 0);

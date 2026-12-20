@@ -127,7 +127,7 @@ void __fastcall OptRemoveLengthenShorten(Tuple *instr, Tuple *src)
     OptLiftSrc(r, src);
 }
 
-// @ 0x101de1d0 open regalloc: the build holds instr in edi and prev in esi, the original the other way round; it also emits test where the original emits and
+// @ 0x101de1d0 open 93% regalloc: the build holds instr in edi and prev in esi, the original the other way round; it also emits test where the original emits and
 Tuple *__fastcall OptTreeToTuples(Tuple *t)
 {
     Tuple *instr = OptRebuildTuples(OptLeftWeightTree(t));

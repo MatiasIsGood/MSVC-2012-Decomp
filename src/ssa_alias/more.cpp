@@ -131,7 +131,7 @@ struct RangeEntry {
 };
 
 // Hash the leaves of the indirect range list, then decide for each whether it is range checked.
-// @ 0x1017b7f0 open schedule: the original walks the list twice with the TLS base kept in edi, the build reloads it between the walks
+// @ 0x1017b7f0 open 88% schedule: the original walks the list twice with the TLS base kept in edi, the build reloads it between the walks
 void __fastcall SsaOptRangeCheck(tagFUNC *func)
 {
     RangeEntry *p = (RangeEntry *)tls_114bc;

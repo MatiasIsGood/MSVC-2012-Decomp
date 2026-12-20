@@ -18,7 +18,7 @@ extern __declspec(thread) unsigned char tls_0[0xf654];
 int NColIsNoLoadDef(tagNCOLLIFETIME *life, unsigned reg);
 int NColPhysregInOprList(Tuple *list, unsigned reg, tagSYM *sym);
 
-// @ 0x1005e8b0 open regalloc: the profiled build forms the TLS table address with `add eax,8; mov eax,[eax+0xf64c]`
+// @ 0x1005e8b0 open 86% regalloc: the profiled build forms the TLS table address with `add eax,8; mov eax,[eax+0xf64c]`
 // regalloc: and keeps the two early zero returns in shared cold blocks; the plain build loads [tls_f654] directly
 // regalloc: and turns the last test into a branchless neg/sbb/increment sequence.
 int __fastcall NColCanUsePhysregAtStartPoint(unsigned reg, tagSYM *sym, tagNCOLLIFETIME *life)

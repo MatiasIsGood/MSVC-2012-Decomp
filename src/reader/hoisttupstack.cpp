@@ -17,7 +17,7 @@ struct tagTUPSTACK {
 
 tagTUPSTACK *__fastcall RdrNewTupStack();
 
-// @ 0x10177bd0 open 85% regalloc: whole body; compiler caches zero in ebx (push/pop ebx) instead of immediate 0 with a dead push/pop ecx frame slot
+// @ 0x10177bd0 open 92% regalloc: whole body; compiler caches zero in ebx (push/pop ebx) instead of immediate 0 with a dead push/pop ecx frame slot
 void __fastcall RdrHoistTupStack(tagTUPSTACK *stack)
 {
     tagTUPSTACK **pp = &stack->parent;

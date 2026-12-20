@@ -25,7 +25,7 @@ protected:
     void __thiscall GenIntrinArgs(Tuple *, int);
 };
 
-// @ 0x10230c40 open regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
+// @ 0x10230c40 open 92% regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
 void __thiscall DPCCodeEmitter::GenIntrinArgs(Tuple *t, int arg)
 {
     buf.Append<char *>(g_1002bb2c);

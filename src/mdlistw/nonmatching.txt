@@ -1,7 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101f4370  open  other: the function is too large to reproduce byte-exactly from plain source
 101f4650  open  regalloc: the build reloads the current-symbol pointer from TLS at each use; the original keeps it in a register
-101f4810  open  schedule: the build emits a jne-forward/fallthrough switch tree and saves esi locally; the original uses je-forward and saves esi in the prologue
+101f4810  open  87% schedule: with shrinkwrap:off and case 0x2001 added, the build emits the original's sub eax,0xff9 and je-forward, but has one extra 2-byte jne (goes to the global default g_1003b2c8 instead of falling through to g_1001ac50; the original's low range defaults to g_1001ac50)
 101f48c0  open  other: large type-name decision tree, not reproduced byte-exactly
 101f4a10  open  regalloc: the build computes the base type in eax and reloads the type bits from memory; the original keeps the bits live in eax and computes the base type in ecx, also saving ebx in the prologue
 101f4c10  open  schedule: the build uses cmp ecx,0x1004 where the original uses sub ecx,0x1004 (one opcode byte)

@@ -25,7 +25,7 @@ tagBV *__fastcall HandleCurrUncolorable(tagSYM *sym, GLOBREGLASS_ENUM cls)
     return result;
 }
 
-// @ 0x101b7520 open regalloc: bv spilled instead of t; extra callee-saved push.
+// @ 0x101b7520 open 95% regalloc: bv spilled instead of t; extra callee-saved push.
 Tuple *__fastcall ColMakeSplitPoint(Tuple *t, tagBV *a, tagBV *b, tagBV *c)
 {
     if (a) {

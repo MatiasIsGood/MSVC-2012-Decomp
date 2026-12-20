@@ -75,7 +75,7 @@ void __fastcall PogoCgDontProbe(tagSYMBOL *sym)
     sym->flags_ae |= 0x900;
 }
 
-// @ 0x10208f20 open schedule: original loops back with an unconditional jmp to the count test; ours duplicates the test
+// @ 0x10208f20 open 75% schedule: original loops back with an unconditional jmp to the count test; ours duplicates the test
 unsigned __fastcall PogoCgGenerateLTCGOrderList()
 {
     if (PogoPagePacker.value)

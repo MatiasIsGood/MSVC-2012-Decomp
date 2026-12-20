@@ -1,6 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10226940  open  inline: the build expands the array-constructor loop; the original calls the ??_H helper
-10226980  open  regalloc: the build loads the count into ebx and uses edx as the element size; the original uses edi and ebx
+10226980  open  90% regalloc: the build loads the count into ebx and uses edx as the element size; the original uses edi and ebx
 10226a00  open  regalloc: frame 0x30 vs 0x34; otherwise identical structure.
 10226ad0  open  regalloc: stack alignment and slot offsets differ; logic matches.
 10226be0  open  other: needs the memory-op helper calls and exact operand order
@@ -51,7 +51,7 @@
 102303e0  open  regalloc: original keeps this in ebx and walks a TLS list; this build uses different registers.
 10230460  open  other: opcode switch with string globals; exact method table not rebuilt
 102306f0  open  other: needs GenInterlockedMethodForInterface and the operand helpers
-10230c40  open  regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
+10230c40  open  92% regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
 10230cd0  open  frame: the original aligns esp to 8 bytes for a local; the source use of that local is not yet known
 10230d10  open  schedule: the original places push ebx / xor ebx,ebx differently; the build zeroes ebx at entry
 10230d50  open  79% frame: whole body; original uses and esp,-8/sub esp,0xc and saves edi in prologue, whereas stock /O1 emits push ecx;push ecx for tagSBVNEXTPOS and shrink-wraps push edi
@@ -85,7 +85,7 @@
 102368b0  open  other: needs FindDefSym and the exact opcode constants
 10236cd0  open  regalloc: the original saves `this` with push ecx / pop ecx around a call; the build keeps it in a register throughout
 10236d50  open  other: needs the ID3D10Blob reflection calls and string globals
-10236ef0  open  schedule: TLS reads are ordered fs:[0x2c] then __tls_index in the original, reversed here; the limit compare also uses a register constant.
+10236ef0  open  81% schedule: TLS reads are ordered fs:[0x2c] then __tls_index in the original, reversed here; the limit compare also uses a register constant.
 10237030  open  83% other: whole body; original drops the unused bool argument to FgBuildFlowGraphMinimal under LTCG and orders tls_dccc before tls_dcbc
 10237160  open  regalloc: original keeps curTuple in ecx with push/pop save; this build uses eax. 91 vs 95 bytes, logic and offsets match.
 102371c0  open  98% layout: with the order 0,1,2,3,4,7,8,9,10,5,6 forced only the prologue push of ebx differs (this build delays it into block 7, codegen.md Open)

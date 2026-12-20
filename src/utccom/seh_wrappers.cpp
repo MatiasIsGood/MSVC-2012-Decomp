@@ -100,7 +100,7 @@ long CCOFF::XCOFFSymTabRW::EmitCOFFSymbolTable(unsigned char *, unsigned long)
     }
 }
 
-// @ 0x10224410 open other: same SEH scope-table mismatch
+// @ 0x10224410 open 95% other: same SEH scope-table mismatch
 long CCOFF::XCOFFSymTabRO::EmitCOFFSymbolTable(unsigned char *buffer, unsigned long size)
 {
     __try {
@@ -159,7 +159,7 @@ long CCOFF::XCOFFSymTabRW::ISYMNextCOFFSymRW(ICOFFSymRW *, unsigned long *)
     }
 }
 
-// @ 0x10224bd0 open other: same SEH scope-table mismatch
+// @ 0x10224bd0 open 95% other: same SEH scope-table mismatch
 long CCOFFSym::XCOFFSymRO::SzFile(ILinkDataRO **name)
 {
     __try {

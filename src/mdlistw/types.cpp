@@ -1,7 +1,7 @@
 // The spelling of a type, for the emitted listing.
 #include "fleet/mdlistw_s058.h"
 
-// @ 0x101f4810 open schedule: with shrinkwrap:off and case 0x2001 added, the build emits the original's sub eax,0xff9 and je-forward, but has one extra 2-byte jne (goes to the global default g_1003b2c8 instead of falling through to g_1001ac50; the original's low range defaults to g_1001ac50)
+// @ 0x101f4810 open 87% schedule: with shrinkwrap:off and case 0x2001 added, the build emits the original's sub eax,0xff9 and je-forward, but has one extra 2-byte jne (goes to the global default g_1003b2c8 instead of falling through to g_1001ac50; the original's low range defaults to g_1001ac50)
 char *__fastcall WvmMdGetType2(TupleType type, long value)
 {
     unsigned int kind = (type.bits >> 12) & 0x1f;

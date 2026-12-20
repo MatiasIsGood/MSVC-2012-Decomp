@@ -1,5 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100fb520  open  other: the SEH filter is emitted inline rather than at sub_1029a43e and the callback uses a memory call
+100fb520  open  76% other: the SEH filter is emitted inline rather than at sub_1029a43e and the callback uses a memory call
 101c0b70  open  frame: C-linkage TLS access emits fs:[0] (__tls_array +0) where the original has fs:[0x2c], plus an extra load
 101c0c00  open  regalloc: the build moves the AbortInProgress load to the top and uses edi for the loop counter where the original uses esi
 101c0d20  open  frame: SEH prologue/epilogue and 64-bit-wide allocation sequences differ from the original

@@ -6,7 +6,7 @@ extern "C" __declspec(dllimport) int __cdecl _vsnwprintf_s(unsigned short *, uns
 extern "C" char *__fastcall getmem(unsigned, unsigned);
 int __fastcall dbprint_help(unsigned short const *);
 
-// @ 0x101c0710 open schedule: the original keeps the security cookie at [ebp-8] and the size constant at 0x412
+// @ 0x101c0710 open 91% schedule: the original keeps the security cookie at [ebp-8] and the size constant at 0x412
 int __cdecl sub_101c0710(unsigned short *fmt, ...)
 {
     unsigned short buf[0x803];

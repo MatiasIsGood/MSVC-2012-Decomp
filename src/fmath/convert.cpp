@@ -3,7 +3,7 @@
 #include <string.h>
 
 extern "C" {
-// @ 0x1018f4b0 open other: memcmp matches but the compiler tests its result with neg/sbb/inc rather than test/sete
+// @ 0x1018f4b0 open 80% other: memcmp matches but the compiler tests its result with neg/sbb/inc rather than test/sete
 int __cdecl _FMexact_match(const s_realt *a, const s_realt *b)
 {
     bool equal = false;

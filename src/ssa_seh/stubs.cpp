@@ -36,7 +36,7 @@ void __fastcall SsaSehMarkWriteThru(unsigned long bit, tagREGION *r)
         SsaSehMarkWriteThru(bit, p->region);
 }
 
-// @ 0x101e5320 open regalloc: the original saves ecx and ebx, keeps the region in edi
+// @ 0x101e5320 open 94% regalloc: the original saves ecx and ebx, keeps the region in edi
 int __fastcall SsaOptimizeWriteThru(Tuple *t, Tuple *unused, Tuple *arg, int flag)
 {
     Tuple *prev = t->prev;

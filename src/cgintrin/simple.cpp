@@ -14,7 +14,7 @@ void CgiMMIntrinFMA3Reorder(Tuple *instr)
     MscMoveFMA3Src3(instr, 0);
 }
 
-// @ 0x10248d80 open regalloc: the original keeps the argument array and the tuple in different registers around CgiIncAddGS
+// @ 0x10248d80 open 73% regalloc: the original keeps the argument array and the tuple in different registers around CgiIncAddGS
 Tuple *CgiAddGS(Tuple *instr, Tuple **args)
 {
     Tuple *t = args[1];

@@ -6,4 +6,4 @@
 101ec6b0  open  other: fixes up return and jump labels, not byte-exact
 101ec810  open  other: injects a return of 0, not byte-exact
 101eca20  open  regalloc: the original keeps the constant 1 in edx and bits in ecx; this compiler uses eax for both
-101ecb80  open  frame: the compiler sinks push esi/edi and puts the TupleType argument in a dead arg slot
+101ecb80  open  91% frame: the compiler sinks push esi/edi and puts the TupleType argument in a dead arg slot
