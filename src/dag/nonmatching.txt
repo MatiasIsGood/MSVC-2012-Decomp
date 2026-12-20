@@ -5,5 +5,4 @@
 100e5020  open  other: register allocation and block order differ; the original keeps the first argument in ebx, saves ebx in its prologue and inlines the mode==1 tail, while ours keeps it in edi.
 100e5400  open  regalloc: the original saves ecx and edi around its call and loads the TLS value into ecx before the test; ours saves only esi.
 101bdbc0  open  -
-101bdc30  open  -
 101bdc80  open  -

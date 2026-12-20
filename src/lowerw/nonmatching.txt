@@ -17,7 +17,6 @@
 10181960  open  frame: the original keeps ECX in ESI across the call and passes three stack arguments through a scratch slot; the build folds the frame
 101819c0  open  layout: almost all of this function lives in the profile's cold area, with branches
 10181a50  open  other: the original reads the TLS array through fs:[0x2c] and branches to its two return-1 blocks; ours uses fs:[0] and a sete
-10183070  open  frame: the original homes ECX with push/pop, splits the TLS offset into add eax,8 plus a displacement, and pushes the second stack argument through a scratch slot; the build folds all three
 101830b0  open  regalloc: the original keeps the flag in ESI and homes the by-value TupleType with
 10183110  open  regalloc: the original reserves a stack slot for the TupleType argument of WvmIsUnaligned (push ecx) and keeps ECX live across the call
 101831a0  open  frame: the original homes a 4-byte local and aligns the stack; plain source has a different frame

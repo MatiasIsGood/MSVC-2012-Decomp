@@ -43,6 +43,7 @@ ncolor/blocks.cpp  ?NColGetBlockLoadPosition@@YIPAVTuple@@PAUtagBLOCK@@@Z  1019d
 ncolor/physreg_spills.cpp  ?NColInsertPhysregSpills@@YIXPAUtagFUNC@@@Z  101a0c60  0,6,7/1,2,3,4,5; frame align pad; order 4 4 < 3; speed off
 ncolor/recalc_t042.cpp  ?NColEasyRecalc@@YIHI@Z  101a1300  0,4,5,1,6,2,3,7,8
 ncolor/hotenter.cpp  ?NColEnterHotZone@@YIPAUtagHOTZONE@@PAU1@PAUtagBLOCK@@J@Z  101a4120  0,2,3,1
+ncolor/recalc_t043.cpp  ?NColShouldRecalc@@YIHIPAUtagSYM@@@Z  101a4790  0,5,6,1,2,3,4,8,9,7
 ncolor/subsumption.cpp  ?NColIgnoreSubsumptionPoint@@YIHPAUtagNCOLLIFETIME@@0I@Z  101a4af0  0,1,2,3,4,5,6,7,8,9,10,12,11; prio t 8; reg sym$1 edx
 ncolor/precedingdef.cpp  ?NColSymHasPrecedingDefInSameBlock@@YIHPAUtagSYM@@PAVTuple@@@Z  101a5640  0,4,5,1,2,3,6,8,7
 ncolor/recalc_t042.cpp  ?NColHasRecalc@@YIHI@Z  101a7140  0,1,4,5,6,9,2,3,7,8

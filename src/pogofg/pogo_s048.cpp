@@ -79,18 +79,22 @@ long __fastcall PogoFgComputeChecksumHelper(long seed, Tuple *tuple)
 }
 
 // Connect a scale block to its successor.
-// @ 0x1020ab30 open
-// regalloc: the original keeps the low count in esi and high in edi; ours swaps them.
+// @ 0x1020ab30 forced frame align pad
 void __fastcall PogoFgConnectScaleBlock(tagFUNC *func, tagBLOCK *from, tagBLOCK *to)
 {
-    __int64 count = -1;
-    if (from->scaleFlag)
-        count = from->arcLo | ((__int64)from->arcHi << 32);
+    // The two halves are addressed separately but tested as one 64-bit value.
+    union { __int64 all; struct { unsigned lo, hi; } half; } count;
+    count.all = -1;
+    if (from->scaleFlag) {
+        count.half.lo = from->arcLo;
+        count.half.hi = from->arcHi;
+    }
     tagARC *arc = FgAddArc(func, from, to);
-    if ((unsigned)count != 0xffffffff) {
-        arc->field_20 = 1;
-        arc->countLo = (unsigned)count;
-        arc->countHi = (unsigned)(count >> 32);
+    if (count.all != -1) {
+        // The original sets this flag with a byte write.
+        *(unsigned char *)&arc->field_20 = 1;
+        arc->countLo = count.half.lo;
+        arc->countHi = count.half.hi;
     }
 }
 

@@ -7,7 +7,6 @@
 1020a4a0  open  other: count consistency auxiliary; register allocation differs
 1020a780  open  other: zero-trip test check; register allocation differs
 1020aaa0  open  -
-1020ab30  open  -
 1020ab80  open  other: scaled zero-count construction; block order differs
 1020ae70  open  -
 1020af90  open  -

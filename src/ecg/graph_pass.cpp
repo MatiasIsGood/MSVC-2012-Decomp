@@ -22,10 +22,11 @@ void ECGFinalizeExtendedCallGraph();
 struct tagCALLGRAPHEDGE;
 tagCALLGRAPHEDGE *CgAddCallEdge(tagCALLGRAPHNODE *, tagSYMBOL *, unsigned);
 
-// @ 0x10136030 open 90% regalloc: symbols in edi rather than ebx, with the other saves delayed past the null checks
+// @ 0x10136030 forced reg _node$1 edi; reg _symbols$1 ebx; frame align pad
 void ECGBuildExtendedCallGraph()
 {
     freemem(GraphPool);
+    // The list head lives in ebx in the original (the node cursor takes edi).
     tagSYMLIST *symbols = 0;
     if (!CGnodes.value)
         return;

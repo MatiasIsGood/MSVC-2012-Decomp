@@ -87,18 +87,20 @@ unsigned SSSetIsWpaNoConst(tagSYMBOL *sym, unsigned)
     return 1;
 }
 
-// @ 0x101164b0 open type: the saturation test uses cmp si,cx instead of widening the snapshot and comparing eax with ecx
+// @ 0x101164b0 forced 0,1,2,4,5,6,3
 unsigned short InterlockedSaturatedAdd16(volatile unsigned short *counter, unsigned short increment)
 {
     unsigned short old;
+    unsigned wide;
     unsigned sum;
     do {
         old = *counter;
-        if ((unsigned)old >= 0xffffu)
+        wide = old;
+        if (wide >= 0xffffu)
             return old;
-        sum = (unsigned)old + increment;
-        if (sum > 0xffff)
-            sum = 0xffff;
+        sum = wide + increment;
+        if (sum > 0xffffu)
+            sum = 0xffffu;
     } while ((unsigned short)_InterlockedCompareExchange16((volatile short *)counter, (short)sum, old) != old);
     return (unsigned short)sum;
 }

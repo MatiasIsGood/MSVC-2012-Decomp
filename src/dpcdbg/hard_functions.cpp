@@ -6,7 +6,8 @@ namespace CodeViewInfo { class BinaryAnnotation; }
 
 namespace DebugInfoClasses {
 struct BytecodeRange {
-    // @ 0x1023dd80 open schedule: the original loads eax from [ecx] then compares with [edx], and ends with cmp/sbb/neg for b < o.b; cl 17 always loads [edx] first for the first compare (tried 10 source shapes and /O2).
+    unsigned int a, b;
+    // @ 0x1023dd80 exact
     bool operator<(const BytecodeRange &) const;
 };
 class CDPCDbgInfoGenerator {
@@ -23,7 +24,10 @@ struct DPCDebugSSymbols {
 };
 }
 
-bool DebugInfoClasses::BytecodeRange::operator<(const BytecodeRange &) const { return false; }
+bool DebugInfoClasses::BytecodeRange::operator<(const BytecodeRange &o) const {
+    if (a != o.a) return a < o.a;
+    return b < o.b;
+}
 bool DebugInfoClasses::CDPCDbgInfoGenerator::TupleBytecodeInfo::operator<(const TupleBytecodeInfo &) const { return false; }
 unsigned long DebugInfoClasses::CDPCDbgInfoGenerator::GetCrossScopeTI(tagSYMBOL *, tagLOCBLK *) { return 0; }
 void DebugInfoClasses::DPCDebugSSymbols::db_typedef(tagSYMBOL *, unsigned long) {}

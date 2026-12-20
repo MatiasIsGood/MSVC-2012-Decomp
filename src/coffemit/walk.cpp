@@ -41,14 +41,16 @@ void CoffDeleteSections()
 
 extern int g_103e6fd8; // number of open sections
 
-// @ 0x100f61e0 open frame: the build omits the stack word and moves the Foreach test to the loop tail
+// @ 0x100f61e0 forced 0,3,1,2,4; frame align pad
 void CoffCloseAllSections()
 {
     g_103e6fdc->Foreach(true);
     while (tagCOFF_VIRTSECT *section = g_103e6fdc->Foreach(false)) {
         if (section->flags_14 & 2) {
             section->flags_14 &= ~2;
-            --g_103e6fd8;
+            // Decrement through the pointer so the flag store stays ahead of the count update.
+            int *openCount = &g_103e6fd8;
+            --*openCount;
         }
     }
 }

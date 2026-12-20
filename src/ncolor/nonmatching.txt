@@ -77,7 +77,6 @@
 1019dc60  open  other: the original takes the thread block through add eax,8 before reading tls_f6cc (the build
 101a0470  open  other: the original's 134 bytes include a zone-list walk this body omits
 101a0500  open  89% frame: the original aligns ESP to eight; forcing alignment still leaves the first parent test outside the loop.
-101a4790  open  other: the original multiplies the candidate index by 0x54 and then by 0x5c in two imuls; the build folds them into one
 10220fd0  open  other: not yet implemented; the original is a 518-byte walk through blocks and instr lists with airlock insertion
 102211e0  open  other: not yet implemented; the original is a 710-byte two-pass walk over blocks with SbvMinus/SbvOr and merging
 102214b0  open  other: not yet implemented; the original is a 215-byte walk of the spill list, bitvector and symbol fields

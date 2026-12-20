@@ -23,15 +23,16 @@ extern __declspec(thread) DiagTls tls_0;
 template <int Pool, class T, class A1, class A2, class A3>
 T *__fastcall Allocate(A1 a1, A2 &&a2, A3 &&a3);
 
-// @ 0x10164d40 open other: taking the address of a thread-local state forces the fs:[0] TLS model, the original uses fs:[0x2c]
+// @ 0x10164d40 forced frame align pad
 VectorizerDiagnosticManager *__fastcall VectorizerDiagnosticManager::Init()
 {
-    if (tls_0.manager != 0)
-        return tls_0.manager;
-    unsigned value = tls_0.options->value;
-    unsigned v1 = (value >> 0x10) & 0xf;
-    unsigned v2 = (value >> 0x17) & 0xf;
-    tls_0.manager = Allocate<33, VectorizerDiagnosticManager, tagFUNC *&, unsigned, unsigned>(
-        tls_0.func, static_cast<unsigned &&>(v1), static_cast<unsigned &&>(v2));
+    if (tls_0.manager == 0)
+    {
+        unsigned value = tls_0.options->value;
+        unsigned v2 = (value >> 0x17) & 0xf;
+        unsigned v1 = (value >> 0x10) & 0xf;
+        tls_0.manager = Allocate<33, VectorizerDiagnosticManager, tagFUNC *&, unsigned, unsigned>(
+            tls_0.func, static_cast<unsigned &&>(v1), static_cast<unsigned &&>(v2));
+    }
     return tls_0.manager;
 }

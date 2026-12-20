@@ -5,3 +5,4 @@ list/listsymbols.cpp  ?LiListSymbols@@YIXXZ  1019ef20  0,2/1
 list/initialize.cpp  ?LiThreadEnd@@YIXXZ  101ab3b0  0,6,1/2,3,4,5
 list/comment.cpp  ?LiPrintBeSym@@YIXPAUtagSYM@@@Z  101cef20  0,1,2,3,5,6,4; frame align pad
 list/comment.cpp  ?LiPrintFeSym@@YIXPAUtagSYMBOL@@@Z  101cf270  frame align pad
+list/undnamecomment.cpp  ?LiUndnameComment@@YIHPAUtagSYMBOL@@H@Z  101d0960  frame align pad; reg _flag$GSCopy$1 edi; reg t206 esi

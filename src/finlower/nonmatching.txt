@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100b56f0  open  schedule: the original back-edge returns to the call at the entry; this build rotates the loop and tests at the top.
 100b5710  open  schedule: the profile keeps a separate pop esi/ret for the no-op path; ordinary builds tail-merge the two epilogues (71 vs 73 bytes).
 10141f30  open  other: the register/type rewrite path differs in order from the original.
 1016cfe0  open  other: complete body with all calls and paths, but after ten tries the compiler still picks different registers, stack slots, cold-block placement and branch order (793 bytes against 1150)

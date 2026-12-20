@@ -53,7 +53,7 @@ void Tuple::InsertAfter(Tuple *where, Tuple *t)
     t->next->prev = t;
 }
 
-// @ 0x100a8b50 open other: the build keeps after in esi and computes the address of list->next; the original keeps after in eax and loads the link into ecx
+// @ 0x100a8b50 forced 0,1,5,3,4,2; reg t153 ecx; reg _after$1 eax
 void Tuple::InsertListAfter(Tuple *where, Tuple *list)
 {
     Tuple *after = where->next;
@@ -61,8 +61,8 @@ void Tuple::InsertListAfter(Tuple *where, Tuple *list)
     list->prev = where;
     if (!after)
         return;
-    while (list->next)
-        list = list->next;
+    for (; list->next; list = list->next)
+        ;
     list->next = after;
     after->prev = list;
 }

@@ -12,16 +12,12 @@ int IsBetween(Tuple *a, Tuple *b, Tuple *c)
         return 0;
 }
 
-// @ 0x101c88b0 open regalloc: original caches kind in AL and 0x100 in ESI across the two checks
+// @ 0x101c88b0 forced 0,1,2,4,5,6,3,7,8
 int IsVolatileAddr(Tuple *t)
 {
-    if (t->kind != 6)
-        return 0;
-    if (t->src && (t->src->field_1c & 0x100))
+    if (t->kind == 6 && t->src && (t->src->field_1c & 0x100))
         return 1;
-    if (t->kind != 6)
-        return 0;
-    if (t->dst && (t->dst->field_1c & 0x100))
+    if (t->kind == 6 && t->dst && (t->dst->field_1c & 0x100))
         return 1;
     return 0;
 }

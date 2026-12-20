@@ -23,7 +23,6 @@
 100e4f90  open  other: needs the compiler's register choices around the symbol chains and the two interface tests
 100e50f0  open  regalloc: the same shape as the total test but the original shares the kind checks in a cold block; this build duplicates them and keeps the second symbol's block in ebx
 100fbe80  open  frame: both calls and all their arguments match byte for byte; the original additionally aligns its stack to eight bytes (push ebp/mov ebp,esp/and esp,-8/push ecx ... mov esp,ebp/pop ebp) and loads ecx just before each call, ten bytes more than this build.
-1010e650  open  regalloc: the original reloads sym->field_38 into eax then ecx=[eax] before SbvNext and places the return block before the loop block; this build loads ecx directly and puts the return last
 1012d2d0  open  layout: 36 of the original's bytes are in a cold area — the recursive `ItfGetInitValues`/`SbvOr` tail is moved away and needs its block placement proven with c2force, which is not available here. The lock is also held through a stack slot in the original while this build keeps it in a register, and the field_37 list walk has a different branch order.
 1013c400  open  regalloc: the original keeps the chain pointer in ecx and tests kind 3 then 2 in a cold block; this build uses edx and an inline je/cmp, 3 bytes larger
 101595f0  open  other: needs the compiler's register choices around the two operand walks

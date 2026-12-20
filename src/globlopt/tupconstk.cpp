@@ -30,14 +30,20 @@ struct tagSYM {
     TupNode *node;                                 // 0x1c
 };
 
-// @ 0x1015b3d0 open schedule: the original starts with push ebp / mov ebp,esp / push ecx (a frame with a saved argument), uses `and eax,6` (not `test al,6`), moves the result through esi, and ends in leave/ret; this compiler strips the frame, uses test al,6, returns t->next straight into eax, and adds a second return block. No /O or ltcg setting changed it (same pattern as 0x101e73a0).
+// The mask of copyable kinds a tuple's opcode may have.
+static __forceinline int CopyableKindMask(Tuple *t)
+{
+    int mask = (1 << t->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x1015b3d0 forced reg t152 eax; reg _t$1 esi
 Tuple *__fastcall LoptTupConstK(tagSYM *a, tagSYM *b)
 {
     Tuple *t = a->node->tup;
-    int mask = 1 << t->kind;
-    if ((mask &= 6) && t->sym == b) {
-        Tuple *result = t->next;
-        return result;
-    }
-    return 0;
+    if (CopyableKindMask(t) && t->sym == b)
+        t = t->next;
+    return t;
 }

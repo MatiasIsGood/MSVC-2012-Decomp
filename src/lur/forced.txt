@@ -18,6 +18,7 @@ lur/copy.cpp  ?LurDeriveBottomOfCopy@@YIPAVTuple@@PAV1@@Z  10173130  0,2,1,3
 lur/exitlabel.cpp  ?LurDeriveExitLabel@@YIPAVTuple@@PAUtagLOOP@@@Z  10173140  0,6,7,8,9,10,1,5,2,3,4
 lur/worth.cpp  ?LurWorthGeneratingRemLoop@@YIHPAUtagLOOP@@@Z  10173230  0,1,3,4,5,2
 lur/initunroll.cpp  ?LurInitUnroll@@YIXPAUtagFUNC@@@Z  10178f40  0,2,1
+lur/interf_t111.cpp  ?LurIntermediateLoopInterfInfo@@YIXPAUtagLOOP@@@Z  101790b0  0,1,2,3,6,7,4,5~
 lur/visited_loop.cpp  ?LurClearVisited@@YIXPAUtagLOOP@@@Z  10191d30  0,1,3,4,5,6,2
 lur/widen_t111.cpp  ?LurFindIvWidenInsertionPoint@@YIPAVTuple@@PAUtagBLOCK@@@Z  1019bb80  0,1,3,4,5,6,7,8,2
 lur/rotate.cpp  ?LurGetRotateOpcode@@YIGHH@Z  1019bbc0  0,1,2,4,3,6,7/5

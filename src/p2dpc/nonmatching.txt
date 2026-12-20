@@ -3,9 +3,7 @@
 10226940  open  inline: the build expands the array-constructor loop; the original calls the ??_H helper
 10226980  open  regalloc: the build loads the count into ebx and uses edx as the element size; the original uses edi and ebx
 10226a00  open  regalloc: frame 0x30 vs 0x34; otherwise identical structure.
-10226a70  open  regalloc: frame and register choices differ; logic and offsets match.
 10226ad0  open  regalloc: stack alignment and slot offsets differ; logic matches.
-10226b40  open  regalloc: delta in ecx vs eax; otherwise identical structure.
 10226be0  open  other: needs the memory-op helper calls and exact operand order
 10226e90  open  other: needs the memory-op helper calls and exact operand order
 10227120  open  other: needs the memory-op helper calls and exact operand order
@@ -40,7 +38,6 @@
 1022cb00  open  other: needs the tagFUNC field layout and context error checks
 1022cc90  open  regalloc: original keeps the source pointer in edx and seed in ecx; this build uses different registers and a larger frame.
 1022d130  open  regalloc: original aligns the stack and keeps this in esi; this build uses a different frame layout.
-1022d340  open  regalloc: original keeps this in edi and sym in esi; this build uses different registers.
 1022d470  open  schedule: the original hoists one add ecx,0x18 into the middle branch and keeps another at the merge; the build emits just one
 1022d4b0  open  89% inline: statement helpers, memory operation arguments and block traversal spills differ
 1022e290  open  76% frame: original aligns esp and reloads the map iterator between calls

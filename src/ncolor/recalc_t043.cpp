@@ -6,8 +6,9 @@ struct tagSYM {
 
 // A trace on a block's trace list.
 struct Trace {
-    Trace *next;                                    // 0x0
-    char pad_4[0x8];
+    char pad_0[4];
+    Trace *next;                                    // 0x4
+    char pad_8[4];
     unsigned char flags;                            // 0xc
     char pad_d[0x17];
     void *field_24;                                 // 0x24
@@ -21,14 +22,15 @@ struct BlockWithTrace {
 
 // A candidate, 0x5c bytes, in the table at TLS 0xf640.
 struct Candidate {
+    char pad_0[8];
     int field_8;                                    // 0x8
-    char pad_c[0x5c - 0xc];
+    char pad_c[0x5c - 0xc];                         // 0xc
 };
 
 extern __declspec(thread) BlockWithTrace **tls_f654;
 extern __declspec(thread) Candidate *tls_f640;
 
-// @ 0x101a4790 open other: the original multiplies the candidate index by 0x54 and then by 0x5c in two imuls; the build folds them into one
+// @ 0x101a4790 forced 0,5,6,1,2,3,4,8,9,7
 int NColShouldRecalc(unsigned block, tagSYM *sym)
 {
     Trace *t = tls_f654[block]->trace;
@@ -37,7 +39,7 @@ int NColShouldRecalc(unsigned block, tagSYM *sym)
             tagSYM *c = *(tagSYM **)((char *)t->field_24 + 0xc);
             if (c == sym)
                 return 0;
-            Candidate *cand = &tls_f640[(size_t)c->index_38 * 0x54];
+            Candidate *cand = &tls_f640[c->index_38];
             if (cand->field_8 == 0)
                 return 0;
         }

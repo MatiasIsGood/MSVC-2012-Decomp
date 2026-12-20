@@ -10,6 +10,7 @@ ecg/invasion_sets.cpp  ?ECGInvasionAnalysisProcessInvadingCall@@YIHPAVTuple@@PAU
 ecg/queries.cpp  ?ECGUniqueizeVirtualCallees@@YIXPAUtagCALLGRAPHNODE@@@Z  100fcc40  0,4,1,2,3; frame align pad
 ecg/target_types.cpp  ?ECGIsBaseClassConstructorVftableCandidate@@YIPAUtagRICHTYPE@@PAUtagSYMBOL@@PAUtagBV@@@Z  100fcc70  0,1,2,3,8,9,4,5,6,7; frame align pad
 ecg/queries.cpp  ?ECGGetFunctionSymbolNode@@YIPAUtagCALLGRAPHNODE@@PAUtagSYMBOL@@@Z  100fd270  0,1,4,2,3
+ecg/graph_pass.cpp  ?ECGBuildExtendedCallGraph@@YIXXZ  10136030  reg _node$1 edi; reg _symbols$1 ebx; frame align pad
 ecg/invasion_sets.cpp  ?ECGCompleteEntryPointList@@YIXXZ  101360f0  0,2,3,9,4,8,10,11,5,6,7/1; frame align pad
 ecg/queries.cpp  ?ECGAddEntryPoint@@YIXPAUtagSYMBOL@@@Z  10136210  0,2,1
 ecg/type_sets.cpp  ?ECGInitializeBeforeWpaPrePass@@YIXXZ  10136800  frame align pad

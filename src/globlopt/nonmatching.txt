@@ -16,14 +16,12 @@
 10158a40  open  regalloc: the original saves edi later and keeps the found tuple in a different register; this build emits an early push edi and a different cold-block order and is six bytes longer
 10158e20  open  regalloc: the original keeps fs:[0x2c] in eax and tls_index in esi, loads loop->block between the two, and pops esi after the two byte writes; the build swaps eax and esi, pops esi early and loads the block last. Using __declspec(thread) makes the fs read a relocation to tls_array, which is worse. No source order or /O or ltcg setting changed the allocation.
 101596a0  open  regalloc: the original keeps the region in ebp-4 and the candidate tuple in esi and uses a top-tested loop; this build recomputes the type from the tuple and the compiler emitted a bottom-tested loop in different registers
-101597f0  open  regalloc: the original computes the TLS pointer in ecx with add ecx,8 and reloads loop->info into eax; the build keeps it in esi and uses edx as the TLS pointer.
 10159ab0  open  regalloc: the build keeps the two operands in edi/esi with a different spill set; the original rereads the combine data and the candidate through its frame slots
 10159d70  open  schedule: the original computes the two condition flags with sete and pushes them in the opposite order, and moves the candidate search into a cold block.
 1015a080  open  layout: the original swaps the two operands in a late block and uses a different block order
 1015a9c0  open  layout: the original moves the rare FindUse/region-constant path into a cold piece; the build keeps it in line with a different loop rotation
 1015af40  open  schedule: the original routes the direction and step through al/bl with a signed 64-bit adc/neg comparison and keeps the result in edi; the build picks other registers.
 1015b320  open  schedule: the original passes the incoming symbol as the induct predecessor in ebx and writes the chain link into the previous node; this build passes zero on the first call and keeps the link in a different register, so the call setup and block order differ
-1015b3d0  open  schedule: the original starts with push ebp / mov ebp,esp / push ecx (a frame with a saved argument), uses `and eax,6` (not `test al,6`), moves the result through esi, and ends in leave/ret; this compiler strips the frame, uses test al,6, returns t->next straight into eax, and adds a second return block. No /O or ltcg setting changed it (same pattern as 0x101e73a0).
 1015b400  open  schedule: the original places its early-return blocks at the end and top-tests the dependency chain; this build's blocks are ordered with the tests inline and the loop bottom-tested
 1015b9e0  open  regalloc: the build keeps the candidate in esi and the increment in ebx with a different spill order; the original reloads the loop and function pointers from the frame between calls
 1015bb20  open  schedule: the original pushes both stack arguments early and reserves a stack slot at the prologue

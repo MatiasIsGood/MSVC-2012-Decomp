@@ -302,19 +302,21 @@ void __fastcall SsaPartiallyAvailable(tagFUNC *func, int a)
     SsaRemoveDeadPhis(func);
 }
 
-// @ 0x1008e730 open regalloc: the original keeps the phi in eax and its source operand in edx, the build swaps them
+// @ 0x1008e730 forced 0,10,11,12,1,9,2,3,6,7,4,5,8
 void __fastcall SsaMarkInitialUselessPhis(tagFUNC *func)
 {
     for (tagBLOCK *block = func->blocks->first; block; block = block->next) {
-        Tuple *t = block->field_1c->next;
-        if (t == block->field_20)
-            continue;
-        if (t->opcode != 0x529)
-            continue;
-        for (Tuple *s = t->src; s; s = s->next) {
-            if (!s->prev) {
-                t->field_24_byte = 1;
-                break;
+        Tuple *t = block->field_1c;
+        while ((t = t->next) != block->field_20) {
+            if (t->opcode != 0x529)
+                continue;
+            Tuple *s = t->src;
+            while (s) {
+                if (!s->prev) {
+                    t->field_24_byte = 1;
+                    break;
+                }
+                s = s->next;
             }
         }
     }

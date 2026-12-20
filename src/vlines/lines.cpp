@@ -26,14 +26,12 @@ unsigned long __fastcall LinSetFilename(tagFILELIST *file)
     assert(g_1001a718, 0x74);
 }
 
-// @ 0x101edfc0 open schedule: the build keeps a guard test at the loop entry; the original jumps to the bottom test
+// @ 0x101edfc0 forced shrinkwrap off
 void __fastcall LinCloneLineMap(tagLINERANGE **outHead, tagLINERANGE **outTail)
 {
-    tagLINERANGE *p = tls_11538;
     tagLINERANGE *prev = 0;
-    for (;;) {
-        if (!p)
-            break;
+    tagLINERANGE *p = tls_11538;
+    while (p) {
         tagLINERANGE *copy = (tagLINERANGE *)getmem(0, sizeof(tagLINERANGE));
         *copy = *p;
         if (prev) {

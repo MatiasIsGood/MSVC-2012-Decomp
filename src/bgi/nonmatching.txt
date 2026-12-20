@@ -68,7 +68,6 @@
 101c86e0  open  other: block layout differs (compiler merges the two zero-return blocks)
 101c8740  open  other: original has a larger branch structure with two separate zero-exit blocks
 101c87a0  open  other: the original follows the tuple's def chain through FindDefSym and checks symbol flags at +0x34/+0x3f/+0x35; the build uses a simpler IsBetween loop
-101c88b0  open  regalloc: original caches kind in AL and 0x100 in ESI across the two checks
 101c88f0  open  regalloc: the original computes the size in eax with ecx holding the sym and emits xor/eax/inc for the success return; the build computes it in ecx and uses setle al
 101c8a20  open  other: CeilDiv's divisor is already in EDX in the original, saving `push 8; pop edx`
 101c8a80  open  other: the call sequence needs the exact LTCG-dropped arguments of MakeCall and Copy
