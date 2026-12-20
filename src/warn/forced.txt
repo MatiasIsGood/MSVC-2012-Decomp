@@ -1,10 +1,19 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+warn/pragmas.cpp  ?WrnCanonicalizeWarnPragmas@@YIXPAUtagFUNC@@@Z  10097bc0  0,1,2,3,4,15,16,12,13,14,9,11,5,7,8,6,10; speed off
 warn/wvm_flow.cpp  ?WrnRemoveWarnPragmas@@YIXPAUtagFUNC@@@Z  100a8b70  0,1,2,6,7,3,5,4~; shrinkwrap off
+warn/marklist.cpp  ?WrnUpdateMarklist@@YIHPAPAUtagTUPLELIST@@PAVTuple@@1@Z  100bb820  0,17,1/2,3,4,5,6,7,8,9,10,11,12,14,13,15,16; speed off
+warn/automatic_symbols.cpp  ?WrnQuestionIsC4701@@YIHPAUtagBLOCK@@PAUtagSYM@@@Z  100f83a0  0,13,14,15,16,17,1,2,12,3,11,4,5,6,9,19,20,10,18/7,8
 warn/visited.cpp  ?WrnVirtualConstantFoldComparePropagateVisited@@YIXPAUtagFUNC@@@Z  10101250  0,1,2,3,4,5,6,10,11,12,7,8,9
+warn/automatic_symbols.cpp  ?EnumerateAutomatics@@YIKXZ  10104070  0,1,2,14,3,4,5,11,12,10,13,6,7,8,9~,15,16,17; speed off
+warn/argument.cpp  ?WarnIsUninitArgument@@YIHPAVTuple@@PAPAV1@@Z  10104ee0  0,1,2,3,4,5~,10,13,14,6/7,8,9,11,12; shrinkwrap off; reg t206 eax
 warn/findsym.cpp  ?WrnFindOnSymList@@YIPAUWRNSYMLIST@@PAU1@PAUtagSYM@@@Z  10104f50  0,3,4,1,2
+warn/loop_filter.cpp  ?PropagateLoopFilter@@YIXPAUtagFUNC@@@Z  10105730  0,1,2,3,14,4,5,11,6,8,10,7,9,12,13
 warn/visited.cpp  ?WrnFixExitGotoArcs@@YIXPAUtagFUNC@@@Z  10108570  0,6/1,2,3,4,5; frame align pad
 warn/prepareflowgraph.cpp  ?WrnPrepareFlowGraph@@YIXPAUtagFUNC@@@Z  101085e0  0,2,1
+warn/uninit_genkill.cpp  ?WrnUninitGenKillIntrinsic@@YIHPAVTuple@@PAUtagBV@@1KPAPAUWRNSYMLIST@@@Z  1016a5b0  0,1,6,8,7/2,3,4,5; speed off
+warn/uninit_genkill.cpp  ?WrnUninitGenKillCatch@@YIXPAVTuple@@PAUtagBV@@1@Z  101aa430  0,1,2,3,6,7,8,9,10/4,5; speed off
 warn/visited.cpp  ?WrnFixWVMEhFlow@@YIXPAUtagFUNC@@@Z  101ab880  0,1,2,3,10,11,12,4,8,9/5,6,7
 warn/wvm_flow.cpp  ?WrnRemoveFalseWVMFlow@@YIXPAUtagFUNC@@PAVTuple@@@Z  101ab8d0  0,1,2,3,4,6,7,8,9,5
 warn/properties.cpp  ?set_ipRecursive@BottomUpInformation@@QAEX_N@Z  101af800  0,2,1
+warn/no_return.cpp  ?WrnNoReturn@@YIXPAUtagFUNC@@@Z  101b0b60  0,8/1,2,3,4,5,6,7; reg sym edx; speed off
 warn/symlist.cpp  ?WrnAddToSymList@@YIXPAPAUWRNSYMLIST@@PAUtagSYM@@@Z  101ec690  prio sym first

@@ -1,0 +1,30 @@
+#include "analysis_types.h"
+extern __declspec(thread) unsigned tls_dcbc;
+extern __declspec(thread) unsigned long tls_dcb0;
+unsigned short *und_namew(tagSYMBOL *, int);
+void __cdecl warning(unsigned, int, ...);
+
+// @ 0x101b0b60 forced 0,8/1,2,3,4,5,6,7; reg sym edx; speed off
+void WrnNoReturn(tagFUNC *func)
+{
+    tagSYMBOL *sym = func->symbol;
+    unsigned flags = sym->flags_3f;
+    if (!(flags & 2))
+        return;
+    if (!(sym->flags & 0x80)) {
+        if (sym->kind != 4)
+            return;
+        unsigned hasInfo = (sym->attributes >> 15) & 1;
+        if (!hasInfo)
+            return;
+        FunctionInfo *info = sym->info;
+        __assume(info != 0);
+        if (!info->bottomUp.get_ipIsNoReturn())
+            return;
+    }
+    Tuple *t = Tuple::FindPrev(func->graph->last->last, 0x18);
+    tls_dcbc = t->line;
+    if (t->line)
+        tls_dcb0 = func->lineBase + t->line;
+    warning(1, 0x2d2, und_namew(func->symbol, 0));
+}
