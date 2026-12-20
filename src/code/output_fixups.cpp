@@ -1,0 +1,77 @@
+struct tagSYMBOL {
+    char field_0[0x24];
+    unsigned index;
+};
+#pragma pack(push, 2)
+struct _IMAGE_RELOCATION {
+    unsigned address, index;
+    unsigned short type;
+};
+#pragma pack(pop)
+struct tagCOFF_RELOC {
+    int count, capacity;
+    tagCOFF_RELOC *next;
+    _IMAGE_RELOCATION records[1];
+};
+struct DATABUF {
+    DATABUF *next;
+    unsigned start;
+    char field_8[8];
+    tagCOFF_RELOC *relocs;
+    void FixX8664Offset32nb(unsigned long, tagSYMBOL *);
+};
+tagCOFF_RELOC *CoffGetNextRelocCommon(tagCOFF_RELOC *);
+void HashRelocInsert(tagSYMBOL *, _IMAGE_RELOCATION *);
+extern __declspec(thread) _IMAGE_RELOCATION *tls_58f8, *tls_115d0;
+struct FixupState {
+    unsigned long offset;
+    short type;
+    unsigned short kind;
+    DATABUF *buf;
+};
+extern __declspec(thread) FixupState tls_115d4;
+extern __declspec(thread) char *tls_115bc;
+
+// @ 0x100c4080 exact
+void code_fixaddr32nb(unsigned long offset, tagSYMBOL *sym, unsigned short type, unsigned short)
+{
+    tls_115d4.offset = offset;
+    tls_115d4.type = type;
+    tls_115d4.kind = 3;
+    tls_115d4.buf->FixX8664Offset32nb(offset, sym);
+    tls_115d0 = tls_58f8;
+    tls_58f8 = 0;
+}
+
+// @ 0x100c3e70 exact
+void code_fixrelative(unsigned long offset, tagSYMBOL *sym)
+{
+    tls_115d4.offset = offset;
+    tls_115d4.type = -1;
+    DATABUF *buf = tls_115d4.buf;
+    unsigned index = sym->index;
+    unsigned address = buf->start + offset;
+    tagCOFF_RELOC *chunk = buf->relocs = CoffGetNextRelocCommon(buf->relocs);
+    _IMAGE_RELOCATION *record = &chunk->records[chunk->count - 1];
+    tls_58f8 = record;
+    record->address = address;
+    record->index = index;
+    record->type = 4;
+    if (!index)
+        HashRelocInsert(sym, record);
+    tls_115d0 = tls_58f8;
+    tls_58f8 = 0;
+}
+
+// @ 0x100c3f00 forced 0,1,6,7,8,2,3,4,5
+void value(__int64 number, int size)
+{
+    switch (size) {
+    case 0: return;
+    case 1: *tls_115bc = (char)number; break;
+    case 2: *(short *)tls_115bc = (short)number; break;
+    case 4: *(long *)tls_115bc = (long)number; break;
+    default: *(__int64 *)tls_115bc = number; break;
+    }
+    tls_115bc += size;
+}
