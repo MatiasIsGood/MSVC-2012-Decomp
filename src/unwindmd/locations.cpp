@@ -1,5 +1,7 @@
 // build: /Ob1
 #include "unwind.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern __declspec(thread) tagFUNCLOC *tls_119f0;
 
@@ -35,7 +37,7 @@ Tuple *UWGetNextNormalTuple(Tuple *t)
     return t;
 }
 
-// @ 0x10198630 open regalloc: forcing t into ecx and layout 0,1,2,3,5,6,4 leaves a memory comparison instead of loading kind into al
+// @ 0x10198630 forced 0,1,2,3,5,6,4; reg t ecx
 tagFUNCLOC *UWGetTerminatingFuncLoc(Tuple *t)
 {
     if (!(t->flags & TUPLE_IS_INSTR))
@@ -43,6 +45,7 @@ tagFUNCLOC *UWGetTerminatingFuncLoc(Tuple *t)
     for (;;) {
         if (t->opcode != 0x54e && (t->opcode != 0x16a || !t->field_2c)) {
             unsigned char kind = t->kind;
+            _ReadWriteBarrier(); // Keep the kind load in al.
             if (kind != 0xe)
                 break;
         }

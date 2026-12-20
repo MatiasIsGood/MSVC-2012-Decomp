@@ -1,6 +1,8 @@
 // build: /Ob1
 // Loop nesting and subscript records used by data-dependence analysis.
 #include "vect.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 struct tagBV {
     void *nodes;
@@ -107,12 +109,15 @@ void DataDependence::DD_AddUnParsableLoopReference(Tuple *, Tuple *ref, tagBLOCK
 
 // DD_TrapezoidalAnalysis (0x101647f0) is in vect_dd/trapezoidal_ltcg.cpp (its helper's dead arguments need ltcg).
 
-// @ 0x101a4570 open regalloc: the original loads kind into al and reloads stride after the comparison instead of keeping it in eax
+// @ 0x101a4570 exact
 bool DataDependence::DD_LoopNotCanonical(Tuple *loop)
 {
     VectInfo *info = LoopInfo(loop);
-    if (!info->lowerCoefficients || !info->upperCoefficients || info->stride->kind != 7 ||
-        info->stride->field_28 != 1 || info->stride->field_2c != 0)
+    if (!info->lowerCoefficients || !info->upperCoefficients)
+        return true;
+    unsigned char kind = info->stride->kind;
+    _ReadWriteBarrier(); // Reload stride after checking the kind.
+    if (kind != 7 || info->stride->field_28 != 1 || info->stride->field_2c != 0)
         return true;
     return false;
 }

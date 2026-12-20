@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-1014e820  open  regalloc: the build compares kind in memory instead of using al and reloading the operand through ecx
 1014e870  open  regalloc: the low remainder stays in esi instead of edi and the last two additions regroup
 1014e8c0  open  91% regalloc: first and its successor reuse eax instead of retaining first in edx and reloading the successor after the kind test
 1014edc0  open  94% frame: swapping args and length restores the local slots but loop calls still pass length instead of an unused stack word

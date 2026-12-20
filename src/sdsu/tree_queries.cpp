@@ -43,7 +43,7 @@ int SduTreeHasSideEffect(Tuple *t)
     return Tuple::QuerySideEffectHelper(t, 1);
 }
 
-// @ 0x1005fd20 open 91% regalloc: kind stays in al rather than dl and the first intrinsic number is compared in memory
+// @ 0x1005fd20 open 91% regalloc: a read barrier after the first intrinNum gives movzx but loses the shared kind load; caching kind explicitly eliminates the repeated comparison
 int SduHasMballo(Tuple *t, int depth)
 {
     if (t->kind == 0x12 && t->intrinNum == 0xdf)

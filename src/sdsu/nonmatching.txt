@@ -1,5 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-1005fd20  open  91% regalloc: kind stays in al rather than dl and the first intrinsic number is compared in memory
+1005fd20  open  91% regalloc: a read barrier after the first intrinNum gives movzx but loses the shared kind load; caching kind explicitly eliminates the repeated comparison
 10061010  open  82% frame: omits the local word and keeps the destination symbol in edi across the second operand checks
 10184cf0  open  80% frame: no local word and the register-kind check folds the later definition kind mask
 101e4680  open  other: 466-byte SDSU argument hoist with many nested tuple rewrites

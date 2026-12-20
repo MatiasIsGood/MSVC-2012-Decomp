@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10207fd0  open  regalloc: original caches imp__PogoDbGetSymtabRecord in ebx and uses ebx=i, edi=count, esi=id; ours calls the import thunk each time and assigns i=edi, count=ebx; 243 vs 274 bytes
 102080f0  open  layout: final link emits lea ecx,[ebx+0x80]/lea edx,[edi+0x80] in the original but ours adds 0x80 to ebx and emits an extra jmp; 286 vs 285 bytes; newseg mangled name also differs
-10208210  open  schedule: compiler hoists cmp [PogoMasterFlag],1 before loading edge->info->sym (cmp is at +b in ours, +6 in original, 231 vs 233 bytes)
 10208330  open  frame: original reserves 4 bytes of stack with push ecx / pop ecx; also orders or-before-and
 10208630  open  frame: original keeps total/count as 64-bit in stack slots [ebp-8]/[ebp-4] and uses imul 0x64; ours keeps them in registers and calls alldiv; 147 vs 167 bytes
 10208930  open  85% regalloc: whole body (1,425B vs 1,458B; 436 vs 438 instructions); every callee, string, assert, p2type, warning, flag, and offset matches; only stack-frame layout (0x34 vs 0x3c), ebx/edi swap, and LTCG intrin arg preservation differ
