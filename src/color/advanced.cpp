@@ -1,6 +1,12 @@
 // The harder parts of the old register allocator: splitting, ordering and spilling.
 #include "color.h"
 
+// The sparse bit vector's first word is null exactly when no bit is set.
+struct tagBV {
+    void *head;                                         // 0x00  0: no bit is set
+    unsigned char pool;                                 // 0x04
+};
+
 int __fastcall CanRecalc(Tuple *t);
 
 // @ 0x101b9010 exact
@@ -40,6 +46,10 @@ Tuple *__fastcall ColMakeSplitPoint(Tuple *t, tagBV *a, tagBV *b, tagBV *c)
     ((unsigned char *)nb)[4] = 9;
     if (b) SbvMinus(nb, b);
     if (c) SbvOr(nb, c);
+    if (nb->head == 0) {
+        SbvFree(nb);
+        return 0;
+    }
     Tuple *split = Tuple::MakeSplit(nb);
     Tuple::InsertAfter(t, split);
     return split;
