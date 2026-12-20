@@ -46,7 +46,6 @@
 10193a60  open  regalloc: the original keeps t in edx, one in ebx and src in esi; the build uses esi, edx and edi and merges the second kind test into a block.
 1019ca10  open  schedule: the build rotates the work-list loop and merges the two ConsistencyType tests; the original keeps a separate delayed-add path
 1019cfc0  open  regalloc: right instructions and stack frame, but the compiler puts the use pointer in esi and the tuple in edi (the original has them the other way), and places the 0x510 block last
-1019d0f0  open  layout: the induction test is folded into setcc here, and the two return blocks are placed in the other order
 1019fe80  open  frame: the original reserves a second unused stack slot with push ecx and places the MakeDataAddr block in the cold area; no source form reproduces both
 101a4b80  open  regalloc: the original keeps t in ebx and the return slot in edi, does add eax,8 and puts the 0xad test in a cold block; the build swaps the registers and folds the offset.
 101a6260  open  regalloc: the original keeps the loop block in edi and computes its range with lea edx+0x1c; this build reloads the block into a different register and orders the stores differently

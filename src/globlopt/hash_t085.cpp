@@ -11,20 +11,13 @@ struct tagSRUse {
     Tuple *field_c;
 };
 
-// @ 0x1019d0f0 open  layout: the induction test is folded into setcc here, and the two return blocks are placed in the other order
+// @ 0x1019d0f0 forced 0,1,3,5,6,2,4
 int LoptSymHasSRBlockingHshDefs(tagSYM *sym)
 {
     tagSRUse *use = *(tagSRUse **)((char *)sym + 0x1c);
     unsigned kind = use->field_4;
-    if (kind < 0x52c)
-        return 0;
-    if (kind > 0x52d) {
-        if (kind != 0x53a)
-            return 0;
-    }
-    if (LoptIsInductionVariable(use->field_c))
-        return 0;
-    return 1;
+    return kind >= 0x52c && (kind <= 0x52d || kind == 0x53a)
+        && !LoptIsInductionVariable(use->field_c);
 }
 
 struct tagHASHENTRY {

@@ -18,7 +18,6 @@
 1009ae10  open  92% frame: the original reserves 8 bytes more that nothing uses; it reloads the thread's block before the test at the end of the first loop, ours on the way back to the top (with a replayed profile that keeps the loop unrotated c2 does the first); else block order only
 1009cbb0  open  -
 100c64b0  open  regalloc: the original saves ecx, esi and edi in the prologue and keeps the load in edi and the index in esi across the test; c2 shrink-wraps esi into the cold block or swaps the two registers
-100c64d0  open  regalloc: the original keeps the component index in edx, the component's last tuple in edi and the prior one in eax; this build spreads the same values across edi, edx and eax in a different order.
 100c6520  open  layout: all instructions and registers match, but the build rotates the search loop: it keeps the first iteration's end test on edi (which is invariant) and moves the later tests to the bottom with an extra branch, while the original tests esi at the top each time
 100c6580  open  regalloc: the original keeps the point in edi, the instruction detail in edx and tls_index in ebx; the build uses edx/ecx/edi
 100c65e0  open  regalloc: the original keeps the lifetime's candidate tuple in ebx from the prologue and moves the "src is a coaligned leaf" block to a cold area; this compiler keeps the candidate in edi and inlines that block, and lays the two return-1 paths out differently.
@@ -48,7 +47,6 @@
 100c99d0  open  regalloc: the profiled build loads the symbol argument from [ebp+8] into edx before the kind
 100c9a40  open  87% layout: the opcode tests stand after the return and in the cold piece; the original spills sym at entry and keeps the position in edi
 100ca070  open  layout: the range check's branches are inverted (the build tests num<b first and needs an extra jmp) and the return-0 block is placed differently; the loop and TLS access match
-100ca2d0  open  84% regalloc: the original spills life and keeps the load position in edi and the operand in esi; the build keeps life in edi and the operand in eax
 100ca3b0  open  other: only 415 of 646 bytes reproduced; the def-scan and fold epilogue blocks are missing, and the build spreads life/bv/region across different registers
 100ca640  open  regalloc: the original walks the source chain with the candidate in ecx and the matching tuple in edx, then falls into a shared removal path; this compiler keeps these in different registers and splits the blocks differently under the profile.
 100ca950  open  other: the two scans over the candidate table and the recalculation test need their exact signatures before the register choices settle
@@ -67,7 +65,6 @@
 10186760  open  regalloc: the original keeps the tuple in ebx and the symbol in edi, shares one push of the tuple across both branches, and moves the rare MakeUnary/Volatilize blocks to a cold piece; the equivalent source does none of these under this compiler.
 10186fa0  open  regalloc: the original keeps the tls block in a stack local, the low index in esi, the running block in edx and the byte stride in ebx, and allocates a new region with a cold call; this compiler assigns these to different registers and needs a different frame, and lays the profile-selected blocks out differently.
 101870e0  open  regalloc: the original keeps the table in esi, a byte offset in ebx and the count in edi; the build folds base+offset into edi and keeps the count in esi
-101874c0  open  frame: the original reserves a dead 4-byte stack slot (push ecx / pop ecx) that this build leaves out; every other byte and branch already agrees, with only block placement and condition direction differing.
 10187560  open  layout: the original has two copies of the getmem/insert block (one for the middle-of-list case and one for the append case) and rotates the loop so the null test is shared; the build merges them into one block and tests edi only once at entry
 10188ac0  open  other: the cluster-index table walk and the order in which the low and high bounds are merged need the exact slot layout before the register choices settle
 1018f620  open  91% frame: every instruction but two jumps of the block order; the original has one stack slot more (0x14 against 0x10)

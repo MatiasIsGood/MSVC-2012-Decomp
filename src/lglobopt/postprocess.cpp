@@ -35,17 +35,18 @@ public:
 };
 
 tagSYM *__fastcall MscGetCorrespondingXMMRegister(tagSYM *, int);
-extern TupleType *g_103fa2bc, *g_103fa2b8;
+extern TupleType g_103fa2bc, g_103fa2b8;
 
-// @ 0x1019ee90 open regalloc: the mask is in ecx (volatile dst) but the stack-slot base and the reloaded dst are ecx here, eax in the original; a global TupleType pointer is hoisted
+// @ 0x1019ee90 forced reg * eax
 void __fastcall LgoPostProcess(Tuple *t)
 {
-    TupleType *ptype = g_103fa2bc;
+    TupleType *ptype = &g_103fa2bc;
     if (((unsigned short)t->dst->type & 0xfff) != 8)
-        ptype = g_103fa2b8;
+        ptype = &g_103fa2b8;
     TupleType type = *ptype;
-    tagSYM *xmm = MscGetCorrespondingXMMRegister((tagSYM *)t->dst->field_28, 0);
-    Tuple *phys = Tuple::MakePhysReg(xmm->field_20, type);
+    Tuple *phys = Tuple::MakePhysReg(
+        MscGetCorrespondingXMMRegister((tagSYM *)t->dst->field_28, 0)->field_20,
+        type);
     Tuple::MakeBinary(0x2b7, type, phys, phys, phys, Tuple::InsertBefore, t);
     Tuple::InsertSrc2(t, Tuple::UseLeaf(phys));
 }

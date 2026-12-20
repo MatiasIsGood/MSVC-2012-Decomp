@@ -21,6 +21,7 @@ p2dpc/ctor.cpp  ??0TupleToHLSLCodeSegLocMap@@QAE@PAVTuple@@@Z  1022a0f0
 p2dpc/strings.cpp  ??RCompareUTFStrings@@QAE_NPBE0@Z  1022a9e0  ltcg
 p2dpc/helper.cpp  ?AddGroupSharedVarMapping@GroupSharedSymMap@@QAEXPAEPAUtagSYM@@@Z  1022ac80
 p2dpc/com.cpp  ?AddRef@IntrinsicsIncludeHandler@@UAGKXZ  1022acb0  /O2
+p2dpc/adjacent.cpp  ?AreCodeSegsAdjacent@HLSLCodeSegLoc@@SI_NAAU1@ABU1@@Z  1022c110
 p2dpc/descriptor.cpp  ?CreateDescriptor@ShaderDescriptor@@SIPAU1@XZ  1022c930
 p2dpc/points_to_s015.cpp  ?FindSymToAddrOf@PointsToAnalysis@@CI?ATAddrOf@1@PBT21@PAUtagSYM@@@Z  1022d2a0  /O2
 p2dpc/format.cpp  ?Format@TextBuffer@DPCCodeEmitter@@QAAXPBDZZ  1022d2c0  /GS

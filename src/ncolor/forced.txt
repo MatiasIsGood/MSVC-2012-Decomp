@@ -8,6 +8,7 @@ ncolor/removeuse2.cpp  ?NColRemoveUse@@YIXPAUtagNCOLLIFETIME@@I@Z  1009a9c0  0,2
 ncolor/walks.cpp  ?NColRemoveFromTupList@@YIXPAPAUtagNCOLTUPNUMLIST@@I@Z  1009adf0  copyprop L3#12 off
 ncolor/subsumption.cpp  ?NColCandModifiedInLife@@YIHPAUtagNCOLLIFETIME@@0IH@Z  1009afb0  0,15,16,17,19,27,28,1,14,2,13,3,4,5,6,18,20,21,25,22,23,24,26~,7,12,8,9,10,11~
 ncolor/uses.cpp  ?NColFindAppearOnList@@YIPAVTuple@@PAV1@PAUtagSYM@@@Z  1009b0b0  0,5,1,2,3,6,4
+ncolor/componentuse.cpp  ?NColFindFirstComponentUse@@YIPAVTuple@@PAUtagSYM@@I@Z  100c64d0  0,4,5,1,2,6,8,3,7
 ncolor/removeuse.cpp  ?NColRemoveRegionUse@@YIXPAUtagNCOLLIFETIME@@I@Z  100c66e0  0,3,1,4,2
 ncolor/region.cpp  ?NColUsesInWindow@@YIHPAUtagNCOLREGION@@II@Z  100c6910  0,1,2,3,4,6,5,7
 ncolor/canmake.cpp  ?NColCanMakeAvail@@YIHIIPAUtagSYM@@@Z  100c7210  0,8,9,1,2,3,4,5,6,7,11,12,10
@@ -21,6 +22,7 @@ ncolor/compare.cpp  ?NColTupInOtherRegion@@YIHPAUtagNCOLREGION@@I@Z  100c9b40  0
 ncolor/tupregion.cpp  ?NColInsertTupRegion@@YIXPAUtagNCOLREGION@@II@Z  100c9b70  0,2,3,4,5,6,1
 ncolor/pointreaches.cpp  ?NColPointReachesPoint@@YIHII@Z  100c9ff0  0,1,2,3,5,4
 ncolor/killpoints.cpp  ?NColSetKillPoints@@YIXPAUtagNCOLLIFETIME@@II@Z  100ca260  0,4,1,2,3,5; reg node edx
+ncolor/loadinterf.cpp  ?NColPhysregLoadInterf@@YIHPAUtagNCOLLIFETIME@@PAUtagNCOLLOAD@@I@Z  100ca2d0  0,6,7,1,5,9,10,2,3,4,8
 ncolor/check.cpp  ?NColCheckForUncolored@@YIHIH@Z  100ca350  0,7,8,1,6,10,11,2,3,4,5,9
 ncolor/leaf_bits.cpp  ?NColDdsGetLeafBits@@YIIPAVTuple@@H@Z  1017a6c0  0,2,3,4,5,7,8,9,10,14,21,15,18,20,22,23,24,25,26,27,28,16,17~,11,13,1,6,19,12
 ncolor/ddsflags.cpp  ?NColDdsGetSymBits@@YIIPAUtagSYM@@@Z  1017a780  0,6,1,2,3,5,4,7
@@ -34,6 +36,7 @@ ncolor/mergeregions.cpp  ?NColMergeAdjacentRanges@@YIXPAUtagNCOLTUPRGN@@@Z  1018
 ncolor/walks.cpp  ?NColBlIsSucc@@YIHPAUtagBLOCK@@0@Z  10187420  0,3,4,1,2,6,7,5; blockmove L0#2 off
 ncolor/walks.cpp  ?NColFindNearestRange@@YIPAUtagNCOLTUPRGN@@PAU1@I@Z  10187480  0,3,1,2,4
 ncolor/region.cpp  ?NColHasComponents@@YIHPAVTuple@@@Z  101874a0  0,3,4,1,2,5,6,7
+ncolor/memopr.cpp  ?NColAnySrcMemOprModifiedInLife@@YIHPAVTuple@@PAUtagNCOLLIFETIME@@PAUtagSYM@@@Z  101874c0  0,5,6,1,3,4,8,9,7,2; frame align pad
 ncolor/cluster.cpp  ?NColAddingLoopBodyToCluster@@YIHPAUtagBLOCK@@I@Z  1018a120  0,1,3,2; speed off
 ncolor/placeholders.cpp  ?NColRemovePlaceholders@@YIXPAUtagFUNC@@@Z  1018a510  0,1,5,6,2,3,4; frame align pad
 ncolor/compare.cpp  ?NColColPriorityCompare@@YAHPBX0@Z  1018e350  0,2,1

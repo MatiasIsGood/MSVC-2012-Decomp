@@ -15,15 +15,15 @@ struct LurState {
 
 char *__fastcall getmem(unsigned pool, unsigned size);
 
-// @ 0x101b09d0 open regalloc: the profiled build keeps the LUR state in EBX, `a` in EDI and `b` in ESI, and puts the head-pointer store before the test of the old head; this compiler uses EBX for `b`, EDI for the state, ESI for `a`, and moves the store into the fall-through path
+// @ 0x101b09d0 forced 0,2,1; shrinkwrap off; reg lur ebx; reg a edi; reg b esi
 void __fastcall LurPushReduction(Tuple *a, Tuple *b, Tuple *c, tagLOOP *loop)
 {
     LurState *lur = (LurState *)loop->lur;
     Reduction *r = (Reduction *)getmem(0x16, sizeof(Reduction));
     r->next = 0;
-    r->c = c;
-    r->a = a;
     r->b = b;
+    r->a = a;
+    r->c = c;
     Reduction *old = lur->reductions;
     lur->reductions = r;
     if (old)

@@ -1,21 +1,33 @@
 // Constant induction-variable queries of the loop unroller (lur.obj).
 #include "lur.h"
 
-// @ 0x10089d40 open  regalloc: original keeps the out pointer in esi and the second source in edx; this build keeps the second source in esi and out in edi
+union ConstIv {
+    __int64 all;
+    struct {
+        unsigned int lo;
+        unsigned int hi;
+    } part;
+};
+
+// @ 0x10089d40 forced 0,2,3,1,4,5
 __int64 __fastcall LurObtainConstIvInc(Tuple *t, Tuple **out)
 {
     Tuple **result = out;
     Tuple *a = t->src;
     Tuple *b = a->next;
     if (a->kind == 7) {
-        __int64 v = *(__int64 *)&a->field_28;
+        ConstIv v;
+        v.part.lo = *(unsigned int *)&a->field_28;
+        v.part.hi = *(unsigned int *)&a->field_2c;
         *result = a;
-        return v;
+        return v.all;
     }
     if (b->kind == 7) {
-        __int64 v = *(__int64 *)&b->field_28;
+        ConstIv v;
+        v.part.lo = *(unsigned int *)&b->field_28;
         *result = b;
-        return v;
+        v.part.hi = *(unsigned int *)&b->field_2c;
+        return v.all;
     }
     return 0;
 }

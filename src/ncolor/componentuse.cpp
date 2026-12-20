@@ -11,16 +11,23 @@ public:
     static Tuple *FindSrcSym(Tuple *, tagSYM *);
 };
 
-extern __declspec(thread) Tuple **tls_f654;        // the last tuple of each register component
+struct TlsTableState {
+    char pad[0xf654];
+    Tuple **tuples;
+};
+extern __declspec(thread) TlsTableState tls_0;
 
-// @ 0x100c64d0 open regalloc: the original keeps the component index in edx, the component's last tuple in edi and the prior one in eax; this build spreads the same values across edi, edx and eax in a different order.
+// @ 0x100c64d0 forced 0,4,5,1,2,6,8,3,7
 Tuple *NColFindFirstComponentUse(tagSYM *sym, unsigned component)
 {
-    Tuple *end = tls_f654[component];
-    Tuple *first = tls_f654[component - 1]->next;
-    if (first == end->next)
-        return end;
-    for (Tuple *t = first; ; t = t->next)
+    Tuple **table = tls_0.tuples;
+    Tuple *end = table[component];
+    Tuple *t = table[component - 1]->next;
+    for (;;) {
+        if (t == end->next)
+            return end;
         if ((t->flags & 1) && Tuple::FindSrcSym(t, sym))
             return t;
+        t = t->next;
+    }
 }

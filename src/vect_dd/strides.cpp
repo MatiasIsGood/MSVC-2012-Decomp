@@ -11,6 +11,22 @@ struct tagSYM {
     Tuple *definition;
 };
 
+// Returning the mask from a local keeps the full-width `and eax, imm` instead of `test al, imm`.
+static __forceinline int BaseTypeMask(const TupleType &type)
+{
+    int mask = (1 << type.BaseType()) & 0x1e;
+    if (!mask)
+        return 0;
+    return mask;
+}
+static __forceinline int KindMask(unsigned char kind)
+{
+    int mask = (1 << kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
 class DataDependence {
     static Tuple *DD_StrictSecondaryStrideFromPhi(Tuple *);
     static bool DD_SecondaryIVInializedProperly(Tuple *, Tuple *);
@@ -38,25 +54,23 @@ Tuple *DataDependence::DD_StrictSecondaryStrideFromPhi(Tuple *phi)
     return 0;
 }
 
-// @ 0x10165c60 open 88% frame: omits the ebp frame and spare word and tests both kind masks in al
+// @ 0x10165c60 forced 0,1,2,3,4,9,10,5,6,7,11,13,12,8
 bool DataDependence::DD_SecondaryIVInializedProperly(Tuple *phi, Tuple *loop)
 {
-    if (!((1u << phi->type.BaseType()) & 0x1e))
+    if (!BaseTypeMask(phi->type))
         return false;
     Tuple *dst = phi->dst;
-    if (((1u << dst->kind) & 6) && dst->sym->definition)
+    if (KindMask(dst->kind) && dst->sym->definition)
         return false;
     if (dst->sym->flags & 2)
         return false;
     for (Tuple *src = phi->src; src; src = src->next) {
-        if (!src->ud_link)
-            continue;
-        Tuple *def = src->ud_link->prev;
-        if (def->kind == 0x17)
-            return true;
-        Tuple *marker = Tuple::FindPrevOpcode(def, 0x591);
-        if (((tagBLOCK *)marker->field_28)->loop != loop)
-            return true;
+        if (src->ud_link) {
+            Tuple *def = src->ud_link->prev;
+            if (def->kind == 0x17 ||
+                ((tagBLOCK *)Tuple::FindPrevOpcode(def, 0x591)->field_28)->loop != loop)
+                return true;
+        }
     }
     return false;
 }

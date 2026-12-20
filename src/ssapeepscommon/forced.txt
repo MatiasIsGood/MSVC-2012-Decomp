@@ -14,4 +14,5 @@ ssapeepscommon/propagate.cpp  ?PpCanPropagateForwardStep@@YIHPAVTuple@@PAUtagBLO
 ssapeepscommon/replacespecificdst.cpp  ?PpSsaTupReplaceSpecificDst@@YIXPAVTuple@@00@Z  1019e550  0,1,2,3,4,5,7,6
 ssapeepscommon/definitions.cpp  ?PpSsaTupRemoveSrc@@YIXPAVTuple@@0@Z  1019e5b0  frame align pad
 ssapeepscommon/data.cpp  ?CleanSsaAddToSetData@@YIXIPAVTuple@@@Z  101a05d0  reg _copy$1 edi; reg t142 eax; reg t141 eax
+ssapeepscommon/subsets.cpp  ?CleanSsaMakeSubset@@YIXIIPAVTuple@@@Z  1021f040  reg _id$1 edx
 ssapeepscommon/fma3swap.cpp  ?PpSsaCanSwapFMA3Srcs@@YIHPAVTuple@@PAPAV1@@Z  1021f130  frame align pad

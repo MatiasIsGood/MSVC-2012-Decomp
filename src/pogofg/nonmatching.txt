@@ -17,7 +17,6 @@
 1020bfa0  open  other: block count gathering; register allocation differs
 1020c430  open  other: region count generation; x87 division and block order differ
 1020cb20  open  other: label probability generation; register allocation differs
-1020ce90  open  -
 1020cef0  open  -
 1020d030  open  -
 1020d1c0  open  -

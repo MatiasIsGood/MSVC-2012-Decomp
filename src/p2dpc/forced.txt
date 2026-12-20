@@ -14,9 +14,11 @@ p2dpc/gendouble.cpp  ?GenDoubleAssignRhs@DPCCodeEmitter@@IAEXPAVTuple@@@Z  1022f
 p2dpc/dwordoffset.cpp  ?GenDwordOffset@DPCCodeEmitter@@IAEXPAVTuple@@I@Z  1022fa50  frame align pad
 p2dpc/physicalid.cpp  ?GenGetPhysicalId@DPCCodeEmitter@@IAEXPAVTuple@@@Z  102302e0  frame align pad
 p2dpc/hlsl_emit.cpp  ?GenReadDouble@DPCCodeEmitter@@IAEXPAVTuple@@0@Z  102323e0  frame align pad
+p2dpc/genreinterp.cpp  ?GenReinterpreter@DPCCodeEmitter@@IAEXVTupleType@@@Z  102326d0  0,1,2,3,4,5,6,7,8,19,20,9,10,11,12,13,14,15,16,17,18
 p2dpc/types.cpp  ?GenShortVectorType@DPCCodeEmitter@@IAEXW4BASE_TYPE_ID_TYPE@@I@Z  10232760  frame align pad
 p2dpc/symname.cpp  ?GenSymName@DPCCodeEmitter@@IAEXPAUtagSYM@@H@Z  10232c30  frame align pad
 p2dpc/points_to_s015.cpp  ?SetAddrOf@PointsToAnalysis@@CIXPAUtagSYM@@PATAddrOf@1@T31@@Z  10236ca0  0,1,2,3; codemotion L5 off
 p2dpc/multidep.cpp  ?TrackMultiDep@PointsToAnalysis@@AAEHPAUtagSYM@@0@Z  10237230  frame align pad
 p2dpc/points.cpp  ?TrackSym@PointsToAnalysis@@AAEXPAUtagSYM@@@Z  10237290  frame align pad
+p2dpc/use.cpp  ?UseArray@DPCCodeEmitter@@KIHPAUtagSYM@@@Z  102372d0  prio _sym$1 first
 p2dpc/dword.cpp  ?UseDwordType@DPCCodeEmitter@@KIHVTupleType@@@Z  10237930  reg _low$1 ecx; reg _result$1 edx

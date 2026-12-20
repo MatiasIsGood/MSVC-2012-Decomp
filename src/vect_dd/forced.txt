@@ -11,6 +11,7 @@ vect_dd/loops.cpp  ?DD_SortSubscriptList@DataDependence@@CIPAUSubscript@@PAU2@@Z
 vect_dd/testziv.cpp  ?DD_Test_ZIV@DataDependence@@CI_NQAPAVTuple@@PAUSubscript@@1@Z  100ed580  0,1,2,3,4,5,6,7,8,10,9
 vect_dd/reversedirection.cpp  ?DD_ReverseDirectionVector@DataDependence@@CIII@Z  100eeef0  0,1,2,3,4,6,7,8,5
 vect_dd/loops.cpp  ?DD_CreateNPushSubscript@DataDependence@@CIPAUSubscript@@PAVTuple@@@Z  10160330  0,2,1; frame align pad
+vect_dd/strides.cpp  ?DD_SecondaryIVInializedProperly@DataDependence@@CI_NPAVTuple@@0@Z  10165c60  0,1,2,3,4,9,10,5,6,7,11,13,12,8
 vect_dd/referenceinloop.cpp  ?DD_SomeReferenceAppearsInLoop@@YI_NPAVTuple@@AAUtagDDSortedReferences@@@Z  10167e20  0,2,3,4,6,1,5
 vect_dd/graph.cpp  ?DD_BuildSCC@DataDependence@@SIXPAUtagFUNC@@@Z  101910b0  frame align pad
 vect_dd/graph.cpp  ?DD_InitializeLoopSCCDiscovery@DataDependence@@CIXPAVTuple@@@Z  10191120  0,1,2,4,6,7,8,9,3,5
