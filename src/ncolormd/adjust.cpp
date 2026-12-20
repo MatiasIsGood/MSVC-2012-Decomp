@@ -1,43 +1,48 @@
-// Raising the priority of the lifetime that holds a value, so it keeps its register.
+// Moving one much used value of the several-block list ahead, so that it gets its register before the one-block values.
 #include "tuple.h"
 
-extern __declspec(thread) unsigned char tls_state[0x11400];
-
 struct tagNCOLLIFETIME {
-    tagNCOLLIFETIME *next;       // +0
-    void *field_4;               // +4
-    char pad[0x44];
-    int priority;                // +0x48
+    tagNCOLLIFETIME *next;       // 0x0
+    tagSYM *sym;                 // 0x4
+    char field_8[0x40];
+    int priority;                // 0x48
 };
+struct FuncState {
+    char field_0[0xe4];
+    unsigned char field_e4;
+};
+extern __declspec(thread) FuncState *tls_dccc;
 
-// @ 0x10185150 open layout: the profile moves the priority-search and list-relink blocks out of line; the plain build keeps them in one flow
-void __fastcall NColMdAdjustPriority(tagNCOLLIFETIME **list, unsigned count)
+// lists: the six lists of NColPrioritizeCandidates; 2 holds integers and pointers that live in one block, 3 those that
+// live in several. The best value of list 3 goes to the front of list 2 when its priority is more than 16 times the best
+// one there. Nothing moves when the function has no loop.
+// @ 0x10185150 open 84% regalloc: whole body. With c2force cse L15 off (the priority read again, not shared), the original's block order, reg lists#1 eax, beforeFound#1 eax and beforeFound#2 edi it has the original's 165 bytes; left is which registers hold before (edx there) and the later pieces of beforeFound, and the order of two stores
+void __fastcall NColMdAdjustPriority(tagNCOLLIFETIME **lists, unsigned maxDepth)
 {
-    if (!count)
+    int best = 1;
+    tagNCOLLIFETIME *life = lists[2];
+    tagNCOLLIFETIME *beforeFound = 0;
+    tagNCOLLIFETIME *found = 0;
+    if (!maxDepth || (tls_dccc->field_e4 & 0x80))
         return;
-    unsigned char *st = *(unsigned char **)(tls_state + 0xdccc);
-    if (*(unsigned char *)(st + 0xe4) & 0x80)
-        return;
-    tagNCOLLIFETIME *best = list[2], *prev = 0, *cur = best;
-    int top = 1;
-    while (cur && cur->priority > top) {
-        top = cur->priority;
-        prev = cur;
-        cur = cur->next;
+    for (; life; life = life->next)
+        if (life->priority > best)
+            best = life->priority;
+    best <<= 4;
+    tagNCOLLIFETIME *before = 0;
+    for (life = lists[3]; life; before = life, life = life->next) {
+        if (!(((unsigned char *)life->sym)[9] & 2) && life->priority > best) {
+            best = life->priority;
+            beforeFound = before;
+            found = life;
+        }
     }
-    if (!cur)
-        return;
-    top <<= 4;
-    tagNCOLLIFETIME *owner = *(tagNCOLLIFETIME **)((char *)cur + 0xc);
-    if (!owner)
-        return;
-    void *sym = *(void **)((char *)owner + 4);
-    if ((*(unsigned char *)((char *)sym + 9) & 2) || owner->priority <= top) {
-        prev = owner;
-        cur = *(tagNCOLLIFETIME **)((char *)owner + 0xc);
+    if (found) {
+        if (beforeFound)
+            beforeFound->next = found->next;
+        else
+            lists[3] = found->next;
+        found->next = lists[2];
+        lists[2] = found;
     }
-    if (!prev)
-        return;
-    prev->next = *(tagNCOLLIFETIME **)list;
-    *(tagNCOLLIFETIME **)list = cur;
 }

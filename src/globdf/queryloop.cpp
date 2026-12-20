@@ -16,7 +16,7 @@ public:
 
 unsigned char __fastcall GdfQueryCodeMotionInNestedLoops(tagLOOP *loop);
 
-// @ 0x1015d190 layout
+// @ 0x1015d190 forced 0,6,7,9,10,1,8,2,4,5,3~
 unsigned char GdfQueryCodeMotionInNestedLoops(tagLOOP *loop)
 {
     if (!loop)
