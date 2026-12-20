@@ -1,2 +1,3 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+code/output_fixups.cpp  ?value@@YIX_JH@Z  100c3f00  0,1,6,7,8,2,3,4,5
 code/isloneret.cpp  ?CoIsLoneRet@@YIHPAVTuple@@@Z  101967d0  0,1,7,8,2,3,4,5,6
