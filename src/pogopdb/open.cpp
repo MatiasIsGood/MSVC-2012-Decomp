@@ -138,7 +138,7 @@ void PogoDumpPGUReport()
         return;
     const Wide *filename = path;
     len = GetEnvironmentVariableW(g_1003cd7c, env, 8192);
-    if (len - 1 < 8192) {
+    if (len && len <= 8192) {
         if (_wsplitpath_s(env, drive, 3, dir, 256, name, 256, ext, 256))
             return;
         if (!drive[0]) {

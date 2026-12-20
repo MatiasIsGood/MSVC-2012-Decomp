@@ -44,7 +44,7 @@ public:
     CaseRange *cases;                    // 0x40
 
     bool HasSymbol() const { return ((1u << kind) & 6) != 0; }
-    bool NeedsDecl() const { return HasSymbol() && sym->field_18; }
+    __forceinline bool NeedsDecl() const { return HasSymbol() && sym->field_18; }
 };
 struct tagLOOP {
     char pad[8];
@@ -193,7 +193,7 @@ protected:
     template<int N> void GenMemoryOp(Tuple*, unsigned int, unsigned int, BASE_TYPE_ID_TYPE, unsigned int);
 };
 
-// @ 0x1022d4b0 open 86% inline: statement helpers, memory operation arguments and block traversal spills differ
+// @ 0x1022d4b0 open 89% inline: statement helpers, memory operation arguments and block traversal spills differ
 void DPCCodeEmitter::GenBlock(tagBLOCK *block)
 {
     unsigned number = block->number;
