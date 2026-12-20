@@ -4,12 +4,7 @@
 // @ 0x101c86e0 open other: block layout differs (compiler merges the two zero-return blocks)
 int IsBetween(Tuple *a, Tuple *b, Tuple *c)
 {
-    if (b->prev == c->prev)
-        return 0;
-    if (b->prev == a)
-        return 1;
-    else
-        return 0;
+    return c->prev != b->prev && b->prev == a;
 }
 
 // @ 0x101c88b0 forced 0,1,2,4,5,6,3,7,8
