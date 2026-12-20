@@ -7,7 +7,7 @@
 When two files mark one function, the better marker counts (exact > forced > layout > open; tools/lib/markers.py) and
 CI lets the better one merge beside the old one. This removes the old one: its marker, the comment lines right above
 it, and its body down to the first `}` at the start of a line (or a one-line body). When the rest of its file still
-calls the function, its declaration takes the body's place; when it cannot find where the body ends, it leaves the copy
+calls the function, its declaration takes the body's place (a class member needs none); when it cannot find where the body ends, it leaves the copy
 and says so. A file left with no
 marker at all is deleted. The superseded workflow runs this after every merge into main.
 """
@@ -69,6 +69,14 @@ def defined_names(text, va):
     return []
 
 
+def is_member(text, va):
+    """Whether the definition under the marker for va has a qualified name (`bool C::F(...)`)."""
+    lines = text.split("\n")
+    at = [i for i, l in enumerate(lines) if re.match(r"\s*//\s*@\s*0x%08x\b" % va, l, re.I)]
+    head = " ".join(l for l in lines[at[0] + 1:at[0] + 12] if not l.lstrip().startswith("//")) if at else ""
+    return bool(re.search(r"::\s*(~?\w+|operator[^(]*)\s*$", head.split("(")[0]))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true")
@@ -85,7 +93,9 @@ def main():
         name = (names.get(va) or "").split("::")[-1]
         ids = {name} | set(defined_names(text, va))   # the list's name may be decorated (?F@@YI..): the source's too
         used = sorted(n for n in ids if n and new is not None and re.search(r"\b%s\b" % re.escape(n), code_only(new)))
-        if used:                                          # called in this file: its declaration stays
+        # called in this file: its declaration stays, but not a member's (`C::F`): its class declares it already, and a
+        # second declaration outside the class does not compile
+        if used and not is_member(text, va):
             new = cut(text, va, declare=True)
         why = "cannot tell where its body ends" if new is None else ""
         if why:
