@@ -29,7 +29,7 @@ struct tagLOOP {
     int flags;                              // 0x4c
 };
 
-// @ 0x101061d0 open regalloc: the original walks the header chain with the node in ecx and the opcode in al; ours keeps the node in eax and the opcode in cl, and duplicates the shared epilogue
+// @ 0x101061d0 forced 0,1,3,7,8,4,5,6,9,10,19,2,11,12,18/13,14,15,16,17; reg _node$1 ecx
 void __fastcall GoptCheckLoop(tagLOOP *loop, tagFUNC *func)
 {
     (void)func;

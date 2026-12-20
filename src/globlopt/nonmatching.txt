@@ -59,7 +59,6 @@
 101a62d0  open  regalloc: the original keeps the loop block in ebx and the use/def range in esi/edi and pushes ebx as a call argument; this build recomputes the range from ecx and rotates the registers
 101a6480  open  regalloc: the build spills the regenerated tuples in a different order; the original keeps the candidate in ebx and reuses [ebp-0x10] as the return value
 101a65e0  open  schedule: the original keeps the TLS base in edi, the start in esi and the end in ebx; the build reloads the base and rotates the loop into a bottom test.
-101a69a0  open  regalloc: the compiler swaps edx and ecx for the second symbol's record and its tuple; the rest agrees.
 101a8560  open  layout: the original moves the rare range-overlap blocks to a cold area at 0x102a054f
 101a9ce0  open  75% other: pass 10 rule C: a search over the symbol's definition list for the 0x514 tuple
 101abb40  open  layout: the original moves the small-constant call sequence into a cold piece; the build keeps the four MakeTmpBinary calls in line with a different stack-argument order

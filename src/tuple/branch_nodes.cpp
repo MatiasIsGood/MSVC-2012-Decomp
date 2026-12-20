@@ -48,7 +48,7 @@ public:
 extern __declspec(thread) Tuple *tls_76c;
 char *getmem(unsigned, unsigned);
 
-// @ 0x10048b60 open 89% schedule: intrinsic memset restores rep stosd but edi is saved and restored only on the free-list path
+// @ 0x10048b60 forced 0,1,3,4,6,5,2; frame align pad
 Tuple *Tuple::AddToBranchList(Tuple *target, Tuple *branch)
 {
     LabelTuple *label = (LabelTuple *)target;
