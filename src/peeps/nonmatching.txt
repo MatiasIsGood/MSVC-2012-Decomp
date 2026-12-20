@@ -14,7 +14,6 @@
 10199810  open  regalloc: the original keeps t in esi and the second source in ebx; this build assigns those two
 101998f0  open  97% layout: 111 bytes as the original and edx left alone at both calls (whole-program link); left: the original pushes edi in the prologue and keeps p there before the first exit (the profile's delayed push, codegen.md Open), and the shared zero returns sit after the epilogue
 1019bd80  open  other: the original shares the failure exit across many checks; a structured version keeps one
-1019bfa0  open  regalloc: the original assigns f44->ecx, f38->esi, f40->ebx, f3c->edi before the call; the build assigns f40->ecx, f3c->ebx, f44->esi, f38->edi (same instructions, four registers moved)
 1019f650  open  other: the original feeds three differently flagged PpFindUniqueDefSequence calls and returns the surviving tuple through several early-exit blocks; this source has the same decisions but a different block order
 1019f720  open  regalloc: the original keeps the count pointer in ebx and the running tuple in esi, with no stack frame beyond the three saved registers (121 bytes); the build reloads both pointers after the call and carries an extra stack slot (129 bytes)
 1019f7a0  open  regalloc: the original reserves two stack words with push ecx/push ecx, keeps t and s in ecx/edx and the symbol count in edi across FindDef, and branches on the final comparison; the build reserves one word, reloads t, and uses a branchless sub/neg/sbb sequence (115 bytes vs 127)

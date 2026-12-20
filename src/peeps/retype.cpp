@@ -19,14 +19,14 @@ struct tagSYM {
 
 extern Tuple *__fastcall SzoRetypeLeaf(Tuple *t, TupleType type, int);
 
-// @ 0x1019bfa0 open regalloc: the original assigns f44->ecx, f38->esi, f40->ebx, f3c->edi before the call; the build assigns f40->ecx, f3c->ebx, f44->esi, f38->edi (same instructions, four registers moved)
+// @ 0x1019bfa0 exact
 void __fastcall PpRetypeTmpVar(Tuple *t, TupleType type)
 {
     tagSYMBOL *old = ((tagSYM *)t->field_24)->sym;
-    int f38 = old->field_38;
-    int f3c = old->field_3c;
-    int f40 = old->field_40;
     int f44 = old->field_44;
+    int f3c = old->field_3c;
+    int f38 = old->field_38;
+    int f40 = old->field_40;
     int f48 = old->field_48;
     SzoRetypeLeaf(t, type, 0);
     tagSYMBOL *now = ((tagSYM *)t->field_24)->sym;

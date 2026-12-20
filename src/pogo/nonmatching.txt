@@ -31,7 +31,6 @@
 102045f0  open  other: needs tagPROBEINFO call-info pool; not reconstructed
 10204690  open  other: not yet reconstructed byte-exact; the tuple insertion still differs
 102049b0  open  regalloc: instructions match but the compiler keeps t in ecx and lays the blocks out differently
-10204b70  open  regalloc: 0xb94 compare uses edx/sete instead of eax/jne+xor/inc; bit test uses shr/and
 10204c10  open  frame: the original uses a push ebp/leave frame and a movzx word test, the build narrows it to a byte test
 10204c60  open  other: not yet reconstructed
 10204d30  open  other: not yet reconstructed
@@ -40,7 +39,6 @@
 102054f0  open  other: measures block counts and marks labels hot or cold; not reconstructed
 102055c0  open  other: the original uses lea ecx,[ecx+0x50] for the nested this, the build uses add ecx,0x50
 10205650  open  other: needs the Pogo database imports and tagMOD fields; not reconstructed
-10205710  open  regalloc: the original keeps the total in esi:edi and the probe in eax, the build swaps them
 10205750  open  other: needs PogoDb* imports and the override struct; not reconstructed
 10205800  open  schedule: field_10 test emitted as mov/test instead of cmp, and operand loads reordered
 10205830  open  regalloc: the original keeps arg 3 in ecx and arg 4 in esi, the build swaps them
@@ -59,7 +57,6 @@
 10206760  open  other: needs tagPROBEINFO of an intrinsic function; not reconstructed
 10206840  open  other: not yet reconstructed byte-exact; loop walk and call sequence still differ
 10206aa0  open  94% regalloc: the whole body. The original keeps branch in edi and its probe in ebx, ours the other way
-10206cf0  open  frame: the original adds a push/pop ecx pair for stack alignment, the build does not
 10206d30  open  other: quicksorts arcs by count; not reconstructed
 10206e00  open  other: the bucket sort and comparison order of the original are not reproduced
 10206ee0  open  regalloc: compiler spills func into edi across PogoReadSimpleProbes; the original keeps it in ecx

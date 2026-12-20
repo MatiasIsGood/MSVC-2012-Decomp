@@ -17,13 +17,19 @@ int MscOpcodeFaultsIfNotAligned(unsigned long opcode, int alignment)
     return 0;
 }
 
-// @ 0x1013c4e0 open other: the compiler folds both signed bounds into one unsigned range test
+// @ 0x1013c4e0 forced 0,3,4,1,2
 int MscCorObjectAccessIntrin(unsigned short op)
 {
     int number = op;
-    if (number < 0xba5 || number > 0xba6)
-        return 0;
-    return 1;
+    // Two separate exits: written as one condition, c2 folds both bounds into a single unsigned test.
+    do {
+        if (number < 0xba5)
+            break;
+        if (number > 0xba6)
+            break;
+        return 1;
+    } while (0);
+    return 0;
 }
 
 // @ 0x101a6110 exact

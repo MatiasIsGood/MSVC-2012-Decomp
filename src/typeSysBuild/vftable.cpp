@@ -13,19 +13,16 @@ struct Vftable {
     Vftable *next;
 };
 
-// @ 0x10134c60 open regalloc: the build keeps next in eax and copies it to edx at the loop head; the original keeps tail in eax and advances it after the null test
+// @ 0x10134c60 forced 0,1,5,3,2,4
 void Builder::LinkVftableAndOwner(Vftable *table, tagRICHTYPE *owner)
 {
     table->owner = owner;
-    Vftable *next = owner->vftables;
-    if (!next)
+    Vftable *tail = owner->vftables;
+    if (!tail)
         owner->vftables = table;
     else {
-        Vftable *tail;
-        do {
-            tail = next;
-            next = tail->next;
-        } while (next);
+        for (; tail->next; tail = tail->next)
+            ;
         tail->next = table;
     }
 }

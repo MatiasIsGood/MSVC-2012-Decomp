@@ -8,13 +8,23 @@ struct InstrSym {
     int field_18;
 };
 
-// @ 0x101e73a0 open schedule: the original starts with push ebp / mov ebp,esp / push ecx (a frame with a saved argument), uses `and eax,6` (not `test al,6`), checks the field_24 pointer for null before reading field_18, and makes a full call to CmpInstrs rather than tail-jumping. This compiler strips the frame, uses test al,6, drops the null check, and tail-jumps. None of the /O or ltcg settings changed it.
+// Keeping the mask in a local and returning it by value makes the compiler emit
+// the full-width `and eax, 6` here instead of narrowing the test to `test al, 6`.
+static __forceinline int IsRegMask(Tuple *t)
+{
+    int mask = (1 << t->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x101e73a0 exact
 int __fastcall Tuple::CmpInstrsRename(Tuple *a, Tuple *b)
 {
     Tuple *d = a->dst;
-    if (d && ((1 << d->kind) & 6)) {
+    if (d && IsRegMask(d)) {
         InstrSym *s = (InstrSym *)d->field_24;
-        if (s && s->field_18)
+        if (s->field_18)
             return 0;
     }
     return Tuple::CmpInstrs(a, b);

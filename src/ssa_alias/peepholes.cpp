@@ -161,7 +161,7 @@ void SsaOptRenameOperation(Tuple *t, tagBLOCK *block)
 extern __declspec(thread) tagSYM **tls_11488;
 int SsaGoptDeriveRvalDefNo(Tuple *t);
 
-// @ 0x101e57b0 open frame: the original saves ebx in the prologue, the build saves it just before its first use
+// @ 0x101e57b0 forced shrinkwrap off
 void SsaGoptRenameOperation(Tuple *t, tagBLOCK *block)
 {
     if (SsaOptIgnoreOperation(t))

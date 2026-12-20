@@ -7,4 +7,5 @@ ssa_alias/ssa_t152.cpp  ?SsaOptLookupIndir@@YIHPAVTuple@@H@Z  1017bdb0  0,4,5,1,
 ssa_alias/ssa_t152.cpp  ?SsaLoptRenameLval@@YIXPAVTuple@@0PAUtagBLOCK@@H@Z  1019aca0  0,2,3/1
 ssa_alias/phi_rewrites.cpp  ?SsaRemoveUse@@YIXIPAPAVTuple@@@Z  1019b520  0,2,1,3
 ssa_alias/ssa_t152.cpp  ?SsaVisitExpressionTree@@YIXPAVTuple@@@Z  1019df60  0,3,4,5,6,1,2,7
+ssa_alias/peepholes.cpp  ?SsaGoptRenameOperation@@YIXPAVTuple@@PAUtagBLOCK@@@Z  101e57b0  shrinkwrap off
 ssa_alias/peepholes.cpp  ?SsaOptKillRegSetElement@@YIXPAUtagSYM@@PAVTuple@@1PAUtagBLOCK@@@Z  101e5f90  frame align pad

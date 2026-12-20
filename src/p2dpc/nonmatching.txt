@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-102268d0  open  frame: the original calls a nested map allocator while this build only zeroes the field
 10226920  open  other: the original uses an overflow-checking multiply (or 0x80000000 into the size), this build just shifts n
 10226940  open  inline: the build expands the array-constructor loop; the original calls the ??_H helper
 10226980  open  regalloc: the build loads the count into ebx and uses edx as the element size; the original uses edi and ebx
@@ -51,7 +50,6 @@
 1022f130  open  regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
 1022f1b0  open  other: needs the array-declaration helper calls and thread-local state
 1022f540  open  other: iterates every symbol and calls the declaration helpers
-1022f890  open  schedule: original shares the Append call site and keeps this in edi; this build emits separate calls.
 1022f9c0  open  schedule: the original uses idiv with a pushed constant; the build strength-reduces division by 4
 1022f9f0  open  -
 102301d0  open  regalloc: original keeps this in edi and uses several stack saves; this build uses different registers.

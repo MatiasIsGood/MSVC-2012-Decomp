@@ -13,6 +13,7 @@ globopt/blocks.cpp  ?GoptCountLoopAvailOut@@YIPAUtagBV@@PAUtagLOOP@@@Z  1015b900
 globopt/blocks.cpp  ?GoptRehashLexicalBlock@@YIXPAUtagBLOCK@@EE@Z  1015b940  frame align pad
 globopt/foldblock.cpp  ?GoptSimpleConstantFoldBlock@@YIXPAUtagBLOCK@@PAUtagFUNC@@@Z  1015b970  0,1,2,6,7,8,3,4,5; frame align pad
 globopt/list.cpp  ?GoptGenSym@@YIXPAUtagSYM@@@Z  1015cda0  0,2,1
+globopt/loopdataflow.cpp  ?GoptCalcLoopDataFlow@@YIXPAUtagLOOP@@H@Z  1015cdd0  frame align pad
 globopt/liveout.cpp  ?GoptCalcLoopLiveOut@@YIXPAUtagLOOP@@PAUtagBV@@@Z  1015d0e0  0,3,4,5,6,7,8,1,2,9; frame align pad
 globopt/list.cpp  ?GoptListRemove@@YIPAUtagGOPTLIST@@PAU1@PAX@Z  1015f130  0,1,2,3,7,4,5,6
 globopt/cse.cpp  ?GoptIsOnList@@YIEPAUtagGOPTLIST@@PAVTuple@@@Z  10160c40  0,3,4,1,2,6,7,5

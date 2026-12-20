@@ -23,19 +23,25 @@ struct tagLOOP {
     Inner *field_14;                        // 0x14
 };
 
-extern __declspec(thread) void *tls_de18;
-extern __declspec(thread) void *tls_de38;
-extern __declspec(thread) tagBV *tls_de20;
-extern __declspec(thread) tagBV *tls_de1c;
+// One view of the thread block keeps the compiler's TLS base computation shared by all four fields.
+struct LoopTls {
+    char pad_0[0xde18];
+    void *de18;                             // 0xde18, available symbols
+    tagBV *de1c;                            // 0xde1c, symbols altered in the loop
+    tagBV *de20;                            // 0xde20, live-out symbols
+    char pad_de24[0x14];
+    void *de38;                             // 0xde38
+};
+extern __declspec(thread) LoopTls tls_0;
 
-// @ 0x1015cdd0 open frame: the original reserves a 4-byte stack slot with push ecx and makes an explicit tail call; ours tail-jumps
+// @ 0x1015cdd0 forced frame align pad
 void __fastcall GoptCalcLoopDataFlow(tagLOOP *loop, int flag)
 {
     GdfCalcLoopAvail(loop, flag);
-    tls_de18 = ((Inner2 *)loop->field_14->field_4)->field_30;
-    tls_de38 = ((Inner2 *)loop->field_14->field_4)->field_3c;
-    GoptCalcLoopLiveOut(loop, tls_de20);
+    tls_0.de18 = ((Inner2 *)loop->field_14->field_4)->field_30;
+    tls_0.de38 = ((Inner2 *)loop->field_14->field_4)->field_3c;
+    GoptCalcLoopLiveOut(loop, tls_0.de20);
     GoptCalcLoopAltered(loop);
     GoptCalcLoopExitAvailOut(loop);
-    SbvFreeList(tls_de1c);
+    SbvFreeList(tls_0.de1c);
 }

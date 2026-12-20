@@ -96,12 +96,19 @@ LISTER_BUFFER *__fastcall SSGetClosedListerBuffer(tagSYMBOL *sym)
     return 0;
 }
 
-// @ 0x101e0b30 open regalloc: the original keeps the TLS base in esi and recomputes the buffer address for the return;
-// this build keeps the buffer in esi and moves it to eax
-extern __declspec(thread) unsigned short tls_3898[0x1020]; // the converted name
+// @ 0x101e0b30 exact
+struct UnameTlsState {
+    char pad_00[0x3898];
+    unsigned short name[0x1020];
+};
+extern __declspec(thread) UnameTlsState tls_0;
 
 unsigned short *__fastcall SSGetUnameW(tagSYMBOL *sym)
 {
-    MultiByteToWideChar(0xfde9, 0, sym->name, -1, tls_3898, 0x1020);
-    return tls_3898;
+    UnameTlsState *state = &tls_0;
+    __assume(state != 0);                 // keeps the TLS base in a register of its own
+    MultiByteToWideChar(0xfde9, 0, sym->name, -1, state->name, 0x1020);
+    UnameTlsState *again = &tls_0;
+    __assume(again != 0);                 // a second base keeps the return address separate
+    return again->name;
 }

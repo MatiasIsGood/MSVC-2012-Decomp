@@ -23,7 +23,6 @@
 10178310  open  regalloc: flags e4/e8 land in esi/eax instead of eax/esi, and the two final returns are merged into arithmetic
 1018f410  open  layout: the rare opcode windows were moved to a cold block by the profile
 10191030  open  other: the modulo/sign-correction sequence and the list walk are not reproduced byte-for-byte
-101988d0  open  schedule: the last test is a shared branch in the original, a setcc in the build
 1019ce10  open  frame: the original builds an 8-byte-aligned ebp frame; the build has none and hoists xor eax,eax above the prologue
 101a0b20  open  93% regalloc: the compiler picks ebx for t and edi/ecx for the two range tests, not edi/ecx/edx as in the original
 101aa4d0  open  regalloc: the original keeps an index in ecx and reloads it into esi with mov esi,[edi+ecx*4]; the build strength-reduces the index into a moving edi and loses the xor ecx,ecx and the trailing jmp

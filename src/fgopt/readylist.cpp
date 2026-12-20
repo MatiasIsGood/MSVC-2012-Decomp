@@ -28,18 +28,15 @@ void __fastcall FgDagAddToReadyList(tagFGDAGGRAPH *graph, tagDAGNODE *node)
     graph->tail = node;
 }
 
-// @ 0x101a0540 open regalloc: graph stays in esi with one shared pop esi/ret epilogue
-// The original keeps graph in esi (push esi / mov esi, ecx) and shares one pop esi/ret epilogue;
-// ours keeps graph in ecx and copies the ret into each branch. All other instructions match.
+// @ 0x101a0540 forced 0,1,3,4,5,6,2
 void __fastcall FgDagRemoveFromReadyList(tagFGDAGGRAPH *graph, tagDAGNODE *node)
 {
-    if (graph->head == node) {
+    if (graph->head == node)
         graph->head = node->next;
-        if (graph->tail == node)
-            graph->tail = node->prev;
-        else
-            node->next->prev = node->prev;
-    } else {
+    else
         node->prev->next = node->next;
-    }
+    if (graph->tail == node)
+        graph->tail = node->prev;
+    else
+        node->next->prev = node->prev;
 }

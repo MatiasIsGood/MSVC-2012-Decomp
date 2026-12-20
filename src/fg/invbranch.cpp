@@ -3,7 +3,7 @@
 
 extern const unsigned char TupCCInverse[32];
 
-// @ 0x101c1f80 open other: the build rotates the label-skipping loop to a bottom test; the original has a top test
+// @ 0x101c1f80 forced 0,2,1,3,4,5,6,7,8,9,10,11
 Tuple *__fastcall FgIsInvBranch(Tuple *a, Tuple *b)
 {
     Tuple *s = a->prev;
@@ -21,8 +21,8 @@ Tuple *__fastcall FgIsInvBranch(Tuple *a, Tuple *b)
     Tuple *x = s->src;
     x = *(Tuple **)((char *)x + 0x24);
     x = *(Tuple **)((char *)x + 0x37);
-    x = *(Tuple **)((char *)x + 0x18);
-    if (x->kind == KIND_LABEL)
-        return nullptr;
+    do {
+        x = *(Tuple **)((char *)x + 0x18);
+    } while (x->kind == KIND_LABEL);
     return (x == b) ? s : nullptr;
 }

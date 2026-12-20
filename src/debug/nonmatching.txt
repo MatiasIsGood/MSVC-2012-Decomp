@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101bfd00  open  schedule: the original pushes esi before the first branch and loads tls_index before fs:[2c]
 101c0430  open  other: STL stream iteration and comparison; source shape not recovered
 101c04d0  open  frame: the original aligns esp to 8 and keeps the key at [esp+0xc]; the build uses a frame
 101c0660  open  schedule: the original pushes ecx first and loads tls_index before fs:[0x2c]

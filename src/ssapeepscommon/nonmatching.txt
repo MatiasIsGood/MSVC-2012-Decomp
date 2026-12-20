@@ -50,9 +50,7 @@
 1019dfa0  open  layout: the original keeps the def-use list walk and the MapOpcode rewrite in cold blocks; the build leaves them inline
 1019e180  open  frame: the build keeps the physical register in eax where the original uses edi, and saves the output argument in a different slot
 1019e230  open  other: the definition-use walk, opcode-table branches and the two FindDstRegInterf/MakeEa rewrites are not reproduced
-1019e550  open  other: the original uses `and eax, 6` where this compiler emits `test al, 6`, and places the SymSetSyDef block after the epilogue; no /O or ltcg choice changes either
 1019f400  open  layout: the original sends the opcode and use-list checks to a cold piece; the build keeps them in the main chain
-101a05d0  open  regalloc: the original keeps set in ebx, t in eax and the copy in edi and reloads the tuples pointer twice; the build caches the pointer in edx and drops ebx.
 101a2920  open  regalloc: the original keeps a in ecx, moves b to edi and uses edx for the set id; the build pushes ebx, moves a to ebx and uses edi for the id.
 101aa830  open  regalloc: the original spills t and keeps first/second/def2 in ebx/edi/esi and splits the opcode checks into a second block; the build keeps t in ebx and merges them
 101adda0  open  layout: the cold blocks are placed in the profile's order; the opcode decision tree and the Init call's stack temporary are not reproduced byte-for-byte

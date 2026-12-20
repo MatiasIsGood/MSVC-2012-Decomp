@@ -280,21 +280,18 @@ void __fastcall PogoTakenNotTaken(tagBLOCK *block, tagARC **taken, tagARC **notT
     }
 }
 
-// @ 0x10204b70 open regalloc: 0xb94 compare uses edx/sete instead of eax/jne+xor/inc; bit test uses shr/and
+// @ 0x10204b70 exact
 int __fastcall PogoIsLocalUnwind(Tuple *t)
 {
     unsigned char kind = t->kind;
     if (kind == 0x12) {
         if ((int)t->opcode16 == 0xb94)
             return 1;
-        return 0;
-    }
-    if (kind == 0xe) {
+    } else if (kind == 0xe) {
         tagPROBEINFO *info = (tagPROBEINFO *)t->field_28;
         if (info && info->type == POGO_PROBE_EXCEPT) {
-            if (*(volatile unsigned char *)&info->field_18[0] & 8)
+            if (info->field_18[0] & 8)
                 return 1;
-            return 0;
         }
     }
     return 0;

@@ -73,17 +73,17 @@ void CgBottomUpVirtualCall(tagCALLGRAPHNODE *node)
     }
 }
 
-// @ 0x101b5f60 open regalloc: the original keeps the callee id in edi across the search and preserves ecx
+// @ 0x101b5f60 forced frame align pad; reg e esi
 tagCALLGRAPHEDGE *CgAddCalleeInteral(tagCALLGRAPHNODE *caller, tagSYMBOL *sym, int)
 {
     void *id = sym->descriptor;
     if (!id)
         return 0;
     tagCALLGRAPHEDGE *e;
-    for (e = caller->callees; e; e = e->calleeNext) {
-        if (e->callee == id)
-            return e;
-    }
+    for (e = caller->callees; e && e->callee != id; e = e->calleeNext)
+        ;
+    if (e)
+        return e;
     e = CgAllocCallEdge(caller, (tagCALLGRAPHNODE *)id);
     e->calleeNext = caller->callees;
     caller->callees = e;

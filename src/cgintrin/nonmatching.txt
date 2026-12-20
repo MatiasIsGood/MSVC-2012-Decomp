@@ -78,7 +78,6 @@
 1024efa0  open  other: the compiler keeps the temporary in a different register
 1024f030  open  regalloc: the build keeps `self` in a different register across the StoreRel helper calls.
 1024f130  open  other: the compiler keeps the direction flag in a different register
-1024f1c0  open  regalloc: the original keeps the list pointer in esi across the Copy/AppendDst pair
 1024f240  open  regalloc: the original keeps the list pointer in esi across the Copy/AppendSrc pair
 1024f2a0  open  other: 633-byte expansion; requires the original's register allocation
 1024f520  open  regalloc: the unsigned immediate and Tuple operands need the original's register assignment.

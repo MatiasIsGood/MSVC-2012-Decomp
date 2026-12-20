@@ -4,11 +4,10 @@ extern char g_1003dabc[];
 extern char g_10028538[];
 extern char g_1003dac8[];
 
-struct TextBuffer {
-    template <class T> void __thiscall Append(T v);
-};
-
 struct DPCCodeEmitter {
+    struct TextBuffer {
+        template <class T> void __thiscall Append(T v);
+    };
     char pad[0x18];
     TextBuffer buf;
 protected:
@@ -17,7 +16,7 @@ protected:
     void __thiscall GenDoubleAssignRhs(Tuple *);
 };
 
-// @ 0x1022f890 open schedule: original shares the Append call site and keeps this in edi; this build emits separate calls.
+// @ 0x1022f890 forced frame align pad
 void __thiscall DPCCodeEmitter::GenDoubleAssignRhs(Tuple *t)
 {
     if (*(unsigned char *)((char *)t + 0xc) == 8) {

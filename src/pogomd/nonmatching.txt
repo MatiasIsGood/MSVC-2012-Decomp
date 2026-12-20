@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-1021d900  open  other: MakePhysReg's TupleType argument is stored through a pushed scratch slot in the original.
 1021d960  open  other: the original writes back the stack argument with `sub [ebp+8], 0` before testing it.
 1021d980  open  other: the original keeps the argument in ecx across the call to PogoIsLocalUnwind (whole-program knowledge): with that callee's body in a `// build: ltcg` file ecx is kept, and what is left is that this build returns t->prev through the shared `mov eax, ecx` (c2force: `headmerge L2#1`, declined); with a profile replayed (c2force `counts entry=1000 fill`, not a line the project counts) the build is byte-exact
 1021d990  open  other: the loop's block order and TLS lookup depend on the profile's register choices.

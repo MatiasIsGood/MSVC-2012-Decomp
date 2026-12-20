@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+pogomd/probe.cpp  ?PogoMdAddProbeInterf@@YIXPAUtagFUNC@@@Z  1021d900
 pogomd/probe.cpp  ?PogoMdFunctionInit@@YIXPAUtagFUNC@@@Z  1021db60
 pogomd/probe.cpp  ?PogoMdIntrinIsCall@@YIHG@Z  1021dee0
 pogomd/probe.cpp  ?PogoMdIsXmmCmpEq@@YIHPAVTuple@@@Z  1021df20
