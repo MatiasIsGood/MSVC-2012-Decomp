@@ -21,8 +21,8 @@ tagTUPSTACK *__fastcall RdrNewTupStack();
 void __fastcall RdrHoistTupStack(tagTUPSTACK *stack)
 {
     tagTUPSTACK **pp = &stack->parent;
-    while (*pp)
-        pp = &(*pp)->next;
+    for (tagTUPSTACK *node = *pp; node; node = *pp)
+        pp = &node->next;
     *pp = RdrNewTupStack();
     Tuple::InsertListAfter((*pp)->head, stack->head->next, 0);
     (*pp)->tail = stack->tail;
