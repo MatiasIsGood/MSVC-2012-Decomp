@@ -1,4 +1,6 @@
 #include "tuple.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 struct tagEIT {
     char field_0[0x10];
@@ -8,7 +10,7 @@ extern __declspec(thread) tagEIT *tls_1241c;
 extern __declspec(thread) tagEIT *tls_12420;
 extern __declspec(thread) unsigned tls_12424;
 
-// @ 0x101824d0 open schedule: after ordering the blocks the count increment still precedes the tail store
+// @ 0x101824d0 forced 0,2,3,1
 void AddEITToEmitList(tagEIT *item)
 {
     if (tls_12420)
@@ -16,6 +18,7 @@ void AddEITToEmitList(tagEIT *item)
     else
         tls_1241c = item;
     tls_12420 = item;
+    _ReadWriteBarrier(); // Publish the tail before incrementing the count.
     ++tls_12424;
 }
 

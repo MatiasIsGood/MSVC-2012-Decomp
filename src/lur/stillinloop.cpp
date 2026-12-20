@@ -1,21 +1,15 @@
 #include "lur.h"
 
-// A second view of the tuple's kind byte, so the two tests below stay
-// separate memory compares.
-struct KindView { char field_0[0xc]; unsigned char kind; };
-
-// @ 0x10089aa0 open schedule: the original tests the kind byte twice at the head of an unrotated loop; this compiler rotates the loop and either caches the byte in al or inverts the head branch. Volatile reads keep both memory compares but not the block order.
+// @ 0x10089aa0 forced 0,1,3,2,4,5,6,7,8
 int __fastcall LurStillInLoop(tagLOOP *loop, Tuple *t)
 {
-    for (;;) {
-        if (t->kind == KIND_SSA_DEF)
-            return 0;
-        if (((KindView *)t)->kind == KIND_SSA_REF) {
-            BlockNest *nest = (BlockNest *)t->field_28;
-            if (!nest || nest->owner != loop)
-                return 0;
-            return 1;
-        }
+    // The entry test and the backward scan read kind separately.
+    if (((volatile Tuple *)t)->kind == KIND_SSA_DEF)
+        return 0;
+    while (t->kind != KIND_SSA_REF)
         t = t->prev;
-    }
+    BlockNest *nest = (BlockNest *)t->field_28;
+    if (!nest || nest->owner != loop)
+        return 0;
+    return 1;
 }

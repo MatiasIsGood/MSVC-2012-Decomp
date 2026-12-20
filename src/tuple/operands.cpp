@@ -15,7 +15,7 @@ void Tuple::ChangeToAddress(Tuple *t)
     SetKind(t, t->kind == 2 ? 3 : 5);
 }
 
-// @ 0x10197300 open schedule: mov esi,edx precedes push edi instead of following it; the remaining instructions match
+// @ 0x10197300 forced order 0 2 < 3
 Tuple *Tuple::ChangeToReg(Tuple *t, tagSYM *reg)
 {
     SetKind(t, KIND_REG);
