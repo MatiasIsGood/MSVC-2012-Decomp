@@ -97,5 +97,3 @@ void MTDependencyGraph::MarkCompleted(tagSYMBOL *sym)
             MarkEdgeCompleted(sym, next);
     }
 }
-
-void MTDependencyGraph::Schedule();
