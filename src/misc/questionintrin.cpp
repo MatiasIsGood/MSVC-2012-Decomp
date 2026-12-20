@@ -15,7 +15,7 @@ int __fastcall MscQuestionToAbs(Tuple *t, int flag, Tuple **out);
 extern __declspec(thread) int tls_dcf4;
 extern AccessControlled<int, ValidateNoWorkerWrite> FWvmSafe;
 
-// @ 0x1018ece0 open 84% other: whole body; original relies on LTCG dropping MscQuestionToAbs's unused edx argument (omits saving edx in edi)
+// @ 0x1018ece0 forced 0,1,2,3,5,4; conv ?MscQuestionToAbs@@YIHPAVTuple@@HPAPAV1@@Z dead=1; reg t129 ecx
 int __fastcall MscQuestionToIntrinsic(Tuple *t, int flag, Tuple **out)
 {
     if (!InDPStubProcessing() && tls_dcf4 && !FWvmSafe.value)

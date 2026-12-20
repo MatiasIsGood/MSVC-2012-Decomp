@@ -38,7 +38,7 @@ void RgnMdOpenFunclet(Tuple *t, tagREGION *region)
     outer->flags |= 1;
 }
 
-// @ 0x101040f0 open 85% schedule: with layout and the unused second RgnMdPrepFunclet argument dropped, pop edi still precedes mov ecx, esi.
+// @ 0x101040f0 forced 0,4,1,2,3,5,7,9,16,10,14,15,11,12,13,17,8/6; conv ?RgnMdPrepFunclet@@YIXPAUtagREGION@@PAUtagFUNC@@@Z dead=1; shrinkwrap off
 void RgnMdFindFunclets(tagFUNC *func)
 {
     RgnPropagateRegionsThruFlowGraph(func);

@@ -34,7 +34,10 @@ extern __declspec(thread) int tls_dcbc;
 extern __declspec(thread) void *tls_f704;
 extern __declspec(thread) tagFUNC *tls_dcd0;
 
-// @ 0x10237030 open 83% other: whole body; original drops the unused bool argument to FgBuildFlowGraphMinimal under LTCG and orders tls_dccc before tls_dcbc
+extern "C" void __cdecl _WriteBarrier();
+#pragma intrinsic(_WriteBarrier)
+
+// @ 0x10237030 open 83% layout: with FgBuildFlowGraphMinimal dead=1 only the null-fn branch differs; the original jumps to 0x102370e4 past the assert line load, while the TLS check jumps to 0x102370df
 void __fastcall SkipCodeGenForNonCPUFunc(tagSYMBOL *sym)
 {
     ModStartFunction(sym);
@@ -44,6 +47,7 @@ void __fastcall SkipCodeGenForNonCPUFunc(tagSYMBOL *sym)
     if (tls_123f4 || !fn)
         assert(L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\p2dpc.cpp", 0x2f6e);
     tls_dccc = fn;
+    _WriteBarrier(); // Keep the current function store ahead of the context reset.
     tls_dcbc = 0;
     tls_f704 = fn->field_18;
     FgBuildFlowGraphMinimal(fn, false);
