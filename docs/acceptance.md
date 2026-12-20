@@ -121,6 +121,10 @@ alone cannot show them:
   float arguments in xmm registers). The callers and the callee change together, as they did in the original; the
   source of both stays the same.
 
+`recalc` and `recalcload` (whether a spilled value is computed again at each use or kept in a register) and lines on
+constants (`reg k0x54d ebx`, `spill k0`) count as the register lines do: they choose between versions of the code that
+do the same thing.
+
 Such a marker shows that the source is right given the program around it; it does not show the profile or the call
 graph were the original's. The lines go into the marker as they are (`forced 0,2,1; counts L12#1=1/0 L30#2=0/1;
 frame align on`).

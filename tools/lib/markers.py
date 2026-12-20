@@ -24,7 +24,7 @@ ORDER = re.compile(r"0~?(,\d+~?)*(/\d+~?(,\d+~?)*)?")
 # precision). docs/acceptance.md
 KINDS = ("reg", "slot", "spill", "unspill", "swap", "order", "hold", "prio", "corder", "cwidth", "csplit", "cjoin", "sswap",
          "scratch", "speed", "inline", "tailmerge", "codemotion", "blockmove", "headmerge", "ftail", "crossjump",
-         "copyprop", "cse", "counts", "conv", "lines")
+         "copyprop", "cse", "counts", "conv", "lines", "recalc", "recalcload")
 # whole lines that count, where other lines of the same kind do not: the stack kept 8-aligned (4 unused bytes, or
 # `and esp, -8`), and every callee-saved register saved at the entry
 WHOLE = ("frame align pad", "frame align on", "shrinkwrap off")
