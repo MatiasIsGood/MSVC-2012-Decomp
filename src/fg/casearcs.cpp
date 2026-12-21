@@ -4,7 +4,7 @@
 void __fastcall FgDeleteArcBlks(tagBLOCK *, tagBLOCK *, tagFUNC *);
 tagARC *__fastcall FgAddArc(tagFUNC *, tagBLOCK *, tagBLOCK *);
 
-// @ 0x101a6050 open frame: the original realigns esp to 8 and has an extra push ecx slot; the build uses a plain frame
+// @ 0x101a6050 forced frame align on
 void __fastcall FgCaseArcs(tagFUNC *func, tagBLOCK *block, Tuple *t)
 {
     if (!t)

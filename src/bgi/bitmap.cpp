@@ -1,15 +1,15 @@
 // Creating the bitmap references used by the buffer-overflow checker.
-#include "fleet/bgi_s029.h"
+struct tagSYMBOL;
+struct tagSYMTAB;
+enum tagMEMPOOL;
+extern tagSYMTAB Symtab0;
+extern tagSYMBOL *g_103e797c, *g_103e7980;
+tagSYMBOL *newnametabwithname(char *, tagSYMTAB *, unsigned, long, unsigned short,
+                              tagMEMPOOL, int, unsigned long, unsigned char, int, int);
 
-struct NameEntry { char name[8]; };
-
-// @ 0x101c6830 open other: the original has and esp,0xfffffff8 from an 8-byte-aligned argument to newnametabwithname and uses ebx for zero and esi for Symtab0; the build pushes edi for zero, uses eax, and has no stack realignment
+// @ 0x101c6830 forced frame align on
 void __fastcall CreateBitmapReferences()
 {
-    __declspec(align(8)) NameEntry entry;
-    int zero = 0;
-    char *tab = (char *)Symtab0;
-    entry.name[0] = 0;
-    g_103e797c = (int)newnametabwithname(g_10027d7c, (struct tagSYMTAB *)tab, zero, 1, zero, zero, 2, 4, 2, 8, 3);
-    g_103e7980 = (int)newnametabwithname(g_10027d90, (struct tagSYMTAB *)tab, zero, 1, zero, zero, 2, 4, 2, 8, 3);
+    g_103e797c = newnametabwithname("_guard_writeTable", &Symtab0, 3, 8, 2, (tagMEMPOOL)4, 2, 0, 0, 1, 0);
+    g_103e7980 = newnametabwithname("_guard_icallTable", &Symtab0, 3, 8, 2, (tagMEMPOOL)4, 2, 0, 0, 1, 0);
 }

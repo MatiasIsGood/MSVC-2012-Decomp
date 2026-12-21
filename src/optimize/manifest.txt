@@ -1,5 +1,6 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 optimize/unary_insert.cpp  ?OptTupMakeTmpUnary@@YIPAVTuple@@KVTupleType@@PAV1@P6IX11@Z1@Z  1004cc90  ltcg /Ob1
+optimize/source_tree.cpp  ?OptLiftSrc@@YIPAVTuple@@PAV1@0@Z  100608d0
 optimize/log2.cpp  ?OptLog2@@YI_J_K@Z  1016fe10
 optimize/changedsttype.cpp  ?OptChangeDstType@@YIXPAVTuple@@VTupleType@@@Z  10170fe0
 optimize/opt.cpp  ?OptDemotedIntrinsicNum@@YIGPAVTuple@@@Z  101dd5d0

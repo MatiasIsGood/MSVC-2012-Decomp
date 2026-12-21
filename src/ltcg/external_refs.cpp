@@ -19,7 +19,7 @@ void ECGAddEntryPoint(tagSYMBOL *);
 unsigned SSGetIsWpaNoRestrict(tagSYMBOL *);
 tagSYMBOL *ModFindL2GlobDefSymByName(char *);
 
-// @ 0x101361b0 open 74% frame: switch restores movzx and dec but the eight-byte-aligned frame and local word are missing
+// @ 0x101361b0 forced 0,1,2,3,4,6,9,5~,7,8; frame align on
 void LtcgMarkExtRef_OneSym(tagSYMBOL *sym)
 {
     for (;;) {

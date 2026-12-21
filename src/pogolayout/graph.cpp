@@ -110,3 +110,26 @@ void __fastcall PogoLayoutSubComponentArc(tagPOGOCOMP *comp, tagPOGOCOMP *other,
 }
 
 // Add `amount` to the weight of the arc between two components, allocating it if absent.
+// @ 0x10212120 forced frame align on
+void __fastcall PogoLayoutAddComponentArc(tagPOGOCOMP *comp, tagPOGOCOMP *other, __int64 amount)
+{
+    tagCOMPARC *a = comp->arcs;
+    while (a) {
+        if (a->comp[0] == comp) {
+            if (a->comp[1] == other)
+                break;
+            a = a->next[0];
+        } else {
+            if (a->comp[0] == other)
+                break;
+            a = a->next[1];
+        }
+    }
+    if (a) {
+        *(__int64 *)&a->weight_lo += amount;
+        PogoLayoutUnlinkArc(a);
+    } else {
+        a = PogoLayoutAllocArc(comp, other, amount);
+    }
+    PogoLayoutInsertArc(a);
+}

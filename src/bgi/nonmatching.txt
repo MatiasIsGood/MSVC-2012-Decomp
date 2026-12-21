@@ -37,7 +37,6 @@
 101c6420  open  -
 101c64c0  open  other: needs the entry colouring walk
 101c6680  open  other: needs the local colouring walk
-101c6830  open  other: the original has and esp,0xfffffff8 from an 8-byte-aligned argument to newnametabwithname and uses ebx for zero and esi for Symtab0; the build pushes edi for zero, uses eax, and has no stack realignment
 101c6890  open  regalloc: the compiler puts the atomic counter in ecx and defers saving esi/edi past the early exit; the original keeps it in esi and saves both in the prologue
 101c6950  open  other: needs the global initializer list walk
 101c6ae0  open  -

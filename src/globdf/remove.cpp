@@ -60,18 +60,18 @@ void GdfRemoveArtificialAssigns(tagFUNC *func)
     }
 }
 
-// @ 0x1009bfd0 open frame: the original aligns the stack to 8 with push ebp/mov ebp,esp/and esp,-8 and places the unlink block after the epilogue; ours has neither
+// @ 0x1009bfd0 forced 0,1,3,4,2; frame align on; reg t165 eax; reg t166 edx
 void GdfRemoveAssertions(tagFUNC *func)
 {
     GdfRemoveHead *node = (GdfRemoveHead *)func->field_8;
     Tuple *end = *(Tuple **)((char *)node->field_4 + 0x20);
     Tuple *t = *(Tuple **)((char *)node->field_0 + 0x1c);
-    for (t = t->next; t != end; t = t->next) {
+    Tuple *next;
+    for (t = t->next; t != end; t = next) {
+        next = t->next;
         if (t->field_25 == 2) {
-            Tuple *prev = t->prev;
-            prev->next = t->next;
-            Tuple *next = t->next;
-            next->prev = prev;
+            t->prev->next = next;
+            t->next->prev = t->prev;
             Tuple::Free(t);
         }
     }

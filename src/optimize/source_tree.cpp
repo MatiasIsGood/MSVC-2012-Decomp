@@ -47,12 +47,14 @@ Tuple *OptDupPureTree(Tuple *tree)
     return copy;
 }
 
-// @ 0x100608d0 open 86% frame: missing ebp frame and local word; kind mask uses test instead of and
+// @ 0x100608d0 exact
 Tuple *OptLiftSrc(Tuple *tree, Tuple *parent)
 {
     Tuple *src = tree->src;
     tree->src = 0;
-    if ((1u << src->kind) & 0xffe)
+    unsigned mask = (1u << src->kind) & 0xffe;
+    __assume(mask <= 0xffe); // Keep the masked value in eax for the branch.
+    if (mask)
         src->operandFlags &= ~0x40;
     SymFree(tree->dst->sym->base);
     if (parent)

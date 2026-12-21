@@ -1,6 +1,7 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 globdf/markregionconst.cpp  ?GdfMarkRegionConstants@@YIXPAUtagFUNC@@@Z  100861a0  frame align pad
 globdf/avail_t097.cpp  ?GdfCalcUserSyms@@YIPAUtagBV@@W4tagMEMPOOL@@@Z  10086230  frame align pad
+globdf/remove.cpp  ?GdfRemoveAssertions@@YIXPAUtagFUNC@@@Z  1009bfd0  0,1,3,4,2; frame align on; reg t165 eax; reg t166 edx
 globdf/remove.cpp  ?GdfRemoveArtificialAssigns@@YIXPAUtagFUNC@@@Z  1009c020  0,1,3,4,2; shrinkwrap off
 globdf/flowgraph.cpp  ?GdfInitFlowGraph@@YIXPAUtagFUNC@@H@Z  1009cb50  frame align pad
 globdf/query.cpp  ?GdfShouldIgnoreSymInAliveVarAnalysis@@YIHPAUtagSYM@@@Z  100d71f0  0,1,2,4,5,3
@@ -10,6 +11,7 @@ globdf/queryloop.cpp  ?GdfQueryCodeMotionInNestedLoops@@YIEPAUtagLOOP@@@Z  1015d
 globdf/sdsuinstr.cpp  ?GdfSDSUInterf@@YIXPAUtagFUNC@@@Z  1016c1c0  0,11,1,2,4,5,6,7,8,10,12,9,3
 globdf/regions.cpp  ?GdfResetRegionConstants@@YIXPAUtagFUNC@@@Z  1017b360  0,1,2,3,4,5,6,8,9,10,7
 globdf/init_func.cpp  ?GdfInitFunc@@YIXPAUtagFUNC@@@Z  10187dc0  0,7,8,9,1,6,2,3,4,5,10,11,12; shrinkwrap off
+globdf/ranges.cpp  ?GdfUpdateRangeAvail@@YIXPAUtagBLOCK@@0@Z  1018dd00  frame align pad
 globdf/mark.cpp  ?GdfMarkNonDeadIndirs@@YIXPAUtagSYM@@@Z  1018f7f0  0,1,2,4,10,5,6,7,8,9,3
 globdf/avail_t097.cpp  ?GdfKillExprList@@YIXPAUtagSYM@@@Z  10194dc0  0,2,1; frame align pad
 globdf/set_dead.cpp  ?GdfSetSymDead@@YIXPAVTuple@@PAUtagBV@@1@Z  101a2d20  0,3,4,9,5,6,7,8,10,17,1,2,11/12,13,14,15,16; frame align pad; speed off

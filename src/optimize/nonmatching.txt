@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100608d0  open  86% frame: missing ebp frame and local word; kind mask uses test instead of and
 101a86d0  open  91% regalloc: keeps the parent in ebx and the temporary destination in esi rather than esi and edx
 101aecf0  open  88% frame: omits the ebp frame and both spare words, tests the destination kind in al
 101dd6a0  open  other: TLS state and several chained symbol rewrites

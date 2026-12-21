@@ -5,7 +5,6 @@
 100f40b0  open  92% schedule: without LTCG, frame align pad and AutoWriteLock dead=2,3 recover the head store and frame; the held check follows the size and symbol stores instead of preceding them
 10139c30  open  regalloc: the high half of the 64-bit mask is folded into or ecx,0 instead of xor eax,eax and or eax,ecx
 101505c0  open  94% regalloc: whole body; original keeps symbol in edx across IsStringLiteral and loads bytes before the null checks without pushing edi
-101540d0  open  92% frame: the original aligns esp to eight bytes before the multiply; even an aligned local is optimized away
 1016d460  open  95% frame: even with dead=3 for MscCollectRegsKilledByInstr and dead=0 for CanWriteRealValue, the setter holds the node across the guard and spills regs, moving call to -8
 1016d510  open  97% frame: passing the status address requires ebp; LTCG drops it but also removes the original spare word
 1016d9d0  open  94% schedule: both deadParamMap calls use add ecx, 0x50 instead of lea even with speed on

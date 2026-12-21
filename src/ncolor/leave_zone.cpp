@@ -14,7 +14,7 @@ struct tagHOTZONE {
 };
 tagHOTZONE *NColEnterHotZone(tagHOTZONE *, tagBLOCK *, long);
 
-// @ 0x101a0500 open 89% frame: the original aligns ESP to eight; forcing alignment still leaves the first parent test outside the loop.
+// @ 0x101a0500 open 89% schedule: frame align on and layout 0,11,1,2,3,4/5,6,7,8,9,10 leave a duplicate parent test in the cold tail; tail recursion also rotates the loop
 tagHOTZONE *NColLeaveHotZone(tagHOTZONE *zone, tagBLOCK *last, unsigned weight)
 {
     tagHOTZONE *parent;

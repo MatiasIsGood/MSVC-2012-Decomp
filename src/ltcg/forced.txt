@@ -7,6 +7,7 @@ ltcg/object_maps.cpp  ?LtcgGetNextCOFFSym@@YIPAXHPAK@Z  100f7540  0,2,3,4,8,1,5,
 ltcg/support.cpp  ?LtcgAddToMappedILByteCount@@YIXI@Z  100fd7c0  frame align pad; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 ltcg/object_maps.cpp  ?LtcgNewObj@@YIPAUtagOBJMAPLIST@@PAUtagMOD@@@Z  100fda40  0,1,2,3,5,4
 ltcg/cilcheckflag.cpp  ?CilCheckFlag@@YI?AW4tagCILCHECK@@IPAPAD@Z  1012e440  0,1,4,7,11,12,2,3,5,6,8,9,10
+ltcg/external_refs.cpp  ?LtcgMarkExtRef_OneSym@@YIXPAUtagSYMBOL@@@Z  101361b0  0,1,2,3,4,6,9,5~,7,8; frame align on
 ltcg/cil_header.cpp  ?LtcgWriteCilObjHeader@@YIXPAU_iobuf@@KK@Z  101a95b0  0,1,3,2; frame align pad; reg size ecx; reg first esi; reg file edi
 ltcg/module.cpp  ?LtcgGetCilObjHeaderSize@@YIKXZ  101ad8c0  0,1,3,5,7,8,2,4,6
 ltcg/promote_file.cpp  ?LtcgPromoteFile@@YIXPAUtagFILEMAPLIST@@@Z  101d1ab0  shrinkwrap off; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
