@@ -9,13 +9,16 @@ Tuple *OptPeeps(Tuple *, Tuple *);
 int FactCmpConst(Tuple *, Tuple *);
 template<class T> T *MscMergeSort(T *, int (*)(T *, T *), T **);
 
-// @ 0x100af010 open 71% regalloc: keeps the wrapper opcode in a register across the factor test instead of reloading it from TLS
+// @ 0x100af010 open 75% regalloc: caching the opcode in a local gains four points; the wrapper is still kept in edx and compared register-to-register instead of reloaded from the TLS slot at each test
 Tuple *FactGetFactor(Tuple *expr)
 {
-    if (expr->opcode == tls_dc44)
+    unsigned long op = expr->opcode;
+    if (op == tls_dc44) {
         expr = expr->src;
-    if (expr->opcode == tls_dc40) {
-        if (expr->opcode == 0x537 || expr->opcode == 0x530)
+        op = expr->opcode;
+    }
+    if (op == tls_dc40) {
+        if (op == 0x537 || op == 0x530)
             expr = expr->src->next;
         else
             expr = expr->src;
