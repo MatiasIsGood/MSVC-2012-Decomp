@@ -60,7 +60,16 @@ Tuple *Tuple::GetListTailBeforeAuxiliaries(Tuple *list)
     return 0;
 }
 
-// @ 0x100b8590 open 82% frame: frameless list walk also shares one kind shift between both masks
+// The mask in a local, returned by value, keeps the full-width `and` of the original (as in src/tuple/cmpinstrs.cpp).
+static __forceinline int leafKindMask(unsigned kind)
+{
+    int mask = (1 << kind) & 0xffe;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x100b8590 open 95% schedule: one kind shift serves both masks (shl edx, cl; mov eax, edx) where the original shifts twice (mov eax, edx; shl eax, cl, then shl edx, cl after the flags store); the blocks are in another order
 Tuple *Tuple::UnlinkSrc(Tuple *t, Tuple *src)
 {
     Tuple *prev = 0;
@@ -71,7 +80,7 @@ Tuple *Tuple::UnlinkSrc(Tuple *t, Tuple *src)
     else
         t->src = src->next;
     src->next = 0;
-    if ((1u << src->kind) & 0xffe)
+    if (leafKindMask(src->kind))
         src->operandFlags &= ~0x40;
     if ((1u << src->kind) & 0x60)
         UnlinkMemRefRegs(t, src);
