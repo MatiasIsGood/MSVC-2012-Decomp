@@ -10,6 +10,7 @@ ip-except/throwinfo.cpp  ?UpdateCumulativeThrownTypes@CppEHRegionNode@InterProce
 ip-except/regions.cpp  ?VisitCatch@CollectDeadCatchesVisitor@InterProceduralExceptionOptimization@@UAEXPAVCppEHRegionNode@2@@Z  10139cf0  0,2,1
 ip-except/visitors.cpp  ?VisitTry@CollectDeadCatchesVisitor@InterProceduralExceptionOptimization@@UAEXPAVCppEHRegionNode@2@@Z  10139fa0  0,5/1,2,3,4
 ip-except/regions.cpp  ??$Allocate@$07VCppEHRegionNode@InterProceduralExceptionOptimization@@AAW4Kind@12@AAPAV12@AAI@@YIPAVCppEHRegionNode@InterProceduralExceptionOptimization@@AAW4Kind@01@AAPAV01@AAI@Z  10139ff0  0,1,3,2
+ip-except/optimize.cpp  ?OptimizeFunction@InterProceduralExceptionOptimization@@YI_NPAUtagFUNC@@@Z  1013a060  0,1,2,3,4,6,7,5
 ip-except/regions.cpp  ??$Allocate@$0CM@VCppEHRegionNode@InterProceduralExceptionOptimization@@AAW4Kind@12@AAPAV12@AAI@@YIPAVCppEHRegionNode@InterProceduralExceptionOptimization@@AAW4Kind@01@AAPAV01@AAI@Z  1013a280  0,1,3,2
 ip-except/regions.cpp  ??0CppEHRegionNode@InterProceduralExceptionOptimization@@QAE@W4Kind@01@PAV01@I@Z  1013a2c0  0,2,3,5,4,1; prio outer first; reg outer ecx
 ip-except/regions.cpp  ?AppendChildRegion@CppEHRegionNode@InterProceduralExceptionOptimization@@QAEXPAV12@@Z  1013a310  0,1,3,2
