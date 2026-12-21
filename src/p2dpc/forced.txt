@@ -15,6 +15,7 @@ p2dpc/sizecheck.cpp  ??$GenSizeCheck@$0A@@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_
 p2dpc/textbufctor.cpp  ??0TextBuffer@DPCCodeEmitter@@QAE@XZ  1022a080  frame align pad; conv ??0?$basic_stringstream@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@QAE@H@Z dead=1,2
 p2dpc/compiler_handles.cpp  ??B?$SingletonPtr@PAUD3DCompilerHandle@@$E?global_symtab_lock@@3PAVrwlock@@AUInitD3DCompilerHandle@@@@QAEPAUD3DCompilerHandle@@XZ  1022a890  frame align on; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 p2dpc/compiler_handles.cpp  ??B?$SingletonPtr@PAUDpcmiHandle@@$E?global_symtab_lock@@3PAVrwlock@@AUInitDpcmiHandle@@@@QAEPAUDpcmiHandle@@XZ  1022a8e0  conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
+p2dpc/literal.cpp  ?AppendStringLiteral@TextBuffer@DPCCodeEmitter@@QAEXPBD@Z  1022c040  frame align pad
 p2dpc/points_to_s015.cpp  ?CalcOffset@PointsToAnalysis@@CIXAAKKPAVTuple@@1@Z  1022c1c0  0,1,2,3,4,5; codemotion L3 off; codemotion L6 off
 p2dpc/genarrayuse.cpp  ?GenArrayUse@DPCCodeEmitter@@IAEXPAUtagSYM@@IH@Z  1022d340  frame align pad
 p2dpc/helper.cpp  ?GenArrayUse@DPCCodeEmitter@@IAEXPAVTuple@@IH@Z  1022d3c0  frame align pad
@@ -37,6 +38,9 @@ p2dpc/symname.cpp  ?GenSymName@DPCCodeEmitter@@IAEXPAUtagSYM@@H@Z  10232c30  fra
 p2dpc/genvar.cpp  ?GenVarDecl@DPCCodeEmitter@@IAEXPAVTuple@@H@Z  102337c0  frame align pad
 p2dpc/getmodulename.cpp  ?GetModuleName@callStubInfo@@QAEPAGXZ  102341d0  frame align pad; reg c al
 p2dpc/size.cpp  ?GetSymHLSLArraySize@DPCCodeEmitter@@KIIPAUtagSYM@@@Z  10234330  counts entry=1 fill; speed off
+p2dpc/passes.cpp  ?InitializeTags@PointsToAnalysis@@QAEXXZ  10234470  0,5,7,8,9,6,10,1,2,4,11,14,21,22,18,19,20,23,16,17,15,12,3,13; frame align on; counts entry=1000 fill; speed off
+p2dpc/passes.cpp  ?PostProcessBufAndTexInfoIntrinsics@PointsToAnalysis@@QAEXPAUtagFUNC@@@Z  10235440  frame align on; reg __tls_index$1 ecx; reg __tls_array$1 edx
+p2dpc/replace.cpp  ?ReplaceDerefInInstr@PointsToAnalysis@@AAEXPAVTuple@@PATAddrOf@1@@Z  102366b0  reg t edi; reg src ecx; prio t first; cwidth a 8; frame align pad
 p2dpc/points_to_s015.cpp  ?SetAddrOf@PointsToAnalysis@@CIXPAUtagSYM@@PATAddrOf@1@T31@@Z  10236ca0  0,1,2,3; codemotion L5 off
 p2dpc/setcurrent.cpp  ?SetCurrentTuple@DPCCodeEmitter@@IAEXPAVTuple@@@Z  10236cd0  frame align pad
 p2dpc/skipnoncpu.cpp  ?SkipCodeGenForNonCPUFunc@@YIXPAUtagSYMBOL@@@Z  10237030  conv ?FgBuildFlowGraphMinimal@@YIXPAUtagFUNC@@_N@Z dead=1
@@ -46,4 +50,5 @@ p2dpc/points.cpp  ?TrackSym@PointsToAnalysis@@AAEXPAUtagSYM@@@Z  10237290  frame
 p2dpc/use.cpp  ?UseArray@DPCCodeEmitter@@KIHPAUtagSYM@@@Z  102372d0  prio _sym$1 first
 p2dpc/dword.cpp  ?UseDwordType@DPCCodeEmitter@@KIHVTupleType@@@Z  10237930  reg _low$1 ecx; reg _result$1 edx
 p2dpc/analyze.cpp  ?WalkMBAssignSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@0@Z  10237990  0,3,1,2,4,5; frame align on
+p2dpc/passes.cpp  ?WalkSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@PAVTuple@@HH@Z  102379c0  0,1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,14; frame align pad; reg t301 ecx; reg t297 eax; conv ?WalkMBAssignSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@0@Z dead=0
 p2dpc/newvalue.cpp  ?create_new_value@InitDpcmiHandle@@SIPAUDpcmiHandle@@XZ  1023afe0  0,1,2,3,4

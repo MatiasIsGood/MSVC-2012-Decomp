@@ -54,6 +54,7 @@ p2dpc/analyze.cpp  sub_102348c0  102348c0  ltcg
 p2dpc/intrinsic.cpp  ?IsDPWrappedIntrinsic@@YIHPAVTuple@@@Z  10234920  ltcg
 p2dpc/addrarr.cpp  ?IsSymToAddrArrsDifferent@PointsToAnalysis@@AAEHPBTAddrOf@1@0@Z  10234ac0
 p2dpc/misc_s015.cpp  ?IsTuplePtr@DPCCodeEmitter@@KIHPAVTuple@@@Z  10234b10
+p2dpc/passes.cpp  ?LoopFastOptCheck@DPCCodeEmitter@@QAEXPAUtagLOOP@@@Z  10234b40
 p2dpc/emit.cpp  ?LoopFastOptCheckNests@DPCCodeEmitter@@QAEXPAUtagLOOP@@@Z  10234c60
 p2dpc/marksym.cpp  ?MarkSymToDeclCallback@DPCCodeEmitter@@KIXPAUtagSYMWALKDATA@@@Z  102352f0
 p2dpc/emit.cpp  ?NewLine@TextBuffer@DPCCodeEmitter@@QAEXXZ  10235350
