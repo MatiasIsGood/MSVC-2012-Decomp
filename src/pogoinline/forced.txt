@@ -2,5 +2,6 @@
 pogoinline/inline2.cpp  ??$MscListNew@UtagBLOCKLIST@@@@YIPAUtagBLOCKLIST@@HPAPAU0@@Z  1020f6e0  frame align pad
 pogoinline/inline3.cpp  ?PogoInlineFoldableNum@@YIIPAUtagCALLGRAPHNODE@@FF@Z  10210a00  reg _a$1 ecx; reg _i$1 edx; reg _n$1 ecx; reg _node$1 edx
 pogoinline/inline4.cpp  ?PogoInlineMarkDataAddrParam@@YIXPAUtagCALLGRAPHNODE@@KK@Z  10210a80  frame align pad
+pogoinline/pogoinlinesplitcountsblock_102115b0.cpp  ?PogoInlineSplitCountsBlock@@YIXPAUtagBLOCK@@PAUtagPOGODATASET@@1_J@Z  102115b0  prio _i$1 65; reg _i$1 ebx; reg _to$1#1 ebx; reg _link$1#1 ecx
 pogoinline/undo_dataset.cpp  ?PogoInlineUndoPartialInlineDS@@YIXPAUtagCALLGRAPHNODE@@PAUtagPOGODATASET@@@Z  10211fd0  frame align pad
 pogoinline/undo_inlinee.cpp  ?PogoInlineUndoPartialInlinee@@YIXPAUtagSYMBOL@@@Z  10212010  frame align pad
