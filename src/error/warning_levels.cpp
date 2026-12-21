@@ -33,10 +33,10 @@ int WillEmitWarning(unsigned level, int code)
     return tls_850->warningLevel() >= level && level != 6;
 }
 
-// @ 0x101aaad0 open 91% regalloc: forcing caller to di still puts Disabled in esi instead of ebx and leaves the TLS index in ecx
+// @ 0x101aaad0 open 94% layout: the negated ternary gives the original's registers (caller edi, 13 in ebx, TLS index in esi); what remains is the profile's cold-block placement and c2's extra jumps at the three-way converge
 short MergeInlineeWarning(short caller, short inlinee)
 {
-    short level = caller ? caller : tls_850->warningLevel() ? (short)tls_850->warningLevel() : Disabled;
+    short level = !caller ? tls_850->warningLevel() ? (short)tls_850->warningLevel() : Disabled : caller;
     switch (level) {
     case 1: case 2: case 3: case 4:
         switch (inlinee) {
