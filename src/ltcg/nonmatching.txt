@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100f5dd0  open  other: the original reserves the last IfileCopyToBufferOrFile argument with push ecx instead of push 0
 100fd990  open  80% layout: the original keeps both eviction loops cold and reloads the mapped byte count and threshold on the path that skips files; this build hoists both loads before the policy branch
 101007e0  open  78% schedule: the original store is [edx+eax], this build uses [eax+edx]; reversing the pointer addition and swap:0 both leave the buffer in the base field
 10136150  open  94% regalloc: forcing count to esi and sym to edi leaves the repeated kind check in al; a full-width second comparison folds the branch away

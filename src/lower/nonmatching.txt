@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10044ee0  open  regalloc: the original reserves a word with push ecx / pop ecx and computes the new condition code in cl from a copy held in dl; every source form here emits one word less and computes it in al from a copy in cl
 10044f60  open  schedule: the original walks both source lists in one pass with a shared insert-move tail; this build has two separate tails and a different order of the kind tests
 100463c0  open  layout: the original sends the kind-1 and opcode-0x504 paths to a cold area; this build keeps both inline, so the blocks and the branch directions differ
 10046470  open  schedule: the original pushes esi at entry and keeps the rare base-type-7 check in a trailing block that jumps back to the shared body; every source form here starts the body only after both leading checks and pushes esi inside it

@@ -34,7 +34,7 @@ __declspec(noinline) int __fastcall MscIsTupCopy(Tuple *t, int)
     }
 }
 
-// @ 0x101998f0 open 97% layout: 111 bytes as the original and edx left alone at both calls (whole-program link); left: the original pushes edi in the prologue and keeps p there before the first exit (the profile's delayed push, codegen.md Open), and the shared zero returns sit after the epilogue
+// @ 0x101998f0 forced 0,2,3,4,5,6,8,9,10,12,13,14,15,11,1,7; reg p edi; reg t208 ecx
 int __fastcall PpIsStoreDstSameAsSrc2(Tuple *t)
 {
     int one = 1;

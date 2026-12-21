@@ -1,7 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 1004f480  open  80% other: whole body; original places the non-float branch first
 10064d20  open  76% layout: forcing t151 to esi with order 0,2,3,4,5,6,7,8,10,11,12,13,14,15,16,9,1 leaves the kind 11 branch inverted
-10085ad0  open  97% layout: the exit search duplicates the null check at the loop latch instead of jumping to the first test
+10085ad0  open  97% layout: counts entry=1000 bi@1.0=0:0:0 fill; speed off; layout 0,1,3,4,2,5,6,7,8 restores the latch but drops the test esi,esi / je after finding the label
 100f40b0  open  92% schedule: without LTCG, frame align pad and AutoWriteLock dead=2,3 recover the head store and frame; the held check follows the size and symbol stores instead of preceding them
 10113340  open  87% regalloc: forcing the TLS base to edx removes the reload of ecx for QuerySideEffectHelper; the original copies kind from al to cl for the dispatch
 10139c30  open  regalloc: the high half of the 64-bit mask is folded into or ecx,0 instead of xor eax,eax and or eax,ecx

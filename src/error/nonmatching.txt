@@ -3,12 +3,8 @@
 10193ff0  open  other: without the body of do_format the compiler pushes buffer and capacity instead of using ecx and edx
 101aaad0  open  91% regalloc: forcing caller to di still puts Disabled in esi instead of ebx and leaves the TLS index in ecx
 101ed780  open  type: the STL map operator[] and TLS layout fix a register/frame shape ours does not reproduce
-101ed860  open  frame: the original reserves a 4-byte push ecx slot and clears it with two pop ecx; LTCG drops it
-101ed880  open  regalloc: the get_err dead argument, message argument order and pop esi placement differ
-101ed900  open  frame: the original realigns the stack with and esp,-8; our frame is 5 bytes shorter
-101ed920  open  regalloc: the original pushes ebx and picks different registers inside the helper body
-101ed970  open  frame: the push ecx local slot of the original wrapper is not emitted by our LTCG build
-101ed990  open  frame: the push ecx local slot of the original wrapper is not emitted by our LTCG build
+101ed880  open  84% regalloc: conv ?get_err@@YIPAGHH@Z dead=1 restores the lookup, but the external cdecl message takes all five arguments on the stack instead of the first two in ecx and edx
+101ed920  open  80% regalloc: with sz in ebx and dead arguments removed from get_err and ExitP2, message still needs the original link's ecx and edx arguments
 101ed9b0  open  regalloc: the original uses ebx/esi where ours reloads through esi
 101eda00  open  regalloc: the aulldvrm divide and digit-table registers differ from the original
 101edab0  open  other: do_format argument passing and the stack slot for the formatted buffer differ

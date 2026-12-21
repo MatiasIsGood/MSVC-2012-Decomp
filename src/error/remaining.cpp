@@ -1,6 +1,6 @@
 // build: ltcg
-// The rest of error.obj.  Each marker names the single decision that kept the
-// closest source reached from being byte-exact (see docs/codegen.md).
+// Diagnostic reporting and formatting in error.obj.
+#include <stdarg.h>
 
 // The warning-level map lives in the thread state; the lookup is the STL
 // map<tagMOD*, WARNING_TABLE>::operator[] with the pool-48 allocator, and the
@@ -32,44 +32,73 @@ void __fastcall ResetUserWarningLevel(short mod, short level)
     (*tls_0.modMap)[tls_0.mod].e[i][1] = level;
 }
 
-// @ 0x101ed860 open frame: the original reserves a 4-byte push ecx slot and clears it with two pop ecx; LTCG drops it
+template<class T> class InterlockedCounter { public: volatile T value; };
+extern InterlockedCounter<long> Nerrors;
+extern volatile long AbortInProgress;
+extern "C" long __cdecl _InterlockedIncrement(volatile long *);
+extern "C" long __cdecl _InterlockedOr(volatile long *, long);
+#pragma intrinsic(_InterlockedIncrement, _InterlockedOr)
+unsigned short *get_err(int, int);
+void __cdecl message(int, int, unsigned short *, int, va_list);
+void ExitP2(int);
+void __cdecl fatal(int, ...);
+void __cdecl error_helper(int, int, va_list);
+void __cdecl fatal_helper(int, int, int, va_list);
+
+// @ 0x101ed860 forced frame align pad
 void __cdecl error(int code, ...)
 {
-    char *ap = (char *)&code + 4;
-    (void)ap;
+    va_list args;
+    va_start(args, code);
+    error_helper(code, 0, args);
+    va_end(args);
 }
 
-// @ 0x101ed880 open regalloc: the get_err dead argument, message argument order and pop esi placement differ
-void __cdecl error_helper(int a, int b, char *va)
+// @ 0x101ed880 open 84% regalloc: conv ?get_err@@YIPAGHH@Z dead=1 restores the lookup, but the external cdecl message takes all five arguments on the stack instead of the first two in ecx and edx
+__declspec(noinline) void __cdecl error_helper(int code, int, va_list args)
 {
-    (void)a; (void)b; (void)va;
+    unsigned short *format = get_err(code + 2000, 0);
+    message(2000, code, format, 0, args);
+    if (_InterlockedIncrement(&Nerrors.value) > 100)
+        fatal(3, 100);
 }
 
-// @ 0x101ed900 open frame: the original realigns the stack with and esp,-8; our frame is 5 bytes shorter
+// @ 0x101ed900 forced frame align on
 void __cdecl fatal(int code, ...)
 {
-    char *va = (char *)&code + 4;
-    (void)va;
+    va_list args;
+    va_start(args, code);
+    fatal_helper(code, 0, 0, args);
+    va_end(args);
 }
 
-// @ 0x101ed920 open regalloc: the original pushes ebx and picks different registers inside the helper body
-void __cdecl fatal_helper(int a, int b, int c, char *va)
+// @ 0x101ed920 open 80% regalloc: with sz in ebx and dead arguments removed from get_err and ExitP2, message still needs the original link's ecx and edx arguments
+__declspec(noinline) void __cdecl fatal_helper(int code, int sz, int noExit, va_list args)
 {
-    (void)a; (void)b; (void)c; (void)va;
+    if (!noExit)
+        _InterlockedOr(&AbortInProgress, 1);
+    unsigned short *format = get_err(code + 1000, 0);
+    message(noExit ? 1001 : 1000, code, format, sz, args);
+    if (!noExit)
+        ExitP2(1);
 }
 
-// @ 0x101ed970 open frame: the push ecx local slot of the original wrapper is not emitted by our LTCG build
+// @ 0x101ed970 forced frame align pad
 void __cdecl fatal_sz(int code, ...)
 {
-    char *va = (char *)&code + 4;
-    (void)va;
+    va_list args;
+    va_start(args, code);
+    fatal_helper(code, 1, 0, args);
+    va_end(args);
 }
 
-// @ 0x101ed990 open frame: the push ecx local slot of the original wrapper is not emitted by our LTCG build
+// @ 0x101ed990 forced frame align pad
 void __cdecl fatalnoexit(int code, ...)
 {
-    char *va = (char *)&code + 4;
-    (void)va;
+    va_list args;
+    va_start(args, code);
+    fatal_helper(code, 0, 1, args);
+    va_end(args);
 }
 
 // @ 0x101ed9b0 open regalloc: the original uses ebx/esi where ours reloads through esi
@@ -91,7 +120,6 @@ void __cdecl print(const unsigned short *fmt, ...)
     (void)fmt;
 }
 
-#include <stdarg.h>
 void __cdecl warning_helper(unsigned, int, int, va_list);
 
 // @ 0x101edba0 open 66% frame: the linked warning_helper takes location and code in ecx and edx, but its public cdecl declaration passes both on the stack

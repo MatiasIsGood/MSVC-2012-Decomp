@@ -25,7 +25,7 @@ Tuple *FactGetFactor(Tuple *expr)
     return expr;
 }
 
-// @ 0x1016ecc0 open 90% frame: one fewer local word and passes zero for the unused merge-sort tail output
+// @ 0x1016ecc0 forced 0,1,2,4,5,7,8,9,10,6,3; conv ??$MscMergeSort@VTuple@@@@YIPAVTuple@@PAV0@P6IH00@ZPAPAV0@@Z dead=2; frame align pad
 void FactConstSort(Tuple *expr, unsigned long opcode, unsigned long wrapper)
 {
     for (Tuple *src = expr->src; src; src = src->next) {
