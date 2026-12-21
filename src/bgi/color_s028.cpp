@@ -1,15 +1,39 @@
-// ColorLocals: the original passes `func` as `push ecx` because the callee does not read it.
-#include "fleet/bgi_s028.h"
+// Local memory colouring in bgi.obj.
+struct tagFUNC;
+struct tagSYMBOL { char pad[0x24]; int size; };
+struct tagSYM {
+    char pad[8];
+    unsigned char kind;
+    tagSYMBOL *sym;
+};
+struct tagSYMLIST { tagSYMLIST *next; tagSYMBOL *sym; };
+struct _tag_NSYMLIST { unsigned count; tagSYMLIST *head; };
+class TupleType {
+public:
+    unsigned bits;
+    TupleType(const TupleType &other) : bits(other.bits) {}
+};
+class Tuple {
+public:
+    static Tuple *MakeIntConst(TupleType, __int64);
+};
+enum MemoryType { MT_UNKNOWN, MT_ONE };
+extern TupleType g_103e79ac;
+tagSYM *SSGetBESym(tagSYMBOL *);
+Tuple *AddressOfLocal(tagSYMBOL *, Tuple *);
+void ColorMemory(tagFUNC *, Tuple *, Tuple *, int, unsigned __int64, Tuple *, MemoryType);
 
-extern int external_unknown();
-__declspec(noinline) int ColorLocal(tagFUNC *func, tagSYMBOL *sym, int a, unsigned __int64 b, Tuple *t)
+// @ 0x101c5f80 forced conv ?ColorMemory@@YIXPAUtagFUNC@@PAVTuple@@1H_K1W4MemoryType@@@Z dead=0; frame align pad
+void ColorLocal(tagFUNC *func, tagSYMBOL *sym, int, unsigned __int64 value, Tuple *t)
 {
-    int r = external_unknown();
-    (void)func; (void)sym; (void)a; (void)b; (void)t;
-    return r;
+    tagSYM *be = SSGetBESym(sym);
+    int size = be->sym->size;
+    Tuple *addr = AddressOfLocal(sym, t);
+    MemoryType kind = be->kind == 5 ? MT_ONE : MT_UNKNOWN;
+    ColorMemory(func, addr, Tuple::MakeIntConst(g_103e79ac, size), 2, value, t, kind);
 }
 
-// @ 0x101c5fe0 open frame: LTCG outgoing-arg setup uses `sub esp,0xc` instead of the original's `push ecx`
+// @ 0x101c5fe0 forced conv ?ColorLocal@@YIXPAUtagFUNC@@PAUtagSYMBOL@@H_KPAVTuple@@@Z dead=0,2
 void ColorLocals(tagFUNC *func, _tag_NSYMLIST *list, Tuple *t)
 {
     for (tagSYMLIST *p = list->head; p; p = p->next)

@@ -25,26 +25,25 @@ struct DPCCodeEmitter {
     int field_d8;
 protected:
     template <int N> int __thiscall GenNoOp(unsigned, const ptrInfo &, Tuple *, unsigned, BASE_TYPE_ID_TYPE, unsigned);
-    static int __fastcall GetSymHLSLSize(tagSYM *);
-    static int __fastcall GetMathOpPtrToSize(Tuple *);
+    static unsigned __fastcall GetSymHLSLSize(tagSYM *);
+    static unsigned __fastcall GetMathOpPtrToSize(Tuple *);
 };
 
-// @ 0x10227d20 open regalloc: zero constant kept in edi and block order differ; offsets and logic match.
+// @ 0x10227d20 forced 0,1,4,5,3,2,6,7
 template <int N>
 int __thiscall DPCCodeEmitter::GenNoOp(unsigned a, const ptrInfo &p, Tuple *t, unsigned b, BASE_TYPE_ID_TYPE c, unsigned d)
 {
-    int zero = 0;
+    int result = 0;
     CompileUnit *cu = (CompileUnit *)sub_102342d0();
     if (a == cu->table->field_38)
-        return 1;
-    if (a > (unsigned)field_d8) {
-        int s = GetSymHLSLSize(p.sym);
-        int m = GetMathOpPtrToSize(t);
-        return s < m ? 1 : 0;
-    }
-    if (p.field_0 == zero || p.field_4 == zero)
-        return 1;
-    return 0;
+        result = 1;
+    else if (a > (unsigned)field_d8) {
+        unsigned size = GetSymHLSLSize(p.sym);
+        if (size < GetMathOpPtrToSize(t))
+            result = 1;
+    } else if (!p.field_0 || !p.field_4)
+        result = 1;
+    return result;
 }
 
 template int __thiscall DPCCodeEmitter::GenNoOp<3>(unsigned, const ptrInfo &, Tuple *, unsigned, BASE_TYPE_ID_TYPE, unsigned);

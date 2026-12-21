@@ -44,7 +44,7 @@ void StackPack::initSymbolForCleanStackAllocHelper(void *context, tagSYMBOL *sym
     ((StackPack *)context)->initSymbolForCleanStackAlloc(sym);
 }
 
-// @ 0x1017c6d0 open inline: the original tail-calls StkInitAllocation without preserving its unused this pointer
+// @ 0x1017c6d0 forced conv ?StkInitAllocation@StackPack@@AAEXPAUtagFUNC@@@Z dead=0
 void StackPack::FreeLocals(tagFUNC *func)
 {
     field_0 = 0;

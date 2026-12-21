@@ -15,6 +15,7 @@ typeSysBuild/appendparameter.cpp  ?AppendParameterToFuncType@LookupContext@TypeS
 typeSysBuild/table.cpp  ?CreateEmptyType@LookupContext@TypeSystem@@AAEPAUtagRICHTYPE@@XZ  101335c0  0,2,1; frame align pad
 typeSysBuild/calling_convention.cpp  ?SetCallingConvention@LookupContext@TypeSystem@@AAEXPAUtagRICHTYPE@@W4CV_call_e@@@Z  10133cf0  0,10,11/1,2,3,4,5,6,7,8,9
 typeSysBuild/debug_il.cpp  ?WalkRecordsInDebugIL@Builder@TypeSystem@@QAEXPAUtagILMAP@@PAUtagMOD@@@Z  10134440  swap 2; swap 3
+typeSysBuild/reader_walks.cpp  ?ConnectVftablesWithTypes@Builder@TypeSystem@@QAEXXZ  101349c0  0,2,3,4,5,6,7,1; counts entry=1000 bi@9.0=0:0:0 fill; speed off; shrinkwrap off; reg reader ebx; reg t183 esi; slot _it$3043 -4; slot _end$3042 -8
 typeSysBuild/vftable.cpp  ?LinkVftableAndOwner@Builder@TypeSystem@@QAEXPAUVftable@2@PAUtagRICHTYPE@@@Z  10134c60  0,1,5,3,2,4
 typeSysBuild/module_types.cpp  ?BuildTypesForModule@Builder@TypeSystem@@QAEXPAUtagMOD@@@Z  10134e80  0,1,2,4,5,3; frame align pad
 typeSysBuild/module_types.cpp  ?ShouldBuildTypes@Builder@TypeSystem@@QAEHPAUtagMOD@@@Z  10134fd0  0,12,13,1,2,3,4,5,6,7,8,9,11,10
