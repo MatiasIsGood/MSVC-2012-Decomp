@@ -11,17 +11,19 @@ public:
     T *Foreach(bool reset);
 };
 
-extern BTree<9, tagCOFF_PHYSSECT> *g_103e6fdc;
+extern BTree<10, tagCOFF_PHYSSECT> *g_103e6fdc;
 extern __declspec(thread) tagCOFF_PHYSSECT *tls_58e4;
 
 void __fastcall CoffProcessSection(tagCOFF_PHYSSECT *sect);
 
-// @ 0x100f5830 open 66% frame: whole body; original reserves a dead push ecx/pop ecx frame slot and saves esi/edi right after Foreach(true)
+// @ 0x100f5830 forced 0,1,3,4,2; frame align pad; counts entry=1000 bi@9.0=0:0:0 fill; speed off
 void __fastcall CoffProcessSections()
 {
     g_103e6fdc->Foreach(true);
-    tagCOFF_PHYSSECT *s;
-    while ((s = g_103e6fdc->Foreach(false)) != 0) {
+    for (;;) {
+        tagCOFF_PHYSSECT *s = g_103e6fdc->Foreach(false);
+        if (!s)
+            break;
         if (s->flags & 2) {
             tls_58e4 = s;
             CoffProcessSection(s->sym);

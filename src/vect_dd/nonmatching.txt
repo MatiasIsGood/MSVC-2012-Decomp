@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100e9050  open  93% other: whole body; original relies on LTCG dropping an unused parameter in DD_Test_MIV so out sits at [ebp+0x20] instead of [ebp+0x24]
 100eae70  open  regalloc: forcing level to esi and loop to edi still pushes esi rather than ecx and uses eax for the outer-loop walk
-100ec990  open  88% frame: one fewer push ecx and passes func to DD_TestReferences where the original drops it
 100edbd0  open  regalloc: the build keeps the doubled level in edi rather than reusing ecx after testing distance
 1015f5b0  open  80% schedule: clears the reference count before setting the graph flag and reuses al to clear the flag on failure
 101a1090  open  97% schedule: loads the definition before testing it instead of comparing the member to zero first

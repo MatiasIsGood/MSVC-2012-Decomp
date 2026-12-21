@@ -14,7 +14,7 @@ public:
 };
 
 struct RegEntry {
-    Tuple *tuple;     // 0x00
+    TupleType type;   // 0x00
     char pad_04[0x60];
 };
 
@@ -30,12 +30,15 @@ extern __declspec(thread) RegEntry *tls_113f4;
 int __fastcall NColMdGetRegClassIndexFromType(TupleType type);
 tagBV *__fastcall NColMdGetInitialRegisters(TupleType type);
 
-// @ 0x1009cbe0 open 68% frame: whole body; every instruction matches except a dead push ecx/pop ecx frame slot and the TLS fallback block placed after ret
+// @ 0x1009cbe0 forced 0,1,3,2; frame align pad
 tagBV *__fastcall LsraRegInitAvail(tagLSRAINTERVAL *iv)
 {
     Tuple *t = iv->tuple;
-    if (!t)
-        t = tls_113f4[iv->regId].tuple;
-    int cls = NColMdGetRegClassIndexFromType(t->type);
+    TupleType type;
+    if (t)
+        type = t->type;
+    else
+        type = tls_113f4[iv->regId].type;
+    int cls = NColMdGetRegClassIndexFromType(type);
     return NColMdGetInitialRegisters(g_103fa330[cls]);
 }

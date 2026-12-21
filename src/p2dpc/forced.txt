@@ -4,6 +4,7 @@ p2dpc/isdpdebug.cpp  ?IsDPDebugCodegen@@YIHXZ  100a3f90  0,3/1,2; speed off
 p2dpc/allocate.cpp  ??$AllocateArray@$07G@@YIPAGI@Z  10226920  order 0 3 < 2
 p2dpc/append.cpp  ??$Append@K@TextBuffer@DPCCodeEmitter@@QAEXK@Z  10226a70  frame align pad
 p2dpc/noop.cpp  ??$GenNoOp@$00@DPCCodeEmitter@@IAEHIABUptrInfo@@PAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227c70  reg t167 ecx
+p2dpc/readwrite.cpp  ??$GenReadWrite@$00@DPCCodeEmitter@@IAEXHIABUptrInfo@@PAVTuple@@@Z  10227ef0  frame align pad; reg t edx
 p2dpc/sizecheck.cpp  ??$GenSizeCheck@$0A@@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10228260  frame align pad
 p2dpc/compiler_handles.cpp  ??B?$SingletonPtr@PAUD3DCompilerHandle@@$E?global_symtab_lock@@3PAVrwlock@@AUInitD3DCompilerHandle@@@@QAEPAUD3DCompilerHandle@@XZ  1022a890  frame align on; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 p2dpc/compiler_handles.cpp  ??B?$SingletonPtr@PAUDpcmiHandle@@$E?global_symtab_lock@@3PAVrwlock@@AUInitDpcmiHandle@@@@QAEPAUDpcmiHandle@@XZ  1022a8e0  conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
@@ -23,6 +24,7 @@ p2dpc/types.cpp  ?GenShortVectorType@DPCCodeEmitter@@IAEXW4BASE_TYPE_ID_TYPE@@I@
 p2dpc/symname.cpp  ?GenSymName@DPCCodeEmitter@@IAEXPAUtagSYM@@H@Z  10232c30  frame align pad
 p2dpc/genvar.cpp  ?GenVarDecl@DPCCodeEmitter@@IAEXPAVTuple@@H@Z  102337c0  frame align pad
 p2dpc/points_to_s015.cpp  ?SetAddrOf@PointsToAnalysis@@CIXPAUtagSYM@@PATAddrOf@1@T31@@Z  10236ca0  0,1,2,3; codemotion L5 off
+p2dpc/setcurrent.cpp  ?SetCurrentTuple@DPCCodeEmitter@@IAEXPAVTuple@@@Z  10236cd0  frame align pad
 p2dpc/multidep.cpp  ?TrackMultiDep@PointsToAnalysis@@AAEHPAUtagSYM@@0@Z  10237230  frame align pad
 p2dpc/points.cpp  ?TrackSym@PointsToAnalysis@@AAEXPAUtagSYM@@@Z  10237290  frame align pad
 p2dpc/use.cpp  ?UseArray@DPCCodeEmitter@@KIHPAUtagSYM@@@Z  102372d0  prio _sym$1 first

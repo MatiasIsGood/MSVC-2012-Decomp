@@ -18,6 +18,7 @@ misc/strings.cpp  ??$wcsncpy_s@$0EAA@@@YAHAAY0EAA@GPBGI@Z  101d5300
 misc/symbols.cpp  ?MscCompareSymPriority@@YIHPAUtagSYMLIST@@0@Z  101d5ef0
 misc/opcodes.cpp  ?MscCorManagedMemAccessIntrin@@YIHG@Z  101d5f30
 misc/symbols.cpp  ?MscIsAsmOnly@@YIHPAUtagFUNC@@@Z  101d5fb0
+misc/packed.cpp  ?MscIsPackedBitwiseOperationForScalar@@YIHPAVTuple@@@Z  101d5ff0
 misc/opcodes.cpp  ?MscOpcodeFaultsIfNot32ByteAligned@@YIHK@Z  101d6170
 misc/rest.cpp  ?MscRemoveSsrFromToBeAllocated@@YIXPAUtagSYMBOL@@@Z  101d6340
 misc/deadseg.cpp  ?MscSetDeadSegment@@YIXPAUtagSYMBOL@@@Z  101d63a0

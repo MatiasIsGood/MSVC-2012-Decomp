@@ -444,7 +444,7 @@ void ReachingName::ReachingNameAnalyzer::GetMustOwnership()
     SbvFree(tmp);
 }
 
-// @ 0x101e1470 open regalloc: original keeps this in esi and p in edi with a dummy push ecx stack slot; this build keeps this in edi and p in esi with ebx as the outer loop iterator, costing 6 bytes
+// @ 0x101e1470 forced frame align pad; conv ?EnumerateOneDefinition@ReachingNameAnalyzer@ReachingName@@AAEIPAVTuple@@I@Z dead=0
 unsigned ReachingName::ReachingNameAnalyzer::EnumerateRegisterAndNamedDefinitions()
 {
     count = 2;

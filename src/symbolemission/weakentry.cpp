@@ -10,7 +10,7 @@ struct tagMOD;
 #pragma pack(push, 1)
 struct tagSYMBOL {
     char field_0[8];
-    unsigned long field_8;                 // 0x08: the name to look up
+    tagMOD *module;                        // 0x08
     char field_c[0x28];
     unsigned char kind;                    // 0x34: 4 = function
     char field_35;
@@ -24,7 +24,7 @@ struct tagSYMBOL {
         };
     };
     char field_3f[0x1d];
-    tagMOD *field_5c;                      // 0x5c: the module the name is looked up in
+    unsigned long weakName;                // 0x5c
 };
 #pragma pack(pop)
 
@@ -45,13 +45,15 @@ public:
     static void InstantiateWeakEntry(tagSYMBOL *sym);
 };
 
-// @ 0x100f1760 open 57% frame: the original keeps a frame with a 4-byte slot it never uses (push ecx), so its
-// last call stays a call; this build has no frame and tail-jumps. It also folds the weak-entry test to a byte
-// test where the original reads the word
+// @ 0x100f1760 forced 0,4,1,2,3
 void SymbolEmission::InstantiateWeakEntry(tagSYMBOL *sym)
 {
-    if (sym->kind == 4 && (sym->field_3d & 1)) {
-        tagSYMBOL *found = symlook(sym->field_8, sym->field_5c);
+    if (sym->kind != 4)
+        return;
+    unsigned weak = sym->field_3d & 1;
+    __assume(weak <= 1); // Preserve the word load and mask.
+    if (weak) {
+        tagSYMBOL *found = symlook(sym->weakName, sym->module);
         SSMarkWasUsed(found);
         if (found->field_3b & 0x8000)
             CgMarkInstantiateAndPropagate(found, 0);
