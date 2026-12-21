@@ -1,9 +1,16 @@
-// The set of physical registers a value of a given type starts in, on the machine the compiler targets.
-#include "internal.h"
+// Start with a private copy of the register set for the type's class and width.
 #include "tuple.h"
 
-extern __declspec(thread) int tls_index;
-extern __declspec(thread) tagBV *tls_5e8;          // free list of small bit vectors
+struct tagSBV;
+struct tagBV {
+    union { tagBV *nextFree; tagSBV *head; };
+    int pool : 8;
+    unsigned bitCount : 24;
+};
+
+char *__fastcall getmem(unsigned, unsigned);
+
+extern __declspec(thread) tagBV *tls_5e8;
 extern __declspec(thread) tagBV *tls_11970;
 extern __declspec(thread) tagBV *tls_11974;
 extern __declspec(thread) tagBV *tls_11978;
@@ -20,107 +27,93 @@ extern __declspec(thread) tagBV *tls_119a0;
 extern __declspec(thread) tagBV *tls_119a4;
 extern __declspec(thread) tagBV *tls_119ac;
 extern __declspec(thread) tagBV *tls_119b0;
+extern const unsigned short g_1003d200[];
+void __fastcall assert(const unsigned short *, int);
+void __fastcall SbvCopy(tagBV *, tagBV *);
 
-char *__fastcall getmem(unsigned pool, unsigned size);
-void __fastcall SbvCopy(tagBV *dst, tagBV *src);
-void __fastcall assert(void *context, unsigned code);
-extern void *g_1003d200;
-
-// @ 0x100693b0 open regalloc: same type tree, but the build keeps the TLS base in esi and the result in edi
-// (the original uses edi for the TLS base and esi for the result) and spills the width; 516 bytes against 443.
-tagBV * __fastcall NColMdGetInitialRegisters(TupleType type)
+// @ 0x100693b0 forced 0,1,3,11,12,13,22,23,24,25,27,53,2,4,5,7,49,28,14,17,19,20,30,8,9,29,15,16,31,18,32,33,36,38,40,41,6,44,46,47,39,21,26,10,48~/50,51,52,34,35,42,43,37,45; speed off; reg t458 edi; reg base eax
+tagBV *__fastcall NColMdGetInitialRegisters(TupleType type)
 {
     tagBV *result = tls_5e8;
-    if (!result) {
-        result = (tagBV *)getmem(8, 8);
+    if (result) {
+        tls_5e8 = result->nextFree;
+        result->head = 0;
     } else {
-        tls_5e8 = *(tagBV **)result;
-        *(int *)result = 0;
+        result = (tagBV *)getmem(8, sizeof(tagBV));
     }
-    *(unsigned char *)((char *)result + 4) = 8;
-
+    result->pool = 8;
     tagBV *src;
-    switch ((int)((type.bits >> 12) & 0x1f)) {
-    case 1:
-    case 2:
-    case 3:
-    case 6:
-        switch (type.bits & 0xfff) {
-        case 1:
-            src = tls_1197c;
-            break;
-        case 2:
-            src = tls_11978;
-            break;
-        case 4:
-            src = tls_11974;
-            break;
-        case 8:
-            src = tls_11970;
-            break;
-        default:
-            assert(g_1003d200, 0x276);
-            src = tls_11990;
-            break;
-        }
-        break;
-    case 5:
-        if ((type.bits & 0xfff) == 4) {
-            src = tls_119ac;
-        } else if ((type.bits & 0xfff) == 8) {
-            src = tls_119b0;
-        } else {
-            assert(g_1003d200, 0x282);
-            src = tls_11990;
-        }
-        break;
-    case 12:
-        if ((type.bits & 0xfff) == 4) {
-            src = tls_11990;
-        } else if ((type.bits & 0xfff) == 8) {
-            src = tls_1198c;
-        } else if ((type.bits & 0xfff) == 16) {
-            src = tls_11988;
-        } else if ((type.bits & 0xfff) == 32) {
-            src = tls_11984;
-        } else {
+    int base = (int)type.BaseType();
+    if (base == 12) {
+        unsigned width = type.bits & 0xfff;
+        if (width == 4) src = tls_11990;
+        else if (width == 8) src = tls_1198c;
+        else if (width == 32) src = tls_11984;
+        else if (width == 16) src = tls_11988;
+        else {
             assert(g_1003d200, 0x290);
             src = tls_11990;
         }
-        break;
-    case 13:
-        if ((type.bits & 0xfff) == 8) {
-            src = tls_119a4;
-        } else if ((type.bits & 0xfff) == 16) {
-            src = tls_119a0;
-        } else if ((type.bits & 0xfff) == 32) {
-            src = tls_11984;
-        } else {
+    } else if (base <= 12) {
+        switch (base) {
+        case 1:
+        case 2:
+        case 3:
+        case 6:
+            switch (type.bits & 0xfff) {
+            case 1: src = tls_1197c; break;
+            case 2: src = tls_11978; break;
+            case 4: src = tls_11974; break;
+            case 8: src = tls_11970; break;
+            default:
+                assert(g_1003d200, 0x276);
+                src = tls_11990;
+            }
+            break;
+        case 5: {
+            unsigned width = type.bits & 0xfff;
+            if (width == 4) src = tls_119ac;
+            else if (width == 8) src = tls_119b0;
+            else {
+                assert(g_1003d200, 0x282);
+                src = tls_11990;
+            }
+            break;
+        }
+        default:
+            assert(g_1003d200, 0x2af);
+            src = tls_11990;
+        }
+    } else switch (base) {
+    case 13: {
+        unsigned width = type.bits & 0xfff;
+        if (width == 8) src = tls_119a4;
+        else if (width == 16) src = tls_119a0;
+        else if (width == 32) src = tls_11984;
+        else {
             assert(g_1003d200, 0x29d);
             src = tls_11990;
         }
         break;
-    case 14:
-        if ((type.bits & 0xfff) == 4) {
-            src = tls_1199c;
-        } else if ((type.bits & 0xfff) == 8) {
-            src = tls_11998;
-        } else if ((type.bits & 0xfff) == 16) {
-            src = tls_11994;
-        } else if ((type.bits & 0xfff) == 32) {
-            src = tls_11984;
-        } else {
+    }
+    case 14: {
+        unsigned width = type.bits & 0xfff;
+        if (width == 4) src = tls_1199c;
+        else if (width == 8) src = tls_11998;
+        else if (width == 16) src = tls_11994;
+        else if (width == 32) src = tls_11984;
+        else {
             assert(g_1003d200, 0x2ab);
             src = tls_11990;
         }
         break;
+    }
     case 15:
         src = tls_11980;
         break;
     default:
         assert(g_1003d200, 0x2af);
         src = tls_11990;
-        break;
     }
     SbvCopy(result, src);
     return result;

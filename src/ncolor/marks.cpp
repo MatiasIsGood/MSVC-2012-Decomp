@@ -1,55 +1,50 @@
-// Marking the blocks reached by a register's uses.
-#include "fleet/ncolor_internal_s003.h"
-#include "fleet/ncolor_s003.h"
-
+// build: ltcg
+// Mark successors whose first tuple is available within the requested range.
 struct tagSYM;
-struct tagNCOLTUPRGN {
-    tagNCOLTUPRGN *next;
-    int field_4;
-    unsigned start;
-    unsigned end;
-};
+struct tagNCOLTUPRGN;
 tagNCOLTUPRGN *NColFindFirstOverlappingAvailRegion(tagSYM *, unsigned, unsigned);
 
-// A node on the list of instructions of a block.
-struct MarkInstr {
-    MarkInstr *next;                                // 0x0
-    char pad[8];                                    // 0x4
-    tagBLOCK *block;                                // 0xc, cluster at 0xb8
+struct tagBLOCK;
+struct tagEDGE {
+    tagEDGE *nextSucc, *nextPred;
+    tagBLOCK *from, *to;
 };
-
-struct MarkBlockInfo {
+struct tagBLOCK {
     char pad[0xc];
-    MarkInstr *instrs;                              // 0xc
+    tagEDGE *succs;
+    char pad_10[0xa8];
+    unsigned cluster;
+};
+struct BlockCluster {
+    unsigned entry, exit, start, stop;
+    int marked, passThrough;
+};
+struct tagNCOLBLOCKDATA {
+    char pad[0x24];
+    unsigned start;
+    char rest[0xc];
 };
 
-struct MarkHotBlock {
-    unsigned first;                                 // 0x0
-    unsigned second;                                // 0x4
-    char pad[8];                                    // 0x8
-    unsigned flag;                                  // 0x10
-    char pad2[4];                                   // 0x14
-};
-
-extern __declspec(thread) MarkBlockInfo **tls_f64c;
 extern __declspec(thread) tagNCOLBLOCKDATA *tls_f648;
-extern __declspec(thread) unsigned *tls_f678;
-extern __declspec(thread) MarkHotBlock *tls_f680;
+extern __declspec(thread) tagBLOCK **tls_f64c;
+extern __declspec(thread) tagNCOLTUPRGN **tls_f678;
+extern __declspec(thread) BlockCluster *tls_f680;
 
-// @ 0x100c9060 open regalloc: the original keeps the result in ebx and the TLS base in edx; the build uses edx and edi, and reserves three stack words instead of five
-unsigned __fastcall NColMarkSuccessors(unsigned a, tagSYM *b, unsigned c, unsigned d, unsigned e)
+// @ 0x100c9060 open 95% schedule: c2 swaps the base and index in the cluster accesses and reverses the two spill stores. The isolated link also assigns placeholder offsets to the TLS externs and keeps the minimum update inline.
+unsigned __fastcall NColMarkSuccessors(unsigned index, tagSYM *reg, unsigned skip, unsigned low, unsigned high)
 {
-    unsigned result = a + 1;
-    for (MarkInstr *instr = tls_f64c[a]->instrs; instr; instr = instr->next) {
-        unsigned block = instr->block->cluster;
-        unsigned start = tls_f648[block].field_24;
-        if (start > e || start < d || !tls_f678[start] ||
-            tls_f680[block].first != c ||
-            !NColFindFirstOverlappingAvailRegion(b, start, start))
+    unsigned result = index + 1;
+    for (tagEDGE *edge = tls_f64c[index]->succs; edge; edge = edge->nextSucc) {
+        unsigned block = edge->to->cluster;
+        unsigned start = tls_f648[block].start;
+        if (start > high || start < low || !tls_f678[start])
+            continue;
+        BlockCluster *hot = tls_f680;
+        if (hot[block].entry == skip || !NColFindFirstOverlappingAvailRegion(reg, start, start))
             continue;
         if (block < result)
             result = block;
-        tls_f680[block].flag = 1;
+        hot[block].marked = 1;
     }
     return result;
 }

@@ -1,52 +1,55 @@
-// Adding a window of uses to a physical register's availability.
-#include "recon_common.h"
-
-struct WinRange {
-    WinRange *next;                                 // 0x0
-    int field_4;
-    unsigned start;                                 // 0x8
-    unsigned end;                                   // 0xc
-};
-struct WinNode {
-    WinNode *field_0;
-    void *field_4;
-    unsigned start;                                 // 0x8
-    unsigned end;                                   // 0xc
+// Insert an available window into each overlapping register's list.
+enum { NUM_REGS = 0x16c };
+struct tagSYM {
+    char pad_0[0xc];
+    tagSYM *widest, *next;
+    char pad_14[0xc];
+    unsigned number;
+    int size, offset;
+    char pad_2c[0x38];
 };
 
-// @ 0x100c6d40 open other: the inner loop over the per-physical-register slots and the allocation of a new availability node need the exact record fields before the register choices settle
-void NColAddWindowToRegAvail(tagSYM *sym, unsigned first, unsigned last)
+// The list already restricts both symbols to the same register family.
+static __forceinline bool overlaps(tagSYM *a, tagSYM *b)
 {
-    WinRange *range = *(WinRange **)((char *)sym + 0xc);
-    unsigned reg = first;
-    BlockData *block = (BlockData *)tls_f650[reg];
-    WinNode *node = (WinNode *)block;
-    while (range) {
-        if (range == (WinRange *)node) {
-            range = range->next;
+    return a == b || (a->offset < b->offset + b->size && b->offset < a->offset + a->size);
+}
+
+struct tagNCOLTUPRGN {
+    tagNCOLTUPRGN *next, *prev;
+    unsigned start, end;
+};
+extern __declspec(thread) unsigned *tls_f650;
+extern __declspec(thread) tagNCOLTUPRGN **tls_f65c;
+char *getmem(unsigned, unsigned);
+
+// @ 0x100c6d40 forced 0,11,12,13,14,15,16,1,2,3,4,6,8,9,10,17,7,5
+void NColAddWindowToRegAvail(tagSYM *reg, unsigned first, unsigned last)
+{
+    unsigned block = tls_f650[first];
+    for (tagSYM *alias = reg->widest; alias; alias = alias->next) {
+        if (!overlaps(reg, alias))
+            continue;
+        unsigned index = alias->number;
+        tagNCOLTUPRGN *prev = tls_f65c[block * NUM_REGS + index];
+        if (prev->end == first) {
+            prev->end = last;
             continue;
         }
-        if (range->start + range->end >= node->start + node->end) {
-            range = range->next;
-            continue;
+        tagNCOLTUPRGN *next = prev->next;
+        while (next->start < last) {
+            prev = next;
+            next = next->next;
         }
-        unsigned slot = range->field_4;
-        WinNode *found = (WinNode *)((char *)tls_f64c + slot * 0x16c);
-        if (found->end == last) {
-            range = range->next;
-            continue;
-        }
-        if (found->start >= last) {
-            WinNode *n = (WinNode *)getmem(8, 0x10);
-            n->start = last;
-            n->field_4 = (void *)found;
-            n->end = last;
-            n->field_0 = (WinNode *)found->field_0;
-            found->field_0 = n;
-            found->end = last;
-            reg++;
-        }
-        range = range->next;
+        tagNCOLTUPRGN *r = (tagNCOLTUPRGN *)getmem(8, sizeof(tagNCOLTUPRGN));
+        r->start = first;
+        r->end = last;
+        r->prev = prev;
+        prev->next = r;
+        r->next = next;
+        next->prev = r;
+        unsigned stop = tls_f650[next->start];
+        for (unsigned b = block + 1; b <= stop; ++b)
+            tls_f65c[b * NUM_REGS + index] = r;
     }
-    (void)first;
 }
