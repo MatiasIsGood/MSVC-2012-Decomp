@@ -84,23 +84,25 @@ int WpaTDLeafIsSymWithMemRefAlignInfo(Tuple *leaf, __int64 *alignment)
     return 1;
 }
 
-// @ 0x1007ac30 open 93% schedule: the zero test combines the halves with or instead of comparing each with ebx, and the result stores are reversed
+// @ 0x1007ac30 forced 0,1,2,6,7,8,9,10,11,3,4,5
 int WpaTDLeafIsConstWithMemRefAlignInfo(Tuple *leaf, __int64 *alignment)
 {
     int found = 0;
-    __int64 value;
-    if (WpaTDLeafIsConst(leaf, &value)) {
-        unsigned char encoded;
-        if (value) {
-            unsigned char bytes = WpaTDConvertIntValToAlign(value);
-            if (!bytes)
-                return found;
-            encoded = encodeAlignment(bytes);
+    union ConstValue {
+        __int64 whole;
+        struct { unsigned low, high; } half;
+    } value;
+    if (WpaTDLeafIsConst(leaf, &value.whole)) {
+        if (value.half.low == 0 && value.half.high == 0) {
+            *alignment = encodeAlignment(64);
+            found = 1;
         } else {
-            encoded = encodeAlignment(64);
+            unsigned char bytes = WpaTDConvertIntValToAlign(value.whole);
+            if (bytes) {
+                *alignment = encodeAlignment(bytes);
+                found = 1;
+            }
         }
-        *alignment = encoded;
-        found = 1;
     }
     return found;
 }
