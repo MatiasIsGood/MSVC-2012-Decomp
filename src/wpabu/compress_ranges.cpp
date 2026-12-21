@@ -6,7 +6,7 @@ struct tagWPARANGEPARAMINFO {
 int MscNumFormalParameters(tagSYMBOL *);
 char *getmem(unsigned, unsigned);
 
-// @ 0x10198de0 open 88% layout: c2 duplicates both loop tests, including the formal-count calls, and spills count instead of first.
+// @ 0x10198de0 forced 0,1,7,9,2,3,4,6,10,8,5; counts entry=1000 bi@5.0=0:0:0 bi@21.0=0:0:0 fill; speed off
 tagWPARANGEPARAMINFO *WpaBUCompressRangeInfo(tagFUNC *func, tagWPARANGEPARAMINFO *info)
 {
     int first = 1;

@@ -6,7 +6,7 @@ enum WPA_PHASE { WPAP_BEGIN };
 Tuple *__fastcall EhFuncletTuples(Tuple *t);
 void __fastcall WpaBUEnterTupList(Tuple *t, WPA_PHASE phase);
 
-// @ 0x10098ec0 open layout: same instructions except the original copies the loop-head null test (test eax,eax / je) onto the sources path and puts the two call blocks before the loop head (profile order); a for-pass, do-while, array and flag variants all keep the shared head
+// @ 0x10098ec0 forced 0,12,11,14,15,1,2,3,4,8,9,10,5,7,6,16,13
 void __fastcall ItfWPASetPasIndexTupList(Tuple *list, WPA_PHASE phase)
 {
     for (Tuple *t = list; t; t = t->next) {
@@ -20,20 +20,20 @@ void __fastcall ItfWPASetPasIndexTupList(Tuple *list, WPA_PHASE phase)
             WpaBUEnterTupList(EhFuncletTuples(t), phase);
             break;
         default: {
-            // the first register leaf of the destinations, then of the sources
+            // Mark every indirect operand, destinations before sources.
             Tuple *leaf = t->dst;
             int pass = 0;
             for (;;) {
                 while (leaf) {
-                    if (leaf->kind == 6) {
+                    if (leaf->kind == 6)
                         leaf->field_28 = 1;
-                        break;
-                    }
                     leaf = leaf->next;
                 }
                 if (pass++)
                     break;
                 leaf = t->src;
+                if (!leaf)
+                    break;
             }
         }
         }

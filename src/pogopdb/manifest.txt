@@ -5,6 +5,7 @@ pogopdb/errors.cpp  ?PogoDbFatal@@YIXXZ  10216580
 pogopdb/symbols.cpp  ?PogoGetVCallSymbol@@YIPAUtagSYMBOL@@I@Z  10216f10
 pogopdb/dataset.cpp  ?PogoLocateDataSet@@YIHK@Z  10216f40
 pogopdb/state.cpp  ?PogoQueryInlineDataSet@@YIHXZ  10217290
+pogopdb/flow.cpp  ?PogoQueryLinearFlowInlinee@@YIHPAUtagSYMBOL@@PAUtagPROBEINFO@@@Z  102172b0
 pogopdb/state.cpp  ?PogoQueryMDSProbes@@YIHXZ  10217340
 pogopdb/state.cpp  ?PogoReadBranchData@@YIPAUtagPGDBRANCHRECORD@@PAU1@@Z  10217360
 pogopdb/probes.cpp  ?PogoReadSimpleProbe@@YIPAUtagPGDSIMPLEPROBERECORD@@PAU1@PAPAUtagPGDSIMPLECOUNTRECORD@@@Z  10217380
