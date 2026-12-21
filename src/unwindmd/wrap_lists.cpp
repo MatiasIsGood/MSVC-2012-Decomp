@@ -7,7 +7,7 @@ tagWRAPRGN *UWFindWrapParentRegion(tagWRAPRGN *, long);
 tagWRAPRGN *UWCreateWrapRegionDelta(tagWRAPRGN *, long, tagFUNCLOC *, long);
 tagFUNCLOC *UWGetTerminatingFuncLoc(Tuple *);
 
-// @ 0x10198820 open 84% frame: missing the extra word reserved by push ecx before saving ebx
+// @ 0x10198820 forced 0,3,4,1,2; frame align pad
 tagWRAPRGN *UWCreateNewWrapRegion(tagWRAPRGN *parent, tagFUNCLOC *start, long mask, int reuse)
 {
     tagWRAPRGN *region;
@@ -21,9 +21,12 @@ tagWRAPRGN *UWCreateNewWrapRegion(tagWRAPRGN *parent, tagFUNCLOC *start, long ma
         region->mask = mask;
         region->start = start;
         UWSetParent(region, parent);
+        auto inherited = parent->field_8;
         region->flags |= 0x11;
-        region->field_8 = parent->field_8;
-        region->id = tls_11bfc++;
+        region->field_8 = inherited;
+        int id = tls_11bfc;
+        tls_11bfc = id + 1;
+        region->id = id;
     }
     return region;
 }

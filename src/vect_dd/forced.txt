@@ -5,6 +5,7 @@ vect_dd/checked.cpp  ?Multiply@?$MultiplicationHelper@HHVDDSafeIntException@@$00
 vect_dd/checked.cpp  ?Addition@?$AdditionHelper@HHVDDSafeIntException@@$05@details@utilities@msl@@SI?AW4SafeIntError@34@ABH0AAH@Z  100ea680  0,1,2,3,5,4
 vect_dd/checked.cpp  ?Cast@?$SafeCastHelper@H_JVDDSafeIntException@@$03@details@utilities@msl@@SI?AW4SafeIntError@34@_JAAH@Z  100eae20  0,1,2,3,5,4
 vect_dd/loops.cpp  ?DD_ExtractLoopBoundCoeff@DataDependence@@CIHHH_NHQAPAVTuple@@PAUtagDDReference@@2@Z  100eaea0  0,2,3/1; prio level first
+vect_dd/graph.cpp  ?DD_BuildLoopCarriedGraph@DataDependence@@CI_NPAUtagFUNC@@@Z  100ec990  0,1,2,3,5,6,4; frame align pad; conv ?DD_TestReferences@DataDependence@@CIXPAUtagFUNC@@PAVTuple@@PA_N@Z dead=0
 vect_dd/analyze.cpp  ?DD_AnalyzeSubscripts@DataDependence@@CIHPAUSubscript@@0QAD@Z  100ece90  0,1,2,4,5,6,11,12,13,3,7,8,9,10
 vect_dd/loops.cpp  ?DD_IsZIV@DataDependence@@CI_NPAUSubscript@@0@Z  100ecf00  0,3,1,2,4,6,9,7,8,5,10,11
 vect_dd/coefficients.cpp  ?DD_SortCoefficientList@DataDependence@@CIPAUCoefficient@@PAU2@@Z  100ed040  0,1,2,4,5,6,8,9,11,12,13,15,16,17,18,7,3,10,14; reg head edx; reg best edi; reg p esi; speed off

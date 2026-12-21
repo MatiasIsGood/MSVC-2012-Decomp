@@ -114,17 +114,16 @@ unsigned __int64 __fastcall LtcgObjtkFromSzSymbol(char *name)
 extern int g_103e7f8c;
 extern char *g_103e7f88;
 
-// @ 0x101d1950 open other: the original keeps a 4-byte stack home for `str` (push ecx / leave); the build has no frame
+// @ 0x101d1950 open 68% frame: spill str; reg t144 cl restores the loop, but reserves two words instead of one and delays mov edx,ecx until after the guard
 void __fastcall LtcgPatchMbyte(const char *str, int, int)
 {
+    int i = 0;
+    int n = 3;
     if (g_103e7f8c) {
-        const char *p = str;
-        int i = 0;
-        int n = 3;
         do {
-            g_103e7f88[i] = *p;
+            g_103e7f88[i] = *str;
             ++i;
-            ++p;
+            ++str;
         } while (--n);
     }
 }

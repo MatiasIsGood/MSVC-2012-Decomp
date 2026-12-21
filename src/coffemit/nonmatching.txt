@@ -1,6 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100f5830  open  66% frame: whole body; original reserves a dead push ecx/pop ecx frame slot and saves esi/edi right after Foreach(true)
-100f5990  open  frame: LTCG keeps file in ecx across IfileSize, but still loads length from the stack where the original pushes ecx for the unused argument
 100f69f0  open  regalloc: the original accumulates the offset in eax and adds the object start directly from memory
 100f7390  open  type: the build zero-extends the bool before pushing it; the original pushes eax directly after setne al
 101b6640  open  frame: the original has a /GS cookie and an alloca probe frame

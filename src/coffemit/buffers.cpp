@@ -18,7 +18,6 @@ struct tagIFILE {
 };
 
 void IfilePutNbytes(const char *, unsigned, int);
-void IfileCopyToBufferOrFile(int, tagIFILE *, char *, unsigned);
 
 class ValidateNoWorkerWrite;
 template<class T, class V> class AccessControlled {
@@ -64,15 +63,6 @@ void CoffWriteMbyte(const char *data, unsigned length)
 unsigned long IfileSize(tagIFILE *file)
 {
     return file->size + (file->current ? file->current->used : 0);
-}
-
-// @ 0x100f5990 open frame: LTCG keeps file in ecx across IfileSize, but still loads length from the stack where the original pushes ecx for the unused argument
-int CoffCopySectionContent(void *section, char *buffer, unsigned length)
-{
-    tagIFILE *file = ((tagCOFF_PHYSSECT *)section)->file;
-    unsigned long size = IfileSize(file);
-    IfileCopyToBufferOrFile(0, file, buffer, length);
-    return size;
 }
 
 // @ 0x100f65b0 exact

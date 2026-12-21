@@ -7,7 +7,7 @@ struct TupleToHLSLCodeSegLocMap {
     void __thiscall StartTuple(Tuple *t, unsigned a, short b, unsigned c, unsigned d);
 };
 
-// @ 0x10236cd0 open 93% regalloc: the original saves `this` with push ecx / pop ecx around a call; the build keeps it in a register throughout
+// @ 0x10236cd0 forced frame align pad
 void DPCCodeEmitter::SetCurrentTuple(Tuple *t)
 {
     if (t) {
