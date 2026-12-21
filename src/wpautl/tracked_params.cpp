@@ -47,10 +47,14 @@ tagMEMREFALIGNPARAMINFO *WpaEntryMemRefAlignParamInfo(tagSYMBOL *sym)
     return sym->entry ? sym->entry->alignments : 0;
 }
 
-// @ 0x10108800 open 93% frame: saves edi before the tracking checks and merges the two zero returns
+// @ 0x10108800 forced 0,2,3,4,5,8,6,9,11,12,13,7,10,1
 int WpaWpaParamHasKnownMemRefAlign(unsigned param, tagSYMBOL *sym, unsigned char *index)
 {
-    if (PogoMasterFlag.value == 1 || !WpaEntryIsTrackable(sym) || param == 0xff)
+    if (PogoMasterFlag.value == 1)
+        return 0;
+    if (!WpaEntryIsTrackable(sym))
+        return 0;
+    if (param == 0xff)
         return 0;
     tagMEMREFALIGNPARAMINFO *table = WpaEntryMemRefAlignParamInfo(sym);
     if (table) {
