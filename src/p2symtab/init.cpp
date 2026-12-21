@@ -169,16 +169,15 @@ void symmove(tagSYMBOL *sym, tagSYMTAB *from, tagSYMTAB *to)
     to->buckets[h] = sym;
 }
 
-// @ 0x101e0a40 open regalloc: the build keeps 'sym' in ecx and the TLS base in ecx; the original uses esi and eax
+// @ 0x101e0a40 forced reg sym esi; reg tls eax; reg t171 edx; reg t172 ecx
 void remove_libentry(tagSYMBOL *sym)
 {
     TagSymbolPacked *p = (TagSymbolPacked *)sym;
-    if (!(p->flags_3b & 0x400))
-        return;
-    sym = get_nonimport(sym);
+    if (p->flags_3b & 0x400)
+        sym = get_nonimport(sym);
     tagTLS8 *tls = (tagTLS8 *)((char *)tls_0 + 8);
-    if (tls && tls->field_6e4 == 0) {
-        for (int i = 0; i < 0x80; i++) {
+    if (!tls || tls->field_6e4 == 0) {
+        for (unsigned i = 0; i < 0x80; i++) {
             if (g_103ea220[i] == sym) {
                 g_103ea220[i] = 0;
                 return;

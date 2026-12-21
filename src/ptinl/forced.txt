@@ -28,3 +28,4 @@ ptinl/eligibility.cpp  ?PtInlCGPathMixesPrecision@@YIHPAUtagCALLGRAPHNODE@@0@Z  
 ptinl/callee_paths.cpp  ?PtInlMarkInlinedCallees@@YIXPAUtagFUNC@@@Z  101aa770  0,14,1,13,2,12,3,11,15,4,5,6,7,8,9,10; frame align pad
 ptinl/callee_paths.cpp  ?PtInlCGCycle@@YIHPAUtagCALLGRAPHNODE@@00@Z  101b1240  0,7,8,1,2,6,10,11,3,9/4,5
 ptinl/motion.cpp  ?PtInlArgNeededAtEntry@@YIHPAUtagBLOCK@@PAUtagSYM@@@Z  101b2f20  0,6,7,1,2,8,10,5,9/3,4
+ptinl/inline.cpp  ?PtInlFindInRealEntryList@@YIHPAUtagBLOCKLIST@@PAPAU1@@Z  101e0ba0  0,1,2,5,8,4,7,3,6; counts entry=1000 bi@5.0=0:0:0 fill; speed off; reg key edi; reg entry ecx

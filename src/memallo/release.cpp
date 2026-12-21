@@ -9,11 +9,15 @@ public:
 extern "C" __declspec(dllimport) void *__stdcall InterlockedPopEntrySList(void *);
 __declspec(noreturn) void __cdecl fatal(int, ...);
 
-// @ 0x100fb350 open regalloc: the loop hoists the address of FreedPools into edi rather than pushing it directly
+// @ 0x100fb350 forced 0,2,1; counts entry=1000 bi@5.0=0:0:0 fill; speed off; spill t130
 void realfreefreedpools()
 {
-    while (void *pool = InterlockedPopEntrySList(&MEMALLO::FreedPools))
+    for (;;) {
+        void *pool = InterlockedPopEntrySList(&MEMALLO::FreedPools);
+        if (!pool)
+            break;
         free(pool);
+    }
 }
 
 // @ 0x101200c0 forced frame align on

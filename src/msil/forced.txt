@@ -8,3 +8,4 @@ msil/intrinsic.cpp  ?MSILLoadToken@@YIPAVTuple@@PAV1@00@Z  101feed0  frame align
 msil/branch_s025.cpp  ?MSILLoweredBranch@@YIPAVTuple@@KPAV1@0IPAUtagLABELOFFSETLIST@@@Z  101ff120  frame align pad
 msil/helpers.cpp  ?MSILLoweredUnary@@YIPAVTuple@@KPAV1@0H@Z  101ff4a0  frame align pad
 msil/helpers.cpp  ?MSILMakeSsrFromToken@@YIPAUtagSYMBOL@@PAUtagCILMETASCOPE@@K@Z  101ff580  frame align pad
+msil/rva.cpp  ?MSILRvaToVa@@YIPAXPAUtagCILMETASCOPE@@K@Z  102009a0  conv ?MSILRvaToSection@@YIHPAU_IMAGE_SECTION_HEADER@@PAU_IMAGE_NT_HEADERS64@@PAXKPAPAU1@@Z dead=2

@@ -25,7 +25,6 @@
 10203ec0  open  other: not yet reconstructed byte-exact; the initialisation sequence still differs
 10204170  open  other: builds the profile entry tuple; not reconstructed
 10204260  open  other: builds a profile thunk; not reconstructed
-10204390  open  schedule: the build places xor eax,eax after the stores, the original places it before
 10204420  open  other: needs tagPROBEINFO late-intrinsic fields; not reconstructed
 102044b0  open  other: needs tagARC struct and arc probe enums; not reconstructed
 102045f0  open  other: needs tagPROBEINFO call-info pool; not reconstructed

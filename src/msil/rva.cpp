@@ -28,8 +28,8 @@ public:
 
 struct tagCILMETASCOPE {
     void *field_0;
-    void *field_4;
-    void *field_8;
+    struct _IMAGE_NT_HEADERS64 *field_4;
+    struct _IMAGE_SECTION_HEADER *field_8;
 };
 struct tagLABELOFFSETLIST;
 struct RVAMapStruct {
@@ -37,7 +37,7 @@ struct RVAMapStruct {
     unsigned rva;
     char rest[0x18];
 };
-struct ImageSectionHeader {
+struct _IMAGE_SECTION_HEADER {
     int field_0[3];
     unsigned field_c;
     int field_10;
@@ -49,7 +49,7 @@ extern int g_103fa170;
 extern int tls_index;
 
 Tuple *__fastcall MSILGetTargetLabel(tagLABELOFFSETLIST *, unsigned);
-int __fastcall MSILRvaToSection(void *, void *, void *, unsigned, void **);
+int __fastcall MSILRvaToSection(_IMAGE_SECTION_HEADER *, _IMAGE_NT_HEADERS64 *, void *, unsigned long, _IMAGE_SECTION_HEADER **);
 
 typedef void (__fastcall *PFN)(Tuple *, Tuple *);
 
@@ -78,14 +78,13 @@ void __fastcall MSILBranch(Tuple *t, Tuple *where, unsigned off, tagLABELOFFSETL
     Tuple::MakeBranch(0x547, 0, label, 0, 0, (PFN)&Tuple::InsertBefore, where);
 }
 
-// @ 0x102009a0 open schedule: the build moves scope into esi later and pushes that instead of the incoming ecx
+// @ 0x102009a0 forced conv ?MSILRvaToSection@@YIHPAU_IMAGE_SECTION_HEADER@@PAU_IMAGE_NT_HEADERS64@@PAXKPAPAU1@@Z dead=2
 void *__fastcall MSILRvaToVa(tagCILMETASCOPE *scope, unsigned long rva)
 {
-    tagCILMETASCOPE *s = scope;
-    ImageSectionHeader *section;
-    if (MSILRvaToSection(s->field_8, s->field_4, scope, rva, (void **)&section) < 0)
+    _IMAGE_SECTION_HEADER *section;
+    if (MSILRvaToSection(scope->field_8, scope->field_4, scope->field_0, rva, &section) < 0)
         return 0;
-    return (char *)s->field_0 + (section->virtAddr - section->field_c) + rva;
+    return (char *)scope->field_0 + (section->virtAddr - section->field_c) + rva;
 }
 
 // @ 0x101fc760 exact

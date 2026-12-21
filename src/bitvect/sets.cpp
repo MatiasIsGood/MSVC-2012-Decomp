@@ -137,7 +137,7 @@ unsigned char SbvAnyCommon(tagBV *a, tagBV *b)
     return 0;
 }
 
-// @ 0x101a9a80 open regalloc: the build delays saving esi until after the empty check and compares the chunk positions in reverse order
+// @ 0x101a9a80 forced 0,2,8,9,3,4,5,6,7,13,14,10,12,11,1; shrinkwrap off
 int SbvIsSubset(tagBV *a, tagBV *b)
 {
     tagSBV *right = b->head;
@@ -145,9 +145,9 @@ int SbvIsSubset(tagBV *a, tagBV *b)
         return a->head == 0;
     tagSBV *left = a->head;
     while (left) {
-        unsigned long first = right->firstBit;
-        if (first <= left->firstBit) {
-            if (first < left->firstBit || (left->bits & right->bits) != right->bits)
+        unsigned long first = left->firstBit;
+        if (right->firstBit <= first) {
+            if (right->firstBit < first || (left->bits & right->bits) != right->bits)
                 return 0;
             right = right->next;
             if (!right)
