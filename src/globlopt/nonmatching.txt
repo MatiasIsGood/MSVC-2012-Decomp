@@ -10,6 +10,7 @@
 10157e20  open  schedule: the original loads fs:[0x2c] before __tls_index and keeps the thread base in ecx; the build reverses the loads, keeps it in ebx and picks different callee-saved registers.
 10158100  open  frame: the original reserves a 0x10-byte frame and saves ebx/esi/edi; this build needs no frame and drops most of the reconstruction
 10158230  open  regalloc: the original moves the first argument into edi and keeps the two bit-vector heads in esi/ebx; this build starts with mov esi,ecx
+10159710  open  93% regalloc: with shrinkwrap off, the frame padding and a profile that keeps the loop top-tested the
 10159ab0  open  regalloc: the build keeps the two operands in edi/esi with a different spill set; the original rereads the combine data and the candidate through its frame slots
 10159d70  open  schedule: the original computes the two condition flags with sete and pushes them in the opposite order, and moves the candidate search into a cold block.
 1015a9c0  open  layout: the original moves the rare FindUse/region-constant path into a cold piece; the build keeps it in line with a different loop rotation
