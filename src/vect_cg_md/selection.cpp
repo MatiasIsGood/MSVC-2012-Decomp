@@ -26,10 +26,15 @@ bool VECT_CgMdUseSetIntrinsic(Tuple *t, Tuple *operand)
     return false;
 }
 
-// The branch at 0x101772e0 leads to the type checks at 0x102e08fc,
-// currently listed as the last cold piece of OptExpr.
-// @ 0x101772e0 open layout: the original range excludes the type checks at 0x102e08fc
+// @ 0x101772e0 open 75% layout: 0,4,5/1,2,3 splits the type checks at 0x102e08fc, assigned to OptExpr; the cold path reloads the type as a word
 bool VECT_CgMdUseReciprocal(Tuple *t)
 {
-    return !(tls_dccc->flags & 0x1000) && t->type.BaseType() == 5 && (t->type.bits & 0xfff) == 4;
+    if (!(tls_dccc->flags & 0x1000) && t->type.BaseType() == 5) {
+        _ReadWriteBarrier(); // Reload the low word for the width test.
+        unsigned short type = (unsigned short)t->type.bits;
+        _ReadWriteBarrier();
+        if ((type & 0xfff) == 4)
+            return true;
+    }
+    return false;
 }

@@ -23,7 +23,7 @@
 101094f0  open  other: the build allocates the two bit vectors in a different order and keeps the dominator set in registers instead of [ebp-4]; the FgComputeDominatorsGraph call and the set-bit loops are present
 101096a0  open  other: the build merges the two bit-vector intersection loops and keeps the worklist in registers; the original has a top-tested outer loop with [ebp-0xc] state
 101099a0  open  other: the build merges the arc allocation into one helper and decodes the opcode dispatch with a jump table in a different order; the original keeps [ebp-8]/[ebp-4] state and has two distinct cold FgAddArc allocation paths
-1010b950  open  layout: the overflow error path is in a cold piece of another function in the original
+1010b950  open  88% layout: 0,1,2,3,4,5,7/6 splits the overflow path; its 16 bytes at 0x1029b982 are assigned to FgNumberBlocksDFO
 1011b380  open  88% regalloc: esi saved after empty graph check and reused as TLS base instead of edx
 10157110  open  layout: the original splits the rebuild and mask loops into cold blocks and uses three stack words; the build keeps them inline
 1016bfb0  open  layout: most of the opcode tests live in the original's cold blocks; the build keeps them in the main line

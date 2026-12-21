@@ -72,7 +72,7 @@ int WpaSymIsListMember(tagBESYMLIST *list, tagSYM *sym)
     return 0;
 }
 
-// @ 0x101b3ef0 open layout: the successful return at 0x102c2f0e is outside the recorded function; forcing 0,3,4,6,7,1,2/5 produces an extra cold piece
+// @ 0x101b3ef0 open 100% layout: 0,3,4,6,7,1,2/5 splits the four-byte success return at 0x102c2f0e, assigned to SymIsEHCondVar
 int WpaSymbolIsListMember(tagSYMLIST *list, tagSYMBOL *symbol)
 {
     for (; list; list = list->next)
