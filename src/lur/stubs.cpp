@@ -13,7 +13,6 @@ Tuple *__fastcall DisamFinalValue() { return 0; }
 int __fastcall DisamParseMultTerms(Tuple *a, Tuple *b) { return 0; }
 // @ 0x101d1f80 open  other: not attempted yet
 int __fastcall LurClassifyDoWhile(tagLOOP *loop, __int64 a, __int64 b, __int64 c) { return 0; }
-// @ 0x101d20a0 open  other: not attempted yet
 int __fastcall LurDefPulled(Tuple *t) { return 0; }
 // @ 0x101d2100 open  other: not attempted yet
 Tuple *__fastcall LurDeriveInitial(tagLOOP *l, Tuple *t, __int64 *q, Tuple **r, int *s, int h) { return 0; }

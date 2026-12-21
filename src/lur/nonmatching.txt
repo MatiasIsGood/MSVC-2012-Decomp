@@ -64,7 +64,7 @@
 101d1dd0  open  other: not attempted yet
 101d1e80  open  other: not attempted yet
 101d1f80  open  other: not attempted yet
-101d20a0  open  other: not attempted yet
+101d20a0  open  93% regalloc: prologue assigns teb/tls_index/count/def/i to different registers
 101d2100  open  other: not attempted yet
 101d2380  open  94% frame: four-byte padding and different operand walk registers
 101d2640  open  other: not attempted yet
