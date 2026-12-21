@@ -1,15 +1,17 @@
-// Liveness helpers of the global-register pass.
 #include "internal.h"
 
-extern __declspec(thread) int tls_index;
 extern __declspec(thread) int tls_dd08;
 
-// @ 0x101c3a60 open regalloc: the build re-zeroes the return and shifts the TLS load past the callee-saved pushes
+struct tagBLOCK {
+    char pad_0[0xd0];
+    __int64 field_d0;
+};
+
+// Double the bits without signed overflow, then compare signed high halves.
+// @ 0x101c3a60 exact
 int ShouldExtendLiveness(tagBLOCK *a, tagBLOCK *b)
 {
-    if (!tls_dd08)
+    if (tls_dd08 && (__int64)((unsigned __int64)a->field_d0 * 2) < b->field_d0)
         return 0;
-    unsigned long long x = *(unsigned long long *)((char *)a + 0xd0);
-    unsigned long long y = *(unsigned long long *)((char *)b + 0xd0);
-    return (x << 1) < y;
+    return 1;
 }
