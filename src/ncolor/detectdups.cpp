@@ -1,65 +1,68 @@
-// Detecting duplicate spills and renaming the candidates when it is safe.
-#include "fleet/tuple_s003.h"
-
-extern "C" int __tls_index;
-extern "C" int FWvmSafe;
-
-extern __declspec(thread) char *tls_dcf4;
-extern __declspec(thread) void *tls_11534;
-extern __declspec(thread) unsigned tls_f6c8;
-extern __declspec(thread) void *tls_f6cc;
-
+// Clear duplicate-spill state on every applicable symbol in each allocation block.
 struct tagFUNC;
-
-void __fastcall NColDdsDetermineCandidatePairs(tagFUNC *);
-void __fastcall NColDdsCalcGenKill(tagFUNC *);
-void __fastcall NColDdsPropagateLiveness(tagFUNC *);
-void __fastcall NColDdsVerifyLegalRenames(tagFUNC *);
-int __fastcall NColDdsRemaining(void);
-void __fastcall NColDdsRenameCandidates(tagFUNC *);
-
-struct Node {
-    Node *next;                                         // 0
-    char pad[4];
-    char *begin;                                        // 8
-    char *end;                                          // c
-    char pad2[0x2c];
-    unsigned field_38;
-    unsigned field_3c;
-    unsigned field_40;
-    unsigned field_44;
+struct Symbol {
+    char pad_0[8];
+    unsigned char kind;
+    char pad_9[0x2f];
+    unsigned field_38, field_3c, field_40, field_44;
+    char pad_48[0x1c];
 };
+struct SymbolBlock {
+    SymbolBlock *next;
+    Symbol *end;
+    int field_8;
+    Symbol entries[1];
+};
+struct SymbolTable {
+    char pad_0[0x10];
+    SymbolBlock *blocks;
+};
+struct Pair {
+    Pair *next;
+    int field_4, field_8;
+};
+struct State {
+    char pad_0[0xdcf4];
+    int enabled;
+    char pad_dcf8[0xf6bc - 0xdcf8];
+    Pair head;
+    unsigned count;
+    Pair *tail;
+    char pad_f6d0[0x11534 - 0xf6d0];
+    SymbolTable *symbols;
+};
+extern __declspec(thread) State tls_0;
+class ValidateNoWorkerWrite;
+template<class T, class Policy> class AccessControlled { public: T value; };
+extern AccessControlled<int, ValidateNoWorkerWrite> FWvmSafe;
 
-// @ 0x1017a7c0 open regalloc: the original holds the tls block in ebx, the function argument in edi and the list walk in ecx, then tail-calls the rename helper from a cold block; this compiler uses different registers and a plain call and lays the profile-selected cold blocks out inline.
-void __fastcall NColDetectDuplicateSpills(tagFUNC *func)
+void NColDdsDetermineCandidatePairs(tagFUNC *);
+void NColDdsCalcGenKill(tagFUNC *);
+void NColDdsPropagateLiveness(tagFUNC *);
+void NColDdsVerifyLegalRenames(tagFUNC *);
+int NColDdsRemaining();
+void NColDdsRenameCandidates(tagFUNC *);
+
+// @ 0x1017a7c0 forced 0,13,1,2,8,9,10,11,12,3,7,4,6,5; shrinkwrap off
+void NColDetectDuplicateSpills(tagFUNC *func)
 {
-    if (!tls_dcf4)
+    if (!tls_0.enabled || FWvmSafe.value)
         return;
-    if (FWvmSafe)
-        return;
-
-    for (Node *n = *(Node **)((char *)tls_11534 + 0x10); n; ) {
-        Node *p = n->next;
-        if (p) {
-            char *cur = p->begin;
-            if (cur >= p->end)
-                ;
-            else if (*(unsigned char *)(cur + 8) != 0x10)
-                cur += 0x64;
-            p->field_38 = 0;
-            p->field_3c = 0;
-            p->field_40 = 1;
-            p->field_44 = 0;
+    for (SymbolBlock *b = tls_0.symbols->blocks; b; b = b->next) {
+        for (Symbol *s = b->entries; s < b->end; ++s) {
+            if (s->kind == 0x10)
+                continue;
+            s->field_38 = 0;
+            s->field_3c = 0;
+            s->field_40 = 1;
+            s->field_44 = 0;
         }
-        n = p;
     }
-
-    char *list = (char *)&tls_f6c8 - 4;                 // tls_f6bc
-    *(void **)list = 0;
-    tls_f6c8 = 0;
-    tls_f6cc = list;
+    tls_0.head.next = 0;
+    tls_0.count = 0;
+    tls_0.tail = &tls_0.head;
     NColDdsDetermineCandidatePairs(func);
-    if (tls_f6cc != list) {
+    if (tls_0.tail != &tls_0.head) {
         NColDdsCalcGenKill(func);
         NColDdsPropagateLiveness(func);
         NColDdsVerifyLegalRenames(func);

@@ -14,11 +14,15 @@ struct tagHOTZONE {
 };
 tagHOTZONE *NColEnterHotZone(tagHOTZONE *, tagBLOCK *, long);
 
-// @ 0x101a0500 open 89% schedule: frame align on and layout 0,11,1,2,3,4/5,6,7,8,9,10 leave a duplicate parent test in the cold tail; tail recursion also rotates the loop
+// The post-test keeps the parent load at the loop head rather than duplicating it on the cold path.
+// @ 0x101a0500 forced 0,1,11,2,3,4/5,6,7,8,9,10; frame align on
 tagHOTZONE *NColLeaveHotZone(tagHOTZONE *zone, tagBLOCK *last, unsigned weight)
 {
     tagHOTZONE *parent;
-    while ((parent = zone->parent) != 0) {
+    do {
+        parent = zone->parent;
+        if (!parent)
+            break;
         if (weight <= parent->weight)
             break;
         zone = NColEnterHotZone(zone, zone->first, (long)zone->weight);
@@ -29,7 +33,7 @@ tagHOTZONE *NColLeaveHotZone(tagHOTZONE *zone, tagBLOCK *last, unsigned weight)
                 break;
         }
         zone->parent->weight = weight;
-    }
+    } while (zone);
     zone->last = last;
     return parent;
 }

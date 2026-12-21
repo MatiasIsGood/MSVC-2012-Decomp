@@ -70,14 +70,16 @@ int NColLoadCanBeRecalcd(tagNCOLLIFETIME *, tagNCOLLOAD *, unsigned);
 int NColMdCanReplaceCandWithMemWithAlignment(Tuple *, tagSYM *, unsigned long);
 
 // What the uses in [first, last] gain from a register; *possible is 0 when one of them cannot do without.
-// @ 0x100c7580 open 88% frame: every instruction is there; the original pads the frame by 4 bytes for 8-byte alignment (docs/codegen.md), which moves the locals, and has other block order
+// @ 0x100c7580 forced 0,1,2,3,4,5,6,7,8,9,11,12,13,14,16,15,10~; frame align pad
 int NColBenefitOfUsesInRange(tagNCOLUSEBENEFITS *use, unsigned first, unsigned last, int *possible,
                              tagNCOLLIFETIME *life)
 {
     tagNCOLLOAD load;
     if (life)
         memset(&load, 0, sizeof(load));
-    *possible = 1;
+    // The caller supplies a separate status flag. A local qualifier lets the speed load pass the store.
+    int *__restrict out = possible;
+    *out = 1;
     int total = 0;
     int speed = tls_dd08;
     for (; use; use = use->next) {
@@ -88,7 +90,7 @@ int NColBenefitOfUsesInRange(tagNCOLUSEBENEFITS *use, unsigned first, unsigned l
             break;
         int benefit = use->benefit;
         if (benefit == NEVER) {
-            *possible = 0;
+            *out = 0;
             return NEVER;
         }
         if (speed)
@@ -97,7 +99,7 @@ int NColBenefitOfUsesInRange(tagNCOLUSEBENEFITS *use, unsigned first, unsigned l
         if (life) {
             load.position = position;
             if (!NColLoadCanBeRecalcd(life, &load, life->defs->position)) {
-                *possible = 0;
+                *out = 0;
                 return NEVER;
             }
         }

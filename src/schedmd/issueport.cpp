@@ -13,51 +13,47 @@ struct tagDAGNODE {
     Tuple *atom;                    // 0x1c
 };
 
-// The table pointer lives at thread offset 8 + 0x11cac, i.e. 0x11cb4; the original reaches it by adding 8 to the
-// thread block first.
-struct TlsRest {
-    char pad[0x11cac];
-    void *opInfo;
-};
-extern __declspec(thread) char tls_8[8];
-extern int tls_index;
+// The thread-local decoder and the instruction port table.
+struct OpInfo { int field_0, field_4, ports; };
+struct DecoderState { char pad_0[0x11cac]; OpInfo *opInfo; };
+extern __declspec(thread) DecoderState tls_8;
 
-struct OpInfo {
-    int field_0;
-    int field_4;
-    int field_8;                    // the issue-port description
-};
-
-static __forceinline void *restTable()
+static __forceinline OpInfo *table()
 {
-    TlsRest *rest = (TlsRest *)((char *)tls_8 + 8);
-    return rest->opInfo;
+    // Keep the decoder base separate from the table field, as in fuid.cpp.
+    DecoderState *state = &tls_8;
+    __assume(state != 0);
+    return state->opInfo;
 }
 
-int __fastcall SchmdPortCallbacks(Tuple *atom);
-int __fastcall SchmdHasMemoryAccesses(Tuple *atom, int a, int b);
+static __forceinline int ports(unsigned opcode)
+{
+    unsigned row = opcode * sizeof(OpInfo);
+    return ((OpInfo *)((char *)table() + row))->ports;
+}
 
-// @ 0x10253ab0 open regalloc: the original keeps the opcode in edi and the port in esi, and reaches the table with an explicit add eax,8 before [eax+0x11cac]; ours swaps those two registers and lets the linker fold the 8 into the TLS relocation. The callback path also shares the original's epilogue rather than being a tail call.
+int SchmdPortCallbacks(Tuple *atom);
+int SchmdHasMemoryAccesses(Tuple *atom, int scanDst, int scanSrc);
+
+// @ 0x10253ab0 open 86% schedule: the row multiply precedes the decoder-base add in five lookups. The DAG makes the add wait on the multiply.
 int __fastcall SchmdDagIssuePort(tagDAGNODE *node)
 {
     Tuple *atom = node->atom;
     if (!atom)
         return 0x30;
-    unsigned opcode = (unsigned)atom->opcode;
-    int zero = 0;
-    int desc = opcode < 0x4f5 ? ((OpInfo *)restTable())[opcode].field_8 : zero;
-    if (!desc)
-        return 0x30;
-    int descAgain = opcode < 0x4f5 ? ((OpInfo *)restTable())[opcode].field_8 : zero;
-    if (descAgain & 0x20000)
-        return SchmdPortCallbacks(atom);
-    if (SchmdHasMemoryAccesses(atom, 0, 1)) {
-        int d = opcode < 0x4f5 ? ((OpInfo *)restTable())[opcode].field_8 : zero;
-        if (d & 0xf000) {
-            int d2 = opcode < 0x4f5 ? ((OpInfo *)restTable())[opcode].field_8 : zero;
-            return d2 >> 8;
-        }
+    unsigned opcode = atom->opcode;
+    // The memory path tests both destination and source operands.
+    int port;
+    if (!(opcode < 0x4f5 ? ports(opcode) : 0))
+        port = 0x30;
+    else if ((opcode < 0x4f5 ? ports(opcode) : 0) & 0x20000)
+        port = SchmdPortCallbacks(atom);
+    else {
+        if (SchmdHasMemoryAccesses(atom, 1, 1) && ((opcode < 0x4f5 ? ports(opcode) : 0) & 0xf000))
+            port = (opcode < 0x4f5 ? ports(opcode) : 0) >> 8;
+        else
+            port = opcode < 0x4f5 ? ports(opcode) : 0;
+        port &= 0xf0;
     }
-    int d3 = opcode < 0x4f5 ? ((OpInfo *)restTable())[opcode].field_8 : zero;
-    return d3 & 0xf0;
+    return port;
 }

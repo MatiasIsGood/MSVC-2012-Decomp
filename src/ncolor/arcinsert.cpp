@@ -1,69 +1,63 @@
-// Finding the point at which an arc load has to be inserted.
-#include "fleet/tuple_s003.h"
-
-extern __declspec(thread) void *tls_f64c;
-
-struct tagNCOLLOAD { char pad[0xc]; unsigned from; unsigned to; };
+// Choose the block in which to insert a load for an existing control-flow arc.
+class Tuple;
 struct tagFUNC;
-struct tagBLOCK;
 struct tagSYM;
-struct Arc { char pad[0xc]; Arc *next; };
-struct Block {
-    char pad[8];
-    Arc *arc;
-    char pad2[0xa4];
-    int field_b4;
-    int field_b8;
-    Arc *succ;
+struct tagBLOCK;
+struct tagARC {
+    tagARC *nextOut;
+    tagARC *nextIn;
+    tagBLOCK *source;
+    tagBLOCK *target;
 };
 
-extern "C" {
-    Tuple *__fastcall sub_1019dbb0(tagBLOCK *);                                             // NColGetBlockLoadPosition
-    char __fastcall sub_1019dbe0(tagSYM *, tagBLOCK *);                                     // NColMdRequiresSingleSuccAirlock
-    tagBLOCK *__fastcall sub_100471f0(tagFUNC *, Arc *, tagBLOCK *, tagBLOCK *);            // FgInsertAirlockBlock
-    Tuple *__fastcall sub_10222200(tagBLOCK *);                                             // NColGetBlockLoadPositionStart
-}
+struct tagBLOCK {
+    char pad_0[8];
+    tagARC *pred;
+    tagARC *succ;
+    char pad_10[0xa8];
+    int number;
+};
 
-// @ 0x1019db00 open layout: the original tests the single-successor airlock case first and keeps the rare "no arc" path in a cold block at 0x102d0570; this compiler falls through into that path and keeps the candidate blocks in different registers.
+struct tagNCOLLOAD {
+    char pad_0[0xc];
+    unsigned from;
+    unsigned to;
+};
+
+extern __declspec(thread) tagBLOCK **tls_f64c;
+Tuple *NColGetBlockLoadPosition(tagBLOCK *);
+unsigned char NColMdRequiresSingleSuccAirlock(tagSYM *, tagBLOCK *);
+tagBLOCK *FgInsertAirlockBlock(tagFUNC *, tagARC *, tagBLOCK *, tagBLOCK *);
+Tuple *NColGetBlockLoadPositionStart(tagBLOCK *);
+
+// @ 0x1019db00 open 90% regalloc: the original reads both block indices before the TLS table. The source returns null for a missing outgoing arc instead of using an unset candidate.
 Tuple *__fastcall NColGetArcInsertPoint(tagNCOLLOAD *load, tagFUNC *func, tagBLOCK **out, tagSYM *sym)
 {
-    void **arr = (void **)tls_f64c;
-    tagBLOCK *from = (tagBLOCK *)arr[load->from];
-    tagBLOCK *to = (tagBLOCK *)arr[load->to];
-    Arc *arc = ((Block *)from)->succ;
-
-    if (!arc || *(void **)arc) {
-        Block *tb = (Block *)to;
-        if (!tb->arc)
-            return sub_10222200(to);
-        if (!tb->arc->next) {
-            *out = to;
-            return sub_10222200(to);
-        }
-        if (!arc)
-            return 0;
-        Arc *s = (Arc *)((char *)arc + 0xc);
-        if (s != tb->arc) {
-            while (s) {
-                Block *sb = (Block *)((char *)s - 0xc);
-                if (sb->field_b8 < 0 && ((Block *)sb->succ)->succ == tb->arc) {
-                    to = (tagBLOCK *)sub_100471f0(func, s, to, from);
-                    *out = to;
-                    return sub_1019dbb0(to);
-                }
-                s = s->next;
-                if (!s)
-                    return 0;
-            }
-            return 0;
-        }
-        to = (tagBLOCK *)sub_100471f0(func, arc, to, from);
+    tagBLOCK *from = tls_f64c[load->from];
+    tagBLOCK *to = tls_f64c[load->to];
+    tagARC *arc = from->succ;
+    if (arc && !arc->nextOut && !NColMdRequiresSingleSuccAirlock(sym, from)) {
+        *out = from;
+        return NColGetBlockLoadPosition(from);
+    }
+    if (to->pred && !to->pred->nextIn) {
         *out = to;
-        return sub_1019dbb0(to);
+        return NColGetBlockLoadPositionStart(to);
     }
 
-    if (sub_1019dbe0(sym, from))
+    // A valid request names an existing arc out of the source block.
+    if (!arc)
         return 0;
-    *out = from;
-    return sub_1019dbb0(from);
+    tagBLOCK *candidate;
+    for (; arc; arc = arc->nextOut) {
+        candidate = arc->target;
+        if (candidate == to)
+            break;
+        if (candidate->number < 0 && candidate->succ->target == to)
+            break;
+    }
+    if (candidate == to)
+        candidate = FgInsertAirlockBlock(func, arc, from, to);
+    *out = candidate;
+    return NColGetBlockLoadPosition(candidate);
 }

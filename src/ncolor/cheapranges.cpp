@@ -1,56 +1,50 @@
-// Cheap conversion of one range array to minimal tuple regions.
-#include "fleet/tuple_s003.h"
-
 struct tagNCOLTUPRGN {
-    tagNCOLTUPRGN *prev;                            // 0
-    tagNCOLTUPRGN *next;                            // 4
-    unsigned start;                                 // 8
-    unsigned end;                                   // c
+    tagNCOLTUPRGN *next, *prev;
+    unsigned start, end;
 };
-struct Entry {
-    char pad[8];                                    // 0
-    unsigned start;                                 // 8
-    unsigned end;                                   // c
-    unsigned count;                                 // 0x10
-    char pad2[4];                                   // 0x14
+struct tagNCOLRANGE {
+    char pad_0[8];
+    unsigned start, end;
+    unsigned count;
+    int field_14;
 };
-struct tagNCOLRANGE { Entry entries[1]; };
+char *getmem(unsigned, unsigned);
 
-extern "C" char *__fastcall getmem(unsigned, unsigned);
-
-// @ 0x100c9200 open regalloc: the original keeps the running entry pointer in ecx (using [ecx+0x10] for count) and saves ebx in the prologue; this compiler tracks the address of count in eax and defers the push of ebx to the cold second branch, and inverts the out-of-line list-link branch.
-tagNCOLTUPRGN *__fastcall NColCheapRangesToMinTupleRegions(tagNCOLRANGE *r, int n, int p3)
+// @ 0x100c9200 open 94% regalloc: the signed loop matches the nonpositive-count exit, but the build advances the address of count in eax and saves ebx late
+tagNCOLTUPRGN *NColCheapRangesToMinTupleRegions(tagNCOLRANGE *ranges, int n, int one)
 {
-    if (p3) {
+    if (one) {
         unsigned count = 0;
-        Entry *e = (Entry *)r;
-        Entry *last = 0;
-        for (int i = n; i; i--, e++) {
-            if (e->count > count) {
-                count = e->count;
-                last = e;
-            }
+        tagNCOLRANGE *best = 0;
+        if (n > 0) {
+            do {
+                if (ranges->count > count) {
+                    count = ranges->count;
+                    best = ranges;
+                }
+                ++ranges;
+            } while (--n);
         }
-        if (!last)
+        if (!best)
             return 0;
-        tagNCOLTUPRGN *node = (tagNCOLTUPRGN *)getmem(8, 0x10);
-        node->start = last->start;
-        node->end = last->end;
-        return node;
+        tagNCOLTUPRGN *r = (tagNCOLTUPRGN *)getmem(8, sizeof(tagNCOLTUPRGN));
+        r->start = best->start;
+        r->end = best->end;
+        return r;
     }
-    tagNCOLTUPRGN *prev = 0;
-    for (int i = n - 1; i >= 0; i--) {
-        Entry *e = &r->entries[i];
-        if (!e->count)
+
+    tagNCOLTUPRGN *head = 0;
+    for (int i = n - 1; i >= 0; --i) {
+        if (!ranges[i].count)
             continue;
-        tagNCOLTUPRGN *node = (tagNCOLTUPRGN *)getmem(8, 0x10);
-        node->start = e->start;
-        node->end = e->end;
-        if (prev) {
-            prev->next = node;
-            node->prev = prev;
+        tagNCOLTUPRGN *r = (tagNCOLTUPRGN *)getmem(8, sizeof(tagNCOLTUPRGN));
+        r->start = ranges[i].start;
+        r->end = ranges[i].end;
+        if (head) {
+            head->prev = r;
+            r->next = head;
         }
-        prev = node;
+        head = r;
     }
-    return prev;
+    return head;
 }

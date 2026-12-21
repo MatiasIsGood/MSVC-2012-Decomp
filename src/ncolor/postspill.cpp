@@ -1,36 +1,38 @@
-// The per-physical-register fixups after spilling.
-#include "fleet/tuple_s003.h"
+// build: /O2
+// Check each allocatable physical register once, using its canonical XMM mapping.
+struct tagSYM {
+    char pad_0[0x20];
+    unsigned index;
+    char pad_24[0x40];
+};
+extern const unsigned long RegAttrib[];
+struct State {
+    char pad_0[0xdd08];
+    int field_dd08;
+    char pad_dd0c[0xf6d0 - 0xdd0c];
+    int *costs;
+    char pad_f6d4[0x113f4 - 0xf6d4];
+    tagSYM *registers;
+};
+extern __declspec(thread) State tls_0;
 
-extern "C" int __tls_index;
-extern "C" unsigned char RegAttrib[];
-extern __declspec(thread) unsigned char *tls_113f4;
-extern __declspec(thread) unsigned *tls_f6d0;
-extern __declspec(thread) int tls_dd08;
+tagSYM *MscGetCorrespondingXMMRegister(tagSYM *, int);
+void NColSpillAllocatedReg(tagSYM *);
 
-extern "C" {
-    void *__fastcall sub_1006d040(void *, void *);     // MscGetCorrespondingXMMRegister
-    void __fastcall sub_100ca950(void *);              // NColSpillAllocatedReg
-}
-
-// @ 0x1006cfa0 open regalloc: the original aligns esp to 8 and pushes ecx in the prologue, keeps the loop index in esi as a byte offset into the symbol table and the register number in edi, and splits the cold register-name block out of the function; this compiler uses a plain prologue, recomputes the offset by an imul each iteration, and keeps the block inline.
-void __fastcall NColPostspill(void)
+// @ 0x1006cfa0 open 79% frame: the original aligns esp and pushes ecx, and uses esi for the symbol offset and edi for the cost offset
+void NColPostspill()
 {
-    for (unsigned i = 1; i * 0x64 < 0x8e30; i++) {
-        unsigned reg = i * 4;
-        if (!(RegAttrib[reg] & 1))
+    for (unsigned i = 1; i < 364; ++i) {
+        if (!(RegAttrib[i] & 1))
             continue;
-        void *entry = tls_113f4 + i * 0x64;
-        if (sub_1006d040(entry, 0) != entry)
+        tagSYM *reg = &tls_0.registers[i];
+        if (MscGetCorrespondingXMMRegister(reg, 0) != reg)
             continue;
-        unsigned v = tls_f6d0[i];
-        if (!v || v == 0x7fffffff)
+        int cost = tls_0.costs[i];
+        if (!cost || cost == 0x7fffffff)
             continue;
-        if (!tls_dd08) {
-            if (*(int *)((char *)entry + 0x20) < 0x70)
-                sub_100ca950(entry);
-            continue;
-        }
-        if (v < 3)
-            sub_100ca950(entry);
+        int limit = tls_0.field_dd08 ? 3 : (reg->index < 0x70 ? 10 : 12);
+        if (cost < limit)
+            NColSpillAllocatedReg(reg);
     }
 }

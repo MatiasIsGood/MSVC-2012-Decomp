@@ -1,29 +1,51 @@
-// Problematic hot zones.
-#include "fleet/ncolor_internal_s003.h"
-
-struct tagHOTZONE {
-    tagHOTZONE *left;
-    tagHOTZONE *right;
-    int field_8;
-    int field_c;
-    int field_10;
-    int field_14;
-    unsigned flags1;
-    unsigned flags2;
+// Prune the nested hot zones before testing their parent.
+struct tagHOTZONE;
+struct tagBLOCK {
+    tagBLOCK *prev;
+    char pad_4[0xb0];
+    tagHOTZONE *zone;
 };
-
+struct tagHOTZONE {
+    tagHOTZONE *parent;
+    tagHOTZONE *child;
+    tagHOTZONE *next;
+    tagBLOCK *first, *last;
+    int field_14;
+    __int64 count;
+};
+extern __declspec(thread) tagHOTZONE *tls_f6ac;
 int NColZoneIsProblematic(tagHOTZONE *);
 
-// @ 0x102224a0 open other: partial implementation; the original walks a linked tree of zones and unlinks problematic ones, updating back-pointers through tls_f6ac
+// @ 0x102224a0 exact
 void NColPruneProblematicHotZones(tagHOTZONE *zone)
 {
-    if (!zone)
-        return;
-    NColPruneProblematicHotZones(zone->left);
-    if ((zone->flags1 | zone->flags2) && NColZoneIsProblematic(zone)) {
-        tagHOTZONE *l = zone->left;
-        tagHOTZONE *r = zone->right;
-        if (l)
-            l->left = r;
+    tagHOTZONE *previous = 0;
+    for (; zone; previous = zone, zone = zone->next) {
+        NColPruneProblematicHotZones(zone->child);
+        if (zone->count && NColZoneIsProblematic(zone)) {
+            tagHOTZONE *parent = zone->parent;
+            tagHOTZONE *child = zone->child;
+            while (child) {
+                child->parent = parent;
+                if (!child->next)
+                    break;
+                child = child->next;
+            }
+            // When there are children, bridge the last one to the next sibling.
+            if (child)
+                child->next = zone->next;
+            if (previous)
+                previous->next = zone->child;
+            else if (parent)
+                parent->child = zone->child;
+            else
+                tls_f6ac = zone->child;
+            for (tagBLOCK *b = zone->first; b; b = b->prev) {
+                if (b->zone == zone)
+                    b->zone = parent;
+                if (b == zone->last)
+                    break;
+            }
+        }
     }
 }
