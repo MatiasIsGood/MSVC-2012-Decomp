@@ -18,20 +18,18 @@
 100c65e0  open  regalloc: the original keeps the lifetime's candidate tuple in ebx from the prologue and moves the "src is a coaligned leaf" block to a cold area; this compiler keeps the candidate in edi and inlines that block, and lays the two return-1 paths out differently.
 100c6830  open  91% regalloc: the second argument to NColMdGetSubreg is dead in the original. Forcing that convention alone leaves differences in the reference walk
 100c6940  open  88% regalloc: life stays in ebx and the requested size spills, the failure path also differs
-100c6d40  open  other: the inner loop over the per-physical-register slots and the allocation of a new availability node need the exact record fields before the register choices settle
-100c70b0  open  regalloc: the profiled build keeps the point in edx across NColTupInRegion (lea ecx,[edx+1]) and spills
+100c6e50  open  90% frame: the original spills the thread-local base and next load, and splits the no-reload transfer call into a cold block.
 100c7120  open  85% frame: the original reserves a padding slot. With frame align pad the save of last in ebx and the split of the clamp tests still differ
-100c7470  open  other: the reload of the per-physical-register table and the overlap test decide the loop shape; the range record's fields are not fully known
 100c7580  open  88% frame: every instruction is there; the original pads the frame by 4 bytes for 8-byte alignment (docs/codegen.md), which moves the locals, and has other block order
 100c7640  open  74% layout: whole body; the original tests the two exception flags one at a time and places the try-region check and the defsTracked case out of line (a replayed profile, counts entry=1000 fill, brings it to 626 bytes against 648)
 100c78d0  open  88% regalloc: c2 spills the overlapping register offset into a third local and reloads the TLS base inside the list walk.
+100c7bb0  open  91% regalloc: the original keeps the TLS base in esi and spills the appearance cursor. This build uses a 0x30 frame instead of 0x2c and places the single-block shortcut before the long path.
 100c7f00  open  regalloc: the statements, their order and every load and store compare equal with registers and slots left out; what differs is NColor's region allocation, which the profile's zone weights steer: the original keeps i in edi and p in ebx, spills the TLS base to [ebp-0x14] and lends esi to lo, has 14 frame slots to our 12, and forms no lea of f68c+b*16 in the two fixpoint loops; forcing reg i=edi / p=ebx is refused past their first region (partial covers). The blocks also stand in profile order (rare arms moved after the return).
 100c87f0  open  regalloc: the profiled build keeps the link pointer in esi and the region in edi, with the
 100c8860  open  82% regalloc: range cursor and output index spill differently
-100c8980  open  regalloc: the original keeps the running entry pointer in edx just past the low/high bounds (using [edx-8] and [edx-4]), the list in edi and the accumulated count in ecx, with three stack locals; this compiler spills the list and uses an extra local, and lays the cold "num below low" block out inline.
-100c8a70  open  other: the region-prior walk and the two order comparisons need the region record's exact fields before the register choices settle
-100c8bd0  open  regalloc: the original keeps the first tup bound in edi, the second in a stack local and the running index in esi, with three stack locals; this compiler assigns these to other registers and needs a fourth local, and lays the cold return-1 block out differently.
-100c9060  open  regalloc: the original keeps the result in ebx and the TLS base in edx; the build uses edx and edi, and reserves three stack words instead of five
+100c8a70  open  90% regalloc: the original saves esi after the type test and keeps start in it across three calls. This build saves esi up front, reloads start and uses esi for the register overlap checks.
+100c8ef0  open  88% regalloc: the original keeps the range in edi and its start in ecx. The build uses esi for the range and saves edi after the null check.
+100c9060  open  95% schedule: c2 swaps the base and index in the cluster accesses and reverses the two spill stores. The isolated link also assigns placeholder offsets to the TLS externs and keeps the minimum update inline.
 100c9120  open  regalloc: the original holds the tls block in a stack local, the low bound in edi, the running tup in esi and the candidate region in edx, stepping arr2 by a fixed 0x5b0 stride and reusing the first region across the loop; this compiler assigns these to different registers and needs another local, and lays the cold return blocks out differently under the profile.
 100c9200  open  regalloc: the original keeps the running entry pointer in ecx (using [ecx+0x10] for count) and saves ebx in the prologue; this compiler tracks the address of count in eax and defers the push of ebx to the cold second branch, and inverts the out-of-line list-link branch.
 100c98f0  open  regalloc: the profiled build short-circuits an empty use list at the top, caches the use's

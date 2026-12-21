@@ -1,46 +1,46 @@
-// Whether external flow enters a range of tups.
-#include "fleet/tuple_s003.h"
-
-extern "C" int __tls_index;
-extern __declspec(thread) unsigned *tls_f650;
-extern __declspec(thread) void *tls_f64c[1];
-extern __declspec(thread) char *tls_f648;
-
+// Check the incoming edges of the blocks after the range's entry block.
 struct tagNCOLTUPRGN {
-    tagNCOLTUPRGN *next;                                // 0
-    int field_4;
-    unsigned low;                                       // 8
-    unsigned high;                                      // c
+    tagNCOLTUPRGN *next, *prev;
+    unsigned start, end;
 };
-struct FlowNode { char pad[8]; void *field_8; FlowNode *next; };
-struct Indexed { char pad[0xb8]; unsigned idx; };
-struct BlockEntry { char pad[0x58]; unsigned position; };
+struct tagBLOCK;
+struct tagEDGE {
+    tagEDGE *nextSucc, *nextPred;
+    tagBLOCK *from, *to;
+};
+struct tagBLOCK {
+    char pad[8];
+    tagEDGE *preds;
+    char pad_c[0xac];
+    unsigned cluster;
+};
+struct tagNCOLBLOCKDATA {
+    char pad[0x24];
+    unsigned start;
+    char rest[0xc];
+};
 
-// @ 0x100c8bd0 open regalloc: the original keeps the first tup bound in edi, the second in a stack local and the running index in esi, with three stack locals; this compiler assigns these to other registers and needs a fourth local, and lays the cold return-1 block out differently.
+extern __declspec(thread) tagNCOLBLOCKDATA *tls_f648;
+extern __declspec(thread) unsigned *tls_f650;
+extern __declspec(thread) tagBLOCK **tls_f64c;
+
+// @ 0x100c8bd0 forced 0,15,16,1,2,3,4,5,11,12,13,6,7,8,9,10,14
 int __fastcall NColExternalFlowEntersRange(unsigned lo, unsigned hi, tagNCOLTUPRGN *range)
 {
     unsigned first = tls_f650[lo] + 1;
     unsigned last = tls_f650[hi];
-    if (first > last)
-        return 0;
-    for (unsigned i = first; i <= last; i++) {
-        FlowNode *node = (FlowNode *)tls_f64c[i];
-        if (!node)
-            continue;
-        void *p = node->field_8;
-        if (!p)
-            continue;
-        unsigned idx = ((Indexed *)p)->idx;
-        unsigned pos = ((BlockEntry *)(tls_f648 + idx * 0x34))->position - 1;
-        if (pos >= lo && pos <= hi) {
-            if (node->next)
-                continue;
+    for (unsigned i = first; i <= last; ++i) {
+        for (tagEDGE *edge = tls_f64c[i]->preds; edge; edge = edge->nextPred) {
+            unsigned pos = tls_f648[edge->from->cluster + 1].start - 1;
+            if (pos < lo || pos > hi) {
+                tagNCOLTUPRGN *r = range;
+                for (; r; r = r->next)
+                    if (pos >= r->start && pos <= r->end)
+                        break;
+                if (!r)
+                    return 1;
+            }
         }
-        return 0;
     }
-    if (!range)
-        return 0;
-    if (range->low == 0 && range->high == 0)
-        return 0;
-    return 1;
+    return 0;
 }
