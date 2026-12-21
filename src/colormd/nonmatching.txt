@@ -1,0 +1,2 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100d28a0  open  84% layout: the special opcode and paired-register cases are cold. This build combines the first opcode range and shares an exit.

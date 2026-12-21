@@ -1,7 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10197a70  open  regalloc: the original keeps the bit vector in ecx across SbvFreeList (a callee known not to write ecx, whole-program knowledge); we reload it from memory; the rare free path and the unlink loop are also placed differently
 101b6ad0  open  other: two bit-vector set differences feed a block walk with several symbol-type conditional branches and split-point creation; source shape not yet found
-101b6cd0  open  other: single-block splitting with recursive descent through instruction lists; source shape not yet found
+101b6cd0  open  92% regalloc: the compiler keeps the result in edi instead of a fifth local and merges repeated symbol-kind loads
 101b6f70  open  92% regalloc: constant 0xfff hoisted into edi over the definition chain walk
 101b7520  open  95% regalloc: bv spilled instead of t; extra callee-saved push.
 101b7640  open  other: builds a chain of split globalregs with per-instruction gen/kill recomputation and liveness updates; source shape not yet found
@@ -12,14 +12,13 @@
 101b8990  open  other: flags split appearances across a function's blocks with nested bit-vector walks; source shape not yet found
 101b8c80  open  other: two symbol walks and a scan of a thread-local table of 0x400 entries, with assert paths and conditional clearing of copy properties; source shape not yet found
 101b8e80  open  other: airlock removal walk not reconstructed.
-101b9240  open  other: computes initial split points across a function with a large nested loop structure; source shape not yet found
-101b9970  open  other: inserts additional splits by walking conflict sets across a function; source shape not yet found
-101b9d50  open  other: inserts a single additional split with symbol-specific logic; source shape not yet found
-101ba150  open  93% regalloc: destination and source walks differ in temporary lifetimes and split selection
-101baab0  open  other: recomputes live ranges from def/use chains with conditional branches on symbol types; source shape not yet found
+101b9240  open  95% frame: 0x40 instead of 0x44, with different spills for uses and definitions
+101b9970  open  92% frame: 0x24 instead of 0x1c, with extra spills during the adjacent group searches
+101b9d50  open  94% regalloc: symbol in esi instead of ebx, and the split-exit check keeps the previous tuple in ecx
+101ba150  open  94% regalloc: the destination walk and pressure counters occupy different slots in the same 0x48 frame
 101baf40  open  89% regalloc: block in ebx and removal calls merged
 101bb100  open  other: rewrites split global registers through a block list with complex per-instruction updates; source shape not yet found
 101bb490  open  other: obvious spill scan not reconstructed.
 101bb700  open  95% regalloc: whole body. The bit set (seen) is reloaded into ecx before the backward loop tests its block again in the original, so the two copies of that test merge and the loop ends in a jump to the top; ours reloads it after the test. pickedInstr = 0 goes through eax there and is stored straight to the stack here. 1,300 spellings tried (loop forms, shared operand variable, inline predicates); the inline helper with two returns is worth 23 instructions
-101bc640  open  other: subsumes pseudo-registers through a def list with type-specific branches; source shape not yet found
-101bc990  open  other: attempts to recalculate liveness for a symbol with a long conditional sequence; source shape not yet found
+101bc640  open  92% regalloc: the definition list moves to ecx instead of edi and the frame is 24 bytes instead of 28
+101bc990  open  96% frame: the compiler eliminates the saved appearance mask and uses 40 bytes instead of 48
