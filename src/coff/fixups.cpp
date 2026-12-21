@@ -47,9 +47,14 @@ void coff_fixTokenOffset(unsigned long offset, tagSYMBOL *sym, unsigned char use
     CoffEmitRelocation(sym, offset, coff_fixup_helper(sym, type, useCurrent), type);
 }
 
-// @ 0x100c4b20 open other: the original loads the TLS base before the two fixups even though neither uses it
+// @ 0x100c4b20 exact
 void coff_fixfaroffset48(unsigned long offset, tagSYMBOL *sym)
 {
-    coff_fixup(offset, sym, 0xb);     // SECREL: 32-bit section-relative offset
-    coff_fixup(offset + 4, sym, 0xa); // SECTION: 16-bit section number
+    if (tls_850) {
+        coff_fixup(offset, sym, 0xb);     // SECREL: 32-bit section-relative offset
+        coff_fixup(offset + 4, sym, 0xa); // SECTION: 16-bit section number
+    } else {
+        coff_fixup(offset, sym, 0xb);
+        coff_fixup(offset + 4, sym, 0xa);
+    }
 }

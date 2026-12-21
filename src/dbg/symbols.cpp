@@ -74,17 +74,18 @@ void DebugSSymbols::db_inlineSite(tagLOCBLK *block, CodeViewInfo::BinaryAnnotati
     buffer.sub_100fe480(ann->field_20, len);
 }
 
-// @ 0x101bec10 open frame: the original saves ecx in the prologue and uses lea for the second length
+struct AnnotationBuffer {
+    void sub_10119070(const unsigned char *, unsigned); // Array<unsigned char, 0x400, PooledMemoryAllocator<0>>::Append
+};
+
+// @ 0x101bec10 forced frame align pad
+#pragma intrinsic(strlen)
 void DebugSSymbols::db_annotation(tagSYMBOL *sym)
 {
     unsigned total = 0xa;
     unsigned count = 0;
     for (BioAnnNode *node = sym->field_10; node; node = node->next) {
-        char *p = node->name;
-        char *q = p + 1;
-        char c;
-        do { c = *p++; } while (c);
-        total += p - q + 1;
+        total += (unsigned)strlen(node->name) + 1;
         ++count;
     }
     buffer.sub_1011a540(total);
@@ -94,14 +95,10 @@ void DebugSSymbols::db_annotation(tagSYMBOL *sym)
     buffer.sub_1011a540(0);
     buffer.sub_1011a540(count);
     for (BioAnnNode *node = sym->field_10; node; node = node->next) {
-        char *p = node->name;
-        char *q = p + 1;
-        char c;
-        do { c = *p++; } while (c);
-        unsigned n = p - q;
-        buffer.sub_100fe480((const unsigned char *)node->name, n + 1);
+        ((AnnotationBuffer *)&buffer)->sub_10119070((const unsigned char *)node->name, (unsigned)strlen(node->name) + 1);
     }
 }
+#pragma function(strlen)
 
 // @ 0x101beeb0 open regalloc: the original keeps the symbol in ebx and the name in the dead argument slot
 void DebugSSymbols::db_regsym(tagSYMBOL *sym)

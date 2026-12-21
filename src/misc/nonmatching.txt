@@ -8,7 +8,6 @@
 101505c0  open  94% regalloc: whole body; original keeps symbol in edx across IsStringLiteral and loads bytes before the null checks without pushing edi
 1016d460  open  95% frame: even with dead=3 for MscCollectRegsKilledByInstr and dead=0 for CanWriteRealValue, the setter holds the node across the guard and spills regs, moving call to -8
 1016d510  open  97% frame: passing the status address requires ebp; LTCG drops it but also removes the original spare word
-1016d9d0  open  94% schedule: both deadParamMap calls use add ecx, 0x50 instead of lea even with speed on
 1016e290  open  87% frame: whole body; original checks kind via bitmask (1<<kind)&6, reserves two push ecx frame slots with leave, and stores t->offset to [ebp-4] before MakeIndir
 10171b90  open  88% frame: whole body; original saves esi after the early null/align exit and places the kind==6 check after kind==2
 10193300  open  81% regalloc: spilling def with last in esi, sym in edi and frame padding recovers the frame; the kind mask uses test al and the opcode is cached in a register

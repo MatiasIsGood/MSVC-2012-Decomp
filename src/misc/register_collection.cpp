@@ -43,16 +43,21 @@ struct tagSYM {
     RegisterInfo *reg;
 };
 
-// @ 0x1016d9d0 open 94% schedule: both deadParamMap calls use add ecx, 0x50 instead of lea even with speed on
+// @ 0x1016d9d0 forced 0,2,3,4,5,6,8,9,10,7,1
 int MscParamIsDead(Tuple *call, int index)
 {
     if (index >= 32)
         return 0;
     tagSYMBOL *sym = Tuple::GetCallFeSym(call);
-    if (sym && sym->kind == 4 && (sym->flags3b & 0x8000) &&
-        (sym->node->info.get_deadParamMap() & 1) &&
-        !(sym->node->info.get_deadParamMap() & (1u << index)))
-        return 1;
+    if (sym && sym->kind == 4 && (sym->flags3b & 0x8000)) {
+        // Holding sym->node in a local before each member call keeps lea ecx, [ecx + 0x50] instead of add.
+        tagCALLGRAPHNODE *node = sym->node;
+        if (node->info.get_deadParamMap() & 1) {
+            tagCALLGRAPHNODE *node2 = sym->node;
+            if (!(node2->info.get_deadParamMap() & (1u << index)))
+                return 1;
+        }
+    }
     return 0;
 }
 

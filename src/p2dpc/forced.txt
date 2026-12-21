@@ -39,6 +39,7 @@ p2dpc/getmodulename.cpp  ?GetModuleName@callStubInfo@@QAEPAGXZ  102341d0  frame 
 p2dpc/size.cpp  ?GetSymHLSLArraySize@DPCCodeEmitter@@KIIPAUtagSYM@@@Z  10234330  counts entry=1 fill; speed off
 p2dpc/points_to_s015.cpp  ?SetAddrOf@PointsToAnalysis@@CIXPAUtagSYM@@PATAddrOf@1@T31@@Z  10236ca0  0,1,2,3; codemotion L5 off
 p2dpc/setcurrent.cpp  ?SetCurrentTuple@DPCCodeEmitter@@IAEXPAVTuple@@@Z  10236cd0  frame align pad
+p2dpc/starttuple.cpp  ?StartTuple@TupleToHLSLCodeSegLocMap@@QAEXPAVTuple@@IFII@Z  10237160  frame align pad
 p2dpc/multidep.cpp  ?TrackMultiDep@PointsToAnalysis@@AAEHPAUtagSYM@@0@Z  10237230  frame align pad
 p2dpc/points.cpp  ?TrackSym@PointsToAnalysis@@AAEXPAUtagSYM@@@Z  10237290  frame align pad
 p2dpc/use.cpp  ?UseArray@DPCCodeEmitter@@KIHPAUtagSYM@@@Z  102372d0  prio _sym$1 first

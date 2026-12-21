@@ -88,7 +88,7 @@ void Tuple::RemoveFromBranchList(Tuple *label, Tuple *branch)
     --((tagSYMBOL *)label->field_2c)->branchCount;
 }
 
-// @ 0x10048ab0 open 100% inline: MakeLabelRef still gets a zero in edx and ebx is saved only on the ordinary branch path
+// @ 0x10048ab0 forced 0,2,3,4,5,6,7,1; frame align pad; conv ?MakeLabelRef@Tuple@@SIPAV1@PAV1@H@Z dead=1
 void Tuple::ReplaceBranchTarget(Tuple *branch, Tuple *target, int index)
 {
     if (branch->kind != 0x11) {

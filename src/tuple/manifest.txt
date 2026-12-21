@@ -46,6 +46,7 @@ tuple/splice.cpp  ?GetListHead@Tuple@@SIPAV1@PAV1@@Z  101a85e0  /Ob1
 tuple/maketmpcall.cpp  ?MakeTmpCall@Tuple@@SIPAV1@KVTupleType@@PAV1@EP6IX11@Z1@Z  101ac330
 tuple/edits.cpp  ?SetLinenumbers@Tuple@@SIXPAV1@0@Z  101ac470
 tuple/hash.cpp  ?RefTIHashTabFunc@@YIKK@Z  101e7310
+tuple/ieee.cpp  ?CallHasIEEE@Tuple@@SIHPAV1@@Z  101e7350
 tuple/cmpinstrs.cpp  ?CmpInstrsRename@Tuple@@SIHPAV1@0@Z  101e73a0
 tuple/copy.cpp  ?CopyList@Tuple@@SIPAV1@PAV1@@Z  101e73e0
 tuple/ops.cpp  ?FindAnAdjacentLabel@Tuple@@SIPAV1@PAV1@@Z  101e7490

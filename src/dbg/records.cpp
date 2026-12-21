@@ -88,19 +88,19 @@ void DebugSSymbols::db_typedef(tagSYMBOL *symbol)
     bytes.Append((const unsigned char *)name, length);
 }
 
-// @ 0x100ffa70 open 92% regalloc: old flags reloaded from the symbol instead of ecx, and esi saved only on the patch path
+// @ 0x100ffa70 forced 0,1,2,5,3,4; shrinkwrap off; conv @DbgGetDebugSSectionForSymbol@8 dead=1
 void DebugSSymbols::db_frameproc_update(tagSYMBOL *symbol)
 {
     if ((symbol->attributes & 0x8000) && symbol->frameOffset) {
-        unsigned old = symbol->frameFlags;
-        if (symbol->flags8d & 1) {
-            unsigned flags = old | 0x800;
-            if (flags != old) {
-                tagSYMBOL *section = DbgGetDebugSSectionForSymbol(symbol, 0);
-                unsigned entry;
-                DATABUF *buffer = DATABUF::FindByEntry(section, symbol, &entry);
-                buffer->Patch(section, (const char *)&flags, sizeof(flags), symbol->frameOffset, entry);
-            }
+        unsigned flags = symbol->frameFlags;
+        unsigned old = flags;
+        if (symbol->flags8d & 1)
+            flags |= 0x800;
+        if (flags != old) {
+            tagSYMBOL *section = DbgGetDebugSSectionForSymbol(symbol, 0);
+            unsigned entry;
+            DATABUF *buffer = DATABUF::FindByEntry(section, symbol, &entry);
+            buffer->Patch(section, (const char *)&flags, sizeof(flags), symbol->frameOffset, entry);
         }
     }
 }

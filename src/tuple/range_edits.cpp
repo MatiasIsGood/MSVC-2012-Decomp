@@ -1,11 +1,11 @@
 // build: ltcg /Ob1
 #include "operand_lists.h"
 
-// @ 0x1004b660 open 96% inline: CopyOneUnique ignores its second argument in the original; both calls here clear edx
+// @ 0x1004b660 forced 0,1,2,3,5,4; conv ?CopyOneUnique@Tuple@@SIPAV1@PAV1@0@Z dead=1
 Tuple *Tuple::CopyUniqueTupleList(Tuple *list, Tuple **last)
 {
-    Tuple *head = CopyOneUnique(list, 0);
-    Tuple *tail = head;
+    Tuple *tail = CopyOneUnique(list, 0);
+    Tuple *head = tail;
     for (list = list->next; list; list = list->next) {
         Tuple *copy = CopyOneUnique(list, 0);
         tail->next = copy;

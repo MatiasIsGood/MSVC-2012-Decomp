@@ -1,3 +1,4 @@
+// build: /O2
 #include "storage.h"
 
 struct ThreadState {
@@ -6,14 +7,20 @@ struct ThreadState {
 };
 extern __declspec(thread) ThreadState tls_8;
 
-// @ 0x10126710 open 52% regalloc: the original computes the indexed offset separately from the TLS base; speed:on still combines them
+static __forceinline ThreadState *getState()
+{
+    ThreadState *s = &tls_8;
+    __assume(s != 0);
+    return s;
+}
+
+// @ 0x10126710 exact
 tagBV *BvAllocPbv(tagMEMPOOL pool)
 {
-    ThreadState *state = &tls_8;
-    tagBV *bv = state->vectors[pool];
+    tagBV *bv = getState()->vectors[pool];
     if (!bv)
         return (tagBV *)getmem(pool, sizeof(tagBV));
-    state->vectors[pool] = bv->nextFree;
+    getState()->vectors[pool] = bv->nextFree;
     bv->head = 0;
     return bv;
 }

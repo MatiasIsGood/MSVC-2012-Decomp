@@ -1,13 +1,43 @@
 // Inserting moves that bring a memory operand into (or out of) a physical register.
-#include "tuple.h"
-#include "sym.h"
+struct tagSYM;
+struct tagREGION;
+
+class TupleType {
+public:
+    unsigned bits;
+    TupleType() : bits(0) {}
+    TupleType(const TupleType &other) : bits(other.bits) {}
+};
+
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    int opcode;
+    unsigned char kind;
+    unsigned char flags;
+    unsigned char field_e;
+    unsigned char condition;
+    TupleType type;
+    int field_14;
+    Tuple *prev;
+    void *block;
+    unsigned short line;
+    unsigned short field_22;
+
+    void set_region(tagREGION *);
+    static void InsertBefore(Tuple *, Tuple *);
+    static void InsertAfter(Tuple *, Tuple *);
+    static Tuple *MakeReg(unsigned long, TupleType, tagSYM *, tagSYM *);
+    static Tuple *MakeUnary(unsigned long, TupleType, Tuple *, Tuple *, void (*)(Tuple *, Tuple *), Tuple *);
+    static int HasVolatile(Tuple *);
+    static Tuple *Volatilize(Tuple *, int);
+};
 
 unsigned long MapOpcode(unsigned long op);
 unsigned long LoMOVorLEA(Tuple *t);
-unsigned HasVolatile(Tuple *t);
-void Volatilize(Tuple *t, void *extra);
 
-// @ 0x1004d640 open frame: the original reserves a dead 4-byte stack slot (push ecx / pop ecx) and keeps the volatile branch in a cold piece; this build has neither, 124 bytes instead of 119
+// @ 0x1004d640 forced 0,2/1; frame align pad
 void __fastcall NColMdInsertMemOprLoad(Tuple *instr, Tuple *mem, tagSYM *sym, tagSYM *physreg)
 {
     TupleType ty = mem->type;
@@ -15,15 +45,14 @@ void __fastcall NColMdInsertMemOprLoad(Tuple *instr, Tuple *mem, tagSYM *sym, ta
                                   Tuple::MakeReg(0x4fb, ty, sym, physreg),
                                   mem,
                                   Tuple::InsertBefore, instr);
-    if (!HasVolatile(mem))
-        mov->opcode = MapOpcode(LoMOVorLEA(mem));
-    else
-        Volatilize(mov, 0);
+    if (Tuple::HasVolatile(mem))
+        Tuple::Volatilize(mov, 0);
+    mov->opcode = MapOpcode(LoMOVorLEA(mem));
     mov->set_region((tagREGION *)instr->block);
     mov->line = instr->line;
 }
 
-// @ 0x101ab7e0 open frame: the original reserves a dead 4-byte stack slot (push ecx / pop ecx) and keeps the volatile branch in a cold piece; this build has neither, 124 bytes instead of 119
+// @ 0x101ab7e0 forced 0,2/1; frame align pad
 void __fastcall NColMdInsertMemOprStore(Tuple *instr, Tuple *mem, tagSYM *sym, tagSYM *physreg)
 {
     TupleType ty = mem->type;
@@ -31,10 +60,9 @@ void __fastcall NColMdInsertMemOprStore(Tuple *instr, Tuple *mem, tagSYM *sym, t
                                   mem,
                                   Tuple::MakeReg(0x4fb, ty, sym, physreg),
                                   Tuple::InsertAfter, instr);
-    if (!HasVolatile(mem))
-        mov->opcode = MapOpcode(LoMOVorLEA(mem));
-    else
-        Volatilize(mov, 0);
+    if (Tuple::HasVolatile(mem))
+        Tuple::Volatilize(mov, 0);
+    mov->opcode = MapOpcode(LoMOVorLEA(mem));
     mov->set_region((tagREGION *)instr->block);
     mov->line = instr->line;
 }

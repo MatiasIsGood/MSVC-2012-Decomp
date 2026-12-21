@@ -7,9 +7,11 @@ tuple/instruction_nodes.cpp  ?MakeUserAddr@Tuple@@SIPAV1@PAUtagSYMBOL@@@Z  10048
 tuple/leaf_constructors.cpp  ?MakeCaseListNext@Tuple@@SIPAV1@PAV1@0JJ0@Z  10048190  0,1,3/2
 tuple/navigation.cpp  ?FindNextInstrBB@Tuple@@SIPAV1@PAV1@@Z  100482e0  0,4,1,6,2,3,5
 tuple/edits.cpp  ?InvertCBranch@Tuple@@SIXPAV1@@Z  10048300  0,2,1
+tuple/label_flow.cpp  ?ReplaceBranchTarget@Tuple@@SIXPAV1@0H@Z  10048ab0  0,2,3,4,5,6,7,1; frame align pad; conv ?MakeLabelRef@Tuple@@SIPAV1@PAV1@H@Z dead=1
 tuple/branch_nodes.cpp  ?AddToBranchList@Tuple@@SIPAV1@PAV1@0@Z  10048b60  0,1,3,4,6,5,2; frame align pad
 tuple/leaf_constructors.cpp  ?MakeLabelRef@Tuple@@SIPAV1@PAV1@H@Z  10048be0  0,1,3/2; frame align pad
 tuple/kind_queries.cpp  ?ClearRenameTmpSyms@Tuple@@SIXPAV1@@Z  1004b5f0  0,1,2,3,4,5,6,7,8,9,11,12,10
+tuple/range_edits.cpp  ?CopyUniqueTupleList@Tuple@@SIPAV1@PAV1@PAPAV1@@Z  1004b660  0,1,2,3,5,4; conv ?CopyOneUnique@Tuple@@SIPAV1@PAV1@0@Z dead=1
 tuple/builder_symbols.cpp  ?SetRenameTmpSym@Tuple@@SIPAUtagSYM@@PAU2@@Z  1004b890  0,1,2,3,5,4; frame align pad
 tuple/list_builders.cpp  ?MakeCondSetterList@Tuple@@SIPAV1@PAV1@0@Z  1004b8e0  0,1,3/2; frame align pad
 tuple/operand_lists.cpp  ?RemoveDst@Tuple@@SIXPAV1@0@Z  1004cb70  0,2,3,5,1/4; frame align pad

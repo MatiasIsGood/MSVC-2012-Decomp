@@ -53,19 +53,13 @@
 10233860  open  other: needs the double-use helper and the exact format string
 10233c10  open  regalloc: the original keeps the return buffer in ecx and esi across both branches, this build spills it to a saved register and tail-duplicates the epilogue
 10233c70  open  regalloc: the build uses a different stack frame and spills; the original keeps the string at ebp-0x1c
-102341d0  open  regalloc: original uses ecx/edx for the inline strlen loop; this build uses edx/eax. 90 bytes both, all else matches.
-10234330  open  other: the original keeps idiv for the divide by 4, this compiler always strength-reduces it to shifts
-10234ac0  open  regalloc: the original keeps this in edi, a in edx, b in ecx, i in esi and factors a-b; the build assigns other registers
-102341a0  open  regalloc: the original keeps the opcode in edx, this build spills it to esi across both calls
 10234c90  open  other: large intrinsic switch with exact opcode constants
 10235510  open  schedule: original keeps this in edi and uses fs:[0x2c] TLS access inline; this build uses different registers.
 102356d0  open  other: needs the thread-local list walk and symbol flag updates
 10235be0  open  type: the nested TAddrOf* parameter's tag cannot be reproduced by a C++ declaration
 102368b0  open  other: needs FindDefSym and the exact opcode constants
 10236d50  open  other: needs the ID3D10Blob reflection calls and string globals
-10236ef0  open  81% schedule: TLS reads are ordered fs:[0x2c] then __tls_index in the original, reversed here; the limit compare also uses a register constant.
 10237030  open  83% layout: with FgBuildFlowGraphMinimal dead=1 only the null-fn branch differs; the original jumps to 0x102370e4 past the assert line load, while the TLS check jumps to 0x102370df
-10237160  open  regalloc: original keeps curTuple in ecx with push/pop save; this build uses eax. 91 vs 95 bytes, logic and offsets match.
 102371c0  open  98% layout: with the order 0,1,2,3,4,7,8,9,10,5,6 forced only the prologue push of ebx differs (this build delays it into block 7, codegen.md Open)
 10237300  open  other: needs the thread-local symbol flags and their exact offsets
 10237ac0  open  92% frame: original aligns esp and spills the opcode above the saved registers

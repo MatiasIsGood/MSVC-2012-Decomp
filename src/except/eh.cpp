@@ -27,24 +27,21 @@ tagSEHINFO *__fastcall find_ti(tagSEHINFO *info, int key);
 extern "C" void * __cdecl memset(void *, int, unsigned);
 extern __declspec(thread) tagSEHINFO *tls_dbf4;
 
-// @ 0x10225bc0 open
-// regalloc: the original keeps tls_index in ebx (push ebx/pop ebx) and lays out
-// the find_ti result check as `jne body; jmp end`; ours uses ecx and one branch.
+// @ 0x10225bc0 forced frame align pad
 void __fastcall SehSymAddFilterDef(tagSYM *sym)
 {
-    tagSEHINFO *info = current_try();
-    if (!info)
-        return;
-    if (info->opcode != 0x571 && info->opcode != 0x56f)
-        info = find_ti(tls_dbf4, info->field_14);
-    if (info) {
-        if (!info->filters) {
-            info->filters = (sehSymFilterDefTab *)getmem(8, 0x40);
-            memset(info->filters, 0, 0x40);
+    for (tagSEHINFO *info = current_try(); info; info = find_ti(tls_dbf4, info->field_14)) {
+        if (info->opcode == 0x571 || info->opcode == 0x56f) {
+            if (!info->filters) {
+                info->filters = (sehSymFilterDefTab *)getmem(8, 0x40);
+                memset(info->filters, 0, 0x40);
+            }
+            if (!SehSymLook(info->filters, sym->field_20)) {
+                SehSymPutSym(info->filters, sym);
+                ((SymFlags *)sym)->flags |= 0x4;
+            }
+            break;
         }
-        if (!SehSymLook(info->filters, sym->field_20))
-            SehSymPutSym(info->filters, sym);
-        ((SymFlags *)sym)->flags |= 0x4;
     }
 }
 
