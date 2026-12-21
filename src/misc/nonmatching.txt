@@ -3,6 +3,7 @@
 10064d20  open  76% layout: forcing t151 to esi with order 0,2,3,4,5,6,7,8,10,11,12,13,14,15,16,9,1 leaves the kind 11 branch inverted
 10085ad0  open  97% layout: the exit search duplicates the null check at the loop latch instead of jumping to the first test
 100f40b0  open  92% schedule: without LTCG, frame align pad and AutoWriteLock dead=2,3 recover the head store and frame; the held check follows the size and symbol stores instead of preceding them
+10113340  open  87% regalloc: forcing the TLS base to edx removes the reload of ecx for QuerySideEffectHelper; the original copies kind from al to cl for the dispatch
 10139c30  open  regalloc: the high half of the 64-bit mask is folded into or ecx,0 instead of xor eax,eax and or eax,ecx
 101505c0  open  94% regalloc: whole body; original keeps symbol in edx across IsStringLiteral and loads bytes before the null checks without pushing edi
 1016d460  open  95% frame: even with dead=3 for MscCollectRegsKilledByInstr and dead=0 for CanWriteRealValue, the setter holds the node across the guard and spills regs, moving call to -8
