@@ -53,11 +53,13 @@ tagILMAP *ModMapPch(tagPCHFILELIST *pch)
     return &pch->map;
 }
 
-// @ 0x100fb190 open 71% frame: no spare stack word and the file mapping path reloads the embedded map address
+// @ 0x100fb190 forced 0,2,3,5,1,4; frame align pad
 tagILMAP *ModGetPchData(tagMOD *module)
 {
     tagPCHFILELIST *pch = module->pch;
-    if (!pch->map.start && pch->module) {
+    if (pch->map.start)
+        return &pch->map;
+    if (pch->module) {
         tagMOD *owner = pch->module;
         tagMOD *saved = tls_850;
         tls_850 = owner;
@@ -65,7 +67,5 @@ tagILMAP *ModGetPchData(tagMOD *module)
         tls_850 = saved;
         return map;
     }
-    if (!pch->map.start)
-        ModMapPch(pch);
-    return &pch->map;
+    return ModMapPch(pch);
 }
