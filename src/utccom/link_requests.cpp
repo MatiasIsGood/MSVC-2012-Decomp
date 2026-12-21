@@ -183,8 +183,7 @@ long __stdcall CPublicSym::XPublicSym::SymType(SymKind *out)
             switch (type) {
             case 14:
                 switch (subtype) {
-                case 2: *out = SymKind(1); break;
-                case 3: *out = SymKind(2); break;
+                case 2:
                 case 4: *out = SymKind(1); break;
                 default: *out = SymKind(2); break;
                 }

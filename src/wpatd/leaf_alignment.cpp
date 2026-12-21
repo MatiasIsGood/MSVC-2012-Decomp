@@ -97,6 +97,7 @@ int WpaTDLeafIsConstWithMemRefAlignInfo(Tuple *leaf, __int64 *alignment)
         struct { unsigned low, high; } half;
     } value;
     if (WpaTDLeafIsConst(leaf, &value.whole)) {
+        // A zero constant is tested word by word: the original compares each 32-bit half with zero.
         if (value.half.low == 0 && value.half.high == 0) {
             *alignment = encodeAlignment(64);
             found = 1;

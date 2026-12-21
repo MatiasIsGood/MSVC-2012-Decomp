@@ -36,5 +36,6 @@ int __fastcall MscIsMisAligned(Tuple *t, int align)
     while (tmp >>= 1)
         req++;
     req++;
+    // Only the low byte of the required alignment is compared, as in the original.
     return curAlign < (unsigned int)(unsigned char)req;
 }

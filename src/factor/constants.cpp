@@ -26,7 +26,6 @@ int FactCmpConst(Tuple *a, Tuple *b)
         return x->kind == 7 ? -1 : 0;
     if (x->kind != 7)
         return 1;
-    // y's magnitude first: this keeps x in ebx across the second FactGetFactor call.
     unsigned __int64 right = y->value < 0 ? -y->value : y->value;
     unsigned __int64 left = x->value < 0 ? -x->value : x->value;
     if (left > right)
