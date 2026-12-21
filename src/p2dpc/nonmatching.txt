@@ -53,10 +53,6 @@
 10233860  open  other: needs the double-use helper and the exact format string
 10233c10  open  regalloc: the original keeps the return buffer in ecx and esi across both branches, this build spills it to a saved register and tail-duplicates the epilogue
 10233c70  open  regalloc: the build uses a different stack frame and spills; the original keeps the string at ebp-0x1c
-102341d0  open  regalloc: original uses ecx/edx for the inline strlen loop; this build uses edx/eax. 90 bytes both, all else matches.
-10234330  open  other: the original keeps idiv for the divide by 4, this compiler always strength-reduces it to shifts
-10234ac0  open  regalloc: the original keeps this in edi, a in edx, b in ecx, i in esi and factors a-b; the build assigns other registers
-102341a0  open  regalloc: the original keeps the opcode in edx, this build spills it to esi across both calls
 10234c90  open  other: large intrinsic switch with exact opcode constants
 10235510  open  schedule: original keeps this in edi and uses fs:[0x2c] TLS access inline; this build uses different registers.
 102356d0  open  other: needs the thread-local list walk and symbol flag updates
