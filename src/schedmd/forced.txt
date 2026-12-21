@@ -12,3 +12,4 @@ schedmd/fold.cpp  ?SchmdHasFoldableAGI@@YIPAUtagDAGEDGE@@PAUtagDAGNODE@@0@Z  100
 schedmd/prolog.cpp  ?SchmdUpdateProLogList@@YIXPAVTuple@@0@Z  100e6460  0,13/1,2,12,3,4,5,6,7,8,9,10,11
 schedmd/agi.cpp  ?SchmdFindAGI@@YIPAVTuple@@PAV1@0PAPAUtagSYM@@@Z  100e7070  0,1,2,3,4,7,8,21,22,9,10,11,12,13,14,16,17,18,20,15~,19~,5,6; copyprop L21#1 off
 schedmd/indir.cpp  ?SchmdFindIndir@@YIPAVTuple@@PAV1@PAUtagSYM@@@Z  100e7160  0,1,5,10,2,3,11,12,6,15,7,16,17,4,9,13,14~,18,8; counts entry=1000 bi@1.0=0:0:0 bi@13.0=0:0:0 fill; speed off
+schedmd/initialize.cpp  ?SchmdInitialize@@YIXPAUtagFUNC@@@Z  10191ec0  0,2,4,5,6,7,8,10,11/1,3,9

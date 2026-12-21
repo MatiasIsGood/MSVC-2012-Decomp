@@ -1,27 +1,25 @@
-// Allocating a live interval for a symbol in the linear-scan allocator.
+// Each queue endpoint has a packed position and an eight-bit reference kind.
+// Copies include the trailing padding of the endpoint.
 struct tagSYM;
-struct tagLSRAINTERVAL {
-    tagSYM *sym;            // 0x00
-    int field_4;
-    int field_8;
-    int field_c;
-    int field_10;
-    char pad_14[0x1c];      // to the 0x30 getmem size
+struct Point {
+    unsigned position;
+    unsigned char kind;
+    Point() : position(0), kind(0) {}
 };
+struct tagLSRAINTERVAL {
+    tagSYM *sym;
+    Point start;
+    Point end;
+    char pad_14[0x1c];
+};
+char *getmem(unsigned pool, unsigned size);
 
-char *getmem(unsigned int pool, unsigned int size);
-
-// One interval, zeroed apart from the owning symbol.
-// @ 0x1008fbc0 open 57% frame: the original keeps a frame with two 4-byte slots (push ecx) and stores the zero
-// byte into one of them, reading it back as a dword into the fields; the build has no frame and keeps the zero in a register
+// @ 0x1008fbc0 exact
 tagLSRAINTERVAL *LsraAllocInterval(tagSYM *sym)
 {
-    unsigned char flag = 0;
     tagLSRAINTERVAL *iv = (tagLSRAINTERVAL *)getmem(8, sizeof(tagLSRAINTERVAL));
-    iv->field_4 = flag;
-    iv->field_c = flag;
-    iv->field_10 = flag;
-    iv->field_8 = flag;
     iv->sym = sym;
+    iv->start = Point();
+    iv->end = Point();
     return iv;
 }

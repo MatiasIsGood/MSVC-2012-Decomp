@@ -1,5 +1,5 @@
-// Moving stores sink in the tuple stream: for each entry on the DDS sink list, if the tuple is not used
-// or defined in either half of the range it is unlinked and put after the sink point.
+// Sink each store past its insertion point only if both halves of the range
+// are free of intervening uses and definitions of the destination.
 #include "fleet/tuple_s003.h"
 
 struct DdsListNode {
@@ -10,16 +10,18 @@ struct DdsListNode {
     Tuple *end;                                 // 0x10
 };
 
-extern __declspec(thread) DdsListNode *tls_f6cc;
+struct RegisterState { char pad_0[0xf6cc]; DdsListNode *stores; };
+extern __declspec(thread) RegisterState tls_8;
 
 Tuple *__fastcall ItfUseOrDefInRange(Tuple *first, Tuple *end, Tuple *probe);
 
-// @ 0x1019dc60 open other: the original takes the thread block through add eax,8 before reading tls_f6cc (the build
-// other: folds the adjustment into the load), and the profiled build places the list advance and the two calls' exits
-// other: in a different block order (it tests the first call before advancing, the build after).
+// @ 0x1019dc60 forced 0,7,1,2,5,6,3,4
 void __fastcall NColSinkStores()
 {
-    for (DdsListNode *d = tls_f6cc; d; d = d->next) {
+    // Access the store list through the thread state. Keep its address in its own register.
+    RegisterState *state = &tls_8;
+    __assume(state != 0);
+    for (DdsListNode *d = state->stores; d; d = d->next) {
         Tuple *t = d->tuple;
         if (ItfUseOrDefInRange(d->first, t->prev, t->dst))
             continue;

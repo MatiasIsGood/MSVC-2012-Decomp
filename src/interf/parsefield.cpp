@@ -3,7 +3,8 @@
 
 struct tagMOD;
 int __fastcall MscCorObjectAccessIntrin(unsigned short opcode);
-tagMOD *__fastcall IMetaGetClassFromMember(void *scope);
+struct tagCILMETASCOPE;
+unsigned __fastcall IMetaGetClassFromMember(tagCILMETASCOPE *scope, unsigned token);
 
 // Records of the managed-object access chain, named by the offsets this function reads.
 #pragma pack(push, 1)
@@ -40,7 +41,7 @@ struct ChainB { char pad[0x18]; ChainC *field_18; };
 struct ChainA { char pad[0x24]; ChainB *field_24; };
 struct ChainRoot { int field_0; ChainA *field_4; };
 
-// @ 0x1013c400 open regalloc: the original keeps the chain pointer in ecx and tests kind 3 then 2 in a cold block; this build uses edx and an inline je/cmp, 3 bytes larger
+// @ 0x1013c400 open 100% schedule: the two-argument metadata helper now resolves. The field and output-pointer loads are reversed and the kind-2 branch stays hot
 int __fastcall ItfManagedParseObjectField(Tuple *t, int *a, int *b, tagMOD **c)
 {
     if (MscCorObjectAccessIntrin(t->field_48)) {
@@ -53,10 +54,10 @@ int __fastcall ItfManagedParseObjectField(Tuple *t, int *a, int *b, tagMOD **c)
                 MemberDesc *m = info->field_4;
                 if (m->field_34 == 1 && (m->field_20 & 0x200000)) {
                     int field = m->field_4d;
-                    *b = field;
                     int cls = m->field_8;
+                    *b = field;
                     *(int *)c = cls;
-                    *a = (int)IMetaGetClassFromMember((char *)cls + 0x2f4);
+                    *a = (int)IMetaGetClassFromMember((tagCILMETASCOPE *)((char *)cls + 0x2f4), field);
                     return 1;
                 }
             }
