@@ -115,17 +115,18 @@ void EhPushState(Tuple *t, tagBLOCK *)
 
 int RdrProcessPushState(Tuple *, int *, tagFUNC *);
 
-// @ 0x101a2bc0 open 90% regalloc: keeps the predecessor address in edi and spills the pop tuple instead of the address
+// @ 0x101a2bc0 open 92% regalloc: spills the ExceptData pointer and rotates the loop test to the bottom; the original spills the prev address and keeps the test at the top
 Tuple *fix_function_popstate_early_ivmbarg(Tuple *pop, Tuple *arg, int, int count, tagFUNC *func)
 {
-    int remaining = exceptData(pop)->count - count;
+    ExceptData *data = exceptData(pop);
+    int remaining = data->count - count;
     while (arg->prev) {
         if (RdrProcessPushState(arg, &count, func) && count)
             --remaining;
         arg = arg->prev;
     }
     if (remaining) {
-        exceptData(pop)->count = remaining;
+        data->count = remaining;
         return pop;
     }
     Tuple::Free(pop);
