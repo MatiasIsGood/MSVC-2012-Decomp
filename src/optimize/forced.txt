@@ -1,4 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+optimize/tdcanon.cpp  ?OptZapDummyAssign@@YIPAVTuple@@PAV1@0@Z  1004ba50  0,1,2,3,5,6,7,8,9,10,11,14,15,16,17,18,22,23,24,26,27,28,30,31,29,32,34,33,4/12,13,19,20,21,25; frame align pad; reg t584 ecx; swap 16
+optimize/tdcanon.cpp  ?OptDistrib@@YIHPAPAVTuple@@KPAV1@@Z  1004ca30  0,2,3,4,16,17,5,6,7,8,9,11,12,13,14,15,10~/1
 optimize/unary_insert.cpp  ?OptInsertConvert@@YIPAVTuple@@PAV1@0VTupleType@@@Z  1004cbb0  0,1,2,4,5,6,8,3,7
 optimize/unary_insert.cpp  ?OptInsertUnary@@YIPAVTuple@@KPAV1@0@Z  1004cc20  0,2,3,7,1,4,5,6
 optimize/cmphash.cpp  ?OptCmpHashVal@@YIHPAVTuple@@0@Z  100aabb0  0,2,3,1
