@@ -41,23 +41,6 @@ void __fastcall PogoInlinePtInlTest(tagSYMBOL *sym)
         SSSetEEAlwaysPartialInline(sym, 0);
 }
 
-// @ 0x10212010 open    regalloc: /O1 delays push esi and does not preserve ecx
-void __fastcall PogoInlineUndoPartialInlinee(tagSYMBOL *sym)
-{
-    tagCALLGRAPHNODE *node = *(tagCALLGRAPHNODE **)((char *)sym + 0x58);
-    node->flags &= 0xfffffeff;
-    if (WpaBUPass) {
-        tagPGD *pgd = node->pgd;
-        tagPOGODATASET *ds = (tagPOGODATASET *)*(void **)((char *)pgd + 8);
-        while (ds) {
-            SbvFree((tagBV *)ds->field_40);
-            ds->field_40 = 0;
-            PogoInlineUndoPartialInlineDS(node, ds);
-            ds = *(tagPOGODATASET **)((char *)ds);
-        }
-    }
-}
-
 // @ 0x10211fd0 open    regalloc: /O1 omits the dead push/pop ecx in the prologue/epilogue
 void __fastcall PogoInlineUndoPartialInlineDS(tagCALLGRAPHNODE *node, tagPOGODATASET *ds)
 {
