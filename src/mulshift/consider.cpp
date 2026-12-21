@@ -31,7 +31,7 @@ int MsIntConsiderDiv(Tuple *t)
     return 0;
 }
 
-// @ 0x1004d9e0 open 71% frame: no low-word spill as in MsIntConsiderDiv; the power-of-two test uses add/adc instead of sub/sbb.
+// @ 0x1004d9e0 open 75% frame: no low-word spill as in MsIntConsiderDiv; the constant 1 stays in a register (sub edx,ebx).
 int MsIntConsiderMul(Tuple *t)
 {
     unsigned base = (t->type >> 12) & 31;
@@ -43,9 +43,10 @@ int MsIntConsiderMul(Tuple *t)
             unsigned __int64 value = src->next->Value();
             if ((value & 0xffffffff00000000ui64) == 0)
                 return 1;
-            if (base == 1 && (value & 0xffffffff80000000ui64) == 0xffffffff80000000ui64)
+            // The original re-reads the operand for the second test.
+            if (base == 1 && ((src->next->Value() & 0xffffffff80000000ui64) == 0xffffffff80000000ui64))
                 return 1;
-            unsigned __int64 multiplier = src->next->Value();
+            __int64 multiplier = (__int64)src->next->Value();
             if (!(multiplier & (multiplier - 1)))
                 return 1;
         }
