@@ -49,16 +49,23 @@ tagCALLGRAPHNODE *WpaChkCallCG(Tuple *);
 int WpaCallHasUnknownUnaliasedSideEffect(Tuple *);
 unsigned char SbvTestBit(tagBV *, unsigned long);
 
-// @ 0x10103640 open 85% schedule: forcing the branch order leaves add rather than lea for the bottom-up member address
+// @ 0x10103640 forced 0,3,4,5,6,7,8,9,11,12,2,1,10
 int WpaTupIsRestrictCall(Tuple *t)
 {
     if (t->opcode == 0x553 && t->intrinNum == 0xd8)
         return 1;
     if (t->kind == 0xe) {
         tagSYMBOL *sym = Tuple::GetCallFeSym(t);
-        if (sym && sym->kind == 4 && ((sym->flags & 0x4000000) ||
-            ((sym->attributes & 0x8000) && sym->entry->bottomUp.get_ipIsRestrict())))
-            return 1;
+        if (sym && sym->kind == 4) {
+            if (sym->flags & 0x4000000)
+                return 1;
+            if (sym->attributes & 0x8000) {
+                // Holding the node in a local keeps lea ecx, [ecx + 0x50] instead of add.
+                tagCALLGRAPHNODE *entry = sym->entry;
+                if (entry->bottomUp.get_ipIsRestrict())
+                    return 1;
+            }
+        }
         if (tls_123f4 && WpaIsWvmRestrictCall(t))
             return 1;
     }
