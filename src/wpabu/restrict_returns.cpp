@@ -21,7 +21,7 @@ struct tagSYMBOL {
     unsigned field_3d : 16;
     char field_3f[0x19];
     tagCALLGRAPHNODE *entry;
-    int hasGraphEntry() const { return hasEntry; }
+    bool hasGraphEntry() const { return hasEntry; }
 };
 #pragma pack(pop)
 struct tagSYM {
@@ -36,7 +36,7 @@ struct tagSYM {
 };
 bool WpaReturnIsRestrict(Tuple *);
 
-// @ 0x101035a0 open 86% frame: no EBP frame even with padding; hasEntry becomes a single test instead of shift and mask.
+// @ 0x101035a0 open 90% frame: no EBP frame or push ecx pad, ebx shrink-wrapped to the loop and no leave; hasEntry is shr 15 + test al,1, not shr 15 + and eax,1; first call uses add ecx,0x50, not lea.
 void WpaBUTryMakeFuncRestrict(tagFUNC *func)
 {
     tagSYMBOL *sym = func->symbol;
