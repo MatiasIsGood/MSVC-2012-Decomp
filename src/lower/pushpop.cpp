@@ -11,13 +11,13 @@ Tuple * __fastcall LoMakePushReg(int reg, Tuple *where)
                              Tuple::InsertAfter, where);
 }
 
-// @ 0x100b16f0 open regalloc: the original saves the incoming ECX with push ecx / pop ecx around the whole body; every source form here keeps reg in esi and omits that pair
+// @ 0x100b16f0 forced frame align pad
 Tuple * __fastcall LoMakePopReg(int reg, Tuple *where)
 {
-    return Tuple::AppendDst(
-        Tuple::MakeUnary(0x1d4, g_103fa7b8,
-                         Tuple::MakePhysReg((unsigned long)reg, g_103fa7b8),
-                         Tuple::MakePhysReg(5, g_103fa7b8),
-                         Tuple::InsertAfter, where),
-        Tuple::MakePhysReg(5, g_103fa7b8));
+    Tuple *pop = Tuple::MakeUnary(0x1d4, g_103fa7b8,
+                                  Tuple::MakePhysReg((unsigned long)reg, g_103fa7b8),
+                                  Tuple::MakePhysReg(5, g_103fa7b8),
+                                  Tuple::InsertAfter, where);
+    Tuple::AppendDst(pop, Tuple::MakePhysReg(5, g_103fa7b8));
+    return pop;
 }

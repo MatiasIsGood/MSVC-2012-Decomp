@@ -53,13 +53,15 @@ void __fastcall LoptUndoOplea(tagSYM *sym)
     }
 }
 
-// @ 0x100e82f0 open schedule: same instructions; the original pushes esi/edi before the early-return test (no shrink-wrapping), uses and eax,6 where we use test al,6, and puts the loop-next block at the end
+// @ 0x100e82f0 forced 0,1,2,3,4,5,7,8,9,10,11,12,6; shrinkwrap off; counts entry=1000 bi@9.0=0:0:0 fill; speed off
 void __fastcall LoptRewriteAddAsLEA(Tuple *t, tagSYM *sym)
 {
     if (t->opcode == 0x52c && ((unsigned short)t->type & 0xfff) == 8) {
         Tuple *other = t->src;
         for (Tuple *s = other; s; s = s->next) {
-            if (((1 << s->kind) & 6) && (tagSYM *)s->field_24 == sym && !(s->field_1c & 0x80)) {
+            unsigned mask = (1u << s->kind) & 6;
+            __assume(mask <= 6); // Keep the and rather than a byte test.
+            if (mask && (tagSYM *)s->field_24 == sym && !(s->field_1c & 0x80)) {
                 if (other == s)
                     other = other->next;
                 Tuple *ea = LoptFoldToEa(other, s);

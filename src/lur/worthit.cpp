@@ -1,4 +1,6 @@
 #include "lur.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 struct tagFUNC { char pad[0xc]; int field_c; };
 struct C2State { char pad[0x394]; int flags; };
@@ -20,13 +22,16 @@ extern __declspec(thread) volatile int tls_efac;
 extern __declspec(thread) volatile int tls_efb0;
 extern __declspec(thread) volatile int tls_efb4;
 
-// @ 0x1009b6f0 open layout: instructions and TLS stores match; the build saves esi in the prologue and falls through
-// to the large store block, while the original saves esi after the second test and jumps to that block.
+// @ 0x1009b6f0 open 42% frame: ftail L25#1 off and layout 0,1,2,4,6,3,5 recover both zero returns but esi is saved before the guards and popped on the early exit too
 int __fastcall LurWorthIt(tagFUNC *func)
 {
     int one = 1;
     int zero = 0;
-    if ((tls_850->flags & 0x40000000) == 0 && tls_1073c != one && func->field_c != zero) {
+    if ((tls_850->flags & 0x40000000) || tls_1073c == one) {
+        _ReadWriteBarrier(); // Keep this early return separate from the function test.
+        return 0;
+    }
+    if (func->field_c != zero) {
     tls_ef7c = zero;
     tls_ef80 = zero;
     tls_ef84 = zero;
