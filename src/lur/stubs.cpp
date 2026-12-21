@@ -33,7 +33,6 @@ int __fastcall LurLoopTailIsTrivial(tagLOOP *loop) { return 0; }
 void __fastcall LurOptimizeBlock(tagLOOP *loop, tagBLOCK *block) {}
 // @ 0x101d31a0 open  other: not attempted yet
 __int64 __fastcall LurPogoBasedTripCount(tagLOOP *loop, __int64 *p) { return 0; }
-// @ 0x101d3220 open  other: not attempted yet
 void __fastcall LurPreProcessDoWhile(tagLOOP *loop, tagBLOCK *block) {}
 // @ 0x101d3270 open  other: not attempted yet
 void __fastcall LurPullInvariantInstr(tagLOOP *loop, Tuple *t) {}
