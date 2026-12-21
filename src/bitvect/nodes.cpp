@@ -1,7 +1,7 @@
 // build: /O2
 #include "storage.h"
 
-// @ 0x100d6820 open 75% regalloc: the compiler keeps the indexed pool address in edi rather than the TLS base; /O2 restores the aligned loop
+// @ 0x100d6820 forced 0,1,5,2,3,4; reg t216 edi; reg _end ebx; reg _item edx; shrinkwrap off; reg t214 ecx; prio _node first
 tagSBV *SbvAlloc(tagBV *bv)
 {
     int pool = bv->pool;
