@@ -44,5 +44,4 @@
 101c32a0  open  other: the original is a 359-byte loop with copyprop bookkeeping; reproducing its stack layout byte-for-byte is impractical
 101c3410  open  other: register allocation after MakeUnary keeps dst in esi and the result in eax; the original keeps dst in esi and the result in edx
 101c34e0  open  other: the build spills the source operand and computes the wide-string length with a different loop shape
-101c3640  open  other: the build tail-merges the two identical base-type/opcode checks; the original keeps both
-101c36d0  open  other: register allocation keeps b in esi and reloads the tuple argument from the frame; the original keeps b in edi and the tuple in esi
+101c3640  open  100% other: only the branch at +0x22 skips the redundant kind 2 test when kind is already 6

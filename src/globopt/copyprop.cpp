@@ -1,9 +1,13 @@
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 // Copy propagation: which expressions can be copied into which.
 #include "globopt.h"
 
 extern int IMetaIsByRefOrPinned(tagCORSIG *sig);
 extern int IMetaIsPtrOrByRef(tagCORSIG *sig);
-extern int FWvmSafe;
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<int, ValidateNoWorkerWrite> FWvmSafe;
 
 // @ 0x101c35f0 exact
 unsigned char GoptWvmCanCopyProp(Tuple *t, Tuple *src)
@@ -22,14 +26,18 @@ unsigned char GoptWvmCanCopyProp(Tuple *t, Tuple *src)
     }
 }
 
-// @ 0x101c3640 open other: the build tail-merges the two identical base-type/opcode checks; the original keeps both
+// @ 0x101c3640 open 100% other: only the branch at +0x22 skips the redundant kind 2 test when kind is already 6
 unsigned char GoptWvmCanCopyPropInto(Tuple *t, Tuple *src)
 {
     unsigned char kind = src->kind;
     if (kind == 6) {
         int base = src->type.BaseType();
-        if ((base == 6 || base == 7) && t->opcode != 0x525)
-            return 0;
+        if (base == 6 || base == 7) {
+            if (t->opcode != 0x525)
+                return 0;
+            // Keep both opcode checks separate across the kind 6 and kind 2 paths.
+            _ReadWriteBarrier();
+        }
     }
     if (kind == 2) {
         tagSYM *sym = (tagSYM *)src->field_24;
@@ -48,7 +56,7 @@ unsigned char GoptWvmCanCopyPropInto(Tuple *t, Tuple *src)
     return 1;
 }
 
-// @ 0x101c36d0 open other: register allocation keeps b in esi and reloads the tuple argument from the frame; the original keeps b in edi and the tuple in esi
+// @ 0x101c36d0 forced reg s eax
 unsigned char GoptWvmCanCopyPropValue(tagSYM *a, tagSYM *b, Tuple *t)
 {
     unsigned base = (a->bits >> 12) & 0x1f;
@@ -67,22 +75,24 @@ unsigned char GoptWvmCanCopyPropValue(tagSYM *a, tagSYM *b, Tuple *t)
         tagSYM *s = (tagSYM *)t->field_24;
         if (s->field_a & 0x40) {
             tagCORSIG *sig2 = (tagCORSIG *)b->field_4;
-            if (sig2 && s->field_4) {
-                tagCORSIG *sig1 = (tagCORSIG *)s->field_4;
+            tagCORSIG *sig1;
+            if (sig2 && (sig1 = (tagCORSIG *)s->field_4) != 0) {
                 if ((sig1->field_20 & 0x2000000) && (sig2->field_20 & 0x2000000)) {
-                    if (IMetaIsByRefOrPinned((tagCORSIG *)sig1->field_55) ||
+                    if (!IMetaIsByRefOrPinned((tagCORSIG *)sig1->field_55) &&
                         IMetaIsByRefOrPinned((tagCORSIG *)sig2->field_55))
-                        return 1;
+                        return 0;
                 }
             }
         }
     }
-    if (kind == 7 && !(t->flags & 0x80)) {
-        if (FWvmSafe && kind == 7 && b->field_4) {
-            tagCORSIG *sig = (tagCORSIG *)b->field_4;
-            if (sig->field_55 && IMetaIsPtrOrByRef((tagCORSIG *)sig->field_55))
-                return 0;
-        }
+    // Reload the tuple kind after the signature probes.
+    kind = t->kind;
+    if (kind == 7 && (t->flags & 0x80))
+        return 0;
+    if (FWvmSafe.value && kind == 7 && b->field_4) {
+        tagCORSIG *sig = (tagCORSIG *)b->field_4;
+        if (sig->field_55 && IMetaIsPtrOrByRef((tagCORSIG *)sig->field_55))
+            return 0;
     }
     return 1;
 }

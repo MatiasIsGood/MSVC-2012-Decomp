@@ -10,9 +10,10 @@ struct tagDAGNODE {
 };
 
 struct tagDAGEDGE {
+    int field_0;
     tagDAGEDGE *next;                    // 4
     tagDAGNODE *node;                    // 8
-    char fill_c[8];                      // 0xc .. 0xf
+    int field_c;                         // 0xc .. 0xf
     unsigned mode;                       // 0x10
 };
 

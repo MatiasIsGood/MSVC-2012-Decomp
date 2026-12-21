@@ -12,6 +12,7 @@ vect_dd/checked.cpp  ??G?$SafeInt@HVDDSafeIntException@@@utilities@msl@@QBE?AV01
 vect_dd/checked.cpp  ??$?HH@?$SafeInt@HVDDSafeIntException@@@utilities@msl@@QBE?AV012@H@Z  100eafa0  /Ob1
 vect_dd/loops.cpp  ?DD_SubscriptsFromCommonLoops@DataDependence@@CI_NHQADHQAPAVTuple@@@Z  100ece60  /Ob1
 vect_dd/loops.cpp  ?DD_DeriveDoLoopLevelFromIv@DataDependence@@SIHPAVTuple@@@Z  100ed130  /Ob1
+vect_dd/refpair.cpp  ?DD_CreateReferencePairEdges2@DataDependence@@CIXPAUtagDDReference@@0HQAPAVTuple@@PAUDVLIST@@PAV3@H@Z  100ed350  ltcg
 vect_dd/loops.cpp  ?DD_AllocateEdge@DataDependence@@CIPAUtagDDEdge@@XZ  100ed540  /Ob1
 vect_dd/loops.cpp  ?DD_DeriveDoLoopStrideFromIv@DataDependence@@CIPAVTuple@@PAV2@@Z  100ed850  /Ob1
 vect_dd/checked.cpp  ??$?NH@?$SafeInt@HVDDSafeIntException@@@utilities@msl@@QBE_NH@Z  100ede60  /Ob1
