@@ -172,7 +172,7 @@ long __stdcall CC2::XObjFile2::PbDirectives(ILinkDataRO **out)
     }
 }
 
-// @ 0x101173f0 open 75% other: SEH filter at 0x102d26db is unpaired and the subtype branches share different output stores
+// @ 0x101173f0 open 81% other: SEH filter at 0x102d26db is unpaired and the subtype branches share different output stores
 long __stdcall CPublicSym::XPublicSym::SymType(SymKind *out)
 {
     __try {
@@ -180,26 +180,33 @@ long __stdcall CPublicSym::XPublicSym::SymType(SymKind *out)
         int type, subtype;
         LtcgGetSymType(sym, &type, &subtype);
         if (type > 2) {
-            if (type == 14) {
+            switch (type) {
+            case 14:
                 switch (subtype) {
-                case 2: case 4: *out = SymKind(1); break;
+                case 2:
+                case 4: *out = SymKind(1); break;
                 default: *out = SymKind(2); break;
                 }
-            } else if (type == 4)
-                *out = SymKind(1);
-            else
-                *out = SymKind(7);
-        } else if (subtype == 1) {
-            if (sym->flags & 0x20000000)
-                *out = SymKind(3);
-            else
-                *out = SymKind(2);
-        } else if (subtype == 2) {
-            *out = SymKind(1);
-        } else if (sym->flags & 0x20000000) {
-            *out = SymKind(3);
+                break;
+            case 4: *out = SymKind(1); break;
+            default: *out = SymKind(7); break;
+            }
         } else {
-            *out = SymKind(4);
+            switch (subtype) {
+            case 1:
+                if (sym->flags & 0x20000000)
+                    *out = SymKind(3);
+                else
+                    *out = SymKind(2);
+                break;
+            case 2: *out = SymKind(1); break;
+            default:
+                if (sym->flags & 0x20000000)
+                    *out = SymKind(3);
+                else
+                    *out = SymKind(4);
+                break;
+            }
         }
         return 0;
     } __except (ComExceptFilter(GetExceptionCode(), GetExceptionInformation())) {

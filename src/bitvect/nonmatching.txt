@@ -4,7 +4,6 @@
 10057e60  open  81% frame: dst spills to an extra stack slot when the empty node is returned to its pool.
 10084510  open  91% schedule: index reset follows both word stores; the low half is loaded before its zero test.
 100d3900  open  regalloc: the original keeps bit in edi and uses edx for both a missing node and the boolean result
-100d6820  open  75% regalloc: the compiler keeps the indexed pool address in edi rather than the TLS base; /O2 restores the aligned loop
 100d7150  open  61% regalloc: forcing the TLS base to ebx restores the prefix, but the two stores clearing head still share an exit
 100d8c80  open  76% regalloc: pos moves to esi at entry instead of staying in edx through the scan.
 100e28f0  open  63% regalloc: the TLS array and index stay live across both paths, adding an ebx save.

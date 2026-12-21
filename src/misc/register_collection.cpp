@@ -94,19 +94,18 @@ void MscCollectRegsKilledByInstr(Tuple *instr, tagFUNC *func, tagBV *regs, int *
     }
 }
 
-// @ 0x1016d460 open 95% frame: even with dead=3 for MscCollectRegsKilledByInstr and dead=0 for CanWriteRealValue, the setter holds the node across the guard and spills regs, moving call to -8
+// @ 0x1016d460 open 97% frame: c2 hoists the node load before CanWriteRealValue and pushes &status, keeping one more frame slot; dead=3 for MscCollectRegsKilledByInstr, dead=0 for CanWriteRealValue, shrinkwrap off and layout 0,5,1,2,3,4 reach 103 bytes, not exact
 void MscCollectRegsKilledByTailcall(Tuple *call, tagFUNC *func)
 {
     if (!MscCanCollectInterProcRegInfo(func))
         return;
-    tagSYMBOL *sym = func->symbol;
-    if (!sym->node->info.get_ipKilledRegsBv()) {
+    if (!func->symbol->node->info.get_ipKilledRegsBv()) {
         tagBV *regs = BvAllocPbv(RegPool);
         regs->pool = RegPool;
-        sym->node->info.set_ipKilledRegsBv(regs);
+        func->symbol->node->info.set_ipKilledRegsBv(regs);
     }
     int status;
-    MscCollectRegsKilledByInstr(call, func, sym->node->info.get_ipKilledRegsBv(), &status);
+    MscCollectRegsKilledByInstr(call, func, func->symbol->node->info.get_ipKilledRegsBv(), &status);
 }
 
 tagBV *MscCollectUsedRegs(tagFUNC *func, int *status);

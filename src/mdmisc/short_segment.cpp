@@ -17,10 +17,14 @@ extern AccessControlled<int, ValidateNoWorkerWrite> Ltcg, Fcvtcil;
 extern AccessControlled<tagSYMBOL *, ValidateNoWorkerWrite> Tls, STls;
 int MdmDataAlignment(tagSYMBOL *);
 
-// @ 0x10064da0 open 82% regalloc: the aligned offset spills instead of staying in EBX and STls leaves EAX.
+// @ 0x10064da0 open 84% regalloc: the aligned offset spills instead of staying in EBX and STls leaves EAX.
 tagSYMBOL *MdmGetShortSegment(tagSYMBOL *sym, tagSYMBOL *segment)
 {
-    if (!Ltcg.value || segment != Tls.value || Fcvtcil.value)
+    if (!Ltcg.value)
+        return 0;
+    if (segment != Tls.value)
+        return 0;
+    if (Fcvtcil.value)
         return 0;
     int alignment = MdmDataAlignment(sym);
     tagSYMBOL *shortSegment = STls.value;

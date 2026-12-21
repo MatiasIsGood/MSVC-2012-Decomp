@@ -16,11 +16,14 @@ struct JumpTuple : Tuple {
 // A branch without a condition list still takes one when its opcode is 0x54d or a conditional machine jump.
 static __forceinline int IsConditionalJump(unsigned opcode)
 {
-    return opcode == 0x54d ||
-           (opcode > 0x5bb && opcode < 0x71d && opcode != 0x627 && opcode != 0x63f && opcode != 0x6ae && opcode != 0x6af);
+    if (opcode == 0x54d) return 1;
+    if (opcode <= 0x5bb) return 0;
+    if (opcode >= 0x71d) return 0;
+    if (opcode == 0x627 || opcode == 0x63f || opcode == 0x6ae || opcode == 0x6af) return 0;
+    return 1;
 }
 
-// @ 0x100c9a40 open 87% layout: the opcode tests stand after the return and in the cold piece; the original spills sym at entry and keeps the position in edi
+// @ 0x100c9a40 open 91% layout: the opcode tests stand after the return and in the cold piece; the original spills sym at entry and keeps the position in edi
 int NColRepositionLoad(tagSYM *sym, unsigned position, unsigned a3, unsigned block,
                        tagNCOLLIFETIME *life, tagNCOLREGION *r1, tagNCOLREGION *r2)
 {

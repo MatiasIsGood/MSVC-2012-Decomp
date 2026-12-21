@@ -82,7 +82,7 @@ extern ClrUnknown *g_103fa950;
 __declspec(noreturn) void __cdecl fatal(int, ...);
 void IMetaUnloadALink();
 
-// @ 0x1013dd20 open 73% frame: even with the failure blocks last, esi is saved only after CreateALink succeeds
+// @ 0x1013dd20 forced 0,3,6,8,1,5,4,2,7; shrinkwrap off
 void IMetaLoadALink()
 {
     if (LegacyActivationShim::LoadLibraryShim(L"alink.dll", 0, 0, &g_103f9988) < 0)

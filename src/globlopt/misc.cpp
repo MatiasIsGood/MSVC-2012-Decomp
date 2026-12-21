@@ -110,14 +110,16 @@ struct LengthenedLink { LengthenedLink *next; Tuple *tuple; };
 struct LengthenedSym { char pad_0[0x60]; LengthenedLink *defs; };
 
 // A symbol is lengthened when its 0x514 (conversion) definition makes the value wider than its source.
-// @ 0x101a9ce0 open 75% other: pass 10 rule C: a search over the symbol's definition list for the 0x514 tuple
+// @ 0x101a9ce0 forced 0~,5,7,8,1,2,4~,3,6
 unsigned char __fastcall LoptIsLengthened(Tuple *t)
 {
     LengthenedSym *sym = (LengthenedSym *)t->field_24;
     for (LengthenedLink *l = sym->defs; l; l = l->next) {
         Tuple *def = l->tuple;
-        if (def->opcode == 0x514)
-            return (def->dst->type & 0xfff) > (def->src->type & 0xfff);
+        if (def->opcode == 0x514) {
+            if ((def->dst->type & 0xfff) > (def->src->type & 0xfff))
+                return 1;
+        }
     }
     return 0;
 }

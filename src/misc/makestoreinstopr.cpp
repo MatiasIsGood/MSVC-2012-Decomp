@@ -22,19 +22,16 @@ public:
 
 tagSYM *__fastcall SymMakeEquiv(tagSYM *sym, TupleType type, unsigned long n, long off);
 
-// @ 0x1016e290 open 87% frame: whole body; original checks kind via bitmask (1<<kind)&6, reserves two push ecx frame slots with leave, and stores t->offset to [ebp-4] before MakeIndir
+// @ 0x1016e290 open 92% frame: whole body; original checks kind via bitmask (1<<kind)&6, reserves two push ecx frame slots with leave, and stores t->offset to [ebp-4] before MakeIndir
 Tuple *__fastcall MscMakeStoreInstOpr(Tuple *t, TupleType type, int a3, unsigned int a4, unsigned char a5)
 {
     (void)a3;
-    switch (t->kind) {
-    case 1:
-    case 2:
+    // 1,2 are the two store-indirect forms.
+    unsigned long forms = (1u << t->kind) & 6;
+    if (forms)
         return Tuple::MakeIndir(0x4fe, type, 0, 0, t, 0, a4, a5);
-    case 7:
+    if (t->kind == 7)
         return Tuple::MakeIndir(0x504, type, t->base, 0, 0, 0, a4, a5);
-    default: {
-        tagSYM *eq = SymMakeEquiv(t->sym, type, 0, 0);
-        return Tuple::MakeSym(t->opcode, type, eq);
-    }
-    }
+    tagSYM *eq = SymMakeEquiv(t->sym, type, 0, 0);
+    return Tuple::MakeSym(t->opcode, type, eq);
 }

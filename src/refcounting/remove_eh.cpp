@@ -16,7 +16,7 @@ __declspec(noinline) void Tuple::Remove(Tuple *t, int)
     Free(t);
 }
 
-// @ 0x1008d5e0 open 95% other: the assignment-skip loop hoists 0x510 into eax instead of comparing an immediate.
+// @ 0x1008d5e0 forced 0,2,3,16,4,5,15,17,1,6,14,7,10,11,8,12,13,9; spill k1296
 void RefCounting::RemoveEHFromRefInstr(tagFUNC *func, Tuple *instr)
 {
     Tuple *next = instr->next;

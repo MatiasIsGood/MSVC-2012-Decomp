@@ -72,7 +72,7 @@ void V7DebugSSectionWriter::WriteSubsection(int kind, const void *data, unsigned
     section->offset += padding;
 }
 
-// @ 0x10119850 open 86% regalloc: keeps the section in ebx and this in edi; spilling the section still omits the edi save
+// @ 0x10119850 open 88% regalloc: a count local kept across the call spills sym and puts this in ebx; c2 copies count to esi and rebuilds the final sum with lea/add, and saves no dead edi
 unsigned V7DebugSSectionWriter::AppendWriterToDebugList(tagFUNC *func)
 {
     tagSYMBOL *sym = section;
@@ -83,13 +83,14 @@ unsigned V7DebugSSectionWriter::AppendWriterToDebugList(tagFUNC *func)
     else
         func->first = this;
     func->last = this;
-    unsigned padding = -bytes.Count() & 3;
+    unsigned count = bytes.Count();
+    unsigned padding = -count & 3;
     CPPCollectionClasses::GrowableBuffer<PoolAlloc0> &buffer = bytes;
     buffer.Append(g_100165a0, padding, 0);
     bytes.Count() += padding;
     DATABUF *buf = CoffGetDataBuffer(sym, 0);
     unsigned offset = buf->size;
-    buf->size += bytes.Count();
+    buf->size += padding + count;
     return offset;
 }
 }

@@ -1,4 +1,6 @@
 // POGO call-graph pre-pass on the current function.
+// build: ltcg
+// The whole-program link is what keeps ecx across the PogoCgDontProbe calls here.
 struct tagCALLGRAPHNODE {
     char pad_00[0xfc];
     unsigned int flags_fc;     // 0xfc
@@ -50,7 +52,7 @@ static const char kWarnInlineAsm[] = "WRN:\t%s has 'dangerous' inline asm, won't
 static const char kWarnWvm[] = "WRN:\t%s not profiled (WVM)\n";
 static const char kWarnNonCpu[] = "Non CPU func:\t%s not profiled\n";
 
-// @ 0x10209710 open 74% other: whole body (484B vs 511B); every branch, call, flag, offset, and string matches; only LTCG preserving ecx across the 5 PogoCgDontProbe calls (5x mov eax,tls_dd24 reloads) and mov ax/movzx differ
+// @ 0x10209710 open 89% other: LTCG build keeps ecx across the 5 PogoCgDontProbe calls, dropping the 5 tls_dd24 reloads (484B vs 481B); remaining: numeric TLS displacements from the single-file link, mov ax/movzx and 3 bytes
 void __fastcall PogoCgPrePass(int flag)
 {
     tagCALLGRAPHNODE *node = tls_dd24->cgnode;

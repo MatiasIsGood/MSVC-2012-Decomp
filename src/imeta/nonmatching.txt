@@ -2,7 +2,6 @@
 100c6390  open  72% regalloc: TLS base and tail share EBX instead of reusing the stack slot at ebp-4.
 100ee120  open  98% layout: with size in EDI and n in EBX the first iteration still jumps past mov ecx,esi.
 1013db90  open  86% frame: with the fallback cold the holder starts at ebp-20 rather than ebp-16 and the name pointer is above it; GS prevents a slot swap
-1013dd20  open  73% frame: even with the failure blocks last, esi is saved only after CreateALink succeeds
 101ee320  open  -
 101ee460  open  -
 101ee530  open  -

@@ -30,6 +30,7 @@ dbg/hashed.cpp  ??8Pair@?$Map@_KK$0BAA@V?$PooledMemoryAllocator@$03@CPPCollectio
 dbg/strings.cpp  ?Add@?$StringTable@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@IAEIPBD@Z  1018d3b0  frame align pad
 dbg/stringoffsetmap.cpp  ?Insert@StringOffsetMap@@QAEXPBDI@Z  1018d400  frame align pad
 dbg/hashed.cpp  ?AppendHashed@?$HashedArray@UPair@?$Map@_KK$0BAA@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@$0BAA@UPairHash@23@V?$PooledMemoryAllocator@$03@3@@CPPCollectionClasses@@QAEXABUPair@?$Map@_KK$0BAA@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@2@PAI@Z  1018d510  frame align on
+dbg/map_entries.cpp  ?Add@?$HashedArray@UPair@?$Map@_KK$0BAA@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@$0BAA@UPairHash@23@V?$PooledMemoryAllocator@$03@3@@CPPCollectionClasses@@AAEXABUPair@?$Map@_KK$0BAA@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@2@PAI@Z  1018d550  0,2/1; frame align pad
 dbg/location_pool.cpp  ?LexicalBlockAddBlockBinaryLocation@@YIXPAUtagLOCBLK@@PAUtagSYMBOL@@K@Z  1019f870  0,3,4,6,7,1,2/5
 dbg/subsections.cpp  ?AddLineNumber@DebugSLines@DebugInfoClasses@@IAEXIK@Z  101a0570  frame align pad
 dbg/locations.cpp  ?LexicalBlockUpdateBlockBinaryLocation@@YIXPAUtagLOCBLK@@PAUtagSYMBOL@@K@Z  101a4920  0,3,4,1,5,6,2

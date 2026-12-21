@@ -1,6 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 1004d580  open  90% regalloc: the original keeps y in ecx across the opcode dispatch and uses eax for the decrement chain
-100af010  open  71% regalloc: keeps the wrapper opcode in a register across the factor test instead of reloading it from TLS
-1016ed30  open  78% inline: the original tests 0x53f and 0x540 with two bounds and pushes ecx for the unused merge-sort argument
-1016f0d0  open  80% regalloc: the original spills y and saves edi only on the two-constant path
-10170f70  open  87% inline: passes the specialized opcode in ecx to OptInsertUnary and sinks the esi save into the lift loop
+100af010  open  75% regalloc: caching the opcode in a local gains four points; the wrapper is still kept in edx and compared register-to-register instead of reloaded from the TLS slot at each test
+1016ed30  open  83% inline: writing the two bounds as (op <= 0x53e || op > 0x540) keeps the original's two compares; the whole-program link pushes ecx for the unused merge-sort argument, this file pushes 0. With frame align pad and layout 0,7,1,3,4,6,8,9,14,15,5,10,11,12,13,2 forced, that push is the only difference left.
+1016f0d0  open  84% regalloc: the original spills y and saves edi only on the two-constant path

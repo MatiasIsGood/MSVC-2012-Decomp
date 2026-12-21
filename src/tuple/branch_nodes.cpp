@@ -71,7 +71,7 @@ Tuple *Tuple::AddToBranchList(Tuple *target, Tuple *branch)
     return node;
 }
 
-// @ 0x1019dcd0 open 93% frame: even with layout 0,2,3,5,10,11,12,1,4/6,7,8,9 the null path returns before saving ebx and esi
+// @ 0x1019dcd0 forced 0,2,3,5,10,11,12,1,4/6,7,8,9; frame align pad
 Tuple *Tuple::CopyCondSetterList(Tuple *branch)
 {
     CondSetterListTuple *src = ((BranchTuple *)branch)->setters;

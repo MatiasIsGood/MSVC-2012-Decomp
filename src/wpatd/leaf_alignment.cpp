@@ -38,17 +38,21 @@ int WpaTDLeafIsConst(Tuple *leaf, __int64 *value)
     return 0;
 }
 
-// @ 0x1007ad50 open 95% type: forcing the two loop positions leaves the return without the original movzx eax, al
+// @ 0x1007ad50 forced 0,1,2,4,5,12,13,14,15,3,6,8,9,10,11,7
 unsigned char WpaTDFindSymAlignment(tagSYM *sym)
 {
     int bytes = sym->symbol && (SsrIsAllocateGlobal(sym->symbol) || SsrIsExternGlobal(sym->symbol))
         ? MdmDataAlignment(sym->symbol) : sym->alignment;
     long offset = sym->offset - sym->base->offset;
+    // Keep the encoded result wide: the original zero-extends al before returning it.
+    unsigned result;
     if (offset > 0) {
         long lowBit = offset - (offset & (offset - 1));
-        return encodeAlignment(bytes < lowBit ? bytes : lowBit);
+        result = encodeAlignment(bytes < lowBit ? bytes : lowBit);
+    } else {
+        result = encodeAlignment(bytes);
     }
-    return encodeAlignment(bytes);
+    return (unsigned char)result;
 }
 
 // @ 0x1007ab60 forced 0,1,13,14,18,19,20,12,22,21,3,7,8,9,10,11,15,16,4,5,6,2/17; reg id esi; speed off
@@ -84,35 +88,35 @@ int WpaTDLeafIsSymWithMemRefAlignInfo(Tuple *leaf, __int64 *alignment)
     return 1;
 }
 
-// @ 0x1007ac30 open 93% schedule: the zero test combines the halves with or instead of comparing each with ebx, and the result stores are reversed
+// @ 0x1007ac30 forced 0,1,2,6,7,8,9,10,11,3,4,5
 int WpaTDLeafIsConstWithMemRefAlignInfo(Tuple *leaf, __int64 *alignment)
 {
     int found = 0;
-    __int64 value;
-    if (WpaTDLeafIsConst(leaf, &value)) {
-        unsigned char encoded;
-        if (value) {
-            unsigned char bytes = WpaTDConvertIntValToAlign(value);
-            if (!bytes)
-                return found;
-            encoded = encodeAlignment(bytes);
+    union ConstValue {
+        __int64 whole;
+        struct { unsigned low, high; } half;
+    } value;
+    if (WpaTDLeafIsConst(leaf, &value.whole)) {
+        // A zero constant is tested word by word: the original compares each 32-bit half with zero.
+        if (value.half.low == 0 && value.half.high == 0) {
+            *alignment = encodeAlignment(64);
+            found = 1;
         } else {
-            encoded = encodeAlignment(64);
+            unsigned char bytes = WpaTDConvertIntValToAlign(value.whole);
+            if (bytes) {
+                *alignment = encodeAlignment(bytes);
+                found = 1;
+            }
         }
-        *alignment = encoded;
-        found = 1;
     }
     return found;
 }
 
-// @ 0x1007a270 open 81% regalloc: leaf spills; prioritizing alignment in edi removes the frame but changes the TLS index register and adds a reload
+// @ 0x1007a270 forced 0,3,5,6,7,4~/1,2
 int WpaTDLeafHasMemRefAlignInfoExtended(Tuple *leaf, __int64 *alignment)
 {
-    int found = 0;
     if (skipAlignment())
         return 0;
-    if (WpaTDLeafIsSymWithMemRefAlignInfo(leaf, alignment) ||
-        WpaTDLeafIsConstWithMemRefAlignInfo(leaf, alignment))
-        found = 1;
-    return found;
+    return WpaTDLeafIsSymWithMemRefAlignInfo(leaf, alignment) ||
+           WpaTDLeafIsConstWithMemRefAlignInfo(leaf, alignment);
 }
