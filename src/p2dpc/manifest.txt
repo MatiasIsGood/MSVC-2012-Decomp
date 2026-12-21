@@ -40,8 +40,8 @@ p2dpc/emit.cpp  ?GenMemResourceStoreComplete@DPCCodeEmitter@@IAEXXZ  102314f0
 p2dpc/memresstore.cpp  ?GenMemResourceStoreStart@DPCCodeEmitter@@IAEXPAVTuple@@IH@Z  10231510
 p2dpc/symdecl.cpp  ?GenSideEffectsForSym@DPCCodeEmitter@@IAEXPAUtagSYM@@@Z  10232a60
 p2dpc/reinterp.cpp  ?GenSrcOprReinterpreter@DPCCodeEmitter@@IAEHPAVTuple@@@Z  10232bd0
-p2dpc/getcstring.cpp  ?GetCString@TextBuffer@DPCCodeEmitter@@QAEPBDXZ  10233c70  /GS /EHs-c-
 p2dpc/assign_ops.cpp  ?GenWriteDword@DPCCodeEmitter@@IAEXPAVTuple@@0VTupleType@@@Z  10233a10
+p2dpc/getcstring.cpp  ?GetCString@TextBuffer@DPCCodeEmitter@@QAEPBDXZ  10233c70  /GS /EHs-c-
 p2dpc/descriptor.cpp  ?GetDescriptorSize@ShaderDescriptor@@CIII@Z  10234110
 p2dpc/fileinfo_s016.cpp  ?GetFileData@EncodedFileInfo@folder_encoder_details@@QAEPBXPAH@Z  10234130
 p2dpc/fileinfo.cpp  ?GetFileName@EncodedFileInfo@folder_encoder_details@@QAEPBDXZ  10234160
