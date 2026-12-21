@@ -86,6 +86,7 @@ tuple/minvalfortype.cpp  ?MinValForType@Tuple@@SI_JVTupleType@@@Z  1012dd50  0,1
 tuple/leaf_constructors.cpp  ?MakeFloatConst@Tuple@@SIPAV1@VTupleType@@PAUs_realt@@@Z  1012de70  0,1,3/2
 tuple/pas_index.cpp  ?CallReferenceTooBigPasIndex@Tuple@@SIHPAV1@@Z  10139c70  0,2,4,8,9,5,7,6,10,11,12,13,3,1
 tuple/append_memref.cpp  ?AppendSrcMemRefRegs@Tuple@@SIXPAV1@0@Z  10141aa0  0,1,2,3,4,6,7,8,9,10,13,15,14,5/11,12
+tuple/operand_links.cpp  ?AppendMemRefReg@Tuple@@SIPAV1@PAV1@0@Z  10141b20  0,1,2,5,6,4,7,8,9,12,3/10,11
 tuple/backward_search.cpp  ?ChangeLeafType@Tuple@@SIPAV1@PAV1@VTupleType@@@Z  10146cd0  0,1,4,5,2,3; frame align on
 tuple/leaf_constructors.cpp  ?MakeEntry@Tuple@@SIPAV1@PAUtagFUNC@@@Z  1014d0a0  0,1,3/2; frame align pad
 tuple/leaf_constructors.cpp  ?MakeExit@Tuple@@SIPAV1@PAUtagFUNC@@@Z  1014d100  0,1,3/2; frame align pad

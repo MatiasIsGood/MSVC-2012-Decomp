@@ -1,5 +1,12 @@
 // Dependence graph: adding and checking references from sets of symbols.
-#include "dag.h"
+
+struct tagDAGEDGE;
+class Tuple;
+
+struct tagDAGNODE {
+    char field_0[0x1c];
+    Tuple *atom;                // 0x1c
+};
 
 struct tagBV;
 struct tagSYM {
@@ -31,7 +38,7 @@ public:
     int field_10;
     int field_14;
     void *field_18;
-    void *field_1c;
+    unsigned operandFlags;
     void *field_20;
     Tuple *field_24;
     int field_28;
@@ -105,28 +112,26 @@ int DagGetNoFuncUnit(Tuple *)
     return 0;
 }
 
-extern __declspec(thread) unsigned char *tls_da68;
+struct tagDAGMEMLIST {
+    Tuple *tuple;               // 0
+    tagDAGNODE *node;           // 4
+    tagDAGMEMLIST *next;        // 8
+};
+
+extern __declspec(thread) tagDAGMEMLIST *tls_da68;
 
 typedef int (*InterfFn)(Tuple *, Tuple *);
-int ItfInterfVolatileFilter(Tuple *a, void *b, Tuple *c, Tuple *d, InterfFn e);
-void DagMakeOrUpdateDep(tagDAGNODE *node, tagDAGNODE *on, int mode);
+int ItfInterfVolatileFilter(Tuple *a, Tuple *b, Tuple *c, Tuple *d, InterfFn e);
+tagDAGEDGE *DagMakeOrUpdateDep(tagDAGNODE *on, tagDAGNODE *node, unsigned mode);
 int ItfPartialInterf(Tuple *, Tuple *);
 
 // Check interferences from memory references.
-// @ 0x101bdbc0 open
-// other: prologue saves ecx and reads TLS after the pushes; register allocation differs.
+// @ 0x101bdbc0 forced frame align pad
 void DagChkMemrefRefs(Tuple *tuple, tagDAGNODE *node, unsigned mode, Tuple *extra)
 {
-    tagSYMLIST **entry = (tagSYMLIST **)tls_da68;
-    while (entry) {
-        if (*(int *)((char *)tuple + 0x1c) & 0x2000) {
-            Tuple *t = (Tuple *)entry[0];
-            if (t->kind == 6 && t->field_28 == 3) {
-                void *p = *(void **)((char *)entry[1] + 0x1c);
-                if (ItfInterfVolatileFilter(t, p, tuple, extra, ItfPartialInterf))
-                    DagMakeOrUpdateDep((tagDAGNODE *)entry[1], node, 0x40);
-            }
-        }
-        entry = (tagSYMLIST **)entry[2];
+    for (tagDAGMEMLIST *entry = tls_da68; entry; entry = entry->next) {
+        if (((tuple->operandFlags & 0x2000) && (entry->tuple->kind != 6 || entry->tuple->field_28 != 3)) ||
+            ItfInterfVolatileFilter(entry->tuple, entry->node->atom, tuple, extra, ItfPartialInterf))
+            DagMakeOrUpdateDep(entry->node, node, 0x40);
     }
 }

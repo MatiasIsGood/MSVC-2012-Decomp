@@ -48,7 +48,7 @@ static __forceinline bool IsFloatOrDoubleConst(Tuple *op)
     return t == 7 || t == 8;
 }
 
-// @ 0x100e5a30 open 78% layout: whole body; profile places the rare operand/condition checks cold and keeps separate cmp/jae range tests instead of lea/cmp folding
+// @ 0x100e5a30 open 81% layout: whole body; counts (L54#1=999/1 L60#1=999/1) + speed:off + prio/reg reproduce both separate cmp/jae range tests and case 0x32/0x2a4 bl-split; remaining diff is case 3/10/0x29e mov al,[ecx+0xc] and cmp al,2 before cmp al,bl order
 int __fastcall SchmdShouldDelayForMacroFusion(tagDAGNODE *node)
 {
     MacroFusionTls8 *tls = &tls_8;
@@ -78,7 +78,7 @@ int __fastcall SchmdShouldDelayForMacroFusion(tagDAGNODE *node)
     case 0x29e:
         if (src1->kind != 1)
             return 0;
-        if (src2->kind == 2 && src2->kind != 1 && IsFloatOrDoubleConst(src2))
+        if (src2->kind != 1 && src2->kind == 2 && IsFloatOrDoubleConst(src2))
             return 0;
         break;
     case 0x32:
@@ -119,3 +119,4 @@ int __fastcall SchmdShouldDelayForMacroFusion(tagDAGNODE *node)
         __assume(0);
     }
 }
+

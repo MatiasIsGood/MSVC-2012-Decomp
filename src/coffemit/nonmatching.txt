@@ -7,4 +7,3 @@
 101b67b0  open  other: closes or reopens the temporary file for every Ifile; not byte-exact yet
 101b68a0  open  other: two linked-list walks with a shared offset; not byte-exact yet
 101b6930  open  other: walks the data buffer and patches each segment; not byte-exact yet
-101b6a10  open  regalloc: the original reuses ecx and edx across the CoffUpdateChecksum call

@@ -16,7 +16,7 @@ char *__fastcall getmem(unsigned pool, unsigned size);
 tagFUNC *__fastcall OtlMakeOutlineFunction(tagFUNC *a, tagSYMBOL *b, tagBLKNEST *nest,
                                            Tuple *t, int i1, int i2);
 
-// @ 0x101def50 open regalloc: the original passes getmem's pool value (left in ecx) as the 5th call argument; the build pushes the constant 8 instead
+// @ 0x101def50 forced conv ?OtlMakeOutlineFunction@@YIPAUtagFUNC@@PAU1@PAUtagSYMBOL@@PAUtagBLKNEST@@PAVTuple@@HH@Z dead=4
 tagFUNC *__fastcall OtlMakeOutlineFunctionFromTuples(tagFUNC *a, tagSYMBOL *b, Tuple *t1,
                                                      Tuple *t2, Tuple *t3, int i1, int i2)
 {

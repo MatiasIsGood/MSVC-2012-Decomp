@@ -60,7 +60,6 @@
 10187560  open  layout: the original has two copies of the getmem/insert block (one for the middle-of-list case and one for the append case) and rotates the loop so the null test is shared; the build merges them into one block and tests edi only once at entry
 10188ac0  open  other: the cluster-index table walk and the order in which the low and high bounds are merged need the exact slot layout before the register choices settle
 1018f620  open  91% frame: every instruction but two jumps of the block order; the original has one stack slot more (0x14 against 0x10)
-10199090  open  86% frame: 0x28 bytes of locals against 0x20: the original keeps the position in edx across NColRemoveUse, which the whole-program link knows leaves it alone; the blocks also stand in profile order
 1019db00  open  layout: the original tests the single-successor airlock case first and keeps the rare "no arc" path in a cold block at 0x102d0570; this compiler falls through into that path and keeps the candidate blocks in different registers.
 1019dc60  open  other: the original takes the thread block through add eax,8 before reading tls_f6cc (the build
 101a0470  open  other: the original's 134 bytes include a zone-list walk this body omits
@@ -71,5 +70,4 @@
 10221640  open  93% regalloc: numbering loop and set iterators differ, including TLS state and table offsets
 10222230  open  frame: the original reserves 0xc bytes of spills with sub esp,0xc; the build reserves two dwords with push ecx/push ecx
 102224a0  open  other: partial implementation; the original walks a linked tree of zones and unlinks problematic ones, updating back-pointers through tls_f6ac
-10222580  open  94% regalloc: the stop tuple stays in eax at the back edge where the original compares with its stack slot, and the slots of stop and t are swapped; the kind test is test where the original has and; home->field_c is loaded once, the original loads it again
 10222880  open  regalloc: the original keeps pos in eax, the range in ecx and the list tail at [ebp-0x14]; the build spreads them across other registers and a smaller frame

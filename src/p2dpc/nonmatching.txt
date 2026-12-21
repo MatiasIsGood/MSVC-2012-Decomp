@@ -37,7 +37,6 @@
 10230460  open  other: opcode switch with string globals; exact method table not rebuilt
 102306f0  open  other: needs GenInterlockedMethodForInterface and the operand helpers
 10230c40  open  92% regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
-10230d10  open  100% schedule: shrinkwrap off restores all saves, but xor ebx,ebx stays after the field_24 load instead of preceding test al,6.
 10230f40  open  other: needs the math-memory prolog helper calls and opcode tests
 10231380  open  regalloc: original keeps this in edi and tuple in ebx; this build uses different registers.
 10231510  open  81% regalloc: whole body; with reg:_this$1=edi every instruction after the first block matches; original computes &text into ecx before the second Append and only caches esi at resourceName

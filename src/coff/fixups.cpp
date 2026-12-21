@@ -22,12 +22,6 @@ unsigned short coff_tokenFixupType()
     return 0xd;
 }
 
-// @ 0x100c4060 open regalloc: the original keeps type in dx across coff_tokenFixupType; this build saves esi instead
-int coff_isTokenFixup(unsigned short type)
-{
-    return type == coff_tokenFixupType();
-}
-
 // @ 0x100c3fc0 exact
 void DATABUF::Fixup(unsigned long offset, tagSYMBOL *sym, unsigned short type)
 {

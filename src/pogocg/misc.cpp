@@ -35,25 +35,3 @@ void __fastcall PogoCgPrePassNoLTCG(tagSYMBOL *sym)
     endproc();
     tls_dd24 = 0;
 }
-
-// @ 0x10208330 open frame: original reserves 4 bytes of stack with push ecx / pop ecx; also orders or-before-and
-tagSYMBOL *__fastcall PogoCgDuplicateInternalSymbol(tagSYMBOL *sym)
-{
-    tagSYMBOL *dup = dupsym(sym, 4);
-    *dup->field_84 = dup;
-    tagSYMBOL *head = dup->field_80;
-    if (head)
-        head->field_84 = &dup->field_80;
-    dup->field_aa = sym;
-    sym->field_aa = dup;
-    unsigned f = dup->flags_ae;
-    f |= 8;
-    f &= ~1;
-    dup->flags_ae = f;
-    SSSetKey(dup, newkey());
-    dup->field_88 = _InterlockedIncrement((volatile long *)&ExtNumber);
-    dup->field_a6 = 0;
-    dup->field_3b = (dup->field_3b & 0xfffffe7f) | 0x60;
-    SsrSegmap(dup, 0);
-    return putsym((void *)Symtab0, dup, 0);
-}

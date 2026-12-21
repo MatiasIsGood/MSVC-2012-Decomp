@@ -50,6 +50,7 @@ pogo/pogo.cpp  ?PogoShouldAbortInline@@YIHPAUtagFUNC@@@Z  10207560
 pogo/pogo.cpp  ?PogoShouldNormalInline@@YIHPAUtagSYMBOL@@PAUtagPROBEINFO@@PAH@Z  10207590
 pogo/rest.cpp  ?PogoTupInvertCBranch@@YIXPAVTuple@@@Z  10207890  /GS
 pogo/removes.cpp  ?PogoTupRemove@@YIXPAVTuple@@@Z  10207a40
+pogo/reversebranch.cpp  ?PogoTupReverseCBranch@@YIXPAVTuple@@@Z  10207d70
 pogo/pogo.cpp  ?PogoWriteLog@@YAHPBDZZ  10207eb0
 pogo/branches.cpp  ?PogoZTripBranchIsDead@@YIHPAVTuple@@@Z  10207ee0  ltcg
 pogo/initializers.cpp  sub_10295e60  10295e60

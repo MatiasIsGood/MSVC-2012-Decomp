@@ -15,15 +15,6 @@ struct tagSYM {
 };
 enum { KIND_6 = 6, OP_ENTER = 0x518, OP_EXIT = 0x519 };
 
-// Here for the link to see that the second argument is not read (the original's call does not set it); the function
-// itself is in tuple/list_edits.cpp.
-__declspec(noinline) void Tuple::Remove(Tuple *t, int)
-{
-    t->prev->next = t->next;
-    t->next->prev = t->prev;
-    Free(t);
-}
-
 void LoLegalize(Tuple *);
 Tuple *CmdInsertExit(tagSYM *, tagSYM *, Tuple *);
 void NColSpillGlobregInInstr(tagFUNC *, Tuple *, tagSYM *, Tuple *);
@@ -127,4 +118,13 @@ int NColSpillGlobreg(tagFUNC *func, tagSYM *reg)
     if (pending)
         SpillInstr(func, pending, reg, home, alone);
     return result;
+}
+
+// Here for the link to see that the second argument is not read (the original's call does not set it); the function
+// itself is in tuple/list_edits.cpp.
+__declspec(noinline) void Tuple::Remove(Tuple *t, int)
+{
+    t->prev->next = t->next;
+    t->next->prev = t->prev;
+    Free(t);
 }

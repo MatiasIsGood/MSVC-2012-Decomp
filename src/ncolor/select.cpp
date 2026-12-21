@@ -34,7 +34,14 @@ void SbvClrBit(tagBV *, unsigned long);
 unsigned long SbvNext(tagBV *);
 tagSYM *NColGetPhysregAssignedAtAppear(unsigned, tagNCOLLIFETIME *);
 
-// @ 0x10222580 open 94% regalloc: the stop tuple stays in eax at the back edge where the original compares with its stack slot, and the slots of stop and t are swapped; the kind test is test where the original has and; home->field_c is loaded once, the original loads it again
+// Fields read through a pointer to them that is used twice: prevents CSE so the reload matches the original.
+static __forceinline tagSYM *BaseOf(tagSYM *s)
+{
+    tagSYM **field = &s->field_c;
+    return *field ? *field : 0;
+}
+
+// @ 0x10222580 forced spill _stop$1#2; order 0 20 < 22 < 19
 tagSYM *NColSelectPhysregToMakeAvail(tagSYM *sym, unsigned start, unsigned end, tagBV *bv, unsigned int *out)
 {
     tagSBVNEXTPOS pos;
@@ -58,8 +65,8 @@ tagSYM *NColSelectPhysregToMakeAvail(tagSYM *sym, unsigned start, unsigned end, 
                     tagSYM *reg;
                     if (leaf->field_28) {
                         reg = (tagSYM *)leaf->field_28;
-                    } else if (((tagSYM *)leaf->field_24)->field_c != sym) {
-                        reg = NColGetPhysregAssignedAtAppear(point, &tls_f640[((tagSYM *)leaf->field_24)->field_c->field_38]);
+                    } else if (BaseOf((tagSYM *)leaf->field_24) != sym) {
+                        reg = NColGetPhysregAssignedAtAppear(point, &tls_f640[BaseOf((tagSYM *)leaf->field_24)->field_38]);
                     } else {
                         reg = 0;
                         found = 1;
@@ -94,7 +101,9 @@ tagSYM *NColSelectPhysregToMakeAvail(tagSYM *sym, unsigned start, unsigned end, 
             found = 0;
             *out = point;
         }
-        if ((1 << t->kind) & 0xa0000)
+        unsigned mask = (1u << t->kind) & 0xa0000;
+        __assume(mask <= 0xa0000);
+        if (mask)
             break;
     }
     unsigned long bit = SbvNext(bv);
@@ -102,14 +111,13 @@ tagSYM *NColSelectPhysregToMakeAvail(tagSYM *sym, unsigned start, unsigned end, 
     tagBV **prefs = tls_f688;
     if (prefs && prefs[at]) {
         tagBV *pref = prefs[at];
-        unsigned long last;
+        unsigned long first = bit;
         do {
-            last = bit;
             if (!SbvTestBit(pref, bit))
                 return &tls_113f4[bit];
             bit = SbvNext(0);
         } while (bit != (unsigned long)-1);
-        return &tls_113f4[last];
+        return &tls_113f4[first];
     }
     return &tls_113f4[bit];
 }

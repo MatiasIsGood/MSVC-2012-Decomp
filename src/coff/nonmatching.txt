@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100c4060  open  regalloc: the original keeps type in dx across coff_tokenFixupType; this build saves esi instead
 100c4ad0  open  60% frame: whole body; original drops unused param under LTCG, uses branchless neg/sbb for type (1 or 13), and reserves a push ecx slot
 10100610  layout  -
 101219c0  open  87% layout: whole body; original splits at 0x80 under PGO, assumes power-of-two in the 0x20/0x40 cold path, and flips the sete/setne branchless 4096/8192 tail

@@ -11,6 +11,7 @@ ssa_alias/ssa_t152.cpp  ?SsaGoptProbeTos@@YIPAUtagOPTRENAME@@PAVTuple@@PAUtagBLO
 ssa_alias/more.cpp  ?SsaOptRangeCheck@@YIXPAUtagFUNC@@@Z  1017b7f0  conv ?SsaIsIndirRangeChecked@@YI_NPAVTuple@@PAUtagBLOCK@@I_N@Z dead=0
 ssa_alias/more.cpp  ?SsaOptHshIndir@@YIHPAVTuple@@@Z  1017bc10  shrinkwrap off
 ssa_alias/ssa_t152.cpp  ?SsaOptLookupIndir@@YIHPAVTuple@@H@Z  1017bdb0  0,4,5,1,2,3,7,8,6; frame align pad
+ssa_alias/ssa_t152.cpp  ?SsaDeriveLvalDef@@YIPAVTuple@@PAV1@@Z  1017c260  0,1,2,5/3,4
 ssa_alias/ssa_t152.cpp  ?SsaDetermineIndirBucket@@YIHPAVTuple@@@Z  1017c280  0,2,7/1,3,4,5,6; frame align on
 ssa_alias/rewrites.cpp  ?SsaOptRenameInit@@YIXPAUtagFUNC@@H@Z  1018e2a0  shrinkwrap off; order 0 31 < 32
 ssa_alias/ssa_t152.cpp  ?SsaLoptRenameLval@@YIXPAVTuple@@0PAUtagBLOCK@@H@Z  1019aca0  0,2,3/1

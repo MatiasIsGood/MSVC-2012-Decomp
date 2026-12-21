@@ -35,17 +35,10 @@ tagSYM *RegAssign(Tuple *, Tuple *);
 tagSYM *RegGetSubReg(tagSYM *, int, int);
 void RegSpill(unsigned long, Tuple *, Tuple *);
 
-static __forceinline void SetSubReg(Tuple *operand, tagSYM *assigned)
-{
-    int size = (unsigned short)operand->type.bits & 0xfff;
-    operand->reg = RegGetSubReg(assigned, size * 8, operand->sym->offset * 8);
-}
-
-// @ 0x101e3b50 open 96% frame: padding, TLS base spill and retained pseudo across RegFindInDstList
+// @ 0x101e3b50 forced frame align pad; prio t436 last; reg t421 eax; reg t423 eax; order 11 21 < 23
 void __fastcall RegFixConflict(Tuple *t, unsigned long reg)
 {
-    tagSYM *pseudo = tls_b0.regmap[reg];
-    if (RegFindInDstList(pseudo, t)) {
+    if (RegFindInDstList(tls_b0.regmap[reg], t)) {
         Tuple *use = t->src;
         for (; use; use = use->next)
             if (use->kind == 1 && use->reg->base->number == reg)
@@ -73,12 +66,12 @@ void __fastcall RegFixConflict(Tuple *t, unsigned long reg)
         tagSYM *assigned = RegAssign(dst, prev);
         SbvFree((tagBV *)set->field_24);
         Tuple::RemoveDst(prev, set);
-        SetSubReg(dst, assigned);
-        SetSubReg(use, assigned);
+        dst->reg = RegGetSubReg(assigned, ((unsigned short)dst->type.bits & 0xfff) * 8, dst->sym->offset * 8);
+        use->reg = RegGetSubReg(assigned, ((unsigned short)use->type.bits & 0xfff) * 8, use->sym->offset * 8);
         tls_b0.regmap[reg] = 0;
     } else {
         Tuple *found;
-        Tuple *use = RegFindPseudoUse(pseudo, t->next, &found);
+        Tuple *use = RegFindPseudoUse(tls_b0.regmap[reg], t->next, &found);
         RegSpill(reg, t, use);
         tls_b0.regmap[reg] = 0;
     }

@@ -2,15 +2,6 @@
 #include "vlines.h"
 #include <string.h>
 
-// @ 0x101ee0a0 open regalloc: the original keeps the argument in ecx across the call, the build saves it in esi
-unsigned long __fastcall LinVirtualToPhysicalLine(unsigned long virtualLine)
-{
-    tagLINERANGE *range = LinVirtualToLineRange(virtualLine);
-    if (!range)
-        return 0;
-    return range->physical - range->start + virtualLine;
-}
-
 // @ 0x101ee040 exact
 unsigned long __fastcall LinSetFilename(tagFILELIST *file)
 {
