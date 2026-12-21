@@ -35,16 +35,13 @@ tagSYM *AddToGroups(tagSYM *groups, tagSYM *sym, Tuple *use)
 
 void FgChangeSink(tagARC *, tagBLOCK *, tagFUNC *);
 
-// @ 0x10085ad0 open 97% layout: the exit search duplicates the null check at the loop latch instead of jumping to the first test
+// @ 0x10085ad0 open 97% layout: counts entry=1000 bi@1.0=0:0:0 fill; speed off; layout 0,1,3,4,2,5,6,7,8 restores the latch but drops the test esi,esi / je after finding the label
 void MscFixOpexitGoto(tagFUNC *func)
 {
     tagFLOWGRAPH *graph = func->graph;
     Tuple *exit = graph->last->last;
-    while (exit) {
-        if (exit->kind == 0x1a)
-            break;
+    while (exit && exit->kind != 0x1a)
         exit = exit->prev;
-    }
     if (!exit)
         return;
     tagBLOCK *sink = (tagBLOCK *)exit->field_28;

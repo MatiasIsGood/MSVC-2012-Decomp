@@ -32,7 +32,6 @@
 10158480  open  layout: the cold push-def checks live in a separate section in the original
 10158770  open  schedule: the rewritten-def and hash arguments are placed differently on the stack
 10158960  open  layout: the cold kind-7 branch is placed after the function in the original
-10168f10  open  frame: the original reserves a stack slot with push ecx and calls SsaFillForwardVects without tail-merging; the build does neither
 10168f90  open  other: forward-vector filling not yet matched
 10169320  open  other: the forward-vector pass over a block's instructions and the recursive successor walk are reconstructed, but the opcode sets and the cold block for register operands differ
 101696d0  open  layout: the build's hot/cold split and the register used for the pop table differ from the original's profiled layout

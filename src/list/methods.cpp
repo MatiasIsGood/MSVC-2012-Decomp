@@ -4,7 +4,7 @@
 // The append(const char *) overload is instantiated out of line in the original,
 // so the call carries only the pointer (no strlen in this function).
 template <> __declspec(noinline) ListerString &ListerString::append(const char *);
-template <> __declspec(noinline) void ListerString::resize(size_t);
+template <> __declspec(noinline) void ListerString::resize(size_t, char);
 template <> __declspec(noinline) void ListerString::shrink_to_fit();
 
 // @ 0x101ce410 exact
@@ -35,15 +35,21 @@ void LISTER_BUFFER::Close()
 }
 void Close_use(LISTER_BUFFER *p) { p->Close(); }
 
-// @ 0x101d0ac0 open frame: the original has one extra push ecx before the length is stored
+#undef ListingBufferSpillFile
+#undef ListingBufferSpillFileOffset
+template<class T, rwlock *&Lock> class LockedAccess { public: T value; };
+extern LockedAccess<_iobuf *, ListingBufferSpillLock> ListingBufferSpillFile;
+extern LockedAccess<int, ListingBufferSpillLock> ListingBufferSpillFileOffset;
+
+// @ 0x101d0ac0 forced conv ?resize@?$basic_string@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$0DA@D@@@std@@QAEXID@Z dead=2
 void LISTER_BUFFER::Spill()
 {
     if (spilled) return;
-    Print((_iobuf *)ListingBufferSpillFile);
+    Print(ListingBufferSpillFile.value);
     length = text.size();
-    filepos = ListingBufferSpillFileOffset;
-    ListingBufferSpillFileOffset += length;
-    text.resize(0);
+    filepos = ListingBufferSpillFileOffset.value;
+    ListingBufferSpillFileOffset.value += length;
+    text.resize(0, 0);
     text.shrink_to_fit();
     spilled = 1;
 }

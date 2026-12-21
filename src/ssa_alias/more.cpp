@@ -8,7 +8,13 @@ public:
 };
 
 class Tuple;
-struct tagBLOCK { int field_0; int field_4; Tuple *field_8; };
+struct tagBLOCK {
+    tagBLOCK *next;
+    int field_4;
+    Tuple *field_8;
+    char pad_c[0xc];
+    int field_18;
+};
 struct tagFUNC {
     int field_0;
     int field_4;
@@ -85,8 +91,8 @@ void __fastcall InsertAfter(Tuple *where, Tuple *t);
 
 extern __declspec(thread) int tls_114b8;
 extern __declspec(thread) void *tls_114bc;
-extern __declspec(thread) int tls_114dc;
-extern __declspec(thread) int tls_114e0;
+extern __declspec(thread) volatile int tls_114dc;
+extern __declspec(thread) volatile int tls_114e0;
 extern __declspec(thread) void *tls_114cc;
 
 // Return the phi's new definition after rewriting each incoming value.
@@ -225,31 +231,24 @@ Tuple *__fastcall SsaRewriteAliasedUse(Tuple *t, Tuple *b, Tuple *c)
 }
 
 // Blocks are held in a list with a sentinel head: next is the first field, the walk flag is at 0x18.
-struct FwdBlock {
-    FwdBlock *next;                                 // 0x00
-    char pad[0x14];                                 // 0x04..0x17
-    int field_18;                                   // 0x18
-};
-void __fastcall SsaComputeForwardVectSizes(FwdBlock *first);
+void __fastcall SsaComputeForwardVectSizes(tagBLOCK *first);
 
 // Allocate the forward-edge vectors and fill them, clearing the low flag on each block on the way.
-// @ 0x10168f10 open frame: the original reserves a stack slot with push ecx and calls SsaFillForwardVects without tail-merging; the build does neither
+// @ 0x10168f10 forced frame align pad
 void __fastcall SsaComputeForwardEdges(tagFUNC *func)
 {
     int count = tls_114dc + 2;
     tls_114e0 = count;
     tls_114cc = getmem(0x1a, (tls_114dc + 2) * 12);
-    FwdBlock *p = (FwdBlock *)func->head;
-    while (p) {
+    tagBLOCK *p = (tagBLOCK *)func->head;
+    while ((p = p->next) != 0) {
         p->field_18 &= ~1;
-        p = p->next;
     }
-    SsaComputeForwardVectSizes(((FwdBlock *)func->head)->next);
+    SsaComputeForwardVectSizes(*(tagBLOCK **)func->head);
     SsaAllocateForwardVects();
-    p = (FwdBlock *)func->head;
-    while (p) {
+    p = (tagBLOCK *)func->head;
+    while ((p = p->next) != 0) {
         p->field_18 &= ~1;
-        p = p->next;
     }
     SsaFillForwardVects(func);
 }

@@ -17,5 +17,4 @@
 101d0400  open  -
 101d0570  open  70% other: whole body; original uses push 8/pop ecx/cdq/idiv for signed % 8 where stock /O1 emits mask-and-sign-fix
 101d0610  open  -
-101d0ac0  open  frame: the original has one extra push ecx before the length is stored
 101d1570  open  other: a stand-in for Unspill's sake with resize's meaning, not the original's code: the original (42 bytes) shortens the text in place and otherwise calls append; this goes through erase and append

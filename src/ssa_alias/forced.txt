@@ -6,6 +6,7 @@ ssa_alias/ssa_t152.cpp  ?SsaOptUnaliasedScalarSym@@YIPAUtagSYM@@PAVTuple@@@Z  10
 ssa_alias/ssa_t152.cpp  ?SsaOptPutPhiInTupleStream@@YIXPAVTuple@@PAUtagBLOCK@@W4SSACLASS@@@Z  101115e0  0,1,2,3,4,5,7,8/6
 ssa_alias/peepholes.cpp  ?SsaMarkIndirPhi@@YIXPAVTuple@@0@Z  10112630  0,1,2,4,5,3
 ssa_alias/more.cpp  ?SsaRewritePhiLval@@YIPAVTuple@@PAV1@00HPAPAV1@@Z  10158720  frame align pad
+ssa_alias/more.cpp  ?SsaComputeForwardEdges@@YIXPAUtagFUNC@@@Z  10168f10  frame align pad
 ssa_alias/ssa_t152.cpp  ?SsaGoptProbeTos@@YIPAUtagOPTRENAME@@PAVTuple@@PAUtagBLOCK@@@Z  101699b0  0,5,1,2,3,6/4; reg index esi
 ssa_alias/more.cpp  ?SsaOptHshIndir@@YIHPAVTuple@@@Z  1017bc10  shrinkwrap off
 ssa_alias/ssa_t152.cpp  ?SsaOptLookupIndir@@YIHPAVTuple@@H@Z  1017bdb0  0,4,5,1,2,3,7,8,6; frame align pad

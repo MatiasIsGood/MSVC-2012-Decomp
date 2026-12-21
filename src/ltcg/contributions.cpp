@@ -67,7 +67,7 @@ void LtcgGetExternalFilenames(void *out)
     ModEnumerateExternalFilenames((unsigned short *)names, count);
 }
 
-// @ 0x100f5dd0 open other: the original reserves the last IfileCopyToBufferOrFile argument with push ecx instead of push 0
+// @ 0x100f5dd0 forced conv ?IfileCopyToBufferOrFile@@YIXHPAUtagIFILE@@PADI@Z dead=3
 void LtcgGetContribContentsRW(void *contribution, void *out)
 {
     tagCOFF_PHYSSECT *section = (tagCOFF_PHYSSECT *)contribution;
