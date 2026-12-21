@@ -23,6 +23,7 @@ typeSysBuild/build_needed.cpp  ?BuildTypesIfNeeded@Builder@TypeSystem@@SIXXZ  10
 typeSysBuild/records.cpp  ?EndReadingVftableRecords@ILTRP@TypeSystem@@UAEXXZ  10135d00  0,1,2,4,3
 typeSysBuild/vftable_streams.cpp  ?StartReadingVftableRecords@ILTRP@TypeSystem@@UAEXXZ  10135d30  0,1,2,4/3; frame align pad
 typeSysBuild/records.cpp  ?ReadString@TRReader@TypeSystem@@QAEPAGXZ  1019da00  0,1,2,4,3
+typeSysBuild/artificial_function.cpp  ?MakeArtificialFunctionSymbol@Builder@TypeSystem@@QAEPAUtagSYMBOL@@PBD@Z  101a44b0  0,4/1,2,3; frame align pad
 typeSysBuild/dependency.cpp  ??$WalkDependenciesOfEnumRecord@UlfEnum@@VTIDependencyVisitor@TypeSystem@@@TypeSystem@@YIXPAUlfEnum@@AAVTIDependencyVisitor@0@@Z  101a5720  0,1,3/2; frame align pad
 typeSysBuild/dependency.cpp  ??$WalkDependenciesOfVirtualBaseClassLeaf@$$CBUlfVBClass@@VTIDependencyVisitor@TypeSystem@@@TypeSystem@@YIXPBUlfVBClass@@AAVTIDependencyVisitor@0@@Z  101acac0  frame align pad
 typeSysBuild/dependency.cpp  ??$WalkDependenciesOfBaseSymbol@$$CBUSYMTYPE@@VTIDependencyVisitor@TypeSystem@@@TypeSystem@@YIXPBUSYMTYPE@@AAVTIDependencyVisitor@0@@Z  101e6bb0  0,2,1,3; frame align pad
