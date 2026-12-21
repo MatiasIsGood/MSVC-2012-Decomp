@@ -11,10 +11,8 @@
 1006b7b0  open  frame: the original keeps a 0x10-byte frame with [ebp-4], [ebp-8] and an AutoWriteLock at [ebp-0xc]; the build uses push ecx and a different loop shape
 1006cfa0  open  regalloc: the original aligns esp to 8 and pushes ecx in the prologue, keeps the loop index in esi as a byte offset into the symbol table and the register number in edi, and splits the cold register-name block out of the function; this compiler uses a plain prologue, recomputes the offset by an imul each iteration, and keeps the block inline.
 10071950  open  92% layout: alias and window loops, spills and placement of the victim comparisons differ
-10082040  open  other: not yet reproduced; a walk over the function's blocks that enters and leaves loop and hot zones, with a cold path that scales pogo counts
 1009aa20  open  other: the two tuple-list removals and the use reinsertion need the exact order and the insert-use signature before the register choices settle
-1009ab40  open  95% regalloc: whole body; the thread block is kept in esi, the original has it in edx and [ebp-4], which moves the other
-1009ae10  open  92% frame: the original reserves 8 bytes more that nothing uses; it reloads the thread's block before the test at the end of the first loop, ours on the way back to the top (with a replayed profile that keeps the loop unrotated c2 does the first); else block order only
+1009ae10  open  95% frame: the original reserves 8 bytes more that nothing uses; it reloads the thread's block before the test at the end of the first loop, ours on the way back to the top (with a replayed profile that keeps the loop unrotated c2 does the first); else block order only
 100c65e0  open  regalloc: the original keeps the lifetime's candidate tuple in ebx from the prologue and moves the "src is a coaligned leaf" block to a cold area; this compiler keeps the candidate in edi and inlines that block, and lays the two return-1 paths out differently.
 100c6700  open  94% layout: 0,1,2,8,9,10,11,13,14,15,3,4,5,6,7~,17,18,12,16 leaves only the TLS reload before the loop test instead of on its back edge.
 100c6940  open  88% regalloc: life stays in ebx and the requested size spills, the failure path also differs
@@ -67,4 +65,4 @@
 102214b0  open  other: not yet implemented; the original is a 215-byte walk of the spill list, bitvector and symbol fields
 10221640  open  93% regalloc: numbering loop and set iterators differ, including TLS state and table offsets
 102224a0  open  other: partial implementation; the original walks a linked tree of zones and unlinks problematic ones, updating back-pointers through tls_f6ac
-10222880  open  regalloc: the original keeps pos in eax, the range in ecx and the list tail at [ebp-0x14]; the build spreads them across other registers and a smaller frame
+10222880  open  100% regalloc: 407B exact size, 13 bytes differ at +8e where local spill reload swaps eax and ebx for &r->start and r->start

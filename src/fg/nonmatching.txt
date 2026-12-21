@@ -33,6 +33,5 @@
 1017d6d0  open  layout: 60 bytes of the original are in a cold piece; the branch-opcode tests are rearranged there
 1017e5d0  open  frame: the build emits a full ebp frame and keeps the flag in a stack slot
 101ab930  open  layout: the original's arc-rewiring cases live in cold blocks; the build keeps them in the main line
-101aba30  open  94% schedule: scope store precedes the source symbol load instead of following it
 101abaa0  open  layout: the original moves the opcode-0x54d and cold FindPrev paths out of line; the build keeps them inline with different live ranges
 101c20a0  open  other: not attempted; 418-byte function with ten distinct helpers

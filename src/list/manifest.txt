@@ -19,6 +19,7 @@ list/liprintinitsymname_101cfa40.cpp  ?LiPrintInitSymName@@YIXPAUtagSYMBOL@@J0@Z
 list/liprintlabel.cpp  ?LiPrintLabel@@YIJPAUtagFUNC@@PAVTuple@@PAHPAK@Z  101cfdc0
 list/comment.cpp  ?LiPrintLineNum@@YIKK@Z  101cfe90
 list/liprintpublic_101cfed0.cpp  ?LiPrintPublic@@YIXPAUtagSYMBOL@@@Z  101cfed0
+list/source.cpp  ?LiPrintRangeSrcLines@@YIXKK@Z  101cffb0  /GS
 list/segment.cpp  ?LiPrintSegDef@@YIPAUtagSYMBOL@@PAU1@H@Z  101d00b0
 list/segment.cpp  ?LiPrintSegEnd@@YIPAUtagSYMBOL@@PAU1@@Z  101d00f0
 list/switch.cpp  ?LiSizeToMasmSz@@YIPADIH@Z  101d0890

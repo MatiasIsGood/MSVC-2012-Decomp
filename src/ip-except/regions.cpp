@@ -97,7 +97,7 @@ void CppEHRegionNode::AppendChildRegion(CppEHRegionNode *child)
         firstChild = child;
 }
 
-// @ 0x10138b80 open 100% schedule: both recursion and an explicit parent walk put mov ecx,esi on the back edge with layout 0,3,1,4,2; suppressing ftail duplicates IsCatch
+// @ 0x10138b80 forced 0,1,3,2,4; counts entry=1000 bi@5.0=0:0:0 fill; speed off
 tagBV *CppEHRegionNode::GetInFlightThrowInfoSymbols()
 {
     CppEHRegionNode *node = this;

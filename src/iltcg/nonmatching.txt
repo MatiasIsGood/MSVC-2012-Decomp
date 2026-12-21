@@ -1,2 +1,0 @@
-# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100ff1d0  open  100% schedule: reloads the name and pushes size before storing the section offset

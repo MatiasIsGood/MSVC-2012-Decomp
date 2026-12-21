@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100a4ae0  open  other: register allocation around the HshGetLeafVal/HshFindEntry calls differs (the original keeps the source list in edx and the hash slot in ebx)
 100a57e0  open  regalloc: the original keeps the running sum in edx, the index in esi and the TLS base in edi; this build keeps the sum in esi, uses edi as the index and needs ebx for the TLS base.
-100cea80  open  layout: with the real _Buyheadnode name and ltcg the body matches; the original moves the null return into a cold block with a redundant xor esi,esi, which cl 17 omits.
 100cf2e0  open  frame: the original reserves a dword with push ecx/pop ecx and the profile splits its two range compares into separate blocks; this build combines them into one lea/cmp/ja range test.
 100d85a0  open  other: the original inlines the chunk allocator five times and repeats the sparse-BV merge loop four times with different live ranges; this source factors them into helpers, so the build is about a third of the size.
 100db7e0  open  other: register allocation and loop structure differ; the compiled body is 82 bytes against the original's 104

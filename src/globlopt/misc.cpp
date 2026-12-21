@@ -51,7 +51,7 @@ void __fastcall GoptOptimizeBlock(tagBLOCK *blk, tagFUNC *fn);
 extern __declspec(thread) unsigned char tls_de58;
 extern __declspec(thread) unsigned char tls_de60;
 
-// @ 0x1015bb20 open schedule: the original pushes both stack arguments early and reserves a stack slot at the prologue
+// @ 0x1015bb20 forced frame align pad; conv ?GoptRehashLexicalBlock@@YIXPAUtagBLOCK@@EE@Z dead=1,2
 void __fastcall LoptOptimizeLandingPadPhase2(tagLOOP *loop, tagFUNC *fn)
 {
     tagBLOCK *blk = loop->block;

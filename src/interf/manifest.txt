@@ -21,6 +21,7 @@ interf/dummyglobal.cpp  ?CreateDummyGlobalRef@@YIXPAUtagSYM@@PAVTuple@@@Z  10052
 interf/smallq.cpp  ?ItfWPAfBuildInterference@@YIXPAUtagFUNC@@W4WPA_PHASE@@@Z  10098e90
 interf/smallq.cpp  ?ItfCSEGetNextValNum@@YIIXZ  100a6210
 interf/trackedopr.cpp  ?ProcessOprBeingTracked@@YIHPAVTuple@@PAUtagBV@@PAUDEFINFO@@@Z  100d0750
+interf/leafpasmerge.cpp  ?ItfInstrNeedLeafPasIndexMerging@@YIHPAVTuple@@@Z  100deac0
 interf/pasqueries.cpp  ?ItfIndirPasIsFP@@YIEI@Z  100e52c0
 interf/bottomupflags.cpp  ?set_ipHasOnlyCanCseIntrinsics@BottomUpInformation@@QAEX_N@Z  100f1c40
 interf/bottomupinfo.cpp  ?get_ipNotGlobalParamsBv@BottomUpInformation@@QAEPAUtagBV@@XZ  101094b0

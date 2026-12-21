@@ -14,16 +14,15 @@ struct tagSYM {
     tagGOPTLIST *aliasRefs;
 };
 
-// @ 0x1019fbc0 open regalloc: the original copies list to edx and keeps l in eax, next in ecx (loading next before item); forcing reg:*=eax plus a block order comes within a few bytes, not exact
+// @ 0x1019fbc0 forced 0,2,3,1
 Tuple *GoptWalkList(tagGOPTLIST **list)
 {
-    tagGOPTLIST *l = *list;
+    tagGOPTLIST ** __restrict p = list;
+    tagGOPTLIST *l = *p;
     if (!l)
         return 0;
-    tagGOPTLIST *next = l->next;
-    Tuple *item = (Tuple *)l->item;
-    *list = next;
-    return item;
+    *p = l->next;
+    return (Tuple *)l->item;
 }
 
 // @ 0x10197e90 exact

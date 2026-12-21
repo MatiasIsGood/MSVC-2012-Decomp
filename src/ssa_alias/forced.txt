@@ -2,6 +2,7 @@
 ssa_alias/ssa_t152.cpp  ?SsaGoptPushPhiLval@@YIXPAVTuple@@PAUtagBLOCK@@@Z  1005e850  0,2,3,1
 ssa_alias/more.cpp  ?SsaRewriteAliasedUse@@YIPAVTuple@@PAV1@00@Z  1008d6f0  reg _copy$1 ebx; reg _t$1 edi; frame align pad
 ssa_alias/ssa_t152.cpp  ?SsaMarkInitialUselessPhis@@YIXPAUtagFUNC@@@Z  1008e730  0,10,11,12,1,9,2,3,6,7,4,5,8
+ssa_alias/potentialpre_ltcg.cpp  ?SsaPotentialPRE@@YIXPAVTuple@@0@Z  1008ee20  0,2,5,3,4,6,8,9,1,7
 ssa_alias/ssa_t152.cpp  ?SsaOptUnaliasedScalarSym@@YIPAUtagSYM@@PAVTuple@@@Z  1008f580  0,1,2,3,5,7,6/4
 ssa_alias/ssa_t152.cpp  ?SsaOptPutPhiInTupleStream@@YIXPAVTuple@@PAUtagBLOCK@@W4SSACLASS@@@Z  101115e0  0,1,2,3,4,5,7,8/6
 ssa_alias/peepholes.cpp  ?SsaMarkIndirPhi@@YIXPAVTuple@@0@Z  10112630  0,1,2,4,5,3

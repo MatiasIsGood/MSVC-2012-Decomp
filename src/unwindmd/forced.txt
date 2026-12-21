@@ -6,6 +6,7 @@ unwindmd/emitpdata.cpp  ?UWEmitPDataRecord@@YIXPAUtagWRAPRGN@@@Z  10114f60  fram
 unwindmd/locations.cpp  ?UWGetFuncLoc@@YIPAUtagFUNCLOC@@PAVTuple@@@Z  10116480  0,2,3,1
 unwindmd/locations.cpp  ?UWIsSepSeg@@YIHPAUtagSEGDSCR@@@Z  10117050  0,2,3,1
 unwindmd/wrap_lists.cpp  ?UWPropagateLiveRegs@@YIXPAUtagFUNC@@@Z  101908a0  0,4,1,3,5,6,7,8,9,10,12,13,14,11,2
+unwindmd/encode.cpp  ?UWFlattenUnwindOps@@YIXPAUtagWRAPRGN@@@Z  10192730  0,1,6,2,3,4,5,7,8,9; frame align pad
 unwindmd/wrap_lists.cpp  ??$merge@UtagWRAPLST@@@@YIPAUtagWRAPLST@@PAU0@0P6IH00@ZPAPAU0@@Z  10192be0  0,5,1,2,3,4,8,9,10,11,6,7; frame align pad; reg right edi; reg tail esi
 unwindmd/sortwrapitems.cpp  ?UWSortWrapItems@@YIHPAUtagWRAPLST@@0@Z  10192c40  0,2,4,6,7,9,8,3,1,5
 unwindmd/wrap_lists.cpp  ?UWShrinkWrapLiveDiff@@YIPAUtagWRAPRGN@@PAUtagFUNC@@PAUtagBLOCK@@PAU1@J@Z  101983f0  0,1,2,3,5,4
@@ -17,3 +18,5 @@ unwindmd/codes.cpp  ?UWMakeUnwindOpLong@@YIXPAUtagWRAPRGN@@HW4_UNWIND_CODE_OPS@@
 unwindmd/codes.cpp  ?UWMakeUnwindOpShort@@YIXPAUtagWRAPRGN@@HW4_UNWIND_CODE_OPS@@EQBDI@Z  1019d350  frame align pad
 unwindmd/codes.cpp  ?UWMakeUnwindOp@@YIXPAUtagWRAPRGN@@HW4_UNWIND_CODE_OPS@@EQBD@Z  1019d380  hold 0 11 < 16; hold 0 12 < 16
 unwindmd/regions.cpp  ?UWBuildEpilogUnwindInfo@@YIXPAUtagFUNC@@PAUtagWRAPRGN@@@Z  101a93c0  frame align pad
+unwindmd/more.cpp  ?UWIsInitialPopRCXTuple@@YIHPAVTuple@@0@Z  10254520  0,1,2,3,4,5,6,8,7,9,10,11,12; spill k1
+unwindmd/more.cpp  ?UWMakeEpilogUnwindOp@@YIPAUtagUWLIST@@PAU1@EE@Z  10254570  frame align pad; order 0 9 < 13 < 10 < 14 < 15

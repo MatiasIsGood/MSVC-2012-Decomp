@@ -25,8 +25,8 @@ struct Tuple {
 };
 
 struct tagDAGNODE {
-    int field_0;
-    tagDAGNODE *field_4;        // 4, next in the graph
+    tagDAGNODE *next;           // 0, next in the graph
+    tagDAGNODE *prev;           // 4, prev in the graph
     tagDAGEDGE *successors;     // 8
     tagDAGEDGE *predecessors;   // c
     tagDAGNODE *field_10;       // 10
@@ -39,8 +39,8 @@ struct tagDAGNODE {
     unsigned short field_26;    // 26
     unsigned short count_b;     // 28
     unsigned short field_2a;
-    int heuristic;              // 2c
-    int priority;               // 30
+    unsigned heuristic;         // 2c
+    unsigned priority;          // 30
     unsigned position;          // 34
     unsigned short field_38;    // 38, distance from the end of the graph
     unsigned short field_3a;
@@ -56,80 +56,76 @@ struct tagDAGGRAPH {
 };
 
 struct PairingHeuristics {
-    short field_0[4];
+    short field_0;
+    short field_2;
+    short field_4;
+    short field_6;
     short field_8;
+    short field_a;
     short field_c;
 };
 
 extern __declspec(thread) PairingHeuristics *tls_1140c;
 extern __declspec(thread) int tls_11450;
 
-void __fastcall SchmdFindCBranchDep(tagDAGGRAPH *g, tagDAGNODE *last);
+void __fastcall SchmdFindCBranchDep(tagDAGNODE *first, tagDAGNODE *last);
 int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge);
-int __fastcall SchHeurVal(unsigned v, int n);
+unsigned __fastcall SchHeurVal(unsigned v, int n);
 void __fastcall DagMakeBackwardControlDep(tagDAGNODE *node);
-void __fastcall SchAddToReadyList(tagDAGNODE *node);
 
 // The compiler uses a shift by a signed count: negative means shift right.
-static int weighted(int value, int shift)
+static __forceinline unsigned weighted(unsigned value, int shift)
 {
     return shift >= 0 ? value << shift : value >> -shift;
 }
 
-// @ 0x100e65c0 open layout: the original has 495 bytes with the branch-dependence loop and the negative-shift paths moved into cold blocks by the profile; plain source keeps them inline and sizes differently
+// @ 0x100e65c0 open 95% regalloc: conv ?SchmdFindCBranchDep dead=0 + reg:t592=edx match prologue, both loops and all 5 weighted shifts; only _h$1 eax vs ecx reload and add edi, eax swap remain before layout
 void __fastcall SchComputeStaticPriority(tagDAGGRAPH *g)
 {
     tagDAGNODE *first = g->first;
     tagDAGNODE *last = g->last;
-    SchmdFindCBranchDep(g, last);
+    SchmdFindCBranchDep(first, last);
     last->field_38 = 0;
 
     // Count the longest path from each node to the end of the graph.
-    int depth = 0;
-    tagDAGNODE *node = last->field_4;
-    while (node != first) {
-        depth = node->field_4->field_38 + 1;
-        node->field_38 = depth;
-        node = node->field_4;
+    for (tagDAGNODE *node = last->prev; node != first->prev; node = node->prev) {
+        int best = 0;
+        for (tagDAGEDGE *e = node->predecessors; e; e = e->field_0) {
+            int d = e->field_c->field_38 + e->field_14;
+            if (best < d)
+                best = d;
+        }
+        node->field_38 = (unsigned short)(best + 1);
     }
     first->field_40 |= 1;
 
-    if (node != last && last->count_a != last->count_b) {
-        // Break any dependence that the profile says is breakable.
-        if (!(last->field_40 & 1) || !last->predecessors)
-            SchAddToReadyList(last);
-        else {
-            tagDAGEDGE *edge = last->predecessors;
-            tagDAGNODE *dep = edge->field_c;
-            unsigned short d = edge->field_14 + dep->field_38 + 1;
-            if (last->field_38 != d)
-                dep->field_40 |= 1;
+    for (tagDAGNODE *node = first; node != last; node = node->next) {
+        if (!tls_11450) {
+            for (tagDAGEDGE *e = node->predecessors; e; e = e->field_0)
+                SchmdDepIsBreakable(e);
         }
-    }
-    if (tls_11450) {
-        tagDAGEDGE *e = first->predecessors;
-        while (e) {
-            SchmdDepIsBreakable(e);
-            e = e->field_0;
+        if (node != first && node->count_a == node->count_b)
+            DagMakeBackwardControlDep(node);
+        if (node->field_40 & 1) {
+            for (tagDAGEDGE *e = node->predecessors; e; e = e->field_0) {
+                tagDAGNODE *dep = e->field_c;
+                if (node->field_38 == dep->field_38 + (e->field_14 + 1))
+                    dep->field_40 |= 1;
+            }
         }
-    }
 
-    PairingHeuristics *h = tls_1140c;
-    for (node = first; node != last; node = node->field_4) {
         unsigned char flags = node->field_40;
-        int heuristic = weighted((flags >> 1) & 1, h->field_0[0])
-                      + weighted(node->field_38, h->field_0[1])
-                      + weighted(flags & 1, h->field_0[3])
-                      + weighted((flags >> 2) & 1, h->field_8)
-                      + weighted(node->field_26, h->field_0[2]);
+        PairingHeuristics *h = tls_1140c;
+        unsigned heuristic = weighted((flags >> 1) & 1, h->field_0)
+                           + (weighted(node->field_38, h->field_2)
+                           + (weighted(flags & 1, h->field_6)
+                           + (weighted((flags >> 2) & 1, h->field_a)
+                           + weighted(node->field_26, h->field_4))));
+        node->heuristic = heuristic;
 
         Tuple *atom = node->atom;
         if (atom && ((unsigned)atom->type & 0x1f000) == 0x5000)
-            heuristic += SchHeurVal((unsigned)flags >> 3 & 1, h->field_c);
-        node->heuristic = heuristic;
-        if (!atom || ((unsigned)atom->type & 0x1f000) != 0x5000)
-            node->priority = heuristic;
-        else
-            DagMakeBackwardControlDep(node);
+            node->heuristic = heuristic + SchHeurVal((flags >> 3) & 1, tls_1140c->field_c);
+        node->priority = node->heuristic;
     }
 }

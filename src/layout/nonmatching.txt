@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10212cf0  open  frame: the original aligns esp to 8 and saves a node in an outgoing-argument slot; ours uses a locals slot
 10212d90  open  regalloc: the original keeps a in esi, an in edi and bn in ebx; this build leaves a in ecx and uses only esi/edi
 10212e70  open  other: the edge-to-segment merge with size-distance checks and LayoutCombineSegment does not match yet
 10212f40  open  other: the two LayoutAddEdge loops over invocation counts do not match yet

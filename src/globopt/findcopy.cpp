@@ -1,10 +1,48 @@
-// Look for a value that a single-use copy can take (globopt.obj).
+// build: ltcg
+// Look for a value that a copy can propagate into an operand (globopt.obj).
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+
+class Tuple;
 struct tagSYM;
 struct tagFUNC;
-struct tagBV;
-struct BitVec;
-struct tagCopyRef;
-class TupleType { public: unsigned bits; };
+struct tagSYMBOL;
+struct tagGOPTLIST;
+
+class TupleType {
+public:
+    unsigned bits;
+    __forceinline TupleType(const TupleType &other) : bits(other.bits) {}
+};
+
+struct tagHSHENTRY {
+    void *field_0;
+    int opcode;                                     // 0x04
+    void *field_8;
+    Tuple *target;                                  // 0x0c
+};
+
+struct tagSYMBOL {
+    char field_0[0x20];
+    unsigned flags;                                 // 0x20
+};
+
+struct tagSYM {
+    TupleType type;                                 // 0x00
+    tagSYMBOL *symbol;                              // 0x04
+    unsigned char storage;                          // 0x08
+    char field_9[3];
+    tagSYM *root;                                   // 0x0c
+    tagSYM *nextEquiv;                              // 0x10
+    char field_14[4];
+    Tuple *definition;                              // 0x18
+    tagHSHENTRY *value;                             // 0x1c
+    unsigned long number;                           // 0x20
+    int size;                                       // 0x24
+    int offset;                                     // 0x28
+    char field_2c[0x18];
+    tagGOPTLIST *copies;                            // 0x44
+};
 
 class Tuple {
 public:
@@ -15,93 +53,204 @@ public:
     unsigned char flags;                            // 0x0d
     unsigned char field_e;
     unsigned char condition;
-    TupleType type;                                  // 0x10
+    TupleType type;                                 // 0x10
     int field_14;
     Tuple *prev;                                    // 0x18
-    void *block;                                    // 0x1c
+    unsigned operandFlags;                          // 0x1c
     unsigned short line;                            // 0x20
     unsigned short field_22;
     union {                                         // 0x24
         tagSYM *sym;
-        struct { unsigned char field_24; unsigned char cseState;
-                 unsigned char field_26; unsigned char field_27; };
+        struct {
+            unsigned char pendingFolds;
+            unsigned char cseState;
+        };
     };
-    void *reg;                                      // 0x28
+    int field_28;
     int field_2c;
     Tuple *src;                                     // 0x30
     Tuple *dst;                                     // 0x34
-    char rest[0x24];
+
+    static unsigned char __fastcall QuerySideEffectHelper(Tuple *t, unsigned char);
 };
 
-struct tagSYM {
-    char field_0[0xc];
-    tagCopyRef *refs;                               // 0x0c
-    char field_10[0x18];
-    int start;                                      // 0x24
-    int end;                                        // 0x28
+struct tagGOPTLIST {
+    tagGOPTLIST *next;                              // 0x00
+    tagSYM *sym;                                    // 0x04
 };
 
-struct tagCopyRef {
-    char field_0[0x10];
-    tagCopyRef *next;                               // 0x10
-    char field_14[0x14];
-    int start;                                      // 0x24
-    int end;                                        // 0x28
-    char field_2c[0x18];
-    tagBV *bitvec;                                  // 0x44
+#pragma pack(push, 4)
+struct tagSBVNODE {
+    unsigned long firstBit;                         // 0x00
+    unsigned __int64 bits;                          // 0x04
+    tagSBVNODE *next;                               // 0x0c
 };
+#pragma pack(pop)
 
 struct tagBV {
-    char field_0[4];
-    BitVec *bits;                                   // 0x04
+    tagSBVNODE *head;
 };
 
-struct BitVec {
-    char field_0[4];
-    unsigned word_4;
-    unsigned word_8;
-    char field_c[0xc];
-    int field_18;
-    int index_20;
+struct FindCopyTls {
+    char pad_0[0xdccc];
+    tagFUNC *func;                                  // 0xdccc
+    char pad_dcd0[0x138];
+    tagBV *available;                               // 0xde08
+    char pad_de0c[0x45e8];
+    int wvmMode;                                    // 0x123f4
 };
 
-unsigned char __fastcall QuerySideEffectHelper(Tuple *, unsigned char);
+__declspec(thread) FindCopyTls tls_0;
+extern const unsigned __int64 BIT_masks[];
+
 unsigned char __fastcall GoptWvmCanCopyProp(Tuple *, Tuple *);
 unsigned char __fastcall GoptWvmCanCopyPropValue(tagSYM *, tagSYM *, Tuple *);
-unsigned char __fastcall GoptWvmCanCopyPropInto(Tuple *, Tuple *);
+__declspec(noinline) unsigned char __fastcall GoptWvmCanCopyPropInto(Tuple *t, Tuple *src);
 Tuple *__fastcall GoptFindCopyInitValue(tagFUNC *, tagSYM *, TupleType, int);
 Tuple *__fastcall GoptCanCopyValue(Tuple *, Tuple *, tagSYM *, tagSYM *, Tuple *);
-extern __declspec(thread) int tls_123f4;
-extern int BIT_masks[];
-extern int g_100013b4[];
 
-// @ 0x1005b2e0 open other: the original scans the reference ranges and the bit vectors of a symbol, then calls GoptFindCopyInitValue/GoptCanCopyValue; the range/bit tests and their register allocation differ
-Tuple *__fastcall GoptFindCopyValue(Tuple *a, Tuple *b)
+static __forceinline int IsSymRef(Tuple *leaf)
 {
-    if (!(1u << b->kind & 6) || !b->sym || a->opcode == 0x577 ||
-        QuerySideEffectHelper(b, 1) || (b->flags & 8))
+    int isRef = (1 << leaf->kind) & 6;
+    if (!isRef)
         return 0;
-    tagSYM *sym = b->sym;
-    if (tls_123f4) {
-        if (!GoptWvmCanCopyProp(a, b) ||
-            !GoptWvmCanCopyPropValue((tagSYM *)a->src, sym, (Tuple *)sym->end) ||
-            !GoptWvmCanCopyPropInto(a, (Tuple *)sym->end))
+    return isRef;
+}
+
+static __forceinline int IsIndirRef(Tuple *leaf)
+{
+    unsigned char kind = leaf->kind;
+    if (kind != 6)
+        return 0;
+    return kind;
+}
+
+static __forceinline tagSBVNODE *SbvFindNode(tagBV *bv, unsigned long bit)
+{
+    unsigned long base = bit & ~63UL;
+    for (tagSBVNODE *node = bv->head; node; node = node->next)
+        if (node->firstBit >= base) {
+            if (node->firstBit != base)
+                return 0;
+            return node;
+        }
+    return 0;
+}
+
+static __forceinline int SbvTest(tagBV *bv, unsigned long bit)
+{
+    tagSBVNODE *n = SbvFindNode(bv, bit);
+    if (!n)
+        return 0;
+    return (n->bits & BIT_masks[bit & 63]) != 0;
+}
+
+static __forceinline int IsAvail(tagSYM *sym)
+{
+    unsigned long bit = sym->number;
+    if (sym->definition)
+        return 0;
+    return SbvTest(tls_0.available, bit);
+}
+
+static __forceinline tagSYM *GetCopySym(Tuple *leaf)
+{
+    tagSYM *sym;
+    if (IsSymRef(leaf)) {
+        sym = leaf->sym;
+    } else if (IsIndirRef(leaf)) {
+        sym = leaf->sym;
+        _ReadWriteBarrier();
+    } else {
+        sym = 0;
+    }
+    return sym;
+}
+
+__declspec(noinline) unsigned char __fastcall GoptWvmCanCopyPropInto(Tuple *t, Tuple *src)
+{
+    unsigned char kind = src->kind;
+    if (kind == 6) {
+        unsigned base = (src->type.bits >> 12) & 0x1f;
+        if ((base == 6 || base == 7) && t->opcode != 0x525)
             return 0;
     }
+    if (kind == 2) {
+        tagSYM *sym = src->sym;
+        if (sym != sym->root) {
+            unsigned base = (src->type.bits >> 12) & 0x1f;
+            if ((base == 6 || base == 7) && t->opcode != 0x525)
+                return 0;
+        }
+    }
+    if (t->opcode == 0x510) {
+        unsigned base = (t->dst->type.bits >> 12) & 0x1f;
+        if ((base == 6 || base == 7) && ((1u << kind) & 0x18) &&
+            t->src->kind != 6)
+            return 0;
+    }
+    return 1;
+}
+
+// @ 0x1005b2e0 forced 0,1,5,6,7,8,9,11,12,13,14,15,36,37,40,44,45,2,4,16,17,18,19,20,21,22,34,35,41,42,43,23,24,25,29,33,39,3,26,27,28,38/10,30,31,32; speed on; copyprop L5#1 off; copyprop L5#3 off; prio _b$1 first; reg _b$1 ebx; prio _sym$1 1; reg _sym$1 edi; prio _s$1 2; prio _base$1 3; reg _base$1 ecx; reg _n$1 edx; recalcload _copySym$1 off; reg _val$1#1 ecx; reg _vs$1 edx; reg s680 ecx
+Tuple *__fastcall GoptFindCopyValue(Tuple *a, Tuple *b)
+{
+    tagSYM *sym = GetCopySym(b);
+
+    if (!sym || a->opcode == 0x577 ||
+        Tuple::QuerySideEffectHelper(b, 1) || (b->flags & 8))
+        return 0;
+
+    if (tls_0.wvmMode && !GoptWvmCanCopyProp(a, 0))
+        return 0;
+
     if (a->cseState == 0x12)
         return 0;
-    for (tagCopyRef *r = sym->refs; r; r = r->next) {
-        if (r->end > sym->end || r->start + r->end < sym->start + sym->end)
+
+    for (tagSYM *s = sym->root; s; s = s->nextEquiv) {
+        if (s->offset > sym->offset || s->size + s->offset < sym->size + sym->offset)
             continue;
-        BitVec *bv = r->bitvec ? r->bitvec->bits : 0;
-        if (!bv || bv->field_18)
-            continue;
-        unsigned idx = bv->index_20 & 0x3f;
-        if ((BIT_masks[idx] & bv->word_4) | (g_100013b4[idx] & bv->word_8))
-            continue;
-        if (!bv->field_18)
-            return GoptCanCopyValue(a, b, sym, sym,
-                                    GoptFindCopyInitValue((tagFUNC *)0, sym, a->type, 1));
+        for (tagGOPTLIST *n = s->copies; n; n = n->next) {
+            tagSYM *copySym = n->sym;
+            if (!IsAvail(copySym))
+                continue;
+            Tuple *val = copySym->value->target->next;
+            if (Tuple::QuerySideEffectHelper(val, 1))
+                return 0;
+            if (val->kind == 2) {
+                tagSYM *vs = val->sym;
+                if (vs->root == s->root) {
+                    if (vs == s)
+                        return 0;
+                    if (vs->offset < s->size + s->offset &&
+                        s->offset < vs->size + vs->offset) {
+                        Tuple *zero = 0;
+                        _ReadWriteBarrier();
+                        return zero;
+                    }
+                }
+            }
+            if (tls_0.wvmMode &&
+                (!GoptWvmCanCopyPropValue(sym, s, val) || !GoptWvmCanCopyPropInto(a, val)))
+                return 0;
+            Tuple *res = GoptCanCopyValue(a, b, sym, s, val);
+            if (res) {
+                _ReadWriteBarrier();
+                return res;
+            }
+        }
+    }
+
+    tagSYMBOL *feSym = sym->root->symbol;
+    if (feSym && (feSym->flags & 0x80)) {
+        Tuple *init = GoptFindCopyInitValue(tls_0.func, sym, b->type, 1);
+        if (init)
+            return GoptCanCopyValue(a, b, sym, sym, init);
     }
     return 0;
+}
+
+unsigned char GoptKeepCopyPropInto(Tuple *t, Tuple *src)
+{
+    return GoptWvmCanCopyPropInto(t, src);
 }
