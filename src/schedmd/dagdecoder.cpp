@@ -1,5 +1,4 @@
-// Classify a DAG node's atom for the K8 decoder: the opcode's port flags, adjusted by whether either operand
-// chain contains a memory reference. Opcode 0x4f5 and above are handed to the callback decoder instead.
+// Decode K8 issue flags. A memory source takes precedence over a memory destination.
 #include "tuple.h"
 
 struct tagDAGNODE {
@@ -12,12 +11,11 @@ struct OpInfo {
     int field_8;
 };
 
-extern int tls_index;
-extern __declspec(thread) OpInfo tls_11cb4[0x4f5];
+extern __declspec(thread) OpInfo *tls_11cb4;
 
 int SchmdDecoderCallbacks(Tuple *atom);
 
-static int hasMemory(Tuple *e)
+static __forceinline int hasMemory(Tuple *e)
 {
     for (; e; e = e->next) {
         unsigned char kind = e->kind;
@@ -27,7 +25,7 @@ static int hasMemory(Tuple *e)
     return 0;
 }
 
-// @ 0x100e5d80 open other: the original walks both operand chains inline and computes the final index with a neg/sbb/and shift from the two memory flags; this source expresses both walks as one helper, so the register assignment and the branch shape of the tail differ.
+// @ 0x100e5d80 forced 0,1,2,3,5,10,11,6,7,8,9,13,14,19,15,16,17,18,20,21,23,24,26,12,22,4,25
 int __fastcall SchmdDagDecoder(tagDAGNODE *node)
 {
     Tuple *atom = node->atom;
@@ -38,11 +36,9 @@ int __fastcall SchmdDagDecoder(tagDAGNODE *node)
         return 0;
     int flags = tls_11cb4[opcode].field_4;
     if (flags & 0x40)
-        return 2;
+        return SchmdDecoderCallbacks(atom);
     int srcMem = hasMemory(atom->src);
     int dstMem = hasMemory(atom->dst);
-    int shift = srcMem ? 0 : 4;
-    if (dstMem)
-        shift = 2;
+    int shift = srcMem ? 2 : dstMem ? 4 : 0;
     return (flags >> shift) & 3;
 }

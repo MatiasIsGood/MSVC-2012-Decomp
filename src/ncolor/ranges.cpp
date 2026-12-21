@@ -1,3 +1,4 @@
+// build: ltcg
 // Building new lifetime ranges from an availability window.
 #include "fleet/ncolor_internal_s003.h"
 #include "fleet/ncolor_s003.h"
@@ -25,7 +26,7 @@ struct tagNCOLRANGE {
 extern __declspec(thread) tagNCOLRANGE *tls_f668;
 unsigned NColFillInRangesAppears(tagNCOLTUPNUMLIST *, tagNCOLRANGE *, int);
 
-// @ 0x100c7120 open 76% regalloc: the original keeps last in ebx, moves first to esi only inside the loop, and has the clamping after the return
+// @ 0x100c7120 open 85% frame: the original reserves a padding slot. With frame align pad the save of last in ebx and the split of the clamp tests still differ
 void NColNewTupleRangesFromWindow(unsigned first, unsigned last,
         tagNCOLLIFETIME *life, tagNCOLREGION *rgn, int *count)
 {
@@ -36,8 +37,14 @@ void NColNewTupleRangesFromWindow(unsigned first, unsigned last,
             break;
         if (r->end < first)
             continue;
-        out->start = r->start > first ? r->start : first;
-        out->end = r->end < last ? r->end : last;
+        if (r->start > first)
+            out->start = r->start;
+        else
+            out->start = first;
+        if (r->end < last)
+            out->end = r->end;
+        else
+            out->end = last;
         out->field_14 = 0;
         out++;
         n++;

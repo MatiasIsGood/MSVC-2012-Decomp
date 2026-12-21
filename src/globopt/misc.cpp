@@ -81,53 +81,36 @@ extern __declspec(thread) GloboptTls tls_0;
 
 // An equivalence class is live when any of its cells is in the candidate bit set, or when the range of one cell
 // overlaps that of a cell in the class reached through field_c.
-// @ 0x1015ccc0 open other: the compiler shares the two bit-set walks through different temporaries, and keeps both range end points live
+// @ 0x1015ccc0 open 90% other: the compiler shares the two bit-set walks through different temporaries, and keeps both range end points live
 int __fastcall GoptEquivClassIsLive(tagSYM *sym, tagBV *set1, tagBV *set2)
 {
     if (SbvTestBit(set1, sym->field_20))
         return 1;
-    tagSYM *next = (tagSYM *)sym->field_c;
-    if (!next)
-        return 0;
-    if (next == sym) {
-        unsigned long lo = (unsigned long)sym->field_24;
-        if (lo > 0x20) {
-            unsigned long hi = (unsigned long)sym->field_24 + (unsigned long)sym->field_28;
-            for (tagSBV *n = (tagSBV *)sym->field_20; n; n = n->next) {
-                if (lo >= n->firstBit && lo < hi && SbvTestBit(set2, n->firstBit))
-                    return 1;
-            }
-            return 0;
-        }
-        if (SbvTestBit(set2, sym->field_20))
-            return 1;
-        tagSYM *p = (tagSYM *)sym->field_10;
-        while (p) {
-            if (SbvTestBit(set2, p->field_20))
-                return 1;
-            p = (tagSYM *)p->field_10;
-        }
-        return 0;
+    tagSYM *root = (tagSYM *)sym->field_c;
+    tagSYM *p;
+    for (p = root; p; p = (tagSYM *)p->field_10) {
+        if (p != sym &&
+            (int)p->field_28 < (int)sym->field_24 + (int)sym->field_28 &&
+            (int)sym->field_28 < (int)p->field_24 + (int)p->field_28 &&
+            SbvTestBit(set1, p->field_20))
+            break;
     }
-    for (;;) {
-        if ((char *)next->field_24 - (char *)sym->field_28 >= 0 ||
-            (char *)sym->field_24 - (char *)next->field_28 >= 0)
-            return 0;
-        if (!SbvTestBit(set1, next->field_20))
-            return 0;
-        next = (tagSYM *)next->field_10;
-        if (!next)
-            return 0;
-        if (next == sym) {
-            for (tagSBV *n = set1->head; n; n = n->next) {
-                for (tagSYM *p = (tagSYM *)sym->field_10; p; p = (tagSYM *)p->field_10) {
-                    if (SbvTestBit(set2, p->field_20))
-                        return 1;
-                }
-            }
-            return 0;
+    if (!p)
+        return 0;
+    int size = (int)root->field_24;
+    if (size > 32)
+        return 1;
+    unsigned uncovered = ~0u;
+    for (p = root; p; p = (tagSYM *)p->field_10) {
+        if (SbvTestBit(set2, p->field_20)) {
+            int end = (int)p->field_24 + (int)p->field_28;
+            for (int bit = (int)p->field_28; bit < end; ++bit)
+                uncovered &= ~(1u << (bit & 31));
         }
     }
+    if (!(uncovered & ((1u << (size & 31)) - 1)))
+        return 0;
+    return 1;
 }
 
 // An expression is compromised when a value in its class was defined by a store that the compiler marked as writing

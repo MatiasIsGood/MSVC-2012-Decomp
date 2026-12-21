@@ -4,6 +4,7 @@ ncolormd/copy.cpp  ?NColMdIsCopyInstr@@YIHPAVTuple@@@Z  10069170  0,1,3,5,2,6,7,
 ncolormd/regclass.cpp  ?NColMdGetRegClassIndexFromType@@YIHVTupleType@@@Z  1009cbb0  0,1,7,2,3,4,6,5
 ncolormd/subreg.cpp  ?NColMdGetSubreg@@YIPAUtagSYM@@PAVTuple@@PAU1@1@Z  100c67f0  0,2,3,1
 ncolormd/mdtransform.cpp  ?NColMdCanReplaceCandWithMemWithAlignment@@YIHPAVTuple@@PAUtagSYM@@H@Z  100cb8d0  0,2,1
+ncolormd/localize.cpp  ?LocalizeBVs@@YIXXZ  100d43d0  frame align pad
 ncolormd/availreg.cpp  ?NColMdClrAvailReg@@YIXK@Z  10197f00  0,1,2,3,4,7,8,9,6,5
 ncolormd/airlock.cpp  ?NColMdRequiresSingleSuccAirlock@@YIEPAUtagSYM@@PAUtagBLOCK@@@Z  1019dbe0  0,8,9,1,11,12,2,7/3,4,5,6,10
 ncolormd/mdtransform.cpp  ?NColMdLeaPref@@YIPAVTuple@@PAV1@@Z  101a3080  0,2,4,5,1,3

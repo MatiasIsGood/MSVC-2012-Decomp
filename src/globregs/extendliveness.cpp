@@ -2,6 +2,7 @@
 
 enum tagMEMPOOL { tagMEMPOOL_9 = 9 };
 struct tagBV;
+struct tagSBV;
 struct tagBLOCK;
 
 tagBV *__fastcall BvAllocPbv(tagMEMPOOL pool);
@@ -10,12 +11,12 @@ int __fastcall CanExtendLivenessAux(unsigned long bit, tagBLOCK *a, tagBLOCK *b,
 void __fastcall SbvFree(tagBV *bv);
 unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit);
 void __fastcall SbvOr(tagBV *dst, tagBV *src);
-tagBV *__fastcall SbvGetOrAddNode(tagBV *bv, unsigned long bit);
+tagSBV *__fastcall SbvGetOrAddNode(tagBV *bv, unsigned long bit);
 
 extern const unsigned __int64 BIT_masks[];
 extern const unsigned int g_100013b4[];
 
-struct ExtBV {
+struct tagSBV {
     char pad_0[4];
     unsigned int field_4;
     unsigned int field_8;
@@ -54,7 +55,7 @@ int CanExtendLiveness(unsigned long bit, tagBLOCK *a, tagBLOCK *b)
     return result;
 }
 
-// @ 0x100d1930 open frame: the original realigns esp with and esp,-8 / sub esp,0xc and spills bit to [esp+0x10], while this build uses push ecx and spills to [ebp-4]; the walks use the same esi/edi registers, so the remaining difference is the frame, the spill slot and eight bytes of prologue
+// @ 0x100d1930 forced 0,1,2,6,7,8,9,10,11,13,14,12,3,4,5; frame align on
 int __fastcall CanExtendLivenessAux(unsigned long bit, tagBLOCK *a, tagBLOCK *b, tagBV *tmp)
 {
     ExtBlock *p = ((ExtBlock *)a)->field_8;
@@ -69,7 +70,7 @@ int __fastcall CanExtendLivenessAux(unsigned long bit, tagBLOCK *a, tagBLOCK *b,
             if (!SbvTestBit(tmp, number)) {
                 if (SbvTestBit(q->field_34, bit))
                     return 0;
-                ExtBV *node = (ExtBV *)SbvGetOrAddNode(tmp, number);
+                tagSBV *node = SbvGetOrAddNode(tmp, number);
                 unsigned int index = number & 0x3f;
                 node->field_4 |= (unsigned int)BIT_masks[index];
                 node->field_8 |= g_100013b4[index * 2];
@@ -82,18 +83,18 @@ int __fastcall CanExtendLivenessAux(unsigned long bit, tagBLOCK *a, tagBLOCK *b,
     return 1;
 }
 
-// @ 0x1016bf20 open frame: the original realigns esp with and esp,-8 / push ecx and keeps bv in esi, p in ebx and q in esi; this build spills bv to [ebp-4], walks with edi and tests p at the bottom; no source spelling reproduced the prologue or those registers
+// @ 0x1016bf20 forced 0,5,1,2,3,4,6; frame align on
 void DoExtendLivenessAux(tagBV *bv, tagBLOCK *a, tagBLOCK *b, tagBV *tmp)
 {
     ExtBlock *p = ((ExtBlock *)a)->field_8;
     while (p) {
         ExtBlock *q = p->field_8;
         if (q != (ExtBlock *)b) {
-            unsigned long number = q->field_b8;
-            if (!SbvTestBit(tmp, number)) {
+            if (!SbvTestBit(tmp, q->field_b8)) {
                 SbvOr(q->field_48, bv);
                 SbvOr(q->field_4c, bv);
-                ExtBV *node = (ExtBV *)SbvGetOrAddNode(tmp, number);
+                unsigned long number = q->field_b8;
+                tagSBV *node = SbvGetOrAddNode(tmp, number);
                 unsigned int index = number & 0x3f;
                 node->field_4 |= (unsigned int)BIT_masks[index];
                 node->field_8 |= g_100013b4[index * 2];

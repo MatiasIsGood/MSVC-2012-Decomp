@@ -1,34 +1,55 @@
 // Building the per-index PAS lists from the auxiliary symbol sets.
 #include "internal.h"
 
+// Sparse bit-vector words are packed on 4-byte boundaries on x86.
+#pragma pack(push, 4)
+struct tagSBV {
+    unsigned long firstBit;
+    unsigned __int64 bits;
+    tagSBV *next;
+};
+#pragma pack(pop)
+struct tagBV { tagSBV *head; };
+extern const unsigned __int64 BIT_masks[];
+char *__fastcall getmem(unsigned pool, unsigned bytes);
+
 extern __declspec(thread) int tls_index;
 extern __declspec(thread) unsigned tls_ec48;
 extern __declspec(thread) unsigned tls_ebc4;
 extern __declspec(thread) unsigned tls_ebd0;
-extern __declspec(thread) void *tls_ebc8;
-extern __declspec(thread) void *tls_ebf8;
-extern __declspec(thread) void *tls_ebf4;
+extern __declspec(thread) char *tls_ebc8;
+extern __declspec(thread) tagBV *tls_ebf8;
+extern __declspec(thread) tagBV **tls_ebf4;
 
-void *__fastcall getmem(unsigned pool, unsigned bytes);
 void __fastcall BuildPASListForIndex(unsigned index, unsigned next);
 
-extern const unsigned __int64 BIT_masks[];
-extern const unsigned __int64 g_100013b4[];
+static __forceinline tagSBV *FindPasWord(tagBV *bv, unsigned index)
+{
+    unsigned base = index & ~63u;
+    tagSBV *node = bv->head;
+    while (node) {
+        if (node->firstBit >= base)
+            return node->firstBit == base ? node : 0;
+        node = node->next;
+    }
+    return 0;
+}
 
-// @ 0x10052670 open regalloc: the original holds the tuple count in ebx and the slot count in a stack slot, computes the allocation size with `shr eax,2 / lea edx,[ebx+1] / add edx,eax` and calls getmem(0, ...) with ecx zero and the byte count in edx; this build keeps the values in different registers and has an extra `i < numPAS` guard. The bit-mask test over tls_ebf8 is also ordered differently.
+static __forceinline bool HasPasBit(tagBV *bv, unsigned index)
+{
+    tagSBV *node = FindPasWord(bv, index);
+    return node && (node->bits & BIT_masks[index & 63]) != 0;
+}
+
+// @ 0x10052670 open 81% regalloc: sparse word search keeps the node in eax instead of edx and selects the matching word with a mask
 void __fastcall BuildPASLists()
 {
-    unsigned count = tls_ebc4;
     unsigned numPAS = tls_ec48;
-    unsigned slots = count + (count >> 2);
-    tls_ebd0 = slots;
-    void *table = getmem(0, slots * 4);
-    tls_ebc8 = table;
-    if (count < 1)
-        return;
-    for (unsigned i = 1; i <= count; i++) {
-        if (i < numPAS && ((unsigned *)tls_ebf4)[i]) {
+    unsigned count = tls_ebc4;
+    tls_ebd0 = count + 1 + (count >> 2);
+    tls_ebc8 = getmem(0, tls_ebd0 * 4);
+    for (unsigned i = 1; i <= count; ++i) {
+        if (HasPasBit(tls_ebf8, i) && (i >= numPAS || tls_ebf4[i]))
             BuildPASListForIndex(i, i + 1);
-        }
     }
 }

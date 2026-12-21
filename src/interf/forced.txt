@@ -4,6 +4,7 @@ interf/userglobals.cpp  ?ItfMakeSymSet@@YIXI@Z  10047db0  frame align pad
 interf/a2_realindex.cpp  ?ItfChangeToRealIndex@@YIXPAVTuple@@@Z  10049b90  0,1,5,2,4,6,10,11,12,7,9,3,8
 interf/checkconserv.cpp  ?ItfCheckConservAggregatePasIndex@@YIXIPAH0@Z  10050f70  0,1,2,3,5/4
 interf/addrtrackable.cpp  ?RemoveAddressTrackableLocals@@YIXXZ  10051f40  0,1,2,6,3,4,7,8,9,5
+interf/inlineasm.cpp  ?ItfInlineAssumptions@@YIXPAUtagFUNC@@@Z  10052570  0,1,2,8,9,3,6,4,7,5
 interf/outlineassume.cpp  ?ItfOutlineAssumptions@@YIXPAUtagFUNC@@@Z  100525e0  0,1,2,7,8,3,4,6,5
 interf/addtopas.cpp  ?AddToPas@@YIPAUtagPAS@@PAU1@PAUtagSYM@@H@Z  10070c00  0,1,2,5,7,3,4,6
 interf/symnumset.cpp  ?ItfSetSymNum@@YIXPAUtagSYM@@I@Z  100714a0  0,3,4,1,2,6,7,5
@@ -15,6 +16,7 @@ interf/samevalue.cpp  ?ItfSameValue@@YIHPAUtagPASRDLIST@@PAUtagBLOCK@@PAUtagBV@@
 interf/pasqueries.cpp  ?ItfGetPas@@YIPAUtagPAS@@I@Z  100d4360  0,2,1
 interf/stackloc.cpp  ?ItfStackLocIsMemberOfPas@@YIHPAUtagSYM@@I@Z  100dcf70  0,2,6,10,7,8,9,3,4,5,11,12,1
 interf/volfilter.cpp  ?ItfInterfVolatileFilter@@YIHPAVTuple@@000P6IH00@Z@Z  100e4d70  0,7,12,13,1,2,4,5,6,3/8,9,10,11
+interf/cseclear_t054.cpp  ?ItfCSEClearSymValueInfo@@YIXPAUtagSYM@@PAVTuple@@I@Z  100e4f90  0,12,1,11,2,3,4,10,13,5,6,7,9,8~
 interf/pasqueries.cpp  ?ItfIndirPasIsPtr@@YIEI@Z  100e5280  0,2,1
 interf/csekill.cpp  ?ItfCSETypeIsKilled@@YIHPAUtagSYM@@I@Z  100e53d0  0,1,3,5,6,4,2
 interf/itfinit.cpp  ?ItfInit@@YIXXZ  100fbe80  frame align on
@@ -26,6 +28,7 @@ interf/a2_userange.cpp  ?ItfUseOrDefInRange@@YIPAVTuple@@PAV1@00@Z  10160b40  0,
 interf/definrange.cpp  ?ItfDefInRange@@YIPAVTuple@@PAV1@00@Z  1016c3c0  0,7,8,1,2,3,4,5,6,10,11,9
 interf/useinrange.cpp  ?ItfUseInRange@@YIPAVTuple@@PAV1@00@Z  1016da30  0,7,8,1,2,5,3,4,6,10,11,9
 interf/newvaluepas.cpp  ?ItfNewValuePas@@YIII@Z  10172510  reg _pas$2 ecx; reg t222 esi
+interf/simplepas.cpp  ?ItfSimplePasIndex@@YIPAUtagSYM@@I@Z  10179f00  0,1,2,3,4,5,6,8,9,7
 interf/userderef.cpp  ?GetUserVars@@YIHPAUtagSYM@@PAUtagBV@@PAPAU1@PAPAU2@PAH@Z  10180e60  0,2,3,6,1,4,5
 interf/indexdefs.cpp  ?NewIndexDefsPair@@YIPAUtagPASRDLIST@@IPAUtagBV@@PAUtagBLOCK@@PAU1@H@Z  10180f70  0,2,1; frame align pad
 interf/pasfree.cpp  ?ItfSymIsInScopes@@YIHPAUtagUSERSCOPELIST@@PAUtagSYM@@@Z  1018aee0  0,1,7,8,10,11,2,5,3,4,9,6
