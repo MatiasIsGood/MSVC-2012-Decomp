@@ -8,6 +8,7 @@ wpabu/restrict_use.cpp  ?WpaBUTupUsedInRestrictSafeContextOnly@@YIHPAVTuple@@HHW
 wpabu/global_summary.cpp  ?WpaBottomUpEnter@@YIXXZ  10136760  0,2/1; shrinkwrap off; spill k8
 wpabu/global_summary.cpp  ?WpaGlobalPassedAsParameterIsUnaffectedInCallee@@YIHPAVTuple@@PAUtagSYM@@@Z  1016a4a0  0,1,2,3,4,5,7,6; reg global edi; reg call esi
 wpabu/restrict.cpp  ?WpaSideEffectOfCalleeKnown@@YIHPAVTuple@@@Z  1016a550  0,2,3,4,1
+wpabu/compress_ranges.cpp  ?WpaBUCompressRangeInfo@@YIPAUtagWPARANGEPARAMINFO@@PAUtagFUNC@@PAU1@@Z  10198de0  0,1,7,9,2,3,4,6,10,8,5; counts entry=1000 bi@5.0=0:0:0 bi@21.0=0:0:0 fill; speed off
 wpabu/caller_marks.cpp  ?WpaBUMarkCallerPrecision@@YIXPAUtagCALLGRAPHNODE@@H@Z  10199d00  0,2,3,4,9,5,6,8,10,11,1,7
 wpabu/propalloca.cpp  ?WpaBUPropagateAlloca@@YIXPAUtagCALLGRAPHNODE@@@Z  1019d1f0  0,6,1,2,5,7,9/3,4,8; codemotion L7#1 off
 wpabu/temp_sdsu.cpp  ?WpaBUIsTempSDSU@@YIHPAVTuple@@@Z  1019ff30  0,3,10,11,1/9,2,4,5,6,7,8

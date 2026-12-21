@@ -5,9 +5,11 @@ globlopt/ivinit.cpp  ?LoptGetIVInitialValue@@YIPAVTuple@@PAV1@PAUtagLOOP@@@Z  10
 globlopt/initinfo.cpp  ?LoptGetInitInfo@@YIPAVTuple@@PAV1@PAUtagLOOP@@@Z  10158e70  0,3,4,1,2,6,7,5
 globlopt/region.cpp  ?LoptIsTreeRegionConstant@@YIEPAVTuple@@@Z  101595a0  0,2,3,4,5,7,6,1,8,9
 globlopt/nonincuse.cpp  ?LoptHasNonIncUse@@YIHPAUtagSYM@@@Z  10159680  0,3,4,6,7,1,2,5
+globlopt/regionconst_t087.cpp  ?LoptGetRegionConstantValue@@YIPAVTuple@@PAV1@PAUtagLOOP@@@Z  101596a0  0,2,3,4,7,5,6,8,9,1; counts entry=1000 bi@9.0=0:0:0 fill; speed off; shrinkwrap off
 globlopt/initvalue.cpp  ?LoptGetInitValue@@YIPAVTuple@@PAV1@PAUtagLOOP@@@Z  101597f0  reg state ecx
 globlopt/misc.cpp  ?LoptCombineInterf@@YIEPAVTuple@@00@Z  1015a080  0,1,3,4,6,2,5
 globlopt/tupconstk.cpp  ?LoptTupConstK@@YIPAVTuple@@PAUtagSYM@@0@Z  1015b3d0  reg t152 eax; reg _t$1 esi
+globlopt/derivdepth.cpp  ?LoptDerivationDepth@@YIHPAUtagSYM@@0H@Z  1015b400  0,3,10,5,6,7,8,9,2,11,12,1,4; counts entry=1000 bi@21.0=0:0:0 fill; speed off; reg best edi; reg node esi
 globlopt/dependentinduc.cpp  ?LoptIsDependentInduc@@YIHPAUtagSYM@@0@Z  1015b750  0,1,2,5,6,3,4
 globlopt/loptscratchclear_1015bbb0_ltcg.cpp  ?LoptScratchClear@@YIXXZ  1015bbb0  0,1,3,4,2; frame align pad
 globlopt/calc.cpp  ?LoptScratchInit@@YIXXZ  1015be10  reg t140 ecx; order 0 8 < 9
@@ -28,6 +30,7 @@ globlopt/oplea.cpp  ?LoptUndoOplea@@YIXPAUtagSYM@@@Z  1019fb70  0,3,1,2,4
 globlopt/nonbasicinc.cpp  ?LoptHasNonBasicIncrement@@YIEPAVTuple@@@Z  101a2900  0,3,4,1,2,6,7,5
 globlopt/lftrmakerc.cpp  ?LoptLftrMakeRC@@YIPAVTuple@@VTupleType@@KPAV1@1PAUtagLOOP@@@Z  101a6210  0,2,1
 globlopt/useordef.cpp  ?LoptUseOrDefInRange@@YIPAVTuple@@PAV1@00@Z  101a6330  0,5,6,1,2,3,4,8,9,7
+globlopt/landingpad2.cpp  ?LoptOptimizeLandingPadRange@@YIXPAVTuple@@0PAUtagLOOP@@PAUtagFUNC@@@Z  101a65e0  counts entry=1000 bi@9.0=0:0:0 fill; speed off
 globlopt/canoniv.cpp  ?LoptGetCanonIV@@YIHPAUtagLOOP@@PAUtagSYM@@PAPAVTuple@@22@Z  101a69a0  0,2,4,5,6,7,8,1,3; reg _h2$1 edx
 globlopt/misc.cpp  ?LoptHasMoreUses@@YIHPAVTuple@@0@Z  101a8560  0,2,11,3,6,9,7,1,13,10,12,8/4,5
 globlopt/subsume.cpp  ?LoptGetSubsumeInfo@@YIPAVTuple@@PAV1@PAUtagLOOP@@@Z  101ac100  0,3,4,1,2,5,7,6

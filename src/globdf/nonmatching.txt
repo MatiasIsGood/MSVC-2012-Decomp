@@ -1,5 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10057f40  open  regalloc: the original keeps the TLS base in ebx and the block in edi, stores the three fields before computing the TLS base, and keeps the top-check loop; this build swaps those registers and rotates the loop
+10057f40  open  94% schedule: counts entry=1000 bi@5.0=0:0:0 fill and speed off match the scan and registers; the TLS index loads late and field_44 loads before field_4c
 10057fc0  open  regalloc: in the three inlined SbvFreeList copies the chain head lands in ecx and the pool id in edx; the original swaps those (head in edx, pool in ecx) and saves esi/edi in the prologue instead of at first use
 1009b9d0  open  other: the original's cold blocks (cleared SDSU flags and the tuple-wide CSE scan) are placed far away; this body performs the same flag clearing, intrinsic CSE marking and final helper call
 1009ba10  open  other: the two SbvNextEx passes and the base/delta comparisons are steered by the profile, which puts several comparison arms in cold blocks; the ordinary build keeps them together

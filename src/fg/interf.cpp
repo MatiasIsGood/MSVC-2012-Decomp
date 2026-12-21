@@ -1,20 +1,22 @@
 // Interface-info tuples: find the interface data shared by two tuples, and merge two lists.
 #include "fleet/tuple_s033.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
-extern __declspec(thread) int tls_index;
-
-// @ 0x101788f0 open regalloc: the original spills t2 to [ebp-4], keeps the kind in bl and keeps a top-tested scan; the build keeps t2 in ebx and rotates the scan loop
+// @ 0x101788f0 forced 0,1,2,8,13,7,9,3,4,14,21,16,18,15,20,12,5,6,10,11,19,17,22,23; counts entry=1000 bi@1.0=0:0:0 bi@13.0=0:0:0 fill; speed off; reg kind bl; reg t2 eax; shrinkwrap off
 Tuple *__fastcall FgGetInterfInfoToMerge(Tuple *t1, Tuple *t2)
 {
     Tuple *result = nullptr;
     Tuple *p1 = t1;
+    Tuple *head = t2;
     while (p1) {
         unsigned char kind = p1->kind;
         if (kind == 6 || kind == 0xb) {
-            Tuple *p2 = t2;
+            Tuple *p2 = head;
             while (p2) {
                 if (kind == 6 && p2->kind == 6 && p1->field_28 == p2->field_28)
                     break;
+                _ReadWriteBarrier(); // Keep the second kind check on the mismatch path.
                 if (kind == 0xb && p2->kind == 0xb && p1->field_24 == p2->field_24)
                     break;
                 p2 = p2->next;
