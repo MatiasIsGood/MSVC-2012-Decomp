@@ -1,5 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 misc/tree_compression.cpp  ?PosOfHighBit@@YIH_K@Z  10042540  0,1,3,4,5,6,7,8,9,10,12,13,14,15,16,18,17,11,2
+misc/shrink_dominance.cpp  ?Dominates@@YIHPAUtagSHRINKLOC@@0@Z  10044e90  0,2,10,11,1/3,4,5,6,7,8,9
 misc/buildquestion.cpp  ?BuildQuestion@@YIPAVTuple@@PAUtagFUNC@@PAV1@H@Z  1004e3d0  0,4,3,6,5/1,2
 misc/buildtuples.cpp  ?MscQuestionSkipDuringWalk@@YI_NPAVTuple@@@Z  1004e6c0  0,1,2,4,3,6,7,5
 misc/queries.cpp  ?MscInitializerOptsAreAllowed@@YIHPAUtagFUNC@@@Z  1004eeb0  0,1,5,6,2,3,4
@@ -7,6 +8,7 @@ misc/tree_compression.cpp  ?SsrTreeCompressTree@@YIPAUtagSSRTREE@@PAU1@PAUtagBV@
 misc/ssrtree.cpp  ?SsrTreePopulateBvSyms@@YIXPAUtagSSRTREE@@PAUtagBV@@@Z  10050e90  0,5,1,2,3,4~; frame align on
 misc/sort_segments.cpp  ?MscAddToSegment@@YIXPAUtagSYMBOL@@@Z  10064cb0  frame align pad
 misc/dom_walk.cpp  ?MscDeriveDomTree@@YIXPAUtagBLOCK@@PAPAU1@1H@Z  10072260  0,1,2,5,7,11,8,9,10,12,3,4,6
+misc/kill_walks.cpp  ?MscRemoveAcyclicScopeEntryKills@@YIXPAUtagFUNC@@@Z  100822e0  0,20,1,2,3,4,5,8,9,17,18,19,10,11,14,15,12,13,16,6,7; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1
 misc/properties.cpp  ?MscCheckNoReturn@@YIXPAUtagFUNC@@@Z  10084fd0  0,2,1
 misc/noreturnblock.cpp  ?MscCheckNoReturnBlock@@YIHPAUtagBLOCK@@@Z  10085000  0,7,1,4,5,9,2,3,6,8,10,11
 misc/savelocations.cpp  ?MscSaveLocationsDontReachExit@@YIHPAUtagFUNC@@PAPAUtagSHRINKLOC@@K@Z  10085a70  0,1,10,2,3,5,8,9,4,6,7
@@ -54,6 +56,7 @@ misc/parameters.cpp  ?MscRestrictAlign@@YIEVTupleType@@E@Z  10188e60  0,1,8,9,2,
 misc/questionintrin.cpp  ?MscQuestionToIntrinsic@@YIHPAVTuple@@HPAPAV1@@Z  1018ece0  0,1,2,3,5,4; conv ?MscQuestionToAbs@@YIHPAVTuple@@HPAPAV1@@Z dead=1; reg t129 ecx
 misc/hoistintrin.cpp  ?MscHoistIntrinTuple@@YIHPAVTuple@@@Z  1018f3c0  0,1,2,5,6,7,3,4
 misc/leaf_checks.cpp  ?MscReplaceLeafsForLVO@@YIHPAVTuple@@PAUtagSYM@@1@Z  10193380  0,1,3,4,5,7,8,2,6
+misc/kill_walks.cpp  ?MscCleanupParameterAppearances@@YIXPAUtagFUNC@@@Z  101975c0  0,1,2,18,19,20,3,4,5,6,7,9,10,11,13,14,15,16,17,12,8; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1
 misc/warning_state.cpp  ?MscSetSkipLinenumber@@YIXPAUtagFUNC@@@Z  10198a10  frame align pad
 misc/runtime.cpp  ?MscCreateIsaAvailableSymbol@@YIXXZ  1019ce40  frame align pad
 misc/runtime.cpp  ?MscCreateGlobalSecurityCookie@@YIXXZ  1019ce60  frame align on
