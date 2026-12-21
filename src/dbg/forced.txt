@@ -36,4 +36,5 @@ dbg/location_pool.cpp  ?AllocBytes@?$PooledMemoryAllocator@$0A@@CPPCollectionCla
 dbg/subsections.cpp  ?LastSubsectionLength@V7DebugSSectionWriter@DebugInfoClasses@@AAEAAKXZ  101a90f0  0,2/1
 dbg/buffer.cpp  ?SetSize@?$GrowableBuffer@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@IAEXI_N0@Z  101beb30  frame align pad
 dbg/symbols.cpp  ?db_sepstart@DebugSSymbols@DebugInfoClasses@@AAEXPAUtagSYMBOL@@0JJ@Z  101bef30  frame align pad
+dbg/emit.cpp  @DbgEmitDebugInfo@4  101bf2c0  frame align pad
 dbg/sourcefile.cpp  @DbgNewSourceFileW@16  101bf300  frame align pad

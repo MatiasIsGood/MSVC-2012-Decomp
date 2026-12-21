@@ -153,11 +153,14 @@ void IMetaEncodeByte(tagCORSIGBUILDER *b, unsigned char byte)
     b->buffer[b->used++] = byte;
 }
 
-// @ 0x101ef400 open regalloc: the original keeps b in esi and the byte in ebx; the build uses edi
+// @ 0x101ef400 forced frame align pad
 void IMetaEncodeElementType(tagCORSIGBUILDER *b, CorElementType et)
 {
     IMetaCheckSize(b, 1);
-    b->buffer[b->used++] = (unsigned char)et;
+    unsigned char *dest = b->buffer + b->used;
+    __assume(dest != 0); // Keep the address sum in eax rather than an indexed store.
+    *dest = (unsigned char)et;
+    ++b->used;
 }
 
 // @ 0x101ef3d0 forced frame align pad
@@ -295,7 +298,9 @@ struct IMDInternalImport {
     virtual void vf27() = 0;
     virtual void vf28() = 0;
     virtual void vf29() = 0;
-    virtual void vf30() = 0;
+    virtual int __stdcall GetMethodProps(unsigned, unsigned *, unsigned short *, unsigned long,
+        unsigned long *, unsigned long *, const unsigned char **, unsigned long *,
+        unsigned long *, unsigned long *) = 0;
     virtual void vf31() = 0;
     virtual void vf32() = 0;
     virtual void vf33() = 0;
@@ -312,6 +317,19 @@ struct IMDInternalImport {
     virtual int __stdcall GetMethodPropsStub(unsigned long, unsigned long *) = 0;
     virtual int __stdcall GetModuleRefNameStub(unsigned long, unsigned short *, unsigned long, unsigned long *) = 0;
     virtual int __stdcall FindTypeRefStub(unsigned int *, const unsigned short *, unsigned short, unsigned long) = 0;
+    virtual void vf46() = 0;
+    virtual void vf47() = 0;
+    virtual void vf48() = 0;
+    virtual void vf49() = 0;
+    virtual void vf50() = 0;
+    virtual void vf51() = 0;
+    virtual void vf52() = 0;
+    virtual void vf53() = 0;
+    virtual void vf54() = 0;
+    virtual void vf55() = 0;
+    virtual int __stdcall GetMemberProps(unsigned, unsigned *, unsigned short *, unsigned long,
+        unsigned long *, unsigned long *, const unsigned char **, unsigned long *,
+        unsigned long *, unsigned long *, unsigned long *, const void **, unsigned long *) = 0;
 };
 
 struct tagCILMETASCOPE {
@@ -348,20 +366,20 @@ void EmitStub(tagCILMETASCOPE *, void *);
 unsigned long DefineMemberDefStub(tagCILMETASCOPE *, char *, unsigned char *, unsigned long, unsigned long);
 void *IMetaGetMSCorLibScopeStub(tagCILMETASCOPE *);
 
-// @ 0x101f0890 open regalloc: the original keeps the zero arguments in edi and the out pointer in esi
+// @ 0x101f0890 exact
 unsigned long IMetaGetMemberFlags(tagCILMETASCOPE *scope, unsigned int token)
 {
     unsigned long flags = 0;
-    scope->p18->GetMemberFlagsStub(token, &flags);
+    scope->p18->GetMemberProps(token, 0, 0, 0, 0, &flags, 0, 0, 0, 0, 0, 0, 0);
     return flags;
 }
 
-// @ 0x101f1530 open regalloc: the original keeps the zero arguments in edi, the build in esi
+// @ 0x101f1530 exact
 int IMetaHasSecurityCheck(tagCILMETASCOPE *scope, unsigned int token)
 {
-    unsigned long flags = 0;
-    scope->p18->GetMethodPropsStub(token, &flags);
-    return (flags & 0x4000) != 0;
+    unsigned long flags;
+    scope->p18->GetMethodProps(token, 0, 0, 0, 0, &flags, 0, 0, 0, 0);
+    return flags & 0x4000;
 }
 
 // @ 0x101f09e0 open other: the assert message string contents are not reproduced

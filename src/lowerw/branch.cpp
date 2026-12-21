@@ -1,20 +1,25 @@
 // Branch instruction lowering in lowerw.obj.
 class Tuple;
-class TupleType { public: unsigned bits; unsigned BaseType() const { return (bits >> 12) & 0x1f; } };
-struct TupleRef { Tuple *p; };
-extern __declspec(thread) char tls_12438[0x100];
-void __fastcall InsertBefore(Tuple *, Tuple *);
+class TupleType {
+public:
+    unsigned bits;
+    TupleType(const TupleType &other) : bits(other.bits) {}
+};
+extern __declspec(thread) Tuple *tls_12438;
 
 class Tuple {
 public:
-    static Tuple *__fastcall MakeBranch(unsigned char a, Tuple *b, Tuple *c, Tuple *d,
-                                        Tuple *e, void (__fastcall *f)(Tuple *, Tuple *), Tuple *g);
+    char field_0[0x44];
+    unsigned short field_44;
+    static void InsertBefore(Tuple *, Tuple *);
+    static Tuple *MakeBranch(unsigned long, unsigned char, Tuple *, Tuple *,
+                             Tuple *, void (__fastcall *)(Tuple *, Tuple *), Tuple *);
 };
 
-// @ 0x100eb0d0 open frame: the original reserves a slot with push ecx, holds the TLS index in ESI, and passes the tail pointer straight from [ebp+0xc]; the build homes the argument differently and uses EDX for the TLS index
-Tuple *__fastcall sub_100eb0d0(const TupleType ty, unsigned char flag, TupleRef t)
+// @ 0x100eb0d0 forced frame align pad
+Tuple *__fastcall WvmMakeBranch(unsigned long opcode, TupleType ty, unsigned char flag, Tuple *t)
 {
-    Tuple *r = Tuple::MakeBranch(flag, t.p, t.p, 0, 0, InsertBefore, *(Tuple **)tls_12438);
-    *(unsigned short *)((char *)r + 0x44) = *(const unsigned short *)&ty;
+    Tuple *r = Tuple::MakeBranch(opcode, flag, t, 0, 0, Tuple::InsertBefore, tls_12438);
+    r->field_44 = (unsigned short)ty.bits;
     return r;
 }

@@ -9,6 +9,7 @@ ncolor/removeuse2.cpp  ?NColRemoveUse@@YIXPAUtagNCOLLIFETIME@@I@Z  1009a9c0  0,2
 ncolor/walks.cpp  ?NColRemoveFromTupList@@YIXPAPAUtagNCOLTUPNUMLIST@@I@Z  1009adf0  copyprop L3#12 off
 ncolor/subsumption.cpp  ?NColCandModifiedInLife@@YIHPAUtagNCOLLIFETIME@@0IH@Z  1009afb0  0,15,16,17,19,27,28,1,14,2,13,3,4,5,6,18,20,21,25,22,23,24,26~,7,12,8,9,10,11~
 ncolor/uses.cpp  ?NColFindAppearOnList@@YIPAVTuple@@PAV1@PAUtagSYM@@@Z  1009b0b0  0,5,1,2,3,6,4
+ncolor/cleanup.cpp  ?NColCleanupLoad@@YIXPAUtagNCOLLOAD@@@Z  100c64b0  0,2/1; frame align pad; reg reg esi; reg load edi
 ncolor/componentuse.cpp  ?NColFindFirstComponentUse@@YIPAVTuple@@PAUtagSYM@@I@Z  100c64d0  0,4,5,1,2,6,8,3,7
 ncolor/removeuse.cpp  ?NColRemoveRegionUse@@YIXPAUtagNCOLLIFETIME@@I@Z  100c66e0  0,3,1,4,2
 ncolor/region.cpp  ?NColUsesInWindow@@YIHPAUtagNCOLREGION@@II@Z  100c6910  0,1,2,3,4,6,5,7

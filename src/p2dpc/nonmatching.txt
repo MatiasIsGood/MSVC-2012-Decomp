@@ -66,7 +66,6 @@
 10232f80  open  other: needs texture-index helpers and exact Format calls
 10233250  open  other: needs texture-index helpers and exact Format calls
 10233640  open  88% frame: real temporaries use eight bytes and signed division becomes a shift
-102337c0  open  regalloc: the original saves ecx in the prologue and passes it as the third argument, this build passes esi and omits the save
 102337f0  open  regalloc: original keeps a flag in ebx and this in esi; this build uses different registers.
 10233860  open  other: needs the double-use helper and the exact format string
 10233c10  open  regalloc: the original keeps the return buffer in ecx and esi across both branches, this build spills it to a saved register and tail-duplicates the epilogue

@@ -1,7 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100eb0d0  open  frame: the original reserves a slot with push ecx, holds the TLS index in ESI, and passes the tail pointer straight from [ebp+0xc]; the build homes the argument differently and uses EDX for the TLS index
 100eb110  open  other: the original uses a 0x546/0x547 opcode test and builds either a 0x627 branch or a 0x628/0x61f call; the cold path uses TLS 0x12438 for insertion
-100eb220  open  regalloc: original spills func with push ecx and keeps t in ESI/opcode in BL; build tail-calls WvmLoStoreSym with t in EDI.
 100eb2a0  open  frame: the original homes ECX and several locals in an EBP frame and passes a four-word argument
 100eb4c0  open  other: the original dispatches on Tuple::kind through a byte table and keeps the current line in TLS 0xdcbc/0xdcb0; its block order follows the profile
 100eb5d0  open  frame: the original keeps func in EBX and the tuple in EDI, homes func at [esp+0x10], and builds a

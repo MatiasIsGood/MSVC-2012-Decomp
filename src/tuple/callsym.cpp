@@ -28,13 +28,15 @@ struct tagSYM {
 // The front-end symbol of a call's source operand: the operand's own symbol when it is a symbol operand
 // (kind 4); else, for kinds 1 to 3, the first front-end symbol of the operand's symbol, when it has the
 // flag 0x400; else nothing.
-// @ 0x100e16d0 open 73% frame: the original has an ebp frame with a 4-byte local it never uses, and tests the mask with and eax, 0x1e; the build needs no frame and tests with test al, 0x1e
+// @ 0x100e16d0 forced 0,1,6,2,5,3,4
 tagSYMBOL *Tuple::GetCallFeSym(Tuple *call)
 {
     Tuple *src = call->src;
     if (src->kind == 4)
         return (tagSYMBOL *)src->sym;
-    if (((1 << src->kind) & 0x1e) != 0) {
+    unsigned mask = (1u << src->kind) & 0x1e;
+    __assume(mask <= 0x1e); // Keep the full-width and before branching.
+    if (mask) {
         tagSYMBOL *sym = src->sym->field_c->sym;
         if (sym && (sym->flags & 0x400))
             return sym;

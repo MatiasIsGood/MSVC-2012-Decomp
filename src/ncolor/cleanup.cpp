@@ -13,11 +13,12 @@ struct tagNCOLLOAD {
 extern __declspec(thread) Tuple **tls_f654;
 void NColRemoveDummyComponentUses(Tuple *, Tuple *, unsigned);
 
-// @ 0x100c64b0 open regalloc: the original saves ecx, esi and edi in the prologue and keeps the load in edi and the index in esi across the test; c2 shrink-wraps esi into the cold block or swaps the two registers
+// @ 0x100c64b0 forced 0,2/1; frame align pad; reg reg esi; reg load edi
 void NColCleanupLoad(tagNCOLLOAD *load)
 {
-    unsigned reg = load->field_14;
     unsigned kind = load->field_1c & 0xf;
-    if (kind == 4)
+    if (kind == 4) {
+        unsigned reg = load->field_14;
         NColRemoveDummyComponentUses(tls_f654[reg], load->field_8, reg);
+    }
 }
