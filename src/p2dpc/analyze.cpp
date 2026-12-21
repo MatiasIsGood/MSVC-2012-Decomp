@@ -167,7 +167,7 @@ public:
 };
 
 // The three dependency helpers never read `this`; the whole-program link knows it, so Analyze does not load ecx
-// for them (0x10237230, 0x102371c0, 0x10237990 have their own files; these copies keep the calls).
+// for them. Keeping TrackMultiDep here also lets WalkMBAssignSDSU reuse ecx for the definition.
 __declspec(noinline) int PointsToAnalysis::TrackMultiDep(tagSYM *a, tagSYM *b)
 {
     int changed = 0;
@@ -197,6 +197,7 @@ __declspec(noinline) int PointsToAnalysis::TrackDep(tagSYM *a, tagSYM *b)
     return 1;
 }
 
+// @ 0x10237990 forced 0,3,1,2,4,5; frame align on
 __declspec(noinline) void PointsToAnalysis::WalkMBAssignSDSU(tagSYM *a, tagSYM *b)
 {
     Tuple *def;

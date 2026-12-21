@@ -8,7 +8,7 @@ void __fastcall SduUnnestTrees(tagFUNC *func);
 void __fastcall PogoAnalyzeVCallProbe(tagFUNC *func, Tuple *tuple);
 void __fastcall PogoAnalyzeValueProbe(tagFUNC *func, Tuple *tuple);
 
-// @ 0x1021b270 open frame: the original realigns esp to 8 bytes with an ebp frame and saves ecx; the build uses a leaf-style prologue and pushes esi only at the call site
+// @ 0x1021b270 forced frame align on; conv ?PogoAnalyzeValueProbe@@YIXPAUtagFUNC@@PAVTuple@@@Z dead=0
 void __fastcall PogoExpandValueProbes(tagFUNC *func)
 {
     PogoSwExpandSwitches(func);

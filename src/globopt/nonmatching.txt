@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10055e90  open  frame: the original aligns esp to 8 and loads fs:[2Ch] before __tls_index; the build omits the alignment
 100592b0  open  other: the build keeps the TLS base in a stack slot and uses different registers for the two inner walks
 1005b2e0  open  other: the original scans the reference ranges and the bit vectors of a symbol, then calls GoptFindCopyInitValue/GoptCanCopyValue; the range/bit tests and their register allocation differ
 10061080  open  layout: same calls and operands; the original builds the inner loop with the value of the last tuple cached in ebx and places the rebuild call out of line
@@ -47,7 +46,6 @@
 1019fbc0  open  regalloc: the original copies list to edx and keeps l in eax, next in ecx (loading next before item); forcing reg:*=eax plus a block order comes within a few bytes, not exact
 101a2780  open  layout: the original moves the 0x12/0xdf opcode test into a cold block; the build keeps it inline
 101a29b0  open  frame: the original uses a 0x1c frame, saves t and more in it, and keeps the rewrite in a cold block; ours has no frame and inlines it
-101a6420  open  frame: the original aligns the stack to 8 and spills the argument below the pushed registers; ours keeps a plain ebp frame
 101aa950  open  regalloc: the original keeps 1 out of a register (mov dl,1 / xor eax;inc eax) and keeps the top-tested loop; ours CSEs it into ebx and rotates the loop
 101adad0  open  schedule: the original uses the profiled layout with the 8-, 16- and 64-bit rotate arms in the cold area and reuses ebx/esi for the two halves; this build keeps one switch and recomputes the halves
 101c3140  open  other: the build simplifies the opcode range test and keeps the tuple argument in a different register
