@@ -3,6 +3,7 @@ optimize/unary_insert.cpp  ?OptInsertConvert@@YIPAVTuple@@PAV1@0VTupleType@@@Z  
 optimize/unary_insert.cpp  ?OptInsertUnary@@YIPAVTuple@@KPAV1@0@Z  1004cc20  0,2,3,7,1,4,5,6
 optimize/cmphash.cpp  ?OptCmpHashVal@@YIHPAVTuple@@0@Z  100aabb0  0,2,3,1
 optimize/doublesingle.cpp  ?OptDoubleConstMakeSingle@@YIHPAVTuple@@@Z  100f7080  0,1,3,2; frame align pad
+optimize/constfold.cpp  ?OptInstrExpr@@YIPAVTuple@@PAV1@@Z  10162470  0,1,2,8,9,10,12,11,3,4,5/6,7
 optimize/operand_types.cpp  ?OptAdjustLongVal@@YI_JPAVTuple@@J@Z  1016ff00  0,1,2,3,4,5,7,8,6
 optimize/operand_types.cpp  ?OptExtractUnsigned@@YIPAVTuple@@PAV1@0@Z  101700b0  0,1,2,3,5,6,10,11,4,8,9,7; speed off; reg expr ebx; reg shift edi
 optimize/isdataref.cpp  ?OptIsDataRef@@YIHPAVTuple@@@Z  10170220  0,2,7,8,3,4,5,6,1
