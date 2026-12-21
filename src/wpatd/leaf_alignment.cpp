@@ -107,14 +107,11 @@ int WpaTDLeafIsConstWithMemRefAlignInfo(Tuple *leaf, __int64 *alignment)
     return found;
 }
 
-// @ 0x1007a270 open 81% regalloc: leaf spills; prioritizing alignment in edi removes the frame but changes the TLS index register and adds a reload
+// @ 0x1007a270 forced 0,3,5,6,7,4~/1,2
 int WpaTDLeafHasMemRefAlignInfoExtended(Tuple *leaf, __int64 *alignment)
 {
-    int found = 0;
     if (skipAlignment())
         return 0;
-    if (WpaTDLeafIsSymWithMemRefAlignInfo(leaf, alignment) ||
-        WpaTDLeafIsConstWithMemRefAlignInfo(leaf, alignment))
-        found = 1;
-    return found;
+    return WpaTDLeafIsSymWithMemRefAlignInfo(leaf, alignment) ||
+           WpaTDLeafIsConstWithMemRefAlignInfo(leaf, alignment);
 }
