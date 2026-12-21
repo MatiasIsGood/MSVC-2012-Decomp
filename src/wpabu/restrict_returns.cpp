@@ -15,13 +15,9 @@ struct tagSYMBOL {
     char field_24[0x10];
     unsigned char kind;
     char field_35[6];
-    unsigned type : 5;
-    unsigned field_3b : 10;
-    unsigned hasEntry : 1;
-    unsigned field_3d : 16;
+    unsigned field_3b; // bits 0 to 4: the type; bit 15: the symbol has a call graph entry
     char field_3f[0x19];
     tagCALLGRAPHNODE *entry;
-    bool hasGraphEntry() const { return hasEntry; }
 };
 #pragma pack(pop)
 struct tagSYM {
@@ -36,15 +32,25 @@ struct tagSYM {
 };
 bool WpaReturnIsRestrict(Tuple *);
 
-// @ 0x101035a0 open 90% frame: no EBP frame or push ecx pad, ebx shrink-wrapped to the loop and no leave; hasEntry is shr 15 + test al,1, not shr 15 + and eax,1; first call uses add ecx,0x50, not lea.
+// @ 0x101035a0 forced shrinkwrap off
 void WpaBUTryMakeFuncRestrict(tagFUNC *func)
 {
     tagSYMBOL *sym = func->symbol;
     if (sym->flags & 0x4000000)
         return;
-    if (sym->kind == 4 && sym->hasGraphEntry() && sym->entry->info.get_ipIsRestrict())
-        return;
-    unsigned type = sym->type;
+    if (sym->kind == 4) {
+        // The entry bit is read as a value: the assume keeps `and eax, 1` before the branch, and the frame the
+        // original has (as in OptLiftSrc).
+        unsigned hasEntry = (sym->field_3b >> 15) & 1;
+        __assume(hasEntry <= 1);
+        if (hasEntry) {
+            // Holding the node in a local before this call keeps `lea ecx, [ecx + 0x50]` instead of `add ecx, 0x50`.
+            tagCALLGRAPHNODE *entry = sym->entry;
+            if (entry->info.get_ipIsRestrict())
+                return;
+        }
+    }
+    unsigned type = sym->field_3b & 0x1f;
     if (type != 3 && type != 4 && type != 12)
         return;
     bool found = false;
