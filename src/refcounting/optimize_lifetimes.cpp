@@ -24,7 +24,7 @@ void SsaSetContainingBlocks(tagFUNC *);
 void SsaOptimizeEnd(tagFUNC *);
 void SsaClearContainingBlocks(tagFUNC *);
 
-// @ 0x1004e850 open 91% other: NumberInstrsPerBlock gets this and MergeLifetimes gets func; the original omits this and pushes a dummy slot.
+// @ 0x1004e850 forced 0,9,1,2,4,8,5,6,7/3; conv ?NumberInstrsPerBlock@RefCountingOpt@@AAE_NPAUtagFUNC@@@Z dead=0; conv ?MergeLifetimes@RefCountingOpt@@AAEXPAUtagFUNC@@@Z dead=1
 void RefCountingOpt::OptimizeLifetimes(tagFUNC *func)
 {
     if (!IsEnabled())
