@@ -14,6 +14,7 @@ bgi/lists.cpp  ?InsertSymbol@@YIXPAU_tag_NSYMLIST@@PAUtagSYMLIST@@@Z  101c78b0  
 bgi/lists.cpp  ?InsertSymbolTail@@YIXPAU_tag_NSYMLIST@@PAUtagSYMBOL@@@Z  101c78d0  ltcg
 bgi/functions.cpp  ?IsBlockBoundary@@YIHPAVTuple@@@Z  101c8700
 bgi/lists.cpp  ?IsInList@@YIHPAUtagTUPLIST@@PAVTuple@@@Z  101c8720  ltcg
+bgi/instructionlist.cpp  ?IsInstructionList@@YIHPAUtagFUNC@@PAVTuple@@@Z  101c8740
 bgi/globals.cpp  ?IsObjectParam@@YIHPAUtagSYM@@@Z  101c8780
 bgi/globals.cpp  ?IsTemp@@YIHPAUtagSYM@@@Z  101c8820
 bgi/globals.cpp  ?IsUnsafeGlobal@@YIHPAUtagSYM@@@Z  101c8840
