@@ -316,18 +316,27 @@ struct SEGCHAIN {
     void *p30;                      // 30
 };
 
-// @ 0x10214030 open other: the original has an ebp frame and a conditional tail, the build is frameless and branchless
+// The mask in a local, returned by value, keeps the full-width `and eax, 0x1e` of the original (docs/codegen.md).
+static __forceinline int pogoLeafKindMask(unsigned kind)
+{
+    int mask = (1u << kind) & 0x1e;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x10214030 open 90% other: the frame and both kind masks match; the link drops the second argument of PogoOptExtractSegName (the original has xor edx, edx before the call) and the tail comes out branchless (neg eax; sbb eax, eax; and eax, esi) where the original tests and jumps
 tagSYMBOL *__fastcall PogoOptCodesegIntrinsicSegName(Tuple *t)
 {
     SEGCHAIN *src = (SEGCHAIN *)t->src;
-    if (!src || !((1u << src->kind) & 0x1e))
+    if (!src || !pogoLeafKindMask(src->kind))
         return 0;
     SEGCHAIN *a = (SEGCHAIN *)src->p24;
     SEGCHAIN *b = (SEGCHAIN *)a->p18;
     if (!b)
         return 0;
     SEGCHAIN *c = (SEGCHAIN *)b->p30;
-    if (!c || !((1u << c->kind) & 0x1e))
+    if (!c || !pogoLeafKindMask(c->kind))
         return 0;
     SEGCHAIN *d = (SEGCHAIN *)c->p24;
     tagSYMBOL *seg = (tagSYMBOL *)d->p4;

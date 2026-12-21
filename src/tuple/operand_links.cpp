@@ -1,22 +1,5 @@
 #include "operand_lists.h"
 
-// The x86 shift uses the low five bits, including for non-leaf kinds.
-static __forceinline unsigned isLeafKind(unsigned kind)
-{
-    return (1u << (kind & 31)) & 0xffe;
-}
-
-// @ 0x1004cd20 open 86% regalloc: separate kind shifts but the seed stays in eax instead of esi and both masks use test
-Tuple *Tuple::InsertAfterLeaf(Tuple *instr, Tuple *after, Tuple *leaf)
-{
-    Tuple *p = UseLeaf(leaf);
-    p->next = after->next;
-    after->next = p;
-    if (isLeafKind(p->kind) && p->IsMemRef() && !(p->operandFlags & 0x8000))
-        AppendSrcMemRefRegs(instr, p);
-    return p;
-}
-
 // The mask in a local, returned by value, keeps the full-width `and` of the original (as in src/tuple/cmpinstrs.cpp);
 // the single `return` of Tuple::IsLeaf and Tuple::IsMemRef lets the compiler narrow the tests to `test`.
 static __forceinline int leafKindMask(unsigned kind)
@@ -33,6 +16,17 @@ static __forceinline int memRefKindMask(unsigned kind)
     if (!mask)
         return 0;
     return mask;
+}
+
+// @ 0x1004cd20 forced 0,4,1/2,3; cse L5#6 off; cse L5#5 off
+Tuple *Tuple::InsertAfterLeaf(Tuple *instr, Tuple *after, Tuple *leaf)
+{
+    Tuple *p = UseLeaf(leaf);
+    p->next = after->next;
+    after->next = p;
+    if (leafKindMask(p->kind) && memRefKindMask(p->kind) && !(p->operandFlags & 0x8000))
+        AppendSrcMemRefRegs(instr, p);
+    return p;
 }
 
 // @ 0x10141b20 forced 0,1,2,5,6,4,7,8,9,12,3/10,11
@@ -60,7 +54,7 @@ Tuple *Tuple::AppendMemRefReg(Tuple *instr, Tuple *reg)
     return reg;
 }
 
-// @ 0x100b8ab0 open 93% schedule: one kind shift serves both masks (shl edx, cl; mov eax, edx) where the original shifts twice (mov eax, edx; shl eax, cl, then shl edx, cl after the flags store); no cse or recalc line separates them, and the blocks are in another order
+// @ 0x100b8ab0 forced 0,1,3,5,6,7,8,10,2,4/9; cse L12#4 off; cse L12#5 off
 Tuple *Tuple::UnlinkDst(Tuple *instr, Tuple *dst)
 {
     Tuple *prev = 0;
@@ -71,11 +65,10 @@ Tuple *Tuple::UnlinkDst(Tuple *instr, Tuple *dst)
     else
         instr->dst = dst->next;
     dst->next = 0;
-    if (leafKindMask(dst->kind)) {
+    if (leafKindMask(dst->kind))
         dst->operandFlags &= ~0x40;
-        if (dst->IsMemRef())
-            UnlinkMemRefRegs(instr, dst);
-    }
+    if (dst->IsMemRef())
+        UnlinkMemRefRegs(instr, dst);
     return dst;
 }
 

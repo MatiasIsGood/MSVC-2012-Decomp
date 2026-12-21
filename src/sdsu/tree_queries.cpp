@@ -92,19 +92,28 @@ Tuple *SduTreeRoot(Tuple *t)
     }
 }
 
-// @ 0x10184cf0 open 80% frame: no local word and the register-kind check folds the later definition kind mask
+// @ 0x10184cf0 open 92% other: the switch comes out as a range check (mov al, cl; cmp al, 1; je; sub al, 0xa; cmp al, 1; jbe) where the original compares 0xb, 0xa and 1 one by one, and this build has no frame (speed on gives the frame)
 int SduCheckSafeToRemove(Tuple *t, Tuple *skip)
 {
     for (Tuple *dst = t->dst; dst; dst = dst->next) {
         if (skip && dst == skip)
             continue;
-        if (dst->kind == KIND_PAS || dst->kind == 0xa)
+        // A switch, not a chain of comparisons: written as comparisons the compiler sees that the kind is KIND_REG
+        // below and folds the kind mask of the definition test away, which the original keeps. It lowers this switch
+        // with a range check (sub al, 0xa; cmp al, 1; jbe) where the original compares 0xb, 0xa and 1 one by one.
+        switch (dst->kind) {
+        case KIND_PAS:
+        case 0xa:
             continue;
-        if (dst->kind != KIND_REG)
+        case KIND_REG:
+            if (dst->sym->kind == dst->kind)
+                continue;
+            break;
+        default:
             return 0;
-        if (dst->sym->kind == 1)
-            continue;
-        if (!skip || !HasDefinition(dst) || Tuple::FindUseSym(t, dst->sym, 0)->opcode != 0x577)
+        }
+        if (!skip || !(regKindMaskKept(dst) && dst->sym->definition)
+            || Tuple::FindUseSym(t, dst->sym, 0)->opcode != 0x577)
             return 0;
     }
     return 1;

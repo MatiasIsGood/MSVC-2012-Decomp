@@ -128,7 +128,27 @@ shows it.
   `OptRenameTmpRegs` (0x101aecf0), `Tuple::AppendMemRefReg` (0x10141b20, both masks), `Tuple::UnlinkDst` (0x100b8ab0) and
   `Tuple::UnlinkSrc` (0x100b8590; in both the leaf test only, their memref test is a `test` in the original and stays
   one). Measured: in c2.dll 540 such tests after a `shl` keep the `and` and 376 are a `test`, with the same instructions
-  around them, so read the original for each test.
+  around them, so read the original for each test. The helper does one more thing: a function that had no frame gets the
+  `ebp` frame with one unused word that such originals often have (`push ebp / mov ebp, esp / push ecx`, `leave`), the
+  mask being a variable now. `SduTreeRoot` (0x10061010) and `LoMdHasDstInPos` (0x1019cbe0) had no frame before it. So
+  when an original has that frame and a kind test with an `and`, write the test this way first.
+
+* Two kind masks where the original shifts twice from one seed (`mov eax, edx / shl eax, cl / and eax, 0xffe`, then
+  `shl edx, cl / test dl, 0x60`) and ours shifts once (`shl edx, cl / mov eax, edx`): the source is right; every shape
+  of the two tests merges the shifts, and forcing proves that the merge is one CSE decision. `--force 'flowlog:'` lists
+  the `cse` sites; turn them off one at a time until the build is a layout one (`cse L5#6 off; cse L5#5 off` in
+  `Tuple::InsertAfterLeaf`, 0x1004cd20; `cse L12#4 off; cse L12#5 off` in `Tuple::UnlinkDst`, 0x100b8ab0, and
+  `Tuple::UnlinkSrc`, 0x100b8590): the first gives the second shift, the second the seed's register.
+
+* `while (list) { ...; list = list->next; }`: step by reloading (`list = list->next`), not through the local that the
+  body tested (`next = list->next; ...; list = next`). With the local the compiler knows the new `list` is not null
+  and drops the test at the loop bottom (a `jmp` back); the original keeps `test / jne` there
+  (`Tuple::GetListTailBeforeAuxiliaries`, 0x10178980; `HshMarkFreeSyms`, 0x101852b0).
+
+* One field compared with two constants, each time in memory (`cmp dword ptr [ecx+8], 0x50d / jne`, later
+  `cmp dword ptr [ecx+8], 0x524`): two `if` statements. Written `if (f == 0x50d || f == 0x524)` the field is loaded
+  into a register once and compared twice from there (`MscDestructorForSym`, 0x10193300). `PogoInlineBadRmdrBlock`
+  (0x1020f770) and `Tuple::FindAnAdjacentLabel` (0x101e7490) are exact with this shape.
 
 ## Names and types
 

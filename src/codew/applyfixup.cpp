@@ -21,30 +21,36 @@ public:
     char pad_0d[0x17];
     tagREF *ref;           // 0x24
     char pad_28[0x04];
-    int field_2c;          // 0x2c
+    tagREF *field_2c;      // 0x2c: read like ref for kinds 5 and 6
 };
 
 struct DATABUF {
     void Fixup(unsigned long off, tagSYMBOL *sym, unsigned short type);
 };
 
-// @ 0x100c4560 open 63% frame: whole body; original checks kind via bitmask (1<<kind)&0x60, reserves a push ecx slot with leave, and moves the kind 5/6 path to cold
+// The mask in a local, returned by value, keeps the full-width `and eax, 0x60` of the original (docs/codegen.md).
+static __forceinline int fixupMemRefKindMask(unsigned kind)
+{
+    int mask = (1u << kind) & 0x60;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x100c4560 open 92% other: the hot part matches; the kind 5/6 block lacks the original's xor ecx, ecx; test eax, eax; je (sym = 0 and a second test of field_2c, folded here after the early return) and is not moved to the cold area
 void __fastcall WvmCoApplyFixup(Tuple *t, long off, DATABUF *buf)
 {
-    tagSYMBOL *sym = 0;
-    switch (t->kind) {
-    case 5:
-    case 6:
+    tagSYMBOL *sym;
+    if (fixupMemRefKindMask(t->kind)) {
         if (!t->field_2c)
             return;
         sym = 0;
-        break;
-    case 4:
+        if (t->field_2c)
+            sym = t->field_2c->sym->symbol;
+    } else if (t->kind == 4) {
         sym = (tagSYMBOL *)t->ref;
-        break;
-    default:
+    } else {
         sym = t->ref->sym->symbol;
-        break;
     }
     if (!sym)
         return;

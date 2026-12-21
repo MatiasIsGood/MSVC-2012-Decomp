@@ -57,23 +57,33 @@ void __fastcall HshMarkAsConvertedFromSDSU(Tuple *t);
 Tuple *__fastcall MakeUnary(unsigned op, TupleType type, Tuple *a, void *fn, Tuple *b);
 extern void *InsertAfter;
 
-// @ 0x101852b0 open other: no prologue/frame is generated for this source; the original has one stack local, keeps the leaf mask in eax, and clears field_2c with esi
+// The mask in a local, returned by value, keeps the full-width `and eax, 0x60` of the original (docs/codegen.md);
+// the expression in place lets the compiler narrow the test.
+static __forceinline int memRefKindMask(unsigned kind)
+{
+    int mask = (1u << kind) & 0x60;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x101852b0 forced 0,1,2,3,7,4,6,8,12,13,14,15,16,9,11,5,10
 void __fastcall HshMarkFreeSyms(tagFUNC *func)
 {
     MFSym *sym = ((MFA *)func->field_8)->b->syms;
-    if (!sym)
-        return;
-    for (; sym; sym = sym->next) {
-        if (sym->flags & 1) {
-            for (MFLeaf *leaf = sym->list30; leaf; leaf = leaf->next)
-                if (((1u << leaf->kind) & 0x60) != 0)
-                    leaf->field_24 = 0;
-        } else {
-            for (MFLeaf *leaf = sym->list34; leaf; leaf = leaf->next)
-                if (((1u << leaf->kind) & 0x60) != 0)
-                    leaf->field_24 = 0;
-        }
-        sym->field_2c = 0;
+    if (sym) {
+        do {
+            if (sym->flags & 1) {
+                for (MFLeaf *leaf = sym->list30; leaf; leaf = leaf->next)
+                    if (memRefKindMask(leaf->kind))
+                        leaf->field_24 = 0;
+                for (MFLeaf *leaf = sym->list34; leaf; leaf = leaf->next)
+                    if (memRefKindMask(leaf->kind))
+                        leaf->field_24 = 0;
+                sym->field_2c = 0;
+            }
+            sym = sym->next;
+        } while (sym);
     }
 }
 
