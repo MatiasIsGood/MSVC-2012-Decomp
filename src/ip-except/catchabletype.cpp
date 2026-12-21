@@ -24,6 +24,13 @@ struct CatchableType {
     int properties;
     tagSYMBOL *type;
 };
+struct HandlerType {
+    unsigned long adjectives;
+    tagSYMBOL *type;
+};
+struct ThrowInfo { int attributes; };
+tagSYMBOL *GetCatchableTypeArraySymbol(tagSYMBOL *, ThrowInfo *);
+bool TypeMatch(HandlerType *, CatchableType *, ThrowInfo *);
 
 // Reads the fields of a catchable type out of its initializer.
 // @ 0x1013a4f0 forced 0,5,6,1,2,3,4,7,8
@@ -39,5 +46,26 @@ void GetCatchableTypeFromSymbol(tagSYMBOL *sym, CatchableType *type)
         }
         item = item->next;
     }
+}
+
+// @ 0x1013a3c0 forced frame align pad
+bool ThrowInfoMatchesCatch(tagSYMBOL *thrown, tagSYMBOL *caught, unsigned long adjectives)
+{
+    ThrowInfo info;
+    tagSYMBOL *array = GetCatchableTypeArraySymbol(thrown, &info);
+    InitList *list = array->init;
+    HandlerType handler;
+    handler.type = caught;
+    Initializer *head = list->first;
+    unsigned count = head->value;
+    Initializer *item = head->next;
+    handler.adjectives = adjectives;
+    for (unsigned i = 0; i < count; ++i, item = item->next) {
+        CatchableType type;
+        GetCatchableTypeFromSymbol(symlook(item->key, array->module), &type);
+        if (TypeMatch(&handler, &type, &info))
+            return true;
+    }
+    return false;
 }
 }

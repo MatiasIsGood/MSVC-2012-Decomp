@@ -16,6 +16,8 @@ mod/keys.cpp  ?ModGetSsrMapFromL1Key@@YIPAUtagSSRMAP@@KPAUtagMOD@@@Z  1011db80  
 mod/pch_match.cpp  ?ModCheckPchTimestamp@@YIXPAUtagMOD@@@Z  1012ccf0  0,2/1; frame align pad
 mod/keys.cpp  ?ModSymLook@@YIPAUtagSYMBOL@@KPAUtagMOD@@@Z  1018e790  frame align pad; conv ?GetL2Ssr@tagSSRMAP@@QAEPAUtagSYMBOL@@_N@Z dead=1
 mod/external_filename.cpp  ?ModEnumerateOneExternalFilename@@YIKPAUtagPDBFILELIST@@PAGI@Z  10194620  0,1,2,3,5,4; reg t86 eax; reg t84 eax
+mod/new_definition.cpp  ?ModKeepNewDef@@YIHPAUtagSYMBOL@@0@Z  10196480  0,2,3,4,7,8,10,14,15,1,11,12,13~,5~,9,6
+mod/new_definition.cpp  ?NewMap@tagSSRMAP@@SIPAU1@PAUtagSYMBOL@@K@Z  101ab490  conv ??$MscListNew@UtagSSRMAP@@@@YIPAUtagSSRMAP@@HPAPAU0@@Z dead=0
 mod/symbol_walks.cpp  ?ModProcessNotReadyList@@YIXXZ  101af0a0  0,5/1,2,3,4; reg sym ecx; reg next edx
 mod/pch_data.cpp  ?ModMapPch@@YIPAUtagILMAP@@PAUtagPCHFILELIST@@@Z  101b1550  0,3,4/1,2
 mod/references.cpp  ?ModFreePendingNativeSymsReplacedByManaged@@YIXXZ  101b36d0  0,2,3,1
