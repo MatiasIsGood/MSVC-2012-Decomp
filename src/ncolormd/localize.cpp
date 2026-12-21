@@ -13,27 +13,28 @@ extern AccessControlled<tagBV *, ValidateNoWorkerWrite> NColMdDoubleFloatRegsMas
 extern AccessControlled<tagBV *, ValidateNoWorkerWrite> NColMdExtQWordRegsMasterBv, NColMdExtDWordRegsMasterBv, NColMdExtWordRegsMasterBv, NColMdExtByteRegsMasterBv;
 extern AccessControlled<tagBV *, ValidateNoWorkerWrite> NColMdAntiPrefR12MasterBv, NColMdAntiPrefRBPR13MasterBv, NColMdAntiPrefR12RBPR13MasterBv;
 
-tagBV *__fastcall BvAllocPbv(int pool);
+enum tagMEMPOOL { MP_HEAP = 0 };
+tagBV *__fastcall BvAllocPbv(tagMEMPOOL pool);
 void __fastcall SbvCopy(tagBV *dst, tagBV *src);
 
 #define TLV(off) (*(tagBV **)&tls_0[off])
 
-// @ 0x100d43d0 open frame: the original reserves one unused stack slot (push ecx/pop ecx) around the register saves; no plain source form keeps that slot. Everything else, including the TLS offsets and register choices, matches.
+// @ 0x100d43d0 forced frame align pad
 void __fastcall LocalizeBVs() {
     unsigned char zero = 0;
-    tagBV *bv = BvAllocPbv(0);
+    tagBV *bv = BvAllocPbv(MP_HEAP);
     bv->pool_kind = zero;
     TLV(0x11970) = bv;
     SbvCopy(bv, NColMdIntQWordRegsMasterBv.value);
-    bv = BvAllocPbv(0);
+    bv = BvAllocPbv(MP_HEAP);
     bv->pool_kind = zero;
     TLV(0x11974) = bv;
     SbvCopy(bv, NColMdIntDWordRegsMasterBv.value);
-    bv = BvAllocPbv(0);
+    bv = BvAllocPbv(MP_HEAP);
     bv->pool_kind = zero;
     TLV(0x11978) = bv;
     SbvCopy(bv, NColMdIntWordRegsMasterBv.value);
-    bv = BvAllocPbv(0);
+    bv = BvAllocPbv(MP_HEAP);
     bv->pool_kind = zero;
     TLV(0x1197c) = bv;
     SbvCopy(bv, NColMdIntByteRegsMasterBv.value);

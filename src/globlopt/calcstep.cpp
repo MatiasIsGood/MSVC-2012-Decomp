@@ -2,34 +2,25 @@
 #include "tuple.h"
 
 struct tagLOOP;
+struct IntConst { char pad_0[0x28]; __int64 value; };
 unsigned char __fastcall LoptIsRegionConstant(Tuple *t);
 Tuple *__fastcall LoptCalcRegionConstantValue(Tuple *t, tagLOOP *loop);
 
-// @ 0x1015af40 open schedule: the original routes the direction and step through al/bl with a signed 64-bit adc/neg comparison and keeps the result in edi; the build picks other registers.
+// @ 0x1015af40 open 98% layout: the two signed comparisons branch in a different order after negation. The original returns through separate cold blocks
 void __fastcall LoptCalcDirectionAndStep(unsigned char *dir, unsigned char *step,
                                          Tuple **out, Tuple *a, Tuple *b, tagLOOP *loop)
 {
     unsigned char direction = 1;
-    unsigned char stepValue = 0;
+    unsigned char stepValue = 1;
     Tuple *result = 0;
     if (a && LoptIsRegionConstant(a)) {
         result = LoptCalcRegionConstantValue(a, loop);
         if (result->kind == 7) {
-            int low = (int)result->reg;
-            int high = result->field_2c;
-            if (b->opcode == 0x52d) {
-                if (high < 0 || (high == 0 && low < 0))
-                    direction = 0;
-            } else {
-                if (high > 0 || (high == 0 && low > 0))
-                    direction = 0;
-                else if (high < 0 || (high == 0 && low < 0))
-                    stepValue = 1;
-            }
-            if (high != 0 || low != 0)
-                stepValue = 1;
-        } else {
-            result = 0;
+            __int64 value = ((IntConst *)result)->value;
+            if (b->opcode == 0x52d)
+                value = (__int64)(0ui64 - (unsigned __int64)value);
+            direction = value > 0;
+            stepValue = value < 0;
         }
     }
     *dir = direction;

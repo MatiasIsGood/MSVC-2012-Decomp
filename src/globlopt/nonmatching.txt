@@ -3,7 +3,6 @@
 100cd090  open  layout: the original moves an 80-byte cold block away and keeps the tuple in edi; the build differs in register allocation and frame.
 100e8380  open  layout: the original has a profile-split switch on the tuple kind and a 64-bit bounds check in the kind-7 case; the build's block placement and registers differ.
 10102030  open  layout: the original moves a 145-byte cold block away and uses a different register allocation and frame.
-10106240  open  regalloc: the original hoists the thread-local base into ebx/edi in the prologue and keeps `inner` in esi; this build recomputes the TLS base at each store and places the cold blocks in the other order
 1010ff40  open  67% regalloc: counts entry=1000 bi@1.0=0:0:0 fill and speed off recover the loop head; with node in edx the high mask stays in esi and the low node word loads separately
 1010ffa0  open  regalloc: the original computes the key in edx, the node in ecx and the mask words in esi/eax; the build keeps the symbol in edi and rotates the loop.
 10111530  open  regalloc: the original keeps the kind mask in edx, the sym in edx and the sparse-bit-vector node in ecx, with no ebx save; this build needs a seventh live value and spills tls_index into ebx
@@ -14,14 +13,13 @@
 10159ab0  open  regalloc: the build keeps the two operands in edi/esi with a different spill set; the original rereads the combine data and the candidate through its frame slots
 10159d70  open  schedule: the original computes the two condition flags with sete and pushes them in the opposite order, and moves the candidate search into a cold block.
 1015a9c0  open  layout: the original moves the rare FindUse/region-constant path into a cold piece; the build keeps it in line with a different loop rotation
-1015af40  open  schedule: the original routes the direction and step through al/bl with a signed 64-bit adc/neg comparison and keeps the result in edi; the build picks other registers.
+1015af40  open  98% layout: the two signed comparisons branch in a different order after negation. The original returns through separate cold blocks
 1015b9e0  open  regalloc: the build keeps the candidate in esi and the increment in ebx with a different spill order; the original reloads the loop and function pointers from the frame between calls
 1015bed0  open  schedule: same calls and bit vectors; the compiled build rotates the two SbvNextEx loops differently and orders the trailing Free/CalcTerm/ScratchTerm blocks unlike the original
 1015c0a0  open  regalloc: the original keeps the loop's symbol set in ecx and the bit position in a stack local; this build keeps the block in esi and hoists the null test and bit-vector walk into different registers
 1015d3f0  open  regalloc: the original keeps kind in dl across both tests and tests it against the flags word; our build keeps kind in al, tests an immediate, and merges the kind-2 and kind-3 paths
 1015d8c0  open  layout: the original has a cold DPLoopHasBarriers branch and a jmp into the middle of the cleaned-up path; the build orders the 27 phase calls differently
 1015e210  open  layout: the original has a late test on the base type of the bound and moves the region-constant path into a cold block; the build folds both into the main line
-1015ec80  open  layout: the original's recursion and the LoptHasMoreUses check live in separate cold blocks; the build folds them into the loop. The called functions agree.
 1015ed10  open  layout: the original keeps the two deletion queues in separate cold blocks and links a field_18 back pointer in a third; the build merges them.
 1015edb0  open  schedule: the build hoists the GoptOptimizeBlock call and merges the two inner overload tests; the original keeps a redundant loop-boundary comparison on each path
 1015eef0  open  regalloc: the build keeps the current block in esi and the last block in eax with a different spill set; the original tests the 0xde60 flag again after the nested-init path
