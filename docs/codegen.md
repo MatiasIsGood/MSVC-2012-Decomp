@@ -128,7 +128,10 @@ shows it.
   `OptRenameTmpRegs` (0x101aecf0), `Tuple::AppendMemRefReg` (0x10141b20, both masks), `Tuple::UnlinkDst` (0x100b8ab0) and
   `Tuple::UnlinkSrc` (0x100b8590; in both the leaf test only, their memref test is a `test` in the original and stays
   one). Measured: in c2.dll 540 such tests after a `shl` keep the `and` and 376 are a `test`, with the same instructions
-  around them, so read the original for each test.
+  around them, so read the original for each test. The helper does one more thing: a function that had no frame gets the
+  `ebp` frame with one unused word that such originals often have (`push ebp / mov ebp, esp / push ecx`, `leave`), the
+  mask being a variable now. `SduTreeRoot` (0x10061010) and `LoMdHasDstInPos` (0x1019cbe0) had no frame before it. So
+  when an original has that frame and a kind test with an `and`, write the test this way first.
 
 ## Names and types
 
