@@ -1,5 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 1005e8b0  open  86% regalloc: the profiled build forms the TLS table address with `add eax,8; mov eax,[eax+0xf64c]`
+10065930  open  83% layout: suffix scan, null names and parameter search have a different block order
 10066390  open  other: not matched; the original is a 738-byte driver (114 bytes cold) whose profile moves the hot-trace and subsumption blocks away and forces a different register allocation
 10068680  open  89% frame: the whole body. The original keeps its frame 8-aligned (and esp, -8), which the plain build never does. Forced with that frame, for size and with a hand-made profile (c2force frame align on, speed off, counts) its hot part is 1,736 bytes against 1,737, and 751 of 791 instructions are the original's with their registers and stack slots, 103 of 124 blocks entirely. Left: the two loads of tls_f668 in the test of the window, which the original repeats and ours shares (c2force cse off at the second one gives the original's registers there), and the slots of the sum over the definitions and the sum over the loads, which are exchanged
 10068d50  open  90% regalloc: the whole body; the first loop of the original reads the tuple table through the state pointer; registers and block order are the profile's
@@ -34,6 +35,7 @@
 100c9060  open  regalloc: the original keeps the result in ebx and the TLS base in edx; the build uses edx and edi, and reserves three stack words instead of five
 100c9120  open  regalloc: the original holds the tls block in a stack local, the low bound in edi, the running tup in esi and the candidate region in edx, stepping arr2 by a fixed 0x5b0 stride and reusing the first region across the loop; this compiler assigns these to different registers and needs another local, and lays the cold return blocks out differently under the profile.
 100c9200  open  regalloc: the original keeps the running entry pointer in ecx (using [ecx+0x10] for count) and saves ebx in the prologue; this compiler tracks the address of count in eax and defers the push of ebx to the cold second branch, and inverts the out-of-line list-link branch.
+100c96a0  open  89% regalloc: moving the block-entry load to cold code and swapping the region and block slots leaves different TLS loads and edge-loop registers
 100c98f0  open  regalloc: the profiled build short-circuits an empty use list at the top, caches the use's
 100c99d0  open  regalloc: the profiled build loads the symbol argument from [ebp+8] into edx before the kind
 100c9a40  open  91% layout: the opcode tests stand after the return and in the cold piece; the original spills sym at entry and keeps the position in edi
@@ -43,10 +45,13 @@
 100ca950  open  other: the two scans over the candidate table and the recalculation test need their exact signatures before the register choices settle
 100cab20  open  92% regalloc: position is stored on the stack where the original reads use->position again, and sym is not copied to edi for the second loop; block order
 100dd150  open  94% regalloc: memory is in ebx from the start in the original; get_kind is known to keep ecx there, so t->dst is not read again; block order
+10108870  open  84% frame: align on restores the 0x2c frame but the first vector stays in esi instead of ebx and lock setup remains inline
 101475b0  open  88% regalloc: whole body, frame size right; keep, gone and the symbols get other registers (edi, esi, ebx there), and the
 1017a350  open  other: the two passes over the function's symbol chains and the counters kept in the out-parameters need the exact record fields before the register choices settle
 1017a600  open  regalloc: the original holds the candidate in esi, the gen and kill sets in ecx and ebx and the symbol walk in edi across the nested loops, with four stack locals; this compiler assigns these to different registers and needs a different frame, and lays the profile-selected blocks out in a different order.
 1017a7c0  open  regalloc: the original holds the tls block in ebx, the function argument in edi and the list walk in ecx, then tail-calls the rename helper from a cold block; this compiler uses different registers and a plain call and lays the profile-selected cold blocks out inline.
+1017a870  open  91% regalloc: after ordering the blocks and putting x in edx the sentinel address is still cached and the second destination kind test is folded
+1017aa90  open  91% regalloc: the 0xfff mask still takes an intermediate register with shrinkwrap off and the unused MscIsTupCopy argument dropped
 1017ad80  open  other: the original calls MscIsTupCopy with only ecx set, relying on a second argument the
 1017adf0  open  regalloc: the pattern tests are right but the build uses movsx where the original uses byte compares
 1017af00  open  other: all checks and calls match, but the final nonzero test re-reads [ecx+0x38] in the original while the build keeps the value in ecx and uses test ecx,ecx; the return blocks are also laid out differently
