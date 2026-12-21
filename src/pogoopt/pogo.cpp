@@ -353,21 +353,6 @@ void __fastcall PogoOptCanonFlowGraph(tagFUNC *func)
         FgNumberBlocksHelper(func->graph, func->symbol, 1);
 }
 
-// @ 0x10214220 open regalloc: the original keeps the 0x5a0 opcode in edx and preserves ecx, the build uses ebx and preserves ebx
-int __fastcall PogoOptExtendCodesegAfterTuple(Tuple *t)
-{
-    const int op = 0x5a0;
-    Tuple *p = t;
-    while ((p = Tuple::FindPrevPragmaEBB(p)) != 0 && p->opcode != op) { }
-    if (!p || !t->next || t->next->opcode == op)
-        return 0;
-    Tuple *n = Tuple::MakePragma(op);
-    n->field_28 = p->field_28;
-    n->line = p->line;
-    Tuple::InsertAfter(t, n);
-    return 1;
-}
-
 // @ 0x10213950 exact
 Tuple *__fastcall PogoOptBlockFindCodesegTuple(tagBLOCK *b)
 {

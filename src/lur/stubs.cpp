@@ -43,8 +43,6 @@ int __fastcall LurSearchUse(Tuple *t, tagBLOCK *b, tagBV *bv) { return 0; }
 int __fastcall LurSsaInvariantSrc(tagLOOP *loop, Tuple *t, Tuple *u, tagBLOCK *b) { return 0; }
 // @ 0x101d3980 open  other: not attempted yet
 Tuple *__fastcall LurUndoBackEdge(tagLOOP *l, tagFUNC *f, tagBLOCK **b, int *p) { return 0; }
-// @ 0x101d3a20 open  other: not attempted yet
-int __fastcall LurUnrollDoWhileLoop(tagLOOP *loop, tagFUNC *fn) { return 0; }
 // @ 0x101d3f30 open  other: not attempted yet
 Tuple *__fastcall LurWhileGenFinalValues(tagLOOP *l, Tuple *b, Tuple *c, int d) { return 0; }
 // @ 0x101d4210 open  other: not attempted yet
