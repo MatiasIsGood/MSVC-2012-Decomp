@@ -17,7 +17,7 @@ struct tagDAGNODE {
 
 // Walk the chain from `start` looking for a node that leaves `target`; return it (as a truthy edge) when that
 // node is one of the three kinds whose result can be folded into its use, else null.
-// @ 0x100e5f70 layout
+// @ 0x100e5f70 forced 0,6,1,5,7,8,2,3,4~; speed off
 tagDAGEDGE *__fastcall SchmdHasFoldableAGI(tagDAGNODE *start, tagDAGNODE *target)
 {
     tagDAGNODE *n = start->field_c;

@@ -121,6 +121,15 @@ shows it.
   does not call the function a layout one and `prove_layout.py` will not start on it. Give it the order instead,
   `--force 'layout:0,1,3,2' --record`: the forced build is byte-exact and that is what the marker says.
 
+* A kind test that the original does as `shl eax, cl / and eax, 6 / je` and ours as `test al, 6`: the compiler turns the
+  `and` into a `test` when the mask is all the expression gives. An inline helper that keeps the mask in a local and
+  returns it by value keeps the `and` (`int mask = (1 << kind) & 6; if (!mask) return 0; return mask;`); a helper with a
+  single `return`, or the expression in place, does not. `Tuple::CmpInstrsRename` (0x101e73a0, where this was found),
+  `OptRenameTmpRegs` (0x101aecf0), `Tuple::AppendMemRefReg` (0x10141b20, both masks), `Tuple::UnlinkDst` (0x100b8ab0) and
+  `Tuple::UnlinkSrc` (0x100b8590; in both the leaf test only, their memref test is a `test` in the original and stays
+  one). Measured: in c2.dll 540 such tests after a `shl` keep the `and` and 376 are a `test`, with the same instructions
+  around them, so read the original for each test.
+
 ## Names and types
 
 The check compares mangled names, so a callee declared with other types is a different function.

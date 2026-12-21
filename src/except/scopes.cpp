@@ -74,15 +74,6 @@ struct tagSYM {
 #pragma pack(pop)
 Tuple *SehGetScopeGotoLabel(Tuple *, Tuple *, int, void (*)(Tuple *));
 
-// @ 0x101a20d0 open layout: splitting 0,1,2,4/3 leaves a ret instead of a jump to the hot return at 0x101a20f0
-int SehGetDestinationLevel(Tuple *branch, Tuple *scope)
-{
-    if (branch->opcode != 0x54b && branch->opcode != 0x54c)
-        return branch->src->sym->level;
-    Tuple *label = branch->src->sym->label;
-    return SehGetScopeGotoLabel(branch, label, scope->field_3c, 0)->field_2c;
-}
-
 // @ 0x101b4420 forced 0,9,10,1,12,13/2,3,4,5,6,7,11,8
 int SehShouldMaterializeTuple(Tuple *t)
 {

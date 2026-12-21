@@ -3,7 +3,7 @@
 
 extern int tls_index;
 extern const unsigned short g_100420a8[];
-void assert(const unsigned short *, int);
+__declspec(noreturn) void assert(const unsigned short *, int);
 extern "C" __declspec(dllimport) void *__cdecl memmove(void *, const void *, size_t);
 
 int __fastcall SchmdProLogListIndex(Tuple *t);
@@ -18,7 +18,7 @@ extern __declspec(thread) int tls_11cac;
 // Put `b` just after `a` in the prolog list. `a` must already be in it; `b` is inserted at the same place
 // when it is not, and moved there from its old place when it comes before `a`. Nothing changes when `b`
 // is already at or after `a`.
-// @ 0x100e6460 layout
+// @ 0x100e6460 forced 0,13/1,2,12,3,4,5,6,7,8,9,10,11
 void __fastcall SchmdUpdateProLogList(Tuple *a, Tuple *b)
 {
     int ia = SchmdProLogListIndex(a);
@@ -49,6 +49,5 @@ void __fastcall SchmdUpdateProLogList(Tuple *a, Tuple *b)
             }
         }
         assert(g_100420a8, line);
-        __debugbreak();
     }
 }

@@ -60,7 +60,6 @@
 10187560  open  layout: the original has two copies of the getmem/insert block (one for the middle-of-list case and one for the append case) and rotates the loop so the null test is shared; the build merges them into one block and tests edi only once at entry
 10188ac0  open  other: the cluster-index table walk and the order in which the low and high bounds are merged need the exact slot layout before the register choices settle
 1018f620  open  91% frame: every instruction but two jumps of the block order; the original has one stack slot more (0x14 against 0x10)
-10199090  open  86% frame: 0x28 bytes of locals against 0x20: the original keeps the position in edx across NColRemoveUse, which the whole-program link knows leaves it alone; the blocks also stand in profile order
 1019db00  open  layout: the original tests the single-successor airlock case first and keeps the rare "no arc" path in a cold block at 0x102d0570; this compiler falls through into that path and keeps the candidate blocks in different registers.
 1019dc60  open  other: the original takes the thread block through add eax,8 before reading tls_f6cc (the build
 101a0470  open  other: the original's 134 bytes include a zone-list walk this body omits

@@ -1,5 +1,6 @@
 // Determines dominance and post-dominance for each secondary induction variable in a loop.
-struct Tuple;
+// Both callees are named with class Tuple (PAVTuple in the public names), so it is a class here.
+class Tuple;
 
 struct SecondaryIv {
     Tuple *iv;          // 0x00
@@ -18,12 +19,12 @@ struct tagLOOP {
 int __fastcall LurStridePostDominatesFullAnalysis(tagLOOP *loop, Tuple *stride, Tuple *iv);
 int __fastcall LurStrideDominates(tagLOOP *loop, Tuple *stride, Tuple *iv);
 
-// @ 0x10088800 open 80% frame: whole body; original saves postDom in [ebp-4] and zeroes ebx before the first call, moving LurStrideDominates to the end; forcing spill:_postDom$1 also spills loop into [ebp-4]
+// @ 0x10088800 forced 0,1,2,4,5,6,3
 void __fastcall LurSecondaryIvPositions(tagLOOP *loop)
 {
     for (SecondaryIv *cur = loop->secondaryIvs; cur; cur = cur->next) {
-        int postDom = LurStridePostDominatesFullAnalysis(loop, cur->stride, cur->iv);
         int dom = 0;
+        int postDom = LurStridePostDominatesFullAnalysis(loop, cur->stride, cur->iv);
         if (!postDom)
             dom = LurStrideDominates(loop, cur->stride, cur->iv);
         cur->dominates = dom;

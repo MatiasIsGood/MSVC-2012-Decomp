@@ -73,7 +73,7 @@ static __forceinline bool HasCopy(tagBLOCK *block, tagSYM *sym, tagSYM *reg)
     return false;
 }
 
-// @ 0x101b9090 open 100% schedule: exit-head spill precedes the cursor copy and the insertion scan tests at the bottom
+// @ 0x101b9090 forced 0,1,2,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,11,20,21,22,23,24,25,26,27,28,29,30,31,35,32,33,34,36,37,38,39,40,41,42,43; copyprop L11#5 off; copyprop L12#2 off; reg _src edx
 int __fastcall HoistOutOfLoop(tagLOOP *loop, Tuple *t, tagSYM *sym, tagFUNC *func)
 {
     tagSYM *reg = t->src->reg;
