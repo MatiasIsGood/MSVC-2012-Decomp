@@ -1,66 +1,80 @@
-// Breaking a fall-through arc between two blocks.
-#include "flowblocks.h"
+#include "tuple.h"
 
-struct tagSYMBOL;
-extern tagBLOCK *__fastcall FgSplitBlock(tagFUNC *f, tagBLOCK *b, Tuple *t);
-extern void __fastcall FgDeleteArcBlks(tagBLOCK *from, tagBLOCK *to, tagFUNC *f);
-extern tagARC *__fastcall FgAddArc(tagFUNC *f, tagBLOCK *from, tagBLOCK *to);
-extern tagSYMBOL *__fastcall newlabel(void);
-extern Tuple *__fastcall FgMakeLabelInBlock(tagSYMBOL *s, tagBLOCK *b);
-extern Tuple *__fastcall FgMakeGoto(Tuple *a, Tuple *b);
-extern __declspec(thread) unsigned short tls_dcbc;
-extern __declspec(thread) unsigned long tls_dcb0;
+struct tagARC;
+struct tagLOOP;
+struct tagBLOCK {
+    tagBLOCK *next, *prev;
+    tagARC *incoming, *outgoing;
+    tagBLOCK *nextDFO;
+    char field_14[8];
+    Tuple *marker, *last;
+    char field_24[0xac - 0x24];
+    tagLOOP *loop;
+};
+struct tagFLOWGRAPH {
+    tagBLOCK *first, *last, *firstDFO;
+};
+struct tagFUNC {
+    char field_0[8];
+    tagFLOWGRAPH *graph;
+    char field_c[0x48 - 0xc];
+    unsigned lineBase;
+};
 
-// @ 0x101070e0 open other: the build drops the dead ecx push and folds the kind dispatch differently; the TLS line stores and the FgAddArc/FgSplitBlock paths are present but placed differently
-tagBLOCK *__fastcall FgBreakFallThrough(tagBLOCK *a, tagBLOCK *b, Tuple *t, tagFUNC *f)
+tagBLOCK *FgSplitBlock(tagFUNC *, tagBLOCK *, Tuple *);
+void FgDeleteArcBlks(tagBLOCK *, tagBLOCK *, tagFUNC *);
+tagARC *FgAddArc(tagFUNC *, tagBLOCK *, tagBLOCK *);
+tagSYMBOL *newlabel();
+Tuple *FgMakeLabelInBlock(tagSYMBOL *, tagBLOCK *);
+Tuple *FgMakeGoto(Tuple *, Tuple *);
+struct SourceState {
+    char field_0[0xdcb0];
+    unsigned line;
+    char field_dcb4[8];
+    unsigned relativeLine;
+};
+extern __declspec(thread) SourceState tls_0;
+
+// @ 0x101070e0 open 92% layout: uncommon instruction checks are in a separate cold range
+tagBLOCK *FgBreakFallThrough(tagBLOCK *from, tagBLOCK *to, Tuple *last, tagFUNC *func)
 {
-    if (!b || !*(void **)((char *)a + 0xc))
-        return nullptr;
-
-    unsigned char kind = t->kind;
-    unsigned long op = t->opcode;
-    if (kind == 0x11) {
-        if (t->field_3c)
-            return nullptr;
-        if (op == 0x54d)
-            return nullptr;
-        if (op > 0x5bb) {
-            if (op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae)
-                return nullptr;
-            if (op != 0x6af && op != 0x5bb)
-                return nullptr;
+    if (!to || !from->outgoing)
+        return 0;
+    switch (last->kind) {
+    case 0x11:
+        if (!last->field_3c) {
+            unsigned op = last->opcode;
+            if (op != 0x54d) {
+                if (op <= 0x5bb)
+                    return 0;
+                if (op >= 0x71d || op == 0x627 || op == 0x63f ||
+                    op == 0x6ae || op == 0x6af)
+                    return 0;
+            }
         }
-        return nullptr;
+        break;
+    case 0x12:
+        if (last->field_48 == 0xb98)
+            return 0;
+        break;
+    case 0x13:
+        return 0;
+    case 0x14:
+        if (last->opcode == 0x528)
+            return 0;
+        break;
     }
-    if (kind == 0x13)
-        return nullptr;
-    if (kind == 0x12) {
-        tagSYMBOL *lbl = newlabel();
-        return (tagBLOCK *)FgMakeLabelInBlock(lbl, b);
-    }
-    if (kind == 0x14) {
-        if (op == 0x528)
-            return nullptr;
-        if (*(unsigned short *)((char *)t + 0x48) == 0xb98)
-            return a;
-        return nullptr;
-    }
-
-    // kind >= 0x15: split b, break the arc and re-thread it through a new branch block.
-    Tuple *csetter = *(Tuple **)((char *)b + 0x1c);
-    Tuple *head = csetter->next;
-    if (*(int *)((char *)head + 8) == 0x590) {
-        unsigned short line = *(unsigned short *)((char *)head + 0x20);
-        tls_dcbc = line;
-        if (line)
-            tls_dcb0 = line + *(int *)((char *)f + 0x48);
-    }
-
-    Tuple *g = FgMakeGoto(csetter, head);
-    tagBLOCK *split = FgSplitBlock(f, b, t);
-    *(void **)((char *)split + 0xac) = *(void **)((char *)b + 0xac);
-    FgDeleteArcBlks(b, b, f);
-    FgAddArc(f, b, split);
-    FgAddArc(f, split, b);
+    Tuple *label = to->marker->next;
+    if (label->opcode != 0x590)
+        label = FgMakeLabelInBlock(newlabel(), to);
+    tls_0.relativeLine = from->last->prev->line;
+    if (from->last->prev->line)
+        tls_0.line = from->last->prev->line + func->lineBase;
+    Tuple *jump = FgMakeGoto(label, from->last);
+    tagBLOCK *split = FgSplitBlock(func, from, jump);
+    split->loop = to->loop;
+    FgDeleteArcBlks(from, to, func);
+    FgAddArc(func, from, split);
+    FgAddArc(func, split, to);
     return split;
 }

@@ -1,107 +1,161 @@
-// Dominator computation over a flow graph.
-#include "flowblocks.h"
+// build: /O2
+// Dominator sets for forward edges. The bit-vector primitives are
+// expanded here as in bitvect/storage.cpp, sets.cpp and update.cpp.
+typedef unsigned __int64 BitWord;
+extern const BitWord BIT_masks[];
+struct tagBV {
+    union { BitWord *words; tagBV *nextFree; };
+    int pool : 8;
+    unsigned bitCount : 24;
+};
+struct tagBLOCK;
+struct tagARC {
+    tagARC *nextOut, *nextIn;
+    tagBLOCK *source, *destination;
+};
+struct tagBLOCK {
+    tagBLOCK *next, *prev;
+    tagARC *incoming, *outgoing;
+    char field_10[8];
+    unsigned char flags;
+    char field_19[0x9c - 0x19];
+    tagBV *dom, *postDom, *dominated;
+    char field_a8[0x10];
+    unsigned long number;
+};
+struct tagFLOWGRAPH {
+    tagBLOCK *first, *last;
+};
+struct GraphState {
+    char field_0[0x5c8];
+    tagBV *vectors[47];
+    char field_684[0xdc50 - 0x684];
+    unsigned long count;
+};
+extern __declspec(thread) GraphState tls_0;
+char *getmem(unsigned pool, unsigned bytes);
+void FgComputeDominatorsGraph(tagFLOWGRAPH *);
+void FgFreeDomInfoGraph(tagFLOWGRAPH *);
 
-struct tagBV;
-extern void *__fastcall getmem(unsigned size, unsigned count);
-extern tagBV *__fastcall BvAllocPbv(int pool);
-extern __declspec(thread) unsigned long tls_index;
-extern __declspec(thread) unsigned long tls_5d0;
-extern __declspec(thread) unsigned long tls_dc50;
-extern unsigned long long BIT_masks[];
-extern unsigned long long g_100013b4[];
-void __fastcall FgComputeDominatorsGraph(tagFLOWGRAPH *graph);
-
-// @ 0x101094f0 open other: the build allocates the two bit vectors in a different order and keeps the dominator set in registers instead of [ebp-4]; the FgComputeDominatorsGraph call and the set-bit loops are present
-void __fastcall FgFindDominatorsGraph(tagFLOWGRAPH *graph)
+static __forceinline tagBV *NewSet(unsigned long bits)
 {
-    unsigned long count = tls_dc50;
-
-    tagBV *bv = (tagBV *)tls_5d0;
-    if (bv) {
-        void *next = *(void **)bv;
-        tls_5d0 = (unsigned long)next;
-        *(void **)bv = nullptr;
-        unsigned long flags = *(unsigned char *)((char *)bv + 4) | (count << 8);
-        *(unsigned long *)((char *)bv + 4) = flags;
-        unsigned words = ((count + 0x3f) >> 6) << 3;
-        *(void **)bv = getmem(words, 2);
-        *(unsigned char *)((char *)bv + 4) = 2;
-        graph->last->marker = (Tuple *)bv;
+    tagBV *set = tls_0.vectors[2];
+    if (set) {
+        tls_0.vectors[2] = set->nextFree;
+        set->words = 0;
+    } else {
+        set = (tagBV *)getmem(2, sizeof(tagBV));
     }
+    set->bitCount = bits;
+    set->words = (BitWord *)getmem(2, ((bits + 63) >> 6) * sizeof(BitWord));
+    set->pool = 2;
+    return set;
+}
 
-    tagBV *newBv = (tagBV *)getmem(((count + 0x3f) >> 6) << 3, 2);
-    *(unsigned long *)((char *)newBv + 4) = *(unsigned char *)((char *)newBv + 4) | (count << 8);
-    *(unsigned char *)((char *)newBv + 4) = 2;
-    *(void **)newBv = getmem(((count + 0x3f) >> 6) << 3, 2);
+// The last word can be partial. Preserve any bits above the requested range.
+static __forceinline void SetAll(tagBV *bv, unsigned long bits)
+{
+    BitWord *word = bv->words;
+    unsigned long last = ((bits + 63) >> 6) - 1;
+    unsigned long i;
+    for (i = 0; i < last; ++i)
+        *word++ = ~BitWord(0);
+    unsigned long start = i << 6;
+    unsigned long remaining = bits - start;
+    if (remaining == 64)
+        *word = ~BitWord(0);
+    else if (remaining)
+        for (unsigned long j = 0; j < remaining; ++j)
+            *word |= BIT_masks[(start + j) & 63];
+}
 
-    for (tagBLOCK *b = graph->first; b; b = b->next) {
-        tagBV *set = (tagBV *)b->marker;
-        if (!set) {
-            set = (tagBV *)getmem(8, 2);
-            *(unsigned long *)((char *)set + 4) = *(unsigned char *)((char *)set + 4) | (count << 8);
-            *(unsigned char *)((char *)set + 4) = 2;
-            *(void **)set = getmem(((count + 0x3f) >> 6) << 3, 2);
-            b->marker = (Tuple *)set;
-        }
-        unsigned long long *bits = (unsigned long long *)*(void **)set;
-        unsigned full = (count + 0x3f) >> 6;
-        unsigned word = full - 1;
-        unsigned remaining = count - (word << 6);
-        if (remaining != 0x40 && remaining) {
-            for (unsigned i = 0; i < remaining; ++i) {
-                unsigned idx = (i + (word << 6)) & 0x3f;
-                bits[0] |= BIT_masks[idx];
-                bits[1] |= g_100013b4[idx];
-            }
-        } else if (remaining == 0x40) {
-            bits[0] = ~0ull;
-            bits[1] = ~0ull;
-        }
+static __forceinline unsigned char Equal(tagBV *a, tagBV *b)
+{
+    if (a->bitCount != b->bitCount)
+        return 0;
+    unsigned count = (a->bitCount + 63) >> 6;
+    BitWord *left = a->words, *right = b->words;
+    for (unsigned i = 0; i < count; ++left, ++right, ++i)
+        if (*left != *right)
+            return 0;
+    return 1;
+}
+
+// @ 0x101094f0 open 92% layout: vector allocation and fill loops have different placement
+void FgFindDominatorsGraph(tagFLOWGRAPH *graph)
+{
+    tagBLOCK *entry = graph->first;
+    entry->dom = NewSet(tls_0.count);
+    entry->dom->words[0] |= 1;
+    for (tagBLOCK *b = entry->next; b; b = b->next) {
+        b->dom = NewSet(tls_0.count);
+        SetAll(b->dom, tls_0.count);
     }
-
     FgComputeDominatorsGraph(graph);
 }
 
-// @ 0x101096a0 open other: the build merges the two bit-vector intersection loops and keeps the worklist in registers; the original has a top-tested outer loop with [ebp-0xc] state
-void __fastcall FgComputeDominatorsGraph(tagFLOWGRAPH *graph)
+// @ 0x10157110 forced 0,2,3,4,5,7,8,9,10,11,12,13,6/1; shrinkwrap off
+void FgCorrectDominatorsGraph(tagFLOWGRAPH *graph)
 {
-    unsigned long count = tls_dc50;
-    tagBV *bv = (tagBV *)tls_5d0;
-    if (!bv) {
-        bv = (tagBV *)getmem(8, 2);
-        *(unsigned long *)((char *)bv + 4) = *(unsigned char *)((char *)bv + 4) | (count << 8);
-        *(unsigned char *)((char *)bv + 4) = 2;
-        *(void **)bv = getmem(((count + 0x3f) >> 6) << 3, 2);
+    tagBLOCK *entry = graph->first;
+    if (entry->dom->bitCount != tls_0.count) {
+        FgFreeDomInfoGraph(graph);
+        FgFindDominatorsGraph(graph);
+    } else {
+        for (tagBLOCK *b = entry->next; b; b = b->next)
+            SetAll(b->dom, tls_0.count);
+        FgComputeDominatorsGraph(graph);
     }
+}
 
-    tagBLOCK *changed = nullptr;
-    for (tagBLOCK *b = graph->first; b; b = b->next) {
-        if (b->number == -1 || !b->incoming)
-            continue;
-        tagBV *our = (tagBV *)b->marker;
-        unsigned long long *dst = (unsigned long long *)*(void **)our;
-        unsigned words = ((*(unsigned long *)((char *)our + 4) >> 8) + 0x3f) >> 6;
-        for (tagARC *a = b->incoming->nextIn; a; a = a->nextIn) {
-            tagBV *srcSet = (tagBV *)a->source->marker;
-            unsigned long long *src = (unsigned long long *)*(void **)srcSet;
-            unsigned n = ((*(unsigned long *)((char *)srcSet + 4) >> 8) + 0x3f) >> 6;
-            if (n > words)
-                n = words;
-            for (unsigned i = 0; i < n; ++i)
-                dst[i] &= src[i];
+// @ 0x101096a0 open 89% regalloc: pointer spills across the two-predecessor intersection
+void FgComputeDominatorsGraph(tagFLOWGRAPH *graph)
+{
+    tagBLOCK *entry = graph->first;
+    tagBV *work = NewSet(tls_0.count);
+    int changed;
+    do {
+        changed = 0;
+        for (tagBLOCK *b = entry->next; b; b = b->next) {
+            if (b->number == ~0UL || !b->incoming)
+                continue;
+            tagARC *arc = b->incoming;
+            if (arc->nextIn && !arc->nextIn->nextIn) {
+                BitWord *left = arc->source->dom->words;
+                BitWord *right = arc->nextIn->source->dom->words;
+                BitWord *out = work->words;
+                unsigned n = (work->bitCount + 63) >> 6;
+                do {
+                    *out++ = *left++ & *right++;
+                } while (--n);
+            } else {
+                tagBV *first = arc->source->dom;
+                BitWord *out = work->words;
+                BitWord *in = first->words;
+                unsigned n = (first->bitCount + 63) >> 6;
+                do {
+                    *out++ = *in++;
+                } while (--n);
+                for (arc = arc->nextIn; arc; arc = arc->nextIn) {
+                    tagBV *other = arc->source->dom;
+                    out = work->words;
+                    in = other->words;
+                    n = (other->bitCount + 63) >> 6;
+                    do {
+                        *out++ &= *in++;
+                    } while (--n);
+                }
+            }
+            work->words[b->number >> 6] |= BIT_masks[b->number & 63];
+            tagBV *old = b->dom;
+            if (!Equal(work, old)) {
+                changed = 1;
+                b->dom = work;
+                work = old;
+            }
         }
-        unsigned long long *self = (unsigned long long *)*(void **)our;
-        unsigned idx = b->number;
-        self[idx >> 6] |= BIT_masks[idx & 0x3f];
-        self[idx >> 6] |= g_100013b4[idx & 0x3f];
-        if (!changed)
-            changed = b;
-    }
-
-    if (changed) {
-        tagBV *head = (tagBV *)graph->last->marker;
-        *(void **)head = bv;
-        tls_5d0 = (unsigned long)changed->marker;
-        changed->marker = (Tuple *)bv;
-    }
+    } while (changed);
+    int pool = work->pool;
+    work->nextFree = tls_0.vectors[pool];
+    tls_0.vectors[pool] = work;
 }

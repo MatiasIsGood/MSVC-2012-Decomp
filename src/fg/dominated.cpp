@@ -1,78 +1,110 @@
-// Finding the blocks dominated by each block in a flow graph.
-#include "flowblocks.h"
+// build: /O2
+// Transpose the dominator sets by walking every bit of each input.
+// The first call starts the iterator. Later steps are inlined.
+#include <intrin.h>
+#pragma intrinsic(_BitScanForward)
 
-struct tagBV;
-extern tagBV *__fastcall BvAllocPbv(int pool);
-extern void *__fastcall getmem(unsigned size, unsigned count);
-extern int __fastcall FbvNextEx(tagBV *bv, int *it);
-extern tagBLOCK *__fastcall FgFindBlock(int number);
-extern __declspec(thread) unsigned long tls_index;
-extern __declspec(thread) unsigned long tls_dc48;
-extern unsigned long long BIT_masks[];
-extern unsigned long long g_100013b4[];
-extern unsigned long long BIT_clear_masks[];
-extern unsigned long long g_100011b4[];
+typedef unsigned __int64 BitWord;
+extern const BitWord BIT_masks[];
+struct tagBV {
+    union { BitWord *words; tagBV *nextFree; };
+    int pool : 8;
+    unsigned bitCount : 24;
+};
+struct tagBLOCK;
+struct tagARC {
+    tagARC *nextOut, *nextIn;
+    tagBLOCK *source, *destination;
+};
+struct tagBLOCK {
+    tagBLOCK *next, *prev;
+    tagARC *incoming, *outgoing;
+    char field_10[8];
+    unsigned char flags;
+    char field_19[0x9c - 0x19];
+    tagBV *dom, *postDom, *dominated;
+    char field_a8[0x10];
+    int number;
+};
+struct tagFLOWGRAPH {
+    tagBLOCK *first, *last;
+};
+extern const BitWord BIT_clear_masks[];
+enum tagMEMPOOL { GraphPool = 2 };
+struct GraphState8 {
+    char field_8[0xdc50 - 8];
+    unsigned long count;
+};
+extern __declspec(thread) GraphState8 tls_8;
+#pragma pack(push, 4)
+struct tagFBVNEXTPOS {
+    BitWord *word;
+    BitWord remaining;
+    unsigned index;
+    tagBV *vector;
+};
+#pragma pack(pop)
+char *getmem(unsigned pool, unsigned bytes);
+tagBV *BvAllocPbv(tagMEMPOOL);
+unsigned long FbvNextEx(tagBV *, tagFBVNEXTPOS *);
+tagBLOCK *FgFindBlock(int);
 
-// @ 0x100839d0 open other: the build keeps the bit-vector iterator in registers and merges the two cold FgFindBlock paths; the original walks [ebp-0x10] and uses [ebp-0x24] for FbvNextEx
-void __fastcall FgFindDominatedGraph(tagFLOWGRAPH *graph)
+static __forceinline int NextDominator(tagFBVNEXTPOS *pos)
 {
-    unsigned long count = tls_dc48;
-
-    for (tagBLOCK *b = graph->first; b; b = b->next) {
-        tagBV *set = BvAllocPbv(2);
-        *(unsigned long *)((char *)set + 4) = *(unsigned char *)((char *)set + 4) | (count << 8);
-        *(unsigned char *)((char *)set + 4) = 2;
-        *(void **)set = getmem(((count + 0x3f) >> 6) << 3, 2);
-        *(void **)((char *)b + 0xa4) = set;
+    if (!pos->remaining) {
+        unsigned count = pos->vector->bitCount;
+        do {
+            if (++pos->index * 64 >= count)
+                return -1;
+            pos->remaining = *++pos->word;
+        } while (!pos->remaining);
     }
+    unsigned long word = (unsigned long)pos->remaining;
+    unsigned base = 0;
+    if (!word) {
+        word = (unsigned long)(pos->remaining >> 32);
+        base = 32;
+    }
+    unsigned long bit;
+    if (!_BitScanForward(&bit, word))
+        return -1;
+    bit += base;
+    bit += pos->index * 64;
+    if (bit >= pos->vector->bitCount)
+        return -1;
+    pos->remaining &= BIT_clear_masks[bit & 63];
+    return bit;
+}
 
-    tagBLOCK *cur = graph->first;
-    while (cur) {
-        tagBV *our = (tagBV *)cur->marker;
-        int it[4] = {0, 0, 0, 0};
-        int idx = FbvNextEx(our, it);
-        if (idx == -1) {
-            cur = cur->next;
-            continue;
-        }
-
-        tagBLOCK *target = nullptr;
-        for (tagBLOCK *b = graph->first; b; b = b->next) {
-            if (b->number == idx) {
-                target = b;
-                break;
+// @ 0x100839d0 open 87% layout: rare lookup and linear search blocks are separated
+void FgFindDominatedGraph(tagFLOWGRAPH *graph)
+{
+    for (tagBLOCK *b = graph->first; b; b = b->next) {
+        GraphState8 *state = &tls_8;
+        __assume(state != 0);
+        unsigned bits = state->count;
+        tagBV *set = BvAllocPbv(GraphPool);
+        set->bitCount = bits;
+        set->words = (BitWord *)getmem(GraphPool, ((bits + 63) >> 6) * sizeof(BitWord));
+        set->pool = GraphPool;
+        b->dominated = set;
+    }
+    for (tagBLOCK *b = graph->first; b; b = b->next) {
+        tagBLOCK *owner = b;
+        tagFBVNEXTPOS pos;
+        for (int id = FbvNextEx(b->dom, &pos); id != -1; id = NextDominator(&pos)) {
+            if (id < owner->number) {
+                owner = graph->first;
+                while (owner && owner->number != id)
+                    owner = owner->next;
+            } else {
+                while (owner && owner->number < id)
+                    owner = owner->next;
+                if (!owner || owner->number != id)
+                    owner = FgFindBlock(id);
             }
-            if (b->number > idx) {
-                target = FgFindBlock(idx);
-                break;
-            }
+            unsigned bit = b->number;
+            owner->dominated->words[bit >> 6] |= BIT_masks[bit & 63];
         }
-        if (!target) {
-            cur = cur->next;
-            continue;
-        }
-
-        tagBV *dom = (tagBV *)target->marker;
-        unsigned long long *bits = (unsigned long long *)*(void **)dom;
-        unsigned bit = cur->number;
-        bits[bit >> 6] |= BIT_masks[bit & 0x3f];
-        bits[bit >> 6] |= g_100013b4[bit & 0x3f];
-
-        unsigned long long lo = it[2];
-        unsigned long long hi = it[1];
-        if (!(lo | hi)) {
-            cur = cur->next;
-            continue;
-        }
-        unsigned b = 0;
-        while (b < 64 && !(lo & (1ull << b)))
-            ++b;
-        unsigned n = (unsigned)(*(unsigned long *)((char *)our + 4) >> 8);
-        if (b >= n) {
-            cur = cur->next;
-            continue;
-        }
-        lo &= BIT_clear_masks[b & 0x3f];
-        hi &= g_100011b4[b & 0x3f];
     }
 }
