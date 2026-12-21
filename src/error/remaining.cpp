@@ -134,12 +134,6 @@ int __fastcall our_lltoa(__int64 value, char *buf, int radix, int flags)
     return 0;
 }
 
-// @ 0x101edab0 open other: do_format argument passing and the stack slot for the formatted buffer differ
-void __cdecl print(const unsigned short *fmt, ...)
-{
-    (void)fmt;
-}
-
 void __cdecl warning_helper(unsigned, int, int, va_list);
 
 extern int g_warningCount, g_warningLocation, g_warningCode, g_warningFirst;
