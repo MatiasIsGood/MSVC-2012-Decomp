@@ -71,7 +71,7 @@ void MscCreateIsaAvailableSymbol()
     IsaAvailableSymbol.value = libname("__isa_available", 1, 4, 0);
 }
 
-// @ 0x1019ce60 open frame: the original realigns esp to eight bytes before pushing the symbol arguments
+// @ 0x1019ce60 forced frame align on
 void MscCreateGlobalSecurityCookie()
 {
     SecurityCookie.value = newnametabwithname("__security_cookie", &Symtab0, 2, 8, 2,

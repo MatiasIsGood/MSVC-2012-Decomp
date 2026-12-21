@@ -62,7 +62,7 @@ Tuple *__fastcall SsaDeriveLvalDef(Tuple *t)
 int __fastcall SsaOptBucketIndirBase(Tuple *t);
 int __fastcall SsaOptHshRegOrUnaliasedSym(tagSYM *sym);
 
-// @ 0x1017c280 open frame: the original aligns esp to 8 for the division, the build emits no aligned prologue
+// @ 0x1017c280 forced 0,2,7/1,3,4,5,6; frame align on
 int __fastcall SsaDetermineIndirBucket(Tuple *t)
 {
     int v;

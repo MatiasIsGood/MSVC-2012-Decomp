@@ -16,7 +16,7 @@ void realfreefreedpools()
         free(pool);
 }
 
-// @ 0x101200c0 open frame: the original aligns esp to eight bytes before calling malloc
+// @ 0x101200c0 forced frame align on
 void *p2malloc(unsigned size)
 {
     void *p = malloc(size);

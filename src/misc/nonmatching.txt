@@ -1,6 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 1004f480  open  80% other: whole body; original places the non-float branch first
-10050e90  open  frame: the original aligns esp to eight before saving esi and edi
 10064d20  open  76% layout: forcing t151 to esi with order 0,2,3,4,5,6,7,8,10,11,12,13,14,15,16,9,1 leaves the kind 11 branch inverted
 10085ad0  open  97% layout: the exit search duplicates the null check at the loop latch instead of jumping to the first test
 100f40b0  open  92% schedule: without LTCG, frame align pad and AutoWriteLock dead=2,3 recover the head store and frame; the held check follows the size and symbol stores instead of preceding them
@@ -13,7 +12,6 @@
 1016e290  open  87% frame: whole body; original checks kind via bitmask (1<<kind)&6, reserves two push ecx frame slots with leave, and stores t->offset to [ebp-4] before MakeIndir
 10171b90  open  88% frame: whole body; original saves esi after the early null/align exit and places the kind==6 check after kind==2
 10193300  open  81% regalloc: spilling def with last in esi, sym in edi and frame padding recovers the frame; the kind mask uses test al and the opcode is cached in a register
-1019ce60  open  frame: the original realigns esp to eight bytes before pushing the symbol arguments
 1019d3d0  open  schedule: forcing 0,3,4,1,2 leaves and esi,ecx before the last subtraction instead of and ecx,esi after masking the remainder
 101b59f5  open  other: a compiler-generated SEH epilogue, not expressible in C++
 101d5590  open  other: the instruction-list walk and branch-label tests do not reproduce the exact code
