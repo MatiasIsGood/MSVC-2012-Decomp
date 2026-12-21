@@ -22,7 +22,7 @@ struct LeafFields {
     Tuple *dst;                     // +0x34
 };
 
-// @ 0x10158a40 open 100% regalloc: the original saves edi later and keeps the found tuple in a different register; this build emits an early push edi and a different cold-block order and is six bytes longer
+// @ 0x10158a40 forced 0,1,2,4,5,6,8,3,7; shrinkwrap off
 Tuple *LoptFindIncrementAddSub(tagSYM *sym)
 {
     AddSubUse *use = sym->uses;

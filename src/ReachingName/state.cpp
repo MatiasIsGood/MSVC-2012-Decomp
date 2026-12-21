@@ -83,22 +83,24 @@ tagBV *ReachingName::ReachingNameAnalyzer::MustOwnershipGenSet(tagBV *bv)
     return result;
 }
 
-// @ 0x101e1820 open schedule: the original rotates the loop with a jmp into the bottom and keeps a redundant field_14 test on the skip path; this build hoists the first SbvNextEx call and drops that test, costing 11 bytes
+// @ 0x101e1820 open 96% schedule: counts entry=1000 bi@5.0=0:0:0 fill and speed off share the SbvNextEx call; clearing start after CollectDefRange emits xor eax,eax instead of jumping past the skip test
 void ReachingName::ReachingNameAnalyzer::NamingStateGen(tagBV *bv, Tuple *t, unsigned n, tagBV *d)
 {
-    unsigned char flag = 0;
     tagSBVNEXTPOS pos;
     unsigned idx = SbvNextEx(bv, &pos);
     while (idx != (unsigned)-1) {
         ReachingNamingDefInfo *info = &defs[idx];
-        flag = 0;
+        unsigned char flag = 0;
         tagSYM *sym = (tagSYM *)info->field_4;
         if (d && sym->kind == 1 && sym->field_28 && sym->field_28->field_8 == 1
             && !SbvTestBit((tagBV *)d, (unsigned long)sym->field_18))
             flag = 1;
-        if (info->field_14 == 0 || info->field_c != flag) {
-            if (info->field_14 != 0)
-                dbg->CollectDefRange(info, symbol, t, n);
+        unsigned start = info->field_14;
+        if (start && info->field_c != flag) {
+            dbg->CollectDefRange(info, symbol, t, n);
+            start = 0;
+        }
+        if (!start) {
             info->field_14 = (unsigned)t;
             info->field_10 = n;
             info->field_c = flag;
@@ -442,7 +444,7 @@ void ReachingName::ReachingNameAnalyzer::GetMustOwnership()
     SbvFree(tmp);
 }
 
-// @ 0x101e1470 open regalloc: original keeps this in esi and p in edi with a dummy push ecx stack slot; this build keeps this in edi and p in esi with ebx as the outer loop iterator, costing 6 bytes
+// @ 0x101e1470 forced frame align pad; conv ?EnumerateOneDefinition@ReachingNameAnalyzer@ReachingName@@AAEIPAVTuple@@I@Z dead=0
 unsigned ReachingName::ReachingNameAnalyzer::EnumerateRegisterAndNamedDefinitions()
 {
     count = 2;

@@ -17,6 +17,7 @@ globlopt/loptstate.cpp  ?LoptTermFunc@@YIXPAUtagFUNC@@@Z  1019a750
 globlopt/livein.cpp  ?LoptIsLoopLiveIn@@YIEPAVTuple@@@Z  1019dc20
 globlopt/addrmode.cpp  ?LoptUpdateUseInAddressMode@@YIXPAVTuple@@00@Z  1019fe30
 globlopt/srccandidate.cpp  ?LoptSrcIsBadSRCandidateMul@@YIHPAVTuple@@@Z  101a5530
+globlopt/reinit.cpp  ?LoptReInitIV@@YIPAVTuple@@PAV1@PAUtagLOOP@@@Z  101a62d0
 globlopt/getinduc.cpp  ?LoptGetInduc@@YIPAU_induct@@PAUtagSYM@@PAVTuple@@K0@Z  101af120
 globlopt/init_type.cpp  ?LoptGetBlockMoveInitType@@YI?AVTupleType@@PAVTuple@@PAE@Z  101af820
 globlopt/hash.cpp  ?LoptAddToScalarReplaceHash@@YIXPAUtagSYM@@PAUtagHASHENTRY@@@Z  101b0ba0

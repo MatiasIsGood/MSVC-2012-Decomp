@@ -1,4 +1,6 @@
 // Comparator for sorting unwind wrapper list entries by location and symbol offset.
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 struct tagWRAPSYM {
     char pad_00[0x04];
     int offset;            // 0x04
@@ -22,7 +24,7 @@ struct tagWRAPLST {
     tagWRAPITEM *item;     // 0x04
 };
 
-// @ 0x10192c40 open 89% layout: whole body; original orders null checks and cmp/sub branches differently across the exit block
+// @ 0x10192c40 forced 0,2,4,6,7,9,8,3,1,5
 int __fastcall UWSortWrapItems(tagWRAPLST *a, tagWRAPLST *b)
 {
     tagWRAPITEM *ia = a->item;
@@ -35,7 +37,10 @@ int __fastcall UWSortWrapItems(tagWRAPLST *a, tagWRAPLST *b)
         return -1;
     if (la->seg != lb->seg)
         return la->seg - lb->seg;
-    if (la->offset != lb->offset)
-        return la->offset - lb->offset;
+    int left = la->offset;
+    int right = lb->offset;
+    _ReadWriteBarrier(); // Both offsets are loaded before the comparison.
+    if (left != right)
+        return left - right;
     return ia->sym->offset - ib->sym->offset;
 }

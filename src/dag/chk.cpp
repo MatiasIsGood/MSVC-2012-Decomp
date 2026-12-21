@@ -10,27 +10,22 @@ struct tagDAGSYMLIST {
 
 class Tuple;
 
-struct TlsBlock {
-    char pad[0xda58];
-    tagDAGSYMLIST *da58;
-};
-extern __declspec(thread) TlsBlock tls_block;
+extern __declspec(thread) tagDAGSYMLIST *tls_da58;
 
 int __fastcall ItfSymsPartialInterf(tagSYM *a, tagSYM *b);
-void *__fastcall DagMakeOrUpdateDep(tagDAGNODE *on, tagDAGNODE *node, unsigned mode);
+struct tagDAGEDGE;
+tagDAGEDGE *__fastcall DagMakeOrUpdateDep(tagDAGNODE *on, tagDAGNODE *node, unsigned mode);
 
 void __fastcall DagChkSymRefs(tagSYM *sym, tagDAGNODE *node, unsigned mode, Tuple *tuple);
 
 // Interfere every node that references `sym` with `node`.
-// @ 0x100e4e80 open regalloc: the original pushes ecx in its prologue and tests the list at the top of the loop; ours rotates the loop and has a different epilogue.
+// @ 0x100e4e80 forced 0,1,2,4,5,3; frame align pad; counts entry=1000 bi@1.0=0:0:0 fill; speed off
 void __fastcall DagChkSymRefs(tagSYM *sym, tagDAGNODE *node, unsigned mode, Tuple *tuple)
 {
-    tagDAGSYMLIST *e = tls_block.da58;
+    tagDAGSYMLIST *e = tls_da58;
     while (e) {
-        if (ItfSymsPartialInterf(e->sym, sym)) {
+        if (ItfSymsPartialInterf(e->sym, sym))
             DagMakeOrUpdateDep(e->node, node, mode);
-            return;
-        }
         e = e->next;
     }
 }

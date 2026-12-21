@@ -10,35 +10,21 @@ struct ConstRegion {
     char pad_0[0x1c];
     Tuple *first;                               // +0x1c
     Tuple *last;                                // +0x20
-    char pad_24[0xc];
-    Tuple *def;                                 // +0x30
-    Tuple *leaf;                                // +0x34
 };
 
-// @ 0x101596a0 open regalloc: the original keeps the region in ebp-4 and the candidate tuple in esi and uses a top-tested loop; this build recomputes the type from the tuple and the compiler emitted a bottom-tested loop in different registers
+// @ 0x101596a0 forced 0,2,3,4,7,5,6,8,9,1; counts entry=1000 bi@9.0=0:0:0 fill; speed off; shrinkwrap off
 Tuple *LoptGetRegionConstantValue(Tuple *t, tagLOOP *loop)
 {
-    unsigned depth = 1;
-    unsigned bits = 1u << t->type.BaseType();
-    if ((bits & 0x180) != 0)
-        return 0;
+    if ((1u << t->kind) & 0x180)
+        return t;
     ConstRegion *region = (ConstRegion *)loop->field_10;
-    Tuple *p = region->first->next;
-    if (p == region->last)
-        return 0;
-    while (p != region->last) {
-        if (p->opcode == 0x510) {
-            if (Tuple::CmpLeafs(region->leaf, t) != 0) {
-                Tuple *src = region->def;
-                unsigned newBits = depth << src->type.BaseType();
-                if ((newBits & 0x180) == 0)
-                    return 0;
-                return src;
-            }
-            p = region->first->next;
-        } else {
-            p = p->next;
+    for (Tuple *p = region->first->next; p != region->last; p = p->next) {
+        if (p->opcode == 0x510 && !Tuple::CmpLeafs(p->dst, t)) {
+            Tuple *src = p->src;
+            if ((1u << src->kind) & 0x180)
+                t = src;
+            break;
         }
     }
-    return 0;
+    return t;
 }

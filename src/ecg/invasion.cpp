@@ -47,11 +47,14 @@ void ECGGetEntryPointsFromEscapingTypes(tagBV *types, tagBV *entries)
     }
 }
 
-// @ 0x101a0e20 open 95% layout: the first SbvNextEx call is duplicated before the loop instead of sharing the test
+// @ 0x101a0e20 forced 0,4,1,3,5,6,7,8,10,11,9~,2; counts entry=1000 bi@5.0=0:0:0 bi@21.0=0:0:0 fill; speed off; reg i ecx
 void ECGInitializeExternalOutParameters(tagBV *symbols)
 {
     tagSBVNEXTPOS pos;
-    for (unsigned long i; (i = SbvNextEx(symbols, &pos)) != -1; symbols = 0) {
+    for (;; symbols = 0) {
+        unsigned long i = SbvNextEx(symbols, &pos);
+        if (i == -1)
+            break;
         tagSYMBOL *symbol = ModL2SymLook(i);
         if (!symbol->type)
             continue;

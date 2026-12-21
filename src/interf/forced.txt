@@ -7,8 +7,10 @@ interf/addrtrackable.cpp  ?RemoveAddressTrackableLocals@@YIXXZ  10051f40  0,1,2,
 interf/outlineassume.cpp  ?ItfOutlineAssumptions@@YIXPAUtagFUNC@@@Z  100525e0  0,1,2,7,8,3,4,6,5
 interf/addtopas.cpp  ?AddToPas@@YIPAUtagPAS@@PAU1@PAUtagSYM@@H@Z  10070c00  0,1,2,5,7,3,4,6
 interf/symnumset.cpp  ?ItfSetSymNum@@YIXPAUtagSYM@@I@Z  100714a0  0,3,4,1,2,6,7,5
+interf/a2_setpas.cpp  ?ItfWPASetPasIndexTupList@@YIXPAVTuple@@W4WPA_PHASE@@@Z  10098ec0  0,12,11,14,15,1,2,3,4,8,9,10,5,7,6,16,13
 interf/smallq.cpp  ?ItfPasDirection@@YIHPAVTuple@@0@Z  100ce230  0,1,3,4,2
 interf/pasqueries.cpp  ?ItfIsAggregatePasIndex@@YIHI@Z  100d1b90  0,1,3,4,2
+interf/samevalue.cpp  ?ItfSameValue@@YIHPAUtagPASRDLIST@@PAUtagBLOCK@@PAUtagBV@@H@Z  100d3790  0,1,2,8,10,3,4,5,7,9,6; frame align pad
 interf/pasqueries.cpp  ?ItfGetPas@@YIPAUtagPAS@@I@Z  100d4360  0,2,1
 interf/stackloc.cpp  ?ItfStackLocIsMemberOfPas@@YIHPAUtagSYM@@I@Z  100dcf70  0,2,6,10,7,8,9,3,4,5,11,12,1
 interf/volfilter.cpp  ?ItfInterfVolatileFilter@@YIHPAVTuple@@000P6IH00@Z@Z  100e4d70  0,7,12,13,1,2,4,5,6,3/8,9,10,11

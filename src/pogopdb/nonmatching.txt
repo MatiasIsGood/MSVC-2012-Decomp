@@ -1,4 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 102165c0  open  83% frame: wide buffers, x87 temporaries and imported calls differ
 10217050  open  other: the 566-byte PogoOpenDatabase has many interleaved paths (version check, header read, LTCG, history, vcall targets); more source reconstruction needed
-102172b0  open  schedule: the original keeps the word scan's zero test at the top and duplicates the compare, while every source form here makes the compiler rotate the loop

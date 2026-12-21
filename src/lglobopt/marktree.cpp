@@ -2,7 +2,8 @@
 #include "tuple.h"
 
 extern const unsigned long RegAttrib[];            // ?RegAttrib@@3QBKB
-extern __declspec(thread) int tls_index;
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 struct SrcInfo {
     char pad_0[8];
@@ -18,31 +19,36 @@ struct DUEntry {
 };
 
 struct DUHead {
-    char pad_0[8];
-    DUEntry *entries;                              // +8
+    char pad_0[0xed04];
+    DUEntry *entries;
 };
-extern __declspec(thread) DUHead tls_ed04;         // at +0xed04 of the thread block
+extern __declspec(thread) DUHead tls_8;
 
 struct tagTUPLIST;
 
-// @ 0x101a7fd0 open layout: the original keeps the constant one in esi, splits the two mask tests with the second in the cold area, and emits the TLS displacement as add eax,8 / [eax+0xed04]
+// @ 0x101a7fd0 open 84% schedule: layout 0,2,3,4,5,6,7,8,1 shares shl esi,cl across the masks and reverses the dec address; copyprop L8#2 off splits the shifts but adds a save of ebx
 void __fastcall LgoMarkTreeRecurseSrc(Tuple *a, Tuple *b, tagTUPLIST **list)
 {
     unsigned char kind = b->kind;
     unsigned one = 1;
-    if (((one << kind) & 6) == 0) {
-        if (((one << kind) & 0x60) == 0)
+    unsigned mask = (one << kind) & 6;
+    __assume(mask <= 6); // Keep the and instructions rather than byte tests.
+    if (!mask) {
+        _ReadWriteBarrier(); // Keep the two kind tests separate.
+        mask = (one << kind) & 0x60;
+        __assume(mask <= 0x60);
+        if (!mask)
             return;
-    } else {
-        if (kind != 1)
-            return;
+    }
+    if (kind == 1) {
         SrcInfo *info = (SrcInfo *)b->reg;
-        if (!info || info->byte8 != kind)
-            return;
-        if (RegAttrib[info->reg] & 4)
+        if (info && info->byte8 == kind && (RegAttrib[info->reg] & 4))
             return;
     }
     unsigned idx = (unsigned)b->field_14 >> 2;
-    if (idx)
-        --tls_ed04.entries[idx].count;
+    if (idx) {
+        DUHead *state = &tls_8;
+        __assume(state != 0);
+        --state->entries[idx].count;
+    }
 }

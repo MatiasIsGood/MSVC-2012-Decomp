@@ -6,7 +6,6 @@
 100467d0  open  regalloc: the original keeps the alignment result in esi across the allshl calls and returns it with mov eax,esi; every source form here keeps the result of the kind-6 path in eax and inverts the two bound branches
 100645c0  open  other: 150 bytes of this function live in the cold area and encode the VM-safe and x86-64 register-save rules with a chain of overlapping tests; this build covers the paths but with a different layout
 10064e40  open  layout: profiled; the preallocated-register and exception cases were moved cold.
-100b16f0  open  regalloc: the original saves the incoming ECX with push ecx / pop ecx around the whole body; every source form here keeps reg in esi and omits that pair
 100b2520  open  regalloc: the original keeps the tuple in edi, the shift result in esi and spills one to [ebp-4]; the build assigns the first two the other way round and needs no spill
 100c0550  open  layout: profiled; the rebuild of the register/op tuples and the rare copy path were moved cold.
 10142750  open  schedule: the original walks the two bit vectors and the destination list in one interleaved loop with the allocations in the cold area; this build keeps the three walks separate
@@ -26,7 +25,6 @@
 1018d940  open  layout: the three wide-type cases are in the original's cold area and the 15-type case has a short-circuit test on three globals; this build keeps them inline and folds the tests into one condition
 1018f850  open  87% regalloc: the original keeps the opcode in ecx and keeps the table index as an imul; this build keeps it in eax and folds the index to a constant
 10196860  open  schedule: the original keeps all opcode comparisons in one leading block with four shared return blocks; every source form here splits or merges them differently
-10199010  open  schedule: the original keeps the `test esi,esi` at the top of the loop with a `jmp` back edge; every /O and ltcg setting on this source rotates it to a bottom `test`/`jne`
 1019b270  open  regalloc: the original keeps the type bits in eax and the shifted mask in edx and emits `sete; add` for both opcodes; this build keeps them in the opposite registers and uses sbb/neg arithmetic
 1019bcb0  open  regalloc: the original holds the bit vector in esi and the loop counter in edi; this build has them the other way round and emits the loop counter before the allocation call
 1019cbe0  open  layout: the original reserves two words with push ecx / push ecx (restored by leave) and moves the destination-validation block to the cold area; every source form here inlines that block and drops the two words

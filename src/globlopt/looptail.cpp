@@ -8,7 +8,7 @@ struct CondSetterNode {
     Tuple *cond;                                // +0x10
 };
 
-// @ 0x101014c0 open regalloc: the original keeps the out pointer in ebx, the setter list in edi and the condition in eax; this build rotates them through edi/edx/eax and is seven bytes shorter
+// @ 0x101014c0 forced 0,2,3,4,5,6,7,9,10,8,1; reg out ebx; reg tail esi; reg setters edi; copyprop L7#2 off; reg t194 edx; reg cond eax
 Tuple *LoptLoopTailCompare(tagBLOCK *block, Tuple **out)
 {
     Tuple *tail = Tuple::FindPrevInstrBB(block->first);

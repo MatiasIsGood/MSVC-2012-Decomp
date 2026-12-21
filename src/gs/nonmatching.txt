@@ -2,5 +2,4 @@
 10051150  open  84% regalloc: spill visit and keep func in eax, context in ebx and kind in cl; nested still takes edi instead of a reload into ecx
 10051a70  open  80% schedule: with layout 0,1,2,7,3,6,4,5,8,9,10 the pool load still precedes clearing the shadow set
 1005f060  open  67% regalloc: tests the backend pointer in memory rather than keeping it in esi across the hash walk
-1009b2f0  open  93% layout: whole body; compiler peels the first get_ipParamPtrGSInfoCount check and uses add ecx, 0x50 instead of lea ecx, [ecx+0x50]
 101a9550  open  94% schedule: both summary accesses use add ecx, 0x50 instead of lea

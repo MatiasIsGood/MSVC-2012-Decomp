@@ -19,15 +19,13 @@ struct tagPASRDLIST {
     tagBLOCK *field_c;
 };
 
-// @ 0x100d3790 open frame: the original reserves a dead 4-byte slot and saves ebx in the prologue (push ecx/push ebx before push esi); this build shrink-wraps ebx into the flag path. It also shares the return-1 epilogue where the original duplicates it, and places the second And block after the return-0 block (profile layout)
+// @ 0x100d3790 forced 0,1,2,8,10,3,4,5,7,9,6; frame align pad
 int __fastcall ItfSameValue(tagPASRDLIST *rec, tagBLOCK *block, tagBV *bv, int flag)
 {
     tagBLOCK *blk = rec->field_c;
     if (blk && SbvCmp(bv, rec->field_8)) {
-        if (blk == block)
+        if (blk == block || !flag)
             return 1;
-        if (!flag)
-            return 0;
         tagBV *x = SbvCreateFrom(bv);
         tagBV *y = SbvCreateFrom(bv);
         int same;

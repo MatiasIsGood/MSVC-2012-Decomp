@@ -110,7 +110,7 @@ void DataDependence::DD_BuildSCC(tagFUNC *func)
     }
 }
 
-// @ 0x100ec990 open 88% frame: one fewer push ecx and passes func to DD_TestReferences where the original drops it
+// @ 0x100ec990 forced 0,1,2,3,5,6,4; frame align pad; conv ?DD_TestReferences@DataDependence@@CIXPAUtagFUNC@@PAVTuple@@PA_N@Z dead=0
 bool DataDependence::DD_BuildLoopCarriedGraph(tagFUNC *func)
 {
     tls_f5b8 = (tagDDEdge *)getmem(0x21, 4096 * sizeof(tagDDEdge));

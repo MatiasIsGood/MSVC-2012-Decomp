@@ -13,7 +13,6 @@
 10227d80  open  schedule: original keeps the result in esi and uses sete/imul for the size test.
 10227e10  open  schedule: original keeps result in esi and uses sete/imul for the size test; this build uses different registers.
 10227e90  open  regalloc: the original uses esi for `this` and edi for the result; the build does the opposite at entry
-10227ef0  open  frame: the original saves `this` with push ecx; the build's frame differs
 10227f50  open  regalloc: original keeps this in edi and caches pointers in ebx/esi; this build uses different registers.
 10228070  open  regalloc: same shared body, register/frame difference
 10228110  open  regalloc: same shared body, register/frame difference
@@ -74,7 +73,6 @@
 102356d0  open  other: needs the thread-local list walk and symbol flag updates
 10235be0  open  type: the nested TAddrOf* parameter's tag cannot be reproduced by a C++ declaration
 102368b0  open  other: needs FindDefSym and the exact opcode constants
-10236cd0  open  93% regalloc: the original saves `this` with push ecx / pop ecx around a call; the build keeps it in a register throughout
 10236d50  open  other: needs the ID3D10Blob reflection calls and string globals
 10236ef0  open  81% schedule: TLS reads are ordered fs:[0x2c] then __tls_index in the original, reversed here; the limit compare also uses a register constant.
 10237030  open  83% layout: with FgBuildFlowGraphMinimal dead=1 only the null-fn branch differs; the original jumps to 0x102370e4 past the assert line load, while the TLS check jumps to 0x102370df

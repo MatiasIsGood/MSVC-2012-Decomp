@@ -1,34 +1,19 @@
 // Packed-bitwise predicate in misc.obj.
 #include "fleet/tuple_s057.h"
 
-// @ 0x101d5ff0 open layout: the original has the xor/eax return-1 block before the range tests; the build places it after
+// @ 0x101d5ff0 exact
 int __fastcall MscIsPackedBitwiseOperationForScalar(Tuple *t)
 {
-    if ((unsigned short)(*(int *)&t->type & 0xfff) >= 0x10) {
-        unsigned op = (unsigned)t->opcode;
-        if (op > 0x2e5) {
-            if (op < 0xb)
-                return 0;
-            if (op <= 0xe)
-                return 1;
-            if (op <= 0x16d)
-                return 0;
-            if (op <= 0x16f)
-                return 1;
-            if (op <= 0x2b5)
-                return 0;
-            if (op <= 0x2b7)
-                return 1;
-            if (op < 0x34b)
-                return 0;
-            if (op <= 0x34c)
-                return 1;
-            op += 0xfffffc18;
-            if (op <= 1)
-                return 1;
-        } else if (op >= 0x2e2) {
-            return 1;
-        }
+    if ((unsigned short)(t->type.bits & 0xfff) >= 0x10)
+        return 0;
+    switch ((unsigned)t->opcode) {
+    case 0xb: case 0xc: case 0xd: case 0xe:
+    case 0x16e: case 0x16f:
+    case 0x2b6: case 0x2b7:
+    case 0x2e2: case 0x2e3: case 0x2e4: case 0x2e5:
+    case 0x34b: case 0x34c:
+    case 0x3e8: case 0x3e9:
+        return 1;
     }
     return 0;
 }

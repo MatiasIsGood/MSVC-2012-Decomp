@@ -1,13 +1,16 @@
 // Global data-flow: compute the gen/kill sets of a block for available expressions.
 #include "globopt.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 void __fastcall GdfZeroGenKillForAvail();
 void __fastcall GdfUpdateGenKillForAvail(Tuple *t);
 
-extern __declspec(thread) unsigned char tls_0[0xdf00];
-#define DD64 (*(void **)(tls_0 + 0xdd64))
-#define DD68 (*(void **)(tls_0 + 0xdd68))
-#define DD6C (*(void **)(tls_0 + 0xdd6c))
+struct AvailState {
+    char pad_0[0xdd64];
+    void *field_dd64, *field_dd68, *field_dd6c;
+};
+extern __declspec(thread) AvailState tls_0;
 
 struct BlockExt {
     char pad_0[0x44];
@@ -17,21 +20,23 @@ struct BlockExt {
 };
 struct Head { char pad_0[4]; Tuple *first; };
 
-// @ 0x10057f40 open regalloc: the original keeps the TLS base in ebx and the block in edi, stores the three fields before computing the TLS base, and keeps the top-check loop; this build swaps those registers and rotates the loop
+// @ 0x10057f40 open 94% schedule: counts entry=1000 bi@5.0=0:0:0 fill and speed off match the scan and registers; the TLS index loads late and field_44 loads before field_4c
 void __fastcall GdfCalcGenKillForAvail(tagBLOCK *block)
 {
-    tagBLOCK *volatile saved = block;
     BlockExt *b = (BlockExt *)block;
-    DD64 = b->field_44;
-    DD68 = b->field_48;
-    DD6C = b->field_4c;
+    void *a = b->field_44;
+    void *c = b->field_48;
+    void *d = b->field_4c;
+    _ReadWriteBarrier(); // Fetch all three block fields before assigning TLS.
+    tls_0.field_dd64 = a;
+    tls_0.field_dd68 = c;
+    tls_0.field_dd6c = d;
     GdfZeroGenKillForAvail();
-    tagBLOCK *p = saved;
-    for (Tuple *t = ((Head *)p->field_1c)->first; t != p->first; t = t->next) {
+    for (Tuple *t = ((Head *)block->field_1c)->first; t != block->first; t = t->next) {
         if (t->flags & TUPLE_IS_INSTR)
             GdfUpdateGenKillForAvail(t);
     }
-    DD64 = 0;
-    DD68 = 0;
-    DD6C = 0;
+    tls_0.field_dd64 = 0;
+    tls_0.field_dd68 = 0;
+    tls_0.field_dd6c = 0;
 }

@@ -79,7 +79,7 @@ void ModWalkL2SymsWithContext(void *context, void (__fastcall *visit)(void *, ta
     tls_850 = saved;
 }
 
-// @ 0x101185c0 open 91% layout: the loop jumps back to a shared null check instead of repeating it at the bottom
+// @ 0x101185c0 forced 0,2,5,6,7,8,1,12,9,11,10,3,4; copyprop L18#1 off
 int ModRemoveFromToBeEmitted(tagSYMBOL *sym)
 {
     tagMOD *module = sym->module;
@@ -92,10 +92,14 @@ int ModRemoveFromToBeEmitted(tagSYMBOL *sym)
         if (!next)
             module->emitTail = 0;
     } else {
-        while (next && next->symbol != sym) {
+        if (!next)
+            return 0;
+        do {
+            if (next->symbol == sym)
+                break;
             prev = next;
             next = prev->next;
-        }
+        } while (next);
         if (!prev->next)
             return 0;
         prev->next = prev->next->next;

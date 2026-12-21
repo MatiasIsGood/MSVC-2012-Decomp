@@ -1,5 +1,7 @@
 // The value hash table of hash.obj: keys, the source list, the symbol lists and the assertion tables.
 #include "tuple.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 struct tagBV;
 struct tagFUNC;
@@ -78,23 +80,23 @@ void __fastcall HshAddToKillList(tagSYM *sym, tagSYM *kill)
 
 void __fastcall HshRemoveFromAssignList(tagSYM *sym, tagSYM *kill);
 
-// @ 0x101adca0 open frame: the original reserves a dword with push ecx/pop ecx; it also tests al after CmpLeafs and keeps the recursive loop's null test at the top.
+// @ 0x101adca0 forced 0,3,4,8,9,10,11,6,7,5,2,1; frame align pad; counts entry=1000 bi@21.0=0:0:0 fill; speed off
 unsigned char __fastcall HshDependsOn(Tuple *a, Tuple *b)
 {
-    if (!Tuple::CmpLeafs(a, b))
+    if (!(unsigned char)Tuple::CmpLeafs(a, b))
         return 1;
     unsigned mask = 1u << a->kind;
-    if (mask & 6) {
+    // Keep the register and address kind masks as separate tests.
+    if ((mask & 6) || (_ReadWriteBarrier(), mask & 0x60)) {
         DepList *defs = a->sym->field_1c;
-        if (!defs || !defs->first)
+        if (!defs)
             return 0;
         for (Tuple *t = defs->first; t; t = t->next) {
             if (HshDependsOn(t, b))
                 return 1;
         }
-        return 0;
     }
-    return (mask & 0x60) != 0;
+    return 0;
 }
 
 unsigned __fastcall HshGetLeafVal(Tuple *t);
@@ -157,4 +159,3 @@ void __fastcall HshTerm(tagFUNC *func)
 }
 
 void __fastcall HshFreeSymsAndLeafTuples();
-
