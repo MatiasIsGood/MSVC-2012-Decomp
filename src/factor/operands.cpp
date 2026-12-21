@@ -38,7 +38,7 @@ void FactConstSort(Tuple *expr, unsigned long opcode, unsigned long wrapper)
 }
 
 // As in OptInsertUnary the linked unary opcode is always 0x516.
-// @ 0x10170f70 open 87% inline: passes the specialized opcode in ecx to OptInsertUnary and sinks the esi save into the lift loop
+// @ 0x10170f70 forced 0,3,4,1,5,9,2,6,7,8; frame align pad; conv ?OptInsertUnary@@YIPAVTuple@@KPAV1@0@Z dead=0
 Tuple *FactUnary(Tuple *expr, Tuple *parent, unsigned long)
 {
     for (Tuple *src = expr->src; src; src = src->next)
