@@ -15,29 +15,6 @@ struct tagSYMBOL {
     unsigned flags_20;
 };
 
-// @ 0x101f3cd0 open frame: the original has an extra ECX home slot and keeps temporaries in EBP locals
-int __fastcall WvmMatchFieldType(tagSYMBOL *a, tagSYMBOL *b)
-{
-    unsigned char *sa = 0, *sb = 0;
-    if (a->flags_20 & 0x2000000)
-        sa = (unsigned char *)ModGetCorSig(a);
-    if (b->flags_20 & 0x2000000)
-        sb = (unsigned char *)ModGetCorSig(b);
-    if (!sa || !sb)
-        return 0;
-    if (a == b)
-        return 1;
-    unsigned la = *(unsigned *)sa, lb = *(unsigned *)sb;
-    unsigned char *pa = sa + 4, *pb = sb + 4;
-    unsigned skip = IMetaSkipSigModifier(pa, la);
-    pa += skip; la -= skip;
-    skip = IMetaSkipSigModifier(pb, lb);
-    pb += skip; lb -= skip;
-    if (la != lb)
-        return 0;
-    return memcmp(pa, pb, la) == 0;
-}
-
 // @ 0x101f3f00 open frame: the original aligns the stack and reads a metadata module from thread-local state
 void __fastcall WvmPromoteStructTemp(Tuple *t, tagCORSIG *sig)
 {
