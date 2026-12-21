@@ -14,7 +14,7 @@ void Tuple::InsertListBefore(Tuple *where, Tuple *list, Tuple *)
     before->next = list;
 }
 
-// @ 0x100bd910 open 95% schedule: counts entry=1 fill and speed off put the empty-suffix return before the splice but still read list->next before the shared loop head
+// @ 0x100bd910 forced 0,1,3,4,5,6,7,2; counts entry=1000 bi@9.0=0:0:0 fill; speed off
 void Tuple::InsertListAfter(Tuple *where, Tuple *list, Tuple *tail)
 {
     Tuple *after = where->next;

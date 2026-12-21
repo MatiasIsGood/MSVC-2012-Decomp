@@ -19,6 +19,7 @@ ncolor/canmake.cpp  ?NColCanMakeAvail@@YIHIIPAUtagSYM@@@Z  100c7210  0,8,9,1,2,3
 ncolor/removeuse.cpp  ?NColFindRegion@@YIPAUtagNCOLREGION@@PAUtagNCOLLIFETIME@@I@Z  100c79c0  0,2,1
 ncolor/removeuse.cpp  ?NColFindRegionInTree@@YIPAUtagNCOLREGION@@PAU1@I@Z  100c79f0  0,7,8,1,3,5,9,10,11,4,2,6
 ncolor/removeuse.cpp  ?NColTupInRegion@@YIPAUtagNCOLTUPRGN@@PAUtagNCOLREGION@@I@Z  100c7b90  0,4,1,2,3,5,6
+ncolor/sortedtree.cpp  ?NColWalkSortedTree@@YIXPAPAUtagNCOLREGION@@PAU1@PAI@Z  100c87a0  0,1,3,2; counts entry=1000 bi@1.0=0:0:0 fill; speed off; shrinkwrap off
 ncolor/spillrange.cpp  ?NColInSpillRange@@YIHPAUtagSYM@@I@Z  100c8a30  0,10,19,20,11/1,2,3,4,5,6,7,8,9,12,13,14,15,16,17,18
 ncolor/prior.cpp  ?NColRegionPrior@@YIPAUtagNCOLREGION@@PAUtagNCOLLIFETIME@@IPAI@Z  100c8b90  0,7,8,9,1,6,2,3,4,5
 ncolor/addload.cpp  ?NColAddLoad@@YIXPAUtagNCOLREGION@@IIII@Z  100c9960  0,1,3,2

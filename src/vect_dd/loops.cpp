@@ -229,7 +229,7 @@ bool DataDependence::DD_SubscriptsFromCommonLoops(int count, char levels[], int 
     return true;
 }
 
-// @ 0x101a6930 open schedule: the build saves ebx and repeats the sibling test at the bottom instead of jumping to the loop head
+// @ 0x101a6930 forced counts entry=1000 bi@5.0=0:0:0 fill; speed off; shrinkwrap off
 void DataDependence::DD_SetDoLoopLevels(Tuple *loop, int level)
 {
     for (; loop; loop = LoopInfo(loop)->sibling) {

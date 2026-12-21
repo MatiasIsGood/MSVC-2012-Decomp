@@ -1,9 +1,11 @@
+// build: ltcg /Ob1
 // Whether one instruction dominates another, using the dominator bit vectors on blocks.
 class Tuple;
 struct tagBLOCK;
 struct tagBV;
-unsigned char __fastcall FbvTestBit(tagBV *bv, unsigned bit);
-tagBLOCK *__fastcall FindBlock(Tuple *t);
+unsigned char __fastcall FbvTestBit(tagBV *bv, unsigned long bit);
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 struct tagBLOCK {
     char pad_0[0x9c];
@@ -23,31 +25,49 @@ public:
     Tuple *next;                            // 4
     int opcode;                             // 8
     unsigned char kind;                     // 0xc
-    char pad_d[0x18];
-    Ref *reg;                               // 0x28
+    char pad_d[0xb];
+    Tuple *prev;                            // 0x18
+    char pad_1c[0xc];
+    union { Ref *reg; tagBLOCK *block; };   // 0x28
+    static tagBLOCK *FindBlock(Tuple *);
 };
 
 enum { KIND_BLOCK = 0x19 };
 
-// @ 0x1015a960 open regalloc: the build rotates the scan loop and keeps b in edi; the original keeps it in edx and tests the kind at the top
+tagBLOCK *Tuple::FindBlock(Tuple *t)
+{
+    do {
+        if (t->kind == KIND_BLOCK)
+            return t->block;
+        t = t->prev;
+    } while (t);
+    return 0;
+}
+
+// @ 0x1015a960 forced 0,1,2,3,4,6,7,9,10,11,5,12,8; shrinkwrap off
 unsigned char __fastcall GoptInstrDominates(Tuple *a, Tuple *b)
 {
-    if (!a)
+    Tuple *p = a;
+    if (!p)
         return 0;
-    while (a->kind != KIND_BLOCK) {
-        if (a == b)
+    do {
+        unsigned char kind = p->kind;
+        _ReadWriteBarrier(); // Separate the load from the block test.
+        if (kind == KIND_BLOCK)
+            break;
+        if (p == b)
             return 1;
-        a = a->next;
-        if (!a)
-            return 0;
-    }
-    tagBLOCK *ab;
-    if (a->reg)
-        ab = a->reg->block;
-    else
-        ab = FindBlock(b);
-    tagBLOCK *bb = FindBlock(b);
-    if (!FbvTestBit(bb->bv, ab->number))
+        p = p->next;
+    } while (p);
+    if (!p)
         return 0;
-    return ab != bb;
+    tagBLOCK *ab;
+    if (p->reg)
+        ab = p->reg->block;
+    else
+        ab = Tuple::FindBlock(a);
+    tagBLOCK *bb = Tuple::FindBlock(b);
+    if (FbvTestBit(bb->bv, ab->number) && ab != bb)
+        return 1;
+    return 0;
 }
