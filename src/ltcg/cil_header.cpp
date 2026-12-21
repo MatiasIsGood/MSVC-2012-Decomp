@@ -19,7 +19,7 @@ extern CilSection *g_103e7f90;
 extern BTree<10, tagCOFF_PHYSSECT> *g_103e6fe0;
 void UtcCOMWriteCilObjHeader(_iobuf *, unsigned long, unsigned long, unsigned long, unsigned long);
 
-// @ 0x101a95b0 open 90% regalloc: saves ebx and keeps size in esi rather than using ecx and a spare stack word
+// @ 0x101a95b0 forced 0,1,3,2; frame align pad; reg size ecx; reg first esi; reg file edi
 void LtcgWriteCilObjHeader(_iobuf *file, unsigned long first, unsigned long second)
 {
     unsigned long offset, size;

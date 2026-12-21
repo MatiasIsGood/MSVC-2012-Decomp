@@ -1,37 +1,26 @@
+// build: /Oy
 // Symbol-store lowering in lowerw.obj.
-class Tuple;
-struct tagSYM;
-extern void *g_103f99c4;
-Tuple *__fastcall sub_100ebdf0(int op, Tuple *t, int value);
-Tuple *__fastcall sub_10183350(int op, void *cb, int type, void *tail);
-
-class Tuple {
-public:
-    char pad_0[8];
-    int opcode;          // +8
-    char pad_c[4];
-    int field_10;        // +0x10
-    char pad_14[8];
-    int flags_1c;        // +0x1c
-    char pad_20[4];
-    tagSYM *field_24;    // +0x24
-};
+#include "tuple.h"
+extern TupleType g_103f99c4;
+Tuple *WvmMakeUnary(unsigned long, TupleType, Tuple *);
+Tuple *WvmMakeInstr(unsigned long, TupleType);
 struct tagSYM {
     char pad_0[8];
     unsigned char kind;  // +8
 };
 
-// @ 0x100eb240 open frame: the original has a rare cold block (moved away by the profile) that calls WvmMakeInstr; a whole body cannot be placed byte-exactly without forcing that layout
-void __fastcall sub_100eb240(Tuple *t)
+// @ 0x100eb240 forced 0,1,5/2,3,4; reg sym edx
+void __fastcall WvmLoStoreSym(Tuple *t)
 {
-    int op;
-    if (t->opcode == 0x4fc) {
-        op = (t->field_24->kind != 5) ? 1 : 0;
-        op = ((op - 1) & 0xd) + 0x5ce;
+    unsigned opcode = t->opcode - 0x4fc; // Preserve the subtract before the branch.
+    tagSYM *sym = t->sym;
+    TupleType type = t->type;
+    if (!opcode) {
+        opcode = sym->kind == 5 ? 0x5db : 0x5ce;
+        WvmMakeUnary(opcode, type, t);
     } else {
-        if (t->flags_1c & 0x100)
-            sub_10183350(0x6aa, 0, 0, g_103f99c4);
-        op = 0x694;
+        if (t->operandFlags & 0x100)
+            WvmMakeInstr(0x6aa, g_103f99c4);
+        WvmMakeUnary(0x694, type, t);
     }
-    sub_100ebdf0(op, t, t->field_10);
 }
