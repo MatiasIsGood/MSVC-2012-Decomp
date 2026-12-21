@@ -65,22 +65,25 @@ __declspec(noinline) int MscIsTupCopy(Tuple *t, int)
     }
 }
 
-// @ 0x100c6700 open 94% layout: 0,1,2,8,9,10,11,13,14,15,3,4,5,6,7~,17,18,12,16 leaves only the TLS reload before the loop test instead of on its back edge.
+// @ 0x100c6700 forced 0,1,2,8,9,10,11,13,14,15,3,4,5,6,7~,17,18,12,16
 int NColAllDefsSameMem(tagNCOLLIFETIME *life, Tuple *store)
 {
     Tuple *mem = store->dst;
-    for (Definition *d = life->defs; d; d = d->next) {
-        Tuple *t = tls_0.instructions[d->position];
-        if (!MscIsTupCopy(t, 0) || t->dst->kind != KIND_REG ||
-            (t->src->kind != 6 && t->src->kind != 2) || t->dst->next ||
-            Tuple::CmpLeafs(t->src, mem)) {
-            do {
-                t = t->next;
-            } while (t->opcode == 0x577);
-            if (!MscIsTupCopy(t, 0) || t->src->kind != KIND_REG ||
-                (t->dst->kind != 2 && t->dst->kind != 6) || Tuple::CmpLeafs(t->dst, mem))
-                return 0;
-        }
+    Definition *d = life->defs;
+    if (d) {
+        do {
+            Tuple *t = tls_0.instructions[d->position];
+            if (!MscIsTupCopy(t, 0) || t->dst->kind != KIND_REG ||
+                (t->src->kind != 6 && t->src->kind != 2) || t->dst->next ||
+                Tuple::CmpLeafs(t->src, mem)) {
+                do {
+                    t = t->next;
+                } while (t->opcode == 0x577);
+                if (!MscIsTupCopy(t, 0) || t->src->kind != KIND_REG ||
+                    (t->dst->kind != 2 && t->dst->kind != 6) || Tuple::CmpLeafs(t->dst, mem))
+                    return 0;
+            }
+        } while (d = d->next);
     }
     return 1;
 }
