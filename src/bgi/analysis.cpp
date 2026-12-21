@@ -61,18 +61,3 @@ int NextMaskFits(tagFUNC *func, tagSYMBOL *sym, tagSYMBOL *sym2, unsigned off)
     unsigned total = zeros + off;
     return words + total <= 0x39;
 }
-
-// @ 0x101c5670 open regalloc: original saves t in ECX/ESI/EDI and returns the result from EDI
-Tuple *BreakSDSU(Tuple *t)
-{
-    Tuple *r = t;
-    if (t->kind == 0xe) {
-        BreakCallSDSU(t);
-    } else if (t->kind == 0x12) {
-        r = BreakIntrinsicSDSU(t);
-    } else if (t->flags & TUPLE_IS_INSTR) {
-        BreakSrcSDSU(t);
-        BreakSDSUList(t);
-    }
-    return r;
-}

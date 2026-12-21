@@ -1,16 +1,23 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+lowerw/branch.cpp  ?WvmMakeBranch@@YIPAVTuple@@KVTupleType@@EPAV1@@Z  100eb0d0  frame align pad
+lowerw/dst.cpp  ?WvmLoDst@@YIXPAUtagFUNC@@PAVTuple@@@Z  100eb220  0,2,3/1; frame align pad; reg opcode bl; reg t167 eax; reg s9 ecx; reg t esi
+lowerw/storesym.cpp  ?WvmLoStoreSym@@YIXPAVTuple@@@Z  100eb240  0,1,5/2,3,4; reg sym edx
 lowerw/indirect.cpp  ?WvmLoIsIndirectStore@@YIHPAVTuple@@@Z  100ebbb0  0,1,2,4,6,7,8,5,3
+lowerw/makeunary.cpp  ?WvmMakeUnary@@YIPAVTuple@@KVTupleType@@PAV1@@Z  100ebdf0  frame align pad
 lowerw/operand.cpp  ?WvmGetIntrinArg@@YIPAVTuple@@PAV1@@Z  100ef270  0,1,3,2
 lowerw/visited.cpp  ?WvmClearVisitedSym@@YIXPAUtagFUNC@@@Z  100efd50  0,3,6,7,8,9,1,2,4,5,10
 lowerw/stackadjust.cpp  ?WvmMakeStackAdjust@@YIXH@Z  10183070  frame align pad
+lowerw/unaligned_t124.cpp  ?WvmMakeUnaligned@@YIXVTupleType@@H@Z  10183110  0,2,1; frame align pad
 lowerw/unaligned.cpp  ?WvmIsUnaligned@@YIHVTupleType@@H@Z  10183160  0,5,6,1,2,3,4~
 lowerw/operand.cpp  ?WvmLoOperandAddr@@YIXPAUtagFUNC@@PAVTuple@@@Z  10184120  0,3/1,2
 lowerw/operand.cpp  ?WvmLoAddr@@YIXPAUtagFUNC@@PAVTuple@@@Z  10184140  0,1,6,8,7/2,5,3,4
 lowerw/removesymsets.cpp  ?WvmLoRemoveSymSets@@YIXPAVTuple@@@Z  101a5410  0,1,3,4,5,7,8,2,6
 lowerw/init_t122.cpp  ?WvmLoInit@@YIXPAUtagFUNC@@@Z  101b01f0  frame align pad
 lowerw/entry.cpp  ?WvmLoEntry@@YIXPAUtagFUNC@@PAVTuple@@@Z  101b0620  frame align pad
+lowerw/rettype.cpp  ?WvmGetNontrivialRetTypeFromSig@@YIPAUtagCORSIG@@PAUtagSYMBOL@@@Z  101b0e90  0,1,2,3,4,8,5,7,6~; frame align pad
 lowerw/cmod.cpp  ?WvmCorsigSkipCMod@@YIPAEPAUtagCORSIG@@@Z  101b0f00  0,1,2,4,3
 lowerw/sig_t122.cpp  ?WvmCorsigCompressedDataSize@@YIHPAE@Z  101b0f30  0,2,3/1
 lowerw/getsig.cpp  ?WvmGetTypeSigSymSrc@@YIPAUtagCORSIG@@PAVTuple@@@Z  101b4350  0,1,3,4,2; frame align pad
 lowerw/wvm.cpp  ?WvmEmitVerifiableByrefError@@YIXPBGH@Z  101f2cf0  frame align pad
 lowerw/wvm.cpp  ?WvmGetTypeFromNewArray@@YIPAUtagCORSIG@@PAVTuple@@@Z  101f31f0  frame align pad
+lowerw/switch.cpp  ?WvmLowerSrcToTmp@@YIXPAVTuple@@0@Z  101f3b10  frame align pad; cse L11#1 off; cse L11#2 off

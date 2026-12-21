@@ -36,7 +36,7 @@ void OptChangeSrcType(Tuple *src, TupleType type)
         Tuple::ChangeLeafType(src, type);
 }
 
-// @ 0x101aed70 open 68% frame: no eight-byte stack alignment or local word; non-leaf path falls through
+// @ 0x101aed70 forced 0,2,3,1; frame align on
 Tuple *OptDupPureTree(Tuple *tree)
 {
     Tuple *copy = Tuple::Copy(tree, Pool0);
@@ -47,12 +47,14 @@ Tuple *OptDupPureTree(Tuple *tree)
     return copy;
 }
 
-// @ 0x100608d0 open 86% frame: missing ebp frame and local word; kind mask uses test instead of and
+// @ 0x100608d0 exact
 Tuple *OptLiftSrc(Tuple *tree, Tuple *parent)
 {
     Tuple *src = tree->src;
     tree->src = 0;
-    if ((1u << src->kind) & 0xffe)
+    unsigned mask = (1u << src->kind) & 0xffe;
+    __assume(mask <= 0xffe); // Keep the masked value in eax for the branch.
+    if (mask)
         src->operandFlags &= ~0x40;
     SymFree(tree->dst->sym->base);
     if (parent)

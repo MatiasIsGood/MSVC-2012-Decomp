@@ -16,7 +16,6 @@
 1009ab40  open  95% regalloc: whole body; the thread block is kept in esi, the original has it in edx and [ebp-4], which moves the other
 1009ae10  open  92% frame: the original reserves 8 bytes more that nothing uses; it reloads the thread's block before the test at the end of the first loop, ours on the way back to the top (with a replayed profile that keeps the loop unrotated c2 does the first); else block order only
 1009cbb0  open  -
-100c64b0  open  regalloc: the original saves ecx, esi and edi in the prologue and keeps the load in edi and the index in esi across the test; c2 shrink-wraps esi into the cold block or swaps the two registers
 100c6520  open  layout: all instructions and registers match, but the build rotates the search loop: it keeps the first iteration's end test on edi (which is invariant) and moves the later tests to the bottom with an extra branch, while the original tests esi at the top each time
 100c6580  open  regalloc: the original keeps the point in edi, the instruction detail in edx and tls_index in ebx; the build uses edx/ecx/edi
 100c65e0  open  regalloc: the original keeps the lifetime's candidate tuple in ebx from the prologue and moves the "src is a coaligned leaf" block to a cold area; this compiler keeps the candidate in edi and inlines that block, and lays the two return-1 paths out differently.
@@ -72,7 +71,7 @@
 1019db00  open  layout: the original tests the single-successor airlock case first and keeps the rare "no arc" path in a cold block at 0x102d0570; this compiler falls through into that path and keeps the candidate blocks in different registers.
 1019dc60  open  other: the original takes the thread block through add eax,8 before reading tls_f6cc (the build
 101a0470  open  other: the original's 134 bytes include a zone-list walk this body omits
-101a0500  open  89% frame: the original aligns ESP to eight; forcing alignment still leaves the first parent test outside the loop.
+101a0500  open  89% schedule: frame align on and layout 0,11,1,2,3,4/5,6,7,8,9,10 leave a duplicate parent test in the cold tail; tail recursion also rotates the loop
 10220fd0  open  other: not yet implemented; the original is a 518-byte walk through blocks and instr lists with airlock insertion
 102211e0  open  other: not yet implemented; the original is a 710-byte two-pass walk over blocks with SbvMinus/SbvOr and merging
 102214b0  open  other: not yet implemented; the original is a 215-byte walk of the spill list, bitvector and symbol fields

@@ -1,0 +1,40 @@
+#include "mod.h"
+
+// @ 0x10196480 forced 0,2,3,4,7,8,10,14,15,1,11,12,13~,5~,9,6
+int ModKeepNewDef(tagSYMBOL *candidate, tagSYMBOL *current)
+{
+    unsigned char kind = candidate->kind;
+    if ((kind == 1 && (candidate->typeInfo & 0x1e0) != 0x40) ||
+        (kind == 4 && (candidate->typeInfo & 0x1e0) == 0xa0)) {
+        if ((candidate->flags & 0x200000) && !(current->flags & 0x200000))
+            return 1;
+        if (current->kind == 4 && (current->typeInfo & 0x20000) && !(candidate->typeInfo & 0x20000))
+            return 1;
+    }
+    if (candidate->flags & 0x20000) {
+        if (candidate->type > current->type ||
+            (candidate->type == current->type && !(current->flags & 0x20000)))
+            return 1;
+    }
+    return 0;
+}
+
+struct tagSSRMAP {
+    tagSSRMAP *next;
+    unsigned long l1Key, l2Key;
+    static tagSSRMAP *NewMap(tagSYMBOL *, unsigned long);
+};
+extern __declspec(thread) tagSSRMAP *tls_448;
+extern __declspec(thread) tagMOD *tls_850;
+
+// @ 0x101ab490 forced conv ??$MscListNew@UtagSSRMAP@@@@YIPAUtagSSRMAP@@HPAPAU0@@Z dead=0
+tagSSRMAP *tagSSRMAP::NewMap(tagSYMBOL *symbol, unsigned long key)
+{
+    unsigned bucket = key & 0x3ff;
+    tagSSRMAP *entry = MscListNew(4, &tls_448);
+    entry->l1Key = key;
+    entry->l2Key = symbol->key;
+    entry->next = tls_850->ssrMap[bucket];
+    tls_850->ssrMap[bucket] = entry;
+    return entry;
+}

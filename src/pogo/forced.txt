@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+pogo/module.cpp  ?PogoLabelNeedsExceptProbe@@YIHPAVTuple@@@Z  10204c10  reg u ecx; reg v edx; reg w eax
 pogo/module.cpp  ?PogoModuleDone@@YIXH@Z  10205600  shrinkwrap off
 pogo/counts.cpp  ?PogoNonReturnCount@@YI_JPAVTuple@@0@Z  10205710  0,7,1,2,3,4,5,6,8; reg _p$1 eax
 pogo/counts.cpp  ?PogoProbedTupleMismatch@@YIXPAUtagFUNC@@@Z  10206cf0  frame align pad; reg t141 ecx
@@ -7,3 +8,4 @@ pogo/status.cpp  ?PogoSetBranchStatusDammit@@YIXPAUtagPROBEINFO@@W4POGOBRANCHSTA
 pogo/pogo.cpp  ?PogoSetCallIntrInfo@@YIPAUtagPROBEINFO@@PAVTuple@@I@Z  10207400  frame align pad
 pogo/pogo.cpp  ?PogoSetExceptInfo@@YIPAUtagPROBEINFO@@PAVTuple@@I@Z  102074a0  frame align pad
 pogo/pogo.cpp  ?PogoSetValueInfo@@YIPAUtagPROBEINFO@@PAVTuple@@I@Z  10207540  frame align pad
+pogo/removes.cpp  ?PogoTupRemoveCallAndArgs@@YIXPAVTuple@@@Z  10207ce0  conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1

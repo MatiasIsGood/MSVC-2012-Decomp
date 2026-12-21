@@ -11,13 +11,6 @@ struct tagSYMWALKDATA;
 
 char *__fastcall getmem(unsigned pool, unsigned size);
 
-// @ 0x101df3f0 open frame: the original realigns the stack with 'and esp,0xfffffff8' and restores it with 'mov esp,ebp'; no source construct reproduced that prologue without extra instructions
-int __fastcall OtlScanFuncForAttribs(tagFUNC *f, tagFUNC *other, unsigned long flags, int depth)
-{
-    (void)f; (void)other; (void)flags; (void)depth;
-    return 0;
-}
-
 // @ 0x101df620 open other: a 1210-byte switch over Tuple opcode with many symbol-manipulation calls; not reduced to source
 int __fastcall OtlScanTuplist(tagFUNC *f, tagFUNC *other, Tuple *list, unsigned long mask, int depth)
 {

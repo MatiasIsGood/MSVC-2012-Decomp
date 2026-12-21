@@ -19,7 +19,7 @@ void SbvOr(tagBV *, tagBV *);
 unsigned long SbvCount(tagBV *);
 
 // The list head holds the local set; subsequent links point to subtrees.
-// @ 0x10050e90 open frame: the original aligns esp to eight before saving esi and edi
+// @ 0x10050e90 forced 0,5,1,2,3,4~; frame align on
 void SsrTreePopulateBvSyms(tagSSRTREE *tree, tagBV *bv)
 {
     if (tree) {

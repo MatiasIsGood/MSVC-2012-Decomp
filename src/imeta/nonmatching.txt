@@ -23,7 +23,6 @@
 101ef260  open  -
 101ef2f0  open  -
 101ef360  open  other: CStream construction and the emitter interface are not reproduced
-101ef400  open  regalloc: the original keeps b in esi and the byte in ebx; the build uses edi
 101ef480  open  -
 101ef650  open  -
 101ef710  open  other: COM interface calls and security-cookie code need the exact source layout to match; this reconstruction differs in register allocation
@@ -35,7 +34,6 @@
 101f02b0  open  -
 101f0410  open  -
 101f0770  open  -
-101f0890  open  regalloc: the original keeps the zero arguments in edi and the out pointer in esi
 101f08c0  open  -
 101f09e0  open  other: the assert message string contents are not reproduced
 101f0a20  open  -
@@ -45,7 +43,6 @@
 101f0ec0  open  other: a large switch over token types with COM interface calls; exact reproduction needs the original struct layouts and call order
 101f1460  open  other: assert messages and the MSCOREE scope lookup are not reproduced
 101f14c0  open  -
-101f1530  open  regalloc: the original keeps the zero arguments in edi, the build in esi
 101f1560  open  -
 101f16c0  open  regalloc: the original keeps the signature pointer in ebx, the build uses esi/edi
 101f1700  open  -

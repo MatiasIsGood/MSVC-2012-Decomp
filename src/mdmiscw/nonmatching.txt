@@ -3,7 +3,6 @@
 100f16b0  open  89% regalloc: size and attributes trade registers, the entry spill moves past the loads and the linked TLS offset differs.
 1014d160  open  84% other: with frame padding and t169 in edx only the two linked TLS displacements differ.
 101b24d0  open  88% inline: after padding, LTCG specializes the constant prefix of pstrconcatdup and drops its ecx load.
-101f6260  open  frame: the original aligns esp to 8 and tail-merges the failure path
 101f62c0  open  other: the original needs the exact MSIL type-signature field layout
 101f6330  open  other: the original finds the largest candidate before allocating
 101f63a0  open  -

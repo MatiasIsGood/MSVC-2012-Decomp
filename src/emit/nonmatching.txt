@@ -1,5 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100f3490  open  51% frame: even with /Oy the double-aligned frame is absent and the last call becomes a tail jump
-10116930  open  other: the original loads both segmentKind and the unused association byte into al
-1011c9b0  open  regalloc: the first comparison uses the memory operand instead of loading segmentKind into al
-101b24a0  open  schedule: the lastSubsection reset precedes the two byte buffer stores instead of following them
+100f34f0  open  86% frame: layout 0,11,12,13/1,2,3,4,5,6,7,8,9,10 with frame align pad and dead lock args leaves only the padding push/pop around add_sect_completer missing
+100f3530  open  80% frame: layout 0,11,12,13/1,2,3,4,5,6,7,8,9,10 with frame align on and dead lock args leaves only the padding push/pop around add_sect_completer missing

@@ -1,5 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 bp/probabilities.cpp  ?BpComputeFlowgraphProbabilities@@YIXPAUtagFUNC@@@Z  100829a0  frame align pad
+bp/probabilities.cpp  ?BpComputeFlowgraphStaticProbabilities@@YIXPAUtagFUNC@@@Z  100829e0  frame align on
 bp/annotatebranch.cpp  ?BpAnnotateBranchTuple@@YIXPAVTuple@@PAUtagBLOCK@@@Z  10082cc0  0,1,2,4,6,7,3,5,8
 bp/compare_prediction.cpp  ?BpOpcodeHeuristic@@YIHPAUtagBLOCK@@00@Z  10082ee0  0,3/1,2; speed off; reg branch eax; reg t181 ecx; reg t182 ecx
 bp/compare_prediction.cpp  ?BpPointerHeuristic@@YIHPAUtagBLOCK@@00@Z  10082ff0  0,3/1,2; speed off; reg branch eax; reg t181 ecx; reg t182 ecx

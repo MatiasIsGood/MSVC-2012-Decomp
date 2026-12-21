@@ -37,15 +37,13 @@ extern "C" void __fastcall DbgInitIdScopeManager(tagMOD *module)
     module->scopeLock = HeapAllocate<rwlock>();
 }
 
-// @ 0x1018cea0 open 77% schedule: forcing name=ebx, kind=edi, lock=eax, t128=esi, t131=eax leaves the lock store two moves early
+// @ 0x1018cea0 forced prio lock last; reg name ebx; reg kind edi; reg id esi; reg t128 esi; reg t131 eax
 extern "C" unsigned long __fastcall DbgNewSourceFile(const char *name, unsigned char kind,
                                                      unsigned char size, unsigned char *checksum)
 {
     rwlock *lock = global_symtab_lock;
-    // Keep the lock on the stack across AddSourceFile, as in the original.
-    rwlock *volatile held = lock;
     lock->AcquireExclusive();
     unsigned long id = tls_850->files->AddSourceFile(name, kind, size, checksum);
-    held->Release();
+    lock->Release();
     return id;
 }

@@ -1,3 +1,5 @@
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 struct tagSYMBOL;
 struct EmitNode;
 struct tagMOD {
@@ -59,14 +61,15 @@ public:
     void Reset(tagSYMBOL *);
 };
 
-// @ 0x101b24a0 open schedule: the lastSubsection reset precedes the two byte buffer stores instead of following them
+// @ 0x101b24a0 exact
 void V7DebugSSectionWriter::Reset(tagSYMBOL *sym)
 {
     bytes.length = 0;
     count = 0;
+    _ReadWriteBarrier(); // Keep the subsection reset after the first buffer's stores.
+    lastSubsection = ~0u;
     relocations.length = 0;
     relocationCount = 0;
-    lastSubsection = ~0u;
     section = sym;
 }
 }

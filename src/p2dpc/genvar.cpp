@@ -58,7 +58,22 @@ protected:
     void GenDeclForSymUsingArray(tagSYM *, int);
     void GenArrayUse(tagSYM *, unsigned, int);
     void GenVar(Tuple *, int, int, int, int);
+    void GenVarDecl(Tuple *, int);
+    void GenVarWithOptions(Tuple *, int, int, int);
 };
+
+// Other callers vary both declaration mode and scale. Keep those live in this LTCG link.
+void DPCCodeEmitter::GenVarWithOptions(Tuple *t, int declare, int alternate, int scale)
+{
+    GenVar(t, declare, 0, alternate, scale);
+}
+
+// @ 0x102337c0 forced frame align pad
+void DPCCodeEmitter::GenVarDecl(Tuple *t, int alternate)
+{
+    GenVar(t, 1, 0, alternate, 0);
+    buf.Append(";");
+}
 
 // @ 0x10233640 open 88% frame: real temporaries use eight bytes and signed division becomes a shift
 void DPCCodeEmitter::GenVar(Tuple *t, int declare, int, int alternate, int scale)

@@ -15,7 +15,7 @@ ip-except/summary.cpp  ?SummarizeFunction@InterProceduralExceptionOptimization@@
 ip-except/summary.cpp  ?IsEnabled@InterProceduralExceptionOptimization@@YI_NXZ  1013a0e0  ltcg /Ob1
 ip-except/regions.cpp  ??$AllocateNodeFunction@$0CM@@InterProceduralExceptionOptimization@@YIPAVCppEHRegionNode@0@W4Kind@10@PAV10@I@Z  1013a250  /Ob1 /EHs-c-
 ip-except/regions.cpp  ?IsTry@CppEHRegionNode@InterProceduralExceptionOptimization@@QBE_NXZ  1013a380  /Ob1 /EHs-c-
-ip-except/descriptors.cpp  ?GetTypeDescriptorName@InterProceduralExceptionOptimization@@YIPADPAUtagSYMBOL@@@Z  1013a4d0  /Ob1
+ip-except/descriptors.cpp  ?GetTypeDescriptorName@InterProceduralExceptionOptimization@@YIPADPAUtagSYMBOL@@@Z  1013a4d0  ltcg /Ob1 /Oi
 ip-except/regions.cpp  ?VisitCatch@DeleteDeadCatchesVisitor@InterProceduralExceptionOptimization@@UAEXPAVCppEHRegionNode@2@@Z  1013a570  /Ob1 /EHs-c-
 ip-except/summary.cpp  ?enop_ul_psym_us@@YIXKPAUtagSYMBOL@@G@Z  1013a5a0  ltcg /Ob1
 ip-except/visitors.cpp  ??0ThrownExceptionSolver@InterProceduralExceptionOptimization@@QAE@XZ  1013be30  ltcg /Ob1 /EHs-c- /GR-

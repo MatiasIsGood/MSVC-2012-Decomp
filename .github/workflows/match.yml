@@ -74,7 +74,7 @@ jobs:
       - name: Prove the new forced markers
         if: env.DOCS_ONLY != 'true'
         env:
-          C2SCOPE: 2a7eccbab7e114d4667530195fcd675b8e59772e
+          C2SCOPE: e35482c0ea3a579db708574dad59c08f515825e7
           ALL: ${{ inputs.all_forced }}
           # the prefix tools/setup.py prepared; without the overrides a new prefix waits on wine's Mono and Gecko installers
           VS8_PREFIX: ${{ github.workspace }}/work/wineprefix

@@ -51,17 +51,6 @@ Tuple *Tuple::HoistLeaf(Tuple *leaf, void (__fastcall *insert)(Tuple *, Tuple *)
     return MakeTmpUnary(0x510, leaf->type, leaf, insert, where);
 }
 
-// @ 0x100da710 open frame: missing the eight-byte stack alignment and the kind mask uses test instead of and
-Tuple *Tuple::UseLeaf(Tuple *leaf)
-{
-    if ((1u << leaf->kind) & 0xffe) {
-        if (leaf->operandFlags & 0x40)
-            leaf = Copy(leaf, 0);
-        leaf->operandFlags |= 0x40;
-    }
-    return leaf;
-}
-
 // @ 0x100a2a90 exact
 unsigned char Tuple::IsOpcodeCommutative(unsigned long op)
 {

@@ -43,6 +43,10 @@ public:
     char field_14[0x20];
     unsigned char flags;
     tagBV *GetInFlightThrowInfoSymbols();
+    bool GetHasUnknownInFlightThrownTypes();
+    bool Calls(tagCALLGRAPHNODE *);
+    bool UpdateInFlightThrowInfoSymbols(tagBV *);
+    bool SetHasUnknownInFlightThrownTypes();
     void PostOrderTraversal(CppEHRegionNodeVisitorBase *);
     void SetIsDead(bool);
 };
@@ -107,8 +111,26 @@ public:
     unsigned char changed : 1;
     void Reset(tagCALLGRAPHNODE *target) { changed = 0; node = target; }
     PropagateInFlightThrownTypesVisitor() : node(0) {}
+    void VisitNodeHelper(CppEHRegionNode *);
     virtual void VisitTry(CppEHRegionNode *);
 };
+
+// @ 0x10138ad0 forced 0,1,2,3,10,11,4,5,6,7,8,9; spill unknown; reg types ebx
+void PropagateInFlightThrownTypesVisitor::VisitNodeHelper(CppEHRegionNode *region)
+{
+    tagBV *types = region->GetInFlightThrowInfoSymbols();
+    bool unknown = region->GetHasUnknownInFlightThrownTypes();
+    if (!types && !unknown)
+        return;
+    tagCALLGRAPHNODE *target = node;
+    if (target && region->Calls(target)) {
+        CppEHRegionNode *root = target->summary->root;
+        if (types && root->UpdateInFlightThrowInfoSymbols(types))
+            changed = 1;
+        if (unknown && root->SetHasUnknownInFlightThrownTypes())
+            changed = 1;
+    }
+}
 
 class SolverBase {
 protected:

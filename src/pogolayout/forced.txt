@@ -1,2 +1,3 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 pogolayout/arcs.cpp  ??$MscListNew@UtagCOMPARC@@@@YIPAUtagCOMPARC@@HPAPAU0@@Z  10212060  shrinkwrap off
+pogolayout/graph.cpp  ?PogoLayoutAddComponentArc@@YIXPAUtagPOGOCOMP@@0_J@Z  10212120  frame align on

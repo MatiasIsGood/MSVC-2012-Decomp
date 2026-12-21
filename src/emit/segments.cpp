@@ -1,3 +1,5 @@
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 #pragma pack(push, 1)
 struct tagSYMBOL {
     char field_0[0x34];
@@ -66,18 +68,28 @@ tagSYMBOL *build_PData_seg(tagSYMBOL *base, unsigned long key, int add)
     return seg;
 }
 
-// @ 0x10116930 open other: the original loads both segmentKind and the unused association byte into al
+// Keep the kind load separate from the comparison in both accessors.
+// The association byte is read even when its value isn't used.
+// @ 0x10116930 exact
 tagSYMBOL *extract_base_text_segm(tagSYMBOL *seg)
 {
-    if (seg->segmentKind == 7)
+    volatile tagSYMBOL *fields = seg;
+    unsigned char kind = fields->segmentKind;
+    _ReadWriteBarrier();
+    if (kind == 7) {
+        (void)fields->association;
         return seg->base;
+    }
     return seg;
 }
 
-// @ 0x1011c9b0 open regalloc: the first comparison uses the memory operand instead of loading segmentKind into al
+// @ 0x1011c9b0 exact
 tagSYMBOL *GetSymbolSegment(tagSYMBOL *seg)
 {
-    if (seg->segmentKind == 7 && seg->association != 5 && seg->association != 8)
+    volatile tagSYMBOL *fields = seg;
+    unsigned char kind = fields->segmentKind;
+    _ReadWriteBarrier();
+    if (kind == 7 && seg->association != 5 && seg->association != 8)
         seg = seg->base;
     return seg;
 }

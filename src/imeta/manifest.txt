@@ -32,9 +32,11 @@ imeta/findtype.cpp  ?IMetaFindTypeFromScope@@YIIPAUtagCILMETASCOPE@@0I@Z  101efb
 imeta/altname.cpp  ?IMetaGetAlternativeScopeName@@YIPAGPAG@Z  101efc10  /Oi
 imeta/imeta.cpp  ?IMetaGetCorsigFromCorsigBuilder@@YIPAUtagCORSIG@@PAUtagCORSIGBUILDER@@H@Z  101eff10
 imeta/custattr.cpp  ?IMetaGetCustomAttributeData@@YIKPAD0@Z  101eff50  /Oi
+imeta/imeta.cpp  ?IMetaGetMemberFlags@@YIKPAUtagCILMETASCOPE@@I@Z  101f0890
 imeta/imeta.cpp  ?IMetaGetNewCorsigBuilder@@YIPAUtagCORSIGBUILDER@@KH@Z  101f0d60
 imeta/imeta.cpp  ?IMetaGetRVA@@YIKPAUtagCILMETASCOPE@@K@Z  101f0d90
 imeta/imeta.cpp  ?IMetaGetSigFromToken@@YIXPAUtagCILMETASCOPE@@KPAPBEPAK@Z  101f0db0
+imeta/imeta.cpp  ?IMetaHasSecurityCheck@@YIHPAUtagCILMETASCOPE@@I@Z  101f1530
 imeta/imeta.cpp  ?IMetaIsTypeToken@@YIHI@Z  101f17b0
 imeta/imeta.cpp  ?IMetaMakeClassSigTok@@YIKPAEHH@Z  101f17e0
 imeta/imeta.cpp  ?IMetaMakeValueTypeOrClassSig@@YIXPAUtagCORSIG@@HEH@Z  101f1810
