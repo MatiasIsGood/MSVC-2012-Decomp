@@ -2,24 +2,20 @@
 #include "fleet/p2dpc_s016.h"
 #include <sstream>
 
-typedef std::basic_string<char, std::char_traits<char>, UTCPoolAllocator<7, char> > Str;
-
-extern "C++" void __cdecl TidyStr(Str *s, bool a, bool b);  // ?_Tidy@?$basic_string@...QAEX_NI@Z
+// The pool string's cleanup is out of line in the original (0x101018d0).
+template <> __declspec(noinline) void std::basic_string<char, std::char_traits<char>,
+    UTCPoolAllocator<8, char> >::_Tidy(bool, unsigned);
 
 struct RealTextBuffer {
     char pad[0x18];
-    std::basic_stringbuf<char, std::char_traits<char>, UTCPoolAllocator<7, char> > buf;
+    std::basic_stringbuf<char, std::char_traits<char>, UTCPoolAllocator<8, char> > buf;
 };
 
-// @ 0x10233c70 open regalloc: the build uses a different stack frame and spills; the original keeps the string at ebp-0x1c
+// @ 0x10233c70 exact
 const char *DPCCodeEmitter::TextBuffer::GetCString()
 {
     RealTextBuffer *self = (RealTextBuffer *)this;
-    Str s = self->buf.str();
-    const char *result = s.data();
-    if (s.size() < 0x10) {
-        TidyStr(&s, 1, 0);
-        result = s.data();
-    }
-    return result;
+    // The original destroys the temporary string before returning its pointer.
+    const auto value = self->buf.str();
+    return value.c_str();
 }

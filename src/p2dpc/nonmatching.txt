@@ -11,7 +11,6 @@
 10227cd0  open  regalloc: the original uses edi for `this` and esi for the result; the build keeps `this` in esi
 10227d80  open  schedule: original keeps the result in esi and uses sete/imul for the size test.
 10227e10  open  schedule: original keeps result in esi and uses sete/imul for the size test; this build uses different registers.
-10227f50  open  regalloc: original keeps this in edi and caches pointers in ebx/esi; this build uses different registers.
 10229e90  open  other: constructor copies fields from tagFUNC; helper layout not reconstructed
 1022acc0  open  other: needs the array allocations and the AddressOfPhase1 calls
 1022afd0  open  other: needs the thread-local state and symbol-table walk
@@ -28,18 +27,12 @@
 1022e420  open  other: needs the ptrInfo map and interface-class emission
 1022e820  open  other: needs the interface declarations and string globals
 1022ea50  open  other: long macro-emitting sequence with string globals
-1022f130  open  regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
 1022f1b0  open  other: needs the array-declaration helper calls and thread-local state
 1022f540  open  other: iterates every symbol and calls the declaration helpers
-102301d0  open  regalloc: original keeps this in edi and uses several stack saves; this build uses different registers.
-10230250  open  schedule: original tails with a jmp to NewLine and keeps this in ebx; this build uses a call.
-102303e0  open  regalloc: original keeps this in ebx and walks a TLS list; this build uses different registers.
 10230460  open  other: opcode switch with string globals; exact method table not rebuilt
 102306f0  open  other: needs GenInterlockedMethodForInterface and the operand helpers
 10230c40  open  92% regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
 10230f40  open  other: needs the math-memory prolog helper calls and opcode tests
-10231380  open  regalloc: original keeps this in edi and tuple in ebx; this build uses different registers.
-10231510  open  81% regalloc: whole body; with reg:_this$1=edi every instruction after the first block matches; original computes &text into ecx before the second Append and only caches esi at resourceName
 10231730  open  other: large opcode switch with many helper calls
 10231e10  open  other: comparison lowering needs IsTuplePtr and GenVarDecl
 10232350  open  schedule: original uses a jump table with sub-immediate comparisons; this build uses a different branch order.
@@ -51,14 +44,12 @@
 102337f0  open  regalloc: original keeps a flag in ebx and this in esi; this build uses different registers.
 10233860  open  other: needs the double-use helper and the exact format string
 10233c10  open  regalloc: the original keeps the return buffer in ecx and esi across both branches, this build spills it to a saved register and tail-duplicates the epilogue
-10233c70  open  regalloc: the build uses a different stack frame and spills; the original keeps the string at ebp-0x1c
 10234c90  open  other: large intrinsic switch with exact opcode constants
 10235510  open  schedule: original keeps this in edi and uses fs:[0x2c] TLS access inline; this build uses different registers.
 102356d0  open  other: needs the thread-local list walk and symbol flag updates
 10235be0  open  type: the nested TAddrOf* parameter's tag cannot be reproduced by a C++ declaration
 102368b0  open  other: needs FindDefSym and the exact opcode constants
 10236d50  open  other: needs the ID3D10Blob reflection calls and string globals
-102371c0  open  98% layout: with the order 0,1,2,3,4,7,8,9,10,5,6 forced only the prologue push of ebx differs (this build delays it into block 7, codegen.md Open)
+102371c0  open  98% layout: shrinkwrap off and 0,1,2,3,4,7,8,9,5,6 recover the ebx save and block order; the original also tests edx on the nonaggregate path before loading the bit index.
 10237300  open  other: needs the thread-local symbol flags and their exact offsets
 10237ac0  open  92% frame: original aligns esp and spills the opcode above the saved registers
-1023af70  open  regalloc: original caches the library name in ebx and reuses eax for GetProcAddress; this build reloads globals and uses different registers.

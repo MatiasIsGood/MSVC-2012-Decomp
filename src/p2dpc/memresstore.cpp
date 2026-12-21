@@ -1,4 +1,4 @@
-// Emits the opening text of a memory resource store operation.
+// Emit memory resource reads and the opening of a store.
 class Tuple;
 
 class DPCCodeEmitter {
@@ -17,18 +17,44 @@ public:
 
 protected:
     void GenOffset(Tuple *t, unsigned int off);
+    void GenMemResourceLoad(Tuple *t, unsigned int off, int isTagged);
     void GenMemResourceStoreStart(Tuple *t, unsigned int off, int isTagged);
 };
 
-// @ 0x10231510 open 81% regalloc: whole body; with reg:_this$1=edi every instruction after the first block matches; original computes &text into ecx before the second Append and only caches esi at resourceName
+// Keep the opening parenthesis in each branch so c2 delays caching &text until resourceName.
+// @ 0x10231380 exact
+void DPCCodeEmitter::GenMemResourceLoad(Tuple *t, unsigned off, int isTagged)
+{
+    if (t) {
+        if (useBufferCall) {
+            text.Append<char *>((char *)"LOAD_FROM_BUFFER");
+            text.Append<char *>((char *)"(");
+        } else {
+            text.Append<char *>((char *)"LOAD_WITH_SUBSCRIPT_OP");
+            text.Append<char *>((char *)"(");
+        }
+    }
+    text.Append<char *>(resourceName);
+    if (isTagged)
+        text.Append<char *>((char *)"_tag");
+    if (t) {
+        text.Append<char *>((char *)", ");
+        GenOffset(t, off);
+        text.Append<char *>((char *)")");
+    }
+}
+
+// @ 0x10231510 exact
 void DPCCodeEmitter::GenMemResourceStoreStart(Tuple *t, unsigned int off, int isTagged)
 {
     if (t) {
-        if (useBufferCall)
+        if (useBufferCall) {
             text.Append<char *>((char *)"STORE_TO_BUFFER");
-        else
+            text.Append<char *>((char *)"(");
+        } else {
             text.Append<char *>((char *)"STORE_WITH_SUBSCRIPT_OP");
-        text.Append<char *>((char *)"(");
+            text.Append<char *>((char *)"(");
+        }
     }
     text.Append<char *>(resourceName);
     if (isTagged)
@@ -39,6 +65,6 @@ void DPCCodeEmitter::GenMemResourceStoreStart(Tuple *t, unsigned int off, int is
         text.Append<char *>((char *)", ");
     } else {
         text.Append<char *>((char *)"=");
+        text.Append<char *>((char *)"(");
     }
-    text.Append<char *>((char *)"(");
 }
