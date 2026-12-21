@@ -20,20 +20,38 @@ void Tuple::AttachInstrMemRefRegs(Tuple *instr)
         AppendSrcInstrMemRefRegs(instr);
 }
 
-// @ 0x100b9780 open 75% frame: no ebp frame (push ebp/push ecx/leave); the source CSEs the shifted kind mask into test al,0x60 / test ebx,0xffe where the original recomputes it with and eax,0x60 / and eax,0xffe; the two memref-or blocks are inline here, not cold as in the original; block order and registers follow the profile
+// The masks in locals, returned by value, keep the full-width `and`s of this original (docs/codegen.md); Tuple::IsMemRef
+// and Tuple::IsLeaf, with their single `return`, give the `test`s of the other functions of this file.
+static __forceinline int detachMemRefKindMask(unsigned kind)
+{
+    int mask = (1u << kind) & 0x60;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+static __forceinline int detachLeafKindMask(unsigned kind)
+{
+    int mask = (1u << kind) & 0xffe;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x100b9780 open 84% schedule: one kind shift serves both masks (xor edx, edx; inc edx; shl edx, cl; test dl, 0x60, then test edx, 0xffe) where the original shifts twice, each from its own seed (and eax, 0x60, then and eax, 0xffe); no cse line separates them; no frame, and block order and registers follow the profile
 void Tuple::DetachInstrMemRefRegs(Tuple *instr)
 {
     Tuple *dst = instr->dst;
     Tuple *src = instr->src;
     for (Tuple *p = dst; p; p = p->next)
-        if (p->IsMemRef())
+        if (detachMemRefKindMask(p->kind))
             p->operandFlags |= 0x8000;
     Tuple *prev = 0, *next;
     for (Tuple *p = src; p; p = next) {
         next = p->next;
-        if (p->IsMemRef())
+        if (detachMemRefKindMask(p->kind))
             p->operandFlags |= 0x8000;
-        if (p->IsLeaf() && (p->operandFlags & 0x80)) {
+        if (detachLeafKindMask(p->kind) && (p->operandFlags & 0x80)) {
             prev->next = next;
             p->next = 0;
         } else {

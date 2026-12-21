@@ -40,13 +40,22 @@ unsigned char Tuple::LeafListsAreEquivalent(Tuple *a, Tuple *b)
     return 1;
 }
 
-static __forceinline bool IsAuxiliary(Tuple *t)
+// The mask in a local, returned by value, keeps the full-width `and eax, edi` of the original (docs/codegen.md); the
+// expression in place lets the compiler narrow both tests to `test edi, eax`.
+static __forceinline int auxiliaryKindMask(Tuple *t)
 {
-    return (((1u << t->kind) & 0xffe) && (t->operandFlags & 0x80)) ||
-           t->kind == KIND_PAS || t->kind == 10;
+    int mask = (1u << t->kind) & 0xffe;
+    if (!mask)
+        return 0;
+    return mask;
 }
 
-// @ 0x10178980 open 84% frame: omits the original ebp frame and spare stack word before saving esi and edi
+static __forceinline bool IsAuxiliary(Tuple *t)
+{
+    return (auxiliaryKindMask(t) && (t->operandFlags & 0x80)) || t->kind == KIND_PAS || t->kind == 10;
+}
+
+// @ 0x10178980 forced 0,1,2,3,4,5,12,14,6,7,8,9,10,11,13
 Tuple *Tuple::GetListTailBeforeAuxiliaries(Tuple *list)
 {
     if (!list || IsAuxiliary(list))
@@ -55,7 +64,7 @@ Tuple *Tuple::GetListTailBeforeAuxiliaries(Tuple *list)
         Tuple *next = list->next;
         if (!next || IsAuxiliary(next))
             return list;
-        list = next;
+        list = list->next;
     }
     return 0;
 }
@@ -69,7 +78,7 @@ static __forceinline int leafKindMask(unsigned kind)
     return mask;
 }
 
-// @ 0x100b8590 open 95% schedule: one kind shift serves both masks (shl edx, cl; mov eax, edx) where the original shifts twice (mov eax, edx; shl eax, cl, then shl edx, cl after the flags store); the blocks are in another order
+// @ 0x100b8590 forced 0,1,2,3,4,6,7,8,10,5,9; cse L12#4 off; cse L12#5 off
 Tuple *Tuple::UnlinkSrc(Tuple *t, Tuple *src)
 {
     Tuple *prev = 0;
