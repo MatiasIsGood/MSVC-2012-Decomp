@@ -2,12 +2,13 @@
 1005e8b0  open  86% regalloc: the profiled build forms the TLS table address with `add eax,8; mov eax,[eax+0xf64c]`
 10066390  open  other: not matched; the original is a 738-byte driver (114 bytes cold) whose profile moves the hot-trace and subsumption blocks away and forces a different register allocation
 10068680  open  89% frame: the whole body. The original keeps its frame 8-aligned (and esp, -8), which the plain build never does. Forced with that frame, for size and with a hand-made profile (c2force frame align on, speed off, counts) its hot part is 1,736 bytes against 1,737, and 751 of 791 instructions are the original's with their registers and stack slots, 103 of 124 blocks entirely. Left: the two loads of tls_f668 in the test of the window, which the original repeats and ours shares (c2force cse off at the second one gives the original's registers there), and the slots of the sum over the definitions and the sum over the loads, which are exchanged
-10068d50  open  90% regalloc: the whole body; the first loop of the original reads the tuple table through the state pointer; registers and block order are the profile's
+10068d50  open  93% regalloc: definition loop now holds the state pointer, but the candidate set and both repeated-operand walks still spill differently
 100691f0  open  86% regalloc: different register assignments and block layout
-10069570  open  92% regalloc: the whole body; the original reloads the block table and the number of blocks in each turn of the search for the first free range, and its frame is 4 bytes larger
+10069570  open  94% regalloc: first-overlap search hoists the table and block count, and the stack frame is four bytes smaller
 10069e00  open  88% other: the build merges the two tests of the region flags into one with 0x22; the original keeps two and stands in profile order; the fifth argument of NColUpdatePhysregAvail is one nobody reads
 10069f20  open  other: the saved record's fields and the order of the two table updates need the exact range-record layout before the loop can settle
 1006a030  open  86% layout: whole body, /O2 and a whole-program link (80% without the link, 74% at /O1); 86% at /O1 with a profile replayed (c2force counts entry=1000 fill, c2scope 4aeed656 or later). Left: block order, the 64-bit bit tests that load the words twice, position * 4 kept as a shared value
+1006b120  open  87% regalloc: register alias extents held in registers, block count hoisted and frame 0x38 vs 0x34
 1006b660  open  86% frame: the original reserves 0x10 bytes and spills life; it keeps the tuple in edx and the destination in esi, the build the other way round
 1006b7b0  open  frame: the original keeps a 0x10-byte frame with [ebp-4], [ebp-8] and an AutoWriteLock at [ebp-0xc]; the build uses push ecx and a different loop shape
 1006cfa0  open  regalloc: the original aligns esp to 8 and pushes ecx in the prologue, keeps the loop index in esi as a byte offset into the symbol table and the register number in edi, and splits the cold register-name block out of the function; this compiler uses a plain prologue, recomputes the offset by an imul each iteration, and keeps the block inline.

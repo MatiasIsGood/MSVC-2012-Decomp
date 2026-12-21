@@ -6,13 +6,17 @@ interf/checkconserv.cpp  ?ItfCheckConservAggregatePasIndex@@YIXIPAH0@Z  10050f70
 interf/addrtrackable.cpp  ?RemoveAddressTrackableLocals@@YIXXZ  10051f40  0,1,2,6,3,4,7,8,9,5
 interf/inlineasm.cpp  ?ItfInlineAssumptions@@YIXPAUtagFUNC@@@Z  10052570  0,1,2,8,9,3,6,4,7,5
 interf/outlineassume.cpp  ?ItfOutlineAssumptions@@YIXPAUtagFUNC@@@Z  100525e0  0,1,2,7,8,3,4,6,5
+interf/pastables.cpp  ?BuildPasTypeTables@@YIXXZ  10052730  0,1,2,3,4,18,5,6,8,22,9,10,11,26,12,24,20,21,27,25,15,16,17,7,28,14,23,13,19; counts entry=1000 fill; speed off
+interf/build_interference.cpp  ?ItfBuildInterference@@YIXPAUtagFUNC@@@Z  10052840  0,6,7,8,22,24,25,27,28,29,30,32,33,34,35,37,38,40,1,5,2,3,4,39,23,31,26,36/9,10,11,12,13,14,15,16,17,18,19,20,21; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; conv ?ComputePointsAtSets@@YIXIIII@Z dead=1; conv ?GetFuncSetjmpInterf@@YIPAUtagFUNCINTERF@@PAUtagBLOCK@@PAUtagSETJMPLIST@@IPAUtagBV@@2PAPAUtagSYM@@2@Z dead=4; reg _next$1 ecx; reg _next$2 ecx; cse L11#10 off
 interf/addtopas.cpp  ?AddToPas@@YIPAUtagPAS@@PAU1@PAUtagSYM@@H@Z  10070c00  0,1,2,5,7,3,4,6
 interf/symnumset.cpp  ?ItfSetSymNum@@YIXPAUtagSYM@@I@Z  100714a0  0,3,4,1,2,6,7,5
 interf/a2_setpas.cpp  ?ItfWPASetPasIndexTupList@@YIXPAVTuple@@W4WPA_PHASE@@@Z  10098ec0  0,12,11,14,15,1,2,3,4,8,9,10,5,7,6,16,13
+interf/aggpasindex.cpp  ?ItfGenAggregatePasIndex@@YIIPAUtagBV@@HPAH@Z  100b8b10  0,1,2,3,8,4,5,6,9,12,10,7,11; counts entry=1000 fill; speed off; shrinkwrap off; reg t292 ecx; reg t293 eax
 interf/smallq.cpp  ?ItfPasDirection@@YIHPAVTuple@@0@Z  100ce230  0,1,3,4,2
 interf/structbyvalue.cpp  ?ItfArgIsStructurePassedByValue@@YIHPAVTuple@@@Z  100d0700  0,1,2,3,7,8,4,5,6
 interf/pasqueries.cpp  ?ItfIsAggregatePasIndex@@YIHI@Z  100d1b90  0,1,3,4,2
 interf/samevalue.cpp  ?ItfSameValue@@YIHPAUtagPASRDLIST@@PAUtagBLOCK@@PAUtagBV@@H@Z  100d3790  0,1,2,8,10,3,4,5,7,9,6; frame align pad
+interf/indirpas.cpp  ?IndirPas@@YIIPAVTuple@@PAUtagBV@@IPAUtagBLOCK@@@Z  100d3830  shrinkwrap off
 interf/pasqueries.cpp  ?ItfGetPas@@YIPAUtagPAS@@I@Z  100d4360  0,2,1
 interf/stackloc.cpp  ?ItfStackLocIsMemberOfPas@@YIHPAUtagSYM@@I@Z  100dcf70  0,2,6,10,7,8,9,3,4,5,11,12,1
 interf/volfilter.cpp  ?ItfInterfVolatileFilter@@YIHPAVTuple@@000P6IH00@Z@Z  100e4d70  0,7,12,13,1,2,4,5,6,3/8,9,10,11
@@ -29,6 +33,7 @@ interf/definrange.cpp  ?ItfDefInRange@@YIPAVTuple@@PAV1@00@Z  1016c3c0  0,7,8,1,
 interf/useinrange.cpp  ?ItfUseInRange@@YIPAVTuple@@PAV1@00@Z  1016da30  0,7,8,1,2,5,3,4,6,10,11,9
 interf/newvaluepas.cpp  ?ItfNewValuePas@@YIII@Z  10172510  reg _pas$2 ecx; reg t222 esi
 interf/simplepas.cpp  ?ItfSimplePasIndex@@YIPAUtagSYM@@I@Z  10179f00  0,1,2,3,4,5,6,8,9,7
+interf/changepasbase.cpp  ?ItfChangePasSymEquivBase@@YIXPAUtagSYM@@0@Z  10180440  0,28,1,2,6,7,8,12,9,11,3,5,13,17,14,16,18,24,25,26,27,19,23,20,22,4,10,15,21; shrinkwrap off
 interf/userderef.cpp  ?GetUserVars@@YIHPAUtagSYM@@PAUtagBV@@PAPAU1@PAPAU2@PAH@Z  10180e60  0,2,3,6,1,4,5
 interf/indexdefs.cpp  ?NewIndexDefsPair@@YIPAUtagPASRDLIST@@IPAUtagBV@@PAUtagBLOCK@@PAU1@H@Z  10180f70  0,2,1; frame align pad
 interf/pasfree.cpp  ?ItfSymIsInScopes@@YIHPAUtagUSERSCOPELIST@@PAUtagSYM@@@Z  1018aee0  0,1,7,8,10,11,2,5,3,4,9,6
@@ -40,6 +45,7 @@ interf/userglobals.cpp  ?IsUsedUnaliasedGlobal@@YIHPAUtagSYMBOL@@@Z  10193bd0  0
 interf/cseval.cpp  ?ItfCSEGetDataAddrVal@@YIIPAUtagSYM@@@Z  10194e50  0,1,2,5,6,8,9,10,3,4,7
 interf/userglobals.cpp  ?IsKnownRestrictUserVar@@YIHPAUtagSYMBOL@@@Z  10197890  0,1,4,5,2,3,7,8,6
 interf/smallq.cpp  ?FoundTooManyUsedUnaliasedGlobals@@YIHPAUtagFUNC@@HH@Z  1019d410  0,2,1
+interf/mergealiased.cpp  ?MergeAliasedSyms@@YIXPAUtagFUNC@@@Z  101a0610  0,1,2,13,14,15,3,4,5,6,7,9,10,12,11~,8; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; reg next esi; reg t249 edx
 interf/noaliascall.cpp  ?ItfBuildNoAliasCallInterf@@YIXPAVTuple@@PAUtagBV@@IPAUtagBLOCK@@@Z  101a06d0  0,6,1,5,2,3,4,7; frame align pad
 interf/srcptr.cpp  ?ItfSrcPtrInterf@@YIIPAVTuple@@PAUtagBV@@IPAUtagBLOCK@@@Z  101a0750  0,2,3,6,1,4,5
 interf/derefsym.cpp  ?GetDerefSym@@YIPAUtagSYM@@PAU1@J@Z  101a25f0  0,1,2,5,3,7,4/6

@@ -35,6 +35,7 @@ interf/bottomupinfo.cpp  ?ItfBlockHasBeenClosed@@YIHPAVTuple@@PAUtagTUPLIST@@@Z 
 interf/bottomupinfo.cpp  ?get_ipKilledSafeGlobs@BottomUpInformation@@QAEPAUtagSSRTREE@@XZ  10181550
 interf/pasfree.cpp  ?ItfPushNestedLocals@@YIPAUtagUSERSCOPELIST@@PAU1@PAVTuple@@@Z  1018af10
 interf/userderef.cpp  ?ItfCSEGetConstVal@@YIIPAVTuple@@@Z  1018ff20
+interf/simulateassign.cpp  ?ItfSimulateAssignEffect@@YIXPAVTuple@@0PAUSCOPESTACK@@IPAUtagBV@@@Z  10190740
 interf/getcopy.cpp  ?GetCopy@@YIPAUtagBV@@PAPAUtagSYM@@H@Z  10196810
 interf/purevalue.cpp  ?ItfPureNewValuePas@@YIIII@Z  10199e60
 interf/userglobals.cpp  ?AddRestrictUserVar@@YIXPAUtagSYM@@@Z  1019a850

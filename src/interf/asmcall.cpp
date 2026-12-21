@@ -1,78 +1,86 @@
-// Adjusting a call's ASM info from its callee's bottom-up facts (interf.obj).
-#include "internal.h"
-
-extern __declspec(thread) int tls_index;
-extern __declspec(thread) char tls_0[];
-
-int CGNodes;
-struct BottomUpInformation;
-struct tagBV;
+// Merge the callee's killed globals into the points-at set of a call.
+struct tagSYMBOL;
 struct tagSSRTREE;
 struct tagPAS;
-
-tagSYMBOL *__fastcall GetCallFeSym(Tuple *t);
-bool __fastcall get_ipSafeGlobalNotKilled(BottomUpInformation *bui);
-tagSSRTREE *__fastcall get_ipKilledSafeGlobs(BottomUpInformation *bui);
-tagBV *__fastcall BvAllocPbv(unsigned size);
-void __fastcall SsrTreePopulateBvSyms(tagSSRTREE *tree, tagBV *bv);
-unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit);
-void __fastcall SbvFree(tagBV *bv);
-tagPAS *__fastcall AddToPas(tagPAS *pas, tagSYM *sym, int flag);
-
-struct CallFeSym {
-    char pad_0[0x34];
-    unsigned char kind;                 // +0x34
+class Tuple {
+public:
+    static tagSYMBOL *GetCallFeSym(Tuple *);
+};
+struct BottomUpInformation {
+    bool get_ipSafeGlobalNotKilled();
+    tagSSRTREE *get_ipKilledSafeGlobs();
+};
+struct CallInfo {
+    char pad_0[0x50];
+    BottomUpInformation facts;
+};
+#pragma pack(push, 1)
+struct tagSYMBOL {
+    char pad_0[0x28];
+    unsigned long bit;
+    char pad_2c[8];
+    unsigned char kind;
     char pad_35[6];
-    unsigned flags;                     // +0x3b
+    unsigned field_3b : 15;
+    unsigned hasInfo : 1;
+    unsigned reserved : 16;
     char pad_3f[0x19];
-    BottomUpInformation *bui;           // +0x58
+    CallInfo *info;
+};
+#pragma pack(pop)
+struct tagSYM {
+    unsigned type;
+    tagSYMBOL *symbol;
 };
 struct tagASMINFO {
     char pad_0[4];
-    tagPAS *pas;                        // +4
+    tagPAS *pas;
     char pad_8[0x14];
-    unsigned flags;                     // +0x1c
+    unsigned flags;
 };
 struct SymLink {
     SymLink *next;
     tagSYM *sym;
 };
-struct ThreadState {
-    char pad_0[0xec34];
-    SymLink *list;
+struct SymList {
+    char pad_0[0x38];
+    SymLink *head;
 };
+struct tagBV {
+    void *head;
+    unsigned char pool;
+};
+enum tagMEMPOOL { Pool8 = 8 };
+struct tagCALLGRAPHNODE;
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<tagCALLGRAPHNODE *, ValidateNoWorkerWrite> CGnodes;
+extern __declspec(thread) int tls_dd00;
+extern __declspec(thread) SymList *tls_ec34;
+tagBV *__fastcall BvAllocPbv(tagMEMPOOL pool);
+void __fastcall SsrTreePopulateBvSyms(tagSSRTREE *tree, tagBV *bv);
+unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit);
+void __fastcall SbvFree(tagBV *bv);
+tagPAS *__fastcall AddToPas(tagPAS *pas, tagSYM *sym, int flag);
 
-// @ 0x101c9f90 open other: the original allocates the bit vector with push 8/pop ecx and keeps the tree in ecx across calls; this build uses a direct argument and a different list cursor
+// @ 0x101c9f90 open 84% frame: stack slots and register saves differ, bit test and address calculation are folded
 void __fastcall AdjustAsmInfoForCall(Tuple *t, tagASMINFO *info)
 {
-    if (!CGNodes)
-        return;
-    ThreadState *ts = (ThreadState *)tls_0;
-    if (*(int *)((char *)ts + 0xdd00))
-        return;
-    tagSYMBOL *fe = GetCallFeSym(t);
-    if (!fe)
-        return;
-    CallFeSym *sym = (CallFeSym *)fe;
-    if (sym->kind != 4)
-        return;
-    if (!((sym->flags >> 15) & 1))
-        return;
-    BottomUpInformation *bui = sym->bui;
-    if (!get_ipSafeGlobalNotKilled(bui))
-        return;
-    tagSSRTREE *tree = get_ipKilledSafeGlobs(bui);
-    if (!tree) {
+    tagSYMBOL *sym;
+    if (CGnodes.value && !tls_dd00 && (sym = Tuple::GetCallFeSym(t)) != 0 &&
+        sym->kind == 4 && sym->hasInfo &&
+        sym->info->facts.get_ipSafeGlobalNotKilled()) {
+        if (sym->info->facts.get_ipKilledSafeGlobs()) {
+            tagBV *bv = BvAllocPbv(Pool8);
+            bv->pool = 8;
+            SsrTreePopulateBvSyms(sym->info->facts.get_ipKilledSafeGlobs(), bv);
+            for (SymLink *link = tls_ec34->head; link; link = link->next) {
+                if (SbvTestBit(bv, link->sym->symbol->bit))
+                    info->pas = AddToPas(info->pas, link->sym, 0);
+            }
+            SbvFree(bv);
+        }
+    } else {
         info->flags |= 1;
-        return;
     }
-    tagBV *bv = BvAllocPbv(8);
-    *(unsigned char *)((char *)bv + 4) = 8;
-    SsrTreePopulateBvSyms(get_ipKilledSafeGlobs(bui), bv);
-    for (SymLink *l = ts->list; l; l = l->next) {
-        if (SbvTestBit(bv, (unsigned long)*(unsigned *)((char *)l->sym + 0x28)))
-            info->pas = AddToPas(info->pas, l->sym, 0);
-    }
-    SbvFree(bv);
-    info->flags |= 1;
 }

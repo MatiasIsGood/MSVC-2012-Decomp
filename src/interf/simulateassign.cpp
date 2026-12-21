@@ -1,33 +1,45 @@
-// Simulating the effect of an assignment on the tracked operand sets.
-#include "internal.h"
+// Accumulate aliases on the definition reached by an assignment.
+#include "tuple.h"
 
-extern __declspec(thread) int tls_index;
-extern __declspec(thread) char *tls_ec28;
+struct tagSYM {
+    char pad_0[0xa];
+    unsigned char flags;
+    char pad_b[0xd];
+    void *field_18;
+};
+struct tagPAS;
+struct DEFINFO {
+    char pad_0[4];
+    tagPAS *pas;
+    char pad_8[0x10];
+};
+struct SCOPESTACK {
+    int field_0;
+    tagSYM *sym;
+};
+
+extern __declspec(thread) DEFINFO *tls_ec28;
 extern __declspec(thread) tagSYM *tls_ec30;
 
-int __fastcall ProcessOprBeingTracked(Tuple *opr, tagBV *bv, void *def);
+int __fastcall ProcessOprBeingTracked(Tuple *opr, tagBV *bv, DEFINFO *def);
 void __fastcall ProcessOprGoingGlobal(Tuple *opr, tagBV *bv);
-struct tagPAS;
 tagPAS *__fastcall AddToPas(tagPAS *list, tagSYM *sym, int pool);
 
-struct OpInfo { char pad_0[0xa]; unsigned char byte_a; char pad_b[0xd]; void *field_18; };
-
-// @ 0x10190740 open regalloc: the original keeps the operand in esi, the def-info pointer in edi and the TLS base in a stack slot, and pushes the def-info as a stack argument to ProcessOprBeingTracked; this build computes the def-info into a plain local and uses different registers. The `byte_a & 0x10` branch and the `(1u << kind) & 6` branch are also placed in the opposite order by the profile.
+// @ 0x10190740 exact
 void __fastcall ItfSimulateAssignEffect(Tuple *t, Tuple *opr, SCOPESTACK *stack, unsigned index, tagBV *bv)
 {
-    void *def = (char *)tls_ec28 + (unsigned)t->prev * 0x18;
-    int tracked = ProcessOprBeingTracked(opr, bv, def) != 0;
-    OpInfo *info = (OpInfo *)t->sym;
-    if (info->byte_a & 0x10) {
-        ProcessOprGoingGlobal(opr, bv);
-        if (tracked) {
-            tagPAS *pas = AddToPas((tagPAS *)t->dst, tls_ec30, 8);
-            void **slots = (void **)stack;
-            pas = AddToPas(pas, (tagSYM *)slots[index], 8);
-            t->dst = (Tuple *)pas;
-        }
-    } else if ((1u << t->kind) & 6) {
-        if (!info->field_18)
+    // This pass uses the previous-tuple slot as a definition number.
+    unsigned number = (unsigned)t->prev;
+    if (number) {
+        DEFINFO *def = &tls_ec28[number];
+        int tracked = ProcessOprBeingTracked(opr, bv, def) != 0;
+        if (t->sym->flags & 0x10)
             ProcessOprGoingGlobal(opr, bv);
+        if (tracked) {
+            def->pas = AddToPas(def->pas, tls_ec30, 8);
+            def->pas = AddToPas(def->pas, stack[index].sym, 8);
+        }
+    } else if (!((1u << t->kind) & 6) || !t->sym->field_18) {
+        ProcessOprGoingGlobal(opr, bv);
     }
 }
