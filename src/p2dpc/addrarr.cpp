@@ -16,12 +16,12 @@ private:
     int IsSymToAddrArrsDifferent(const AddrOf *a, const AddrOf *b);
 };
 
-bool PointsToAnalysis::AddrOf::operator!=(const AddrOf &o) const
+__forceinline bool PointsToAnalysis::AddrOf::operator!=(const AddrOf &o) const
 {
     return d[0] != o.d[0] || d[1] != o.d[1];
 }
 
-// @ 0x10234ac0 open regalloc: the original keeps this in edi, a in edx, b in ecx, i in esi and factors a-b; the build assigns other registers
+// @ 0x10234ac0 exact
 int PointsToAnalysis::IsSymToAddrArrsDifferent(const AddrOf *a, const AddrOf *b)
 {
     if (!a)
@@ -30,9 +30,11 @@ int PointsToAnalysis::IsSymToAddrArrsDifferent(const AddrOf *a, const AddrOf *b)
         return 1;
     unsigned i = 0;
     while (i < arr.count) {
-        if (a[i] != b[i])
+        if (*a != *b)
             return 1;
         i++;
+        ++a;
+        ++b;
     }
     return 0;
 }

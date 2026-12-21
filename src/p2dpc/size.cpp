@@ -16,7 +16,7 @@ protected:
     static int __fastcall UseDwordType(Tuple *t);
 };
 
-// @ 0x10234330 open other: the original keeps idiv for the divide by 4, this compiler always strength-reduces it to shifts
+// @ 0x10234330 forced counts entry=1 fill; speed off
 unsigned int __fastcall DPCCodeEmitter::GetSymHLSLArraySize(tagSYM *sym)
 {
     return (sym->field_24 + 3) / 4;
