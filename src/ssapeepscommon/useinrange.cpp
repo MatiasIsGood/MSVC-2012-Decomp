@@ -1,37 +1,20 @@
-// Find a tuple in a range that uses the given value.
-class Tuple {
-public:
-    void *vtable;                   // 0x00
-    Tuple *next;                    // 0x04
-    unsigned opcode;                // 0x08
-    unsigned char kind;             // 0x0c
-    unsigned char flags;            // 0x0d
-    char pad[0x22];                 // 0x0e..0x2f
-    Tuple *src;                     // 0x30
-    Tuple *dst;                     // 0x34
-};
+// Find the first instruction in the inclusive range with an interfering use.
+// Only two indirect operands require the extra overlap check.
+#include "tuple.h"
 
 int __fastcall ItfPartialInterf(Tuple *, Tuple *);
 int __fastcall PpSsaIndir1Overlaps2(Tuple *, Tuple *);
 
-// @ 0x1019aac0 open regalloc: the original keeps the range cursor in edi and the source cursor in esi; this compiler swaps them and also spills the range end to a stack slot
+// @ 0x1019aac0 forced 0,1,4,6,7,8,9,5,2,3,10,12,11,13,14; counts entry=1000 fill bi@1.0=0:0:0; speed off
 Tuple *__fastcall PpSsaUseInRange(Tuple *start, Tuple *last, Tuple *target)
 {
-    Tuple *end = last->next;
-    for (Tuple *a = start; a != end; a = a->next) {
-        if (a->flags & 1) {
-            Tuple *src = a->src;
-            while (src) {
-                if (ItfPartialInterf(src, target)) {
-                    if (src->kind != 6)
-                        return a;
-                    if (PpSsaIndir1Overlaps2(src, target))
-                        return a;
-                }
-                src = src->next;
-            }
-        } else if (target->kind != 6) {
-            return a;
+    for (Tuple *a = start; a != last->next; a = a->next) {
+        if (!(a->flags & TUPLE_IS_INSTR))
+            continue;
+        for (Tuple *src = a->src; src; src = src->next) {
+            if (ItfPartialInterf(src, target) &&
+                (target->kind != 6 || src->kind != 6 || PpSsaIndir1Overlaps2(src, target)))
+                return a;
         }
     }
     return 0;

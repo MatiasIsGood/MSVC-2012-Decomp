@@ -47,7 +47,7 @@ struct Edge {
 struct tagHOTZONE {
     tagHOTZONE *parent;
     char pad[0x14];
-    unsigned depth;                              // 0x18
+    __int64 count;                               // 0x18, as in NColBuildHotZones
 };
 struct Loop { char pad[0x14]; tagBLOCK *first; };
 struct tagBLOCK {
@@ -108,7 +108,9 @@ struct State {
     int field_10734;
 };
 extern __declspec(thread) State tls_8;
-extern int FWvmSafe;
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<int, ValidateNoWorkerWrite> FWvmSafe;
 extern const BitWord BIT_masks[], BIT_clear_masks[];
 char *getmem(unsigned, unsigned);
 void NColPruneProblematicHotZones(tagHOTZONE *);
@@ -134,32 +136,32 @@ static __forceinline tagBV *NewSet(State *state, int pool = 8)
     return bv;
 }
 
-static __forceinline tagSBV *FindNode(tagBV *set, unsigned bit)
+static __forceinline tagSBV *LowerBound(tagBV *set, unsigned bit)
 {
     unsigned first = bit & ~63U;
     for (tagSBV *node = set->head; node; node = node->next)
         if (node->firstBit >= first)
-            return node->firstBit == first ? node : 0;
+            return node;
     return 0;
 }
 
-static __forceinline bool Killed(tagBV *set, unsigned bit)
+static __forceinline int Killed(tagBV *set, unsigned bit)
 {
-    tagSBV *node = FindNode(set, bit);
-    return node && (node->bits & BIT_masks[bit & 63]);
+    tagSBV *node = LowerBound(set, bit);
+    return node && node->firstBit == (bit & ~63U) && (node->bits & BIT_masks[bit & 63]);
 }
 
 static __forceinline void ClearBit(tagBV *set, unsigned bit)
 {
-    tagSBV *node = FindNode(set, bit);
-    if (node) {
+    tagSBV *node = LowerBound(set, bit);
+    if (node && node->firstBit == (bit & ~63U)) {
         node->bits &= BIT_clear_masks[bit & 63];
         if (!node->bits)
             SbvFreeNode(set, node);
     }
 }
 
-static __forceinline bool Equal(tagBV *a, tagBV *b)
+static __forceinline int Equal(tagBV *a, tagBV *b)
 {
     tagSBV *right = b->head;
     for (tagSBV *left = a->head; left; left = left->next) {
@@ -167,19 +169,28 @@ static __forceinline bool Equal(tagBV *a, tagBV *b)
             return false;
         right = right->next;
     }
-    return !right;
+    if (right)
+        return false;
+    return true;
 }
 
-static __forceinline bool IgnorePhys(tagSYM *root, tagSYM *reg)
+// Keep the three regnum comparisons as separate memory reads in each of the
+// numbering, definition and use walks. The qualifier models this codegen
+// choice locally, without assuming the symbol table itself is volatile.
+static __forceinline int IgnorePhys(tagSYM *root, const volatile tagSYM *reg)
 {
-    return root->kind == 1 || reg->regnum >= 0x161 || (reg->regnum >= 0x53 && reg->regnum <= 0x57);
+    if (root->kind == 1)
+        return 1;
+    if (reg->regnum >= 0x161)
+        return 1;
+    return reg->regnum >= 0x53 && reg->regnum <= 0x57;
 }
 
-static __forceinline bool CrossesBlocks(State *state, Tuple *leaf, unsigned candidates, bool def, unsigned &bit)
+static __forceinline int GetExtent(State *state, Tuple *leaf, unsigned candidates, bool def,
+                                    unsigned &bit, unsigned &first, unsigned &last)
 {
     tagSYM *sym = leaf->sym->root;
     bit = sym->index;
-    unsigned first, last;
     if (!leaf->reg) {
         Life *life = &state->lifetimes[bit];
         first = life->first;
@@ -194,10 +205,10 @@ static __forceinline bool CrossesBlocks(State *state, Tuple *leaf, unsigned cand
         last = phys->last;
         bit += candidates;
     }
-    return state->blockOf[first] != state->blockOf[last];
+    return true;
 }
 
-// @ 0x10221640 open 93% regalloc: numbering loop and set iterators differ, including TLS state and table offsets
+// @ 0x10221640 open 95% regalloc: the numbering loop keeps the thread state in ebx and position in edi where the original uses edi and ebx. Set iteration and branch order also differ.
 void NColDoLiveness(tagFUNC *func, unsigned candidates, unsigned tupleCount)
 {
     State *state = &tls_8;
@@ -230,18 +241,18 @@ void NColDoLiveness(tagFUNC *func, unsigned candidates, unsigned tupleCount)
                 tagHOTZONE *zone = b->zone;
                 if (switchBlock) {
                     tagBV *dom = state->blocks[block]->dominators;
-                    if (!(dom->words[switchBlock >> 6] & BIT_masks[switchBlock & 63]))
+                    if (!(dom->words[(unsigned)switchBlock >> 6] & BIT_masks[switchBlock & 63]))
                         switchBlock = 0;
                     else if (depth && zone && (int)b->loop->first->number <= switchBlock)
                         zone = zone->parent;
                 }
-                zoneDepth = zone ? zone->depth : 0;
+                zoneDepth = (unsigned)(zone ? zone->count : 0);
                 data->zoneDepth = zoneDepth;
                 state->zoneDepth[pos] = zoneDepth;
             }
             continue;
         }
-        if (t->kind == 0x13 && !switchBlock && state->optimize && !FWvmSafe)
+        if (t->kind == 0x13 && !switchBlock && state->optimize && !FWvmSafe.value)
             switchBlock = block;
         for (unsigned pass = 0; pass < 2; ++pass) {
             for (Tuple *leaf = pass ? t->src : t->dst; leaf; leaf = leaf->next) {
@@ -257,10 +268,11 @@ void NColDoLiveness(tagFUNC *func, unsigned candidates, unsigned tupleCount)
                     }
                     life->last = pos;
                     unsigned short width = (unsigned short)leaf->type & 0xfff;
+                    // An unset width takes this operand's width. Otherwise keep the narrower one.
                     if (!life->width)
                         life->width = width;
                     else
-                        life->width = life->width > width ? life->width : width;
+                        life->width = life->width < width ? life->width : width;
                 } else if (!IgnorePhys(root, reg)) {
                     Phys *phys = &state->physical[root->index];
                     if (!phys->first)
@@ -273,7 +285,7 @@ void NColDoLiveness(tagFUNC *func, unsigned candidates, unsigned tupleCount)
             }
         }
     }
-    if (state->field_10734 == 2 && state->optimize && !FWvmSafe && state->field_dd00)
+    if (state->field_10734 == 2 && state->optimize && !FWvmSafe.value && state->field_dd00)
         NColPruneProblematicHotZones(state->zones);
 
     unsigned last = func->blocks->last->number;
@@ -294,8 +306,9 @@ void NColDoLiveness(tagFUNC *func, unsigned candidates, unsigned tupleCount)
             continue;
         }
         for (Tuple *leaf = t->dst; leaf; leaf = leaf->next) {
-            unsigned bit;
-            if (leaf->kind != 1 || !CrossesBlocks(state, leaf, candidates, true, bit))
+            unsigned bit, first, lastPos;
+            if (leaf->kind != 1 || !GetExtent(state, leaf, candidates, true, bit, first, lastPos)
+                || state->blockOf[first] == state->blockOf[lastPos])
                 continue;
             any = 1;
             if (!Killed(kill, bit)) {
@@ -305,8 +318,9 @@ void NColDoLiveness(tagFUNC *func, unsigned candidates, unsigned tupleCount)
             ClearBit(gen, bit);
         }
         for (Tuple *leaf = t->src; leaf; leaf = leaf->next) {
-            unsigned bit;
-            if (leaf->kind != 1 || !CrossesBlocks(state, leaf, candidates, false, bit))
+            unsigned bit, first, lastPos;
+            if (leaf->kind != 1 || !GetExtent(state, leaf, candidates, false, bit, first, lastPos)
+                || state->blockOf[first] == state->blockOf[lastPos])
                 continue;
             any = 1;
             if (!Killed(kill, bit))
