@@ -27,7 +27,7 @@ struct tagFUNC {
 bool __fastcall VECT_CgMdTranslationRequired(Tuple *t);
 Tuple *__fastcall VECT_CgTranslateIntrinsic(Tuple *t);
 
-// @ 0x10097700 open 77% other: whole body; original keeps explicit 0x50d/0x510/0x553 subtract chain and relies on LTCG keeping t in ecx across VECT_CgMdTranslationRequired
+// @ 0x10097700 open 96% regalloc: t cannot stay in ecx across the extern VECT_CgMdTranslationRequired call, so the build saves one more register and reloads ecx before the second call; the loop-increment block also sits before the switch instead of after it
 void __fastcall VECT_CgTranslateToMachineDependent(tagFUNC *func)
 {
     tagBLOCKLIST *blocks = func->blocks;
@@ -39,8 +39,9 @@ void __fastcall VECT_CgTranslateToMachineDependent(tagFUNC *func)
             continue;
         switch (t->opcode) {
         case 0x50d:
+            continue;
         case 0x510:
-            break;
+            continue;
         case 0x553:
             if (VECT_CgMdTranslationRequired(t))
                 VECT_CgTranslateIntrinsic(t);
