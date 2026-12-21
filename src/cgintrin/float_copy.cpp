@@ -34,7 +34,7 @@ public:
     tagSYM *sym;
 };
 
-// @ 0x101518b0 open 98% layout: with t190 in edx and order 0,2,3,8,10,15,16,4,7,5,6,11,14,12,13,9,1 only the final size-four branch polarity differs
+// @ 0x101518b0 forced 0,2,3,8,10,15,16,4,7,5,6,11,14,12,13,9,1~; reg t190 edx
 int CgiFloatCopyCandidate(int size, unsigned __int64 length, Tuple **const args)
 {
     if (size != 8 && size != 4)
