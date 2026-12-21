@@ -22,7 +22,7 @@ extern __declspec(thread) InnerState tls_8;
 
 extern const unsigned __int64 BIT_masks[];
 
-// @ 0x1010ff40 open 67% regalloc: counts entry=1000 bi@1.0=0:0:0 fill and speed off recover the loop head; with node in edx the high mask stays in esi and the low node word loads separately
+// Previous attempt for 0x1010ff40 lives in src/globlopt/loptisinductionvariablesym.cpp (superseding this one).
 unsigned char LoptIsInductionVariableSym(tagSYM *sym)
 {
     unsigned idx = sym->field_20;
