@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10053c40  open  inline: forcing SbvFindNode and block order leaves only reversed memory operands in the two halves of the intersection
 10055410  open  79% frame: two stack words instead of three, spilling the low mask rather than both halves of the old word
-10055a30  open  71% regalloc: first and link swap esi and edi; forcing both still leaves an extra spill and a shared return.
+10055a30  open  71% regalloc: speed on, shrinkwrap off, first edi, link esi, end ebx, node#2 ecx, item edx, t278 edx and t276 ecx recover the search; the build spills the indexed TLS address instead of the TLS base and shares the return
 10057e60  open  81% frame: dst spills to an extra stack slot when the empty node is returned to its pool.
 10084510  open  91% schedule: index reset follows both word stores; the low half is loaded before its zero test.
 1009e8f0  open  layout: the build repeats the position comparison instead of sharing the zero-node path after the search

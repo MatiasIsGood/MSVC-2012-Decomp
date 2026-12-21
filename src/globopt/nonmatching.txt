@@ -1,7 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100592b0  open  other: the build keeps the TLS base in a stack slot and uses different registers for the two inner walks
 1005b2e0  open  other: the original scans the reference ranges and the bit vectors of a symbol, then calls GoptFindCopyInitValue/GoptCanCopyValue; the range/bit tests and their register allocation differ
-10061080  open  layout: same calls and operands; the original builds the inner loop with the value of the last tuple cached in ebx and places the rebuild call out of line
+10061080  open  78% regalloc: next occupies ebx throughout the inner loop; the original spills next at -0xc and reloads end into ebx, but forcing end there displaces next even before the loop
 100623b0  open  other: the compiler merges the two copy-opcode checks and keeps the sentinel in a different register
 100624b0  open  frame: the original aligns the stack to eight bytes and keeps the instruction and its operands in registers throughout; this build uses its own spills and cannot reproduce the cold-area layout
 10064210  open  other: the compiler keeps the source and destination in different registers and merges the two failure tails

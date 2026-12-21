@@ -11,7 +11,7 @@ extern const ClassId g_10006858;
 unsigned long UtcCOMGetCilObjHeaderSize(char *);
 __declspec(noreturn) void __cdecl fatal(int, ...);
 
-// @ 0x101a9600 open 92% schedule: layout 0,1,2,4,5,3 with shrinkwrap off, t175 in esi and speed off leaves inc ecx and pop esi swapped
+// @ 0x101a9600 open 92% schedule: layout 0,1,2,4,5,3 with shrinkwrap off, t175 in esi and speed off leaves inc ecx and pop esi swapped; hold 0 13 < 12 is refused because 13 depends on 12
 void UtcCOMWriteCilObjHeader(FILE *file, unsigned long timestamp, unsigned long flags,
     unsigned long metadataSize, unsigned long metadataOffset)
 {

@@ -43,13 +43,15 @@ void LtcgMarkExtRef_OneSym(tagSYMBOL *sym)
     }
 }
 
-// @ 0x10136150 open 91% regalloc: count and sym swap esi and edi; forcing both still leaves byte comparisons instead of movzx and dword comparisons
+// @ 0x10136150 open 94% regalloc: forcing count to esi and sym to edi leaves the repeated kind check in al; a full-width second comparison folds the branch away
 void LtcgMarkExtRefSyms(unsigned __int64 *refs, int count)
 {
     while (count) {
         tagSYMBOL *sym = (tagSYMBOL *)refs[--count];
-        if (sym->kind == 4 || sym->kind == 1) {
-            unsigned unrestricted = sym->kind == 4 ? (sym->typeInfo >> 22) & 1 : SSGetIsWpaNoRestrict(sym);
+        unsigned kind = sym->kind;
+        __assume(kind <= 255); // Keep the widened kind across both comparisons.
+        if (kind == 4 || kind == 1) {
+            unsigned unrestricted = (unsigned char)kind == 4 ? (sym->typeInfo >> 22) & 1 : SSGetIsWpaNoRestrict(sym);
             if (unrestricted)
                 sym = ModFindL2GlobDefSymByName(sym->name);
         }

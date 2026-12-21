@@ -123,14 +123,14 @@ tagSBV *SbvFindNode(tagBV *bv, tagSBV *node, unsigned long first)
     return 0;
 }
 
-// @ 0x10053c40 open inline: forcing SbvFindNode and block order leaves only reversed memory operands in the two halves of the intersection
+// @ 0x10053c40 forced 0,1,2,4,5,6,9,10,13,15,3,11,14,7,8,12; inline ?SbvFindNode@@YIPAUtagSBV@@PAUtagBV@@PAU1@K@Z yes; swap 8
 unsigned char SbvAnyCommon(tagBV *a, tagBV *b)
 {
     tagSBV *right = 0;
     if (a->head && b->head) {
         for (tagSBV *left = a->head; left; left = left->next) {
             right = SbvFindNode(b, right, left->firstBit);
-            if (right && (right->bits & left->bits))
+            if (right && (left->bits & right->bits))
                 return 1;
         }
     }

@@ -123,16 +123,19 @@ unsigned char __fastcall LoptIsLengthened(Tuple *t)
 unsigned char __fastcall GoptInstrDominates(Tuple *a, Tuple *b);
 Tuple *__fastcall ItfUseOrDefInRange(Tuple *a, Tuple *b, Tuple *c);
 
-// @ 0x1015a080 open layout: the original swaps the two operands in a late block and uses a different block order
+// @ 0x1015a080 forced 0,1,3,4,6,2,5
 unsigned char __fastcall LoptCombineInterf(Tuple *a, Tuple *b, Tuple *c)
 {
-    Tuple *x = b;
-    Tuple *y = c;
-    if (GoptInstrDominates(x, y)) {
-        Tuple *p = x->next;
-        if (p->next == y)
-            return 0;
-        Tuple *tmp = x; x = y; y = tmp;
+    Tuple *first, *last;
+    if (GoptInstrDominates(b, c)) {
+        first = b;
+        last = c;
+    } else {
+        first = c;
+        last = b;
     }
-    return ItfUseOrDefInRange(y, x, a) != 0;
+    Tuple *start = first->next->next;
+    if (start == last)
+        return 0;
+    return ItfUseOrDefInRange(start, last->field_18, a) != 0;
 }

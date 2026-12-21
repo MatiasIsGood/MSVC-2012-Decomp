@@ -2,7 +2,7 @@
 100f5dd0  open  other: the original reserves the last IfileCopyToBufferOrFile argument with push ecx instead of push 0
 100fd990  open  80% layout: the original keeps both eviction loops cold and reloads the mapped byte count and threshold on the path that skips files; this build hoists both loads before the policy branch
 101007e0  open  78% schedule: the original store is [edx+eax], this build uses [eax+edx]; reversing the pointer addition and swap:0 both leave the buffer in the base field
-10136150  open  91% regalloc: count and sym swap esi and edi; forcing both still leaves byte comparisons instead of movzx and dword comparisons
+10136150  open  94% regalloc: forcing count to esi and sym to edi leaves the repeated kind check in al; a full-width second comparison folds the branch away
 10194a90  open  58% other: the original reserves two stack slots (push ecx twice) and stores the g_103e7f7c
 101997d0  open  100% regalloc: the build loads sym->field_c into eax where the original reuses ecx (the
 101d16c0  open  regalloc: the original keeps `map` in ebx and needs no frame; the build spills it to [ebp-4]

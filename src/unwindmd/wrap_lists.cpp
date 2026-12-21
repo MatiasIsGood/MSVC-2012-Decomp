@@ -139,7 +139,7 @@ void UWAttachPogoSeparatedCodeChain(tagFUNC *func)
     root->region->children = chain;
 }
 
-// @ 0x10192be0 open 93% frame: head occupies eight bytes without the extra stack word; right and tail swap esi and edi
+// @ 0x10192be0 forced 0,5,1,2,3,4,8,9,10,11,6,7; frame align pad; reg right edi; reg tail esi
 template<class T>
 T *merge(T *left, T *right, int (__fastcall *compare)(T *, T *), T **last)
 {
@@ -158,7 +158,10 @@ T *merge(T *left, T *right, int (__fastcall *compare)(T *, T *), T **last)
             right = right->next;
         }
     }
-    tail->next = right ? right : left;
+    if (right)
+        tail->next = right;
+    else
+        tail->next = left;
     while (tail->next)
         tail = tail->next;
     *last = tail;
