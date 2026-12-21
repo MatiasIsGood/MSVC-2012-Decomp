@@ -10,6 +10,7 @@ p2dpc/noop0.cpp  ??$GenNoOp@$01@DPCCodeEmitter@@IAEHIABUptrInfo@@PAVTuple@@IW4BA
 p2dpc/gennoop.cpp  ??$GenNoOp@$02@DPCCodeEmitter@@IAEHIABUptrInfo@@PAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227d20  0,1,4,5,3,2,6,7
 p2dpc/noop0.cpp  ??$GenNoOp@$0A@@DPCCodeEmitter@@IAEHIABUptrInfo@@PAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227e90  0,1,4,3,2,5,6
 p2dpc/readwrite.cpp  ??$GenReadWrite@$00@DPCCodeEmitter@@IAEXHIABUptrInfo@@PAVTuple@@@Z  10227ef0  frame align pad; reg t edx
+p2dpc/genreadwrite.cpp  ??$GenReadWrite@$0A@@DPCCodeEmitter@@IAEXHIABUptrInfo@@PAVTuple@@@Z  10227f50  frame align pad
 p2dpc/sizecheck.cpp  ??$GenSizeCheck@$00@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227fd0  frame align pad
 p2dpc/sizecheck.cpp  ??$GenSizeCheck@$01@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10228070  frame align pad
 p2dpc/sizecheck.cpp  ??$GenSizeCheck@$02@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10228110  frame align pad
@@ -23,12 +24,15 @@ p2dpc/genarrayuse.cpp  ?GenArrayUse@DPCCodeEmitter@@IAEXPAUtagSYM@@IH@Z  1022d34
 p2dpc/helper.cpp  ?GenArrayUse@DPCCodeEmitter@@IAEXPAVTuple@@IH@Z  1022d3c0  frame align pad
 p2dpc/assignop.cpp  ?GenAssignmentOperator@DPCCodeEmitter@@IAEHPAVTuple@@@Z  1022d3e0  frame align pad
 p2dpc/base_reinterp.cpp  ?GenBaseTypeReinterpreter@DPCCodeEmitter@@IAEXW4BASE_TYPE_ID_TYPE@@@Z  1022d470  0,3,5,7,6,4,1,2,8; headmerge L4#1 off
+p2dpc/genfunc.cpp  ?GenConstBufferRead@DPCCodeEmitter@@IAEXPAVTuple@@@Z  1022f130  frame align pad
 p2dpc/rules.cpp  ?GenDisabledRules@HLSLEmitter@@AAEXXZ  1022f730  frame align pad
 p2dpc/gendouble.cpp  ?GenDoubleAssignRhs@DPCCodeEmitter@@IAEXPAVTuple@@@Z  1022f890  frame align pad
 p2dpc/arrays.cpp  ?GenDoubleUse@DPCCodeEmitter@@IAEXPAVTuple@@H@Z  1022f9c0  counts entry=1 fill; speed off
 p2dpc/reinterp.cpp  ?GenDstOprReinterpreter@DPCCodeEmitter@@IAEHPAVTuple@@@Z  1022f9f0  prio this first; reg this ebx; reg result edi; reg t178 eax; reg s15 ecx
 p2dpc/dwordoffset.cpp  ?GenDwordOffset@DPCCodeEmitter@@IAEXPAVTuple@@I@Z  1022fa50  frame align pad
+p2dpc/genfunc.cpp  ?GenFunc@DPCCodeEmitter@@QAEXXZ  102301d0  frame align pad; reg this edi
 p2dpc/physicalid.cpp  ?GenGetPhysicalId@DPCCodeEmitter@@IAEXPAVTuple@@@Z  102302e0  frame align pad
+p2dpc/gengrpvars.cpp  ?GenGroupVarsDecl@DPCCodeEmitter@@IAEXXZ  102303e0  0,3,5,8,9,10,11,6,4,7,1,2; frame align on; counts entry=1000 fill; speed off
 p2dpc/loop.cpp  ?GenLoopAnnotation@HLSLEmitter@@EAEXH@Z  10230cd0  frame align on
 p2dpc/mathincludes.cpp  ?GenMathIncludes@HLSLEmitter@@AAEXXZ  10230d50  frame align on; shrinkwrap off
 p2dpc/offset.cpp  ?GenOffset@DPCCodeEmitter@@IAEXPAVTuple@@I@Z  102316e0  frame align pad
@@ -51,4 +55,5 @@ p2dpc/points.cpp  ?TrackSym@PointsToAnalysis@@AAEXPAUtagSYM@@@Z  10237290  frame
 p2dpc/use.cpp  ?UseArray@DPCCodeEmitter@@KIHPAUtagSYM@@@Z  102372d0  prio _sym$1 first
 p2dpc/dword.cpp  ?UseDwordType@DPCCodeEmitter@@KIHVTupleType@@@Z  10237930  reg _low$1 ecx; reg _result$1 edx
 p2dpc/analyze.cpp  ?WalkMBAssignSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@0@Z  10237990  0,3,1,2,4,5; frame align on
+p2dpc/created3d.cpp  ?create_new_value@InitD3DCompilerHandle@@SIPAUD3DCompilerHandle@@XZ  1023af70  0,1,2,3,4,5,6,7
 p2dpc/newvalue.cpp  ?create_new_value@InitDpcmiHandle@@SIPAUDpcmiHandle@@XZ  1023afe0  0,1,2,3,4
