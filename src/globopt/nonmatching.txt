@@ -38,7 +38,7 @@
 1018eb30  open  other: the original rebuilds the min/max operands into a temporary and an indirect store with a frame-based saved pair; this build uses a different register allocation around MakeTmpReg and MakeIndir
 10192ca0  open  other: the original has a /GS cookie frame and an x87 fild/fadd sequence that the plain build does not emit
 10196680  open  other: the compiler here merges the second mask test and CSEs the s->sym load; the original keeps both
-10196ba0  open  layout: the original keeps a second b-base-type test block before the shared return; the build tail-merges it
+10196ba0  open  94% schedule: layout 0,1,13,2,3,6,7,12,8,9,10,4,5,11 restores both base-type checks but swaps the size masks and emits mov al,1 instead of xor eax,eax / inc eax
 1019b170  open  schedule: the build stores t to a stack home before the first QuerySideEffectHelper call; the original does not
 1019fbc0  open  regalloc: the original copies list to edx and keeps l in eax, next in ecx (loading next before item); forcing reg:*=eax plus a block order comes within a few bytes, not exact
 101a2780  open  layout: the original moves the 0x12/0xdf opcode test into a cold block; the build keeps it inline

@@ -6,7 +6,6 @@
 100467d0  open  regalloc: the original keeps the alignment result in esi across the allshl calls and returns it with mov eax,esi; every source form here keeps the result of the kind-6 path in eax and inverts the two bound branches
 100645c0  open  other: 150 bytes of this function live in the cold area and encode the VM-safe and x86-64 register-save rules with a chain of overlapping tests; this build covers the paths but with a different layout
 10064e40  open  layout: profiled; the preallocated-register and exception cases were moved cold.
-100b16f0  open  regalloc: the original saves the incoming ECX with push ecx / pop ecx around the whole body; every source form here keeps reg in esi and omits that pair
 100b2520  open  regalloc: the original keeps the tuple in edi, the shift result in esi and spills one to [ebp-4]; the build assigns the first two the other way round and needs no spill
 100c0550  open  layout: profiled; the rebuild of the register/op tuples and the rare copy path were moved cold.
 10142750  open  schedule: the original walks the two bit vectors and the destination list in one interleaved loop with the allocations in the cold area; this build keeps the three walks separate

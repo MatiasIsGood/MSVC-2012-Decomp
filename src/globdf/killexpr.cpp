@@ -12,16 +12,15 @@ struct tagSYM {
 
 void __fastcall GdfKillExprList(tagSYM *sym);
 
-extern __declspec(thread) unsigned char tls_0[0xdf00];
-#define DE4C (*(int *)(tls_0 + 0xde4c))
+extern __declspec(thread) int tls_de4c;
 
-// @ 0x10194d50 open frame: the original pushes ebx in the prologue and loads a->field_c after the call; this compiler either shrink-wraps the push after the early exit or hoists the load before the compare
+// @ 0x10194d50 forced 0,1,8,2,3,7~,4,5,6; shrinkwrap off
 void __fastcall GdfKillExpr(tagSYM *a, tagSYM *b)
 {
-    tagSYM *head = a->field_c;
-    if (a->field_50 == DE4C)
+    if (a->field_50 == tls_de4c)
         return;
     GdfKillExprList(a);
+    tagSYM *head = a->field_c;
     if (head != b) {
         for (tagSYM *s = head; s; s = s->field_10) {
             if (s == a)
