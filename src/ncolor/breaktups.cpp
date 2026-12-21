@@ -1,46 +1,68 @@
-// Breaking a tuple region at points where flow does not fall through.
-#include "fleet/tuple_s003.h"
-
-extern __declspec(thread) unsigned *tls_f650;
-extern __declspec(thread) void *tls_f64c[1];
-extern __declspec(thread) char *tls_f648;
-
-struct tagNCOLTUPRGN {
-    tagNCOLTUPRGN *next;                                // 0
-    tagNCOLTUPRGN *field_4;                             // 4
-    unsigned low;                                       // 8
-    unsigned high;                                      // c
+// build: ltcg
+// Split a tuple interval where adjacent blocks have no connecting edge.
+struct tagBLOCK;
+struct BlockNest {
+    BlockNest *next;
+    char pad_4[8];
+    tagBLOCK *nested;
 };
-struct Block { char pad[0x24]; unsigned field_24; };
-struct Entry { char pad[0x20]; unsigned value; };
+struct tagBLOCK {
+    char pad_0[0xc];
+    BlockNest *nests;
+};
+struct BlockData {
+    char pad_0[0x24];
+    unsigned start;
+    char pad_28[0xc];
+};
+struct AllocatorTls {
+    char pad_0[0xf648];
+    BlockData *data;
+    tagBLOCK **blocks;
+    unsigned *blockOf;
+};
+__declspec(thread) AllocatorTls tls_0;
+struct tagNCOLTUPRGN {
+    tagNCOLTUPRGN *next, *prev;
+    unsigned start, end;
+};
+char *getmem(unsigned, unsigned);
 
-extern "C" {
-    char __fastcall sub_10187420(void *, void *);                                           // NColBlIsSucc
-    char *__fastcall sub_10128440(unsigned, unsigned);                                      // getmem
+// Same as walks.cpp. The link sees that the successor survives the call.
+__declspec(noinline) int NColBlIsSucc(tagBLOCK *succ, tagBLOCK *block)
+{
+    for (BlockNest *edge = block->nests; edge; edge = edge->next)
+        if (edge->nested == succ)
+            return 1;
+    return 0;
 }
 
-// @ 0x10186fa0 open regalloc: the original keeps the tls block in a stack local, the low index in esi, the running block in edx and the byte stride in ebx, and allocates a new region with a cold call; this compiler assigns these to different registers and needs a different frame, and lays the profile-selected blocks out differently.
-void __fastcall NColBreakUpTups(tagNCOLTUPRGN *region)
+// @ 0x10186fa0 forced 0,8,1,2,6,7,3,5,4; shrinkwrap off; reg t273 edx
+void NColBreakUpTups(tagNCOLTUPRGN *region)
 {
-    unsigned lo = tls_f650[region->low];
-    unsigned hi = tls_f650[region->high];
+    unsigned lo = tls_0.blockOf[region->start];
+    unsigned end = region->end;
+    unsigned hi = tls_0.blockOf[end];
     if (lo == hi)
         return;
-    while (lo != hi) {
-        void *cur = tls_f64c[lo];
-        unsigned stride = (lo + 1) * 0x34;
-        void *next = tls_f64c[lo + 1];
-        if (sub_10187420(cur, next)) {
-            lo++;
-            continue;
+    tagBLOCK *block = tls_0.blocks[lo];
+    for (;;) {
+        tagBLOCK *next = tls_0.blocks[++lo];
+        if (!NColBlIsSucc(next, block)) {
+            tagNCOLTUPRGN *tail = (tagNCOLTUPRGN *)getmem(8, sizeof(tagNCOLTUPRGN));
+            unsigned start = tls_0.data[lo].start;
+            tail->start = start;
+            tail->end = end;
+            region->end = start - 1;
+            tail->next = region->next;
+            if (region->next)
+                region->next->prev = tail;
+            tail->prev = region;
+            region->next = tail;
+            region = tail;
         }
-        tagNCOLTUPRGN *n = (tagNCOLTUPRGN *)sub_10128440(0x10, 8);
-        n->field_4 = region;
-        n->low = ((Entry *)(tls_f648 + stride + 0x24))->value - 1;
-        n->high = region->high;
-        n->next = region->next;
-        region->next = n;
-        region->high = n->low;
-        lo++;
+        if (lo == hi)
+            break;
+        block = next;
     }
 }
