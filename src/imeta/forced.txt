@@ -21,6 +21,7 @@ imeta/imported_scopes.cpp  ?IMetaFindAssemblyByName@@YIPAUtagCILMETASCOPE@@PBGI@
 imeta/weak_name.cpp  ?IMetaFindAssemblyByWeakName@@YIPAUtagCILMETASCOPE@@PAGI@Z  1013d730  0,1,2,7,8,3,4,5,6,10,11/9; shrinkwrap off
 imeta/clr_hosts.cpp  ?GetCLRStrongName@Util@LegacyActivationShim@@YIJPAPAUICLRStrongName@@@Z  1013dc50  0,1,2,3,4,6,7,5
 imeta/holders.cpp  ?Lock@ZeroInitGlobalSpinLock@Util@LegacyActivationShim@@CIXAAPAV123@@Z  1013dd00  0,2,3,1
+imeta/activation_libraries.cpp  ?IMetaLoadALink@@YIXXZ  1013dd20  0,3,6,8,1,5,4,2,7; shrinkwrap off
 imeta/activation_libraries.cpp  ?LoadLibraryShim@LegacyActivationShim@@YIJPBG0PAXPAPAUHINSTANCE__@@@Z  1013dd90  0,1,2,3,5/4
 imeta/holders.cpp  ?Release@?$Holder@PAUICLRRuntimeInfo@@$1??$DoNothingHelper@PAUICLRRuntimeInfo@@@Util@LegacyActivationShim@@YIXAAPAU1@@Z$1??$ReleaseHelper@PAUICLRRuntimeInfo@@@23@YIX0@Z@Util@LegacyActivationShim@@QAEXXZ  1013de00  0,4/1,2,3
 imeta/holders.cpp  ?HasNewActivationAPIs@Util@LegacyActivationShim@@YI_NXZ  1013df60  0,2,1

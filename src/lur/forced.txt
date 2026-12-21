@@ -32,6 +32,7 @@ lur/small.cpp  ?LurTieDupToOriginal@@YIXPAVTuple@@0@Z  101730c0  0,4,1,2,3,5
 lur/copy.cpp  ?LurDeriveBottomOfCopy@@YIPAVTuple@@PAV1@@Z  10173130  0,2,1,3
 lur/exitlabel.cpp  ?LurDeriveExitLabel@@YIPAVTuple@@PAUtagLOOP@@@Z  10173140  0,6,7,8,9,10,1,5,2,3,4
 lur/worth.cpp  ?LurWorthGeneratingRemLoop@@YIHPAUtagLOOP@@@Z  10173230  0,1,3,4,5,2
+lur/blockmoves.cpp  ?LurGenerateBlockMoves@@YIHPAUtagLOOP@@@Z  10178380  0,1,4,6,2,3,5; reg t170 eax; frame align pad
 lur/initunroll.cpp  ?LurInitUnroll@@YIXPAUtagFUNC@@@Z  10178f40  0,2,1
 lur/interf_t111.cpp  ?LurIntermediateLoopInterfInfo@@YIXPAUtagLOOP@@@Z  101790b0  0,1,2,3,6,7,4,5~
 lur/visited_loop.cpp  ?LurClearVisited@@YIXPAUtagLOOP@@@Z  10191d30  0,1,3,4,5,6,2

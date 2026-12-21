@@ -6,7 +6,6 @@
 101b7520  open  95% regalloc: bv spilled instead of t; extra callee-saved push.
 101b7640  open  other: builds a chain of split globalregs with per-instruction gen/kill recomputation and liveness updates; source shape not yet found
 101b7860  open  other: spills a pseudo-register with a long sequence of liveness updates and block rewrites; source shape not yet found
-101b80e0  open  90% regalloc: change mask stays in a register through the edge walks
 101b82a0  open  other: corrects dead bits by walking defs and clearing masks across the function; source shape not yet found
 101b8620  open  other: builds gen/kill sets by walking instructions and propagating globalreg masks; source shape not yet found
 101b8890  open  other: hard last-use flagging not reconstructed.

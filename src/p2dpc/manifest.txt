@@ -31,6 +31,7 @@ p2dpc/basetype.cpp  ?GenBaseType@DPCCodeEmitter@@IAEXW4BASE_TYPE_ID_TYPE@@@Z  10
 p2dpc/symdecl.cpp  ?GenDeclFromBaseSym@DPCCodeEmitter@@IAEXPAUtagSYM@@@Z  1022f3e0
 p2dpc/defaulttype.cpp  ?GenDefaultPrimType@DPCCodeEmitter@@IAEXXZ  1022f710
 p2dpc/emit.cpp  ?GenGroupVarStorageClass@HLSLEmitter@@EAEXXZ  102303d0
+p2dpc/genintrinargs.cpp  ?GenIntrinArgs@DPCCodeEmitter@@IAEXPAVTuple@@H@Z  10230c40
 p2dpc/lvalue.cpp  ?GenLvalue@DPCCodeEmitter@@IAEXPAVTuple@@@Z  10230d10
 p2dpc/emit.cpp  ?GenMemResourceStoreComplete@DPCCodeEmitter@@IAEXXZ  102314f0
 p2dpc/symdecl.cpp  ?GenSideEffectsForSym@DPCCodeEmitter@@IAEXPAUtagSYM@@@Z  10232a60

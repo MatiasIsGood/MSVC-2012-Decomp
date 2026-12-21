@@ -1,5 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10064da0  open  82% regalloc: the aligned offset spills instead of staying in EBX and STls leaves EAX.
+10064da0  open  84% regalloc: the aligned offset spills instead of staying in EBX and STls leaves EAX.
 1006c270  open  other: register-class walks and save scheduling not reproduced byte-exactly
 1006caa0  open  76% layout: profiled placement of the two rare store blocks; induction variables stay in edi/ebx
 1006cef0  open  schedule: the two register-class loops and their TLS base loads are ordered differently

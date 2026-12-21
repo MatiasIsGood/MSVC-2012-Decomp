@@ -41,7 +41,6 @@
 10173250  open  layout: the build shares the two CopyUniqueList paths and reserves the wrong frame
 10173320  open  other: the tuple-construction sequence and its cold blocks
 10173b10  open  92% layout: the loop duplicates the null test at entry instead of jumping to the latch; assert moves to the end and gains an int3
-10178380  open  71% frame: whole body; with reg:t170=eax and layout:0,1,4,6,2,3,5 every instruction matches except a dead push ecx/pop ecx frame word in the original
 10178f90  open  other: the two symbol-flag clears and the recursive inner/outer walks are present, but the compiler's register and block placement differ
 1019b930  open  other: the SSA temporaries, Make* call sequence and cold
 101a0170  open  layout: the out-parameter order and shared success epilogues differ

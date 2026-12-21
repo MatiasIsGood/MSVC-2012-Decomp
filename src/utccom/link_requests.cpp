@@ -172,7 +172,7 @@ long __stdcall CC2::XObjFile2::PbDirectives(ILinkDataRO **out)
     }
 }
 
-// @ 0x101173f0 open 86% other: SEH filter at 0x102d26db is unpaired and the subtype branches share different output stores
+// @ 0x101173f0 open 81% other: SEH filter at 0x102d26db is unpaired and the subtype branches share different output stores
 long __stdcall CPublicSym::XPublicSym::SymType(SymKind *out)
 {
     __try {

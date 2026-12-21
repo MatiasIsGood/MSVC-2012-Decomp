@@ -1,4 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10138300  open  90% frame: the original reserves 0x14 bytes of frame for the 13-byte copy, this build 0x10;
-101383a0  open  93% layout: the original keeps the second loop and the two blocks that take a range of
+101383a0  layout  -
 1013aff0  open  frame: esi is saved only on growth and the pool argument is pushed before doubling capacity

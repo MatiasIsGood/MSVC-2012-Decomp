@@ -36,7 +36,6 @@
 102303e0  open  regalloc: original keeps this in ebx and walks a TLS list; this build uses different registers.
 10230460  open  other: opcode switch with string globals; exact method table not rebuilt
 102306f0  open  other: needs GenInterlockedMethodForInterface and the operand helpers
-10230c40  open  92% regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
 10230f40  open  other: needs the math-memory prolog helper calls and opcode tests
 10231380  open  regalloc: original keeps this in edi and tuple in ebx; this build uses different registers.
 10231510  open  81% regalloc: whole body; with reg:_this$1=edi every instruction after the first block matches; original computes &text into ecx before the second Append and only caches esi at resourceName
@@ -58,7 +57,6 @@
 10235be0  open  type: the nested TAddrOf* parameter's tag cannot be reproduced by a C++ declaration
 102368b0  open  other: needs FindDefSym and the exact opcode constants
 10236d50  open  other: needs the ID3D10Blob reflection calls and string globals
-10237030  open  83% layout: with FgBuildFlowGraphMinimal dead=1 only the null-fn branch differs; the original jumps to 0x102370e4 past the assert line load, while the TLS check jumps to 0x102370df
 102371c0  open  98% layout: with the order 0,1,2,3,4,7,8,9,10,5,6 forced only the prologue push of ebx differs (this build delays it into block 7, codegen.md Open)
 10237300  open  other: needs the thread-local symbol flags and their exact offsets
 10237ac0  open  92% frame: original aligns esp and spills the opcode above the saved registers
