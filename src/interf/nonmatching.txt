@@ -40,6 +40,6 @@
 101ac4a0  open  layout: the instruction set matches; the original keeps the bounds check at the top of the symbol loop (no rotated do-while with a leading jmp), branches on the flag with jne to the shared bit-set block, and leaves mov edx,num after the test; every source shape tried (switch, if chain in either order, while/for/do-while) keeps the rotation and the inverted branches
 101c9f90  open  other: the original allocates the bit vector with push 8/pop ecx and keeps the tree in ecx across calls; this build uses a direct argument and a different list cursor
 101cc630  open  93% regalloc: whole body (406B vs 411B); identical sub esp, 0x10 frame and logic except esi=0 hoisted above t1->dst check and ebx/edi swap across WalkAddSub
-101cc830  open  92% regalloc: whole body in ltcg with stand-in set_ipIsDeadStoreable (keeps push ecx); original loads kind/byte_24 into al before testing and saves bv before pushing esi
+101cc830  open  95% schedule: reg ok edx restores the early bv save but the fnSym spill precedes the ok spill and the side-effect exit skips the original xor/test
 101cce10  open  other: the two reference chains and the tuple walk are present, but the allocator keeps tls_index in ebx and spills the tuple where the original keeps the tuple in esi and reloads tls_index
 101ccf10  open  frame: the original reserves a dead second frame slot ([ebp-8]) that no source shape gives, and increments tls_ec48 one instruction earlier

@@ -1,6 +1,8 @@
 // build: /Oi
 #include "tuple.h"
 #include <string.h>
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 // RdrNewTupStack allocates seven words, including the two pending lists.
 struct tagTUPSTACK {
@@ -15,11 +17,12 @@ char *getmem(unsigned, unsigned);
 Tuple *RdrTupStackGen(tagTUPSTACK *, Tuple *);
 void RdrFreeTupStack(tagTUPSTACK *);
 
-// @ 0x100be320 open 79% frame: no spare stack word and the TLS free-list head is loaded once rather than tested in memory
+// @ 0x100be320 forced 0,1,3,2; frame align pad
 tagTUPSTACK *RdrNewTupStack()
 {
     tagTUPSTACK *stack;
     if (tls_108e8) {
+        _ReadWriteBarrier(); // Test the free list in memory before loading its head.
         stack = tls_108e8;
         tls_108e8 = stack->next;
         Tuple *head = stack->head;

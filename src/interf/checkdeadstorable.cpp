@@ -1,5 +1,7 @@
 // Check whether a function has no externally visible stores or calls, marking BottomUpInformation::ipIsDeadStoreable.
 // build: ltcg
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 struct tagBV;
 struct tagFUNC;
@@ -88,21 +90,23 @@ struct DeadStoreTls {
 };
 __declspec(thread) DeadStoreTls ds_itf_tls;
 
-// @ 0x101cc830 open 92% regalloc: whole body in ltcg with stand-in set_ipIsDeadStoreable (keeps push ecx); original loads kind/byte_24 into al before testing and saves bv before pushing esi
+// @ 0x101cc830 open 95% schedule: reg ok edx restores the early bv save but the fnSym spill precedes the ok spill and the side-effect exit skips the original xor/test
 void __fastcall ItfCheckForDeadStorable(tagFUNC *func, tagBV *bv)
 {
     DeadStoreFuncSym *fnSym = func->sym;
     DeadStoreTuple *t = func->flow->head->first;
     int ok = 1;
 
-    while (t && ok) {
+    while (t) {
         if (t->flags & 1) {
             if (t->opcode == 0x58d) {
                 do {
                     t = t->next;
                 } while (t->opcode != 0x58d);
             } else {
+                // Keep both byte loads separate from their tests.
                 unsigned char kind = t->kind;
+                _ReadWriteBarrier();
                 if (kind == 0xe) {
                     tagSYMBOL *fe = Tuple::GetCallFeSym((Tuple *)t);
                     if (!fe)
@@ -115,6 +119,7 @@ void __fastcall ItfCheckForDeadStorable(tagFUNC *func, tagBV *bv)
                     }
                 } else {
                     unsigned char isRet = t->byte_24;
+                    _ReadWriteBarrier();
                     if (!isRet) {
                         for (DeadStoreTuple *d = t->dst; d; d = d->next) {
                             unsigned int pas;

@@ -4,4 +4,5 @@ outline/finish.cpp  ?OtlFinish@@YIXXZ  101de690
 outline/blknest.cpp  ?OtlGetBlkNestNode@@YIPAUtagBLKNEST@@PAVTuple@@@Z  101de6e0
 outline/casts.cpp  ?OtlInsertProperArgumentCasts@@YIXPAUtagFUNC@@@Z  101de700
 outline/symbol.cpp  ?OtlReallocLocals@@YIXPAXPAUtagSYMBOL@@@Z  101df1d0
+outline/symwalknew.cpp  ?OtlSplitSymtabCallbackNew@@YIXPAUtagSYMWALKDATA@@@Z  101e0270
 outline/symwalk.cpp  ?OtlSplitSymtabCallbackOld@@YIXPAUtagSYMWALKDATA@@@Z  101e02d0

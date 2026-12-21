@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100be320  open  79% frame: no spare stack word and the TLS free-list head is loaded once rather than tested in memory
 10113480  open  96% frame: reserves 16 rather than 20 bytes and loads the old list before testing it
 10164be0  open  92% frame: eight rather than twelve bytes and reloads the arithmetic type from its local rather than through eax
 10177bd0  open  92% regalloc: whole body; compiler caches zero in ebx (push/pop ebx) instead of immediate 0 with a dead push/pop ecx frame slot

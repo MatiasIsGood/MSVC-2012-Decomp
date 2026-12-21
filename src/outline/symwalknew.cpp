@@ -1,5 +1,7 @@
 // Walk callback that marks symbols when rebuilding the split symbol table.
 #include "fleet/tuple_s062.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 #pragma pack(push, 1)
 struct NewSym {
@@ -29,7 +31,7 @@ struct tagSYMWALKDATA {
 };
 #pragma pack(pop)
 
-// @ 0x101e0270 open schedule: the original loads the 'other' byte into al then compares (mov al,[eax+0xc]; cmp al,3); the build folds it into one cmp byte [eax+0xc],3
+// @ 0x101e0270 exact
 void __fastcall OtlSplitSymtabCallbackNew(tagSYMWALKDATA *d)
 {
     NewSym *sym = *d->syms;
@@ -44,13 +46,16 @@ void __fastcall OtlSplitSymtabCallbackNew(tagSYMWALKDATA *d)
     NewOther *o = d->other;
     if (!o)
         return;
-    if (o->kind != 3)
+    unsigned char kind = o->kind;
+    _ReadWriteBarrier(); // Keep the byte load separate from the comparison.
+    if (kind != 3)
         return;
     s2->field_3b = 1;
     Tuple *t = d->tuple;
     if (t->opcode == 0x50d) {
         Tuple *use = Tuple::FindUse(t, 0);
-        if (use->kind == 0x12 && use->field_48 != 0xbb2)
-            s2->field_3c = 1;
+        if (use->kind == 0x12 && use->field_48 == 0xbb2)
+            return;
     }
+    s2->field_3c = 1;
 }

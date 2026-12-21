@@ -1,4 +1,6 @@
 #include "tuple.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern __declspec(thread) int tls_dd08;
 int CgiAllUsesCompareWithZero(Tuple *, int, int *);
@@ -31,16 +33,20 @@ unsigned __int64 CgiEstimateUnrolledCount(unsigned __int64 bytes, unsigned __int
     return count;
 }
 
-// @ 0x1014e820 open regalloc: the build compares kind in memory instead of using al and reloading the operand through ecx
+// @ 0x1014e820 forced 0,1,7,8,2,3,4,5,6
 int CgiCanReturnDifference(Tuple *value, int *result)
 {
     Tuple *use = Tuple::FindUse(value, 0);
     if (!use || use->opcode != 0x32)
         return 0;
-    Tuple *rhs = use->src->next;
-    if (rhs->kind != 7 || rhs->field_28 || rhs->field_2c)
+    Tuple *lhs = use->src;
+    unsigned char kind = lhs->next->kind;
+    _ReadWriteBarrier(); // Reload the right operand after the kind check.
+    if (kind != 7 || lhs->next->field_28 || lhs->next->field_2c)
         return 0;
-    if (!CgiAllUsesCompareWithZero(value, 0, result))
-        return 0;
-    return 1;
+    if (CgiAllUsesCompareWithZero(value, 0, result)) {
+        _ReadWriteBarrier(); // Preserve the branch rather than negating the call result.
+        return 1;
+    }
+    return 0;
 }

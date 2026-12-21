@@ -1,40 +1,71 @@
 // Attribute determination (pogocg.obj).
-// build: ltcg
-#include "pogocg.h"
+struct tagSYMBOL;
+struct tagCALLGRAPHNODE;
+struct PathInfo {
+    char field_0[8];
+    unsigned start;
+};
+struct AttributeEdge {
+    AttributeEdge *next;
+    char field_4[8];
+    tagCALLGRAPHNODE *node;
+    PathInfo *path;
+};
+#pragma pack(push, 1)
+struct tagCALLGRAPHNODE {
+    tagCALLGRAPHNODE *next;
+    tagSYMBOL *sym;
+    int field_8;
+    AttributeEdge *callees;
+    char field_10[0x34];
+    unsigned field_44;
+    char field_48[0x7f];
+    unsigned optStart, instStart, instructions;
+    char field_d3[0x14];
+    unsigned short flavor;
+    char field_e9[0x13];
+    unsigned flags;
+};
+#pragma pack(pop)
+class ValidateNoWorkerWrite;
+template<class T, class Policy> class AccessControlled { public: T value; };
+struct _iobuf;
+extern AccessControlled<int, ValidateNoWorkerWrite> PogoMasterFlag;
+extern AccessControlled<_iobuf *, ValidateNoWorkerWrite> PogoLogFile;
+extern AccessControlled<tagCALLGRAPHNODE *, ValidateNoWorkerWrite> CGnodes;
+extern tagCALLGRAPHNODE *g_103fa200;
+extern const char *const PogoProbeFlavorNames[];
+char *und_name_aux(tagSYMBOL *, int, int);
+int __cdecl PogoPrint(int, const char *, ...);
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
-// String constants of the original, referenced by their addresses.
-char g_1003c828[] = " External Pogo thunk for %s:%d";
-char g_1003c838[] = " %s probes";
-char g_1003c86c[] = " = %s";
-char g_100187a0[] = "\n";
-
-// @ 0x10208210 open schedule: compiler hoists cmp [PogoMasterFlag],1 before loading edge->info->sym (cmp is at +b in ours, +6 in original, 231 vs 233 bytes)
+// @ 0x10208210 exact
 void __fastcall PogoCgDetermineAttributes()
 {
-    tagCALLGRAPHCALLSITE *edge = (tagCALLGRAPHCALLSITE *)g_103fa200->callees;
-    tagSYMBOL *sym;
-    for (; edge; edge = edge->next) {
-        sym = (tagSYMBOL *)edge->field_8;
-        sym->field_c7 = *(unsigned *)((char *)sym->field_8+8);
+    for (AttributeEdge *edge = g_103fa200->callees; edge; edge = edge->next) {
+        tagCALLGRAPHNODE *node = edge->node;
+        unsigned start = edge->path->start;
+        node->optStart = start;
+        _ReadWriteBarrier(); // Store the path value before testing the profile mode.
         if (PogoMasterFlag.value == 1) {
-            unsigned f = sym->flags_ae >> 12 & 1;
+            unsigned f = node->flags >> 12 & 1;
             if (!f)
-                sym->field_cb = sym->field_c7;
-            unsigned char set = (f != 0);
-            *(unsigned short *)((char *)sym+0xe7) = set;
-            *(unsigned *)((char *)sym+0x44) = 0;
+                node->instStart = start;
+            node->flavor = (f != 0);
         }
+        edge->node->field_44 = 0;
     }
     if (PogoLogFile.value == 0) return;
     tagCALLGRAPHNODE *n = CGnodes.value;
     if (!n) return;
     for (; n; n = n->next) {
         char *name = (char *)und_name_aux(n->sym, 0, 1);
-        PogoPrint(0x86, g_1003c828, name, *(unsigned *)((char *)n+0xcf));
-        if (n->field_c7)
-            PogoPrint(0x86, g_1003c838, n->field_c7, n->field_cb);
+        PogoPrint(0x86, "%s (%d instrs)", name, n->instructions);
+        if (n->optStart)
+            PogoPrint(0x86, "; Start path val (opt) %u; Start path val (inst) %u", n->optStart, n->instStart);
         if (PogoMasterFlag.value == 1)
-            PogoPrint(0x86, g_1003c86c, PogoProbeFlavorNames[n->field_e7]);
-        PogoPrint(0x86, g_100187a0);
+            PogoPrint(0x86, "; %s probes", PogoProbeFlavorNames[n->flavor]);
+        PogoPrint(0x86, "\n");
     }
 }
