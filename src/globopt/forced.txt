@@ -30,6 +30,7 @@ globopt/sdsutosdmu.cpp  ?GoptChangeSDSUtoSDMU@@YIXPAUtagSYM@@@Z  1016c660  0,4,8
 globopt/init.cpp  ?GoptInitFunc@@YIXPAUtagFUNC@@@Z  10187d50  frame align pad
 globopt/dominates.cpp  ?GoptQuickInstrDominates@@YIEPAVTuple@@0@Z  1018eae0  0,1,2,3,4,8,5,6,7,9
 globopt/killaliases.cpp  ?GoptKillAliasesSym@@YIXPAUtagSYM@@@Z  1018ffa0  0,1,3,4,6,7,8,2,5; frame align pad
+globopt/copypropok.cpp  ?GoptSingleUseCopyPropOptimizeExprOk@@YIEPAVTuple@@PAUtagSYM@@@Z  10196680  0,2,10,11,3,4,5,6,12,14,15,7,8,9,13,1
 globopt/kill.cpp  ?GoptKillExprSym@@YIXPAUtagSYM@@@Z  1019d440  frame align pad
 globopt/walk.cpp  ?GoptWalkList@@YIPAVTuple@@PAPAUtagGOPTLIST@@@Z  1019fbc0  0,2,3,1
 globopt/list.cpp  ?GoptReplaceUse@@YIXPAUtagSYM@@PAVTuple@@1@Z  1019fe60  0,3,4,1,2,5,6
