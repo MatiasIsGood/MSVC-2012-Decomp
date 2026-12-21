@@ -25,7 +25,7 @@ unsigned __int64 CoffGetSymToken(void *item)
     return 0;
 }
 
-// @ 0x101b6600 open frame: the original has an 8-byte-aligned frame (push ebp / and esp,-8) around the loop
+// @ 0x101b6600 forced frame align on
 void* __fastcall CoffGetSym(unsigned* idx, unsigned* out)
 {
     for (;;) {

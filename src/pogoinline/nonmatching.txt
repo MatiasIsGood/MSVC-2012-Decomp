@@ -4,4 +4,3 @@
 10211320  open  schedule: /O1 merges the two list passes into one loop and spills the bv differently
 10211480  open  frame: /O1 rounds the FBVNEXTPOS local to a 0x10 or 0x18 frame, never 0x14; register order differs
 10211fd0  open  regalloc: /O1 omits the dead push/pop ecx in the prologue/epilogue
-10212010  open  regalloc: /O1 delays push esi and does not preserve ecx

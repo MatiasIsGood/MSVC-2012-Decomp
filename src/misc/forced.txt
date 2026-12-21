@@ -4,6 +4,7 @@ misc/buildquestion.cpp  ?BuildQuestion@@YIPAVTuple@@PAUtagFUNC@@PAV1@H@Z  1004e3
 misc/buildtuples.cpp  ?MscQuestionSkipDuringWalk@@YI_NPAVTuple@@@Z  1004e6c0  0,1,2,4,3,6,7,5
 misc/queries.cpp  ?MscInitializerOptsAreAllowed@@YIHPAUtagFUNC@@@Z  1004eeb0  0,1,5,6,2,3,4
 misc/tree_compression.cpp  ?SsrTreeCompressTree@@YIPAUtagSSRTREE@@PAU1@PAUtagBV@@W4tagMEMPOOL@@@Z  10050da0  0,1,15,2,3,14,4,6,7,13,5,8,12,9,11,10
+misc/ssrtree.cpp  ?SsrTreePopulateBvSyms@@YIXPAUtagSSRTREE@@PAUtagBV@@@Z  10050e90  0,5,1,2,3,4~; frame align on
 misc/sort_segments.cpp  ?MscAddToSegment@@YIXPAUtagSYMBOL@@@Z  10064cb0  frame align pad
 misc/dom_walk.cpp  ?MscDeriveDomTree@@YIXPAUtagBLOCK@@PAPAU1@1H@Z  10072260  0,1,2,5,7,11,8,9,10,12,3,4,6
 misc/properties.cpp  ?MscCheckNoReturn@@YIXPAUtagFUNC@@@Z  10084fd0  0,2,1
@@ -22,6 +23,7 @@ misc/leaf_checks.cpp  ?MscCheckSymSizeConstraint@@YIHPAVTuple@@0PAH@Z  100ccf40 
 misc/queries.cpp  ?MscCanReorderParams@@YIHPAUtagSYMBOL@@@Z  100ceab0  0,3/1,2
 misc/guarded_constants.cpp  ?MscIsXmmConst@@YIPAUtagSYMBOL@@PAU1@PATtagXMMVALTYPE@@@Z  100f4f00  0,3,1,2,5,6,7,8,9,13,4,10,11,12; frame align pad; conv ??0AutoReadLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 misc/round_real.cpp  ?MscRoundFloatToSize@@YIXPAVTuple@@@Z  100f5150  0,2,3,4,1; frame align pad
+misc/find_float.cpp  ?MscFindFloatConst@@YIPAUtagSYM@@PAUs_realt@@H@Z  100f51a0  0,4,5,1,2,3,6,8,9,10,11,7; conv ??0AutoReadLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3
 misc/warning_state.cpp  ?MscProcessWarnings@@YIXPAUwarning_struct@@@Z  100fa2f0  0,1,2,4,5,6,7,3; shrinkwrap off
 misc/numactualparameters.cpp  ?MscNumActualParameters@@YIHPAVTuple@@@Z  10107080  0,7,1,2,3,5,6,8,4~
 misc/constant_lists.cpp  ?MscFindFloatValue@@YIPAUs_realt@@PAUtagSYMBOL@@HJ@Z  10119620  0,1,2,6,7,3,4,5
@@ -54,6 +56,7 @@ misc/hoistintrin.cpp  ?MscHoistIntrinTuple@@YIHPAVTuple@@@Z  1018f3c0  0,1,2,5,6
 misc/leaf_checks.cpp  ?MscReplaceLeafsForLVO@@YIHPAVTuple@@PAUtagSYM@@1@Z  10193380  0,1,3,4,5,7,8,2,6
 misc/warning_state.cpp  ?MscSetSkipLinenumber@@YIXPAUtagFUNC@@@Z  10198a10  frame align pad
 misc/runtime.cpp  ?MscCreateIsaAvailableSymbol@@YIXXZ  1019ce40  frame align pad
+misc/runtime.cpp  ?MscCreateGlobalSecurityCookie@@YIXXZ  1019ce60  frame align on
 misc/rvo.cpp  ?MscIsConstructorForRVO@@YIHPAVTuple@@PAUtagSYM@@@Z  1019ff60  0,11,12,1,2,3,4,5,6,8,9,10,7; reg def eax
 misc/parameters.cpp  ?MscStructParam@@YIXPAUtagFUNC@@PAVTuple@@@Z  1019ffd0  0,2,1
 misc/tree_insert.cpp  ?SsrTreeAddSymToTree@@YIPAUtagSSRTREE@@PAU1@PAUtagBV@@PAUtagSYMBOL@@W4tagMEMPOOL@@@Z  101a4070  0,2,7,1,3,4,5,6

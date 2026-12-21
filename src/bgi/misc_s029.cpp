@@ -47,23 +47,6 @@ const char *__fastcall _GetWrapperName(char *a, const char *b)
     return dst;
 }
 
-// @ 0x101c6c50 open other: the original wraps the hash lookup/insert in an AutoWriteLock over global_symtab_lock and calls Release on the lock; the build has no lock and an 8-byte-aligned stack frame
-tagSYMBOL *__fastcall GetWrapper(const char *name)
-{
-    tagSYMBOL *sym = (tagSYMBOL *)StringHashGet((struct _tag_StringHashTable *)g_103e7994, name);
-    if (sym)
-        return sym;
-    char *copy = pstrdup(name, 4);
-    sym = newsym(4, 4);
-    SSSetKey(sym, newkey());
-    sym->flags_3b = sym->flags_3b & 0xfffffe87 | 0x87;
-    sym->name = copy;
-    sym = symadd(sym, 0);
-    to_be_emitted(sym, (sym->b36 >> 5) & 1);
-    StringHashPut((struct _tag_StringHashTable *)g_103e7994, copy, sym);
-    return sym;
-}
-
 // @ 0x101c6bb0 open other: the original copies the name with strcpy_s into getmem memory and computes an 8-byte-aligned symbol size from a4; the build passes the name directly to newnametabwithname
 tagSYMBOL *__fastcall CreateInitializerSymbol(char *name, tagSYMBOL *sym, long a3, unsigned char a4)
 {

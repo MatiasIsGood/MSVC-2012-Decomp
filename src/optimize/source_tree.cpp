@@ -36,7 +36,7 @@ void OptChangeSrcType(Tuple *src, TupleType type)
         Tuple::ChangeLeafType(src, type);
 }
 
-// @ 0x101aed70 open 68% frame: no eight-byte stack alignment or local word; non-leaf path falls through
+// @ 0x101aed70 forced 0,2,3,1; frame align on
 Tuple *OptDupPureTree(Tuple *tree)
 {
     Tuple *copy = Tuple::Copy(tree, Pool0);
