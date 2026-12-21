@@ -1,13 +1,12 @@
 #include "p2dpc.h"
 
-// @ 0x10226a00 open regalloc: frame 0x30 vs 0x34; otherwise identical structure.
+// @ 0x10226a00 forced frame align pad
 template <class T>
 void __thiscall DPCCodeEmitter::TextBuffer::Append(T v)
 {
     std::streampos oldPos = streamObj.tellp();
     streamObj << v;
-    std::streampos newPos = streamObj.tellp();
-    int delta = (int)(newPos - oldPos);
+    int delta = (int)(streamObj.tellp() - oldPos);
     int saved = field_b0;
     field_b8 += delta;
     field_b4 = saved;
