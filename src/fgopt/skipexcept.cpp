@@ -1,23 +1,18 @@
-// Skipping exception-handling blocks.
+// Skip an exception region and its second boundary when the first is a 0x573 marker.
 #include "fleet/tuple_s012.h"
 
-// @ 0x101c2780 open other: the build merges the two similar search loops into one
-Tuple *__fastcall FgSkipExceptBlock(Tuple *a)
+// @ 0x101c2780 forced 0,1,2,3,4,6,7,8,9,10,11,5; reg start esi; reg end ecx; reg id edx
+Tuple *__fastcall FgSkipExceptBlock(Tuple *start)
 {
-    Tuple *t = a->next;
-    while (t->kind == 0x14) {
-        if (t->field_3c == a->field_3c)
-            return t;
-        t = t->next;
-    }
-    if (t->opcode != 0x573)
-        return t;
-    Tuple *p = t->next;
-    int id = a->field_3c;
-    while (p->kind == 0x14) {
-        if (p->field_3c == id)
-            return (Tuple *)id;
-        p = p->next;
-    }
-    return p;
+    Tuple *boundary = start->next;
+    while (boundary->kind != 0x14 || boundary->field_3c != start->field_3c)
+        boundary = boundary->next;
+    if (boundary->opcode != 0x573)
+        return boundary;
+
+    Tuple *end = boundary->next;
+    int id = start->field_3c;
+    while (end->kind != 0x14 || end->field_3c != id)
+        end = end->next;
+    return end;
 }

@@ -8,9 +8,8 @@
 10049be0  open  layout: the PGO copies of the arc's pogo fields are cold blocks in the original; the build keeps them inline, and its stack slots and register assignment differ
 1004b190  open  regalloc: the build keeps oldNext in a stack slot and uses different registers
 1006ebd0  open  inline: the original inlines a variable-size memcpy as rep movsd and profile-places its cold blocks; this build emits a memcpy call and keeps source order
-1006f5c0  open  layout: the original places the changed-flag path and the bit-and paths in cold blocks; the build emits them in line with different stack slots
 1006f750  open  other: the build drops the dead stack arguments passed around BvAllocPbv
-100839d0  open  other: the build keeps the bit-vector iterator in registers and merges the two cold FgFindBlock paths; the original walks [ebp-0x10] and uses [ebp-0x24] for FbvNextEx
+100839d0  open  87% layout: rare lookup and linear search blocks are separated
 10085e60  open  other: the build folds the two bit-vector creation paths into one and iterates the block chain with a bottom test; the original's [ebp-0xc]/[ebp-4] worklist and the FbvAnd cold path are present
 100b2b10  open  layout: the original places the flag-setting and NB-ref blocks after the loop; the build emits them in path order
 100b4840  open  87% frame: no EBP frame or push ecx/leave; the cold isBranch tests and the shared epilogue are placed differently.
@@ -21,13 +20,14 @@
 100b7280  open  layout: the original moves the PGO field copy and the fresh-arc allocation into cold blocks and uses six stack words; the build keeps both inline
 101070e0  open  other: the build drops the dead ecx push and folds the kind dispatch differently; the TLS line stores and the FgAddArc/FgSplitBlock paths are present but placed differently
 10108620  open  layout: the original moves the tls != 0 branch and both delete calls into cold blocks; the build keeps them inline and assigns the two loops to different registers
+101068b0  open  other: the build merges the two node-allocation paths and the cold Pogo hook is reached directly; the original keeps [ebp-8]/[ebp-4] and two separate allocation blocks
+101070e0  open  92% layout: uncommon instruction checks are in a separate cold range
 10108be0  open  layout: the original puts the symbol-reference test and both pogo checks in cold blocks; the build keeps them inline and uses one stack word fewer
-101094f0  open  other: the build allocates the two bit vectors in a different order and keeps the dominator set in registers instead of [ebp-4]; the FgComputeDominatorsGraph call and the set-bit loops are present
-101096a0  open  other: the build merges the two bit-vector intersection loops and keeps the worklist in registers; the original has a top-tested outer loop with [ebp-0xc] state
+101094f0  open  92% layout: vector allocation and fill loops have different placement
+101096a0  open  89% regalloc: pointer spills across the two-predecessor intersection
 101099a0  open  other: the build merges the arc allocation into one helper and decodes the opcode dispatch with a jump table in a different order; the original keeps [ebp-8]/[ebp-4] state and has two distinct cold FgAddArc allocation paths
 1010b950  open  88% layout: 0,1,2,3,4,5,7/6 splits the overflow path; its 16 bytes at 0x1029b982 are assigned to FgNumberBlocksDFO
 1011b380  open  88% regalloc: esi saved after empty graph check and reused as TLS base instead of edx
-10157110  open  layout: the original splits the rebuild and mask loops into cold blocks and uses three stack words; the build keeps them inline
 1016bfb0  open  layout: most of the opcode tests live in the original's cold blocks; the build keeps them in the main line
 1016c070  open  other: the build keeps the two interference lists in registers and merges the two DAG-node passes; the original uses [ebp-0x14]/[ebp-0x10] and separate loops
 10178800  open  95% layout: backward scans and the separate source and destination chains
@@ -35,4 +35,4 @@
 10178ac0  open  layout: the original keeps the count block and the getmem path out of line; the build emits them inline with two stack words
 101ab930  open  layout: the original's arc-rewiring cases live in cold blocks; the build keeps them in the main line
 101abaa0  open  layout: the original moves the opcode-0x54d and cold FindPrev paths out of line; the build keeps them inline with different live ranges
-101c20a0  open  other: not attempted; 418-byte function with ten distinct helpers
+101c20a0  open  92% frame: the scope walk saves 0x14 local bytes instead of 0x1c
