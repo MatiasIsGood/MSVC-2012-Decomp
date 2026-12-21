@@ -5,8 +5,8 @@ p2dpc/allocate.cpp  ??$AllocateArray@$07G@@YIPAGI@Z  10226920  order 0 3 < 2
 p2dpc/append.cpp  ??$Append@K@TextBuffer@DPCCodeEmitter@@QAEXK@Z  10226a70  frame align pad
 p2dpc/noop.cpp  ??$GenNoOp@$00@DPCCodeEmitter@@IAEHIABUptrInfo@@PAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227c70  reg t167 ecx
 p2dpc/gennoop.cpp  ??$GenNoOp@$02@DPCCodeEmitter@@IAEHIABUptrInfo@@PAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227d20  0,1,4,5,3,2,6,7
-p2dpc/sizecheck.cpp  ??$GenSizeCheck@$00@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227fd0  frame align pad
 p2dpc/readwrite.cpp  ??$GenReadWrite@$00@DPCCodeEmitter@@IAEXHIABUptrInfo@@PAVTuple@@@Z  10227ef0  frame align pad; reg t edx
+p2dpc/sizecheck.cpp  ??$GenSizeCheck@$00@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227fd0  frame align pad
 p2dpc/sizecheck.cpp  ??$GenSizeCheck@$0A@@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10228260  frame align pad
 p2dpc/textbufctor.cpp  ??0TextBuffer@DPCCodeEmitter@@QAE@XZ  1022a080  frame align pad; conv ??0?$basic_stringstream@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@QAE@H@Z dead=1,2
 p2dpc/compiler_handles.cpp  ??B?$SingletonPtr@PAUD3DCompilerHandle@@$E?global_symtab_lock@@3PAVrwlock@@AUInitD3DCompilerHandle@@@@QAEPAUD3DCompilerHandle@@XZ  1022a890  frame align on; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
