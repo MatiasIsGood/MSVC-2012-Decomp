@@ -1,14 +1,17 @@
 #include "storage.h"
+#include <intrin.h>
+#pragma intrinsic(_ReadWriteBarrier)
 
 tagSBV *SbvGetOrAddNode(tagBV *, unsigned long);
 tagSBV *SbvGetNode(tagBV *, unsigned long);
 void SbvFreeNode(tagBV *, tagSBV *);
 
-// @ 0x10055410 open 79% frame: two stack words instead of three, spilling the low mask rather than both halves of the old word
+// @ 0x10055410 open 82% schedule: the two old halves spill before the mask loads and the epilogue uses two stack words
 unsigned char SbvTestAndSetBit(tagBV *bv, unsigned long bit)
 {
     tagSBV *node = SbvGetOrAddNode(bv, bit);
     BitWord old = node->bits;
+    _ReadWriteBarrier();
     BitWord mask = BIT_masks[bit & 63];
     node->bits = old | mask;
     if (old & mask)

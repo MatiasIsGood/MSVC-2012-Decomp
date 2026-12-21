@@ -1,6 +1,9 @@
 // Whether a load of a spilled candidate can be replaced by computing its value again: the instruction that defined it
 // is repeated at the load, so everything it reads has to be in the same register there as at the definition.
 #include <string.h>
+#pragma intrinsic(memset)
+#include <intrin.h>
+#pragma intrinsic(_ReadWriteBarrier)
 #include "tuple.h"
 
 struct SymHome {
@@ -28,7 +31,7 @@ struct tagNCOLLOAD {
     unsigned char flags;                            // 0x1c
 };
 enum {
-    LOAD_AT_BLOCK = 1,                              // at the start of a block (tls_f648[block].firstPosition)
+    LOAD_AT_BLOCK = 1,                              // at the start of a block (tls_0.blocks[block].firstPosition)
     LOAD_2 = 2,
     LOAD_8 = 8,
     LOAD_10 = 0x10,
@@ -68,13 +71,23 @@ struct FuncInfo {
 enum { FUNC_HAS_EH = 0x800000, FUNC_HAS_SEH = 0x4000000 };
 enum { OP_114 = 0x114, KIND_MEM = 2, KIND_5 = 5, KIND_6 = 6 };
 
-extern __declspec(thread) tagNCOLLIFETIME *tls_f640; // one per candidate
-extern __declspec(thread) BlockData *tls_f648;
-extern __declspec(thread) Tuple **tls_f654;         // the tuple at a position
-extern __declspec(thread) FuncInfo *tls_dccc;
-extern __declspec(thread) tagREGION *tls_113f8;
-extern __declspec(thread) int tls_dd08;             // optimise for speed
-extern __declspec(thread) unsigned *tls_f674;       // the loop depth at a position
+struct ColorThread {
+    char pad_0[0xdccc];
+    FuncInfo *function;
+    char pad_dcd0[0xdd08 - 0xdcd0];
+    int speed;
+    char pad_dd0c[0xf640 - 0xdd0c];
+    tagNCOLLIFETIME *candidates;
+    char pad_f644[4];
+    BlockData *blocks;
+    char pad_f64c[8];
+    Tuple **tuples;
+    char pad_f658[0x1c];
+    unsigned *depth;
+    char pad_f678[0x113f8 - 0xf678];
+    tagREGION *region;
+};
+extern __declspec(thread) ColorThread tls_0;
 
 tagSYM *NColGetPhysregAssignedAtAppear(unsigned, tagNCOLLIFETIME *);
 int NColInSpillRange(tagSYM *, unsigned);
@@ -88,40 +101,51 @@ void NColFoldAwayRegion(tagNCOLREGION *, tagNCOLLIFETIME *, Tuple *);
 unsigned char SbvTestBit(tagBV *, unsigned long);
 int NColCanRecalc(tagNCOLLIFETIME *, unsigned);
 
-#define CANDIDATE(sym) (&tls_f640[(sym)->home->candidate])
+#define CANDIDATE(sym) (&tls_0.candidates[(sym)->home->candidate])
 // The register has the operand's size.
-#define SAME_SIZE(op, reg) (!(((op)->type.bits ^ (reg)->type) & 0xfff))
+#define SAME_SIZE(op, reg) (!((unsigned short)((op)->type.bits ^ (reg)->type) & 0xfff))
+
+// Keep the second test conditional. The original reads the flags separately.
+static __forceinline int hasEH(FuncInfo *func)
+{
+    _ReadWriteBarrier();
+    return (func->flags & FUNC_HAS_EH) != 0;
+}
 
 // life: the spilled candidate; load: the load to replace; def: the position of the definition to repeat.
-// @ 0x100c7640 open 74% layout: whole body; the original tests the two exception flags one at a time and places the try-region check and the defsTracked case out of line (a replayed profile, counts entry=1000 fill, brings it to 626 bytes against 648)
+// @ 0x100c7640 open 87% regalloc: TLS stays in one register through the exception checks and the block-entry search saves a different cursor
 int NColLoadCanBeRecalcd(tagNCOLLIFETIME *life, tagNCOLLOAD *load, unsigned def)
 {
     int defsTracked = 0;
     if (!(load->flags & (LOAD_AT_BLOCK | LOAD_8))) {
-        Tuple *at = tls_f654[load->position];
+        Tuple *at = tls_0.tuples[load->position];
         if (at->flags & TUPLE_IS_INSTR) {
             Tuple *dst = at->dst;
             if (dst && dst->kind == KIND_REG && !dst->reg && (CANDIDATE(dst->sym)->flags & LIFE_FLAG_2))
                 defsTracked = 1;
         }
     }
-    Tuple *t = tls_f654[def];
-    if ((tls_dccc->flags & FUNC_HAS_SEH) || (tls_dccc->flags & FUNC_HAS_EH)) {
+    Tuple *t = tls_0.tuples[def];
+    FuncInfo *func = tls_0.function;
+    if ((func->flags & FUNC_HAS_SEH) || hasEH(func)) {
         // with exception handling the load and the definition have to be in the same try region
         if (t->opcode != OP_114) {
             Tuple *src = t->src;
             if (src) {
                 unsigned char kind = src->kind;
-                if (kind == KIND_MEM || kind == KIND_5 || kind == KIND_6) {
-                    tagREGION *region = MscGetNearestEnclosingTryRegion(t, tls_113f8);
-                    if (region && MscGetNearestEnclosingTryRegion(tls_f654[load->position], tls_113f8) != region)
+                // The mask test uses the low five bits of the shift count.
+                // A separate comparison for kind 6 follows the mask in the original.
+                if (kind == KIND_MEM || ((1u << (kind & 31)) & ((1u << KIND_5) | (1u << KIND_6))) || kind == KIND_6) {
+                    tagREGION *region = MscGetNearestEnclosingTryRegion(t, tls_0.region);
+                    if (region && MscGetNearestEnclosingTryRegion(tls_0.tuples[load->position], tls_0.region) != region)
                         return 0;
                 }
             }
         }
     }
+    Tuple *src = t->src;
     unsigned position = load->position;
-    for (Tuple *src = t->src; src; src = src->next) {
+    for (; src; src = src->next) {
         if (src->kind != KIND_REG)
             continue;
         if (defsTracked)
@@ -136,15 +160,18 @@ int NColLoadCanBeRecalcd(tagNCOLLIFETIME *life, tagNCOLLOAD *load, unsigned def)
             tagSYM *reg = NColGetPhysregAssignedAtAppear(position, candidate);
             if (!reg || !SAME_SIZE(src, reg))
                 return 0;
-            unsigned start = tls_f648[load->block].firstPosition;
+            unsigned start = tls_0.blocks[load->block].firstPosition;
             if (NColGetPhysregAssignedAtAppear(start, candidate) != reg)
                 return 0;
             if (NColInSpillRange(reg, position) || NColInSpillRange(reg, start))
                 return 0;
             continue;
         }
+        // Preserve the separate flag tests on the non-block path.
+        _ReadWriteBarrier();
         if (load->flags & LOAD_8)
             return 0;
+        _ReadWriteBarrier();
         if ((load->flags & LOAD_2) && NColHasLoadAtPoint(candidate, position))
             return 0;
         tagSYM *reg = NColGetPhysregAssignedAtAppear(position, candidate);
@@ -159,18 +186,19 @@ int NColLoadCanBeRecalcd(tagNCOLLIFETIME *life, tagNCOLLOAD *load, unsigned def)
 }
 
 // The weight of a point: 1 << its loop depth.
-#define WEIGHT(position) (1u << tls_f674[position])
+#define WEIGHT(position) (1u << (tls_0.depth[position] & 31))
 
 // For each region of a spilled candidate with one definition: repeat the definition at every use instead of loading
 // the value, when every use can take it (NColLoadCanBeRecalcd) and the uses weigh no more than the loads they replace.
-// @ 0x100ca6f0 open 87% layout: whole body; the original has the 8-aligned frame (and esp, -8, frame align on), puts the size-mode count and the noFold test in its cold area, and enters the loop at its test
+// @ 0x100ca6f0 open 90% frame: ordinary build lacks the 8-byte alignment and cold noFold and size loops
 void NColFoldRecalcs(tagNCOLLIFETIME *life)
 {
+    tagNCOLREGION *region = life->regions;
     tagNCOLLOAD load;
     memset(&load, 0, sizeof load);
     tagSYM *sym = life->sym;
     tagBV *noFold = life->field_24;
-    for (tagNCOLREGION *region = life->regions; region; region = region->next) {
+    for (; region; region = region->next) {
         if (!region->field_1c)
             continue;
         unsigned def;
@@ -192,12 +220,12 @@ void NColFoldRecalcs(tagNCOLLIFETIME *life)
             if (!NColMdIsFoldableDef(defTuple))
                 continue;
         } else {
+            def = region->defs->position;
             if (region->defs->next)
                 continue;
-            def = region->defs->position;
             if (region->loads || SbvTestBit(life->field_20, def))
                 continue;
-            defTuple = tls_f654[def];
+            defTuple = tls_0.tuples[def];
             if (!NColMdIsFoldableDef(defTuple) || !NColCanRecalc(life, def))
                 continue;
         }
@@ -206,7 +234,7 @@ void NColFoldRecalcs(tagNCOLLIFETIME *life)
             unsigned position = use->position;
             if (noFold && SbvTestBit(noFold, position))
                 break;
-            if (NColMdNoFoldBenefit(tls_f654[position], defTuple, sym, 0) == 0x7fffffff)
+            if (NColMdNoFoldBenefit(tls_0.tuples[position], defTuple, sym, 0) == 0x7fffffff)
                 break;
             load.position = position;
             if (!NColLoadCanBeRecalcd(life, &load, def))
@@ -217,7 +245,7 @@ void NColFoldRecalcs(tagNCOLLIFETIME *life)
         // what the loads cost against what computing again at every use costs: by count when optimising for size,
         // weighted by loop depth for speed
         unsigned loads = 0, uses = 0;
-        if (tls_dd08) {
+        if (tls_0.speed) {
             if (region->defs)
                 loads = WEIGHT(def);
             else
@@ -238,7 +266,7 @@ void NColFoldRecalcs(tagNCOLLIFETIME *life)
             continue;
         for (tagNCOLLOAD *l = region->loads; l; l = l->next)
             if (!(l->flags & (LOAD_AT_BLOCK | LOAD_2 | LOAD_8)))
-                NColRemoveDummyComponentUses(tls_f654[l->position], defTuple, l->position);
+                NColRemoveDummyComponentUses(tls_0.tuples[l->position], defTuple, l->position);
         NColFoldAwayRegion(region, life, defTuple);
         region->loads = 0;
         region->field_1c = 0;

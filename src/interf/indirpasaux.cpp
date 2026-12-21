@@ -1,89 +1,95 @@
-// Indirect points-to sets for a dereference operand (interf.obj).
-#include "internal.h"
-
-struct tagBLOCK;
-struct tagPAS;
-
-extern __declspec(thread) int tls_index;
-extern __declspec(thread) tagSYM *tls_ec58;
-extern __declspec(thread) tagSYM *tls_ec5c;
-extern __declspec(thread) unsigned tls_ec48;
-extern __declspec(thread) int *tls_ebfc;
-
-struct DefPair {
-    tagBV *field_0;
-    tagSYM *field_4;
-    int field_8;
+// Recover the dereference index through a defining expression. A unique
+// alias goes through the array-index path. A unique user can be tracked
+// the same way as an operand without a defining expression.
+#include "tuple.h"
+struct tagPASRDLIST;
+struct tagPASINFO {
+    char pad_0[8];
+    tagPASRDLIST *pairs;
+    char pad_c[8];
 };
+struct tagSYM {
+    unsigned field_0;
+    tagSYMBOL *fe;
+    unsigned char kind;
+    unsigned char flags;
+    char pad_a[14];
+    Tuple *def;
+    char pad_1c[24];
+    tagSYM *next;
+    tagPASINFO *info;
+    char pad_3c[40];
+};
+struct IndirState {
+    char pad_0[0xec48];
+    unsigned count;
+    char pad_ec4c[12];
+    tagSYM *symbols;
+    tagSYM *shared;
+};
+extern __declspec(thread) IndirState tls_0;
 
-char *__fastcall getmem(unsigned pool, unsigned size);
-tagSYM *__fastcall GetSymsAliased(tagSYM *sym, int *out);
-int __fastcall GetUserVarsAux(tagSYM *sym, tagBV *bv, int *result, int *count, int *out);
-unsigned __fastcall GetDerefIndex(tagSYM *sym, tagSYM *base, tagBV *bv, unsigned index, int flag, int *out);
-unsigned __fastcall SSGetPASIndex(tagSYM *sym);
-unsigned __fastcall ComputeArrayIndexValue(tagSYM *sym, unsigned index);
-void __fastcall ItfMarkParamDeref(tagSYM *sym);
-void __fastcall ProcessOprGoingGlobal(Tuple *t, tagBV *bv);
-void __fastcall ItfSetSymNum(tagSYM *sym);
-tagPAS *__fastcall AddToPas(tagPAS *pas, tagSYM *sym, int flag);
+char *getmem(unsigned, unsigned);
+int GetSymsAliased(tagSYM *, tagSYM **, int);
+int GetUserVarsAux(tagSYM *, tagBV *, tagSYM **, tagBV **, int *);
+unsigned GetDerefIndex(tagSYM *, tagBV *, tagBV *, tagBLOCK *, int, int *);
+unsigned SSGetPASIndex(tagSYMBOL *);
+void ComputeArrayIndexValue(tagSYM *, unsigned, tagBV *, tagBLOCK *);
+void ItfMarkParamDeref(tagSYM *);
+void ProcessOprGoingGlobal(Tuple *, tagBV *);
+void ItfSetSymNum(tagSYM *, unsigned);
+tagPASRDLIST *NewIndexDefsPair(unsigned, tagBV *, tagBLOCK *, tagPASRDLIST *, int);
 
-// The global list and the fresh-definition path are cold in the original; only their placement differs.
-// @ 0x100d3150 open other: this reconstruction omits the tagSYMBOL/SSGetPASIndex branches of the original
-unsigned __fastcall IndirPasAux(tagSYM *sym, tagBV *bv, unsigned index, tagBLOCK *block, int *out)
+// @ 0x100d3150 open 86% layout: alias counts and the two symbol allocation paths diverge in block order
+unsigned IndirPasAux(tagSYM *sym, tagBV *bv, unsigned index, tagBLOCK *block, int *out)
 {
-    int deref = 0;
+    tagBV *defs = 0;
     if (out)
         *out = 0;
-
-    if (sym->field_18 == 0) {
-        ItfMarkParamDeref(sym);
-        if (((unsigned char *)sym)[9] & 8)
-            return GetDerefIndex(sym, 0, bv, index, 0, out);
-        return deref;
-    }
-
-    int aliased = 0;
-    if (GetSymsAliased(sym, &aliased) == 0) {
-        int count = 0;
-        int result = 0;
-        int n = GetUserVarsAux(sym, bv, &result, &count, &deref);
-        if (n == -1 || count != 1)
-            return deref;
-        deref = 1;
-        if (n == 0)
-            return deref;
-        if (n == -1)
-            return deref;
-        if (n == 1) {
-            deref = (int)GetSymsAliased(sym, &aliased);
-            return SSGetPASIndex((tagSYM *)deref);
+    if (sym->def) {
+        tagSYM *alias;
+        int aliases = GetSymsAliased(sym, &alias, 1);
+        if (aliases) {
+            if (aliases == 1) {
+                ComputeArrayIndexValue(sym, SSGetPASIndex(alias->fe), bv, block);
+                return SSGetPASIndex(alias->fe);
+            }
+            for (Tuple *src = sym->def->src; src; src = src->next)
+                ProcessOprGoingGlobal(src, bv);
+            return index;
         }
-        deref = (int)ComputeArrayIndexValue(sym, index);
-        return SSGetPASIndex((tagSYM *)deref);
+        int count = 0;
+        int unique = 0;
+        int users = GetUserVarsAux(sym, bv, &alias, &defs, &count);
+        unique = users != -1 && count == 1;
+        if (users == 0)
+            return index;
+        if (users == -1) {
+            if (!defs)
+                return index;
+            tagSYM *fresh = (tagSYM *)getmem(8, sizeof(tagSYM));
+            fresh->next = tls_0.symbols;
+            tls_0.symbols = fresh;
+            fresh->info = (tagPASINFO *)getmem(8, sizeof(tagPASINFO));
+            fresh->info->pairs = NewIndexDefsPair(tls_0.count, defs, block, 0, 0);
+            ItfSetSymNum(fresh, index);
+            if (out)
+                *out = 1;
+            return tls_0.count++;
+        }
+        if (users != 1) {
+            if (!tls_0.shared) {
+                tls_0.shared = (tagSYM *)getmem(8, sizeof(tagSYM));
+                tls_0.shared->next = tls_0.symbols;
+                tls_0.symbols = tls_0.shared;
+                tls_0.shared->info = (tagPASINFO *)getmem(8, sizeof(tagPASINFO));
+            }
+            return GetDerefIndex(tls_0.shared, defs, bv, block, unique, out);
+        }
+        sym = alias;
     }
-
-    // The global list of these definitions: create a fresh definition record.
-    if (!tls_ec5c) {
-        tagSYM *node = (tagSYM *)getmem(8, 0x64);
-        node->field_34 = (int)tls_ec58;
-        ((int *)node)[0x38 / 4] = (int)getmem(8, 8);
-        tls_ec58 = node;
-        tls_ec5c = node;
-    }
-    tagSYM *fresh = tls_ec5c;
-    DefPair *pair = (DefPair *)fresh->field_38;
-    pair->field_0 = 0;
-    pair->field_4 = sym;
-    ItfSetSymNum(fresh);
-    if (out)
-        *out = 1;
-    ++tls_ec48;
-
-    Tuple *scope = (Tuple *)sym->field_18;
-    Tuple *next = (Tuple *)((char *)scope + 0x30);
-    while (next) {
-        ProcessOprGoingGlobal(next, bv);
-        next = (Tuple *)((char *)next + 4);
-    }
-    return deref;
+    ItfMarkParamDeref(sym);
+    if (sym->flags & 8)
+        return GetDerefIndex(sym, defs, bv, block, 0, out);
+    return index;
 }

@@ -7,12 +7,18 @@ struct BlockBits {
     char pad[0x3f];
     int field_3f;
     char pad2[4];
-    unsigned short flags;
+    unsigned char flags;
 };
 #pragma pack(pop)
 
-extern __declspec(thread) int tls_1073c;
-extern __declspec(thread) int tls_10748;
+// Profile state and the label option share a TLS base.
+struct LabelState {
+    char pad_0[0x1073c];
+    int profile;
+    char pad_10740[8];
+    int field_10748;
+};
+extern __declspec(thread) LabelState tls_0;
 
 struct LabelMarker {
     int field_0, code;
@@ -35,11 +41,11 @@ __declspec(noinline) Tuple *Tuple::FindPrevInstr(Tuple *t)
     return 0;
 }
 
-// @ 0x10048d50 open 77% regalloc: LTCG permits the zero in edx across both searches with prio t230 first, but this moves the TLS index into esi and the tuple into edi
+// @ 0x10048d50 open 79% regalloc: the tuple and result compete with the TLS index for registers across both searches
 unsigned char __fastcall FgCanRemoveLabel(Tuple *t)
 {
     unsigned char result = 0;
-    if (tls_1073c == 2 && tls_10748) {
+    if (tls_0.profile == 2 && tls_0.field_10748) {
         Tuple *prev = Tuple::FindPrevInstr(t);
         if (prev && prev->kind == 0x14 && prev->opcode == 0x58f &&
             ((LabelMarker *)prev->field_28)->code == 0xf)

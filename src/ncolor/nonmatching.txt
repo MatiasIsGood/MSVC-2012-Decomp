@@ -1,4 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10055f10  open  82% regalloc: current block and weight spill around calls and the hash loop uses another induction register
 1005e8b0  open  86% regalloc: the profiled build forms the TLS table address with `add eax,8; mov eax,[eax+0xf64c]`
 10065930  open  83% layout: suffix scan, null names and parameter search have a different block order
 10066040  open  92% frame: missing stack realignment, dead cost sum and different live ranges across use and definition loops
@@ -8,6 +9,8 @@
 10068d50  open  93% regalloc: definition loop now holds the state pointer, but the candidate set and both repeated-operand walks still spill differently
 100691f0  open  86% regalloc: different register assignments and block layout
 10069570  open  94% regalloc: first-overlap search hoists the table and block count, and the stack frame is four bytes smaller
+10069570  open  92% regalloc: the whole body; the original reloads the block table and the number of blocks in each turn of the search for the first free range, and its frame is 4 bytes larger
+10069ad0  open  94% frame: holding the initial region through the variable-size definition array adds a spill
 10069e00  open  88% other: the build merges the two tests of the region flags into one with 0x22; the original keeps two and stands in profile order; the fifth argument of NColUpdatePhysregAvail is one nobody reads
 10069e00  open  91% other: the compiler merges the flag tests into 0x22 and reloads the block map base. The fifth argument to NColUpdatePhysregAvail is unread.
 10069f20  open  other: the saved record's fields and the order of the two table updates need the exact range-record layout before the loop can settle
@@ -31,7 +34,7 @@
 100c70b0  open  regalloc: the profiled build keeps the point in edx across NColTupInRegion (lea ecx,[edx+1]) and spills
 100c7120  open  85% frame: the original reserves a padding slot. With frame align pad the save of last in ebx and the split of the clamp tests still differ
 100c7580  open  88% frame: every instruction is there; the original pads the frame by 4 bytes for 8-byte alignment (docs/codegen.md), which moves the locals, and has other block order
-100c7640  open  74% layout: whole body; the original tests the two exception flags one at a time and places the try-region check and the defsTracked case out of line (a replayed profile, counts entry=1000 fill, brings it to 626 bytes against 648)
+100c7640  open  87% regalloc: TLS stays in one register through the exception checks and the block-entry search saves a different cursor
 100c78d0  open  88% regalloc: c2 spills the overlapping register offset into a third local and reloads the TLS base inside the list walk.
 100c7bb0  open  91% regalloc: the original keeps the TLS base in esi and spills the appearance cursor. This build uses a 0x30 frame instead of 0x2c and places the single-block shortcut before the long path.
 100c78d0  open  93% regalloc: starting the saved-register scan before testing the operand removes the extra spill. The original keeps pos in edi and the TLS base in ebx. This build puts pos in ebx and reloads the base before the call.
@@ -51,7 +54,7 @@
 100c9a40  layout  -
 100ca3b0  open  other: only 415 of 646 bytes reproduced; the def-scan and fold epilogue blocks are missing, and the build spreads life/bv/region across different registers
 100ca640  open  regalloc: the original walks the source chain with the candidate in ecx and the matching tuple in edx, then falls into a shared removal path; this compiler keeps these in different registers and splits the blocks differently under the profile.
-100ca6f0  open  87% layout: whole body; the original has the 8-aligned frame (and esp, -8, frame align on), puts the size-mode count and the noFold test in its cold area, and enters the loop at its test
+100ca6f0  open  90% frame: ordinary build lacks the 8-byte alignment and cold noFold and size loops
 100ca950  open  other: the two scans over the candidate table and the recalculation test need their exact signatures before the register choices settle
 100cab20  open  92% regalloc: position is stored on the stack where the original reads use->position again, and sym is not copied to edi for the second loop; block order
 100cabf0  open  91% regalloc: the original keeps the lifetime in edi and region in esi. This build uses ebx and edi, and keeps the single-load test in the hot path.
@@ -80,6 +83,7 @@
 10190e50  open  79% regalloc: the original holds the TLS base in edi and the range in esi. This build saves edi later and keeps the block map in ebx across the list scans.
 10188ac0  open  90% regalloc: the original keeps dest in edx and the head in edi. With dest first in the allocation order the loop still hoists the TLS slot table address and reverses base and index.
 1018d6a0  open  79% regalloc: the original keeps out in esi and count in edi, reloading TLS for each single-block boundary check. Here count spills and the checks share a slot table load.
+10189e50  open  94% layout: single-block and conservative store selection split differently
 1019db00  open  layout: the original tests the single-successor airlock case first and keeps the rare "no arc" path in a cold block at 0x102d0570; this compiler falls through into that path and keeps the candidate blocks in different registers.
 101a0470  open  97% regalloc: the parent walk uses eax instead of esi. The original moves its parent step and loop exit to the cold tail
 101a0500  open  89% schedule: frame align on and layout 0,11,1,2,3,4/5,6,7,8,9,10 leave a duplicate parent test in the cold tail; tail recursion also rotates the loop

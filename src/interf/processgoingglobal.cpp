@@ -1,103 +1,102 @@
-// Propagating an operand that goes global: mark its reaching definitions (interf.obj).
-#include "internal.h"
+// Propagate the escape of an operand to its reaching definitions.
+// Indirect intrinsic operands can select either or both sources.
+#include "tuple.h"
 
-struct tagSYMBOL;
-
-extern __declspec(thread) int tls_index;
-
-struct SbvCursor {
-    unsigned char field_0[0x10];
-};
-struct RegGlobalInfo {
-    int field_0;
-    int field_4;
-    int field_8;
-    int field_c;
-    int field_10;
-    int field_14;
-    char pad[8];
+struct tagBV {
+    tagBV *nextFree;
+    signed char pool;
 };
 
-extern __declspec(thread) RegGlobalInfo *tls_ec28;      // per-register global mark table
-extern __declspec(thread) tagBV *tls_5c8[];             // BV free lists by size byte
+struct tagSYM {
+    unsigned field_0;
+    tagSYMBOL *fe;
+    unsigned char kind;
+    unsigned char flags;
+    char pad_a[2];
+    tagSYM *base;
+    char pad_10[8];
+    Tuple *def;
+};
 
-unsigned __fastcall SbvNextEx(tagBV *bv, SbvCursor *pos);
-tagBV *__fastcall SymReachingDefs(tagSYM *sym, tagBV *bv);
-void __fastcall SbvFreeList(tagBV *bv);
-int __fastcall WpaSymIsUserRestrict(tagSYM *sym);
-int __fastcall WpaSymCanBeRestrict(tagSYM *sym);
-unsigned __fastcall SSGetIsWpaNoRestrict(tagSYMBOL *scope);
-void __fastcall ItfMarkParamDeref(Tuple *t);
+struct tagINTR_INFO {
+    unsigned __int64 flags;
+    char pad_8[16];
+};
+extern const tagINTR_INFO Intrin_attrs[];
 
-// The nested walk follows a kind-0x12 operand's src chain; both paths converge on the same return block in the
-// original, which the profile leaves as one shared tail (another branch is a cold block).
-// @ 0x100d0ba0 open regalloc: the original saves ebx/esi/edi together at entry; this build shrink-wraps esi/edi, and the kind-3 walk uses a shared tail that is placed differently
-void __fastcall ProcessOprGoingGlobal(Tuple *t, tagBV *bv)
+struct tagSBVNEXTPOS {
+    void *node;
+    unsigned __int64 bits;
+};
+struct GlobalDef {
+    char pad_0[20];
+    int global;
+};
+struct GlobalState {
+    char pad_0[0x5c8];
+    tagBV *freeList[47];
+    char pad_684[0xec28 - 0x684];
+    GlobalDef *defs;
+};
+extern __declspec(thread) GlobalState tls_0;
+
+unsigned long SbvNextEx(tagBV *, tagSBVNEXTPOS *);
+tagBV *SymReachingDefs(tagSYM *, tagBV *);
+void SbvFreeList(tagBV *);
+int WpaSymIsUserRestrict(tagSYM *);
+int WpaSymCanBeRestrict(tagSYM *);
+unsigned SSGetIsWpaNoRestrict(tagSYMBOL *);
+void ItfMarkParamDeref(tagSYM *);
+
+// @ 0x100d0ba0 open 89% layout: intrinsic source recursion and the restrict checks have different placement
+void ProcessOprGoingGlobal(Tuple *t, tagBV *bv)
 {
-    if (((*(unsigned char *)((char *)t + 0x1c)) & 0x80) != 0)
+    if (t->operandFlags & 0x80)
         return;
-
-    unsigned char kind = t->kind;
-    if (kind == 0)
+    if (!t->kind)
         return;
-    if (kind > 2) {
-        if (kind == 3) {
-            Tuple *inner = (Tuple *)((char *)t->field_24 + 0x18);
-            unsigned char ik = *(unsigned char *)((char *)inner + 0xc);
-            if (ik == 0xe || *(unsigned *)((char *)inner + 8) == 0x53d)
-                return;
-            if (ik == 0x12)
-                ProcessOprGoingGlobal((Tuple *)((char *)inner + 0x30), (tagBV *)t->field_28);
-            else
-                inner = (Tuple *)((char *)inner + 0x30);
-            while (inner) {
-                ProcessOprGoingGlobal(inner, bv);
-                inner = (Tuple *)((char *)inner + 4);
-            }
+    if (t->kind > 2) {
+        if (t->kind == 3) {
+            if (t->opcode == 0x4fc)
+                t->sym->base->flags |= 4;
             return;
         }
-        if (kind != 5)
+        if (t->kind != 5)
             return;
-        Tuple *dst = (Tuple *)((char *)t + 0x30);
-        tagSYMBOL *sym = *(tagSYMBOL **)((char *)dst + 0xc);
-        if (!SSGetIsWpaNoRestrict(*(tagSYMBOL **)((char *)sym + 4)))
-            ItfMarkParamDeref(dst);
+        t = t->src;
+    }
+    if (((1u << (t->kind & 31)) & 6) && t->sym->def) {
+        Tuple *inner = t->sym->def;
+        if (inner->kind == 0xe || inner->opcode == 0x53d)
+            return;
+        if (inner->kind == 0x12) {
+            const tagINTR_INFO *attr = &Intrin_attrs[inner->intrinNum];
+            if (attr->flags & 0x10000)
+                ProcessOprGoingGlobal(inner->src, bv);
+            if (attr->flags & 0x20000)
+                ProcessOprGoingGlobal(inner->src->next, bv);
+        } else {
+            for (Tuple *src = inner->src; src; src = src->next)
+                ProcessOprGoingGlobal(src, bv);
+        }
         return;
     }
 
     tagSYM *sym = t->sym;
-    if (*(int *)((char *)sym + 0x18) != 0) {
-        // A deref of a memory operand: walk to its scope symbol and recurse.
-        Tuple *inner = (Tuple *)((char *)sym + 0x18);
-        unsigned ik = *(unsigned char *)((char *)inner + 0xc);
-        if (ik == 0xe || *(unsigned *)((char *)inner + 8) == 0x53d)
-            return;
-        if (ik == 0x12) {
-            ProcessOprGoingGlobal((Tuple *)((char *)inner + 0x30), bv);
-        } else {
-            inner = (Tuple *)((char *)inner + 0x30);
-            while (inner) {
-                ProcessOprGoingGlobal(inner, bv);
-                inner = (Tuple *)((char *)inner + 4);
-            }
-        }
+    if (!(sym->flags & 8))
         return;
-    }
-
-    sym = t->sym;
-    if (!(((unsigned char *)sym)[9] & 8))
-        return;
-
     tagBV *defs = SymReachingDefs(sym, bv);
-    SbvCursor pos;
-    for (unsigned r = SbvNextEx(defs, &pos); r != (unsigned)-1; r = SbvNextEx(0, &pos))
-        tls_ec28[r].field_14 = 1;
+    tagSBVNEXTPOS cursor;
+    for (unsigned long r = SbvNextEx(defs, &cursor); r != ~0UL; r = SbvNextEx(0, &cursor))
+        tls_0.defs[r].global = 1;
 
-    bool keep = WpaSymIsUserRestrict(sym) != 0 || WpaSymCanBeRestrict(sym) != 0;
-    if (!keep && defs) {
+    if (WpaSymIsUserRestrict(sym) ||
+        (WpaSymCanBeRestrict(sym) && !SSGetIsWpaNoRestrict(sym->base->fe)))
+        ItfMarkParamDeref(sym);
+    if (defs) {
         SbvFreeList(defs);
-        int bucket = (signed char)((unsigned char *)defs)[4];
-        *(tagBV **)defs = tls_5c8[bucket];
-        tls_5c8[bucket] = defs;
+        int pool = defs->pool;
+        defs->nextFree = tls_0.freeList[pool];
+        tls_0.freeList[pool] = defs;
     }
 }
