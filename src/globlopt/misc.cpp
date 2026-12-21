@@ -30,20 +30,7 @@ public:
     static Tuple *__fastcall FindDstSym(Tuple *t, tagSYM *sym);
 };
 
-unsigned char __fastcall GoptIsOnList(tagGOPTLIST *list, Tuple *node);
-tagGOPTLIST *__fastcall GoptListPush(tagGOPTLIST *list, void *item);
-extern __declspec(thread) tagGOPTLIST *tls_ddc8;
 
-// @ 0x10160be0 open schedule: the original keeps the node in edx across the call to GoptIsOnList and places the zero-return block in the cold area
-unsigned char __fastcall LoptAddDeleteList(Tuple *t)
-{
-    tagGOPTLIST *list = tls_ddc8;
-    if (!GoptIsOnList(list, t)) {
-        tls_ddc8 = GoptListPush(list, t);
-        return 1;
-    }
-    return 0;
-}
 
 void __fastcall GoptSimpleConstantFoldBlock(tagBLOCK *blk, tagFUNC *fn);
 void __fastcall GoptRehashLexicalBlock(tagBLOCK *blk, unsigned char a, unsigned char b);

@@ -27,7 +27,7 @@ struct tagNCOLLIFETIME {
 void NColTreeSortByRange(tagNCOLREGION **root, tagNCOLREGION *region);
 void NColWalkSortedTree(tagNCOLREGION **out, tagNCOLREGION *sorted, unsigned *state);
 
-// @ 0x100c8710 open regalloc: the original keeps the region in edx, the constant zero in esi and &life->tree in edi; the build keeps the region in esi, the zero in edi and needs an extra push ebx for &life->tree
+// Superseded by src/ncolor/ncolrewritetree.cpp (exact).
 void NColRewriteAsTree(tagNCOLLIFETIME *life)
 {
     unsigned state = 0;

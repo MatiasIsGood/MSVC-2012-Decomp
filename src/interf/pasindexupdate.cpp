@@ -9,7 +9,7 @@ extern __declspec(thread) PasWord *tls_ec1c;
 
 unsigned ItfNewPAS(unsigned pas, long delta, unsigned baseType);
 
-// @ 0x10172440 open regalloc: the compiler keeps the tuple in ebp and the PAS base in ebx; the original keeps the tuple in ebx and reads the base straight from the TLS block
+// superseded by src/interf/itfupdatepasindex.cpp (writes its own marker for 0x10172440)
 void __fastcall ItfUpdatePasIndex(Tuple *t, unsigned pas)
 {
     if (pas >= tls_ec48) {

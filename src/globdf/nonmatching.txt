@@ -7,5 +7,5 @@
 100db9a0  open  layout: this is a split function whose rare GdfInstrSdsu path lives in the cold area; the ordinary build places all blocks together, so the cold piece cannot match
 1016e980  open  regalloc: the bit-vector word walk and the SbvAlloc insertion are register-allocated differently from the original, and the profile moves the rare allocation path out of line
 1017cb20  open  regalloc: the four bit-vector walks are register-allocated differently and the profile moves several allocation paths into cold blocks
-1018a190  open  other: the original rotates the nested searches into cold blocks and compares nesting depths through a shared best block; this body performs the same two searches and keeps the deepest back-arc destination
+1018a190  open  90% regalloc: depth allocated to ebx instead of edx (push ebx/pop ebx); 97 bytes vs original 82
 1018f8a0  open  regalloc: the original keeps the key in edx and the hash bucket in eax, pushes ecx in the prologue, and calls (not jumps to) SbvMinus before the epilogue; this build swaps the two registers and tail-calls

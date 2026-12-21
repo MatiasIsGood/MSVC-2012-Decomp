@@ -9,7 +9,6 @@ struct tagRegBlock {
     unsigned short field_3a;
 };
 
-// @ 0x1015d3f0 open  regalloc: the original keeps kind in dl across both tests and tests it against the flags word; our build keeps kind in al, tests an immediate, and merges the kind-2 and kind-3 paths
 unsigned char LoptRegionConstRequiresReg(Tuple *t)
 {
     unsigned char kind = t->kind;
