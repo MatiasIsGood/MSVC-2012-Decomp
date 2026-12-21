@@ -20,7 +20,6 @@
 100882d0  open  layout: the build shares the return epilogues and places the cold 0x528 block differently
 10088650  open  layout: the prefetch guards are profile-cold and moved to the far block in the original; the build
 10088700  open  other: needs TLS state and the profiled block order
-10088800  open  80% frame: whole body; original saves postDom in [ebp-4] and zeroes ebx before the first call, moving LurStrideDominates to the end; forcing spill:_postDom$1 also spills loop into [ebp-4]
 10088870  open  other: the loop over blocks and the two helper calls are present, but the TLS flag and block order differ
 100888f0  open  layout: the build shares the linear/side-effect tests the original duplicates in a cold block
 100889c0  open  layout: the prologue register and TLS form differ, and the dispatch blocks are cold
