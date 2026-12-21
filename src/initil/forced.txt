@@ -1,0 +1,2 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+initil/symbolic.cpp  ?InitCreateSymbolicSubrec@@YIPAPAUinitil@@PAPAU1@PAUtagSYMBOL@@JDW4INIT_TYPE@@@Z  10115a30  0,2,4,5,1/3; reg symbol esi; reg record edx; reg __tls_index edi; frame align pad

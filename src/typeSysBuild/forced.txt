@@ -1,5 +1,7 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 typeSysBuild/lookup.cpp  ?LookUpSymbol@Builder@TypeSystem@@QAEPAUtagSYMBOL@@K@Z  10052e60  0,7,1,2,3,4,5,6
+typeSysBuild/symbol_hash.cpp  ?MemoizeSymbolInHashTables@Builder@TypeSystem@@QAEXPAUtagSYMBOL@@@Z  101186f0  0,2,1
+typeSysBuild/virtual_ssr.cpp  ?AddSSRMapForVirtualFunctionSymbol@Builder@TypeSystem@@QAEXPAUtagSYMBOL@@0PAUtagMOD@@@Z  1011a670  0,1,2,3,4,5,6,8,7; frame align on
 typeSysBuild/appendfield.cpp  ?AppendField@LookupContext@TypeSystem@@AAEXPAUtagRICHTYPE@@0@Z  1012f240  0,1,3,2,4,6,5
 typeSysBuild/appendderived.cpp  ?AppendDerivedType@LookupContext@TypeSystem@@AAEXPAUtagRICHTYPE@@0@Z  1012f780  0,1,3,2,4,6,5
 typeSysBuild/mapping.cpp  ??$WalkDependenciesOfEnumRecord@UlfEnum@@VTIMappingVisitor@TypeSystem@@@TypeSystem@@YIXPAUlfEnum@@AAVTIMappingVisitor@0@@Z  1012fd10  0,1,3/2
@@ -8,12 +10,15 @@ typeSysBuild/dependency.cpp  ??$WalkDependenciesOfArrayRecord@$$CBUlfArray@@VTID
 typeSysBuild/records.cpp  ?GetTypeRecord@PdbTRP@TypeSystem@@UAEPBUlfEasy@@IPAH@Z  101302d0  0,2/1
 typeSysBuild/dependency.cpp  ??$WalkDependenciesOfProcedureRecord@$$CBUlfProc@@VTIDependencyVisitor@TypeSystem@@@TypeSystem@@YIXPBUlfProc@@AAVTIDependencyVisitor@0@@Z  101308c0  frame align pad
 typeSysBuild/records.cpp  ?GetTypeRecord@ILTRP@TypeSystem@@UAEPBUlfEasy@@IPAH@Z  10131d90  reg t135 esi
+typeSysBuild/read_unsigned.cpp  ?ReadUnsigned@TRReader@TypeSystem@@QAE_KXZ  10132060  0,1,13,14,2,3,4,5,6,8,10,9,11,12/7; reg this esi; reg leaf ecx; reg t231 ecx
 typeSysBuild/appendparameter.cpp  ?AppendParameterToFuncType@LookupContext@TypeSystem@@SIXPAUtagRICHTYPE@@0W4PARAMETERKIND@@@Z  101326c0  0,1,2,3,4,6,5
 typeSysBuild/table.cpp  ?CreateEmptyType@LookupContext@TypeSystem@@AAEPAUtagRICHTYPE@@XZ  101335c0  0,2,1; frame align pad
+typeSysBuild/debug_il.cpp  ?WalkRecordsInDebugIL@Builder@TypeSystem@@QAEXPAUtagILMAP@@PAUtagMOD@@@Z  10134440  swap 2; swap 3
 typeSysBuild/vftable.cpp  ?LinkVftableAndOwner@Builder@TypeSystem@@QAEXPAUVftable@2@PAUtagRICHTYPE@@@Z  10134c60  0,1,5,3,2,4
 typeSysBuild/module_types.cpp  ?BuildTypesForModule@Builder@TypeSystem@@QAEXPAUtagMOD@@@Z  10134e80  0,1,2,4,5,3; frame align pad
 typeSysBuild/module_types.cpp  ?ShouldBuildTypes@Builder@TypeSystem@@QAEHPAUtagMOD@@@Z  10134fd0  0,12,13,1,2,3,4,5,6,7,8,9,11,10
 typeSysBuild/appendparameter.cpp  ?AddEllipsisParameter@Builder@TypeSystem@@QAEXPAUtagSYMBOL@@PAUtagRICHTYPE@@@Z  10135220  0,1,2,5,3/4
+typeSysBuild/build_needed.cpp  ?BuildTypesIfNeeded@Builder@TypeSystem@@SIXXZ  10135350  0,9,11,1,2,6,3,4,5,7,8,10; shrinkwrap off
 typeSysBuild/records.cpp  ?EndReadingVftableRecords@ILTRP@TypeSystem@@UAEXXZ  10135d00  0,1,2,4,3
 typeSysBuild/records.cpp  ?ReadString@TRReader@TypeSystem@@QAEPAGXZ  1019da00  0,1,2,4,3
 typeSysBuild/dependency.cpp  ??$WalkDependenciesOfEnumRecord@UlfEnum@@VTIDependencyVisitor@TypeSystem@@@TypeSystem@@YIXPAUlfEnum@@AAVTIDependencyVisitor@0@@Z  101a5720  0,1,3/2; frame align pad
