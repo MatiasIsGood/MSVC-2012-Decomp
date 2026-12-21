@@ -65,15 +65,12 @@ int WpaTupIsRestrictCall(Tuple *t)
     return 0;
 }
 
-// @ 0x101976c0 open 88% regalloc: TLS index uses edx rather than esi and forcing esi spills the symbol
+// @ 0x101976c0 forced 0,3,5,4/1,2
 int WpaIsRestrictByDesignParam(tagFUNC *func, tagSYM *sym)
 {
     Tuple *params = Tuple::FindNext(func->graph->first->marker, 0x17);
-    int result = 0;
-    if ((tls_123f4 && WpaIsCtorThisParam(func, params, sym)) ||
-        WpaSymIsHiddenParam(func, params, sym))
-        result = 1;
-    return result;
+    return (tls_123f4 && WpaIsCtorThisParam(func, params, sym)) ||
+           WpaSymIsHiddenParam(func, params, sym);
 }
 
 // @ 0x100d19f0 open 94% regalloc: final bit test widens into esi and uses setne instead of branching to clear esi
