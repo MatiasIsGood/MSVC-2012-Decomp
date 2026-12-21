@@ -26,7 +26,7 @@
 1015edb0  open  schedule: the build hoists the GoptOptimizeBlock call and merges the two inner overload tests; the original keeps a redundant loop-boundary comparison on each path
 1015eef0  open  regalloc: the build keeps the current block in esi and the last block in eax with a different spill set; the original tests the 0xde60 flag again after the nested-init path
 1015f0b0  open  regalloc: the original routes the result through al and a stack temp, keeps the key in ecx and tests it at the top of the loop; the build uses bl/eax and rotates the loop.
-10160be0  open  schedule: the original keeps the node in edx across the call to GoptIsOnList and places the zero-return block in the cold area
+10160be0  open  95% schedule: the original keeps the node in edx across the call to GoptIsOnList and places the zero-return block in the cold area
 10160e20  open  layout: the original moves the seven SbvTestBit/SbvSetBit cases into a cold piece; the build keeps them in line with a different loop rotation
 101935a0  open  schedule: the original walks the two instruction chains with edi/esi and keeps the bit-vector state in stack slots; the build differs in register allocation.
 10193a60  open  regalloc: the original keeps t in edx, one in ebx and src in esi; the build uses esi, edx and edi and merges the second kind test into a block.
