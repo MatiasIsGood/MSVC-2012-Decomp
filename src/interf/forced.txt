@@ -24,6 +24,7 @@ interf/asmalias.cpp  ?SymSetAddrTaken@@YIXPAUtagSYM@@@Z  1015d690  0,4,1,2,3
 interf/a2_userange.cpp  ?ItfUseOrDefInRange@@YIPAVTuple@@PAV1@00@Z  10160b40  0,11,12,1,2,5,3,4,6,9,10,14,15,7,8,13
 interf/definrange.cpp  ?ItfDefInRange@@YIPAVTuple@@PAV1@00@Z  1016c3c0  0,7,8,1,2,3,4,5,6,10,11,9
 interf/useinrange.cpp  ?ItfUseInRange@@YIPAVTuple@@PAV1@00@Z  1016da30  0,7,8,1,2,5,3,4,6,10,11,9
+interf/newvaluepas.cpp  ?ItfNewValuePas@@YIII@Z  10172510  reg _pas$2 ecx; reg t222 esi
 interf/userderef.cpp  ?GetUserVars@@YIHPAUtagSYM@@PAUtagBV@@PAPAU1@PAPAU2@PAH@Z  10180e60  0,2,3,6,1,4,5
 interf/indexdefs.cpp  ?NewIndexDefsPair@@YIPAUtagPASRDLIST@@IPAUtagBV@@PAUtagBLOCK@@PAU1@H@Z  10180f70  0,2,1; frame align pad
 interf/pasfree.cpp  ?ItfSymIsInScopes@@YIHPAUtagUSERSCOPELIST@@PAUtagSYM@@@Z  1018aee0  0,1,7,8,10,11,2,5,3,4,9,6

@@ -16,7 +16,6 @@
 1009ab40  open  95% regalloc: whole body; the thread block is kept in esi, the original has it in edx and [ebp-4], which moves the other
 1009ae10  open  92% frame: the original reserves 8 bytes more that nothing uses; it reloads the thread's block before the test at the end of the first loop, ours on the way back to the top (with a replayed profile that keeps the loop unrotated c2 does the first); else block order only
 1009cbb0  open  -
-100c6580  open  regalloc: the original keeps the point in edi, the instruction detail in edx and tls_index in ebx; the build uses edx/ecx/edi
 100c65e0  open  regalloc: the original keeps the lifetime's candidate tuple in ebx from the prologue and moves the "src is a coaligned leaf" block to a cold area; this compiler keeps the candidate in edi and inlines that block, and lays the two return-1 paths out differently.
 100c6700  open  94% layout: 0,1,2,8,9,10,11,13,14,15,3,4,5,6,7~,17,18,12,16 leaves only the TLS reload before the loop test instead of on its back edge.
 100c6940  open  88% regalloc: life stays in ebx and the requested size spills, the failure path also differs
@@ -28,9 +27,7 @@
 100c7640  open  74% layout: whole body; the original tests the two exception flags one at a time and places the try-region check and the defsTracked case out of line (a replayed profile, counts entry=1000 fill, brings it to 626 bytes against 648)
 100c78d0  open  88% regalloc: c2 spills the overlapping register offset into a third local and reloads the TLS base inside the list walk.
 100c7f00  open  regalloc: the statements, their order and every load and store compare equal with registers and slots left out; what differs is NColor's region allocation, which the profile's zone weights steer: the original keeps i in edi and p in ebx, spills the TLS base to [ebp-0x14] and lends esi to lo, has 14 frame slots to our 12, and forms no lea of f68c+b*16 in the two fixpoint loops; forcing reg i=edi / p=ebx is refused past their first region (partial covers). The blocks also stand in profile order (rare arms moved after the return).
-100c86c0  open  regalloc: the loop's `res` and `levels[res]` live in edi/ebx in the original, in esi/edi here; every instruction and the 0x34 block stride are otherwise the same.
 100c8710  open  regalloc: the original keeps the region in edx, the constant zero in esi and &life->tree in edi; the build keeps the region in esi, the zero in edi and needs an extra push ebx for &life->tree
-100c8770  open  regalloc: the original reuses ecx (root) for a length, the build keeps it and takes edi
 100c87f0  open  regalloc: the profiled build keeps the link pointer in esi and the region in edi, with the
 100c8980  open  regalloc: the original keeps the running entry pointer in edx just past the low/high bounds (using [edx-8] and [edx-4]), the list in edi and the accumulated count in ecx, with three stack locals; this compiler spills the list and uses an extra local, and lays the cold "num below low" block out inline.
 100c8a70  open  other: the region-prior walk and the two order comparisons need the region record's exact fields before the register choices settle

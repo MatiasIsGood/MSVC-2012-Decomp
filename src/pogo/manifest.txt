@@ -32,6 +32,7 @@ pogo/lookup.cpp  ?PogoLookupBranchInfoFromData@@YIPAUtagPOGOBRANCHINFO@@PAUtagPO
 pogo/pogo.cpp  ?PogoLoptBlockMoveInit@@YIXPAVTuple@@0_JPAUtagLOOP@@@Z  10204da0
 pogo/tmpvar.cpp  ?PogoMakeProbeTmpVar@@YIPAVTuple@@VTupleType@@@Z  102054d0
 pogo/pogo.cpp  ?PogoNeedPathProfile@@YIHPAUtagFUNC@@@Z  10205700
+pogo/probes.cpp  ?PogoPlaceMultiProbeAssignments@@YIXPAUtagLOOP@@PAVTuple@@11@Z  10205830
 pogo/pre_probe_zero_trip.cpp  ?PogoPreProbeZeroTripTest@@YIHPAUtagBLOCK@@@Z  10205cc0
 pogo/rest.cpp  ?PogoPrint@@YAHHPBDZZ  10205d70  /GS
 pogo/pogo.cpp  ?PogoProbeFlavorEntry@@YI?AW4POGO_PROBE_FLAVORS@@PAUtagSYMBOL@@@Z  10206360

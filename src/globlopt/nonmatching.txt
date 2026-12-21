@@ -11,7 +11,6 @@
 10157e20  open  schedule: the original loads fs:[0x2c] before __tls_index and keeps the thread base in ecx; the build reverses the loads, keeps it in ebx and picks different callee-saved registers.
 10158100  open  frame: the original reserves a 0x10-byte frame and saves ebx/esi/edi; this build needs no frame and drops most of the reconstruction
 10158230  open  regalloc: the original moves the first argument into edi and keeps the two bit-vector heads in esi/ebx; this build starts with mov esi,ecx
-10158e20  open  regalloc: the original keeps fs:[0x2c] in eax and tls_index in esi, loads loop->block between the two, and pops esi after the two byte writes; the build swaps eax and esi, pops esi early and loads the block last. Using __declspec(thread) makes the fs read a relocation to tls_array, which is worse. No source order or /O or ltcg setting changed the allocation.
 10159ab0  open  regalloc: the build keeps the two operands in edi/esi with a different spill set; the original rereads the combine data and the candidate through its frame slots
 10159d70  open  schedule: the original computes the two condition flags with sete and pushes them in the opposite order, and moves the candidate search into a cold block.
 1015a9c0  open  layout: the original moves the rare FindUse/region-constant path into a cold piece; the build keeps it in line with a different loop rotation

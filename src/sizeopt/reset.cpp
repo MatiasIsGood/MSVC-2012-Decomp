@@ -12,17 +12,20 @@ struct Sym {
     unsigned char field_38;         // 0x38
 };
 
-// @ 0x10141ef0 open regalloc: the original keeps the leaf count in edi and the address of field_24 in esi
+// @ 0x10141ef0 forced 0,1,2,3,5,6,7,4
 void __fastcall SzoResetLeafHiZero(Tuple *t)
 {
     Sym *sym = (Sym *)t->field_24;
-    for (Sym *p = sym->field_c; p; p = p->field_10) {
-        int zeros = p->field_38;
-        volatile int *at = &p->field_24;
+    Sym *leaf = sym->field_c;
+    int zeros = leaf->field_38;
+    int *at = &leaf->field_24;
+    Sym *p = leaf;
+    do {
         int diff = *at - p->field_24;
-        int n = (p->field_28 != 0 || diff < 0) ? 0 : zeros - diff * 8;
-        if (n <= 0)
-            break;
-        p->field_38 = (unsigned char)n;
-    }
+        if (!p->field_28 && diff >= 0) {
+            int n = zeros - diff * 8;
+            p->field_38 = (unsigned char)(n > 0 ? n : 0);
+        }
+        p = p->field_10;
+    } while (p);
 }

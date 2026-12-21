@@ -53,18 +53,20 @@ int __fastcall MSILRvaToSection(void *, void *, void *, unsigned, void **);
 
 typedef void (__fastcall *PFN)(Tuple *, Tuple *);
 
-// @ 0x101fda40 open regalloc: the original keeps the base in eax and the found index in edx, the build uses edi/eax
+// @ 0x101fda40 forced 0,1,2,5,6,3,4; counts entry=1000 bi@1.0=0:0:0 fill; speed off; reg t163 edi; reg i esi; reg found edx; reg best ecx
 RVAMapStruct *__fastcall MSILGetRvaMapElem(unsigned long rva)
 {
     RVAMapStruct *base = g_103fa16c;
+    unsigned best = 0;
     int found = -1, i = 0;
     for (; i < g_103fa170; ++i) {
-        unsigned here = base[i].rva;
-        if (here > rva || here == 0)
-            break;
-        found = i;
+        volatile RVAMapStruct &entry = base[i]; // Both comparisons read the table directly.
+        if (entry.rva <= rva && entry.rva > best) {
+            best = entry.rva;
+            found = i;
+        }
     }
-    return (RVAMapStruct *)((char *)base + found * 0x20);
+    return base + found;
 }
 
 // @ 0x101fa400 exact

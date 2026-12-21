@@ -40,7 +40,6 @@
 10205650  open  other: needs the Pogo database imports and tagMOD fields; not reconstructed
 10205750  open  other: needs PogoDb* imports and the override struct; not reconstructed
 10205800  open  schedule: field_10 test emitted as mov/test instead of cmp, and operand loads reordered
-10205830  open  regalloc: the original keeps arg 3 in ecx and arg 4 in esi, the build swaps them
 10205870  open  other: not yet reconstructed byte-exact; the per-tuple probe sequence still differs
 10205ab0  open  other: places path probes over a function; not reconstructed
 10205bd0  open  other: needs probe scale tuple fields; not reconstructed

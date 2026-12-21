@@ -10,19 +10,25 @@ struct PasWord {                                        // the map table is walk
 extern __declspec(thread) PasWord *tls_ec1c;            // the map table
 extern __declspec(thread) unsigned tls_ec9c;            // counter of the values made
 
-unsigned ItfNewPASAux(unsigned counter, unsigned a, unsigned b, unsigned c, unsigned d, unsigned e);
+unsigned ItfNewPASAux(unsigned counter, long a, unsigned b, unsigned c, unsigned d, unsigned e);
 
-// @ 0x10172510 open regalloc: same instructions but the original keeps the pas in the index register and a copy of it in eax; here it is the other way round
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+
+// @ 0x10172510 forced reg _pas$2 ecx; reg t222 esi
 unsigned ItfNewValuePas(unsigned pas)
 {
-    if (pas >= tls_ec48) {
-        unsigned slot = pas - tls_ec48;
+    unsigned first = tls_ec48;
+    unsigned result = pas;
+    if (pas >= first) {
+        pas -= first;
         ++tls_ec9c;
-        slot += slot;
-        return ItfNewPASAux(tls_ec9c, tls_ec1c[slot + 1].hi, tls_ec1c[slot + 1].lo, tls_ec1c[slot].lo, pas,
-                            tls_ec1c[slot].hi);
+        _ReadWriteBarrier(); // Increment the counter before reading the map pointer.
+        pas += pas;
+        result = ItfNewPASAux(tls_ec9c, tls_ec1c[pas + 1].hi, tls_ec1c[pas + 1].lo, tls_ec1c[pas].lo, result,
+                            tls_ec1c[pas].hi);
     }
-    return pas;
+    return result;
 }
 
 // @ 0x10050e60 exact

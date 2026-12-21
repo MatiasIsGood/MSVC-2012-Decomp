@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10141ef0  open  regalloc: the original keeps the leaf count in edi and the address of field_24 in esi
 10142070  open  other: 255 bytes; Init/SzoRetypeLeaf/SzoResetLeafHiZero sequence
 10142170  open  type: cl 17 mangles the by-value TupleType parameter with an extra hidden argument, so this definition cannot carry the public name; named by address instead
 101422a0  open  other: 176 bytes with a cold piece; rewrites a convert leaf through SzoFindHighZero
