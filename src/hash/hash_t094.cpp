@@ -118,7 +118,7 @@ const unsigned long *__fastcall HshGetTrueAssertionOpcodeTable(unsigned long opc
 
 const unsigned long *__fastcall HshGetFalseAssertionOpcodeTable(unsigned long opcode);
 
-// @ 0x100cf2e0 open frame: the original reserves a dword with push ecx/pop ecx and the profile splits its two range compares into separate blocks; this build combines them into one lea/cmp/ja range test.
+// Superseded by src/hash/hshenter.cpp (open 90%).
 tagSYM *__fastcall HshEnter(unsigned long key, TupleType type, Tuple *a, Tuple *b)
 {
     if (key >= 0x53f && key <= 0x544)
