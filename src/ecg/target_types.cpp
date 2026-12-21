@@ -8,13 +8,16 @@ tagRICHTYPE *EnclosingAggregateTypeOfFunction(tagRICHTYPE *);
 int IsConstructor(tagSYMBOL *);
 unsigned char SbvTestBit(tagBV *, unsigned long);
 
-// @ 0x100fccd0 open 73% frame: the enclosing-type lookup becomes a tail call without an ebp frame; padding alone does not restore the call
+// @ 0x100fccd0 forced 0,2,3,7,9,10,4,5,6,1,8
 tagRICHTYPE *ClassOf(tagSYMBOL *sym)
 {
     tagRICHTYPE *type = sym->type;
     if (!type)
         return 0;
-    bool external = sym->linkage.external;
+    // The linkage bit is read as a value: the assume keeps `and eax, 1` before the branch, and the frame the
+    // original has (as in OptLiftSrc).
+    unsigned external = (sym->flags >> 15) & 1;
+    __assume(external <= 1);
     if (external) {
         tagCALLGRAPHNODE *node = sym->node;
         if (!node) {
