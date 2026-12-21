@@ -37,14 +37,16 @@ extern __declspec(thread) tagFUNC *tls_dcd0;
 extern "C" void __cdecl _WriteBarrier();
 #pragma intrinsic(_WriteBarrier)
 
-// @ 0x10237030 open 83% layout: with FgBuildFlowGraphMinimal dead=1 only the null-fn branch differs; the original jumps to 0x102370e4 past the assert line load, while the TLS check jumps to 0x102370df
+// @ 0x10237030 forced conv ?FgBuildFlowGraphMinimal@@YIXPAUtagFUNC@@_N@Z dead=1
 void __fastcall SkipCodeGenForNonCPUFunc(tagSYMBOL *sym)
 {
     ModStartFunction(sym);
     startproc(sym);
     WvmInitFuncFlags(tls_dd24);
     tagFUNC *fn = RdrReadProc(tls_dd24);
-    if (tls_123f4 || !fn)
+    if (tls_123f4)
+        return; // A WVM function needs no placeholder stub.
+    if (!fn)
         assert(L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\p2dpc.cpp", 0x2f6e);
     tls_dccc = fn;
     _WriteBarrier(); // Keep the current function store ahead of the context reset.
