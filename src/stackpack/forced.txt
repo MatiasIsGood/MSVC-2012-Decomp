@@ -6,8 +6,8 @@ stackpack/addelement.cpp  ?AddStackElement@StackPack@@IAEXPAUtagSYM@@H@Z  100917
 stackpack/insert.cpp  ?InsertStackElements@StackPack@@IAEXPAUtagSYM@@0@Z  10091890  0,4,5,6,7,1,2,3
 stackpack/initialize.cpp  ?Init@StackPack@@IAEXPAUtagFUNC@@@Z  10091990  0,7,8,9,1,6,2,5,3,4; conv ?StkInitAllocation@StackPack@@AAEXPAUtagFUNC@@@Z dead=0
 stackpack/initialize.cpp  ?StkInitAllocation@StackPack@@AAEXPAUtagFUNC@@@Z  10091a20  0,2,4,1/3
-stackpack/stackpack.cpp  ?NeedFreshStack@StackPack@@SIHXZ  10091fb0  0,1,4,3,2
 stackpack/packing.cpp  ?StackPacking@StackPack@@IAEXPAUtagFUNC@@@Z  10091a70  0,1,2,22,3,4,5,6,7,9,10,11,12,13,14,15,16,17,18,19,20,21,8; conv ?ColorStackElements@StackPack@@IAEXPAUtagFUNC@@PAUtagBV@@@Z dead=2; prio s21 last; prio s23 last
+stackpack/stackpack.cpp  ?NeedFreshStack@StackPack@@SIHXZ  10091fb0  0,1,4,3,2
 stackpack/allocation.cpp  ?StkAllocateSecurityCookie@StackPack@@AAEXXZ  10091ff0  0,1,3,4,2
 stackpack/stackpack.cpp  ?StkBuildFreshStack@StackPack@@AAEXPAUtagFUNC@@H@Z  1017c6a0  conv ?AllocateAutomatics@StackPack@@AAEXPAUtagFUNC@@@Z dead=1; conv ?StkAllocateLocals@StackPack@@AAEXPAUtagFUNC@@H@Z dead=0
 stackpack/stackpack.cpp  ?FreeLocals@StackPack@@AAEXPAUtagFUNC@@@Z  1017c6d0  conv ?StkInitAllocation@StackPack@@AAEXPAUtagFUNC@@@Z dead=0

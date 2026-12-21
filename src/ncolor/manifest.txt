@@ -5,7 +5,6 @@ ncolor/queries.cpp  ?NColBlDominatesBl@@YIHII@Z  100c6ce0
 ncolor/addavails.cpp  ?NColAddToAvails@@YIPAUtagNCOLPHYSREGAVAILS@@IIPAUtagSYM@@PAU1@@Z  100c7470
 ncolor/walks.cpp  ?NColGetPhysregAssignedAtAppear@@YIPAUtagSYM@@IPAUtagNCOLLIFETIME@@@Z  100c79a0
 ncolor/walks.cpp  ?NColReverseTupNumList@@YIPAUtagNCOLTUPNUMLIST@@PAU1@@Z  100c7ee0
-ncolor/ncolrewritetree.cpp  ?NColRewriteAsTree@@YIXPAUtagNCOLLIFETIME@@@Z  100c8710
 ncolor/rewritetree.cpp  ?NColRewriteAsTree@@YIXPAUtagNCOLLIFETIME@@@Z  100c8710  ltcg
 ncolor/queries.cpp  ?NColRegAvailAtExit@@YIHPAUtagSYM@@I@Z  100c8ec0
 ncolor/queries.cpp  ?NColBlReachesBl@@YIHII@Z  100ca040

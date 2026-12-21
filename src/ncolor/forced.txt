@@ -35,8 +35,8 @@ ncolor/removeuse.cpp  ?NColTupInRegion@@YIPAUtagNCOLTUPRGN@@PAUtagNCOLREGION@@I@
 ncolor/loopstart.cpp  ?NColGetLoopStart@@YIII@Z  100c86c0  reg blocks esi; reg levels edx; reg res edi; reg best ebx; reg t200 edx; reg t195 eax
 ncolor/region.cpp  ?NColTreeSortByRange@@YIXPAPAUtagNCOLREGION@@PAU1@@Z  100c8770  0,1,2,3,5,7,8,6,4; counts entry=1000 bi@1.0=0:0:0 fill; speed off
 ncolor/sortedtree.cpp  ?NColWalkSortedTree@@YIXPAPAUtagNCOLREGION@@PAU1@PAI@Z  100c87a0  0,1,3,2; counts entry=1000 bi@1.0=0:0:0 fill; speed off; shrinkwrap off
-ncolor/fillappears.cpp  ?NColFillInRangesAppears@@YIIPAUtagNCOLTUPNUMLIST@@PAUtagNCOLRANGE@@H@Z  100c8980  0,1,2,3,4,12,13,14,5,6,7,8,10,11,9
 ncolor/inserttree.cpp  ?NColInsertIntoTree@@YIXPAPAUtagNCOLREGION@@PAU1@@Z  100c87f0  0,10,11,12,1,2,4,5,3,6,8,9,7
+ncolor/fillappears.cpp  ?NColFillInRangesAppears@@YIIPAUtagNCOLTUPNUMLIST@@PAUtagNCOLRANGE@@H@Z  100c8980  0,1,2,3,4,12,13,14,5,6,7,8,10,11,9
 ncolor/spillrange.cpp  ?NColInSpillRange@@YIHPAUtagSYM@@I@Z  100c8a30  0,10,19,20,11/1,2,3,4,5,6,7,8,9,12,13,14,15,16,17,18
 ncolor/prior.cpp  ?NColRegionPrior@@YIPAUtagNCOLREGION@@PAUtagNCOLLIFETIME@@IPAI@Z  100c8b90  0,7,8,9,1,6,2,3,4,5
 ncolor/extflow.cpp  ?NColExternalFlowEntersRange@@YIHIIPAUtagNCOLTUPRGN@@@Z  100c8bd0  0,15,16,1,2,3,4,5,11,12,13,6,7,8,9,10,14
