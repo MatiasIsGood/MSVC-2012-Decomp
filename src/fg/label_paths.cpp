@@ -55,11 +55,11 @@ void FgTransferLabelRefsNoRemove(Tuple *from, Tuple *to)
     }
 }
 
-// @ 0x100b4840 open 85% frame: no EBP frame, and the flag test uses a byte instead of movzx and a mask.
+// @ 0x100b4840 open 87% frame: no EBP frame or push ecx/leave; the cold isBranch tests and the shared epilogue are placed differently.
 unsigned char FgOnePathToLabel(Tuple *label)
 {
-    unsigned flags = label->label->flags & 1;
-    if (flags)
+    // An odd flags word is the one-path bit; the remainder keeps the zero-extended word in eax.
+    if (label->label->flags % 2)
         return 0;
     if (label->label->references == 1) {
         Tuple *prev = Tuple::FindPrevLabelOrInstrBB(label);
