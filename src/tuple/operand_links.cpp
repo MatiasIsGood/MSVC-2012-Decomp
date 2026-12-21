@@ -60,7 +60,7 @@ Tuple *Tuple::AppendMemRefReg(Tuple *instr, Tuple *reg)
     return reg;
 }
 
-// @ 0x100b8ab0 open 86% frame: padding alone gives push ecx without the ebp frame; the masked shift count also needs an extra register
+// @ 0x100b8ab0 open 93% schedule: one kind shift serves both masks (shl edx, cl; mov eax, edx) where the original shifts twice (mov eax, edx; shl eax, cl, then shl edx, cl after the flags store); no cse or recalc line separates them, and the blocks are in another order
 Tuple *Tuple::UnlinkDst(Tuple *instr, Tuple *dst)
 {
     Tuple *prev = 0;
@@ -71,7 +71,7 @@ Tuple *Tuple::UnlinkDst(Tuple *instr, Tuple *dst)
     else
         instr->dst = dst->next;
     dst->next = 0;
-    if (isLeafKind(dst->kind)) {
+    if (leafKindMask(dst->kind)) {
         dst->operandFlags &= ~0x40;
         if (dst->IsMemRef())
             UnlinkMemRefRegs(instr, dst);
