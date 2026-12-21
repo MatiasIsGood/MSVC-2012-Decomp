@@ -2,7 +2,6 @@
 101133e0  open  84% layout: speed on emits the indexed dispatch but changes the case table and duplicates the epilogue; the size build uses comparisons
 10113480  open  96% frame: reserves 16 rather than 20 bytes and loads the old list before testing it
 10164be0  open  92% frame: eight rather than twelve bytes and reloads the arithmetic type from its local rather than through eax
-10177bd0  open  92% regalloc: whole body; compiler caches zero in ebx (push/pop ebx) instead of immediate 0 with a dead push/pop ecx frame slot
 101a9b50  open  83% frame: whole body (206B vs 206B); every call and offset matches except two push ecx slots, kind tested via (1<<kind)&6 bitmask, and cold block placement
 101b0f70  open  55% layout: frame align pad and an unreachable default recover the dispatch; the recorded range omits the nine cold cases and the checker stops at the jump table holes
 101e1de0  open  other: the exact sequence of Unlink/InsertListAfter calls and temporary slots does not match yet

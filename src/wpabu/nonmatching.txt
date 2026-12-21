@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101035a0  open  90% frame: no EBP frame or push ecx pad, ebx shrink-wrapped to the loop and no leave; hasEntry is shr 15 + test al,1, not shr 15 + and eax,1; first call uses add ecx,0x50, not lea.
 1010e740  open  87% regalloc: c2 keeps the shifted mask in EDI across both tests instead of spilling the kind and shifting again.
 101ecbf0  open  -
 101ecce0  open  -

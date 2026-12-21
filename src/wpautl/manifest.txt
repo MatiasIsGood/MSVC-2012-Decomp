@@ -20,6 +20,7 @@ wpautl/sets.cpp  ?WpaSbvMinusDestructive@@YIXPAPAUtagBV@@PAU1@@Z  1013bdf0
 wpautl/entries.cpp  ?WpaSymbolIsKilledBeforeDynInitializers@@YIHPAUtagSYMBOL@@@Z  1016a480  ltcg /Ob1
 wpautl/sets.cpp  ?WpaSbvTestBit@@YIHPAUtagBV@@K@Z  1016a530
 wpautl/global_queries.cpp  ?WpaGet_SS_EEIPKILLEDSAFEGLOBS@@YIPAUtagSSRTREE@@PAUtagSYMBOL@@@Z  10181510  /Ob1
+wpautl/global_queries.cpp  ?WpaGet_SS_EEIPSAFEGLOBALNOTKILLED@@YIHPAUtagSYMBOL@@@Z  10181570  /Ob1
 wpautl/entries.cpp  ?WpaClearScratchFields@@YIXXZ  101a0c40  ltcg /Ob1
 wpautl/sets.cpp  ?WpaSbvOrDestructive@@YIXPAPAUtagBV@@PAU1@@Z  101a26b0
 wpautl/params.cpp  ?WpaClearRangeParamInfo@@YIXEPAUtagWPARANGEPARAMINFO@@@Z  101a30a0

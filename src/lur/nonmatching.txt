@@ -2,7 +2,6 @@
 10049c70  open  layout: the profiled compiler reordered the invariant tests and the prologue differs
 1004a170  open  layout: the profiled compiler moved the opcode-range and zero-trip blocks to a cold area
 1004a470  open  other: the build keeps the loop in esi and the tuple in edi but lets the recursive helper spill the
-1004a570  open  93% layout: logic read off the branch targets (pass 9); left the delayed push esi and the profile's block order (reg test in a cold piece, loop not rotated)
 1004a8c0  open  other: the list/array walks, the hash-table calls and the
 1004ab70  open  layout: the action switch and the range check live in a cold block in the original; the build keeps
 1004ac50  open  other: needs the exact opcode/kind tables and the profiled block order
