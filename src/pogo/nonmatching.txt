@@ -51,7 +51,6 @@
 10206190  open  other: inserts the entry probe of a function; not reconstructed
 10206280  open  other: needs tagPROBEINFO and region helpers; not reconstructed
 10206310  open  other: not yet reconstructed
-10206360  open  schedule: compiler sinks the probeInfo load past the flags branch instead of hoisting it before it
 10206380  open  other: not yet reconstructed byte-exact; the tuple walk and probe calls still differ
 10206760  open  other: needs tagPROBEINFO of an intrinsic function; not reconstructed
 10206840  open  other: not yet reconstructed byte-exact; loop walk and call sequence still differ
@@ -66,7 +65,6 @@
 102071f0  open  other: needs the tuple-remove predicates and TLS flags; not reconstructed
 102072a0  open  other: not yet reconstructed
 102075c0  open  other: needs tagCALLGRAPHNODE fields and symbol flags; not reconstructed
-102076e0  open  schedule: compiler stores *notTaken before loading other->field_c; the original loads first
 10207720  open  other: rewrites a conditional tuple to an unconditional branch; not reconstructed
 10207830  open  other: not yet reconstructed
 102078f0  open  other: needs the tuple predicates for a simple probe; not reconstructed

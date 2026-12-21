@@ -14,6 +14,7 @@ mdmisc/matches_t130.cpp  ?MdmRegArgInfoUpdate@@YIHPAUtagFUNC@@@Z  101988d0  0,1,
 mdmisc/matches.cpp  ?MdmRegsEqual@@YIHPAUtagSYM@@0@Z  10198db0  0,2,5,6,3,4,1
 mdmisc/matches.cpp  ?MdmPutShorteningConverts@@YIHXZ  1019a720  0,2,3,1
 mdmisc/def_cost.cpp  ?MdmDefCost@@YIIPAVTuple@@@Z  1019bc00  0,1,7,9,3,14,2~,11,12,8,10/4,5,6,13; speed off
+mdmisc/cleanup_t131.cpp  ?MdmCreateImageBase@@YIXXZ  1019ce10  frame align on
 mdmisc/matches.cpp  ?alloalign@@YIJJ@Z  101aa340  0,3,4,5,1,2,8,6,7
 mdmisc/mdcreatereg.cpp  ?md_create_scratch_thunk_reg@@YIPAVTuple@@XZ  101b3810  frame align pad
 mdmisc/fixup.cpp  ?FixX8664Offset@DATABUF@@QAEXKPAUtagSYMBOL@@@Z  10252b20  order 0 2 < 3; order 0 4 < 3

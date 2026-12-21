@@ -8,4 +8,5 @@ pogo/status.cpp  ?PogoSetBranchStatusDammit@@YIXPAUtagPROBEINFO@@W4POGOBRANCHSTA
 pogo/pogo.cpp  ?PogoSetCallIntrInfo@@YIPAUtagPROBEINFO@@PAVTuple@@I@Z  10207400  frame align pad
 pogo/pogo.cpp  ?PogoSetExceptInfo@@YIPAUtagPROBEINFO@@PAVTuple@@I@Z  102074a0  frame align pad
 pogo/pogo.cpp  ?PogoSetValueInfo@@YIPAUtagPROBEINFO@@PAVTuple@@I@Z  10207540  frame align pad
+pogo/pogo.cpp  ?PogoTakenNotTaken@@YIXPAUtagBLOCK@@PAPAUtagARC@@1@Z  102076e0  prio notTaken first; reg notTaken ecx
 pogo/removes.cpp  ?PogoTupRemoveCallAndArgs@@YIXPAVTuple@@@Z  10207ce0  conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1

@@ -48,6 +48,27 @@ int Contains(_tag_NSYMLIST *list, tagSYMBOL *sym)
     return 0;
 }
 
+// Keep the general list parameter when LTCG sees the constant list below.
+int ListContainsSymbol(_tag_NSYMLIST *list, tagSYMBOL *sym)
+{
+    return Contains(list, sym);
+}
+
+// Keep Contains visible to the linker: the list and symbol survive its call.
+// @ 0x101c5f40 exact
+void CollectUnsafeGlobal(tagSYMBOL *sym)
+{
+    if (!GlobalIsUnsafeCandidate(sym))
+        return;
+    if (Contains(&g_103e7954, sym))
+        return;
+    InsertSymbol(&g_103e7954, sym);
+    tagSYM *info = SSGetBESym(sym);
+    if (!info || !info->sym)
+        return;
+    info->sym->field_3c = 1;
+}
+
 // @ 0x101c8720 exact
 int IsInList(tagTUPLIST *list, Tuple *t)
 {

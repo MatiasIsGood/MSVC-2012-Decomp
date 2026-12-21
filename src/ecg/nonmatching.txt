@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10054180  open  regalloc: the build keeps begin in eax across the bounds check; the original reloads it after the check
 100fccd0  open  73% frame: the enclosing-type lookup becomes a tail call without an ebp frame; padding alone does not restore the call
 1019f360  open  97% frame: layout 0,5,1,2,3,4 still saves edi only on the allocation path and schedules the site loads earlier
 101a0e20  open  95% layout: the first SbvNextEx call is duplicated before the loop instead of sharing the test

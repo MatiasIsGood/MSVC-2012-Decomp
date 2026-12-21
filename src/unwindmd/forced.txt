@@ -12,4 +12,5 @@ unwindmd/regions.cpp  ?UWFindWrapParentRegion@@YIPAUtagWRAPRGN@@PAU1@J@Z  101986
 unwindmd/locations.cpp  ?UWGetTerminatingFuncLoc@@YIPAUtagFUNCLOC@@PAVTuple@@@Z  10198630  0,1,2,3,5,6,4; reg t ecx
 unwindmd/codes.cpp  ?UWMakeUnwindOpLong@@YIXPAUtagWRAPRGN@@HW4_UNWIND_CODE_OPS@@EQBDI@Z  1019d310  frame align pad
 unwindmd/codes.cpp  ?UWMakeUnwindOpShort@@YIXPAUtagWRAPRGN@@HW4_UNWIND_CODE_OPS@@EQBDI@Z  1019d350  frame align pad
+unwindmd/codes.cpp  ?UWMakeUnwindOp@@YIXPAUtagWRAPRGN@@HW4_UNWIND_CODE_OPS@@EQBD@Z  1019d380  hold 0 11 < 16; hold 0 12 < 16
 unwindmd/regions.cpp  ?UWBuildEpilogUnwindInfo@@YIXPAUtagFUNC@@PAUtagWRAPRGN@@@Z  101a93c0  frame align pad

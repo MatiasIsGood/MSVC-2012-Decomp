@@ -6,7 +6,6 @@
 10192c40  open  89% layout: whole body; original orders null checks and cmp/sub branches differently across the exit block
 10198520  open  schedule: the build reads the register encoding before computing the bank offset and keeps the TLS base in edi
 10198820  open  84% frame: missing the extra word reserved by push ecx before saving ebx
-1019d380  open  schedule: the build loads the previous head early and stores the code fields after linking the new head
 1019ef50  open  85% schedule: loads the register index before selecting the bank and scales esi instead of edx
 10254240  open  -
 10254430  open  -

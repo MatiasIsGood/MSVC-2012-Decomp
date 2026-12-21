@@ -1,4 +1,6 @@
 // Tests on the shape of a loop, and finding the block a loop ends at.
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 struct tagBV;
 
 struct tagBLOCK {
@@ -42,16 +44,19 @@ unsigned char FbvTestBit(tagBV *bits, unsigned long bit);
 
 unsigned char LoptHasContinue(tagLOOP *loop);
 
-// @ 0x1015cc90 open  schedule: the compiler hoists the bits load above the empty-edges test and sends a failed bit test to a cold return block; the original loads bits after the test and returns 0 inline
+// @ 0x1015cc90 forced 0,1,2,5,7,3,4,6; shrinkwrap off
 unsigned char LoptBlockDominatesAllExits(tagBLOCK *block, tagLOOP *loop)
 {
-    tagBV *bits = block->field_b8;
     tagLoopEdge *e = loop->edges;
-    if (!e)
-        return 0;
-    for (; e; e = e->next) {
-        if (!FbvTestBit(e->block->field_9c, (unsigned long)bits))
-            return 0;
+    if (e) {
+        _ReadWriteBarrier(); // Only read the block after the empty exit test.
+        tagBV *bits = block->field_b8;
+        do {
+            unsigned char present = FbvTestBit(e->block->field_9c, (unsigned long)bits);
+            if (!present)
+                return present;
+            e = e->next;
+        } while (e);
     }
     return 1;
 }

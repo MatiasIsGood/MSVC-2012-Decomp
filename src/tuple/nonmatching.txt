@@ -17,7 +17,6 @@
 101056e0  open  91% layout: forward search stays inline and the backward search loses its initial null test
 10141b20  open  87% regalloc: instr uses edi and the shared shift seed uses ebx instead of the reverse
 10142010  open  81% frame: missing ebp frame and local word; mask seed in ebx instead of edi
-10157200  open  schedule: even with 0,1,5/3,2,4 the build loads item->next before comparing the setter
 10178980  open  84% frame: omits the original ebp frame and spare stack word before saving esi and edi
 101863a0  open  74% regalloc: layout 0,2,5,3,4,1 with t162 in dl still merges the cl copy into the table lookup in al
 10197300  open  schedule: mov esi,edx precedes push edi instead of following it; the remaining instructions match
