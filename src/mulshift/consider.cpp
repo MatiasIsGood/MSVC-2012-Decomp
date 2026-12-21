@@ -12,7 +12,7 @@ public:
     unsigned __int64 Value() const { return value; }
 };
 
-// @ 0x101a63b0 open 78% frame: keeps both halves of the constant in registers; original spills the low word at ebp-8.
+// @ 0x101a63b0 open 80% frame: the value stays in two registers; original spills the low word at ebp-8 and re-reads the member.
 int MsIntConsiderDiv(Tuple *t)
 {
     unsigned base = (t->type >> 12) & 31;
@@ -21,10 +21,10 @@ int MsIntConsiderDiv(Tuple *t)
         Tuple *src = t->src;
         unsigned char kind = src->next->Kind();
         if (kind == 7 && src->Kind() != kind) {
-            unsigned __int64 value = src->next->Value();
-            if ((value & 0xffffffff00000000ui64) == 0)
+            // Read the operand again for the second test, as MsIntConsiderMul does: the original re-reads the member.
+            if ((src->next->Value() & 0xffffffff00000000ui64) == 0)
                 return 1;
-            if (base == 1 && (value & 0xffffffff80000000ui64) == 0xffffffff80000000ui64)
+            if (base == 1 && (src->next->Value() & 0xffffffff80000000ui64) == 0xffffffff80000000ui64)
                 return 1;
         }
     }
