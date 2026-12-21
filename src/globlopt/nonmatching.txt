@@ -29,7 +29,6 @@
 1015c0a0  open  regalloc: the original keeps the loop's symbol set in ecx and the bit position in a stack local; this build keeps the block in esi and hoists the null test and bit-vector walk into different registers
 1015d3f0  open  regalloc: the original keeps kind in dl across both tests and tests it against the flags word; our build keeps kind in al, tests an immediate, and merges the kind-2 and kind-3 paths
 1015d8c0  open  layout: the original has a cold DPLoopHasBarriers branch and a jmp into the middle of the cleaned-up path; the build orders the 27 phase calls differently
-1015da70  open  regalloc: every source shape and compile option matches all 98 bytes except the final type write in the cold block: the original uses mov eax,[ebp+8]/mov [esi+0x10],eax, the build uses ecx. With early returns that store uses eax but the preceding FixIval argument setup switches to ecx/edx instead of eax/ecx. No declaration or /O or ltcg variant keeps both in eax at once.
 1015daa0  open  layout: a 659-byte rewrite with rare blocks moved to the cold area; the source below is the walk the disassembly describes but the build's block placement and register choices differ
 1015e210  open  layout: the original has a late test on the base type of the bound and moves the region-constant path into a cold block; the build folds both into the main line
 1015e3c0  open  layout: the original decides the opcode with a subtraction chain and places the default blocks in a different order; this build uses a nested switch, so the instructions and block placement differ

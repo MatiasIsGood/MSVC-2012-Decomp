@@ -10,29 +10,34 @@ struct DerefSym {
     tagSYM *owner;                              // +0x2c
 };
 
-DerefSym *__fastcall NewDerefSym(tagSYM *sym, long delta);
+tagSYM *__fastcall NewDerefSym();
 
-// @ 0x101a25f0 open layout: the original builds a chain of two new dereference symbols and links them into sym->field_38->field_c; the split profile moves two of its blocks into the cold area at 0x102a5fe0. This source has the same data flow but a different block layout.
-tagSYM *__fastcall GetDerefSym(tagSYM *sym, long delta)
+// @ 0x101a25f0 forced 0,1,2,5,3,7,4/6
+tagSYM *__fastcall GetDerefSym(tagSYM *sym, long)
 {
     DerefSym *head = (DerefSym *)sym->field_38;
+    DerefSym *prev = 0;
     if (!head->next) {
-        DerefSym *first = NewDerefSym(sym, delta);
+        DerefSym *first = (DerefSym *)NewDerefSym();
         first->field_28 = -1;
         first->next = first;
         first->owner = sym;
         head->next = first;
+        DerefSym *second = (DerefSym *)NewDerefSym();
+        second->next = head->next;
+        second->owner = sym;
+        head->next->chain = second;
     }
-    DerefSym *second = NewDerefSym(sym, delta);
-    DerefSym *cur = head->next;
-    while (cur) {
+    for (DerefSym *cur = head->next; cur; cur = cur->chain) {
         if (cur->field_28 == -1)
-            break;
-        cur = cur->chain;
+            return (tagSYM *)cur;
+        prev = cur;
     }
-    second->next = head->next;
-    second->owner = sym;
-    if (cur)
-        cur->chain = second;
-    return (tagSYM *)head->next;
+    DerefSym *entry = (DerefSym *)NewDerefSym();
+    DerefSym *root = head->next;
+    entry->field_28 = -1;
+    entry->next = root;
+    entry->owner = sym;
+    prev->chain = entry;
+    return (tagSYM *)entry;
 }

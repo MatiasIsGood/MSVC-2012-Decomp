@@ -2,7 +2,6 @@
 10048120  open  layout: the loop over nodes and the PogoAnnotateCase call live in cold blocks that need proving.
 10164fd0  open  other: the long sequence of bound comparisons and MakeSwitch calls needs exact reconstruction.
 101655d0  open  layout: the profile block that adjusts the case range has to be placed by c2force.
-10165830  open  layout: the search over the tuple list has cold blocks whose placement must be proven.
 10165a40  open  layout: the comparison of the two size estimates sits in a cold block that needs proving.
 10165ad0  open  schedule: the running total and the 64-bit range subtraction are ordered differently in the build.
 101662b0  open  layout: the search over nodes and the pogo annotation blocks need their placement proven.

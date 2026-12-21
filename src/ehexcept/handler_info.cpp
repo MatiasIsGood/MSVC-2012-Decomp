@@ -4,6 +4,8 @@ extern __declspec(thread) int tls_12428;
 extern __declspec(thread) volatile int tls_db30;
 extern __declspec(thread) _eh_try_info *volatile tls_db38;
 void EhFreeLabel(tagSYMBOL *);
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 // @ 0x1019f080 forced 0,1,2,6,11,7,8,9,10/3,4,5; speed off
 void EhFreeOPEHTRY(Tuple *t)
@@ -33,14 +35,14 @@ void EhFreeOPEHTRY(Tuple *t)
     }
 }
 
-// @ 0x10192fa0 open 97% type: upper bound uses jg instead of ja after placing the cold blocks.
+// @ 0x10192fa0 forced 0,1,2,5,7,6/3,4
 _eh_info *new_copy_ehinfo(_eh_info *src)
 {
     _eh_info *copy = new_ehinfo(src->field_10, 0, src->field_11);
     copy->original = src->original ? src->original : src;
     unsigned kind = src->kind;
-    // The byte fits in int; the cast keeps the two comparisons separate.
-    if (kind < 6 || (int)kind > 7) {
+    // Keep both unsigned bounds rather than subtracting six for a range test.
+    if (kind < 6 || (_ReadWriteBarrier(), kind > 7)) {
         copy->field_20 = src->field_20;
         copy->handler = src->handler;
         ++copy->handler->refs;

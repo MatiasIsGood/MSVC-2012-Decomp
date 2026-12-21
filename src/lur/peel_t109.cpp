@@ -11,21 +11,16 @@ struct PeelState {
     int field_28;
 };
 
-// @ 0x101ab860 open other: the original reads TLS with the fs:[2c] baked-offset model and loads the TLS array before tls_index; this build emits the array access second with a zero addend, so the prologue cannot match (the same artifact is noted for 0x101ebca0). The rare blocks are also moved to a cold area.
+// @ 0x101ab860 open 62% layout: sharing the enabled test restores both TLS loads; the fallback becomes neg/sbb/and instead of a second test and a branch to return 3
 int __fastcall LurDeterminePeel(tagLOOP *loop)
 {
     int enabled = tls_ef8c;
-    if (!enabled)
-        return 0;
-    if (tls_1073c != 2)
-        return enabled ? 3 : 0;
-    PeelState *s = (PeelState *)loop->lur;
-    int n = s->count_18;
-    if (n <= 6)
+    if (enabled && tls_1073c == 2) {
+        PeelState *s = (PeelState *)loop->lur;
+        int n = s->count_18;
+        if (n > 6 && (s->field_28 > 0x1c || n >= 12))
+            return 0;
         return n;
-    if (s->field_28 > 0x1c)
-        return 0;
-    if (n >= 0xc)
-        return 0;
-    return n;
+    }
+    return enabled ? 3 : 0;
 }

@@ -5,23 +5,22 @@ void __fastcall FgThreadDFOAndFreeDeadCode(tagFUNC *);
 void __fastcall FgChangeNextToDFOEx(tagFUNC *, int);
 int __fastcall FgNumberBlocksHelper(tagFLOWGRAPH *, tagSYMBOL *, int);
 void __fastcall FgFindDominatorsGraph(tagFLOWGRAPH *);
-void __fastcall LgBuildLoopGraph(tagFUNC *, int);
+enum LG_OPTIONS { NoOptions = 0, AllOptions = -1 };
+void __fastcall LgBuildLoopGraph(tagFUNC *, LG_OPTIONS);
 void __fastcall PogoFgRemoveDummyFlow(tagFUNC *);
 
-extern int PogoMasterFlag;
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<int, ValidateNoWorkerWrite> PogoMasterFlag;
 
-// @ 0x10107f20 open layout: the Pogo branch is in a cold piece at the end of the original
+// @ 0x10107f20 forced 0,1,3/2; frame align pad; reg func esi; reg flag edi
 void __fastcall FgDFOReorderLoopRecogEx(tagFUNC *func, int flag, int mode)
 {
     FgThreadDFOAndFreeDeadCode(func);
     FgChangeNextToDFOEx(func, mode);
-    if (!flag)
-        return;
-    if (PogoMasterFlag != 2) {
-        FgNumberBlocksHelper(func->graph, func->symbol, 1);
-        FgFindDominatorsGraph(func->graph);
-    } else {
+    if (flag && PogoMasterFlag.value == 2)
         PogoFgRemoveDummyFlow(func);
-    }
-    LgBuildLoopGraph(func, -1);
+    FgNumberBlocksHelper(func->graph, func->symbol, 1);
+    FgFindDominatorsGraph(func->graph);
+    LgBuildLoopGraph(func, flag ? AllOptions : NoOptions);
 }

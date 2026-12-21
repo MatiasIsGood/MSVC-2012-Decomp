@@ -62,7 +62,7 @@
 101a8610  open  other: the NoCodeGenPass guard and kind dispatch are reproduced; the cold block is inline here
 101aa560  open  layout: this function has cold blocks moved to the far area; the build keeps the flag in a register
 101aa610  open  other: the nested loop walk and both match tests are present; the build lays out the early exits and the out-parameter store differently
-101ab860  open  other: the original reads TLS with the fs:[2c] baked-offset model and loads the TLS array before tls_index; this build emits the array access second with a zero addend, so the prologue cannot match (the same artifact is noted for 0x101ebca0). The rare blocks are also moved to a cold area.
+101ab860  open  62% layout: sharing the enabled test restores both TLS loads; the fallback becomes neg/sbb/and instead of a second test and a branch to return 3
 101ac130  open  regalloc: the original loads tls_index before fs:[0x2c], keeps the exit in ebx, the element in esi and the cell pointer in edi, and spills the result to [ebp-8]; this build reverses the TLS loads, keeps the result in ebx and moves the cell increment outside the loop
 101ac190  open  frame: the build pushes ecx instead of reserving 0xc and shares the two leaf walks
 101adfd0  open  regalloc: the instructions match, but the original reserves 12 bytes of frame and keeps b in edi

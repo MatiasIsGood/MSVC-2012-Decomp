@@ -30,7 +30,7 @@ public:
 
 enum { KIND_CONST_7 = 7, OPCODE_0x514 = 0x514 };
 
-// @ 0x1015da70 open regalloc: every source shape and compile option matches all 98 bytes except the final type write in the cold block: the original uses mov eax,[ebp+8]/mov [esi+0x10],eax, the build uses ecx. With early returns that store uses eax but the preceding FixIval argument setup switches to ecx/edx instead of eax/ecx. No declaration or /O or ltcg variant keeps both in eax at once.
+// @ 0x1015da70 forced 0,1,5/2,3,4; reg t171 eax
 Tuple *__fastcall LoptForceSrcType(unsigned long opcode, Tuple *t, TupleType type)
 {
     Tuple *result = t;

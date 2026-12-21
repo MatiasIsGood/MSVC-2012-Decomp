@@ -23,7 +23,12 @@ public:
     unsigned char flags;    // +d
     unsigned char field_e;  // +e
     unsigned char condition;// +f
-    int f10, f14, f18, f1c, f20, f24, f28, f2c, f30, f34, f38, f3c, f40;
+    int f10, f14, f18, f1c, f20, f24;
+    union {
+        struct { int f28, f2c; };
+        __int64 value;
+    };
+    int f30, f34, f38, f3c, f40;
 };
 
 struct tagPROBEINFO;
@@ -32,7 +37,9 @@ extern __declspec(thread) int tls_index;
 extern __declspec(thread) int tls_dd08;
 extern __declspec(thread) int tls_1073c;
 extern __declspec(thread) int tls_dcf4;
-extern int FWvmSafe;
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<int, ValidateNoWorkerWrite> FWvmSafe;
 extern unsigned g_10016368;
 extern unsigned Switch_Parameters[];
 
@@ -59,27 +66,22 @@ void __fastcall SwMakeCaseList(Tuple *t, casenode_st *node, long count)
     } while (left-- > 0);
 }
 
-// @ 0x10165830 open layout: the search over the tuple list has cold blocks whose placement must be proven.
+// @ 0x10165830 forced 0,1,2,4,5,14,15,3,6/7,8,9,13,10,11,12
 int __fastcall SwNoDefault(casenode_st *node)
 {
-    if (tls_dcf4 != 0 || FWvmSafe != 0)
+    if (!tls_dcf4 || FWvmSafe.value)
         return 0;
     Tuple *p = node->t->next;
     if (tls_1073c == 1)
-        p = (Tuple *)((char *)p + 0x3c);
-    while (p != 0) {
+        p = p->next;
+    if (!p || p->opcode != 0x58d)
+        return 0;
+    for (p = (Tuple *)p->f3c; p; p = p->next) {
         if (p->opcode == 0x58e) {
             Tuple *c = (Tuple *)p->f30;
-            if (c->kind == 7 && (c->f28 | c->f2c) == 0)
+            if (c->kind == 7 && !c->value)
                 return 1;
-            if (p->next == 0)
-                return 0;
-            p = p->next;
-            continue;
         }
-        if (p->opcode == 0x58d)
-            return 0;
-        return 0;
     }
     return 0;
 }
