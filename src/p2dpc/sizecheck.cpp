@@ -1,5 +1,6 @@
 // Size check helpers from p2dpc.obj.  All five instantiations share one body.
 #include "fleet/p2dpc_s018.h"
+#include "fleet/tuple_s016.h"
 
 #include "pool.h"
 #include <map>
@@ -18,13 +19,13 @@ void DPCCodeEmitter::GenSizeCheck(Tuple *t, unsigned key, BASE_TYPE_ID_TYPE bt, 
     Tuple *tv;
     unsigned tupsize;
     unsigned symsize;
-    void *p = *(void **)((char *)t + 0x30);
-    tv = *(Tuple **)((char *)p + 0x30);
+    tv = (N == 1 ? t->dst : t->src)->src;
     tupsize = GetTupHLSLSize(t);
     it = ((Map *)symmap)->find(key);
     // The map's payload sits 0x34 into its tree node; read the symbol key from there.
-    long symval = *(long *)((char *)*(void **)&it + 0x34);
-    symsize = GetSymHLSLSize((tagSYM *)symval);
+    struct SymbolNode { char pad[0x34]; tagSYM *sym; };
+    SymbolNode *node = (SymbolNode *)it._Ptr;
+    symsize = GetSymHLSLSize(node->sym);
     if (field_e8) {
         symsize >>= 2;
         tupsize >>= 2;
@@ -36,7 +37,7 @@ void DPCCodeEmitter::GenSizeCheck(Tuple *t, unsigned key, BASE_TYPE_ID_TYPE bt, 
     text.NewLine();
 }
 
-// @ 0x10227fd0 open frame: the original reserves 12 bytes of locals (sub esp,0xc), ours only 8 (two push ecx)
+// @ 0x10227fd0 forced frame align pad
 template void DPCCodeEmitter::GenSizeCheck<1>(Tuple *, unsigned, BASE_TYPE_ID_TYPE, unsigned);
 // @ 0x10228070 open regalloc: same shared body, register/frame difference
 template void DPCCodeEmitter::GenSizeCheck<2>(Tuple *, unsigned, BASE_TYPE_ID_TYPE, unsigned);

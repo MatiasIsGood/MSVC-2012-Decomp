@@ -20,7 +20,7 @@ struct tagSCOPE {
 extern int g_103e7f74;        // next free byte in the mbyte buffer
 extern char *g_103e7f88;      // mbyte buffer
 extern int g_103e7f8c;        // mbyte tracing enabled
-extern unsigned g_103e7f78;   // status values for the COM notification
+extern volatile unsigned g_103e7f78;   // status values for the COM notification
 extern unsigned g_103e7f7c;
 extern unsigned g_103e7f80;
 extern volatile unsigned g_103e7f84;
@@ -43,15 +43,14 @@ void __fastcall LtcgWriteMbyte(const char *bytes, int count)
 }
 
 // Reports the current link status through the COM notifier.
-// @ 0x10194a90 open 58% other: the original reserves two stack slots (push ecx twice) and stores the g_103e7f7c
-// value into one; this build reserves one. The volatile read of g_103e7f84 is the original's; here it comes
-// after the call instead of before
+// @ 0x10194a90 forced frame align pad
 void __fastcall LtcgUpdateStatus(void)
 {
+    unsigned total = g_103e7f78;
     volatile unsigned last = g_103e7f7c;
-    unsigned unused;
-    UtcCOMUpdateStatus(g_103e7f80, g_103e7f78);
+    unsigned current = g_103e7f80;
     (void)g_103e7f84;
+    UtcCOMUpdateStatus(current, total);
 }
 
 // Whether a symbol is a comdat, and which kind of it.

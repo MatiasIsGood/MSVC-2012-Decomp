@@ -4,7 +4,10 @@ p2dpc/isdpdebug.cpp  ?IsDPDebugCodegen@@YIHXZ  100a3f90  0,3/1,2; speed off
 p2dpc/allocate.cpp  ??$AllocateArray@$07G@@YIPAGI@Z  10226920  order 0 3 < 2
 p2dpc/append.cpp  ??$Append@K@TextBuffer@DPCCodeEmitter@@QAEXK@Z  10226a70  frame align pad
 p2dpc/noop.cpp  ??$GenNoOp@$00@DPCCodeEmitter@@IAEHIABUptrInfo@@PAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227c70  reg t167 ecx
+p2dpc/gennoop.cpp  ??$GenNoOp@$02@DPCCodeEmitter@@IAEHIABUptrInfo@@PAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227d20  0,1,4,5,3,2,6,7
+p2dpc/sizecheck.cpp  ??$GenSizeCheck@$00@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227fd0  frame align pad
 p2dpc/sizecheck.cpp  ??$GenSizeCheck@$0A@@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10228260  frame align pad
+p2dpc/textbufctor.cpp  ??0TextBuffer@DPCCodeEmitter@@QAE@XZ  1022a080  frame align pad; conv ??0?$basic_stringstream@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@QAE@H@Z dead=1,2
 p2dpc/compiler_handles.cpp  ??B?$SingletonPtr@PAUD3DCompilerHandle@@$E?global_symtab_lock@@3PAVrwlock@@AUInitD3DCompilerHandle@@@@QAEPAUD3DCompilerHandle@@XZ  1022a890  frame align on; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 p2dpc/compiler_handles.cpp  ??B?$SingletonPtr@PAUDpcmiHandle@@$E?global_symtab_lock@@3PAVrwlock@@AUInitDpcmiHandle@@@@QAEPAUDpcmiHandle@@XZ  1022a8e0  conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 p2dpc/points_to_s015.cpp  ?CalcOffset@PointsToAnalysis@@CIXAAKKPAVTuple@@1@Z  1022c1c0  0,1,2,3,4,5; codemotion L3 off; codemotion L6 off
@@ -16,6 +19,7 @@ p2dpc/gendouble.cpp  ?GenDoubleAssignRhs@DPCCodeEmitter@@IAEXPAVTuple@@@Z  1022f
 p2dpc/dwordoffset.cpp  ?GenDwordOffset@DPCCodeEmitter@@IAEXPAVTuple@@I@Z  1022fa50  frame align pad
 p2dpc/physicalid.cpp  ?GenGetPhysicalId@DPCCodeEmitter@@IAEXPAVTuple@@@Z  102302e0  frame align pad
 p2dpc/loop.cpp  ?GenLoopAnnotation@HLSLEmitter@@EAEXH@Z  10230cd0  frame align on
+p2dpc/mathincludes.cpp  ?GenMathIncludes@HLSLEmitter@@AAEXXZ  10230d50  frame align on; shrinkwrap off
 p2dpc/offset.cpp  ?GenOffset@DPCCodeEmitter@@IAEXPAVTuple@@I@Z  102316e0  frame align pad
 p2dpc/hlsl_emit.cpp  ?GenReadDouble@DPCCodeEmitter@@IAEXPAVTuple@@0@Z  102323e0  frame align pad
 p2dpc/genreinterp.cpp  ?GenReinterpreter@DPCCodeEmitter@@IAEXVTupleType@@@Z  102326d0  0,1,2,3,4,5,6,7,8,19,20,9,10,11,12,13,14,15,16,17,18

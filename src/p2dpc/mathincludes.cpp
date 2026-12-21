@@ -5,7 +5,7 @@
 class Tuple;
 struct tagBV;
 struct tagSBVNEXTPOS {
-    unsigned __int64 word;
+    unsigned fields[3];
 };
 
 struct callStubInfo {
@@ -47,7 +47,7 @@ private:
     void GenMathIncludes();
 };
 
-// @ 0x10230d50 open 79% frame: whole body; original uses and esp,-8/sub esp,0xc and saves edi in prologue, whereas stock /O1 emits push ecx;push ecx for tagSBVNEXTPOS and shrink-wraps push edi
+// @ 0x10230d50 forced frame align on; shrinkwrap off
 void HLSLEmitter::GenMathIncludes()
 {
     tagSBVNEXTPOS pos;

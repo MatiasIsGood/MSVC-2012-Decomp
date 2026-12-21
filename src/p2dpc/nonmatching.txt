@@ -10,18 +10,15 @@
 10227710  open  other: needs the memory-op helper calls and exact operand order
 102279f0  open  other: needs the memory-op helper calls and exact operand order
 10227cd0  open  regalloc: the original uses edi for `this` and esi for the result; the build keeps `this` in esi
-10227d20  open  regalloc: zero constant kept in edi and block order differ; offsets and logic match.
 10227d80  open  schedule: original keeps the result in esi and uses sete/imul for the size test.
 10227e10  open  schedule: original keeps result in esi and uses sete/imul for the size test; this build uses different registers.
 10227e90  open  regalloc: the original uses esi for `this` and edi for the result; the build does the opposite at entry
 10227ef0  open  frame: the original saves `this` with push ecx; the build's frame differs
 10227f50  open  regalloc: original keeps this in edi and caches pointers in ebx/esi; this build uses different registers.
-10227fd0  open  frame: the original reserves 12 bytes of locals (sub esp,0xc), ours only 8 (two push ecx)
 10228070  open  regalloc: same shared body, register/frame difference
 10228110  open  regalloc: same shared body, register/frame difference
 102281b0  open  regalloc: same shared body, register/frame difference
 10229e90  open  other: constructor copies fields from tagFUNC; helper layout not reconstructed
-1022a080  open  frame: original reserves 4 more stack bytes and uses push ecx twice; otherwise matches
 1022acc0  open  other: needs the array allocations and the AddressOfPhase1 calls
 1022afd0  open  other: needs the thread-local state and symbol-table walk
 1022b360  open  96% regalloc: set iterator homes and the dependency and tag walks differ
@@ -51,7 +48,6 @@
 102306f0  open  other: needs GenInterlockedMethodForInterface and the operand helpers
 10230c40  open  92% regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
 10230d10  open  schedule: the original places push ebx / xor ebx,ebx differently; the build zeroes ebx at entry
-10230d50  open  79% frame: whole body; original uses and esp,-8/sub esp,0xc and saves edi in prologue, whereas stock /O1 emits push ecx;push ecx for tagSBVNEXTPOS and shrink-wraps push edi
 10230f40  open  other: needs the math-memory prolog helper calls and opcode tests
 10231380  open  regalloc: original keeps this in edi and tuple in ebx; this build uses different registers.
 10231510  open  81% regalloc: whole body; with reg:_this$1=edi every instruction after the first block matches; original computes &text into ecx before the second Append and only caches esi at resourceName

@@ -101,7 +101,7 @@ public:
 };
 struct ReaderVector : std::vector<TRP *, UTCPoolAllocator<34, TRP *> > {};
 
-// @ 0x101349c0 open 96% layout: repeats the vector end comparison at the loop latch and delays saving ebx
+// @ 0x101349c0 forced 0,2,3,4,5,6,7,1; counts entry=1000 bi@9.0=0:0:0 fill; speed off; shrinkwrap off; reg reader ebx; reg t183 esi; slot _it$3043 -4; slot _end$3042 -8
 void Builder::ConnectVftablesWithTypes()
 {
     if (!field_0)
@@ -113,8 +113,12 @@ void Builder::ConnectVftablesWithTypes()
         TRP *reader = *p;
         reader->Begin();
         tagSBVNEXTPOS pos;
-        for (unsigned long i = SbvNextEx(reader->indices, &pos); i != -1; i = SbvNextEx(0, &pos))
+        for (tagBV *indices = reader->indices; ; indices = 0) {
+            unsigned long i = SbvNextEx(indices, &pos);
+            if (i == -1)
+                break;
             CreateVftable(0, 0, i, reader);
+        }
         reader->End();
         freemem(RecordPool);
     }

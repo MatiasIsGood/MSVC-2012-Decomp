@@ -29,8 +29,6 @@
 101c5cf0  open  regalloc: original caches t->field_1c in ESI and keeps t in ECX across calls
 101c5d20  open  other: needs the address-taken walk
 101c5e40  open  -
-101c5f80  open  regalloc: the original keeps sym in esi across calls with one [ebp] push for the TupleType stack argument and uses ebx for size; the build spills fn into [ebp-8] and size into [ebp-4], needing an extra push ecx and leave
-101c5fe0  open  frame: LTCG outgoing-arg setup uses `sub esp,0xc` instead of the original's `push ecx`
 101c6010  open  other: needs the memory colouring walk
 101c6420  open  -
 101c64c0  open  other: needs the entry colouring walk
