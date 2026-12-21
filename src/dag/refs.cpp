@@ -77,21 +77,6 @@ void DagAddRegsetRef(tagBV *bv, tagDAGNODE *node)
     } while ((index = SbvNext(0)) != (unsigned)-1);
 }
 
-// Check references of every symbol in a bit vector.
-// @ 0x101bdc80 open
-// other: the original passes a TLS-derived value as the fourth call argument,
-// needs no frame pointer and saves ecx, esi and edi in its prologue.
-void DagChkRegsetRefs(tagBV *bv, tagDAGNODE *node, unsigned int mode, Tuple *tuple)
-{
-    unsigned int index = SbvNext(bv);
-    if (index == -1)
-        return;
-    do {
-        tagSYM *sym = (tagSYM *)(tls_113f4 + index * 0x64);
-        DagChkSymRefs(sym, node, 2, tuple);
-    } while ((index = SbvNext(0)) != -1);
-}
-
 // Check definitions of every symbol in a bit vector.
 // @ 0x101bdc30 forced shrinkwrap off
 void DagChkRegsetDefs(tagBV *bv, tagDAGNODE *node, unsigned int mode, Tuple *tuple)
