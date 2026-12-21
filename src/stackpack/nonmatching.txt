@@ -1,3 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10091fb0  open  regalloc: forcing layout 0,1,4,3,2 leaves the TLS base in ecx and the result in edx instead of the reverse
+1017c7c0  open  88% layout: profile operands, nested instruction lists and the final profile symbol are in a cold range
 101e62c0  open  other: a two-pivot partition over a sorted color array with TLS state; not reproduced

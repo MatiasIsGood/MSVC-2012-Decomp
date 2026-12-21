@@ -17,6 +17,7 @@ ncolor/appearsloop.cpp  ?NColAppearsInLoop@@YIHPAUtagBLOCK@@@Z  1018a140
 ncolor/coverage.cpp  ?NColIsLousyCoverage@@YIHPAUtagNCOLREGION@@HPAI1II@Z  10190c70
 ncolor/spill_t047.cpp  ?NColAddToPhysregSpillList@@YIXPAUtagSYM@@II@Z  10220ea0
 ncolor/hot.cpp  ?NColAddingHotTraceToCluster@@YIHPAUtagBLOCK@@I@Z  10220f60
+ncolor/buildtraces.cpp  ?NColBuildTraces@@YIXPAUtagFUNC@@@Z  102211e0
 ncolor/store.cpp  ?NColCombineStoreRegion@@YIXPAUtagNCOLLIFETIME@@PAUtagNCOLREGION@@I@Z  10221590
 ncolor/dds.cpp  ?NColDdsDeleteListTail@@YIXPAUtagNCOLDDSSYM@@@Z  10221610
 ncolor/traces.cpp  ?NColFreeTrace@@YIXPATtagNCOLTRACE@@@Z  102221d0

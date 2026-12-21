@@ -2,7 +2,6 @@
 color/choosephysreg.cpp  ?ChoosePhysReg@@YIXPAUtagSYM@@W4GLOBREGLASS_ENUM@@PAUtagBV@@@Z  101b7110  prio _d#1 first; reg _d#1 edi; swap 170; swap 171
 color/globregs.cpp  ?ColGetGlobreg@@YIPAUtagSYM@@K@Z  101b7460  0,1,2,3,4,5
 color/colorloop.cpp  ?Color@@YIXPAUtagFUNC@@@Z  101b7c60  prio _first$1 5; reg t1336 ecx; reg s560 ecx; reg _first$1 edi; swap 344; swap 346; swap 347; swap 348; swap 349; swap 350; swap 352; swap 353; swap 354; swap 355; swap 356
-color/ordering.cpp  ?FlagAsNotReallyLastUseEasy@@YIXPAUtagSYM@@PAVTuple@@@Z  101b8840  0,9,10,1,2,3,4,5,6,7,8,11,12
 color/loops.cpp  ?HoistOutOfLoop@@YIHPAUtagLOOP@@PAVTuple@@PAUtagSYM@@PAUtagFUNC@@@Z  101b9090  0,1,2,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,11,20,21,22,23,24,25,26,27,28,29,30,31,35,32,33,34,36,37,38,39,40,41,42,43; copyprop L11#5 off; copyprop L12#2 off; reg _src edx
 color/advanced.cpp  ?InsertByBenefit@@YIPAUtagSYM@@PAU1@0@Z  101b9fd0  copyprop L8#3 off; copyprop L10#1 off; reg _p ecx
 color/spill.cpp  ?SpillOrDefer@@YIPAUtagBV@@PAUtagSYM@@PAUtagFUNC@@W4GLOBREGLASS_ENUM@@@Z  101bb570  reg t434 eax

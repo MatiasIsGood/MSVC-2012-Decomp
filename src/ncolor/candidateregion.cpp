@@ -1,4 +1,4 @@
-// build: ltcg
+// build: ltcg /Oy
 // Deciding what happens to one region of a value's lifetime: it gets a register, is folded into the instructions that
 // use it, is replaced by its memory home, or is split. The costs and benefits count an instruction in a loop of depth n
 // as 4 to the power n.
@@ -229,7 +229,9 @@ static __forceinline tagSYM *FindExtra(tagSYM *list, tagSYM *reg)
     return list;
 }
 
-// @ 0x10068680 open 89% frame: the whole body. The original keeps its frame 8-aligned (and esp, -8), which the plain build never does. Forced with that frame, for size and with a hand-made profile (c2force frame align on, speed off, counts) its hot part is 1,736 bytes against 1,737, and 751 of 791 instructions are the original's with their registers and stack slots, 103 of 124 blocks entirely. Left: the two loads of tls_f668 in the test of the window, which the original repeats and ours shares (c2force cse off at the second one gives the original's registers there), and the slots of the sum over the definitions and the sum over the loads, which are exchanged
+// The local cost is addressed at the aligned stack offset +0x20 in the original.
+// With /Oy its alignment also restores the esp-relative frame throughout the body.
+// @ 0x10068680 open 91% frame: the frame is now aligned but reserves 0x50 rather than 0x44 bytes, and block placement still differs
 tagNCOLREGION *NColProcessCandidateRegion(tagNCOLLIFETIME *life, tagNCOLREGION *region, tagNCOLREGION *rest,
                                           tagNCOLUSEBENEFITS *benefits, Tuple *def, int countLife)
 {
@@ -279,7 +281,7 @@ tagNCOLREGION *NColProcessCandidateRegion(tagNCOLLIFETIME *life, tagNCOLREGION *
         benefit = 0;
     }
 
-    int cost;
+    __declspec(align(8)) int cost;
     int window;                                     // the register is free over the whole region
     tagSYM *reg;
     {

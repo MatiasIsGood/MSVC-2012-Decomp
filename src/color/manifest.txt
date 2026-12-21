@@ -13,6 +13,7 @@ color/lists.cpp  ?ColOprIsPhysreg@@YIHPAVTuple@@PAUtagSYM@@@Z  101b7610
 color/advanced.cpp  ?ComponentKilled@@YIHPAUtagSYM@@PAVTuple@@10@Z  101b7fb0
 color/liveness.cpp  ?ComputeNewLiveness@@YIXPAUtagCOBLOCKLIST@@0H@Z  101b80e0
 color/blocks.cpp  ?CreateBlockBvs@@YIXPAUtagFUNC@@@Z  101b85b0
+color/ordering.cpp  ?FlagAsNotReallyLastUseEasy@@YIXPAUtagSYM@@PAVTuple@@@Z  101b8840
 color/blocks.cpp  ?ForceSingleBlockLives@@YIXPAUtagSYM@@@Z  101b8f30
 color/pools.cpp  ?FreeGlobList@@YIXPAUtagGLOBLIST@@@Z  101b8f70
 color/pools.cpp  ?GetGlobListNode@@YIPAUtagGLOBLIST@@XZ  101b8fa0

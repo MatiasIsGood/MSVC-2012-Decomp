@@ -3,7 +3,9 @@
 10052670  open  81% regalloc: sparse word search keeps the node in eax instead of edx and selects the matching word with a mask
 10052730  open  regalloc: the original keeps the thread block in esi and the entry cursor in ebx, with the type mask split across eax and edx; this build uses a different cursor and orders the two table fills differently
 10099610  open  layout: the original walks a nested scope-record array first (clearing field_0x38 for every entry whose +8 byte is not 0x10), then clears tls_ece8 and inserts the two pragmas; the profile places that array walk on a separate cold path reached only when the scope list is non-empty. Here the two phases are in one fall-through body and the pragma-insertion block order differs.
+100b7e50  open  88% frame: local arrays and saved cursors are assigned different slots during sparse insertion
 100b8b10  open  regalloc: the original keeps the thread block in ebx, the chain in esi and the new record in edi; this build spills the arguments to the frame and uses a different chain cursor
+100cf330  open  84% regalloc: the two read/write decisions and the PAS index share different registers
 100d07a0  open  layout: the MBarg test and the first-recursion block are cold in the original
 100d0ba0  open  regalloc: the original saves ebx/esi/edi together at entry; this build shrink-wraps esi/edi, and the kind-3 walk uses a shared tail that is placed differently
 100d3150  open  other: this reconstruction omits the tagSYMBOL/SSGetPASIndex branches of the original
@@ -24,6 +26,7 @@
 10191810  open  layout: the EH-scope and alternative-scope branches are cold blocks in the original
 1019abf0  open  schedule: the original loads the TLS array base (mov edx,[tls_index]/mov eax,fs:[2c]/mov esi,[eax+edx*4]) at the very top before the `pas == 1` test; here it is sunk below that early-exit branch. The tail is also a merge-free switch (sete al / shared epilogue) versus this build's chain of compares, another layout choice driven by the profile. The field tests and SbvTestBit call are otherwise the same.
 101a0610  open  layout: the original skips kind 0x16 tuples with a `je` into the loop tail, calls SSGetBESym twice on the same symbol (once for the test, once for the stored value) and places the getmem path on a cold branch; this build calls it once and keeps the loop in one block. The profile-driven order of the `Remove` and pragma-opcode tests also differs.
+101a7d60  open  85% layout: the original moves all the nonempty-list processing and the recursive tail into cold code
 101ab500  open  layout: the setjmp-list construction and the two intrinsic opcode cases are cold in the original
 101c9f90  open  other: the original allocates the bit vector with push 8/pop ecx and keeps the tree in ecx across calls; this build uses a direct argument and a different list cursor
 101cc630  open  93% regalloc: whole body (406B vs 411B); identical sub esp, 0x10 frame and logic except esi=0 hoisted above t1->dst check and ebx/edi swap across WalkAddSub
