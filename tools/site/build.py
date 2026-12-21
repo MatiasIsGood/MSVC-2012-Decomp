@@ -109,42 +109,50 @@ document.querySelectorAll(".chart").forEach(function (c) {
 
 
 def chart(points, n_all, bytes_all):
-    """Functions done over time: two lines that end in their own labels, and on every day a tooltip with the shares
-    done (points are (day, done, layout, exact, bytes done); n_all and bytes_all count what the chart counts)."""
+    """Shares done over time, out of 100%: of the functions (byte-exact or forced), of the bytes byte-exact, and of the
+    bytes byte-exact or forced; each line ends in its own label, and every day has a tooltip (points are (day, done,
+    layout, exact, bytes done, bytes exact); n_all and bytes_all count what the chart counts)."""
     if len(points) < 2:
         return '<p class="soft">The chart starts with the second day of work.</p>'
-    W, H, L, R, T, B = 900, 220, 44, 130, 12, 24
-    top = max(p[1] + p[2] for p in points) or 1
+    W, H, L, R, T, B = 900, 260, 44, 215, 12, 24
     x = lambda i: L + (W - L - R) * i / (len(points) - 1)
-    y = lambda v: T + (H - T - B) * (1 - v / top)
-    s = '<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Functions done over time">' % (W, H)
-    for v in sorted({0, top // 2, top}):
-        s += '<line x1="%d" x2="%d" y1="%.1f" y2="%.1f" stroke="var(--line)"/><text x="%d" y="%.1f" text-anchor="end">%d</text>' % (L, W - R, y(v), y(v), L - 6, y(v) + 4, v)
-    lines = (("with unproven", "var(--layout)", lambda p: p[1] + p[2]), ("done", "var(--exact)", lambda p: p[1]))
-    # end labels: "with unproven" is never below "done", so keep it at least a text line above (both 748 drew on top)
-    hi, lo = (y(f(points[-1])) + 4 for _n, _c, f in lines)
-    gap = 15
-    if lo - hi < gap:
-        mid = (hi + lo) / 2
-        hi, lo = mid - gap / 2, mid + gap / 2
-        if hi < T + 4:
-            hi, lo = T + 4, T + 4 + gap
-        if lo > H - B + 4:
-            hi, lo = H - B + 4 - gap, H - B + 4
-    for (name, color, f), ly in zip(lines, (hi, lo)):
+    y = lambda v: T + (H - T - B) * (1 - v / 100)
+    s = '<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Share of the functions and bytes done over time">' % (W, H)
+    for v in (0, 25, 50, 75, 100):
+        s += '<line x1="%d" x2="%d" y1="%.1f" y2="%.1f" stroke="var(--line)"/><text x="%d" y="%.1f" text-anchor="end">%d%%</text>' % (L, W - R, y(v), y(v), L - 6, y(v) + 4, v)
+    lines = (("of functions", "var(--layout)", lambda p: 100 * p[1] / n_all),
+             ("of bytes, exact or forced", "var(--forced)", lambda p: 100 * p[4] / bytes_all),
+             ("of bytes, exact", "var(--exact)", lambda p: 100 * p[5] / bytes_all))
+    # end labels, top to bottom in the order of their lines' last points, at least a text line apart
+    gap, ys = 15, sorted(((y(f(points[-1])) + 4, k) for k, (_n, _c, f) in enumerate(lines)))
+    at = {}
+    for y0, k in ys:
+        at[k] = max(y0, max(at.values()) + gap) if at else max(y0, T + 4)
+    over = max(at.values()) - (H - B + 4)
+    if over > 0:
+        at = {k: v - over for k, v in at.items()}
+    for k, (name, color, f) in enumerate(lines):
         s += '<polyline fill="none" stroke="%s" stroke-width="2" points="%s"/>' % (color, " ".join("%.1f,%.1f" % (x(i), y(f(p))) for i, p in enumerate(points)))
-        s += '<text x="%.1f" y="%.1f">%s %d</text>' % (W - R + 8, ly, name, f(points[-1]))
+        s += '<text x="%.1f" y="%.1f" style="fill:%s">%.1f%% %s</text>' % (W - R + 8, at[k], color, f(points[-1]), name)
     w = (W - L - R) / (len(points) - 1)
     s += '<line class="cross" x1="0" x2="0" y1="%d" y2="%d" stroke="var(--soft)" stroke-dasharray="3 3" visibility="hidden"/>' % (T, H - B)
-    for i, (d, e, l, ex, b) in enumerate(points):
-        tip = ("<b>%s</b>%.2f%% of the bytes done<br>%.1f%% of the functions byte-exact (%s)<br>"
+    for i, (d, e, l, ex, b, bx) in enumerate(points):
+        tip = ("<b>%s</b>%.2f%% of the bytes done (%.2f%% byte-exact)<br>%.1f%% of the functions byte-exact (%s)<br>"
                "%.1f%% byte-exact or forced (%s)<br>%s more exact but for block placement" % (
-                   d, 100 * b / bytes_all, 100 * ex / n_all, f"{ex:,}", 100 * e / n_all, f"{e:,}", f"{l:,}"))
+                   d, 100 * b / bytes_all, 100 * bx / bytes_all, 100 * ex / n_all, f"{ex:,}", 100 * e / n_all, f"{e:,}", f"{l:,}"))
         x0, x1 = max(x(i) - w / 2, L), min(x(i) + w / 2, W - R)       # each day's strip, inside the plot
         s += '<rect x="%.1f" y="%d" width="%.1f" height="%d" fill="transparent" tabindex="0" data-x="%.1f" data-tip="%s" aria-label="%s"></rect>' % (
             x0, T, x1 - x0, H - T - B, x(i), html.escape(tip), html.escape(re.sub(r"<[^>]+>", " ", tip)))
-    for i, a in ((0, "start"), (len(points) - 1, "end")):
-        s += '<text x="%.1f" y="%d" text-anchor="%s">%s</text>' % (x(i), H - 6, a, points[i][0])
+    # dates under the axis: about every 80 pixels, always the first and the last day
+    n = len(points) - 1
+    step = max(1, round(n / max(1, (W - L - R) // 80)))
+    ticks = sorted(set(range(0, n + 1, step)) | {n})
+    if len(ticks) > 2 and ticks[-1] - ticks[-2] < step / 2:
+        ticks.pop(-2)                                        # too close to the last day's label
+    for i in ticks:
+        a = "start" if i == 0 else "end" if i == n else "middle"
+        s += '<line x1="%.1f" x2="%.1f" y1="%d" y2="%d" stroke="var(--line)"/>' % (x(i), x(i), H - B, H - B + 4)
+        s += '<text x="%.1f" y="%d" text-anchor="%s">%s</text>' % (x(i), H - 6, a, points[i][0][5:] if i not in (0, n) else points[i][0])
     return '<div class="chart">' + s + '</svg><div class="tip" role="status" hidden></div></div>' + CHART_JS
 
 
@@ -243,7 +251,8 @@ def main():
     for d in sorted(days):
         st = states(days[d])
         s = collections.Counter(st.values())
-        points.append((d, s["exact"] + s["forced"], s["layout"], s["exact"], sum(size_all.get(va, 0) for va, v in st.items() if v in DONE)))
+        points.append((d, s["exact"] + s["forced"], s["layout"], s["exact"], sum(size_all.get(va, 0) for va, v in st.items() if v in DONE),
+                       sum(size_all.get(va, 0) for va, v in st.items() if v == "exact")))
     def base_of(c, merges):
         """main before the pull request merged as c. A merge commit: its first parent. "Rebase and merge" leaves no
         merge commit (c is the last rebased commit): walk back over the commits with c's author, stopping at another
