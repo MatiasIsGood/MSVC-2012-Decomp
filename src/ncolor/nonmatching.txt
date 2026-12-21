@@ -62,6 +62,6 @@
 10220fd0  open  other: not yet implemented; the original is a 518-byte walk through blocks and instr lists with airlock insertion
 102211e0  open  other: not yet implemented; the original is a 710-byte two-pass walk over blocks with SbvMinus/SbvOr and merging
 102214b0  open  other: not yet implemented; the original is a 215-byte walk of the spill list, bitvector and symbol fields
-10221640  open  93% regalloc: numbering loop and set iterators differ, including TLS state and table offsets
+10221640  open  95% regalloc: the numbering loop keeps the thread state in ebx and position in edi where the original uses edi and ebx. Set iteration and branch order also differ.
 102224a0  open  other: partial implementation; the original walks a linked tree of zones and unlinks problematic ones, updating back-pointers through tls_f6ac
 10222880  open  100% regalloc: 407B exact size, 13 bytes differ at +8e where local spill reload swaps eax and ebx for &r->start and r->start

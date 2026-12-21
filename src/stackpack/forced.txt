@@ -3,9 +3,12 @@ stackpack/stackpack.cpp  ?unallocHelper@StackPack@@CIXPAXPAUtagSYMBOL@@@Z  1005e
 stackpack/insert.cpp  ?InsertStackElements@StackPack@@IAEXPAUtagSYM@@0@Z  10091890  0,4,5,6,7,1,2,3
 stackpack/initialize.cpp  ?Init@StackPack@@IAEXPAUtagFUNC@@@Z  10091990  0,7,8,9,1,6,2,5,3,4; conv ?StkInitAllocation@StackPack@@AAEXPAUtagFUNC@@@Z dead=0
 stackpack/initialize.cpp  ?StkInitAllocation@StackPack@@AAEXPAUtagFUNC@@@Z  10091a20  0,2,4,1/3
+stackpack/stackpack.cpp  ?NeedFreshStack@StackPack@@SIHXZ  10091fb0  0,1,4,3,2
 stackpack/allocation.cpp  ?StkAllocateSecurityCookie@StackPack@@AAEXXZ  10091ff0  0,1,3,4,2
 stackpack/stackpack.cpp  ?StkBuildFreshStack@StackPack@@AAEXPAUtagFUNC@@H@Z  1017c6a0  conv ?AllocateAutomatics@StackPack@@AAEXPAUtagFUNC@@@Z dead=1; conv ?StkAllocateLocals@StackPack@@AAEXPAUtagFUNC@@H@Z dead=0
 stackpack/stackpack.cpp  ?FreeLocals@StackPack@@AAEXPAUtagFUNC@@@Z  1017c6d0  conv ?StkInitAllocation@StackPack@@AAEXPAUtagFUNC@@@Z dead=0
+stackpack/funclet.cpp  ?EhFuncletStackAlloc@StackPack@@AAEXPAUtagFUNC@@@Z  1017c750  0,12,20,13,14,17,18,19,21,15,16,1/2,3,4,5,6,7,8,9,10,11; conv ?StkAllocateLocals@StackPack@@AAEXPAUtagFUNC@@H@Z dead=0
+stackpack/instrlocals.cpp  ?StkAllocateInstrLocals@StackPack@@AAEXPAVTuple@@H@Z  1017c890  0,1,2,3,4,5,7,8,9,21,22,11,12,14,15,17,18,19,20,6,10,16,13; conv ?StkAllocateAutomatic@StackPack@@AAEXPAUtagSYMBOL@@@Z dead=0; conv ?StkAllocateTemp@StackPack@@AAEXPAUtagSYM@@@Z dead=0
 stackpack/allocation.cpp  ?StkAllocateTemp@StackPack@@AAEXPAUtagSYM@@@Z  1017c940  0,1,3,7,2/4,5,6
 stackpack/allocation.cpp  ?DetectCantPack@StackPack@@QAEXPAUtagFUNC@@@Z  10185320  0,1,2,3,12,13,14,4,11,5,10,6,9,7,8
 stackpack/clean_symbol.cpp  ?initSymbolForCleanStackAlloc@StackPack@@AAEXPAUtagSYMBOL@@@Z  10192000  0,1,2,3,4,5,6,7,10/8,9

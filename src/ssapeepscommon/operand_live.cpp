@@ -2,36 +2,41 @@
 
 int ItfPartialInterf(Tuple *, Tuple *);
 int ItfTotalInterf(Tuple *, Tuple *);
-extern __declspec(thread) char tls_8[];
+struct ThreadState {
+    char field_0[0xdcc4];
+    tagFUNC *func;
+};
+extern __declspec(thread) ThreadState tls_8;
 
 // Keep the per-thread state address distinct from the current function load.
 static __forceinline tagFUNC *CurrentFunction()
 {
-    char *state = tls_8;
+    ThreadState *state = &tls_8;
     __assume(state != 0);
-    return *(tagFUNC **)(state + 0xdcc4);
+    return state->func;
 }
 
-// @ 0x100e5300 open 95% schedule: the build loads the limit into edi instead of eax and tests the first operand list at its latch
+// A complete overwrite ends the search. Stop conservatively at a block
+// boundary, a possible use, or after scanning 31 instructions.
+// @ 0x100e5300 open 95% schedule: after block placement the limit reload still precedes the tuple advance on the instruction path
 int PpSsaOperandTupleIsLive(Tuple *t, Tuple *other)
 {
+    unsigned steps = 0;
     Tuple *p = t->next;
     Tuple *limit = CurrentFunction()->graph->last->last->next;
-    unsigned steps = 0;
-    while (p != limit) {
+    for (; p != limit; p = p->next) {
         if (p->kind == KIND_BLOCK)
-            return 0;
-        if (p->flags & TUPLE_IS_INSTR) {
-            for (Tuple *q = p->src; q; q = q->next)
-                if (ItfPartialInterf(q, other))
-                    return 0;
-            for (Tuple *q = p->dst; q; q = q->next)
-                if (ItfTotalInterf(q, other))
-                    return 1;
-        }
+            break;
+        if (!(p->flags & TUPLE_IS_INSTR))
+            continue;
+        for (Tuple *q = p->src; q; q = q->next)
+            if (ItfPartialInterf(q, other))
+                return 1;
+        for (Tuple *q = p->dst; q; q = q->next)
+            if (ItfTotalInterf(q, other))
+                return 0;
         if (++steps > 30)
-            return 0;
-        p = p->next;
+            break;
     }
-    return 0;
+    return 1;
 }

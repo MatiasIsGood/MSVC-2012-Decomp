@@ -1,101 +1,104 @@
-// Computing the symbols live across a setjmp (interf.obj).
-#include "internal.h"
-
+// Scan each block backwards. A complete overwrite kills a symbol, whereas
+// any overlap with a live symbol is enough to include it in a setjmp copy.
+struct tagBV;
+struct tagSYM {
+    char pad_0[0xc];
+    tagSYM *first;
+    tagSYM *next;
+    char pad_14[0x10];
+    int size;
+    int offset;
+    char pad_2c[0x10];
+    unsigned index;
+};
+class Tuple {
+public:
+    char pad_0[4];
+    Tuple *next;
+    int opcode;
+    unsigned char kind, flags;
+    char pad_e[0xa];
+    Tuple *prev;
+    char pad_1c[8];
+    tagSYM *sym;
+    char pad_28[8];
+    Tuple *src;
+    Tuple *dst;
+    char pad_38[0x10];
+    unsigned short intrinsic;
+};
+struct tagBLOCK {
+    char pad_0[0x1c];
+    Tuple *begin;
+    Tuple *end;
+    char pad_24[0x28];
+    tagBV *live;
+};
 struct tagBLOCKLIST {
-    tagBLOCKLIST *next;
     tagBLOCK *block;
+    tagBLOCKLIST *next;
+    unsigned nextBit;
 };
 struct tagSETJMPLIST {
     tagSETJMPLIST *next;
-    tagBV *field_4;
-    tagSYM *field_8;
-    int field_c;
+    tagBV *snapshot;
+    Tuple *site;
+    void *symbols;
+    unsigned index;
 };
-struct SymDefInfo {
-    char pad_0[0x24];
-    tagSYM *field_24;
-    char pad_28[0x18];
-    tagSYM *field_40;
-};
-struct Block {
-    tagSYM *field_1c;
-    tagSYM *field_20;
-    tagBLOCK *field_18;
-    tagBLOCK *field_4c;
-};
-struct BlockListCell {
-    tagBLOCKLIST *field_0;
-};
+char *__fastcall getmem(unsigned, unsigned);
+void __fastcall SbvClrBit(tagBV *, unsigned long);
+void __fastcall SbvSetBit(tagBV *, unsigned long);
+void __fastcall SbvOr(tagBV *, tagBV *);
+tagBV *__fastcall SbvCreateFrom(tagBV *);
+unsigned long __fastcall SbvNext(tagBV *);
 
-char *__fastcall getmem(unsigned pool, unsigned size);
-tagBV *__fastcall SbvCreateFrom(tagBV *bv);
-void __fastcall SbvClrBit(tagBV *bv, unsigned bit);
-void __fastcall SbvOr(tagBV *dst, tagBV *src);
-unsigned __fastcall SbvNext(tagBV *bv);
-
-// The opcode-0xdb case builds a fresh list node and walks its bit vector; that block and the 0x11e/0x14c cases are the
-// rare ones in the original.  The interval comparisons on both chains are kept in the same order here.
-// @ 0x101ab500 open layout: the setjmp-list construction and the two intrinsic opcode cases are cold in the original
+// @ 0x101ab500 open 94% layout: the reverse walk, intrinsic tests and snapshot expansion have different block placement
 tagSETJMPLIST *__fastcall GetSetjmpLiveness(tagBLOCKLIST *blocks, tagBV *bv, unsigned limit, tagSYM **syms)
 {
-    tagSETJMPLIST *result = 0;
-    if (!blocks)
-        return result;
-
-    tagBLOCKLIST *cur = blocks;
-    tagBLOCKLIST *end = blocks->next;
-    int first = *(int *)((char *)cur->block + 0x4c);
-    int last = *(int *)((char *)cur->block + 0x20);
-
-    for (; cur; cur = (tagBLOCKLIST *)((char *)cur + 8)) {
-        tagSYM *chain = (tagSYM *)*((int *)cur + 2);
-        for (; chain; chain = chain->field_c) {
-            unsigned char k = ((unsigned char *)chain)[0xc];
-            if (k == 2) {
-                tagSYM *d = (tagSYM *)((char *)chain + 0x24);
-                tagSYM *def = (tagSYM *)d->field_3c;
-                if (def) {
-                    tagSYM *other = (tagSYM *)def->field_c;
-                    if (other) {
-                        int x = d->field_28 + *(int *)((char *)other + 0x28);
-                        if (d->field_28 <= *(int *)((char *)other + 0x24) + *(int *)((char *)other + 0x28) &&
-                            x >= *(int *)((char *)other + 0x24)) {
-                            SbvClrBit((tagBV *)def->field_3c, (unsigned __int64)first);
-                            for (tagSYM *o = (tagSYM *)other->field_10; o; o = (tagSYM *)o->field_10) {
-                                tagSYM *dd = (tagSYM *)o->field_24;
-                                if (dd->field_3c)
-                                    SbvSetBit((tagBV *)dd->field_3c, (unsigned __int64)first);
-                            }
-                        }
-                    }
+    tagSETJMPLIST *list = 0;
+    for (; blocks; blocks = blocks->next) {
+        tagBV *live = blocks->block->live;
+        unsigned nextBit = blocks->nextBit;
+        for (Tuple *t = blocks->block->end; t != blocks->block->begin; t = t->prev) {
+            if (!(t->flags & 1))
+                continue;
+            for (Tuple *d = t->dst; d; d = d->next) {
+                if (d->kind == 2 && d->sym->index) {
+                    tagSYM *def = d->sym;
+                    for (tagSYM *s = def->first; s; s = s->next)
+                        if (def->offset <= s->offset && def->offset + def->size >= s->offset + s->size)
+                            SbvClrBit(live, s->index);
                 }
-            } else if (k == 6) {
-                // opcode 0xdb: build a node holding a copy of the live set of this block
-                tagSETJMPLIST *node = (tagSETJMPLIST *)getmem(8, 0x14);
-                node->field_8 = chain;
-                node->field_4 = SbvCreateFrom((tagBV *)first);
-                for (unsigned r = SbvNext(node->field_4); r != (unsigned)-1; r = SbvNext(0)) {
-                    tagSYM *s = syms[r];
-                    tagSYM *alt = (tagSYM *)s->field_c;
-                    if (alt) {
-                        int a1 = s->field_28 + *(int *)((char *)s + 0x28);
-                        if (*(int *)((char *)alt + 0x28) < a1 &&
-                            s->field_28 <= *(int *)((char *)alt + 0x24) + *(int *)((char *)alt + 0x28))
-                            alt = (tagSYM *)alt->field_10;
-                        else
-                            SbvSetBit((tagBV *)alt->field_3c, (unsigned __int64)first);
-                    }
+            }
+            for (Tuple *s = t->src; s; s = s->next) {
+                if (s->kind == 2) {
+                    if (s->sym->index)
+                        SbvSetBit(live, s->sym->index);
+                } else if (s->kind == 6) {
+                    SbvOr(live, bv);
                 }
-                node->next = result;
-                result = node;
-                SbvOr((tagBV *)first, (tagBV *)last);
-                SbvClrBit(bv, limit);
-            } else if (k == 0xe || k == 0x12) {
-                last = first - 1;
-                SbvSetBit(bv, (unsigned __int64)last);
-                SbvOr(bv, bv);
+            }
+            if (t->kind == 14) {
+                SbvSetBit(live, --nextBit);
+                SbvOr(live, bv);
+            } else if (t->kind == 18) {
+                if (t->intrinsic == 0xdb || t->intrinsic == 0x11e || t->intrinsic == 0x14c) {
+                    tagSETJMPLIST *item = (tagSETJMPLIST *)getmem(8, sizeof(tagSETJMPLIST));
+                    item->site = t;
+                    item->snapshot = SbvCreateFrom(live);
+                    for (unsigned i = SbvNext(live); i != ~0u && i < limit; i = SbvNext(0)) {
+                        tagSYM *s = syms[i];
+                        for (tagSYM *p = s->first; p; p = p->next)
+                            if (p == s || (s->offset < p->offset + p->size && p->offset < s->offset + s->size))
+                                SbvSetBit(item->snapshot, p->index);
+                    }
+                    item->next = list;
+                    list = item;
+                }
+                SbvOr(live, bv);
             }
         }
     }
-    return result;
+    return list;
 }

@@ -8,6 +8,7 @@ misc/tree_compression.cpp  ?SsrTreeCompressTree@@YIPAUtagSSRTREE@@PAU1@PAUtagBV@
 misc/ssrtree.cpp  ?SsrTreePopulateBvSyms@@YIXPAUtagSSRTREE@@PAUtagBV@@@Z  10050e90  0,5,1,2,3,4~; frame align on
 misc/sort_segments.cpp  ?MscAddToSegment@@YIXPAUtagSYMBOL@@@Z  10064cb0  frame align pad
 misc/sort_segments.cpp  ?MscSortSsr@@YIHPAUtagSYMBOL@@H@Z  10064d20  0,2,3,4,5,6,7,8,10,11,12,13,14,15,16,9~,1
+misc/sw_liveness.cpp  ?MscSWGatherLiveness@@YIHPAUtagFUNC@@PAVTuple@@J@Z  1006bc20  0,1,14,3,4,10,11,22,23,12,13,5,6,7,8,9,15,16,17,18,27,28,19,20,21,2,24,26,25~; frame align pad; counts entry=1000 fill bi@13.0=0:0:0 bi@25.0=0:0:0 bi@41.0=0:0:0; speed off
 misc/dom_walk.cpp  ?MscDeriveDomTree@@YIXPAUtagBLOCK@@PAPAU1@1H@Z  10072260  0,1,2,5,7,11,8,9,10,12,3,4,6
 misc/kill_walks.cpp  ?MscRemoveAcyclicScopeEntryKills@@YIXPAUtagFUNC@@@Z  100822e0  0,20,1,2,3,4,5,8,9,17,18,19,10,11,14,15,12,13,16,6,7; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1
 misc/properties.cpp  ?MscCheckNoReturn@@YIXPAUtagFUNC@@@Z  10084fd0  0,2,1
