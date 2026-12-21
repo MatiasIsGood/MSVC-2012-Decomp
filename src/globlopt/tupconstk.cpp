@@ -1,49 +1,41 @@
-// The tuple a symbol's induction use depends on, if the use is of a copyable kind.
-struct TupNode;
-
+// Steps past the symbol's own leaf in the sum that gives an induction variable its step.
+class Tuple;
+struct tagHASH {
+    char field_0[0xc];
+    Tuple *tup;
+};
+struct tagSYM {
+    char field_0[0x18];
+    Tuple *def;
+    tagHASH *hash;
+};
 class Tuple {
 public:
-    void *vtable;                                  // 0
-    Tuple *next;                                   // 4
-    int opcode;                                    // 8
-    unsigned char kind;                            // 0xc
-    unsigned char flags;
-    unsigned char field_e;
-    unsigned char condition;
-    unsigned int type;                             // 0x10
-    int field_14;
-    int field_18;
-    TupNode *node;                                 // 0x1c
-    int field_20;
-    void *sym;                                     // 0x24
+    int field_0;
+    Tuple *next;
+    int opcode;
+    unsigned char kind;
+    char field_d[0x17];
+    tagSYM *sym;
+    char field_28[8];
+    Tuple *src;
+    Tuple *dst;
 };
-
-struct TupNode {
-    int field_0;                                   // 0
-    int field_4;                                   // 4
-    char pad_8[4];
-    Tuple *tup;                                    // 0xc
-};
-
-struct tagSYM {
-    char pad_0[0x1c];
-    TupNode *node;                                 // 0x1c
-};
-
-// The mask of copyable kinds a tuple's opcode may have.
-static __forceinline int CopyableKindMask(Tuple *t)
+// Says whether the leaf is a symbol or a register, and gives its symbol when it is.
+static __forceinline int GetSym(Tuple *t, tagSYM **sym)
 {
-    int mask = (1 << t->kind) & 6;
-    if (!mask)
-        return 0;
-    return mask;
+    int kinds = 1 << t->kind & 6;
+    if (kinds)
+        *sym = t->sym;
+    return kinds;
 }
-
-// @ 0x1015b3d0 forced reg t152 eax; reg _t$1 esi
-Tuple *__fastcall LoptTupConstK(tagSYM *a, tagSYM *b)
+// @ 0x1015b3d0 exact
+Tuple *LoptTupConstK(tagSYM *a, tagSYM *b)
 {
-    Tuple *t = a->node->tup;
-    if (CopyableKindMask(t) && t->sym == b)
+    Tuple *t = a->hash->tup;
+    tagSYM *sym;
+    if (GetSym(t, &sym) && sym == b)
         t = t->next;
     return t;
 }
+

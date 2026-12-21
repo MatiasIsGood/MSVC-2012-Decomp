@@ -14,6 +14,7 @@ p2symtab/locked_lists.cpp  ?SsrAddInitializerSeg@@YIPAUtagSYMBOL@@PAU1@@Z  100f4
 p2symtab/initializer_segment.cpp  ?SsrFindInitializerSeg@@YIPAUtagSYMBOL@@PAU1@@Z  100f4b10  0,1,2,13,14,15,16,3,4,5,6,7,8,10,11,12,9; frame align pad
 p2symtab/undnamew.cpp  ?und_namew@@YIPAGPAUtagSYMBOL@@H@Z  100fa9c0  cse L4#4 off
 p2symtab/initializer_order.cpp  ?read_initil@@YIXXZ  100fbc30  0,6,1,3,4,5,7/2; speed off
+p2symtab/filenamestring.cpp  ?LookupFilenameString@@YIPAUFILENAMESTRINGITEM@@PAG@Z  100ff7f0  0,12,13,1,2,3,4,5,6,7,9,11,10,8
 p2symtab/attributes.cpp  ?new_init@@YIPAUinitil@@W4INIT_TYPE@@@Z  101159e0  0,2,3,1
 p2symtab/lookup.cpp  ?put_init@@YIPAUinitil@@PAU1@@Z  10115b80  frame align pad
 p2symtab/eh_data_segment.cpp  ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitEHDataSeg@@@@QAEPAUtagSYMBOL@@XZ  101168e0  0,5,1,2,3,4; frame align on; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
