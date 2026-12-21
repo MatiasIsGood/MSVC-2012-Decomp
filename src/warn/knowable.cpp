@@ -13,17 +13,28 @@ static __forceinline unsigned kindMask(Tuple *t, unsigned mask)
     return bits;
 }
 
-// @ 0x101029b0 open 94% layout: c2 duplicates the literal test at the loop backedge and shares the first two kind masks.
+// @ 0x101029b0 open 96% layout: with counts entry=1000 bi@1.0=0:0:0 bi@29.0=0:0:0 bi@61.0=0:0:0 fill, speed off and headmerge L8#1 off the loops stay top-tested and every instruction of the entry and of the first two masks stands as in the original; what is left: under that profile c2 folds the null test of at on the path that found the destination and sends the label exit straight to the return, where the original shares one block with a redundant `test edx, edx`; the plain build rotates the loops, copies the literal test to the back edge and pads the frame
+// The first mask of WrnKnowableValueAnalysis takes the kind and the second the operand: so the two shift the seed
+// separately, as their original does, and share the load of the kind.
+static __forceinline unsigned kindOfMask(unsigned char kind, unsigned mask)
+{
+    unsigned bits = (1u << kind) & mask;
+    if (!bits)
+        return 0;
+    return bits;
+}
+
 int WrnKnowableValueAnalysis(Tuple *value, Tuple *at, __int64 &result, unsigned depth)
 {
     do {
-        if (value->kind == 7) {
+        unsigned char kind = value->kind;
+        if (kind == 7) {
             result = ((IntegerLiteral *)value)->value;
             return 1;
         }
         if (!depth)
             return 0;
-        if (kindMask(value, 6) && value->sym->definition) {
+        if (kindOfMask(kind, 6) && value->sym->definition) {
             at = value->sym->definition;
         } else {
             if (!kindMask(value, 0x1e))
