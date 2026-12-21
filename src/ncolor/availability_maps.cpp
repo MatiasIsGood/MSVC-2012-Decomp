@@ -1,0 +1,113 @@
+// build: /O2
+// Register availability lists and their per-block starting cursors.
+extern "C" void *__cdecl memset(void *, int, unsigned);
+char *getmem(unsigned, unsigned);
+
+struct pool {
+    pool *next;
+    unsigned size;
+};
+class MEMALLO {
+public:
+    static pool *GetPool();
+};
+
+struct tagNCOLTUPRGN {
+    tagNCOLTUPRGN *next, *prev;
+    unsigned start, end;
+};
+enum { registerCount = 364 };
+typedef tagNCOLTUPRGN *AvailabilityRow[registerCount];
+
+struct AllocatorTls {
+    char pad_0[0xa8];
+    pool *pools;
+    char *cursor;
+    unsigned remaining;
+    char *spare;
+    unsigned spareRemaining;
+    char pad_bc[0xf650 - 0xbc];
+    unsigned *blockOf;
+    char pad_f654[4];
+    tagNCOLTUPRGN **available;
+    AvailabilityRow *byBlock;
+};
+__declspec(thread) AllocatorTls tls_0;
+
+// A pool has an eight-byte header. Fresh space is cleared once, so a new
+// range already has null links and zero endpoints when the caller takes it.
+static __forceinline tagNCOLTUPRGN *newRange()
+{
+    const unsigned bytes = sizeof(tagNCOLTUPRGN);
+    unsigned space = tls_0.spareRemaining;
+    if (space >= bytes) {
+        char *p = tls_0.spare;
+        tls_0.spare += bytes;
+        tls_0.spareRemaining = space - bytes;
+        return (tagNCOLTUPRGN *)p;
+    }
+    space = tls_0.remaining;
+    if (space >= bytes) {
+        char *p = tls_0.cursor;
+        tls_0.cursor += bytes;
+        tls_0.remaining = space - bytes;
+        return (tagNCOLTUPRGN *)p;
+    }
+    pool *page = MEMALLO::GetPool();
+    char *p = (char *)(page + 1);
+    if (tls_0.remaining > 4096 - sizeof(pool) - bytes) {
+        page->next = tls_0.pools->next;
+        tls_0.pools->next = page;
+        tls_0.spareRemaining = page->size - bytes;
+        memset(p, 0, page->size & ~3u);
+        tls_0.spare = p + bytes;
+    } else {
+        page->next = tls_0.pools;
+        tls_0.pools = page;
+        tls_0.spare = tls_0.cursor;
+        tls_0.spareRemaining = tls_0.remaining;
+        tls_0.cursor = p;
+        tls_0.remaining = page->size - bytes;
+        memset(p, 0, page->size & ~3u);
+        tls_0.cursor += bytes;
+    }
+    return (tagNCOLTUPRGN *)p;
+}
+
+// @ 0x10108c80 open 93% frame: the original aligns the stack to eight and carries the end in edi through the two allocations
+void NColInitializeAvailability(unsigned last)
+{
+    tls_0.available = (tagNCOLTUPRGN **)getmem(8, sizeof(AvailabilityRow));
+    for (unsigned reg = 1; reg < registerCount; ++reg) {
+        tagNCOLTUPRGN *tail = newRange();
+        tail->start = last;
+        tail->end = last;
+        tagNCOLTUPRGN *range = newRange();
+        range->next = tail;
+        range->end = last;
+        tail->prev = range;
+        tls_0.available[reg] = range;
+    }
+}
+
+// @ 0x10108100 open 91% regalloc: even with frame alignment and block order the head and previous range share edi instead of separate registers
+void NColCreateAvailabilityBlockMaps(unsigned blocks)
+{
+    tls_0.byBlock = (AvailabilityRow *)getmem(8, (blocks + 1) * sizeof(AvailabilityRow));
+    for (unsigned reg = 1; reg < registerCount; ++reg) {
+        tagNCOLTUPRGN *head = newRange();
+        head->next = tls_0.available[reg];
+        tls_0.available[reg]->prev = head;
+        tls_0.available[reg] = head;
+        tls_0.byBlock[0][reg] = head;
+
+        // Each intervening block starts its search at the preceding range.
+        tagNCOLTUPRGN *prev = head;
+        for (tagNCOLTUPRGN *r = head->next; r; r = r->next) {
+            unsigned last = tls_0.blockOf[r->start];
+            for (unsigned b = tls_0.blockOf[prev->start] + 1; b <= last; ++b)
+                tls_0.byBlock[b][reg] = prev;
+            prev = r;
+        }
+    }
+}

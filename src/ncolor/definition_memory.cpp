@@ -21,7 +21,7 @@ struct tagSYM {
 };
 struct ExtraReg {
     ExtraReg *next;
-    int field_4;
+    struct tagNCOLTUPRGN *range;
     tagSYM *reg;
 };
 // In a one-file LTCG link the thread offsets are resolved here.
@@ -88,13 +88,14 @@ int NColAllDefsSameMem(tagNCOLLIFETIME *life, Tuple *store)
     return 1;
 }
 
-// @ 0x100c78d0 open 88% regalloc: c2 spills the overlapping register offset into a third local and reloads the TLS base inside the list walk.
+// @ 0x100c78d0 open 93% regalloc: starting the saved-register scan before testing the operand removes the extra spill. The original keeps pos in edi and the TLS base in ebx. This build puts pos in ebx and reloads the base before the call.
 int NColRecalcUsesExtraReg(tagNCOLLIFETIME *life, unsigned pos)
 {
     ExtraReg *extra = tls_0.extraRegs;
     if (!pos)
         pos = life->defs->position;
     for (Tuple *src = tls_0.instructions[pos]->src; src; src = src->next) {
+        ExtraReg *p = extra;
         if (src->kind != KIND_REG)
             continue;
         tagSYM *reg = src->reg;
@@ -103,12 +104,10 @@ int NColRecalcUsesExtraReg(tagNCOLLIFETIME *life, unsigned pos)
             if (!reg)
                 continue;
         }
-        if (extra && reg->kind == 1) {
-            ExtraReg *p = extra;
-            tagSYM *root = reg->root;
+        if (p && reg->kind == 1) {
             do {
                 tagSYM *other = p->reg;
-                if (root == other->root &&
+                if (reg->root == other->root &&
                     (reg == other || (reg->offset < other->size + other->offset &&
                                       other->offset < reg->size + reg->offset)))
                     return 1;
