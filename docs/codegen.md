@@ -183,11 +183,16 @@ The check compares mangled names, so a callee declared with other types is a dif
   gives the `movzx / or`, `pool = 9` the byte store, `tls_5c8[bv->pool]` the `movsx` in the free
   (`LgoEvaluateZero`).
 * The same register number compared four times in memory (`cmp dword ptr [eax+0x20], 0x70`, then `0x7f`, `0x90`,
-  `0x15f`) where ours loads it once (`mov eax, [eax+0x20] / cmp eax, 0x70 ...`): not a source difference. The
-  temporary that holds the member was not given a register, and c2 reads the member again at each use. Forcing
-  `spill:tN` on that temporary gives the original's four compares (`LgoEvaluateZero`, 41 places). A `volatile` member
-  gives the same bytes, but the original is not volatile: in its hot blocks the profile has put the `<= 0x7f` test
-  before the `>= 0x70` one, which a compiler may not do with volatile reads.
+  `0x15f`) where ours loads it once (`mov eax, [eax+0x20] / cmp eax, 0x70 ...`): the register allocator puts a load back
+  into its uses when that costs no more than a register, and the cost depends on size or speed.
+  - Built for size (the default here), write the test as two `__forceinline` helpers that take the register symbol (or a
+    `const unsigned &` to the number), one per range: `IsXmmReg(x->sym) || IsWideReg(x->sym)`. One `&&` / `||`
+    expression, or helpers that take the number by value, load it once (`LgoMakeFullRegMov`, 0x101a7da0).
+    `LgoEvaluateUpperBits` (0x1021e6e0), which has no cold part, has the four compares in the original too.
+  - Built for speed (`/O2`, or `speed` forced) the same source loads it once. There, forcing `spill:tN` on the temporary
+    gives the four compares (`LgoEvaluateZero`, 41 places). A `volatile` member gives them too, but the original is not
+    volatile: in its hot blocks the profile has put the `<= 0x7f` test before the `>= 0x70` one, which a compiler may
+    not do with volatile reads.
 
 ## The frame
 
