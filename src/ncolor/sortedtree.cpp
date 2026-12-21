@@ -10,10 +10,9 @@ struct tagNCOLREGION {
 
 void NColInsertIntoTree(tagNCOLREGION **, tagNCOLREGION *);
 
-// @ 0x100c87a0 open schedule: the original pushes ebx, esi and edi in that order and tests the loop condition at the top; this build pushes edi first and rotates the loop, though every operation and field offset agrees.
+// @ 0x100c87a0 forced 0,1,3,2; counts entry=1000 bi@1.0=0:0:0 fill; speed off; shrinkwrap off
 void NColWalkSortedTree(tagNCOLREGION **root, tagNCOLREGION *region, unsigned *counter)
 {
-    tagNCOLREGION **savedRoot = root;               // kept across the recursive call
     while (region) {
         tagNCOLREGION *left = region->left;
         tagNCOLREGION *right = region->right;

@@ -12,6 +12,7 @@ mod/symbol_walks.cpp  ?ModResetSsrList@@YIXXZ  101172c0  0,1,2,6,7,8,3,4,5
 mod/symbol_walks.cpp  ?ModPatchSegmentName@@YIXPAUtagSYMBOL@@@Z  10117330  0,1,2,3,4,5,6,7,8,9,11,12,14,15,13,10
 mod/resolution.cpp  ?ModDoTransitiveReferenceClosure@@YIXPAUtagSYMBOL@@H@Z  10117b80  0,1,2,3,6,4,5; speed off
 mod/hash.cpp  ?ModHashName@@YIKPBD@Z  101183e0  0,2,3,4,6,7,1,5; speed on
+mod/symbol_walks.cpp  ?ModRemoveFromToBeEmitted@@YIHPAUtagSYMBOL@@@Z  101185c0  0,2,5,6,7,8,1,12,9,11,10,3,4; copyprop L18#1 off
 mod/keys.cpp  ?GetL2Key@tagSSRMAP@@QBEKXZ  1011a700  0,2,3,1
 mod/resolution.cpp  ?ModL2SymLook@@YIPAUtagSYMBOL@@K@Z  1011db50  0,3,1,2,4,5; speed off
 mod/keys.cpp  ?ModGetSsrMapFromL1Key@@YIPAUtagSSRMAP@@KPAUtagMOD@@@Z  1011db80  0,2,5,3,4,6,7,1

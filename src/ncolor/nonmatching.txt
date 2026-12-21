@@ -31,7 +31,6 @@
 100c86c0  open  regalloc: the loop's `res` and `levels[res]` live in edi/ebx in the original, in esi/edi here; every instruction and the 0x34 block stride are otherwise the same.
 100c8710  open  regalloc: the original keeps the region in edx, the constant zero in esi and &life->tree in edi; the build keeps the region in esi, the zero in edi and needs an extra push ebx for &life->tree
 100c8770  open  regalloc: the original reuses ecx (root) for a length, the build keeps it and takes edi
-100c87a0  open  schedule: the original pushes ebx, esi and edi in that order and tests the loop condition at the top; this build pushes edi first and rotates the loop, though every operation and field offset agrees.
 100c87f0  open  regalloc: the profiled build keeps the link pointer in esi and the region in edi, with the
 100c8980  open  regalloc: the original keeps the running entry pointer in edx just past the low/high bounds (using [edx-8] and [edx-4]), the list in edi and the accumulated count in ecx, with three stack locals; this compiler spills the list and uses an extra local, and lays the cold "num below low" block out inline.
 100c8a70  open  other: the region-prior walk and the two order comparisons need the region record's exact fields before the register choices settle

@@ -1,18 +1,20 @@
 #include "tuple.h"
 
-// @ 0x101056e0 open 91% layout: forward search stays inline and the backward search loses its initial null test
+// @ 0x101056e0 forced 0,1,3,4,11,5,6,7,8,9,10,2~
 tagREGION *Tuple::GetRegion(Tuple *t)
 {
     tagREGION *region = 0;
-    Tuple *p = t;
-    while (p && !p->region)
-        p = FindNextLabelOrInstr(p);
+    Tuple *p;
+    for (p = t; p; p = FindNextLabelOrInstr(p))
+        if (p->region)
+            break;
     if (p)
         return p->region;
-    while (t && !t->region)
-        t = FindPrevLabelOrInstr(t);
-    if (t)
-        region = t->region;
+    for (p = t; p; p = FindPrevLabelOrInstr(p))
+        if (p->region)
+            break;
+    if (p)
+        region = p->region;
     return region;
 }
 

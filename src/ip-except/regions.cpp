@@ -147,7 +147,7 @@ bool CppEHRegionNode::SetHasUnknownInFlightThrownTypes()
     return !wasUnknown;
 }
 
-// @ 0x10138b50 open 100% schedule: layout 0,3,1,4,2 leaves mov ecx,esi on the back edge; a barrier before IsCatch and counts entry=1 fill both fail to move it to the loop head
+// @ 0x10138b50 forced 0,1,3,2,4; counts entry=1000 bi@5.0=0:0:0 fill; speed off
 bool CppEHRegionNode::GetHasUnknownInFlightThrownTypes()
 {
     CppEHRegionNode *node = this;

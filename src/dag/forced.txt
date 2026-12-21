@@ -1,6 +1,7 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 dag/deps.cpp  ?DagMakeOrUpdateDep@@YIPAUtagDAGEDGE@@PAUtagDAGNODE@@0I@Z  100e4dc0  0,2,3,1; frame align pad
 dag/edges.cpp  ?DagBackwardDep@@YIPAUtagDAGEDGE@@PAUtagDAGNODE@@0@Z  100e4df0  0,3,1,2,4
+dag/chk.cpp  ?DagChkSymRefs@@YIXPAUtagSYM@@PAUtagDAGNODE@@IPAVTuple@@@Z  100e4e80  0,1,2,4,5,3; frame align pad; counts entry=1000 bi@1.0=0:0:0 fill; speed off
 dag/volatile.cpp  ?DagMakeVolatileDep@@YIXPAUtagDAGNODE@@@Z  100e5400  0,2,1; frame align pad
 dag/control.cpp  ?DagMakeBackwardControlDep@@YIXPAUtagDAGNODE@@@Z  100e71d0  0,1,2,3,4,5,7/6
 dag/control.cpp  ?DagMakeForwardControlDep@@YIXPAUtagDAGNODE@@@Z  100e7200  0,1,2,3,4,5,7/6

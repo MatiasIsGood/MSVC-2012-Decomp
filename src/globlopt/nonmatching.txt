@@ -29,7 +29,6 @@
 1015d8c0  open  layout: the original has a cold DPLoopHasBarriers branch and a jmp into the middle of the cleaned-up path; the build orders the 27 phase calls differently
 1015daa0  open  layout: a 659-byte rewrite with rare blocks moved to the cold area; the source below is the walk the disassembly describes but the build's block placement and register choices differ
 1015e210  open  layout: the original has a late test on the base type of the bound and moves the region-constant path into a cold block; the build folds both into the main line
-1015e3c0  open  layout: the original decides the opcode with a subtraction chain and places the default blocks in a different order; this build uses a nested switch, so the instructions and block placement differ
 1015ec80  open  layout: the original's recursion and the LoptHasMoreUses check live in separate cold blocks; the build folds them into the loop. The called functions agree.
 1015ed10  open  layout: the original keeps the two deletion queues in separate cold blocks and links a field_18 back pointer in a third; the build merges them.
 1015edb0  open  schedule: the build hoists the GoptOptimizeBlock call and merges the two inner overload tests; the original keeps a redundant loop-boundary comparison on each path

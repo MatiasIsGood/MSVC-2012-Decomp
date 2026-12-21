@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100b62a0  open  layout: the original moves several rare branches into a cold area at the end; ours keeps them inline, and its register allocation of the outer loops differs.
 100e4920  open  type: the thread-local state layout is guessed - the pool pointer is at +0x20 of the object tls_da30 points to; getmem and callback paths are cold blocks.
-100e4e80  open  regalloc: the original pushes ecx in its prologue and tests the list at the top of the loop; ours rotates the loop and has a different epilogue.
 100e5020  open  other: register allocation and block order differ; the original keeps the first argument in ebx, saves ebx in its prologue and inlines the mode==1 tail, while ours keeps it in edi.
 101bdbc0  open  -
 101bdc80  open  -

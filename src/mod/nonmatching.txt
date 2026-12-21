@@ -1,6 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100fb190  open  71% frame: no spare stack word and the file mapping path reloads the embedded map address
-101185c0  open  91% layout: the loop jumps back to a shared null check instead of repeating it at the bottom
 1018e7b0  open  82% regalloc: ebx holds the lookup result instead of the resolved mask; sign test replaces test ebx, edx
 101b14e0  open  100% regalloc: after forcing block order the null checks use opposite registers and test the stored signature first
 101d7160  open  regalloc: cs2 goes in ecx (hoisted above the store of cs) and the native-branch temporaries use eax; the original swaps those choices.

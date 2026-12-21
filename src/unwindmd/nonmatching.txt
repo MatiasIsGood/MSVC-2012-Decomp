@@ -2,7 +2,6 @@
 10114fb0  open  91% regalloc: whole body; every instruction matches except original keeps pp in ebx and desc in ecx across UWIsSepSeg under LTCG, avoiding one spill slot
 10115000  open  94% regalloc: out spills at -12 instead of -8; LTCG preserves the descriptor in ecx but shrinks the frame
 10192730  open  89% regalloc: the loop uses a source displacement relative to out instead of advancing ebx independently
-10192c40  open  89% layout: whole body; original orders null checks and cmp/sub branches differently across the exit block
 10198520  open  schedule: the build reads the register encoding before computing the bank offset and keeps the TLS base in edi
 10198820  open  84% frame: missing the extra word reserved by push ecx before saving ebx
 1019ef50  open  85% schedule: loads the register index before selecting the bank and scales esi instead of edx

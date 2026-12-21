@@ -6,4 +6,3 @@
 1015f5b0  open  80% schedule: clears the reference count before setting the graph flag and reuses al to clear the flag on failure
 101a1090  open  97% schedule: loads the definition before testing it instead of comparing the member to zero first
 101a4c60  open  71% inline: the original repeats the kind mask at each definition lookup; this build shares it and saves edi for the second operand
-101a6930  open  schedule: the build saves ebx and repeats the sibling test at the bottom instead of jumping to the loop head

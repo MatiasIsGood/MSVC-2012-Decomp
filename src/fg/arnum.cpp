@@ -2,10 +2,10 @@
 #include "fleet/flowblocks_t192.h"
 
 extern __declspec(thread) int tls_dc48;
-wchar_t *__fastcall SSGetUnameW(tagSYMBOL *);
+unsigned short *__fastcall SSGetUnameW(tagSYMBOL *);
 __declspec(noreturn) void __cdecl fatal(int, ...);
 
-// @ 0x1010b950 open layout: the overflow error path is in a cold piece of another function in the original
+// @ 0x1010b950 open 88% layout: 0,1,2,3,4,5,7/6 splits the overflow path; its 16 bytes at 0x1029b982 are assigned to FgNumberBlocksDFO
 int __fastcall FgNumberArcs(tagFUNC *func)
 {
     int count = 0;
