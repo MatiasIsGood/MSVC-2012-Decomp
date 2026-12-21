@@ -388,7 +388,7 @@ void ReachingName::ReachingNameAnalyzer::CollectDefRanges()
     SbvFree(tmp);
 }
 
-// @ 0x101e19e0 open regalloc: three array stores use base=index/defs swapped in the addressing mode (same bytes otherwise)
+// @ 0x101e19e0 forced swap 20; swap 22; swap 28
 void ReachingName::ReachingNameAnalyzer::RecordOneGen(Tuple *a, Tuple *b, tagSYM *sym, unsigned idx)
 {
     ReachingNamingDefInfo *base = defs;

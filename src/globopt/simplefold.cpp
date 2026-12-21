@@ -2,9 +2,10 @@
 // expressions whose value a pass has recorded in the thread-local scratch cell.
 #include "tuple.h"
 
-extern __declspec(thread) unsigned char tls[0xde80];
+extern __declspec(thread) Tuple *tls_de40;
+extern __declspec(thread) unsigned char tls_de50;
 
-void __fastcall GoptConstantFold(tagFUNC *func, void *blk);
+Tuple *__fastcall GoptConstantFold(Tuple *t, tagBLOCK *blk, tagFUNC *func);
 void __fastcall GoptRebuildFlowGraph(tagFUNC *func, unsigned char rebuild);
 
 struct tagBLOCK {
@@ -23,40 +24,28 @@ struct tagFUNC {
     struct { tagBLOCK *first; } *graph;
 };
 
-// @ 0x10061080 open layout: same calls and operands; the original builds the inner loop with the value of the last tuple cached in ebx and places the rebuild call out of line
+// @ 0x10061080 open 78% regalloc: next occupies ebx throughout the inner loop; the original spills next at -0xc and reloads end into ebx, but forcing end there displaces next even before the loop
 void __fastcall GoptSimpleConstantFoldFunc(tagFUNC *func)
 {
-    for (tagBLOCK *blk = func->graph->first; blk; blk = blk->next) {
+    tagBLOCK *next;
+    for (tagBLOCK *blk = func->graph->first; blk; blk = next) {
+        next = blk->next;
         if (blk->flags18 & 0x2000000)
             continue;
         Tuple *end = blk->last;
         Tuple *t = blk->marker->next;
-        if (t == end)
-            continue;
-        for (;;) {
-            Tuple *next = t->next;
-            *(void **)&tls[0xde40] = next;
+        while (t != end) {
+            tls_de40 = t->next;
             unsigned char kind = t->kind;
             if (kind == 0xc) {
-                GoptConstantFold(func, blk);
-                t = (Tuple *)tls[0xde40];
-                if (t == end)
-                    break;
-                continue;
-            }
-            if (kind == 0x12) {
+                GoptConstantFold(t, blk, func);
+            } else if (kind == 0x12 || (t->opcode == 0x550 && t->src->kind == 7)) {
                 GoptRebuildFlowGraph(func, 0);
                 return;
             }
-            if (t->opcode == 0x550 && t->src->kind == 7) {
-                GoptRebuildFlowGraph(func, 0);
-                return;
-            }
-            t = next;
-            if (t == end)
-                break;
+            t = tls_de40;
         }
     }
-    if (tls[0xde50])
+    if (tls_de50)
         GoptRebuildFlowGraph(func, 0);
 }

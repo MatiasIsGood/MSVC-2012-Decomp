@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-102164b0  open  other: the original shares one equality test between the two paths and keeps all four fields in registers; this build splits the comparisons and uses memory operands
 102165c0  open  83% frame: wide buffers, x87 temporaries and imported calls differ
 10217050  open  other: the 566-byte PogoOpenDatabase has many interleaved paths (version check, header read, LTCG, history, vcall targets); more source reconstruction needed
 102172b0  open  schedule: the original keeps the word scan's zero test at the top and duplicates the compare, while every source form here makes the compiler rotate the loop

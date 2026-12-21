@@ -1,21 +1,24 @@
 // Wide-string helpers used while parsing command-line flags.
 typedef unsigned short WChar;
 
-// @ 0x101edc20 open regalloc: the two end pointers want ecx/esi swapped; the source and all jumps match
+// @ 0x101edc20 forced copyprop L10#1 off
 int __fastcall tailmatch(const WChar *a, const WChar *b, int)
 {
     int result = 0;
-    if (a[1] == 0)
-        return 1;
-    const WChar *pa = a + 1;
-    while (pa[1])
-        ++pa;
     const WChar *pb = b;
+    const WChar *next = a + 1;
+    if (!*next)
+        return 1;
+    const WChar *pa;
+    do {
+        pa = next;
+        next = pa + 1;
+    } while (*next);
     while (pb[1])
         ++pb;
-    while (*pa == *pb) {
-        --pa;
+    while (*pb == *pa) {
         --pb;
+        --pa;
     }
     if (pa == a && pb >= b)
         result = 1;

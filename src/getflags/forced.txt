@@ -1,0 +1,2 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+getflags/strings.cpp  ?tailmatch@@YIHPBG0H@Z  101edc20  copyprop L10#1 off

@@ -7,5 +7,4 @@
 101e16c0  open  frame: original reserves 12 bytes of locals with sub esp,0xc and sets changed=0 after loading field_24; this build uses two push ecx and sets it earlier, plus reloads ecx for the first SbvCopy
 101e1820  open  schedule: the original rotates the loop with a jmp into the bottom and keeps a redundant field_14 test on the skip path; this build hoists the first SbvNextEx call and drops that test, costing 11 bytes
 101e1930  open  regalloc: original reserves 24 bytes of locals and spills c to [ebp-0xc], keeping result in edi and b in esi; this build reserves 16 bytes, keeps c in edi and result in esi, and inlines the end-iterator comparison
-101e19e0  open  regalloc: three array stores use base=index/defs swapped in the addressing mode (same bytes otherwise)
 101e1a40  open  other: the original rotates the PAS walk with a saved outer node and keeps two stack slots; this build uses ordinary loops and a different register allocation

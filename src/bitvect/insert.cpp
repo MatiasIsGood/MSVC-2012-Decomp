@@ -39,7 +39,7 @@ tagSBV *SbvAddNode(tagBV *bv, tagSBV *prev)
     return node;
 }
 
-// @ 0x10055a30 open 71% regalloc: first and link swap esi and edi; forcing both still leaves an extra spill and a shared return.
+// @ 0x10055a30 open 71% regalloc: speed on, shrinkwrap off, first edi, link esi, end ebx, node#2 ecx, item edx, t278 edx and t276 ecx recover the search; the build spills the indexed TLS address instead of the TLS base and shares the return
 __forceinline tagSBV *SbvGetOrAddNode(tagBV *bv, unsigned long bit)
 {
     unsigned long first = bit & ~63UL;
