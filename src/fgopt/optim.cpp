@@ -1,10 +1,6 @@
+// build: ltcg
 // Flow-graph optimisation helpers.
 #include "fgopt_internal.h"
-
-static inline int isBranchOp(unsigned op)
-{
-    return op <= 0x5bb || op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af;
-}
 
 // The flow-graph link stored in the type word at offset 0x10.
 static inline Tuple *brLink(Tuple *t) { return *(Tuple **)((char *)t + 0x10); }
@@ -100,43 +96,70 @@ Tuple *__fastcall FgCanMoveCode(Tuple *a, Tuple *b, tagFUNC *func)
     return 0;
 }
 
-// @ 0x100b4140 open other: instruction sequence and register allocation differ
+// Linking the list transfer keeps both tuple argument registers live
+// from TransferSrcs to TransferDsts.
+__declspec(noinline) void Tuple::TransferSrcs(Tuple *to, Tuple *from)
+{
+    Tuple *last = 0;
+    for (Tuple *t = to->src; t; t = t->next)
+        last = t;
+    if (last)
+        last->next = from->src;
+    else
+        to->src = from->src;
+    unsigned char flag = (unsigned char)from->field_38;
+    from->src = 0;
+    ((unsigned char *)&to->field_38)[0] |= flag & 1;
+}
+
+#pragma pack(push, 1)
+struct BranchLabel {
+    char field_0[0x37];
+    Tuple *target;
+};
+#pragma pack(pop)
+
+static __forceinline bool IsExtendedBranch(unsigned op)
+{
+    return op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af;
+}
+
+// @ 0x100b4140 open 94% layout: the extended opcode tests occupy a separate cold range
 int __fastcall FgFixInvertedBranches(Tuple *t)
 {
     Tuple *s = t->next;
-    while (s && s->kind != 0x1a) {
-        if (s->kind == 0x11 && s->field_3c == 0 && s->opcode != 0x54d &&
-                isBranchOp(s->opcode) && (s->flags & 8) == 0) {
-            Tuple *c = s->next;
-            if (!c) return 0;
-            if (c->kind == 0x1a) {
-                void *blk = t->src->field_24;
-                if (((Tuple **)((char *)blk + 0x37))[0] != c) { s = c->next; continue; }
-            }
-            if ((c->flags & 1) == 0 && c->opcode != 0x59f) {
-                void *blk = t->src->field_24;
-                if (((Tuple **)((char *)blk + 0x37))[0] == c &&
-                        ((Tuple *)c->src->field_24)) {
-                    Tuple::InvertCBranch(t);
-                    if (Tuple::HasBranchLabel(s)) {
-                        void *sb = s->src->field_24;
-                        Tuple::ReplaceBranchTarget(t, ((Tuple **)((char *)sb + 0x37))[0], 0);
-                    }
-                    if (t->line)
-                        s->line = t->line;
-                    Tuple::UnlinkSrc(s, s->src);
-                    Tuple::TransferSrcs(s, t);
-                    Tuple::TransferDsts(s, t);
-                    Tuple::AppendSrc(t, s->src);
-                    return 1;
-                }
-            }
-            s = c->next;
-        } else if ((s->flags & 1) != 0) {
+    for (;;) {
+        if (!s)
             return 0;
-        } else {
-            s = s->next;
+        if (s->kind == 0x11 && !s->field_3c) {
+            unsigned op = s->opcode;
+            if (op != 0x54d && (op <= 0x5bb || IsExtendedBranch(op)) && !(s->flags & 8))
+                break;
         }
+        if ((s->flags & 1) || s->kind == 0x1a)
+            return 0;
+        s = s->next;
+    }
+
+    for (Tuple *c = s->next; c; c = c->next) {
+        if (c->kind == 0x1a && c == ((BranchLabel *)t->src->field_24)->target && s->src->kind == 4) {
+            Tuple::InvertCBranch(t);
+            if (Tuple::HasBranchLabel(s)) {
+                Tuple::ReplaceBranchTarget(t, ((BranchLabel *)s->src->field_24)->target, 0);
+            } else {
+                Tuple *label = Tuple::UnlinkSrc(s, s->src);
+                Tuple::ReplaceBranchTarget(t, label, 0);
+                Tuple::TransferSrcs(t, s);
+                Tuple::TransferDsts(t, s);
+                Tuple::AppendSrc(s, t->src);
+            }
+            if (!t->line)
+                t->line = s->line;
+            Tuple::RemoveBranch(s);
+            return 1;
+        }
+        if ((c->flags & 1) || c->opcode == 0x59f)
+            break;
     }
     return 0;
 }

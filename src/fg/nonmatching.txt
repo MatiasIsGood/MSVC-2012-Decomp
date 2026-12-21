@@ -3,6 +3,10 @@
 100471f0  open  other: the build merges the two cold PogoFgAirlockCount paths and keeps the arc weights in registers; the original's [ebp-8]/[ebp-0xc] weights, InsertBefore/FgInsertBlock pair and the FgMakeGoto tail are present
 10048d50  open  79% regalloc: the tuple and result compete with the TLS index for registers across both searches
 10049be0  open  79% regalloc: stack slots for the saved profile data and the TLS base differ
+100471f0  open  82% regalloc: the profile count uses different stack slots and transfer-mask tests use different registers
+10048d50  open  77% regalloc: LTCG permits the zero in edx across both searches with prio t230 first, but this moves the TLS index into esi and the tuple into edi
+10049be0  open  layout: the PGO copies of the arc's pogo fields are cold blocks in the original; the build keeps them inline, and its stack slots and register assignment differ
+1004b190  open  regalloc: the build keeps oldNext in a stack slot and uses different registers
 1006ebd0  open  inline: the original inlines a variable-size memcpy as rep movsd and profile-places its cold blocks; this build emits a memcpy call and keeps source order
 1006f5c0  open  layout: the original places the changed-flag path and the bit-and paths in cold blocks; the build emits them in line with different stack slots
 1006f750  open  other: the build drops the dead stack arguments passed around BvAllocPbv
@@ -12,6 +16,9 @@
 100b4840  open  87% frame: no EBP frame or push ecx/leave; the cold isBranch tests and the shared epilogue are placed differently.
 100b7280  open  85% layout: fresh allocation and profile restoration are cold in the original
 101068b0  open  other: the build merges the two node-allocation paths and the cold Pogo hook is reached directly; the original keeps [ebp-8]/[ebp-4] and two separate allocation blocks
+100b53a0  open  other: the build folds the kind dispatch into a jump table and keeps the branch-label result in registers; the original's cold FgPragmasMatch path and the FgMdMatchSimpleInstrs tail are present but placed differently
+100b71c0  open  layout: the original keeps the loop-numbering and pogo blocks out of line; the build emits them inline with different stack slots
+100b7280  open  layout: the original moves the PGO field copy and the fresh-arc allocation into cold blocks and uses six stack words; the build keeps both inline
 101070e0  open  other: the build drops the dead ecx push and folds the kind dispatch differently; the TLS line stores and the FgAddArc/FgSplitBlock paths are present but placed differently
 10108620  open  layout: the original moves the tls != 0 branch and both delete calls into cold blocks; the build keeps them inline and assigns the two loops to different registers
 10108be0  open  layout: the original puts the symbol-reference test and both pogo checks in cold blocks; the build keeps them inline and uses one stack word fewer

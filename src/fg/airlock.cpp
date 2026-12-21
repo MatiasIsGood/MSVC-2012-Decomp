@@ -1,89 +1,146 @@
-// Inserting an airlock block on an arc.
-#include "flowblocks.h"
+// Insert an airlock between an arc's source and destination.
+#include "tuple.h"
 
-struct tagSYMBOL;
-extern void __fastcall GrDeleteEdge(tagFLOWGRAPH *g, tagARC *edge);
-extern tagBLOCK *__fastcall MakeBlock(void);
-extern void __fastcall InsertBefore(tagBLOCK *before, tagBLOCK *node);
-extern tagBLOCK *__fastcall FgInsertBlock(tagFUNC *f, tagBLOCK *block, Tuple *t);
-extern tagARC *__fastcall FgAddArc(tagFUNC *f, tagBLOCK *from, tagBLOCK *to);
-extern int __fastcall FgIsTransferTarget(Tuple *t, Tuple **out);
-extern tagSYMBOL *__fastcall newlabel(void);
-extern Tuple *__fastcall FgMakeLabelInBlock(tagSYMBOL *s, tagBLOCK *b);
-extern void __fastcall ReplaceBranchTarget(Tuple *t, Tuple *target, int kind);
-extern Tuple *__fastcall FgMakeGoto(Tuple *a, Tuple *b);
-extern int __fastcall PogoFgAirlockCount(tagFUNC *f, tagARC *a, int *count);
-extern __declspec(thread) unsigned long tls_index;
+struct tagGRAPH;
+struct tagGRAPHEDGE;
+struct tagBLOCK {
+    char field_0[0x1c];
+    Tuple *marker;
+    Tuple *last;
+    char field_24[0x98];
+    unsigned char profiled;
+    char field_bd;
+    short field_be;
+    short field_c0;
+    char field_c2[14];
+    __int64 count;
+};
+
+struct tagARC {
+    char field_0[0x18];
+    __int64 count;
+    unsigned char field_20;
+};
+
+struct tagFUNC {
+    char field_0[8];
+    tagGRAPH *graph;
+    char field_c[0x3c];
+    unsigned baseLine;
+};
+
+#pragma pack(push, 1)
+struct LabelInfo {
+    char field_0[0x47];
+    unsigned short flags;
+};
+#pragma pack(pop)
+
+struct LineState {
+    unsigned absolute;
+    int field_4[2];
+    unsigned line;
+};
+
 extern __declspec(thread) int tls_1073c;
-extern __declspec(thread) unsigned long tls_dcbc;
-extern __declspec(thread) unsigned long tls_dcb0;
+extern __declspec(thread) LineState tls_dcb0;
+void GrDeleteEdge(tagGRAPH *, tagGRAPHEDGE *);
+tagBLOCK *FgInsertBlock(tagFUNC *, tagBLOCK *, Tuple *, Tuple *);
+tagARC *FgAddArc(tagFUNC *, tagBLOCK *, tagBLOCK *);
+Tuple *FgIsTransferTarget(Tuple *, Tuple *);
+tagSYMBOL *newlabel();
+Tuple *FgMakeLabelInBlock(tagSYMBOL *, tagBLOCK *);
+Tuple *FgMakeGoto(Tuple *, Tuple *);
+__int64 PogoFgAirlockCount(tagARC *, tagBLOCK *);
 
-// @ 0x100471f0 open other: the build merges the two cold PogoFgAirlockCount paths and keeps the arc weights in registers; the original's [ebp-8]/[ebp-0xc] weights, InsertBefore/FgInsertBlock pair and the FgMakeGoto tail are present
-tagBLOCK *__fastcall FgInsertAirlockBlock(tagFUNC *f, tagARC *arc, tagBLOCK *source, tagBLOCK *dest)
+static __forceinline bool IsTransfer(Tuple *t)
 {
-    int weights[2] = {0, 0};
+    return (1u << (t->kind & 31)) & 0xa0000;
+}
+
+static __forceinline bool IsExtendedBranch(unsigned op)
+{
+    return op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af;
+}
+
+static __forceinline bool NeedsGoto(Tuple *t)
+{
+    while (t && !(t->flags & 1) && t->kind != KIND_LABEL)
+        t = t->prev;
+    if (!t || !IsTransfer(t))
+        return true;
+    if (t->kind != 0x11)
+        return false;
+    unsigned op = t->opcode;
+    return t->field_3c || op == 0x54d || (op > 0x5bb && !IsExtendedBranch(op));
+}
+
+static __forceinline void SetLine(tagFUNC *f, Tuple *t)
+{
+    tls_dcb0.line = t->prev->line;
+    if (t->prev->line)
+        tls_dcb0.absolute = t->prev->line + f->baseLine;
+}
+
+// @ 0x100471f0 open 82% regalloc: the profile count uses different stack slots and transfer-mask tests use different registers
+tagBLOCK *FgInsertAirlockBlock(tagFUNC *f, tagARC *arc, tagBLOCK *source, tagBLOCK *dest)
+{
+    // The profile query appears on both sides of the count snapshot.
+    // Capture both counts before GrDeleteEdge can recycle the original arc.
+    __int64 profileCount = tls_1073c == 2 ? PogoFgAirlockCount(arc, source) : arc->count;
+    __int64 arcCount = arc->count;
     if (tls_1073c == 2)
-        PogoFgAirlockCount(f, arc, weights);
-    weights[0] = *(int *)((char *)arc + 0x18);
-    weights[1] = *(int *)((char *)arc + 0x1c);
-    if (tls_1073c == 2)
-        PogoFgAirlockCount(f, arc, weights);
+        profileCount = PogoFgAirlockCount(arc, source);
+    GrDeleteEdge(f->graph, (tagGRAPHEDGE *)arc);
 
-    GrDeleteEdge(f->graph, arc);
-    tagBLOCK *airlock = MakeBlock();
-    InsertBefore(source->next, airlock);
-    tagBLOCK *inserted = FgInsertBlock(f, airlock, source->marker);
-    *(short *)((char *)inserted + 0xbe) = *(short *)((char *)source + 0xbe);
-    *(short *)((char *)inserted + 0xc0) = *(short *)((char *)source + 0xc0);
-    *(int *)((char *)inserted + 0xd0) = weights[0];
-    *(int *)((char *)inserted + 0xd4) = weights[1];
-    *(unsigned char *)((char *)inserted + 0xbc) = 1;
+    Tuple *marker = Tuple::MakeBlock();
+    Tuple::InsertBefore(dest->marker, marker);
+    tagBLOCK *inserted = FgInsertBlock(f, dest, marker, dest->marker);
+    inserted->field_be = dest->field_be;
+    inserted->field_c0 = dest->field_c0;
+    if (tls_1073c == 2) {
+        inserted->count = profileCount;
+        inserted->profiled = 1;
+    }
 
-    tagARC *a1 = FgAddArc(f, source, inserted);
-    *(int *)((char *)a1 + 0x18) = *(int *)((char *)arc + 0x18);
-    *(int *)((char *)a1 + 0x1c) = *(int *)((char *)arc + 0x1c);
-    *(unsigned char *)((char *)a1 + 0x20) = 1;
-    tagARC *a2 = FgAddArc(f, inserted, dest);
-    *(int *)((char *)a2 + 0x18) = *(int *)((char *)arc + 0x18);
-    *(int *)((char *)a2 + 0x1c) = *(int *)((char *)arc + 0x1c);
-    *(unsigned char *)((char *)a2 + 0x20) = 1;
+    tagARC *in = FgAddArc(f, source, inserted);
+    in->count = arcCount;
+    in->field_20 = 1;
+    tagARC *out = FgAddArc(f, inserted, dest);
+    out->count = arcCount;
+    out->field_20 = 1;
 
-    Tuple *term = (Tuple *)*(void **)((char *)dest + 0x1c);
-    if (!term)
-        return inserted;
+    Tuple *label = dest->marker;
+    while (label && label->kind != KIND_LABEL)
+        label = label->next;
 
-    Tuple *branch = nullptr;
-    if (term->kind == 0x1a) {
-        Tuple *m = (Tuple *)*(void **)((char *)source + 0x20);
-        while (m) {
-            unsigned char k = (unsigned char)(1 << m->kind);
-            if ((k & 0xa0000) && FgIsTransferTarget(m, &branch)) {
-                tagSYMBOL *lbl = newlabel();
-                Tuple *lab = FgMakeLabelInBlock(lbl, inserted);
-                ReplaceBranchTarget(m, lab, 1);
-                break;
-            }
-            m = m->next;
+    Tuple *t = source->last;
+    while (t && !IsTransfer(t))
+        t = t->prev;
+    // Walk back past intervening markers while successive transfers miss.
+    Tuple *branch = 0;
+    while (t && IsTransfer(t)) {
+        branch = FgIsTransferTarget(t, label);
+        if (branch)
+            break;
+        do {
+            t = t->prev;
+        } while (t->kind == 0x1b);
+    }
+    if (branch) {
+        Tuple *newLabel = FgMakeLabelInBlock(newlabel(), inserted);
+        Tuple::ReplaceBranchTarget(branch, newLabel, 1);
+        LabelInfo *info = (LabelInfo *)label->field_2c;
+        if (info->flags & 4) {
+            info->flags &= ~4;
+            ((LabelInfo *)newLabel->field_2c)->flags |= 4;
         }
+        SetLine(f, inserted->last);
+        FgMakeGoto(label, inserted->last);
     }
-
-    Tuple *sym = (Tuple *)*(void **)((char *)term + 0x2c);
-    if (sym && (*(unsigned short *)((char *)sym + 0x47) >> 2) & 1) {
-        unsigned short f = *(unsigned short *)((char *)sym + 0x47);
-        *(unsigned short *)((char *)sym + 0x47) = f & ~4;
-        unsigned short g = *(unsigned short *)((char *)*(void **)((char *)source + 0x2c) + 0x47);
-        *(unsigned short *)((char *)*(void **)((char *)source + 0x2c) + 0x47) = g | 4;
+    if (inserted->marker != source->last && NeedsGoto(inserted->marker)) {
+        SetLine(f, inserted->marker);
+        FgMakeGoto(label, inserted->marker);
     }
-
-    Tuple *m = (Tuple *)*(void **)((char *)inserted + 0x20);
-    unsigned line = m && *(void **)((char *)m + 0x18)
-        ? *(unsigned short *)((char *)*(void **)((char *)m + 0x18) + 0x20) : 0;
-    tls_dcbc = line;
-    if (line)
-        tls_dcb0 = line + *(int *)((char *)f + 0x48);
-
-    Tuple *t2 = (Tuple *)*(void **)((char *)inserted + 0x1c);
-    if (*(void **)((char *)t2 + 0x18) != *(void **)((char *)source + 0x20))
-        FgMakeGoto(t2, (Tuple *)*(void **)((char *)t2 + 0x18));
     return inserted;
 }

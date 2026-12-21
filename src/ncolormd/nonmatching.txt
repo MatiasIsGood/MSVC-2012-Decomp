@@ -2,7 +2,9 @@
 10069010  open  regalloc: the original uses edi/ebx for the two tuple arguments and keeps the anti-preference result in a pushed scratch slot; the compiler spreads the operands differently and the profile moves the tail blocks away.
 10069320  open  82% layout: the funclet test and four register removals are cold
 100693b0  open  regalloc: same type tree, but the build keeps the TLS base in esi and the result in edi
+100925b0  open  94% schedule: the final line copy uses a 16-bit load instead of movzx, and the cold blocks differ
 100928c0  open  regalloc: the compiler keeps the slot in ebx and spills the register number, while the original keeps the slot in esi and the register number in ebx. It also places the node-search cold blocks differently.
+100990f0  open  93% layout: address components, constant replacement and integer type conversion are placed differently
 1009e410  open  layout: the base-type switch has a large cold tail (assert paths and rare classes) that the plain build keeps inline
 10069010  open  78% regalloc: the base and index checks and both preference updates are present. c2 gives the tuple arguments different registers and computes hasIndex with setne.
 10069320  open  layout: most of the body lives in a cold piece after the early-out; the plain build keeps the funclet-kind tests and bit clears inline
