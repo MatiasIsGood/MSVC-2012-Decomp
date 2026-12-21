@@ -21,15 +21,15 @@ public:
     void *vtable;                   // 0x00
     Tuple *next;                    // 0x04
     unsigned opcode;                // 0x08
-    volatile unsigned char kind;    // 0x0c
+    unsigned char kind;             // 0x0c
     char field_d[0x1b];
-    SsaRegister *reg;               // 0x28
+    SsaRegister *volatile reg;      // 0x28: reloaded after the barrier check
     char field_2c[4];
     Tuple *src;                     // 0x30
     Tuple *dst;                     // 0x34
 };
 
-// @ 0x101a4460 open layout: the profiled build moves the final compare into a cold block with a reloaded reg and branch; ours folds it to setne
+// @ 0x101a4460 forced 0,1,2,3,4,7,8,5,6
 int __fastcall PpSsaMdCanDelete(Tuple *t)
 {
     Tuple *dst = t->dst;
@@ -39,9 +39,7 @@ int __fastcall PpSsaMdCanDelete(Tuple *t)
     if (!reg || reg->opcode != 1)
         return 1;
     void *q = tls_dccc->def_number;
-    if (!q)
-        return 1;
-    if (reg->number == (unsigned)q)
+    if (q && dst->reg->number == (unsigned)q)
         return 0;
     return 1;
 }

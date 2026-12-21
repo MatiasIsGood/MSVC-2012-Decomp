@@ -5,13 +5,14 @@ struct tagLOOP;
 
 Tuple *__fastcall LurDemandDrivenConstProp(Tuple *t, __int64 *a, int *b);
 
-// @ 0x10089ee0 open layout: the profiled build schedules the kind test ahead of the two zero stores, puts the kind-7 body at the end (je forward) and has a one-slot frame (push ecx/pop ecx); this compiler keeps the test after the stores and places that body on the fall-through path
+// @ 0x10089ee0 forced 0,2,3,4,1; frame align pad
 Tuple *__fastcall LurDeriveFinal(tagLOOP *loop, Tuple *t, __int64 *a, int *b)
 {
+    Tuple *__restrict input = t; // The kind test can precede both output stores.
     *a = 0;
     *b = 0;
-    if (t->kind == 7) {
-        *a = *(__int64 *)((char *)t + 0x28);
+    if (input->kind == 7) {
+        *a = *(__int64 *)&input->field_28;
         *b = 1;
         return t;
     }

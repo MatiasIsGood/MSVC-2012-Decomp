@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10047e30  open  layout: the zero-align branch is placed cold in the original and the aligned/base values use different registers here
 10064da0  open  82% regalloc: the aligned offset spills instead of staying in EBX and STls leaves EAX.
 1006c270  open  other: register-class walks and save scheduling not reproduced byte-exactly
 1006caa0  open  76% layout: profiled placement of the two rare store blocks; induction variables stay in edi/ebx
