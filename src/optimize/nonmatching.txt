@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101a86d0  open  91% regalloc: keeps the parent in ebx and the temporary destination in esi rather than esi and edx
 101ac070  open  91% frame: shift#1 in ebx and shift#2 in ecx recover the comparison, but the original spills the high word before allshl and loads it before the low word
-101aecf0  open  88% frame: omits the ebp frame and both spare words, tests the destination kind in al
 101dd6a0  open  other: TLS state and several chained symbol rewrites
 101dd810  open  other: TLS state, EquivType checks and SymMakeEquiv
 101dd9e0  open  other: jump table through g_101ddae8 / g_101ddaf8 needs the table data
