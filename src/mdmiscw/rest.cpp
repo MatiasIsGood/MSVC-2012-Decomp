@@ -129,24 +129,6 @@ extern __declspec(thread) RpState tls_8;
 void WvmRPComputeLocalLiveness(tagFUNC *f, void *buf);
 unsigned char WvmRPComputeHighWaterMarks(tagFUNC *f, void *buf, RpCallback cb, unsigned char n);
 
-// @ 0x101f6db0 open frame: the original has no frame pointer and pushes the last call argument from ecx
-unsigned char WvmComputeRegisterPressure(tagFUNC *func, RpCallback cb, unsigned char n, int m)
-{
-    (void)m;
-    RpState *state = &tls_8;
-    if (!state->flag_dcec)
-        return 0;
-    char *p = *(char **)((char *)func + 8);
-    char *end = *(char **)(p + 4);
-    char *start = *(char **)p;
-    unsigned count = (*(unsigned *)(end + 0xb8) - *(unsigned *)(start + 0xb8) + 1) * 0x1c;
-    void *buf = getmem(0x1d, count);
-    WvmRPComputeLocalLiveness(func, buf);
-    unsigned char result = WvmRPComputeHighWaterMarks(func, buf, cb, n);
-    freemem((tagMEMPOOL)0x1d);
-    return result;
-}
-
 // The thread state consulted for native/IL interop capability.
 struct NativeTls {
     char field_0[0x12404];
