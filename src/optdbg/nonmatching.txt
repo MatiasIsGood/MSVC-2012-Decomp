@@ -1,6 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101dacb0  open  inline: the original calls the list allocator's constructor out of line with the list itself as the allocator, this build inlines it
-101dad30  open  -
 101dadd0  open  -
 101dae80  open  -
 101daf00  open  -
@@ -13,7 +12,6 @@
 101dbbc0  open  -
 101dbca0  open  -
 101dbd50  open  -
-101dbeb0  open  regalloc: this is kept in edi across the recursive call in this build, left in ecx in the original
 101dbf10  open  -
 101dbfa0  open  -
 101dc180  open  -

@@ -1,20 +1,24 @@
 // Fixed trip count tests of the loop unroller (lur.obj).
 #include "lur.h"
 
-extern "C" __int64 __stdcall allrem(long aLo, long aHi, __int64 b);
+union LurTripVal {
+    __int64 full;
+    struct { int lo; int hi; };
+};
 
-struct LurTrip { char pad_0[0x30]; int lo; int hi; };
+struct LurTrip {
+    char pad_0[0x30];
+    LurTripVal trip;
+};
 
-// @ 0x10172e60 open  other: source matches all but the compiler's choice of `test reg,reg` here where the original uses `cmp reg,esi` against the returned zero value, and one `mov eax,esi` scheduling
+// @ 0x10172e60 forced copyprop L4#1 off; copyprop L4#5 off
 int __fastcall LurDivisableFixedTrip(tagLOOP *loop, int n)
 {
     int divisible = 0;
-    LurTrip *t = (LurTrip *)loop->lur;
-    int lo = t->lo;
-    int hi = t->hi;
-    if (divisible == lo && divisible == hi)
-        return divisible;
-    if (allrem(lo, hi, (__int64)n) == 0)
-        divisible = 1;
+    LurTripVal v = ((LurTrip *)loop->lur)->trip;
+    if (v.lo != divisible || v.hi != divisible) {
+        if (v.full % n == 0)
+            divisible = 1;
+    }
     return divisible;
 }

@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-1004d640  open  frame: the original reserves a dead 4-byte stack slot (push ecx / pop ecx) and keeps the volatile branch in a cold piece; this build has neither, 124 bytes instead of 119
 10066310  open  layout: the opcode test chain has a cold tail (0x326..0x342) and shared return blocks with short jumps; the plain build keeps every return inline and uses setcc, 175 bytes instead of 127
 10069010  open  regalloc: the original uses edi/ebx for the two tuple arguments and keeps the anti-preference result in a pushed scratch slot; the compiler spreads the operands differently and the profile moves the tail blocks away.
 10069320  open  layout: most of the body lives in a cold piece after the early-out; the plain build keeps the funclet-kind tests and bit clears inline
@@ -9,4 +8,3 @@
 1009e500  open  75% regalloc: the branches agree with the original's. With the order in which the values get their registers forced (prio) and five registers, one difference is left before block order: in the fourth loop the original reloads `order` right at the store and again at the end, ours at the test before it and at the loop's bottom
 100d43d0  open  frame: the original reserves one unused stack slot (push ecx/pop ecx) around the register saves; no plain source form keeps that slot. Everything else, including the TLS offsets and register choices, matches.
 10185150  open  84% regalloc: whole body. With c2force cse L15 off (the priority read again, not shared), the original's block order, reg lists#1 eax, beforeFound#1 eax and beforeFound#2 edi it has the original's 165 bytes; left is which registers hold before (edx there) and the later pieces of beforeFound, and the order of two stores
-101ab7e0  open  frame: the original reserves a dead 4-byte stack slot (push ecx / pop ecx) and keeps the volatile branch in a cold piece; this build has neither, 124 bytes instead of 119

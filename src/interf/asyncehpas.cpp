@@ -45,17 +45,17 @@ struct CUREH {
     unsigned char field_0[0xc];
     tagSYM *field_c;            // the symbol the PAS is registered under
 };
-extern __declspec(thread) CUREH *tls_1168c;
-extern __declspec(thread) unsigned tls_ec48;        // the next free PAS number
-extern __declspec(thread) tagASMINFO *tls_ecf4;     // the asynchronous-EH record list
+struct EhTls {
+    char pad_0[0xec48];
+    unsigned ec48;              // 0xec48: the next free PAS number
+    char pad_ec4c[0xecf4 - 0xec4c];
+    tagASMINFO *ecf4;           // 0xecf4: the asynchronous-EH record list
+    char pad_ecf8[0x1168c - 0xecf8];
+    CUREH *cureh;               // 0x1168c: current EH state
+};
+extern __declspec(thread) EhTls tls_0;
 
-// The build is one byte short of the original: the original reserves a second frame slot ([ebp-8]) that nothing
-// reads or writes, and it increments the PAS counter before loading ss.field_4 where the build does after it. No
-// source shape tried, nor any other way to compile, gives the slot.
-// What the bytes do need: `pas` a local (it sits in esi over the first two calls, and esi is reused for the record
-// afterwards); the descriptor chain spelled out in the BuildTupleListPointsAtSets call (peh then stays in edi and
-// is read again after getmem); and the three thread-local variables as they are (one fs:[2Ch] load serves all).
-// @ 0x101ccf10 open frame: the original reserves a dead second frame slot ([ebp-8]) that no source shape gives, and increments tls_ec48 one instruction earlier
+// @ 0x101ccf10 forced frame align pad
 void __fastcall SetAsynchronousEhPas(Tuple *t, tagBV *bv, _eh_info *peh, SCOPESTACK ss)
 {
     unsigned pas = ss.field_0;
@@ -65,13 +65,13 @@ void __fastcall SetAsynchronousEhPas(Tuple *t, tagBV *bv, _eh_info *peh, SCOPEST
         tagASMINFO *node = (tagASMINFO *)getmem(8, 0x20);
         BuildTupleListPointsAtSets((*((EHSCOPEDESC *)peh->field_34)->field_8)->field_1c,
                                    0, bv, 0, 1, node, true);
-        if (tls_1168c)
-            node->field_8 = AddToPas(node->field_8, tls_1168c->field_c, 0);
-        Tuple::AppendSrcSymSet(t, tls_ec48);
-        node->field_14 = tls_ec48;
-        ++tls_ec48;
+        if (tls_0.cureh)
+            node->field_8 = AddToPas(node->field_8, tls_0.cureh->field_c, 0);
+        Tuple::AppendSrcSymSet(t, tls_0.ec48);
+        node->field_14 = tls_0.ec48;
+        ++tls_0.ec48;
         node->field_18 = ss.field_4;
-        node->field_0 = tls_ecf4;
-        tls_ecf4 = node;
+        node->field_0 = tls_0.ecf4;
+        tls_0.ecf4 = node;
     }
 }

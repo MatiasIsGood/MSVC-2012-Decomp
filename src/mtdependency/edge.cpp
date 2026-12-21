@@ -14,7 +14,7 @@ struct EdgeNode {
 
 extern __declspec(thread) char tls_3b8[];
 
-long __declspec(dllimport) InterlockedDecrement(long *);
+extern "C" __declspec(dllimport) long __stdcall InterlockedDecrement(long *);
 
 #pragma pack(push, 1)
 class MTDependencyGraph {
@@ -25,7 +25,7 @@ class MTDependencyGraph {
 };
 #pragma pack(pop)
 
-// @ 0x101d7a10 open regalloc: the original keeps the graph in ecx and the symbol in ebx/edx, walking the edge list from [ecx+0xbe]; the build uses eax/edx/edi and reverses the load order.
+// @ 0x101d7a10 exact
 int MTDependencyGraph::RemoveEdge(tagSYMBOL *a, tagSYMBOL *b)
 {
     MTDependencyGraph *self = (MTDependencyGraph *)a;
@@ -42,9 +42,8 @@ int MTDependencyGraph::RemoveEdge(tagSYMBOL *a, tagSYMBOL *b)
             node->next = *free;
             *free = node;
             InterlockedDecrement(&b->refcount);
-        } else {
-            prev = node;
         }
+        prev = node;
         node = next;
     }
     return b->refcount;

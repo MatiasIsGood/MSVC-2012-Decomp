@@ -11,8 +11,10 @@ ltcg/trace.cpp  ?LtcgWriteMbyte@@YIXPBDH@Z  101007e0  swap 5
 ltcg/cilcheckflag.cpp  ?CilCheckFlag@@YI?AW4tagCILCHECK@@IPAPAD@Z  1012e440  0,1,4,7,11,12,2,3,5,6,8,9,10
 ltcg/external_refs.cpp  ?LtcgMarkExtRef_OneSym@@YIXPAUtagSYMBOL@@@Z  101361b0  0,1,2,3,4,6,9,5~,7,8; frame align on
 ltcg/trace.cpp  ?LtcgUpdateStatus@@YIXXZ  10194a90  frame align pad
+ltcg/trace.cpp  ?LtcgGetSymComdat@@YIXPAUtagSYMBOL@@PAHPAE@Z  101997d0  0,1,2,3,6,5,4; reg t152 ecx; headmerge L6#1 off
 ltcg/cil_header.cpp  ?LtcgWriteCilObjHeader@@YIXPAU_iobuf@@KK@Z  101a95b0  0,1,3,2; frame align pad; reg size ecx; reg first esi; reg file edi
 ltcg/module.cpp  ?LtcgGetCilObjHeaderSize@@YIKXZ  101ad8c0  0,1,3,5,7,8,2,4,6
+ltcg/patchmbyte.cpp  ?LtcgPatchMbyte@@YIXPBDHH@Z  101d1950  reg t144 cl
 ltcg/promote_file.cpp  ?LtcgPromoteFile@@YIXPAUtagFILEMAPLIST@@@Z  101d1ab0  shrinkwrap off; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 ltcg/support.cpp  ?LtcgPromoteObj@@YIXPAUtagOBJMAPLIST@@@Z  101d1b20  shrinkwrap off; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 ltcg/unmap_one.cpp  ?LtcgUnmapAFileOrAnObj@@YIHXZ  101d1c10  0,1,2,3,4,8,9,10,11,12,13,14,15,5,6,7; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3

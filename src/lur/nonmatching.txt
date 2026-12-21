@@ -35,7 +35,6 @@
 1008ac50  open  other: needs the exact type/opcode layout and the profiled block order
 1009b6f0  open  42% frame: ftail L25#1 off and layout 0,1,2,4,6,3,5 recover both zero returns but esi is saved before the guards and popped on the early exit too
 101728a0  open  other: the guard/peel helper-call sequence and its cold blocks are not reproduced
-10172e60  open  other: source matches all but the compiler's choice of `test reg,reg` here where the original uses `cmp reg,esi` against the returned zero value, and one `mov eax,esi` scheduling
 10172e90  open  other: the copy chain, SSA list walks and frame shape are
 101730e0  open  other: profile-moved cold blocks plus idiv-by-64 (build emits shift strength reduction) and an early push edi; candidate scan and SduRemoveTree paths are complete
 101731a0  open  other: both secondary-IV chains are walked, but the prologue and block order differ
@@ -55,7 +54,6 @@
 101aa560  open  layout: this function has cold blocks moved to the far area; the build keeps the flag in a register
 101aa610  open  other: the nested loop walk and both match tests are present; the build lays out the early exits and the out-parameter store differently
 101ab860  open  62% layout: sharing the enabled test restores both TLS loads; the fallback becomes neg/sbb/and instead of a second test and a branch to return 3
-101ac130  open  regalloc: the original loads tls_index before fs:[0x2c], keeps the exit in ebx, the element in esi and the cell pointer in edi, and spills the result to [ebp-8]; this build reverses the TLS loads, keeps the result in ebx and moves the cell increment outside the loop
 101ac190  open  frame: the build pushes ecx instead of reserving 0xc and shares the two leaf walks
 101adfd0  open  regalloc: the instructions match, but the original reserves 12 bytes of frame and keeps b in edi
 101b1860  open  other: the TLS tables are cleared and the expression parsed, but the exact stores differ

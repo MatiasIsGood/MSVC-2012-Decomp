@@ -65,15 +65,20 @@ tagSBV *SbvGetOrAddNode(tagBV *, unsigned long);
 void walk_syms_with_context(int, void *, void (*)(void *, tagSYMBOL *));
 int GSBufferCandidate(tagFUNC *, tagSYMBOL *);
 
-// @ 0x101a9550 open 94% schedule: both summary accesses use add ecx, 0x50 instead of lea
+// @ 0x101a9550 forced 0,2,3,4,5,6,8,9,7,1
 int GSCallArgIsVulnerable(Tuple *call, unsigned index)
 {
     if (index >= 32)
         return 1;
     tagSYMBOL *sym = Tuple::GetCallFeSym(call);
-    if (sym && sym->kind == 4 && (sym->flags_3b & 0x8000) &&
-        sym->summary->info.get_ipSecureParamsBv())
-        return !(sym->summary->info.get_ipSecureParamsBv() & (1u << index));
+    if (sym && sym->kind == 4 && (sym->flags_3b & 0x8000)) {
+        // Holding sym->summary in a local before each member call keeps lea ecx, [ecx + 0x50] instead of add.
+        SymInfo *summary = sym->summary;
+        if (summary->info.get_ipSecureParamsBv()) {
+            SymInfo *summary2 = sym->summary;
+            return !(summary2->info.get_ipSecureParamsBv() & (1u << index));
+        }
+    }
     return 1;
 }
 

@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+ncolormd/memopr.cpp  ?NColMdInsertMemOprLoad@@YIXPAVTuple@@0PAUtagSYM@@1@Z  1004d640  0,2/1; frame align pad
 ncolormd/copy.cpp  ?NColMdIsCopyInstr@@YIHPAVTuple@@@Z  10069170  0,1,3,5,2,6,7,8,9,10,4,15,16,11,12,13,14; tailmerge L15,L22#1 off
 ncolormd/subreg.cpp  ?NColMdGetSubreg@@YIPAUtagSYM@@PAVTuple@@PAU1@1@Z  100c67f0  0,2,3,1
 ncolormd/mdtransform.cpp  ?NColMdCanReplaceCandWithMemWithAlignment@@YIHPAVTuple@@PAUtagSYM@@H@Z  100cb8d0  0,2,1
@@ -6,4 +7,5 @@ ncolormd/availreg.cpp  ?NColMdClrAvailReg@@YIXK@Z  10197f00  0,1,2,3,4,7,8,9,6,5
 ncolormd/airlock.cpp  ?NColMdRequiresSingleSuccAirlock@@YIEPAUtagSYM@@PAUtagBLOCK@@@Z  1019dbe0  0,8,9,1,11,12,2,7/3,4,5,6,10
 ncolormd/mdtransform.cpp  ?NColMdLeaPref@@YIPAVTuple@@PAV1@@Z  101a3080  0,2,4,5,1,3
 ncolormd/regclass.cpp  ?NColMdCanEnregType@@YIHVTupleType@@@Z  101ab430  0,1,2,4,3
+ncolormd/memopr.cpp  ?NColMdInsertMemOprStore@@YIXPAVTuple@@0PAUtagSYM@@1@Z  101ab7e0  0,2/1; frame align pad
 ncolormd/insert.cpp  ?NColMdInsertPhysregLoad@@YIXPAVTuple@@PAUtagSYM@@1@Z  10222a80  frame align pad

@@ -16,7 +16,7 @@ void CDbgInfoGenerator::CollectBinaryAnnotation()
 {
 }
 
-// @ 0x101dbeb0 open regalloc: this is kept in edi across the recursive call in this build, left in ecx in the original
+// @ 0x101dbeb0 forced conv ?ExposeImplicitDefinition@CDbgInfoGenerator@OptDbg@@IAEXPAVTuple@@@Z dead=0
 void CDbgInfoGenerator::ExposeImplicitDefinition()
 {
     struct Inner { char field_0[4]; void *field_4; };

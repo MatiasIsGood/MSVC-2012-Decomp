@@ -16,17 +16,18 @@ struct tagSYM {
 };
 struct tagBV;
 void SbvSetBit(tagBV *bv, unsigned long bit);
-int __fastcall WrnIsEmptyClass(tagSYM *sym, TupleType type);
+__declspec(noalias) int __fastcall WrnIsEmptyClass(tagSYM *sym, TupleType type);
 extern __declspec(thread) tagSYM **tls_11558;
 
-// @ 0x101ecb80 open 91% frame: the compiler sinks push esi/edi and puts the TupleType argument in a dead arg slot
+// @ 0x101ecb80 exact
 void __fastcall WrnUninitGenKillSrcSym(Tuple *a, Tuple *b, tagBV *bv1, tagBV *bv2, int flag)
 {
     if (flag != 0)
         return;
-    if (WrnIsEmptyClass(b->sym, b->type))
+    Tuple *__restrict pb = b;
+    if (WrnIsEmptyClass(pb->sym, pb->type))
         return;
-    tagSYM *sym = b->sym;
+    tagSYM *sym = pb->sym;
     unsigned long idx = sym->field_38;
     if (idx != 0) {
         tls_11558[idx] = sym;

@@ -54,7 +54,7 @@ void __fastcall LtcgUpdateStatus(void)
 }
 
 // Whether a symbol is a comdat, and which kind of it.
-// @ 0x101997d0 open 100% regalloc: the build loads sym->field_c into eax where the original reuses ecx (the
+// @ 0x101997d0 forced 0,1,2,3,6,5,4; reg t152 ecx; headmerge L6#1 off
 // register sym dies in); with it the two loads of the store block stand in the other order and the epilogue is
 // shared instead of repeated
 void __fastcall LtcgGetSymComdat(tagSYMBOL *sym, int *out, unsigned char *outByte)
