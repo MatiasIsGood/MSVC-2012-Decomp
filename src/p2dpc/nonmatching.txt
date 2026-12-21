@@ -19,7 +19,6 @@
 1022c160  open  regalloc: original keeps this in edx and uses a memory copy for the map value; this build uses different registers.
 1022c3b0  open  other: needs CFInfo layout and the dominance/tree helper calls
 1022c8c0  open  regalloc: original keeps this in ebx and reuses the argument slot as a loop counter; this build uses different registers.
-1022c9b0  open  regalloc: original keeps this in edi and uses inline TLS access; this build uses different registers.
 1022cb00  open  other: needs the tagFUNC field layout and context error checks
 1022cc90  open  regalloc: original keeps the source pointer in edx and seed in ecx; this build uses different registers and a larger frame.
 1022d130  open  regalloc: original aligns the stack and keeps this in esi; this build uses a different frame layout.
@@ -42,7 +41,6 @@
 10231510  open  81% regalloc: whole body; with reg:_this$1=edi every instruction after the first block matches; original computes &text into ecx before the second Append and only caches esi at resourceName
 10231730  open  other: large opcode switch with many helper calls
 10231e10  open  other: comparison lowering needs IsTuplePtr and GenVarDecl
-10232350  open  schedule: original uses a jump table with sub-immediate comparisons; this build uses a different branch order.
 10232850  open  other: walks the symbol table and needs exact callback signatures
 10232c70  open  other: needs the text-buffer appends and operator helpers in order
 10232f80  open  other: needs texture-index helpers and exact Format calls
@@ -53,7 +51,6 @@
 10233c10  open  regalloc: the original keeps the return buffer in ecx and esi across both branches, this build spills it to a saved register and tail-duplicates the epilogue
 10233c70  open  regalloc: the build uses a different stack frame and spills; the original keeps the string at ebp-0x1c
 10234c90  open  other: large intrinsic switch with exact opcode constants
-10235510  open  schedule: original keeps this in edi and uses fs:[0x2c] TLS access inline; this build uses different registers.
 102356d0  open  other: needs the thread-local list walk and symbol flag updates
 10235be0  open  type: the nested TAddrOf* parameter's tag cannot be reproduced by a C++ declaration
 102368b0  open  other: needs FindDefSym and the exact opcode constants
