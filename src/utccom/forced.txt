@@ -18,6 +18,7 @@ utccom/recycle_interfaces.cpp  ?Release@XCOFFAuxSym@CCOFFAuxSym@@UAGKXZ  10190fd
 utccom/com_interfaces.cpp  ?GetDataPointer@XLinkDataRO@CLinkData@@UAGJPAPAEPAH@Z  10192d20  0,1,3,2
 utccom/report_link.cpp  ?UtcCOMReportError@@YIXW4__MIDL___MIDL_itf_objint_0000_0022_0001@@_K1PAGK@Z  10194480  0,1,3,4,5,2
 utccom/interface_queries.cpp  ?ExternalQueryInterface@CLinkError@@QAEHPBU_GUID@@PAPAX@Z  10194530  0,3,4,1,5,6,10,2/7,8,9
+utccom/notify_pdb.cpp  ?WpaNotifyPdbToLinker@@YIXPAUtagPDBFILELIST@@@Z  10194590  0,1,3,4,5,6,2; conv ??2CEnumExternalFilenames@@SIPAXI@Z dead=0; conv ??B?$SingletonPtr@PAUILinkNotify2@@$E?ErrorReportingLock@@3PAVrwlock@@AVInitLinkNotify@@@@QAEPAUILinkNotify2@@XZ dead=0
 utccom/release.cpp  ?ExternalRelease@CEnumExternalFilenames@@QAEKXZ  101946b0  0,1,4,2,3
 utccom/link_factories.cpp  ?EnumExternalFilenames@XObjFile2@CC2@@UAGJPAPAUIEnumExternalFilenames@@@Z  10194760  0,1,3,5,7,8,2,4,6
 utccom/interface_queries.cpp  ?ExternalQueryInterface@CEnumExternalFilenames@@QAEHPBU_GUID@@PAPAX@Z  101949d0  0,3,4,1,5,6,10,2/7,8,9

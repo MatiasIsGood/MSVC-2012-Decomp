@@ -5,13 +5,21 @@ ltcg/object_maps.cpp  ?LtcgUnmapAnObj@@YIHPAUtagOBJMAPLIST@@H@Z  100f2240  0,1,9
 ltcg/contributions.cpp  ?LtcgGetContribRelocs@@YIXPAX0@Z  100f5910  0,2/1
 ltcg/contributions.cpp  ?LtcgGetContribContentsRW@@YIXPAX0@Z  100f5dd0  conv ?IfileCopyToBufferOrFile@@YIXHPAUtagIFILE@@PADI@Z dead=3
 ltcg/object_maps.cpp  ?LtcgGetNextCOFFSym@@YIPAXHPAK@Z  100f7540  0,2,3,4,8,1,5,6/7
+ltcg/linklists.cpp  ?LtcgGetNonICFCandidateList@@YIXPAX@Z  100f7750  0,5,10,11/1,2,3,4,6,7,8,9; frame align on; reg data ebx
+ltcg/read_module.cpp  ?LtcgReadGlobals@@YIXPAUtagMOD@@@Z  100f8000  0,2,4,5,6,1/3
+ltcg/messages.cpp  ?LtcgWarnAboutDifferentSizeSymbols@@YIXXZ  100f80c0  0,7,1/2,3,4,5,6; reg b ebx; reg saved eax; reg t199 edx
 ltcg/support.cpp  ?LtcgAddToMappedILByteCount@@YIXI@Z  100fd7c0  frame align pad; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 ltcg/object_maps.cpp  ?LtcgNewObj@@YIPAUtagOBJMAPLIST@@PAUtagMOD@@@Z  100fda40  0,1,2,3,5,4
 ltcg/trace.cpp  ?LtcgWriteMbyte@@YIXPBDH@Z  101007e0  swap 5
+ltcg/auxiliary.cpp  ?LtcgGetNextCOFFAuxSym@@YIPAXK@Z  1011e250  0,2,4,7,8,13,14,16,17,9,11,12,15,1,10/5,6,3
+ltcg/cil_object.cpp  ?CilToObj@@YIPAUtagSYMBOL@@PAU_iobuf@@PADK@Z  1011e690  0,1,2,3,5,6,7,8,9,4; conv ?pstrconcatdup@@YIPADPBD0H@Z dead=2; frame align pad
 ltcg/cilcheckflag.cpp  ?CilCheckFlag@@YI?AW4tagCILCHECK@@IPAPAD@Z  1012e440  0,1,4,7,11,12,2,3,5,6,8,9,10
 ltcg/external_refs.cpp  ?LtcgMarkExtRef_OneSym@@YIXPAUtagSYMBOL@@@Z  101361b0  0,1,2,3,4,6,9,5~,7,8; frame align on
+ltcg/messages.cpp  ?LtcgReportMessage@@YIXHPAG@Z  101943e0  0,1,3,4,10,2/5,7,9,8,6
 ltcg/trace.cpp  ?LtcgUpdateStatus@@YIXXZ  10194a90  frame align pad
+ltcg/linklists.cpp  ?LtcgGetOrderList@@YIXPAX@Z  10199350  0,2,7,3,4,5,6,8,13,9,10,11,12,14,1
 ltcg/trace.cpp  ?LtcgGetSymComdat@@YIXPAUtagSYMBOL@@PAHPAE@Z  101997d0  0,1,2,3,6,5,4; reg t152 ecx; headmerge L6#1 off
+ltcg/imports.cpp  ?LtcgMarkImportedSyms@@YIXPA_KH@Z  101a75a0  0,14,1,2,10,11,3,4,5,6,7,8,9,13/12; prio count first; reg count ebx; reg sym ecx; prio t238 first; reg t238 edx; reg __tls_array$1#1 edx
 ltcg/cil_header.cpp  ?LtcgWriteCilObjHeader@@YIXPAU_iobuf@@KK@Z  101a95b0  0,1,3,2; frame align pad; reg size ecx; reg first esi; reg file edi
 ltcg/module.cpp  ?LtcgGetCilObjHeaderSize@@YIKXZ  101ad8c0  0,1,3,5,7,8,2,4,6
 ltcg/patchmbyte.cpp  ?LtcgPatchMbyte@@YIXPBDHH@Z  101d1950  reg t144 cl
