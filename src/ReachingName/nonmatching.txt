@@ -1,8 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101e0ee0  open  other: the original keeps the state bit-vectors in nine registers and rotates the block loop; this build uses locals and ordinary loops
-101e1140  open  frame: the original reserves two dummy push ecx slots and rotates the outer block loop with a jmp to the bottom plus an extra cmp esi,edi check after allocation; this build uses sub esp,0xc and falls through, 26 bytes shorter
 101e12d0  open  other: the original switches on the tuple kind with a fall-through chain and rotates the PAS walk; this build uses a plain switch with ordinary loops and a different register allocation
-101e14f0  open  other: the original has three kind-specific branches (register, PAS iterator, 0xa thread-local table) with a shared tail; this build folds them into one loop and uses ordinary locals
+101e14f0  open  89% regalloc: the PAS walk spills the kill vector and the register test shares the normalized symbol load
 101e1820  open  96% schedule: counts entry=1000 bi@5.0=0:0:0 fill and speed off share the SbvNextEx call; clearing start after CollectDefRange emits xor eax,eax instead of jumping past the skip test
 101e1930  open  regalloc: original reserves 24 bytes of locals and spills c to [ebp-0xc], keeping result in edi and b in esi; this build reserves 16 bytes, keeps c in edi and result in esi, and inlines the end-iterator comparison
-101e1a40  open  other: the original rotates the PAS walk with a saved outer node and keeps two stack slots; this build uses ordinary loops and a different register allocation
+101e1a40  open  97% frame: shrink wrapping delays the ebx and edi saves and the GetGenKillSet call reloads this
