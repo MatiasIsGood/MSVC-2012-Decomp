@@ -41,10 +41,11 @@ bool TheMap::Find(const unsigned __int64 &key, unsigned long *value) const
     return false;
 }
 
-// @ 0x1018d550 open 89% frame: omits the spare word and reuses twice the capacity instead of recomputing it on the growth path
+// @ 0x1018d550 forced 0,2/1; frame align pad
 void TheArray::Add(const ThePair &pair, unsigned *index)
 {
-    if (count >= capacity * 2 / 3) {
+    // The shift keeps this doubling distinct from the one below, so the growth size is recomputed.
+    if (count >= (capacity << 1) / 3) {
         ExtendTable(capacity * 2);
         Find(pair, 0, index);
     }
