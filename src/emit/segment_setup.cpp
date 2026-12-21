@@ -54,7 +54,7 @@ tagSYMBOL *newseg(const char *name, char *className, unsigned long key, int type
     return seg;
 }
 
-// @ 0x100f3490 open 51% frame: even with /Oy the double-aligned frame is absent and the last call becomes a tail jump
+// @ 0x100f3490 forced frame align on
 void build_Text_seg()
 {
     tagSYMBOL *seg = newseg(TextName.value, "CODE", 5, 0, 1);
