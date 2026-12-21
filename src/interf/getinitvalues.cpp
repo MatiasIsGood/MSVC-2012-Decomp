@@ -1,66 +1,69 @@
-// Collecting the initialization values of a symbol, under the symbol-table lock.
-#include "internal.h"
-
+// Cache the transitive initializer references under the symbol-table lock.
 class rwlock {
 public:
     void AcquireExclusive();
     void Release();
 };
+struct tagBV;
+struct tagFUNC;
+struct InitNode {
+    unsigned kind;
+    InitNode *next;
+    int id;
+};
+#pragma pack(push, 1)
+struct tagSYMBOL {
+    char pad_0[0x20];
+    unsigned char flags;
+    char pad_21[7];
+    unsigned bit;
+    char pad_2c[8];
+    unsigned char kind;
+    char pad_35[2];
+    InitNode *values;
+};
+#pragma pack(pop)
+struct tagSYM {
+    char pad_0[0xb];
+    unsigned char flags;
+};
+struct State {
+    char pad_8[0xdcc4];
+    tagFUNC *func;
+};
+struct ThreadBlock {
+    char pad_0[8];
+    State state;
+};
+extern __declspec(thread) ThreadBlock tls_0;
 extern rwlock *global_symtab_lock;
-extern __declspec(thread) int tls_index;
-extern __declspec(thread) void *tls_dcc4;
-
 tagBV *__fastcall ItfFindInitValueRec(tagSYMBOL *sym);
 tagBV *__fastcall ItfInsertInitValueRec(tagSYMBOL *sym);
-tagSYMBOL *__fastcall SsrInitSymLookup(tagSYMBOL *sym, tagSYMBOL *parent, int flag);
+tagSYMBOL *__fastcall SsrInitSymLookup(tagFUNC *func, tagSYMBOL *parent, int id);
 tagSYM *__fastcall SSGetBESym(tagSYMBOL *sym);
-unsigned char __fastcall SbvTestAndSetBit(tagBV *bv, unsigned bit);
+unsigned char __fastcall SbvTestAndSetBit(tagBV *bv, unsigned long bit);
 void __fastcall SbvOr(tagBV *dst, tagBV *src);
 
-struct InitRec { char pad[0x37]; void *field_37; };
-struct InitNode {
-    void *next;
-    void *field_4;
-    tagSYMBOL *field_8;
-    unsigned field_28;
-    unsigned char byte_34;
-    unsigned char byte_20;
-    unsigned char byte_b;
-};
-
-// @ 0x1012d2d0 open layout: 36 of the original's bytes are in a cold area — the recursive `ItfGetInitValues`/`SbvOr` tail is moved away and needs its block placement proven with c2force, which is not available here. The lock is also held through a stack slot in the original while this build keeps it in a register, and the field_37 list walk has a different branch order.
+// @ 0x1012d2d0 open 88% regalloc: saved lock and symbol, traversal order and cold recursive union
 tagBV *__fastcall ItfGetInitValues(tagSYMBOL *sym)
 {
     rwlock *lock = global_symtab_lock;
     lock->AcquireExclusive();
     tagBV *bv = ItfFindInitValueRec(sym);
-    if (bv) {
-        lock->Release();
-        return bv;
-    }
-    bv = ItfInsertInitValueRec(sym);
-    InitNode *node = (InitNode *)((InitRec *)sym)->field_37;
-    while (node) {
-        if (!*(int*)node->next) {
-            tagSYMBOL *found = SsrInitSymLookup((tagSYMBOL *)node->field_8, sym, 0);
-            if (*(unsigned char *)((char *)found + 0x34) == 1) {
-                InitNode *next = (InitNode *)node->field_4;
-                if (next) {
-                    if (!SbvTestAndSetBit(bv, node->field_28) && (*(unsigned char *)((char *)found + 0x20) & 0x80)) {
-                        tagSYM *be = SSGetBESym(found);
-                        if (be && (*(unsigned char *)((char *)be + 0xb) & 0x80)) {
-                            tagBV *sub = ItfGetInitValues(found);
-                            SbvOr(bv, sub);
-                        }
-                    }
-                }
-                node = (InitNode *)node->field_4;
-                continue;
+    if (!bv) {
+        bv = ItfInsertInitValueRec(sym);
+        InitNode *node = sym->values;
+        if (node && node->kind == 0) {
+            while ((node = node->next) != 0) {
+                if (node->kind != 2)
+                    continue;
+                State *state = &tls_0.state;
+                tagSYMBOL *found = SsrInitSymLookup(state->func, sym, node->id);
+                if (found->kind == 1 && !SbvTestAndSetBit(bv, found->bit) &&
+                    (found->flags & 0x80) && SSGetBESym(found) && (SSGetBESym(found)->flags & 0x80))
+                    SbvOr(bv, ItfGetInitValues(found));
             }
-            node = (InitNode *)node->field_4;
-            continue;
         }
-        node = (InitNode *)node->field_4;
     }
     lock->Release();
     return bv;

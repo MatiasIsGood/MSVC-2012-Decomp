@@ -32,35 +32,38 @@ Tuple *__fastcall FgGetInterfInfoToMerge(Tuple *t1, Tuple *t2)
     return result;
 }
 
-// @ 0x10178800 open layout: the original splits the two merge loops into profile-ordered cold blocks; the build keeps them inline
-void __fastcall FgMergeInterferenceInfo(Tuple *a, Tuple *b, Tuple *aEnd, Tuple *bEnd, Tuple *stop)
+// @ 0x10178800 open 95% layout: backward scans and the separate source and destination chains
+void __fastcall FgMergeInterferenceInfo(Tuple *first, Tuple *a, Tuple *second, Tuple *b, Tuple *stop)
 {
-    Tuple *pa = a;
-    Tuple *pb = b;
-    while (pa && pb) {
-        if (pa->kind == 0x1a || pa->kind == 0x16) {
-            if (pa != aEnd) pa = pa->next;
-            continue;
+    while (a && b) {
+        while ((a->kind == 0x1a || a->kind == 0x16) && a != first)
+            a = a->prev;
+        while ((b->kind == 0x1a || b->kind == 0x19 || b->kind == 0x16 || b == stop) && b != second)
+            b = b->prev;
+        if (!(a->flags & TUPLE_IS_INSTR))
+            break;
+
+        Tuple *list = FgGetInterfInfoToMerge(a->dst, b->dst);
+        while (list) {
+            Tuple *item = list;
+            list = item->next;
+            item->next = 0;
+            Tuple::AppendDst(b, item);
         }
-        if (pb->kind == 0x1a || pb->kind == 0x19 || pb->kind == 0x16 || pb == stop) {
-            if (pb != bEnd) pb = pb->next;
-            continue;
+        list = FgGetInterfInfoToMerge(a->src, b->src);
+        while (list) {
+            Tuple *item = list;
+            list = item->next;
+            item->next = 0;
+            Tuple::AppendSrc(b, item);
         }
-        if (pa->flags & TUPLE_IS_INSTR) {
-            Tuple *dst = FgGetInterfInfoToMerge(pa->dst, pb->dst);
-            if (dst) {
-                Tuple *old = pb->dst;
-                pb->dst = nullptr;
-                Tuple::AppendDst(pb, old);
-                Tuple *src = FgGetInterfInfoToMerge(pa->src, pb->src);
-                if (src) {
-                    old = pb->src;
-                    pb->src = nullptr;
-                    Tuple::AppendSrc(pb, old);
-                }
-            }
-        }
-        if (pa != aEnd) pa = pa->next;
-        if (pb != bEnd) pb = pb->next;
+        while ((a->kind == 0x1a || a->kind == 0x16) && a != first)
+            a = a->prev;
+        while ((b->kind == 0x1a || b->kind == 0x16) && b != second)
+            b = b->prev;
+        if (a == first || b == second)
+            break;
+        a = a->prev;
+        b = b->prev;
     }
 }

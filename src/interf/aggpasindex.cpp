@@ -1,43 +1,63 @@
-// Making a new aggregate PAS index (interf.obj).
-#include "fleet/tuple_s045.h"
-
-extern __declspec(thread) int tls_index;
-extern __declspec(thread) struct AggList *tls_ecd8;
-extern __declspec(thread) unsigned tls_ece4;
-extern __declspec(thread) tagBV **tls_ebf4;
-extern __declspec(thread) unsigned tls_ec48;
+// Reuse an aggregate points-at set with the same kind and members, or number a new one.
+struct tagSBV {
+    unsigned base;
+    unsigned low;
+    unsigned high;
+    tagSBV *next;
+};
+struct tagBV {
+    tagSBV *head;
+};
+extern const unsigned __int64 BIT_masks[];
+extern const unsigned g_100013b4[];
+char *__fastcall getmem(unsigned pool, unsigned size);
 
 struct AggList {
     AggList *next;
-    int field_4;
-    int field_8;
-    int field_c;
+    unsigned index;
+    tagBV *members;
+    int kind;
+    int field_10;
 };
+struct ThreadState {
+    char pad_0[0xec48];
+    unsigned next;
+    char pad_ec4c[0x8c];
+    AggList *aggregates;
+    tagBV *indices;
+    unsigned field_ece0;
+    unsigned count;
+};
+extern __declspec(thread) ThreadState tls_0;
+unsigned char __fastcall SbvCmp(tagBV *, tagBV *);
+tagSBV *__fastcall SbvGetOrAddNode(tagBV *, unsigned long);
 
-char *__fastcall getmem(unsigned pool, unsigned size);
-unsigned __fastcall ItfNewPAS(int kind);
-
-// @ 0x100b8b10 open regalloc: the original keeps the thread block in ebx, the chain in esi and the new record in edi; this build spills the arguments to the frame and uses a different chain cursor
+// @ 0x100b8b10 forced 0,1,2,3,8,4,5,6,9,12,10,7,11; counts entry=1000 fill; speed off; shrinkwrap off; reg t292 ecx; reg t293 eax
 unsigned __fastcall ItfGenAggregatePasIndex(tagBV *bv, int kind, int *out)
 {
-    AggList *p = tls_ecd8;
-    for (; p; p = p->next) {
-        if (p->field_4 == kind)
-            break;
-    }
-    if (!p) {
-        if (++tls_ece4 == 0x100) {
-            *out = 1;
-            return -1;
+    for (AggList *p = tls_0.aggregates; p; p = p->next) {
+        if (kind == p->kind && SbvCmp(p->members, bv)) {
+            // Read the index before clearing the output indicator.
+            unsigned index = p->index;
+            *out = 0;
+            return index;
         }
-        p = (AggList *)getmem(8, 0x14);
-        p->field_4 = kind;
-        p->next = tls_ecd8;
-        tls_ecd8 = p;
     }
-    unsigned pas = ItfNewPAS(kind);
-    if (pas >= tls_ec48)
-        tls_ebf4[pas] = bv;
-    *out = 0;
-    return pas;
+    if (++tls_0.count == 0x100)
+        tls_0.field_ece0 = 0;
+    *out = 1;
+    AggList *entry = (AggList *)getmem(0, sizeof(AggList));
+    entry->index = tls_0.next;
+    ++tls_0.next;
+    entry->members = bv;
+    entry->kind = kind;
+    entry->next = tls_0.aggregates;
+    tls_0.aggregates = entry;
+
+    unsigned bit = entry->index;
+    tagSBV *node = SbvGetOrAddNode(tls_0.indices, bit);
+    bit &= 63;
+    node->low |= (unsigned)BIT_masks[bit];
+    node->high |= g_100013b4[bit * 2];
+    return entry->index;
 }

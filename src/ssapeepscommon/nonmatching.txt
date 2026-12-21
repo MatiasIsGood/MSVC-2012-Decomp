@@ -17,7 +17,7 @@
 1007d300  open  layout: the original's switch is ordered by the profile
 1007d3b0  open  regalloc: the original keeps two full copies of the operand check; the build CSEs the constant 1 into ebx and shares the tail
 1007e8e0  open  regalloc: the original keeps the accumulated hi/lo pair in ebp-relative slots and a flag in ebx; the build uses a different register plan
-1007fc20  open  other: the recursive walk has a profile-moved cold block and the build evaluates the two recursive calls in a different order
+1007fc20  open  88% regalloc: operand masks merge, the recursive maximum is initialized early and costs an extra stack slot
 1007fd00  open  other: the opcode switch, condition-code table and forward-propagation rewrite are not reproduced
 100804f0  open  type: the build masks cl rather than ecx before the byte comparison; casting the tag also narrows the load
 10080510  open  other: the profile-built jump table for condition codes

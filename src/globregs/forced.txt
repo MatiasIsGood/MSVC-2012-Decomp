@@ -14,3 +14,4 @@ globregs/setlinenum.cpp  ?GrgSetLineNum@@YIXPAVTuple@@PAUtagFUNC@@@Z  1016be40  
 globregs/extendliveness.cpp  ?DoExtendLivenessAux@@YIXPAUtagBV@@PAUtagBLOCK@@10@Z  1016bf20  0,5,1,2,3,4,6; frame align on
 globregs/changeimmed.cpp  ?GrgChangeRegToImmed@@YIPAVTuple@@PAV1@0PAUtagSYM@@@Z  1019c650  0,1,3,2
 globregs/lists.cpp  ?IsSymRefd@@YIHPAVTuple@@PAUtagSYM@@@Z  101a61e0  0,7,8,1,5,2,4,3,9,6,10,11
+globregs/fpenterloads.cpp  ?GrgAvoidFpEnterloads@@YIXPAUtagFUNC@@@Z  101c37f0  reg current edi
