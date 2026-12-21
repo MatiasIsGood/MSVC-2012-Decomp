@@ -1,13 +1,14 @@
 struct tagFUNC;
 extern __declspec(thread) int tls_dcf4;
-bool __fastcall IsDPDebugCodegen();
+int __fastcall IsDPDebugCodegen();
 void __fastcall sub_10234540(tagFUNC *);
 void __fastcall FgSimpleFoldCmps(tagFUNC *);
-void __fastcall FgBuildFlowGraph(tagFUNC *);
-void __fastcall FgDFOReorderLoopRecogEx(tagFUNC *, int);
+void __fastcall FgBuildFlowGraph(tagFUNC *, int);
+void __fastcall FgDFOReorderLoopRecogEx(tagFUNC *, int, int);
 void __fastcall MscRemoveAcyclicScopeEntryKills(tagFUNC *);
 
 struct PointsToAnalysis {
+    unsigned fields[7];
     PointsToAnalysis(tagFUNC *);
     void __thiscall Preprocess();
     void __thiscall AddressOfPropagation();
@@ -15,21 +16,19 @@ struct PointsToAnalysis {
     void __thiscall Analyze();
 };
 
-// @ 0x1022c9b0 open regalloc: original keeps this in edi and uses inline TLS access; this build uses different registers.
+// @ 0x1022c9b0 forced conv ?FgBuildFlowGraph@@YIXPAUtagFUNC@@H@Z dead=1
 void __fastcall DPPointsToAnalysis(tagFUNC *func)
 {
-    if (!IsDPDebugCodegen())
-        return;
-    sub_10234540(func);
+    if (IsDPDebugCodegen())
+        sub_10234540(func);
     FgSimpleFoldCmps(func);
-    FgBuildFlowGraph(func);
-    FgDFOReorderLoopRecogEx(func, tls_dcf4 == 0 ? 1 : 0);
+    FgBuildFlowGraph(func, 0);
+    FgDFOReorderLoopRecogEx(func, tls_dcf4 == 0, 0);
     MscRemoveAcyclicScopeEntryKills(func);
     PointsToAnalysis pta(func);
     pta.Preprocess();
-    if (tls_dcf4) {
+    if (!tls_dcf4)
         pta.AddressOfPropagation();
-        pta.InitializeTags();
-        pta.Analyze();
-    }
+    pta.InitializeTags();
+    pta.Analyze();
 }
