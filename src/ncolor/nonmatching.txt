@@ -17,7 +17,7 @@
 1006b660  open  89% frame: the original reserves 0x10 bytes and spills life; it keeps the tuple in edx and the destination in esi, the build the other way round
 1006b7b0  open  84% frame: padding moves the home and lock slots. The original shifts the register number before loading the overlap vector.
 1006cfa0  open  79% frame: the original aligns esp and pushes ecx, and uses esi for the symbol offset and edi for the cost offset
-10071950  open  92% layout: alias and window loops, spills and placement of the victim comparisons differ
+10071950  open  94% layout: the frame size matches but spill slots and branches ranking gap costs differ
 1008fed0  open  87% frame: 0x28 local bytes instead of 0x2c and no split for the definition chain
 1009aa20  open  94% frame: padding and block order leave a different first source loop and call setup
 1009ae10  open  95% frame: the original reserves 8 bytes more that nothing uses; it reloads the thread's block before the test at the end of the first loop, ours on the way back to the top (with a replayed profile that keeps the loop unrotated c2 does the first); else block order only

@@ -4,7 +4,7 @@
 // compiler.  They are left `open`: the bodies describe the control flow and
 // the helper calls, but the exact register and block choices are not yet
 // reproduced.
-#include "fleet/tuple_s047.h"
+#include "tuple.h"
 #include "mdmiscw.h"
 #include <string.h>
 #include <malloc.h>
@@ -667,56 +667,143 @@ void WvmUndoGetInfo(tagFUNC *fn)
     }
 }
 
-// @ 0x101f80a0 open
-// regalloc: the seven bit vectors per block and the fixed-point loop are not reproduced.
+// This pass indexes a table of seven sets by the block number at +0xb8.
+// Its graph and sets are separate from the high-water mark scratch data above.
+struct RPBlock;
+struct RPArc {
+    RPArc *nextSuccessor, *nextPredecessor;
+    RPBlock *source, *target;
+};
+struct RPBlock {
+    RPBlock *next, *prev;
+    RPArc *predecessors, *successors;
+    char field_10[0xc];
+    Tuple *begin, *end;
+    char field_24[0xb8 - 0x24];
+    unsigned number;
+};
+struct RPGraph { RPBlock *first, *last; };
+struct RPSets {
+    tagBV *liveIn, *liveOut;
+    tagBV *use, *kill, *defined;
+    tagBV *reachingIn, *reachingOut;
+};
+
+enum tagMEMPOOL { RegPresPool = 0x1d };
+tagBV *BvAllocPbv(tagMEMPOOL);
+int WvmTupIsRPCandidate(Tuple *, unsigned long *);
+unsigned char SbvTestBit(tagBV *, unsigned long);
+void SbvSetBit(tagBV *, unsigned long);
+void SbvUnionMinus(tagBV *, tagBV *, tagBV *, tagBV *);
+
+static __forceinline tagBV *newPressureSet()
+{
+    tagBV *set = BvAllocPbv(RegPresPool);
+    // Only the low byte of the shared header's size member holds the pool.
+    *(unsigned char *)&set->size = RegPresPool;
+    return set;
+}
+
+// @ 0x101f80a0 exact
 void WvmRPComputeLocalLiveness(tagFUNC *fn, tagBLK_REGPRES_DATA *data)
 {
-    tagBV *tmp = BvAllocPbv(0x1d);
-    tmp->size = 0x1d;
-    tagBV *gen = BvAllocPbv(0x1d);
-    gen->size = 0x1d;
-    tagBLOCK *b = fn->first;
-    MdTuple *t = (MdTuple *)FindNext(b->first, 0x17);
-    for (; t; t = t->next) {
-        unsigned bit;
-        if (WvmTupIsRPCandidate(t, &bit))
-            SbvSetBit(gen, bit);
+    RPSets *sets = (RPSets *)data;
+    tagBV *tmp = newPressureSet();
+    tagBV *params = newPressureSet();
+    // The pointer at +8 (named limit in mdmiscw.h) is the flow graph in this pass.
+    RPBlock *first = ((RPGraph *)fn->limit)->first;
+    RPBlock *last = ((RPGraph *)fn->limit)->last;
+    // Restrict the address-taken bit index to this scan. The forward walk reuses its slot.
+    {
+        unsigned long bit;
+        Tuple *entry = Tuple::FindNext(((RPGraph *)fn->limit)->first->begin, 0x17);
+        if (entry) {
+            for (Tuple *p = entry->parameters; p; p = p->next)
+                if (WvmTupIsRPCandidate(p, &bit))
+                    SbvSetBit(params, bit);
+        }
+
+        for (RPBlock *b = first; b; b = b->next) {
+            sets[b->number].liveIn = newPressureSet();
+            sets[b->number].liveOut = newPressureSet();
+            sets[b->number].reachingIn = newPressureSet();
+            sets[b->number].reachingOut = newPressureSet();
+            sets[b->number].use = newPressureSet();
+            sets[b->number].defined = newPressureSet();
+            sets[b->number].kill = newPressureSet();
+            if (b == ((RPGraph *)fn->limit)->first) {
+                SbvCopy(sets[b->number].liveIn, params);
+                SbvCopy(sets[b->number].defined, params);
+            }
+            for (Tuple *t = b->begin->next; t != b->end; t = t->next) {
+                if (!(t->flags & TUPLE_IS_INSTR))
+                    continue;
+                for (Tuple *src = t->src; src; src = src->next) {
+                    if (WvmTupIsRPCandidate(src, &bit)) {
+                        unsigned index = b->number;
+                        if (!SbvTestBit(sets[index].kill, bit))
+                            SbvSetBit(sets[index].use, bit);
+                    }
+                }
+                for (Tuple *dst = t->dst; dst; dst = dst->next) {
+                    if (WvmTupIsRPCandidate(dst, &bit)) {
+                        tagBV *defined = sets[b->number].defined;
+                        if (!SbvTestBit(defined, bit)) {
+                            SbvSetBit(defined, bit);
+                            unsigned index = b->number;
+                            if (!SbvTestBit(sets[index].use, bit))
+                                SbvSetBit(sets[index].kill, bit);
+                        }
+                    }
+                }
+            }
+            SbvCopy(sets[b->number].liveIn, sets[b->number].use);
+            SbvCopy(sets[b->number].reachingOut, sets[b->number].defined);
+        }
     }
-    for (b = fn->first; b; b = b->next) {
-        tagBV *sets[7];
-        unsigned base = (unsigned)b->regpres * 0x1c;
-        for (int i = 0; i < 7; ++i) {
-            sets[i] = BvAllocPbv(0x1d);
-            sets[i]->size = 0x1d;
-        }
-        st(data, base + 0, (int)sets[0]);
-        st(data, base + 4, (int)sets[1]);
-        st(data, base + 0x14, (int)sets[2]);
-        st(data, base + 0x18, (int)sets[3]);
-        st(data, base + 8, (int)sets[4]);
-        st(data, base + 0x10, (int)sets[5]);
-        st(data, base + 0xc, (int)sets[6]);
-        if (b == fn->first) {
-            SbvCopy(sets[0], gen);
-            SbvCopy(sets[5], gen);
-        }
-        for (t = b->first; t; t = t->next) {
-            unsigned bit;
-            if ((t->flags & 1) && WvmTupIsRPCandidate(t, &bit)) {
-                if (!SbvTestBit(sets[6], bit))
-                    SbvSetBit(sets[4], bit);
+
+    // Backward liveness: liveIn = (liveOut - kill) | use.
+    unsigned char changed;
+    do {
+        changed = 0;
+        for (RPBlock *b = last; b; b = b->prev) {
+            SbvFreeList(tmp);
+            for (RPArc *a = b->successors; a; a = a->nextSuccessor)
+                SbvOr(tmp, sets[a->target->number].liveIn);
+            tagBV *out = sets[b->number].liveOut;
+            if (!SbvCmp(tmp, out)) {
+                changed = 1;
+                SbvCopy(out, tmp);
+                unsigned index = b->number;
+                SbvUnionMinus(sets[index].liveIn, sets[index].liveOut, sets[index].kill, sets[index].use);
             }
         }
-        for (t = (MdTuple *)ld(b, 0x14); t; t = t->next) {
-            unsigned bit;
-            if ((t->flags & 1) && WvmTupIsRPCandidate(t, &bit)) {
-                if (!SbvTestBit(sets[2], bit))
-                    SbvSetBit(sets[6], bit);
-                if (!SbvTestBit(sets[4], bit))
-                    SbvSetBit(sets[6], bit);
+    } while (changed);
+
+    // Forward definitions: a local may reach this block along any incoming edge.
+    do {
+        changed = 0;
+        for (RPBlock *b = first; b; b = b->next) {
+            SbvFreeList(tmp);
+            for (RPArc *a = b->predecessors; a; a = a->nextPredecessor)
+                SbvOr(tmp, sets[a->source->number].reachingOut);
+            tagBV *in = sets[b->number].reachingIn;
+            if (!SbvCmp(tmp, in)) {
+                changed = 1;
+                SbvCopy(in, tmp);
+                unsigned index = b->number;
+                tagBV *out = sets[index].reachingOut;
+                tagBV *defined = sets[index].defined;
+                SbvCopy(out, sets[index].reachingIn);
+                SbvOr(out, defined);
             }
         }
+    } while (changed);
+
+    for (RPBlock *b = first; b; b = b->next) {
+        SbvAnd(sets[b->number].liveIn, sets[b->number].reachingIn);
+        SbvAnd(sets[b->number].liveOut, sets[b->number].reachingOut);
     }
-    SbvFreeList(tmp);
-    SbvFree(gen);
+    SbvFree(tmp);
+    SbvFree(params);
 }

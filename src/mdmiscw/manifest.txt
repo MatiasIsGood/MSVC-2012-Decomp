@@ -11,6 +11,7 @@ mdmiscw/loops.cpp  ?WvmHideAddressOfHandleTypes@@YIXPAVTuple@@@Z  101f78e0
 mdmiscw/wvmisknownpublicmember.cpp  ?WvmIsKnownPublicMember@@YIHPAUtagCILMETASCOPE@@II@Z  101f79b0  /Oi
 mdmiscw/overlay.cpp  ?WvmOverlayLocals@@YIPAUtagWVMOVERLAY@@PAUtagFUNC@@PAUtagSYM@@@Z  101f7df0
 mdmiscw/args.cpp  ?WvmParamIsDirectSubstCandidate@@YIHPAUtagSYMBOL@@H@Z  101f7f30
+mdmiscw/wvm.cpp  ?WvmRPComputeLocalLiveness@@YIXPAUtagFUNC@@PAUtagBLK_REGPRES_DATA@@@Z  101f80a0
 mdmiscw/loops.cpp  ?WvmRemoveLifetime@@YIXPAUtagSYM@@PAUtagBV@@@Z  101f8520
 mdmiscw/lifetimes.cpp  ?WvmRenameLifetimes@@YIXPAUtagFUNC@@@Z  101f8560
 mdmiscw/rest.cpp  ?WvmReplaceSyms@@YIXPAUtagFUNC@@PAPAUtagSYM@@@Z  101f85c0

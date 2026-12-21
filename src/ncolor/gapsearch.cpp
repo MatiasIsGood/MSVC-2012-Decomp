@@ -123,18 +123,24 @@ public:
     static Tuple *FindSrcRegInterf(Tuple *, tagSYM *);
 };
 
+// Register symbols and the fields used by the coloring pass share the
+// thread's compiler state. Offsets here are relative to its base at TLS+8.
 struct TlsAt8 {
-    char pad_0[0x113ec];
-    tagSYM *regs;                                   // 0x113ec: the register symbols, by number
+    char pad_0[0xf638];
+    tagNCOLLIFETIME *lifetimes;                     // 0xf638
+    unsigned field_f63c;
+    BlockData *blockData;                           // 0xf640
+    tagBLOCK **blocks;                              // 0xf644
+    unsigned *blockOf;                              // 0xf648
+    Tuple **tuples;                                 // 0xf64c
+    char pad_f650[0x1c];
+    unsigned *weights;                              // 0xf66c
+    char pad_f670[0x40];
+    unsigned count;                                 // 0xf6b0
+    char pad_f6b4[0x113ec - 0xf6b4];
+    tagSYM *regs;                                   // 0x113ec
 };
 extern __declspec(thread) TlsAt8 tls_8;
-extern __declspec(thread) tagNCOLLIFETIME *tls_f640;
-extern __declspec(thread) BlockData *tls_f648;
-extern __declspec(thread) tagBLOCK **tls_f64c;
-extern __declspec(thread) unsigned *tls_f650;
-extern __declspec(thread) Tuple **tls_f654;
-extern __declspec(thread) unsigned *tls_f674;
-extern __declspec(thread) unsigned tls_f6b8;
 
 extern const BitWord BIT_masks[];
 
@@ -162,8 +168,11 @@ static inline tagSBV *GetNode(tagBV *bv, unsigned long bit)
 {
     unsigned long first = bit & ~63UL;
     for (tagSBV *node = bv->head; node; node = node->next)
-        if (node->firstBit >= first)
-            return node->firstBit == first ? node : 0;
+        if (node->firstBit >= first) {
+            if (node->firstBit == first)
+                return node;
+            break;
+        }
     return 0;
 }
 
@@ -211,7 +220,7 @@ static inline tagNCOLTUPNUMLIST *PointInWindow(tagNCOLTUPNUMLIST *list, unsigned
     return 0;
 }
 
-// @ 0x10071950 open 92% layout: alias and window loops, spills and placement of the victim comparisons differ
+// @ 0x10071950 open 94% layout: the frame size matches but spill slots and branches ranking gap costs differ
 tagNCOLREGION *NColSearchForRegionWithGap(unsigned start, unsigned end, unsigned reg, tagBV *regs,
                                           tagNCOLLIFETIME **outLife, unsigned *outStart, unsigned *outEnd,
                                           tagSYM *sym)
@@ -237,10 +246,10 @@ tagNCOLREGION *NColSearchForRegionWithGap(unsigned start, unsigned end, unsigned
     // The hot zone around the window, if it has one.
     unsigned zoneStart;
     unsigned zoneEnd;
-    tagHOTZONE *zone = tls_f64c[tls_f650[start]]->zone;
+    tagHOTZONE *zone = tls_8.blocks[tls_8.blockOf[start]]->zone;
     if (zone && !NColZoneIsProblematic(zone)) {
-        zoneStart = tls_f648[zone->first->cluster].start;
-        zoneEnd = tls_f648[zone->last->cluster + 1].start - 1;
+        zoneStart = tls_8.blockData[zone->first->cluster].start;
+        zoneEnd = tls_8.blockData[zone->last->cluster + 1].start - 1;
     } else {
         zoneStart = zoneEnd = 0;
     }
@@ -249,8 +258,8 @@ tagNCOLREGION *NColSearchForRegionWithGap(unsigned start, unsigned end, unsigned
     unsigned bestEnd = 0;
     unsigned bestStart = 0;
     int bestCost = 0x7fffffff;
-    for (unsigned i = 1; i <= tls_f6b8; i++) {
-        tagNCOLLIFETIME *life = &tls_f640[i];
+    for (unsigned i = 1; i <= tls_8.count; i++) {
+        tagNCOLLIFETIME *life = &tls_8.lifetimes[i];
         if (life->flags & 1)
             continue;
         for (tagNCOLREGION *region = life->regions; region; region = region->next) {
@@ -269,10 +278,10 @@ tagNCOLREGION *NColSearchForRegionWithGap(unsigned start, unsigned end, unsigned
                 continue;
             if (PointInWindow(region->field_14, start, end) || PointInWindow(region->field_18, start, end))
                 continue;
-            unsigned *blockOf = tls_f650;
+            unsigned *blockOf = tls_8.blockOf;
             if (blockOf[start] == blockOf[end]) {
                 // Inside one block: no tuple of the window may read the register.
-                Tuple **tuple = &tls_f654[start];
+                Tuple **tuple = &tls_8.tuples[start];
                 unsigned p = start;
                 for (; p <= end; ++p, ++tuple) {
                     Tuple *t = *tuple;
@@ -317,8 +326,8 @@ tagNCOLREGION *NColSearchForRegionWithGap(unsigned start, unsigned end, unsigned
             unsigned gapStart = previous ? previous + 1 : region->start;
 
             // Do not start the gap inside a loop that ends before the window.
-            tagBLOCK **blocks = tls_f64c;
-            BlockData *data = tls_f648;
+            tagBLOCK **blocks = tls_8.blocks;
+            BlockData *data = tls_8.blockData;
             tagLOOP *loop = blocks[blockOf[gapStart]]->loop;
             while (loop) {
                 tagBLOCK *last = loop->lastBlock;
@@ -355,27 +364,24 @@ tagNCOLREGION *NColSearchForRegionWithGap(unsigned start, unsigned end, unsigned
 
             // The cost of taking the register away: spilling the reaching definitions, unless the value can be recalculated.
             int cost = 0;
-            int recalc = 0;
-            if (!(flags & 8)) {
-                tagNCOLTUPNUMLIST *def = life->defs;
-                if (def && !def->next) {
-                    unsigned p = def->position;
-                    if (NColEasyRecalc(p)) {
-                        cost = -1;
-                        recalc = 1;
-                    } else if (NColCanRecalc(life, p) && NColShouldRecalc(p, sym)) {
-                        load.end = gapEnd;
-                        recalc = NColLoadCanBeRecalcd(life, &load, p);
-                    }
+            bool needSpill = true;
+            if (!(flags & 8) && life->defs && !life->defs->next) {
+                unsigned p = life->defs->position;
+                if (NColEasyRecalc(p)) {
+                    cost = -1;
+                    needSpill = false;
+                } else if (NColCanRecalc(life, p) && NColShouldRecalc(p, sym)) {
+                    load.end = gapEnd;
+                    needSpill = !NColLoadCanBeRecalcd(life, &load, p);
                 }
             }
-            if (!recalc) {
+            if (needSpill) {
                 for (tagNCOLTUPNUMLIST *def = life->defs; def; def = def->next) {
                     if (SbvTestBit(life->field_20, def->position))
                         continue;
                     if (!NColPointReachesPoint(def->position, start))
                         continue;
-                    unsigned *defBlockOf = tls_f650;
+                    unsigned *defBlockOf = tls_8.blockOf;
                     unsigned block = defBlockOf[def->position];
                     tagNCOLTUPNUMLIST *later;
                     for (later = def->next; later; later = later->next) {
@@ -389,7 +395,7 @@ tagNCOLREGION *NColSearchForRegionWithGap(unsigned start, unsigned end, unsigned
                     }
                     if (later)
                         continue;
-                    cost += 1 << tls_f674[def->position];
+                    cost += 1 << tls_8.weights[def->position];
                 }
             }
 
