@@ -30,7 +30,7 @@ struct XCOFFSymRW { virtual long __stdcall ISym(unsigned long *out); };
 }
 
 // Back to the first contribution.
-// @ 0x100f7350 open 81% other: the SEH scope table has no public counterpart: the original's handler is sub_102d25b2, a function
+// @ 0x100f7350 open 87% other: the SEH scope table has no public counterpart: the original's handler is sub_102d25b2, a function
 // apart in the cold area; here the handler follows the body
 long __stdcall CCOFF::XEnumContrib::Reset()
 {
