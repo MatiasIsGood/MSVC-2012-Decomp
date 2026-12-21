@@ -1,4 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1008b3c0  open  96% schedule: the next instruction and the next use are read before the conversion is unlinked, as in the
 1008b4c0  open  other: the original keeps the sorted-node list in esi and the result in ebx with profile-driven block order; the build differs in frame and register allocation.
 100cd090  open  layout: the original moves an 80-byte cold block away and keeps the tuple in edi; the build differs in register allocation and frame.
 100e8380  open  layout: the original has a profile-split switch on the tuple kind and a 64-bit bounds check in the kind-7 case; the build's block placement and registers differ.
