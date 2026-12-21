@@ -31,7 +31,6 @@
 102045f0  open  other: needs tagPROBEINFO call-info pool; not reconstructed
 10204690  open  other: not yet reconstructed byte-exact; the tuple insertion still differs
 102049b0  open  regalloc: instructions match but the compiler keeps t in ecx and lays the blocks out differently
-10204c10  open  frame: the original uses a push ebp/leave frame and a movzx word test, the build narrows it to a byte test
 10204c60  open  other: not yet reconstructed
 10204d30  open  other: not yet reconstructed
 10204dd0  open  other: not yet reconstructed byte-exact; the lowering walk still differs

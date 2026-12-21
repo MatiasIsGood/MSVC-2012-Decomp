@@ -1,3 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100fb350  open  regalloc: the loop hoists the address of FreedPools into edi rather than pushing it directly
-101200c0  open  frame: the original aligns esp to eight bytes before calling malloc

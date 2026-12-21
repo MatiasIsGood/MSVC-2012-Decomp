@@ -21,7 +21,7 @@ struct tagSYM {
 };
 tagSYM *EntryHasReturnUDT(Tuple *);
 
-// @ 0x10197720 open frame: the build omits the stack word and lowers the final equality to sub/neg/sbb instead of sete
+// @ 0x10197720 open 78% frame: align pad adds no word; speed on recovers sete but duplicates the epilogue, and an unsigned char result gives sete/movzx at size
 int WpaSymIsHiddenParam(tagFUNC *func, Tuple *, tagSYM *sym)
 {
     tagSYMBOL *symbol = sym->info->symbol;

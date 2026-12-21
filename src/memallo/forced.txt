@@ -2,3 +2,4 @@
 memallo/pool_cleanup.cpp  ?freelst@@YIXPAUMEMALLO@@PAUpool_header@@@Z  10060090  0,1,2,7,8,9,10,11,12,3,4,6,5; speed off; copyprop L6#1 off
 memallo/pool_cleanup.cpp  ?realfreeallpools@@YIXPAUMEMALLO@@@Z  100fb4b0  0,1,4,5,2,3
 memallo/getpool.cpp  ?GetPool@MEMALLO@@SIPAUpool@@XZ  10109380  0,2,1
+memallo/release.cpp  ?p2malloc@@YIPAXI@Z  101200c0  frame align on

@@ -56,7 +56,6 @@
 10230f40  open  other: needs the math-memory prolog helper calls and opcode tests
 10231380  open  regalloc: original keeps this in edi and tuple in ebx; this build uses different registers.
 10231510  open  81% regalloc: whole body; with reg:_this$1=edi every instruction after the first block matches; original computes &text into ecx before the second Append and only caches esi at resourceName
-102316e0  open  regalloc: the original saves `this` with an extra push ecx at entry and reloads it after calls; the build keeps it in a register
 10231730  open  other: large opcode switch with many helper calls
 10231e10  open  other: comparison lowering needs IsTuplePtr and GenVarDecl
 10232350  open  schedule: original uses a jump table with sub-immediate comparisons; this build uses a different branch order.

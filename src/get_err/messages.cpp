@@ -32,7 +32,7 @@ MsgChar *__fastcall __NMSG_TEXT(unsigned id)
     return text ? text : g_100163bc;
 }
 
-// @ 0x101edd50 open frame: the original builds an 8-byte-aligned ebp frame and calls get_msg; the build tail-calls it
+// @ 0x101edd50 forced frame align on; conv ?get_msg@@YIPAGHH@Z dead=1
 MsgChar *__fastcall get_err(int errnum, int flags)
 {
     preload_msgs();

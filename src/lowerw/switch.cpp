@@ -2,8 +2,8 @@
 #include "fleet/lowerw_s007.h"
 
 void __fastcall WvmLoSwitch(tagFUNC *func, Tuple *t, unsigned char flag);
-extern "C" void __fastcall WvmLowerSrcIndir(Tuple *t, int flag);
-extern "C" void __fastcall WvmLowerSymToTmp(Tuple *t, void *sym);
+void __fastcall WvmLowerSrcIndir(Tuple *t, Tuple *src, int flag);
+void __fastcall WvmLowerSymToTmp(Tuple *t, tagSYM *sym);
 
 // @ 0x101f3bd0 exact
 void __fastcall WvmLowerSwitches(tagFUNC *func)
@@ -22,18 +22,21 @@ void __fastcall WvmLowerSwitches(tagFUNC *func)
     }
 }
 
-// @ 0x101f3b10 open frame: the original has an EBP frame with two ECX home slots; plain source has no frame
+// @ 0x101f3b10 forced frame align pad; cse L11#1 off; cse L11#2 off
 void __fastcall WvmLowerSrcToTmp(Tuple *t, Tuple *src)
 {
-    unsigned kind = src->kind;
-    unsigned mask = 1u << kind;
-    if (mask & 0x180)
+    unsigned char kind = src->kind;
+    unsigned mask = (1u << kind) & 0x180;
+    __assume(mask <= 0x180); // Keep the masked value for the branch.
+    if (mask)
         return;
     if (kind == 6) {
-        WvmLowerSrcIndir(t, 1);
+        WvmLowerSrcIndir(t, src, 1);
         return;
     }
-    if ((1u << kind) & 0x18)
+    mask = (1 << kind) & 0x18;
+    __assume(mask <= 0x18);
+    if (mask)
         return;
-    WvmLowerSymToTmp(t, (void *)src->field_24);
+    WvmLowerSymToTmp(t, (tagSYM *)src->field_24);
 }
