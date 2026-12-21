@@ -1,4 +1,6 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+fmath/fmrt_r4.cpp  __FMrt_r4  100f5310  ltcg /Ob1
 fmath/convert.cpp  __FMr4_rt  100f7160  ltcg /O2 /Oi-
 fmath/convert.cpp  __FMrt_r8  100f7170  ltcg /O2 /Oi-
 fmath/convert.cpp  __FMr8_rt  100f7180  ltcg /O2 /Oi-
+fmath/fmexact_match.cpp  __FMexact_match  1018f4b0  ltcg /Oi

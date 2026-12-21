@@ -33,11 +33,12 @@ extern const VectorOpcodeTable vectorOpcodeTable;
 
 // The code for the key, with the availability asked for. (The isa given is not passed on: the lookup is
 // asked with a fresh one.)
-// @ 0x101749a0 open 95%
+// @ 0x101749a0 exact
 unsigned short VectorOpcodeTable::match(unsigned long key, TupleType type, TupleType type2, int x, ISA_AVAILABILITY isa) const
 {
     ISA_AVAILABILITY avail = ISA_NONE;
-    return lookup(key, type, type2, x, avail);
+    unsigned short code = lookup(key, type, type2, x, avail);
+    return code != 0 ? code : (unsigned short)0;
 }
 
 // The code of the first entry of the key whose type information covers both types, whose value is x and

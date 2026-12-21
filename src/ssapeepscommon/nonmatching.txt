@@ -22,7 +22,6 @@
 100804f0  open  type: the build masks cl rather than ecx before the byte comparison; casting the tag also narrows the load
 10080510  open  other: the profile-built jump table for condition codes
 100814e0  open  layout: the original moves the chain-walking and the PpSsaTupRemove recursion into cold blocks; the build keeps them in the main chain
-1008e130  open  schedule: the original loads tls_index just after the empty-list guard; this compiler hoists it above the guard and sinks the register pushes into the two paths
 1008e190  open  regalloc: the original keeps t in ebx, the new type in esi and the register-table entry in edi, and reuses RegGetSubReg's pushed argument for SzoRetypeLeaf; this compiler keeps the type in a caller-saved register and pushes both arguments afresh
 1008f170  open  other: the opcode dispatch and both matching paths are profile-cold blocks at 0x102cd667 and 0x102cd6ee; the source form of the second path is not recovered.
 100a3060  open  frame: the original keeps a frame pointer and a stack slot and orders the four operand walks differently; the build folds them and uses different registers

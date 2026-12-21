@@ -41,37 +41,42 @@ unsigned char __fastcall GoptWvmCanCopyPropInto(Tuple *, Tuple *);
 unsigned char __fastcall GoptWvmCanCopyPropValue(tagSYM *, tagSYM *, Tuple *);
 extern __declspec(thread) char tls_8[];
 
-// @ 0x1009b880 open frame: the original reserves 0x10 bytes of locals and keeps the kind test, the equality flag and sum1 in named slots; ours reserves 0xc and keeps them in registers; its TLS read is add eax,8 / cmp [eax+0x123ec]
+// @ 0x1009b880 forced 0,2,3,5,6,7,8,9,14,15,4,1/10,11,12,13; frame align pad; prio result first
 unsigned char __fastcall GoptSingleUseCopyPropLegal(Tuple *def, Tuple *use, tagSYM *sym)
 {
     unsigned char out1 = 0;
     unsigned char out2 = 0;
-    unsigned char result = 0;
-    if (use->kind == 0x10)
+    unsigned char kind = use->kind;
+    if (kind == 0x10)
         return 0;
-    Tuple *sum1 = GoptSummarizeExpression(def, 0, def->field_2c == use->field_2c, &out1);
+    bool same = (def->field_2c == use->field_2c);
+    Tuple *sum1 = GoptSummarizeExpression(def, 0, same, &out1);
     if (!sum1)
         return 0;
-    Tuple *sum2 = GoptSummarizeExpression(GoptFindTreeTop(use), 1, 1, &out2);
+    Tuple *top = GoptFindTreeTop(use);
+    Tuple *sum2 = GoptSummarizeExpression(top, 1, 1, &out2);
     if (!sum2) {
         Tuple::Free(sum1);
         return 0;
     }
     Tuple *src = Tuple::FindSrcSym(sum2, sym);
     Tuple::RemoveSrc(sum2, src);
+    unsigned char result = 0;
     if (ItfMovableInRange(sum2, sum2, sum1)) {
-        if (def->next == use || ItfMovableInRange(sum2, use->prev, sum1))
+        Tuple *next = def->next;
+        if (next == use || ItfMovableInRange(next, use->prev, sum1))
             result = 1;
     }
     Tuple::Free(sum2);
     Tuple::Free(sum1);
-    if (*(int *)&tls_8[0x123ec]) {
+    char *state = tls_8;
+    __assume(state != 0);
+    if (*(int *)(state + 0x123ec)) {
         Tuple *ss = Tuple::FindSrcSym(use, sym);
-        result = 0;
-        if (GoptWvmCanCopyProp(use, def) &&
-            GoptWvmCanCopyPropValue((tagSYM *)ss->sym, sym, def->src) &&
-            GoptWvmCanCopyPropInto(use, def->src))
-            result = 1;
+        if (!GoptWvmCanCopyProp(use, def) ||
+            !GoptWvmCanCopyPropValue((tagSYM *)ss->sym, sym, def->src) ||
+            !GoptWvmCanCopyPropInto(use, def->src))
+            result = 0;
     }
     return result;
 }

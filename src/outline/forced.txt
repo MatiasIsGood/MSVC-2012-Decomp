@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+outline/makefunc.cpp  ?OtlMakeOutlineFunctionFromTuples@@YIPAUtagFUNC@@PAU1@PAUtagSYMBOL@@PAVTuple@@22HH@Z  101def50  conv ?OtlMakeOutlineFunction@@YIPAUtagFUNC@@PAU1@PAUtagSYMBOL@@PAUtagBLKNEST@@PAVTuple@@HH@Z dead=4
 outline/volatile.cpp  ?OtlMakeVolatile@@YIXPAVTuple@@0@Z  101def90  0,9,1,2,3,4,5,6,7,8,10; frame align pad
 outline/record.cpp  ?OtlRecordOutlineEntry@@YIPAUtagSYMBOL@@PAU1@PADH@Z  101df1f0  frame align pad
 outline/scan_func.cpp  ?OtlScanFuncForAttribs@@YIHPAUtagFUNC@@0KH@Z  101df3f0  frame align on

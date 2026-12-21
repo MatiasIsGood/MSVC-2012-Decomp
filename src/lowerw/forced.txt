@@ -22,3 +22,4 @@ lowerw/getsig.cpp  ?WvmGetTypeSigSymSrc@@YIPAUtagCORSIG@@PAVTuple@@@Z  101b4350 
 lowerw/wvm.cpp  ?WvmEmitVerifiableByrefError@@YIXPBGH@Z  101f2cf0  frame align pad
 lowerw/wvm.cpp  ?WvmGetTypeFromNewArray@@YIPAUtagCORSIG@@PAVTuple@@@Z  101f31f0  frame align pad
 lowerw/switch.cpp  ?WvmLowerSrcToTmp@@YIXPAVTuple@@0@Z  101f3b10  frame align pad; cse L11#1 off; cse L11#2 off
+lowerw/wvmmatchfieldtype.cpp  ?WvmMatchFieldType@@YIHPAUtagSYMBOL@@0@Z  101f3cd0  frame align pad

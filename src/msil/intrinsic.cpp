@@ -14,8 +14,7 @@ struct SrcInfo { char pad[0x18]; int field_18; };
 // thread block (materialising that pointer keeps the add of 8 separate).
 struct TlsState { char pad[0xdc98]; unsigned typeBits; };
 
-// @ 0x101fa090 open
-// regalloc: original leaves arg1 of MakeIntrinsic in ecx without setting it; ours emits `xor ecx,ecx` (2 bytes).
+// @ 0x101fa090 forced conv ?MakeIntrinsic@Tuple@@SIPAV1@KVTupleType@@PAV1@1111GP6IX11@Z1@Z dead=0
 Tuple *__fastcall MSILArglist(Tuple *t, Tuple *where)
 {
     Tuple *tmp = Tuple::MakeTmpReg(TLS_TYPE);

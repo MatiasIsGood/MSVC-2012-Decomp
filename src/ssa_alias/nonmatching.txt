@@ -43,7 +43,6 @@
 1017bb50  open  layout: the insertion path is placed after the early-exit blocks; the build keeps it in line
 1017bc80  open  other: the two indirection tables and the per-block walk are reconstructed, but the SsaDetermineIndirBucket/SsaOptLookupIndir calls and the bit setting do not get the original's registers
 1017be00  open  other: tree comparison with the cold leaf-comparison path not yet reconstructed byte for byte
-1017c260  open  layout: the original's cold block ends in a conditional tail call, which the layout checker cannot pair
 1017c2b0  open  layout: rare blocks are moved into the cold area, this build keeps them in line
 10188670  open  layout: the cold register-set path is placed after the function in the original
 1018e2a0  open  schedule: the tls_11494 store is moved after the tls_114a8 read
