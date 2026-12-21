@@ -25,8 +25,6 @@
 101dcab0  open  -
 101dcb40  open  -
 101dcbf0  open  -
-101dccc0  open  regalloc: the compiler uses esi instead of a stack frame, and test al instead of and eax
-101dcce0  open  regalloc: one load uses [esi+0xc] instead of [edx+0xc] where both hold the same value
 101dce40  open  -
 101dcf00  open  100% regalloc: only the final or and store differ; the build combines into ax instead of dx. swap 13 changes how the reserved bits are masked.
 101dcf90  open  -
