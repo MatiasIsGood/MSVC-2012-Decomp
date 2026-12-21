@@ -5,6 +5,7 @@ imeta/members.cpp  ?IMetaGetMSCorLibScope@@YIIPAUtagCILMETASCOPE@@@Z  100c6490  
 imeta/token_kinds.cpp  ?IMetaIsMethodToken@@YIHPAUtagCILMETASCOPE@@K@Z  100ee010  0,1,2,4,6,8,9,3,7/5
 imeta/type_signature.cpp  ?IMetaGetTypeSig@@YIKPBEKPAPAUtagCORSIG@@H@Z  100ee080  0,2,3,5/1,4; prio total first; reg total ebx; reg t190 edx; reg t191 ecx; reg t192 ecx; reg pinSize ecx; speed off
 imeta/global_field.cpp  ?IMetaMakeGlobal@@YIKPAUtagCILMETASCOPE@@PBDPAEHH@Z  100ee810  0,1,2,5,6,7,9,8/3,4
+imeta/peek.cpp  ?IMetaPeekElementType@@YI?AW4CorElementType@@PBEKPAK@Z  100eeba0  0,2/1; reg total edi
 imeta/modifier_scan.cpp  ?IMetaSkipSigModifier@@YIKPBEK@Z  100eecb0  0,5,6,7,11,8,10/1,4,2,9,3
 imeta/compressed.cpp  ?CorSigUncompressData@@YIKPBEPAK@Z  100eed20  0,2,3,1
 imeta/compressed.cpp  ?CorSigUncompressData@@YIJPBEKPAK1@Z  100eed50  0,1,7,2,3/4,5,6
@@ -39,8 +40,12 @@ imeta/holders.cpp  ??1?$ZeroInitGlobalReleaseHolder@PAUICLRStrongName@@@Util@Leg
 imeta/token_kinds.cpp  ?IMetaIsSafeLayout@@YIHPAUtagCILMETASCOPE@@K@Z  101b1a40  0,2,4,6,8,9,10,1,7,3/5
 imeta/imported_scopes.cpp  ?IMetaCloseImportedScopes@@YIXXZ  101b25f0  0,1,2,3,4,5,6,7,8,9,10,14,15,16,17,11,12,13
 imeta/members.cpp  ?IMetaTokenIsDefOfMethodSpec@@YIHPAUtagCILMETASCOPE@@KK@Z  101b3fc0  0,2,4,1/3; speed off
+imeta/imeta.cpp  ?IMetaAddNewMemberDef@@YIKPAUtagCILMETASCOPE@@PADKEPAUtagCORSIG@@2KEI@Z  101ee400  conv ?IMetaGetNewCorsigBuilder@@YIPAUtagCORSIGBUILDER@@KH@Z dead=0,1; conv ?IMetaDefineMemberDef@@YIKPAUtagCILMETASCOPE@@PADKPBEKI@Z dead=2
+imeta/imeta.cpp  ?IMetaCopyCorSigToScope@@YIPAUtagCORSIG@@PAUtagCILMETASCOPE@@0PAU1@H@Z  101ee810  frame align pad
+imeta/imeta.cpp  ?IMetaCopyTypeSig@@YIKPAUtagCILMETASCOPE@@0PBE1KPAK@Z  101ef050  frame align on
 imeta/imeta.cpp  ?IMetaEncodeCorsig@@YIXPAUtagCORSIGBUILDER@@PAUtagCORSIG@@@Z  101ef3d0  frame align pad
 imeta/imeta.cpp  ?IMetaEncodeElementType@@YIXPAUtagCORSIGBUILDER@@W4CorElementType@@@Z  101ef400  frame align pad
 imeta/imeta.cpp  ?IMetaEncodeToken@@YIXPAUtagCORSIGBUILDER@@I@Z  101ef420  frame align pad
 imeta/imeta.cpp  ?IMetaEncodeULong@@YIXPAUtagCORSIGBUILDER@@K@Z  101ef450  frame align pad
 imeta/imetagetfieldrva.cpp  ?IMetaGetFieldRVA@@YIKPAUtagCILMETASCOPE@@K@Z  101f01e0  0,4,5,7,8,6,2,3,1
+imeta/imeta.cpp  ?IMetaIsByRefOrPinned@@YIHPAUtagCORSIG@@@Z  101f16c0  swap 4
