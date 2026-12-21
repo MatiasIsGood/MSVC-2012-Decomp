@@ -1,0 +1,64 @@
+// build: ltcg /Ob1
+struct tagCALLGRAPHNODE {
+    char field_0[0xb2];
+    unsigned char flags;
+};
+#pragma pack(push, 1)
+struct tagSYMBOL {
+    char field_0[0x28];
+    unsigned long id;
+    char field_2c[8];
+    unsigned char kind;
+    char field_35[6];
+    unsigned typeInfo;
+    char field_3f[0x19];
+    tagCALLGRAPHNODE *node;
+};
+#pragma pack(pop)
+struct tagBV;
+struct tagSSRTREE { int field_0; tagBV *bits; };
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<tagSSRTREE *, ValidateNoWorkerWrite> WpaModConservativeSummarySideEffect;
+extern AccessControlled<tagSSRTREE *, ValidateNoWorkerWrite> WpaRefConservativeSummarySideEffect;
+extern AccessControlled<int, ValidateNoWorkerWrite> Ltcg;
+
+// Keep the scope checks visible so the caller can reuse entry in ecx.
+int WpaEntryIsInWPAScope(tagSYMBOL *sym)
+{
+    if (!Ltcg.value || !sym || sym->kind != 4 || !(sym->typeInfo & 0x8000))
+        return 0;
+    unsigned kind = (sym->typeInfo >> 5) & 15;
+    return kind == 5 || kind == 3;
+}
+tagCALLGRAPHNODE *WpaChkEntryCG(tagSYMBOL *sym)
+{
+    return Ltcg.value && WpaEntryIsInWPAScope(sym) ? sym->node : 0;
+}
+int WpaEntryHasUnknownUnaliasedSideEffect(tagSYMBOL *sym)
+{
+    tagCALLGRAPHNODE *node = WpaChkEntryCG(sym);
+    return node ? (node->flags >> 2) & 1 : 1;
+}
+tagBV *WpaGetEntryUnaliasedGlobalsAccessed(tagSYMBOL *, int);
+int WpaSbvTestBit(tagBV *, unsigned long);
+
+namespace InterProceduralRestrictAnalysis {
+class GlobalSideEffectNode {
+    tagSYMBOL *global, *entry;
+    bool IsSideEffected();
+};
+
+// @ 0x101376a0 layout
+bool GlobalSideEffectNode::IsSideEffected()
+{
+    if (WpaEntryHasUnknownUnaliasedSideEffect(entry))
+        return true;
+    unsigned long id = global->id;
+    if (WpaSbvTestBit(WpaGetEntryUnaliasedGlobalsAccessed(entry, 1), id) ||
+        WpaSbvTestBit(WpaModConservativeSummarySideEffect.value->bits, id) ||
+        WpaSbvTestBit(WpaGetEntryUnaliasedGlobalsAccessed(entry, 0), id))
+        return true;
+    return WpaSbvTestBit(WpaRefConservativeSummarySideEffect.value->bits, id) ? true : false;
+}
+}

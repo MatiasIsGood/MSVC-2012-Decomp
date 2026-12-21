@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+dbg/id_scope.cpp  ??0IdScopeManager@@QAE@PAUtagMOD@@@Z  100f8af0  frame align pad
 dbg/register_file.cpp  @DbgInitIdScopeManager@4  100f8cf0  0,1,3/2
 dbg/locations.cpp  ??$HeapAllocate@Vrwlock@@@@YIPAVrwlock@@XZ  100fab00  0,1,3,2
 dbg/hashed.cpp  ?SetSize@?$FixedSizeArray@URow@?$HashedArray@UPair@?$Map@_KK$0BAA@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@$0BAA@UPairHash@23@V?$PooledMemoryAllocator@$03@3@@CPPCollectionClasses@@$0BAA@V?$PooledMemoryAllocator@$03@3@@CPPCollectionClasses@@QAEXI_N0@Z  100fe3e0  0,2,4,5/3,1
@@ -34,6 +35,7 @@ dbg/locations.cpp  ?LexicalBlockUpdateBlockBinaryLocation@@YIXPAUtagLOCBLK@@PAUt
 dbg/poolzero.cpp  ?AllocBuffer@?$GrowableBuffer@V?$PooledMemoryAllocator@$0A@@CPPCollectionClasses@@@CPPCollectionClasses@@IAEXI_N0@Z  101a5490  0,3,1,2
 dbg/location_pool.cpp  ?AllocBytes@?$PooledMemoryAllocator@$0A@@CPPCollectionClasses@@KIPAXI@Z  101a54e0  0,5,7,9,8/1,2,3,6,4
 dbg/subsections.cpp  ?LastSubsectionLength@V7DebugSSectionWriter@DebugInfoClasses@@AAEAAKXZ  101a90f0  0,2/1
+dbg/static_name.cpp  ?GetLocalStaticSymName@DebugSSymbols@DebugInfoClasses@@SIPADPAUtagSYMBOL@@@Z  101b31e0  0,2,4,7,3/5,6,1
 dbg/buffer.cpp  ?SetSize@?$GrowableBuffer@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@IAEXI_N0@Z  101beb30  frame align pad
 dbg/symbols.cpp  ?db_sepstart@DebugSSymbols@DebugInfoClasses@@AAEXPAUtagSYMBOL@@0JJ@Z  101bef30  frame align pad
 dbg/emit.cpp  @DbgEmitDebugInfo@4  101bf2c0  frame align pad
