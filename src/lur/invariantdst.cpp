@@ -7,7 +7,7 @@ int __fastcall LurIsInstrInLoop(tagLOOP *loop, Tuple *t);
 int __fastcall LurInvariantSrc(tagLOOP *loop, Tuple *t);
 extern const unsigned long RegAttrib[];            // ?RegAttrib@@3QBKB
 
-// @ 0x1004a570 open 93% layout: logic read off the branch targets (pass 9); left the delayed push esi and the profile's block order (reg test in a cold piece, loop not rotated)
+// @ 0x1004a570 forced 0,4,1,5,6,13,7,8,9,15,16,17,18,19,20,2,3,10,11,21,14/12; counts entry=1000 bi@61.0=0:0:0 fill; speed off; shrinkwrap off
 int __fastcall LurInvariantDst(tagLOOP *loop, Tuple *t)
 {
     unsigned char kind = t->kind;

@@ -18,7 +18,6 @@
 1007e8e0  open  regalloc: the original keeps the accumulated hi/lo pair in ebp-relative slots and a flag in ebx; the build uses a different register plan
 1007fc20  open  88% regalloc: operand masks merge, the recursive maximum is initialized early and costs an extra stack slot
 1007fd00  open  other: the opcode switch, condition-code table and forward-propagation rewrite are not reproduced
-100804f0  open  type: the build masks cl rather than ecx before the byte comparison; casting the tag also narrows the load
 10080510  open  other: the profile-built jump table for condition codes
 100814e0  open  layout: the original moves the chain-walking and the PpSsaTupRemove recursion into cold blocks; the build keeps them in the main chain
 1008f170  open  other: the opcode dispatch and both matching paths are profile-cold blocks at 0x102cd667 and 0x102cd6ee; the source form of the second path is not recovered.

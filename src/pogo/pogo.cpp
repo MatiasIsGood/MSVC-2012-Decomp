@@ -218,14 +218,15 @@ void __fastcall PogoFunctionDone(tagFUNC *func)
     }
 }
 
-// @ 0x10206ee0 open regalloc: compiler spills func into edi across PogoReadSimpleProbes; the original keeps it in ecx
+// @ 0x10206ee0 forced conv ?PogoValReadValueCounts@@YIHPAUtagFUNC@@@Z dead=0
 int __fastcall PogoReadCounts(tagFUNC *func)
 {
     int count = PogoReadSimpleProbes();
     if (count < 0)
         return 0;
-    if (PogoValReadValueCounts(func))
-        PogoReadPBI();
+    if (!PogoValReadValueCounts(func))
+        return 0;
+    PogoReadPBI();
     return count > 0;
 }
 

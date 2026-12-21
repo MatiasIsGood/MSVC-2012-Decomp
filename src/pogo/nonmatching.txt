@@ -35,7 +35,6 @@
 10204dd0  open  other: not yet reconstructed byte-exact; the lowering walk still differs
 102053a0  open  other: lowers probes over a whole function; not reconstructed
 102054f0  open  other: measures block counts and marks labels hot or cold; not reconstructed
-102055c0  open  other: the original uses lea ecx,[ecx+0x50] for the nested this, the build uses add ecx,0x50
 10205650  open  other: needs the Pogo database imports and tagMOD fields; not reconstructed
 10205750  open  other: needs PogoDb* imports and the override struct; not reconstructed
 10205870  open  other: not yet reconstructed byte-exact; the per-tuple probe sequence still differs
@@ -54,7 +53,6 @@
 10206aa0  open  94% regalloc: the whole body. The original keeps branch in edi and its probe in ebx, ours the other way
 10206d30  open  other: quicksorts arcs by count; not reconstructed
 10206e00  open  other: the bucket sort and comparison order of the original are not reproduced
-10206ee0  open  regalloc: compiler spills func into edi across PogoReadSimpleProbes; the original keeps it in ecx
 10206f10  open  other: not yet reconstructed
 10206f70  open  other: reads simple probes from the profile database; not reconstructed
 10207090  open  other: not yet reconstructed
