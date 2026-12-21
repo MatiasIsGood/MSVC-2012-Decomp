@@ -4,8 +4,6 @@
 100e5950  open  other: the original's late block at 0x100e59c4 picks the related node and writes the out parameter; the compiler here folds the availability test differently and cannot keep the distance result in the same registers, so the fallback paths do not come out byte-exact.
 100e5a30  open  81% layout: whole body; counts (L54#1=999/1 L60#1=999/1) + speed:off + prio/reg reproduce both separate cmp/jae range tests and case 0x32/0x2a4 bl-split; remaining diff is case 3/10/0x29e mov al,[ecx+0xc] and cmp al,2 before cmp al,bl order
 100e5d80  open  other: the original walks both operand chains inline and computes the final index with a neg/sbb/and shift from the two memory flags; this source expresses both walks as one helper, so the register assignment and the branch shape of the tail differ.
-100e5f70  layout  -
-100e6460  layout  -
 100e6520  open  layout: the original's rare opcode cases live in a cold area reached through a jump table; this source keeps every case in one switch, so the block placement cannot match without forcing the layout.
 100e6fc0  open  layout: the original's rare rejection cases sit in a cold block after the main loop; this source keeps them inline, so the block placement cannot match without forcing the layout.
 101889a0  open  other: the original's opcode decision tree is a hand-shaped comparison chain; a switch compiles to a different chain, and some of its ranges (near 0x2a7 and 0x4e8) are shared with later code that the listing cuts off.

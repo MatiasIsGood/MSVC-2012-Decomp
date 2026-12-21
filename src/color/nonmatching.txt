@@ -3,6 +3,8 @@
 101b6ad0  open  other: two bit-vector set differences feed a block walk with several symbol-type conditional branches and split-point creation; source shape not yet found
 101b6cd0  open  other: single-block splitting with recursive descent through instruction lists; source shape not yet found
 101b6f70  open  other: pseudoreg colorability walk not reconstructed.
+101b6f70  open  92% regalloc: constant 0xfff hoisted into edi over the definition chain walk
+101b7110  open  96% other: whole body, every branch goes where the original's does; our selection loop steps i * 4 itself (`add ebx, 4`, no i left), the original keeps i in memory and computes `inc eax / mov ebx, eax / shl ebx, 2`; the rest of the differences are registers and slots that follow
 101b7520  open  95% regalloc: bv spilled instead of t; extra callee-saved push.
 101b7640  open  other: builds a chain of split globalregs with per-instruction gen/kill recomputation and liveness updates; source shape not yet found
 101b7860  open  other: spills a pseudo-register with a long sequence of liveness updates and block rewrites; source shape not yet found
@@ -13,11 +15,9 @@
 101b8990  open  other: flags split appearances across a function's blocks with nested bit-vector walks; source shape not yet found
 101b8c80  open  other: two symbol walks and a scan of a thread-local table of 0x400 entries, with assert paths and conditional clearing of copy properties; source shape not yet found
 101b8e80  open  other: airlock removal walk not reconstructed.
-101b9090  open  100% schedule: exit-head spill precedes the cursor copy and the insertion scan tests at the bottom
 101b9240  open  other: computes initial split points across a function with a large nested loop structure; source shape not yet found
 101b9970  open  other: inserts additional splits by walking conflict sets across a function; source shape not yet found
 101b9d50  open  other: inserts a single additional split with symbol-specific logic; source shape not yet found
-101b9fd0  open  other: benefit-ordered insertion not reconstructed.
 101ba150  open  93% regalloc: destination and source walks differ in temporary lifetimes and split selection
 101baab0  open  other: recomputes live ranges from def/use chains with conditional branches on symbol types; source shape not yet found
 101baf40  open  89% regalloc: block in ebx and removal calls merged
@@ -26,4 +26,3 @@
 101bb700  open  95% regalloc: whole body. The bit set (seen) is reloaded into ecx before the backward loop tests its block again in the original, so the two copies of that test merge and the loop ends in a jump to the top; ours reloads it after the test. pickedInstr = 0 goes through eax there and is stored straight to the stack here. 1,300 spellings tried (loop forms, shared operand variable, inline predicates); the inline helper with two returns is worth 23 instructions
 101bc640  open  other: subsumes pseudo-registers through a def list with type-specific branches; source shape not yet found
 101bc990  open  other: attempts to recalculate liveness for a symbol with a long conditional sequence; source shape not yet found
-101bcf60  open  97% regalloc: first cursor in edi and folded TLS adjustment

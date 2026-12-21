@@ -3,12 +3,14 @@ optimize/unary_insert.cpp  ?OptInsertConvert@@YIPAVTuple@@PAV1@0VTupleType@@@Z  
 optimize/unary_insert.cpp  ?OptInsertUnary@@YIPAVTuple@@KPAV1@0@Z  1004cc20  0,2,3,7,1,4,5,6
 optimize/cmphash.cpp  ?OptCmpHashVal@@YIHPAVTuple@@0@Z  100aabb0  0,2,3,1
 optimize/doublesingle.cpp  ?OptDoubleConstMakeSingle@@YIHPAVTuple@@@Z  100f7080  0,1,3,2; frame align pad
+optimize/constfold.cpp  ?OptInstrExpr@@YIPAVTuple@@PAV1@@Z  10162470  0,1,2,8,9,10,12,11,3,4,5/6,7
 optimize/operand_types.cpp  ?OptAdjustLongVal@@YI_JPAVTuple@@J@Z  1016ff00  0,1,2,3,4,5,7,8,6
 optimize/operand_types.cpp  ?OptExtractUnsigned@@YIPAVTuple@@PAV1@0@Z  101700b0  0,1,2,3,5,6,10,11,4,8,9,7; speed off; reg expr ebx; reg shift edi
 optimize/isdataref.cpp  ?OptIsDataRef@@YIHPAVTuple@@@Z  10170220  0,2,7,8,3,4,5,6,1
 optimize/equaltrees.cpp  ?OptAreEqualTrees@@YIHPAVTuple@@0@Z  10170b80  0,3,4,1,2
 optimize/hasconst.cpp  ?OptHasConst@@YIPAVTuple@@PAV1@@Z  101a4c00  0,4,5,1,2,3,6,7,8
 optimize/source_tree.cpp  ?OptChangeSrcType@@YIXPAVTuple@@VTupleType@@@Z  101a84f0  frame align pad
+optimize/operand_types.cpp  ?OptRenameTmpRegs@@YIXPAVTuple@@@Z  101aecf0  0,1,2,4,5,10,6,8,9,11,7,3; frame align pad; spill _dst$1
 optimize/source_tree.cpp  ?OptDupPureTree@@YIPAVTuple@@PAV1@@Z  101aed70  0,2,3,1; frame align on
 optimize/pushshortconv.cpp  ?OptPushShortConvertWayDown@@YIPAVTuple@@PAV1@0@Z  101b07d0  0,6,1,2,4,5,3; frame align pad; shrinkwrap off
 optimize/popopr_ltcg.cpp  ?OptPopOpr@@YIXPAVTuple@@00@Z  101ddd50  frame align pad
