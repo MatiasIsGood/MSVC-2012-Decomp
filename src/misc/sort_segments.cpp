@@ -27,17 +27,15 @@ tagSYMBOL *MdmGetShortSegment(tagSYMBOL *, tagSYMBOL *);
 void allocate(tagSYMBOL *);
 char *getmem(unsigned, unsigned);
 
-// @ 0x10064d20 open 76% layout: forcing t151 to esi with order 0,2,3,4,5,6,7,8,10,11,12,13,14,15,16,9,1 leaves the kind 11 branch inverted
+// @ 0x10064d20 forced 0,2,3,4,5,6,7,8,10,11,12,13,14,15,16,9~,1
 int MscSortSsr(tagSYMBOL *sym, int advance)
 {
     unsigned index;
     if (!(g_103fa9d0 & 1)) {
         g_103fa9d0 |= 1;
-        index = 0;
-        g_10304038 = index;
-    } else {
-        index = g_10304038 + 1;
+        g_10304038 = 0;
     }
+    index = g_10304038 + 1;
     if (advance)
         g_10304038 = index;
     tagSYMBOL *segment = sym->segment;
