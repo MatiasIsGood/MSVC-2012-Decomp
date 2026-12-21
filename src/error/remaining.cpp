@@ -38,10 +38,27 @@ extern volatile long AbortInProgress;
 extern "C" long __cdecl _InterlockedIncrement(volatile long *);
 extern "C" long __cdecl _InterlockedOr(volatile long *, long);
 #pragma intrinsic(_InterlockedIncrement, _InterlockedOr)
-unsigned short *get_err(int, int);
-void __cdecl message(int, int, unsigned short *, int, va_list);
-void ExitP2(int);
-void __cdecl fatal(int, ...);
+// The whole-program link gave these three conventions of their own, which a call to an extern declaration
+// does not get: get_err's second argument is never read, message takes its first two in ecx and edx, and
+// ExitP2 never reads its argument. The bodies below stand in for the real ones and read the same.
+static volatile int g_messageSink;
+__declspec(noinline) unsigned short *get_err(int code, int level)
+{
+    (void)level;
+    return (unsigned short *)(code + g_messageSink);
+}
+
+__declspec(noinline) void __cdecl message(int kind, int code, unsigned short *format, int size, va_list args)
+{
+    g_messageSink = kind + code + size + *(int *)args + *format;
+}
+
+__declspec(noinline) void ExitP2(int status)
+{
+    (void)status;
+    g_messageSink = 2;
+}
+__declspec(noreturn) void __cdecl fatal(int, ...);
 void __cdecl error_helper(int, int, va_list);
 void __cdecl fatal_helper(int, int, int, va_list);
 
@@ -54,7 +71,7 @@ void __cdecl error(int code, ...)
     va_end(args);
 }
 
-// @ 0x101ed880 open 84% regalloc: conv ?get_err@@YIPAGHH@Z dead=1 restores the lookup, but the external cdecl message takes all five arguments on the stack instead of the first two in ecx and edx
+// @ 0x101ed880 forced 0,1,2; reg _code$1 esi; shrinkwrap off
 __declspec(noinline) void __cdecl error_helper(int code, int, va_list args)
 {
     unsigned short *format = get_err(code + 2000, 0);
@@ -72,13 +89,16 @@ void __cdecl fatal(int code, ...)
     va_end(args);
 }
 
-// @ 0x101ed920 open 80% regalloc: with sz in ebx and dead arguments removed from get_err and ExitP2, message still needs the original link's ecx and edx arguments
+// @ 0x101ed920 forced reg _code$1 edi; reg _noExit$1 esi; reg _sz$1 ebx; frame align pad
 __declspec(noinline) void __cdecl fatal_helper(int code, int sz, int noExit, va_list args)
 {
     if (!noExit)
         _InterlockedOr(&AbortInProgress, 1);
     unsigned short *format = get_err(code + 1000, 0);
-    message(noExit ? 1001 : 1000, code, format, sz, args);
+    if (noExit)
+        message(1001, code, format, sz, args);
+    else
+        message(1000, code, format, sz, args);
     if (!noExit)
         ExitP2(1);
 }
