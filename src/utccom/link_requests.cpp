@@ -220,27 +220,33 @@ public:
     void Release();
 };
 extern rwlock *global_symtab_lock;
+struct AutoReadLock {
+    rwlock *lock;
+    bool locked;
+    ~AutoReadLock() { if (locked) lock->Release(); }
+};
+
 struct tagCOFF_SYM;
 template<int Pool, class T> class BTree {
-    T **FindCore(unsigned);
 public:
-    __forceinline T *Find(unsigned index) {
-        rwlock *lock = global_symtab_lock;
-        lock->AcquireShared();
-        T **slot = FindCore(index);
-        lock->Release();
-        return *slot;
-    }
+    T **FindCore(unsigned);
 };
 extern BTree<10, tagCOFF_SYM> *g_103e6fe4;
 unsigned __int64 CoffGetSymToken(void *);
 
-// @ 0x1011af90 open 78% frame: the original stores a lock pointer and held flag; a scoped guard prevents Find from inlining, and the SEH filter at 0x102d2815 is unpaired
+// @ 0x1011af90 open 87% other: the guard's unwind filter at 0x102d2815 is unpaired, and the named scope table and cold ExitPass branch layout cannot be reproduced
 long __stdcall CObjectContrib::XObjectContrib::TkFile(unsigned __int64 *out)
 {
     __try {
         unsigned index = owner<CObjectContrib>(this)->contribution->index;
-        *out = CoffGetSymToken(g_103e6fe4->Find(index));
+        BTree<10, tagCOFF_SYM> *tree = g_103e6fe4;
+        tagCOFF_SYM **slot;
+        {
+            AutoReadLock guard = { global_symtab_lock, true };
+            guard.lock->AcquireShared();
+            slot = tree->FindCore(index);
+        }
+        *out = CoffGetSymToken(*slot);
         if (AbortInProgress)
             ExitPass(0x80);
         return 0;

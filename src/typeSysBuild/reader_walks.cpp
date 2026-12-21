@@ -44,19 +44,21 @@ typedef std::_Uhash_compare<unsigned long, std::hash<unsigned long>, std::equal_
 typedef UTCPoolAllocator<34, std::pair<unsigned long, ModuleSymbol> > MapAllocator;
 struct SymbolMap : std::_Hash<std::_Umap_traits<unsigned long, ModuleSymbol, KeyCompare, MapAllocator, true> > {};
 
-// @ 0x10134bd0 open 88% frame: lower_bound uses its own return slot instead of sharing the comparison iterator at -4
+// @ 0x10134bd0 open 90% regalloc: map in esi instead of edi; key/mod reloaded from the frame; loop-condition block duplicated
 tagSYMBOL *Builder::LookUpSymbolInSSRMap(unsigned long key, tagMOD *mod)
 {
     SymbolMap *map = ssrMap;
     if (!map)
         return 0;
-    SymbolMap::const_iterator::Node *p = map->lower_bound(key).ptr;
-    for (; ; p = p->next) {
-        SymbolMap::const_iterator end = { map->head }, it = { p };
+    std::_List_iterator<SymbolMap::List> it = map->lower_bound(key);
+    SymbolMap::const_iterator end = { map->head };
+    for (;;) {
+        SymbolMap::const_iterator::Node *p = it.ptr;
         if (!(it != end) || p->value.first != key)
             break;
         if (p->value.second.first == mod)
             return p->value.second.second;
+        it.ptr = p->next;
     }
     return 0;
 }

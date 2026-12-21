@@ -1,2 +1,3 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+omp/instr.cpp  ?OmpAddIntConstArg@@YIXPAVTuple@@VTupleType@@_J@Z  101d7b20  frame align on
 omp/doordered_ltcg.cpp  ?OmpDoBarrier@@YIPAVTuple@@PAV1@@Z  101d7cc0  frame align pad

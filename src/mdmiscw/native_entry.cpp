@@ -14,17 +14,9 @@ tagSYMBOL *putsym(tagSYMTAB *, tagSYMBOL *, PutSymFlags);
 int to_be_emitted(tagSYMBOL *);
 char *getmem(unsigned, unsigned);
 
-// As in emit/section_suffix.cpp, the last argument is unused in the linked image.
-char *pstrconcatdup(const char *left, const char *right, int)
-{
-    unsigned a = strlen(left), b = strlen(right);
-    char *result = getmem(4, a + b + 1);
-    memcpy(result, left, a);
-    memcpy(result + a, right, b + 1);
-    return result;
-}
+char *pstrconcatdup(const char *left, const char *right, int);
 
-// @ 0x101b24d0 open 88% inline: after padding, LTCG specializes the constant prefix of pstrconcatdup and drops its ecx load.
+// @ 0x101b24d0 forced 0,1,3,2; frame align pad; conv ?pstrconcatdup@@YIPADPBD0H@Z dead=2
 void WvmMdMakeUnmanagedThunkNativeEntry(tagSYMBOL *sym)
 {
     if (!sym->nativeEntry) {

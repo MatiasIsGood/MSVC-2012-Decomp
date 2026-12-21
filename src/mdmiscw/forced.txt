@@ -6,6 +6,7 @@ mdmiscw/static_fields.cpp  ?WvmIsStaticWithSideEffects@@YIHPAUtagMOD@@I@Z  1013c
 mdmiscw/ijw_cookie.cpp  ?WvmGenIJWCookie@@YIPAVTuple@@PAUtagFUNC@@PAV1@H@Z  1014d1f0  0,2,3,1; reg func#2 ecx; reg t193 eax; speed off
 mdmiscw/managed_flags.cpp  ?WvmGetUnsupportedMSIL@@YIHPAUtagFUNC@@@Z  101aeac0  0,2,4,6,9,11,13,1,3,5,10,12/7,8
 mdmiscw/locals.cpp  ?WvmFreeLocal@@YIXPAUtagSYMBOL@@@Z  101b0250  0,3,1,2
+mdmiscw/native_entry.cpp  ?WvmMdMakeUnmanagedThunkNativeEntry@@YIXPAUtagSYMBOL@@@Z  101b24d0  0,1,3,2; frame align pad; conv ?pstrconcatdup@@YIPADPBD0H@Z dead=2
 mdmiscw/cee_type.cpp  ?WvmWriteCEEType@@YIHPAEHVTupleType@@@Z  101b3a20  0,1,7,19,8,10,11,12,16,13,15,2,6,14,17,18,9/3,4,5
 mdmiscw/symbols.cpp  ?WvmAllocUnrefLocal@@YIXPAUtagSYMBOL@@@Z  101f6260  frame align on
 mdmiscw/regpressure.cpp  ?WvmComputeRegisterPressure@@YIEPAUtagFUNC@@P6IXPAUtagBLOCK@@PAVTuple@@E@ZEH@Z  101f6db0  conv ?WvmRPComputeHighWaterMarks@@YIEPAUtagFUNC@@PAUtagBLK_REGPRES_DATA@@P6IXPAUtagBLOCK@@PAVTuple@@E@ZE@Z dead=3

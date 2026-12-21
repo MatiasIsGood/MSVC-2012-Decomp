@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101d7b20  open  87% schedule: the original pre-pushes the outer call's stack arguments around the inner call
 101d7b70  open  other: TLS helper table and MakeDataAddr chain not yet reproduced
 101d7c20  open  other: atomic kind lookup through g_1001cc68 not yet reproduced
 101d7cf0  open  other: copyin expression rewrite not yet reproduced
