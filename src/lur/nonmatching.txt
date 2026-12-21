@@ -35,9 +35,7 @@
 1008a910  open  frame: the build reserves one dword less and shares the two rename calls
 1008ac50  open  other: needs the exact type/opcode layout and the profiled block order
 1009b6f0  open  42% frame: ftail L25#1 off and layout 0,1,2,4,6,3,5 recover both zero returns but esi is saved before the guards and popped on the early exit too
-1015b780  open  other: case bodies and registers match, but c2 checks case 1 first with `dec` here while the original compares with 7 first and decrements; the profile chose the reverse comparison order
 101728a0  open  other: the guard/peel helper-call sequence and its cold blocks are not reproduced
-10172c90  open  regalloc: the branches, calls and TLS counters match; c2 keeps lur in esi and the complete-unroll count in edi, the original does the reverse, and the profile moves the peel block to a cold piece
 10172e60  open  other: source matches all but the compiler's choice of `test reg,reg` here where the original uses `cmp reg,esi` against the returned zero value, and one `mov eax,esi` scheduling
 10172e90  open  other: the copy chain, SSA list walks and frame shape are
 101730e0  open  other: profile-moved cold blocks plus idiv-by-64 (build emits shift strength reduction) and an early push edi; candidate scan and SduRemoveTree paths are complete

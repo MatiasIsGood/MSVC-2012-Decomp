@@ -86,32 +86,58 @@ void __fastcall ForceNoAirlocks(tagSYM *sym)
     }
 }
 
-// @ 0x101b9fd0 open other: benefit-ordered insertion not reconstructed.
+// @ 0x101b9fd0 forced copyprop L8#3 off; copyprop L10#1 off; reg _p ecx
 tagSYM *__fastcall InsertByBenefit(tagSYM *list, tagSYM *sym)
 {
+    int start;
     sym->nextList = 0;
     sym->prevList = 0;
-    tagSYM *head = list;
-    if (sym->def->kind == 0xd) {
-        sym->nextList = head;
-        head = sym;
-    }
-    tagSYM *p = head;
-    while (p) {
-        if (sym->benefit > p->benefit)
-            break;
-        p = p->nextList;
-    }
-    if (!p) {
-        sym->prevList = head ? head->prevList : 0;
-        if (head) head->nextList = sym;
+    if (((tagSYM *)sym->def)->kind == 0xd) {
+        tagSYM *p = list->nextList;
+        tagSYM *prev = list;
+        while (p) {
+            prev = p;
+            p = prev->nextList;
+        }
+        prev->nextList = sym;
+        sym->prevList = prev;
+        start = prev->start;
     } else {
-        sym->nextList = p;
-        sym->prevList = p->prevList;
-        if (p->prevList) p->prevList->nextList = sym;
-        p->prevList = sym;
+        tagSYM *cur = list;
+        while (!(cur->flags & 0x40)) {
+            if (!cur->nextList)
+                break;
+            cur = cur->nextList;
+        }
+        if (!(cur->flags & 0x40)) {
+            cur->nextList = sym;
+            sym->prevList = cur;
+            start = cur->start;
+        } else if ((sym->benefit <= cur->benefit || ((tagSYM *)cur->def)->kind == 0xd) && cur == list) {
+            sym->nextList = list;
+            start = list->start;
+            list->prevList = sym;
+            list = sym;
+        } else {
+            while (sym->benefit > cur->benefit && ((tagSYM *)cur->def)->kind != 0xd) {
+                if (!cur->nextList)
+                    break;
+                cur = cur->nextList;
+            }
+            if (cur->benefit < sym->benefit && ((tagSYM *)cur->def)->kind != 0xd) {
+                cur->nextList = sym;
+                sym->prevList = cur;
+            } else {
+                sym->nextList = cur;
+                sym->prevList = cur->prevList;
+                cur->prevList->nextList = sym;
+                cur->prevList = sym;
+            }
+            start = cur->start;
+        }
     }
-    return head;
+    sym->start = start;
+    return list;
 }
 
 // @ 0x101bb490 open other: obvious spill scan not reconstructed.
@@ -218,25 +244,4 @@ int __fastcall ComponentKilled(tagSYM *sym, Tuple *t, Tuple *from, tagSYM *end)
         }
     }
     return 0;
-}
-
-// @ 0x101b6f70 open other: pseudoreg colorability walk not reconstructed.
-int __fastcall CanColorPseudoreg(Tuple *t, tagSYM *sym, tagSYM *other)
-{
-    if (RegFindInDstList(sym, t->dst, 0))
-        return 0;
-    Tuple *list = sym->def->src;
-    for (Tuple *p = list; p; p = p->dst) {
-        if ((p->type ^ t->type) & 0xfff)
-            return 0;
-        if (RegFindInSrcList(p->sym, t->src, 0))
-            return 0;
-        for (Tuple *r = p->src; r; r = r->src) {
-            if (r->kind == 1 && r->sym->regno == other->regno)
-                return 0;
-            if (r->kind == 0xa && SbvTestBit(r->sym->bv40, other->globalRegno))
-                return 0;
-        }
-    }
-    return 1;
 }

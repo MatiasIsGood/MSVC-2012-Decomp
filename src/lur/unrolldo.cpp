@@ -19,7 +19,7 @@ extern __declspec(thread) int tls_ef84;
 extern __declspec(thread) int tls_ef80;
 extern __declspec(thread) int tls_ef7c;
 
-struct StateA { char pad_0[0x28]; int field_28; int field_2c; };
+struct StateA { char pad_0[0x28]; __int64 stride; };
 struct StateB { char pad_0[0xb]; unsigned char flags_b; };
 struct StateC { char pad_0[0x24]; StateB *field_24; };
 struct LurInfo {
@@ -34,16 +34,13 @@ struct LurInfo {
     StateC *field_48;
 };
 
-// @ 0x10172c90 open  regalloc: the branches, calls and TLS counters match; c2 keeps lur in esi and the complete-unroll count in edi, the original does the reverse, and the profile moves the peel block to a cold piece
+// @ 0x10172c90 forced 0,1,5,7,8,9,10,20,11,12,14,16,17,18,6,19,2,3,4,13/15; frame align pad
 int __fastcall LurUnrollDoLoop(tagLOOP *loop, tagLUR *lur, tagFUNC *func)
 {
     LurInfo *info = (LurInfo *)lur;
     StateA *a = info->field_44;
-    if (a->field_28 != 1 || a->field_2c != 0) {
-        if ((a->field_28 & a->field_2c) != -1) {
-            if (!(info->field_48->field_24->flags_b & 0x20))
-                info->field_0 = 9;
-        }
+    if (a->stride != 1 && a->stride != -1 && !(info->field_48->field_24->flags_b & 0x20)) {
+        info->field_0 = 9;
         return 0;
     }
     if (LurCanRemoveEntireLoop(loop)) {
@@ -58,23 +55,20 @@ int __fastcall LurUnrollDoLoop(tagLOOP *loop, tagLUR *lur, tagFUNC *func)
         ++tls_ef88;
         return 1;
     }
-    if (!tls_efac) {
-        info->field_0 = 0xa;
-        return 0;
-    }
-    if (div) {
+    if (tls_efac && div) {
         LurUnrollDoFixedAmount(loop, trip, 0);
         ++tls_ef80;
-        return 0;
+        return 1;
     }
-    if (info->field_14 > 0) {
-        LurPeelLoop(func, loop, info->field_14);
+    int peel = info->field_14;
+    if (peel > 0) {
+        LurPeelLoop(func, loop, peel);
         ++tls_ef7c;
+        return 1;
+    }
+    if (!tls_efb4 || !LurWorthGeneratingRemLoop(loop))
         return 0;
-    }
-    if (tls_efb4 && LurWorthGeneratingRemLoop(loop)) {
-        LurUnrollModuloDoLoop(func, loop, trip, 0);
-        ++tls_ef84;
-    }
-    return 0;
+    LurUnrollModuloDoLoop(func, loop, info->field_10, 0);
+    ++tls_ef84;
+    return 1;
 }
