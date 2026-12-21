@@ -27,6 +27,7 @@ globlopt/nonbasicinc.cpp  ?LoptHasNonBasicIncrement@@YIEPAVTuple@@@Z  101a2900  
 globlopt/lftrmakerc.cpp  ?LoptLftrMakeRC@@YIPAVTuple@@VTupleType@@KPAV1@1PAUtagLOOP@@@Z  101a6210  0,2,1
 globlopt/useordef.cpp  ?LoptUseOrDefInRange@@YIPAVTuple@@PAV1@00@Z  101a6330  0,5,6,1,2,3,4,8,9,7
 globlopt/canoniv.cpp  ?LoptGetCanonIV@@YIHPAUtagLOOP@@PAUtagSYM@@PAPAVTuple@@22@Z  101a69a0  0,2,4,5,6,7,8,1,3; reg _h2$1 edx
+globlopt/misc.cpp  ?LoptHasMoreUses@@YIHPAVTuple@@0@Z  101a8560  0,2,11,3,6,9,7,1,13,10,12,8/4,5
 globlopt/subsume.cpp  ?LoptGetSubsumeInfo@@YIPAVTuple@@PAV1@PAUtagLOOP@@@Z  101ac100  0,3,4,1,2,5,7,6
 globlopt/lists.cpp  ?LoptGetArg@@YIPAVTuple@@HPAV1@@Z  101ad850  0,5,1,2,3,4
 globlopt/symset.cpp  ?LoptFindSymSet@@YIPAVTuple@@PAV1@@Z  101b0c80  0,3,1,4,2

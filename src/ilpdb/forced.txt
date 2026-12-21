@@ -1,0 +1,2 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+ilpdb/init.cpp  ?InitializePDB@@YIPAUtagILPDB@@PAG0@Z  101eddf0  0,1,2,3,4,5; frame align pad

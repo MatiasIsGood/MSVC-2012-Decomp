@@ -20,7 +20,10 @@ void GrInitUnvisited(struct tagGRAPH *);
 void EhInitializeBlocks(tagFUNC *);
 void EhRenameStates(tagBLOCK *);
 
-// @ 0x100850e0 open schedule: with the link moved cold, the state reset still precedes the stack head store
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+
+// @ 0x100850e0 forced 0,2/1
 void EhPushInitialState()
 {
     StateEntry *entry = (StateEntry *)getmem(StatePool, sizeof(StateEntry));
@@ -30,6 +33,7 @@ void EhPushInitialState()
     if (tls_dbfc)
         entry->next = tls_dbfc;
     tls_dbfc = entry;
+    _ReadWriteBarrier(); // Publish the head before resetting the current state.
     tls_dbf8 = -1;
 }
 

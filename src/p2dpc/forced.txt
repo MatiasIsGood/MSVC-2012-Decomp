@@ -28,3 +28,4 @@ p2dpc/points.cpp  ?TrackSym@PointsToAnalysis@@AAEXPAUtagSYM@@@Z  10237290  frame
 p2dpc/use.cpp  ?UseArray@DPCCodeEmitter@@KIHPAUtagSYM@@@Z  102372d0  prio _sym$1 first
 p2dpc/dword.cpp  ?UseDwordType@DPCCodeEmitter@@KIHVTupleType@@@Z  10237930  reg _low$1 ecx; reg _result$1 edx
 p2dpc/analyze.cpp  ?WalkMBAssignSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@0@Z  10237990  0,3,1,2,4,5; frame align on
+p2dpc/newvalue.cpp  ?create_new_value@InitDpcmiHandle@@SIPAUDpcmiHandle@@XZ  1023afe0  0,1,2,3,4

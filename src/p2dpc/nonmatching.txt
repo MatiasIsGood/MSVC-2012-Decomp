@@ -87,4 +87,3 @@
 10237300  open  other: needs the thread-local symbol flags and their exact offsets
 10237ac0  open  92% frame: original aligns esp and spills the opcode above the saved registers
 1023af70  open  regalloc: original caches the library name in ebx and reuses eax for GetProcAddress; this build reloads globals and uses different registers.
-1023afe0  open  layout: fatal calls placed in a cold block at the end; the original keeps them inline

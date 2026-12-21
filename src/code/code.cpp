@@ -1,11 +1,11 @@
+// build: /Zc:wchar_t-
 // Small helpers in the x64 code generator.
 class Tuple { public: char pad[8]; int opcode; };
 
 extern const long long Opcode_dope[];
 extern const long long g_10009fdc[];
-extern const char *g_1003ee88;
 extern const char *g_103f9880;
-extern void __fastcall assert(unsigned, const char *);
+__declspec(noreturn) void __fastcall assert(const unsigned short *, int);
 
 // Whether `value` already is a sign-extended 8-bit value.
 // @ 0x10250fb0 exact
@@ -41,17 +41,14 @@ int __fastcall RequiresWbit(Tuple *t)
 }
 
 // Whether a three-byte VEX prefix is needed for this instruction.
-// @ 0x102509d0 open other: the assert block's cold placement and the direct global-array access differ
+// @ 0x102509d0 forced reg dope#1 edi; reg dope#2 ecx
 int __fastcall ThreeByteVexNeeded(Tuple *t, unsigned char x)
 {
     if (x >= 0x10)
-        assert(0xb7, g_1003ee88);
-    int opcode = t->opcode;
-    long long dope = Opcode_dope[opcode];
-    long long flags = g_10009fdc[opcode];
-    if ((dope & 0x20000000) || (dope & 0x40000000) || (flags & 1) || (x & 0xfb))
-        return 1;
-    return RequiresWbit(t) != 0;
+        assert(L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\amd64\\code.c", 0xb7);
+    long long dope = Opcode_dope[t->opcode];
+    return (dope & 0x20000000) || (dope & 0x40000000) ||
+        (dope & 0x100000000LL) || (x & 0xfb) || RequiresWbit(t);
 }
 
 struct tagSYMBOL;

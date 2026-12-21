@@ -20,17 +20,24 @@ int __fastcall DisamParseExpr(Tuple *t);
 int __fastcall DisamParseMultiply(Tuple *t);
 int __fastcall DisamParseTerminal(Tuple *t);
 
-__declspec(thread) char tls_pad_f5a8[0xf5a8];
-__declspec(thread) int tls_f5a8;
+extern __declspec(thread) int tls_f5a8;
 
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 static __forceinline int ParseSrc(Tuple *s)
 {
-    if (((1 << s->kind) & 6) != 0 && s->field_24->field_18)
-        return DisamParseExpr(s->field_24->field_18);
+    unsigned bit = 1u << s->kind;
+    if (bit & 6) {
+        tagSYM *sym = s->field_24;
+        if (sym->field_18) {
+            _ReadWriteBarrier(); // Reload the definition for the recursive call.
+            return DisamParseExpr(sym->field_18);
+        }
+    }
     return DisamParseTerminal(s);
 }
 
-// @ 0x101b18f0 open regalloc: the profiled build keeps t in EDI and the 1 constant in ESI and repeats the two-operand helper; our compiler picks ESI for t, EBX for 1, and a different switch epilogue
+// @ 0x101b18f0 open 92% regalloc: t in edi and layout 0,1,2,3,4,33,34,5/6 through 32 recover the hot switch; the cold shift seed stays in ebx and the byte test excludes esi
 int __fastcall DisamParseExpr(Tuple *t)
 {
     switch (t->opcode) {
@@ -39,7 +46,7 @@ int __fastcall DisamParseExpr(Tuple *t)
         if (!ParseSrc(t->src))
             return 0;
         tls_f5a8 = ~tls_f5a8;
-        return 1;
+        return 0;
     case 0x52c:
         if (!ParseSrc(t->src))
             return 0;
@@ -56,9 +63,9 @@ int __fastcall DisamParseExpr(Tuple *t)
         }
         return 1;
     case 0x52e:
-    default:
         if (DisamParseMultiply(t))
             return 1;
-        return 0;
+        break;
     }
+    return 0;
 }

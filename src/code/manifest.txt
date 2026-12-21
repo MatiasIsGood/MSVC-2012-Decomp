@@ -3,5 +3,5 @@ code/csize.cpp  ?csize@@YIHPAUtagFUNC@@PAVTuple@@@Z  100494b0  /GS
 code/output_fixups.cpp  ?code_fixrelative@@YIXKPAUtagSYMBOL@@@Z  100c3e70
 code/labelimagebase.cpp  ?labelimagebase@@YIXPAUtagSYMBOL@@@Z  100c3f80
 code/output_fixups.cpp  ?code_fixaddr32nb@@YIXKPAUtagSYMBOL@@GG@Z  100c4080
-code/code.cpp  ?code_fixoffset@@YIXKPAUtagSYMBOL@@GG@Z  10250a40
-code/code.cpp  ?sign_extend@@YIHJ@Z  10250fb0
+code/code.cpp  ?code_fixoffset@@YIXKPAUtagSYMBOL@@GG@Z  10250a40  /Zc:wchar_t-
+code/code.cpp  ?sign_extend@@YIHJ@Z  10250fb0  /Zc:wchar_t-
