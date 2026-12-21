@@ -122,7 +122,19 @@ void __cdecl print(const unsigned short *fmt, ...)
 
 void __cdecl warning_helper(unsigned, int, int, va_list);
 
-// @ 0x101edba0 open 66% frame: the linked warning_helper takes location and code in ecx and edx, but its public cdecl declaration passes both on the stack
+extern int g_warningCount, g_warningLocation, g_warningCode, g_warningFirst;
+
+// The whole-program link gives warning_helper a convention of its own: the first two arguments travel in ecx and
+// edx, the other two on the stack. The body below stands in for it and reads all four.
+__declspec(noinline) void __cdecl warning_helper(unsigned location, int code, int count, va_list args)
+{
+    g_warningLocation = (int)location;
+    g_warningCode = code;
+    g_warningCount = count;
+    g_warningFirst = *(int *)args;
+}
+
+// @ 0x101edba0 open 75% frame: with a body for warning_helper in this whole-program file the function gets its ebp frame and passes location and code in ecx and edx, as the original does; left: the constant 1 is pushed as the incoming ecx, mov ecx,[ebp+8] comes after the pushes, and the two stack arguments are released with add esp,8 instead of pop ecx; pop ecx
 void __cdecl warning_sz(unsigned location, int code, ...)
 {
     va_list args;

@@ -1,10 +1,14 @@
+// build: ltcg
 // Which operands are candidates for global registers (globregs.obj).
 struct tagFUNC;
 
 class TupleType {
 public:
     unsigned bits;                                  // 0x00
+    TupleType() : bits(0) {}
+    TupleType(const TupleType &other) : bits(other.bits) {}
     int GetIndex() const;
+    int CanEnreg() const;
 };
 
 struct tagSYMINFO {
@@ -68,17 +72,36 @@ struct tagTHREADSTATE {
     char pad_df44[0x123f4 - 0xdf44];
     int field_123f4;                                // 0x123f4
 };
-extern __declspec(thread) tagTHREADSTATE tls_0;
+__declspec(thread) tagTHREADSTATE tls_0;
 
 unsigned char __fastcall TyMdCanEnReg(TupleType type);
 extern int g_10002820[];
-extern int FWvmSafe;
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled {
+public:
+    T value;
+    __forceinline operator T() const { return value; }
+};
+extern AccessControlled<int, ValidateNoWorkerWrite> FWvmSafe;
 
-// @ 0x100de7e0 open regalloc: same walk and tests; the original keeps the tuple in edi, the operand in esi and the symbol in ebx with only the thread block and the pass count spilled, ours holds the tuple in ebx and spills the symbol and the dummy register's address as well; the loop top is also placed after the next-link in the original
+// GetIndex does not touch ECX; the whole-program link lets callers reuse `this` after the call.
+__declspec(noinline) int TupleType::GetIndex() const
+{
+    return bits;
+}
+
+__forceinline int TupleType::CanEnreg() const
+{
+    int index = GetIndex();
+    if (TyMdCanEnReg(*this) == 1)
+        return 1;
+    return g_10002820[index];
+}
+
+// @ 0x100de7e0 forced 0,24,25,1,2,4,5,8,23,6,7~,9,11,12,15,16,17,18,19,20,21,22,13,14~,26,10,3; reg t361 ebx
 void __fastcall GrgIdentifyCandidates(tagFUNC *func)
 {
-    tagTHREADSTATE *ts = &tls_0;
-    ts->field_df40 = ts->noreg;
+    tls_0.field_df40 = tls_0.noreg;
     for (Tuple *t = func->blocks->head->first; t; t = t->next) {
         if (!(t->flags & 1))
             continue;
@@ -93,18 +116,16 @@ void __fastcall GrgIdentifyCandidates(tagFUNC *func)
                 op = t->dst;
                 if (!op)
                     break;
-                continue;
             }
-            if (op->kind == 2 && !(t->kind == 0xe && op == t->src) && !(op->flags2 & 0x100)) {
+            if (op->kind == 2 && !(t->kind == 0xe && op == t->src)) {
                 tagOPSYM *sym = op->sym;
-                if (sym->info->field_4 != 0 || (sym->kind == 3 && sym->field_18 == 0)) {
-                    int index = op->type.GetIndex();
-                    if ((TyMdCanEnReg(op->type) == 1 || g_10002820[index] != 0)
-                        && sym->kind != 0xa && !ts->field_123f4 && ts->field_dcf4 && !FWvmSafe) {
-                        Tuple::SetKind(op, 1);
-                        op->opcode = 0x4fb;
-                        op->field_28 = ts->noreg;
-                    }
+                if (!(op->flags2 & 0x100)
+                    && (sym->info->field_4 != 0 || (sym->kind == 3 && sym->field_18 == 0))
+                    && op->type.CanEnreg()
+                    && sym->kind != 0xa && !tls_0.field_123f4 && tls_0.field_dcf4 && !FWvmSafe.value) {
+                    Tuple::SetKind(op, 1);
+                    op->opcode = 0x4fb;
+                    op->field_28 = tls_0.noreg;
                 }
             }
             op = op->next;

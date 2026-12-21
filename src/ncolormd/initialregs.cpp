@@ -30,97 +30,97 @@ extern void *g_1003d200;
 // (the original uses edi for the TLS base and esi for the result) and spills the width; 516 bytes against 443.
 tagBV * __fastcall NColMdGetInitialRegisters(TupleType type)
 {
-    unsigned base = (type.bits >> 12) & 0x1f;
-    tagBV **free = &tls_5e8;
-    tagBV *result = *free;
+    tagBV *result = tls_5e8;
     if (!result) {
         result = (tagBV *)getmem(8, 8);
     } else {
-        *free = *(tagBV **)result;
+        tls_5e8 = *(tagBV **)result;
         *(int *)result = 0;
     }
     *(unsigned char *)((char *)result + 4) = 8;
 
     tagBV *src;
-
-    if (base == 12) {
-        unsigned w = type.bits & 0xfff;
-        if (w == 4) {
+    switch ((int)((type.bits >> 12) & 0x1f)) {
+    case 1:
+    case 2:
+    case 3:
+    case 6:
+        switch (type.bits & 0xfff) {
+        case 1:
+            src = tls_1197c;
+            break;
+        case 2:
+            src = tls_11978;
+            break;
+        case 4:
+            src = tls_11974;
+            break;
+        case 8:
+            src = tls_11970;
+            break;
+        default:
+            assert(g_1003d200, 0x276);
+            src = tls_11990;
+            break;
+        }
+        break;
+    case 5:
+        if ((type.bits & 0xfff) == 4) {
+            src = tls_119ac;
+        } else if ((type.bits & 0xfff) == 8) {
+            src = tls_119b0;
+        } else {
+            assert(g_1003d200, 0x282);
+            src = tls_11990;
+        }
+        break;
+    case 12:
+        if ((type.bits & 0xfff) == 4) {
+            src = tls_11990;
+        } else if ((type.bits & 0xfff) == 8) {
+            src = tls_1198c;
+        } else if ((type.bits & 0xfff) == 16) {
+            src = tls_11988;
+        } else if ((type.bits & 0xfff) == 32) {
+            src = tls_11984;
+        } else {
+            assert(g_1003d200, 0x290);
+            src = tls_11990;
+        }
+        break;
+    case 13:
+        if ((type.bits & 0xfff) == 8) {
+            src = tls_119a4;
+        } else if ((type.bits & 0xfff) == 16) {
+            src = tls_119a0;
+        } else if ((type.bits & 0xfff) == 32) {
+            src = tls_11984;
+        } else {
             assert(g_1003d200, 0x29d);
             src = tls_11990;
-        } else if (w == 8) {
-            src = tls_11994;
-        } else if (w == 16) {
-            src = tls_11984;
-        } else if (w == 32) {
-            src = tls_11988;
-        } else {
-            src = tls_1198c;
         }
-    } else if (base > 12) {
-        if (base == 13) {
-            unsigned w = type.bits & 0xfff;
-            if (w == 8) {
-                assert(g_1003d200, 0x276);
-                src = tls_11990;
-            } else if (w == 16) {
-                src = tls_119a0;
-            } else {
-                src = tls_11998;
-            }
-        } else if (base == 14) {
-            unsigned w = type.bits & 0xfff;
-            if (w == 4) {
-                assert(g_1003d200, 0x282);
-                src = tls_11990;
-            } else if (w == 8) {
-                src = tls_11994;
-            } else if (w == 16) {
-                src = tls_11994;
-            } else {
-                assert(g_1003d200, 0x290);
-                src = tls_1198c;
-            }
-        } else {
-            assert(g_1003d200, 0x2af);
-            src = tls_119a4;
-        }
-    } else if (base <= 0) {
-        assert(g_1003d200, 0x2af);
-        src = tls_11980;
-    } else if (base > 3) {
-        if (base == 5) {
-            unsigned w = type.bits & 0xfff;
-            if (w == 4) {
-                assert(g_1003d200, 0x2ab);
-                src = tls_1199c;
-            } else if (w == 8) {
-                src = tls_119b0;
-            } else if (w == 16) {
-                src = tls_11988;
-            } else {
-                src = tls_1197c;
-            }
-        } else if (base == 6) {
-            src = tls_119ac;
-        } else {
-            assert(g_1003d200, 0x2af);
-            src = tls_119a4;
-        }
-    } else {
-        unsigned w = type.bits & 0xfff;
-        if (w == 1) {
-            src = tls_1197c;
-        } else if (w == 2) {
-            src = tls_11978;
-        } else if (w == 4) {
-            src = tls_11974;
-        } else if (w == 8) {
-            src = tls_11970;
-        } else {
-            assert(g_1003d200, 0x276);
+        break;
+    case 14:
+        if ((type.bits & 0xfff) == 4) {
             src = tls_1199c;
+        } else if ((type.bits & 0xfff) == 8) {
+            src = tls_11998;
+        } else if ((type.bits & 0xfff) == 16) {
+            src = tls_11994;
+        } else if ((type.bits & 0xfff) == 32) {
+            src = tls_11984;
+        } else {
+            assert(g_1003d200, 0x2ab);
+            src = tls_11990;
         }
+        break;
+    case 15:
+        src = tls_11980;
+        break;
+    default:
+        assert(g_1003d200, 0x2af);
+        src = tls_11990;
+        break;
     }
     SbvCopy(result, src);
     return result;

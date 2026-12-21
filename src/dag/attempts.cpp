@@ -55,42 +55,36 @@ struct DepPool {
     DepEdge *free;
 };
 typedef void (__fastcall *DepCallback)(DepNode *, DepNode *, DepEdge *, unsigned);
-struct TlsState {
-    char pad[0xda30];
-    DepPool *pools;
-    char pad2[0xda4c - 0xda34];
-    unsigned counter;
-    char pad3[4];
-    DepCallback callback;
-};
-extern __declspec(thread) TlsState *tls_da30;
+extern __declspec(thread) DepPool *tls_da30;
+extern __declspec(thread) unsigned tls_da4c;
+extern __declspec(thread) DepCallback tls_da54;
 
 // Allocate an edge from the pool and link it into both ends of the graph.
-// @ 0x100e4920 open type: the thread-local state layout is guessed - the pool pointer is at +0x20 of the object tls_da30 points to; getmem and callback paths are cold blocks.
+// @ 0x100e4920 forced 0,1,2,3,12,4,5,6,14,7,8,10,15,11,13/9; counts entry=1000 bi@13.0=0:0:0 bi@21.0=0:0:0 fill; speed off; frame align pad; order 6 8 < 9
 tagDAGEDGE *__fastcall DagMakeDep(tagDAGNODE *node, tagDAGNODE *on, unsigned mode)
 {
-    TlsState *state = tls_da30;
-    DepPool *pool = state->pools;
-    DepEdge *e = (DepEdge *)pool->free;
-    if (e)
+    DepPool *pool = tls_da30;
+    DepEdge *e = pool->free;
+    if (e) {
         pool->free = e->field_0;
-    else
+        e->field_0 = 0;
+        e->next = 0;
+    } else
         e = (DepEdge *)getmem(pool->pool, pool->size);
-    e->field_0 = 0;
-    e->next = 0;
     e->node = (DepNode *)node;
     e->on = (DepNode *)on;
     DepEdge *p = ((DepNode *)node)->succ;
+    DepEdge *next;
     if (p) {
-        while (p->field_0)
-            p = p->field_0;
+        while ((next = p->field_0) != 0)
+            p = next;
         p->field_0 = e;
     } else
         ((DepNode *)node)->succ = e;
     p = ((DepNode *)on)->pred;
     if (p) {
-        while (p->next)
-            p = p->next;
+        while ((next = p->next) != 0)
+            p = next;
         p->next = e;
     } else
         ((DepNode *)on)->pred = e;
@@ -99,10 +93,9 @@ tagDAGEDGE *__fastcall DagMakeDep(tagDAGNODE *node, tagDAGNODE *on, unsigned mod
     e->field_14 = 0;
     ((DepNode *)node)->field_26++;
     ((DepNode *)on)->field_24++;
-    state->counter++;
-    DepCallback cb = state->callback;
-    if (cb)
-        cb((DepNode *)node, (DepNode *)on, e, mode);
+    tls_da4c++;
+    if (tls_da54)
+        tls_da54((DepNode *)node, (DepNode *)on, e, mode);
     return (tagDAGEDGE *)e;
 }
 

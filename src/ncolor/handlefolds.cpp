@@ -1,5 +1,6 @@
+// build: ltcg
 // Handling the fold candidates of a lifetime.
-#include "fleet/ncolor_internal_s003.h"
+#include "tuple.h"
 
 struct tagSYM {
     char pad[0xc];
@@ -37,22 +38,34 @@ struct tagNCOLREGION {
 struct tagNCOLLIFETIME {
     char pad[8];
     tagNCOLREGION *regions;                         // 0x8
-    char pad2[0x14];
+    char pad2[0xc];
+    tagNCOLTUPNUMLIST *field_18;                    // 0x18
+    tagNCOLTUPNUMLIST *field_1c;                    // 0x1c
     tagBV *field_20;                                // 0x20
-    char pad3[0x28];
+    char pad3[0x1c];
+    unsigned field_40;                              // 0x40
+    char pad3b[8];
     unsigned flags;                                 // 0x4c
     char pad4[0xc];
 };
 
 struct tagNCOLUSEBENEFITS;
-extern __declspec(thread) tagNCOLLIFETIME *tls_f640;    // one per candidate
+
+// Defined here so that the members keep the original's offsets in this file's own link.
+struct AllocatorTls {
+    char pad_0[0xf640];
+    tagNCOLLIFETIME *candidates;                    // 0xf640
+    char pad_f644[0x10];
+    Tuple **tuples;                                 // 0xf654
+};
+__declspec(thread) AllocatorTls tls;
 
 char *getmem(unsigned pool, unsigned size);
 unsigned char SbvTestBit(tagBV *, unsigned long);
 void NColRemoveUse(tagNCOLLIFETIME *, unsigned);
 tagNCOLREGION *NColProcessCandidateRegion(tagNCOLLIFETIME *, tagNCOLREGION *, tagNCOLREGION *, tagNCOLUSEBENEFITS *, Tuple *, int);
 
-// @ 0x10199090 open 86% frame: 0x28 bytes of locals against 0x20: the original keeps the position in edx across NColRemoveUse, which the whole-program link knows leaves it alone; the blocks also stand in profile order
+// @ 0x10199090 forced 0,34,1,2,3,4,20,21,22,24,25,26,27,32,33,35,23,5,6,7,9,11,12,14,15,16,17,19,28,30,31,8,13,18,29/10; shrinkwrap off; slot _last$ -12; slot _position$ -8; slot _t$ -8
 void NColHandleFolds(tagNCOLLIFETIME *life)
 {
     tagNCOLREGION *prev = 0;
@@ -68,8 +81,8 @@ void NColHandleFolds(tagNCOLLIFETIME *life)
                     if (!folded) {
                         if (!region->defs) {
                             // Nothing defines the value here: the region itself becomes the folded one.
-                            region->flags = 0;
                             folded = region;
+                            region->flags = 0;
                             cur = prev;
                             if (prev)
                                 prev->next = region->next;
@@ -90,15 +103,13 @@ void NColHandleFolds(tagNCOLLIFETIME *life)
                     range->next = 0;
                     range->start = position;
                     range->end = position;
-                    if (position < folded->start)
-                        folded->start = position;
-                    if (position > folded->end)
-                        folded->end = position;
+                    folded->start = position < folded->start ? position : folded->start;
+                    folded->end = position > folded->end ? position : folded->end;
                     last = range;
                 } else {
-                    for (Tuple *t = tls_f654[position]->src; t; t = t->next)
+                    for (Tuple *t = tls.tuples[position]->src; t; t = t->next)
                         if (t->kind == KIND_REG)
-                            NColRemoveUse(&tls_f640[((tagSYM *)t->field_24)->home->candidate], position);
+                            NColRemoveUse(&tls.candidates[t->sym->home->candidate], position);
                 }
                 use = use->next;
             } while (use);
@@ -114,5 +125,32 @@ void NColHandleFolds(tagNCOLLIFETIME *life)
             }
         }
         prev = cur;
+    }
+}
+
+static void RemoveFromTupList(tagNCOLTUPNUMLIST **list, unsigned position)
+{
+    tagNCOLTUPNUMLIST *p;
+    while ((p = *list) != 0 && p->position != position)
+        list = &p->next;
+    *list = (*list)->next;
+}
+
+// Here for the link to see that edx is left alone across the call; the function itself is in ncolor/removeuse2.cpp.
+__declspec(noinline) void NColRemoveUse(tagNCOLLIFETIME *life, unsigned point)
+{
+    RemoveFromTupList(&life->field_18, point);
+    RemoveFromTupList(&life->field_1c, point);
+    if (point == life->field_40)
+        life->field_40 = life->field_1c->position;
+    for (tagNCOLREGION *r = life->regions; r; r = r->next) {
+        tagNCOLTUPRGN *range;
+        for (range = r->ranges; range; range = range->next)
+            if (point >= range->start && point <= range->end)
+                break;
+        if (range) {
+            RemoveFromTupList(&r->defs, point);
+            return;
+        }
     }
 }

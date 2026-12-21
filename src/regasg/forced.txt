@@ -1,0 +1,3 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+regasg/physuse.cpp  ?RegFindPhysRegUse@@YIHPAVTuple@@KPAPAV1@@Z  101e3a70  counts entry=0 fill bi@1.0=0:0:0; speed off
+regasg/conflict.cpp  ?RegFixConflict@@YIXPAVTuple@@K@Z  101e3b50  frame align pad; prio t436 last; reg t421 eax; reg t423 eax; order 11 21 < 23

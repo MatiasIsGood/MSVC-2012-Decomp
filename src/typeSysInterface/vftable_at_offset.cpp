@@ -96,7 +96,7 @@ int fprintf(struct _iobuf *, const char *, ...);
 namespace TypeSystem {
 
 
-// @ 0x10134390 layout
+// @ 0x10134390 forced 0,3,1,5,2,4; speed off
 Vftable *__fastcall VftableAtOffset(tagRICHTYPE *type, unsigned long offset)
 {
     for (Vftable *table = type->vftables; table; table = table->next) {
