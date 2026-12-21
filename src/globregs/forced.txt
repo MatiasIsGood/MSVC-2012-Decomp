@@ -6,6 +6,7 @@ globregs/create.cpp  ?CreateGlobregs@@YIXPAPAUtagSYM@@@Z  100e18c0  0,1,8,9,2,4,
 globregs/globregs.cpp  ?Globregs@@YIXPAUtagFUNC@@@Z  1016a6e0  0,1,2,3,4,21,6,8,9,10,22,11,12,13,15,16,17,18,19,20/5,7,14; counts entry=1000 fill bi@101.0=0:0:0; speed off
 globregs/killedlocal.cpp  ?GrgCollectEnterKilledLocal@@YIXPAUtagFUNC@@@Z  1016b6c0  0,7,1,6,2,5,3,4
 globregs/refprop.cpp  ?PropagateRefsUp@@YIXPAUtagLOOP@@@Z  1016b700  0,4,5,1,3,2; frame align on
+globregs/lousyloads.cpp  ?GrgAvoidLousyLoadsInLoops@@YIXPAUtagFUNC@@PAUtagLOOP@@@Z  1016b740  0,11,12,1,3,4,5,6,7,8,9,10,2; frame align on
 globregs/avoidairlocks.cpp  ?AvoidAirlocks@@YIXPAUtagFUNC@@@Z  1016b840  0,1,2,3,25,26,27,29,4,5,24,6,8,9,10,12,13,14,15,20,21,23,16,17,18,19,7,28,22/11
 globregs/shareexits.cpp  ?LoopSharesExits@@YIHPAUtagLOOP@@@Z  1016bbf0  0,9,10,13,1,4,5,6,7,2,3,8,11,12
 globregs/loopflow_forced.cpp  ?LoopTailsBadFlow@@YIHPAUtagLOOP@@@Z  1016bc30  0,7,8,1,2,6,3,4,5,9,11,12,10; reg _number$1 edi

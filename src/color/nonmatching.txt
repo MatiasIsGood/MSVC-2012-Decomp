@@ -4,7 +4,7 @@
 101b6cd0  open  92% regalloc: the compiler keeps the result in edi instead of a fifth local and merges repeated symbol-kind loads
 101b6f70  open  92% regalloc: constant 0xfff hoisted into edi over the definition chain walk
 101b7640  open  other: builds a chain of split globalregs with per-instruction gen/kill recomputation and liveness updates; source shape not yet found
-101b7860  open  other: spills a pseudo-register with a long sequence of liveness updates and block rewrites; source shape not yet found
+101b7860  open  93% regalloc: sym stays in edi across the split walk. The original reloads it from the frame and drops arguments 2 and 4 of ReplaceDstVolatile
 101b82a0  open  other: corrects dead bits by walking defs and clearing masks across the function; source shape not yet found
 101b8620  open  other: builds gen/kill sets by walking instructions and propagating globalreg masks; source shape not yet found
 101b8890  open  other: hard last-use flagging not reconstructed.

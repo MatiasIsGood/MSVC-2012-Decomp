@@ -9,6 +9,7 @@ ncolormd/regorder.cpp  ?NColMdGetRegOrder@@YIPBKPAUtagSYM@@@Z  1009e410  0,11,12
 ncolormd/subreg.cpp  ?NColMdGetSubreg@@YIPAUtagSYM@@PAVTuple@@PAU1@1@Z  100c67f0  0,2,3,1
 ncolormd/mdtransform.cpp  ?NColMdCanReplaceCandWithMemWithAlignment@@YIHPAVTuple@@PAUtagSYM@@H@Z  100cb8d0  0,2,1
 ncolormd/localize.cpp  ?LocalizeBVs@@YIXXZ  100d43d0  frame align pad
+ncolormd/adjust.cpp  ?NColMdAdjustPriority@@YIXPAPAUtagNCOLLIFETIME@@I@Z  10185150  0,19,1,2,6,3,5,4,7,8,9,10,12,13,14,15,16,18,11,17; cse L18 off; reg lists#1 eax; reg beforeFound#1 eax; reg beforeFound#3 eax; order 0 11 < 10
 ncolormd/availreg.cpp  ?NColMdClrAvailReg@@YIXK@Z  10197f00  0,1,2,3,4,7,8,9,6,5
 ncolormd/airlock.cpp  ?NColMdRequiresSingleSuccAirlock@@YIEPAUtagSYM@@PAUtagBLOCK@@@Z  1019dbe0  0,8,9,1,11,12,2,7/3,4,5,6,10
 ncolormd/mdtransform.cpp  ?NColMdLeaPref@@YIPAVTuple@@PAV1@@Z  101a3080  0,2,4,5,1,3

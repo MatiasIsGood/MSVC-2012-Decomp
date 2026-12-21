@@ -1,105 +1,141 @@
+// build: ltcg
 // Turn an immediate operand into a reference to a global register (globregs.obj).
-class Tuple;
-struct tagBV;
+struct tagSYM;
+enum tagMEMPOOL { DEFAULT_POOL = 0 };
 
-struct tagSYM {
-    char pad_0[0xc];
-    unsigned char kind;                         // 0xc
-    char pad_d[0x2b];
+class TupleType {
+public:
+    unsigned bits;
+    TupleType(const TupleType &other) : bits(other.bits) {}
+    unsigned short size() const { return bits & 0xfff; }
 };
 
-unsigned long __fastcall GrgImmedTupleHash(Tuple *t);
-void __fastcall GrgAddToImmedHashTable(Tuple *t);
-Tuple *__fastcall MakeReg(int opcode, Tuple *arg, void *sym);
-Tuple *__fastcall Copy(Tuple *t);
-void __fastcall Free(Tuple *t);
-Tuple *__fastcall ReplaceAndUnlinkSrc(Tuple *old, Tuple *replacement);
-int __fastcall get_kind(Tuple *t);
-void __fastcall MscRestrictAlign(unsigned long *value);
-char *__fastcall getmem(unsigned int size, unsigned int count);
-Tuple *__fastcall GrgNewGlobreg(void);
-
+// The Copy call takes a tagMEMPOOL. The generic tuple header declares an int.
 class Tuple {
 public:
-    void *vtable;                               // 0
-    Tuple *next;                                  // 4
-    int opcode;                                 // 8
-    unsigned char kind;                         // 0xc
-    unsigned char flags;                        // 0xd
-    char pad_e[0xe];
-    Tuple *field_1c;
-    Tuple *field_20;
-    unsigned short field_24_lo;                 // 0x24
-    char pad_26[2];
-    Tuple *field_28;                              // 0x28
-    void *field_2c;                             // 0x2c
-    Tuple *src;                                   // 0x30
-    Tuple *dst;                                   // 0x34
-    char pad_38[4];
-    void *field_3c;
-    char pad_40[0x10];
-    void *field_50;
+    void *vtable;
+    Tuple *next;
+    int opcode;
+    unsigned char kind;
+    char pad_d[3];
+    TupleType type;
+    char pad_14[0x10];
+    union { tagSYM *sym; unsigned field_24; };   // 0x24
+    __int64 immediate;                       // 0x28
+
+    unsigned char get_kind();
+    static Tuple *Copy(Tuple *, tagMEMPOOL);
+    static Tuple *MakeReg(unsigned long, TupleType, tagSYM *, tagSYM *);
+    static Tuple *ReplaceAndUnlinkSrc(Tuple *, Tuple *, Tuple *);
+    static void Free(Tuple *);
 };
 
-struct ImmedEntry {
-    ImmedEntry *next;                           // 0
-    Tuple *tuple;                                 // 4
+// The out-of-line accessor in tupleGetSet/operands.cpp allows LTCG to
+// keep a lookup pointer live across the call.
+__declspec(noinline) unsigned char Tuple::get_kind() { return kind; }
+
+struct ImmedInfo {
+    unsigned long index;
+    char pad_4[8];
+    tagSYM *globreg;
+    char pad_10[8];
 };
 
-struct ThreadStateA0 {
-    char pad_0[0xdfa0];
-    ImmedEntry *table[1];                       // 0xdfa0
+struct tagSYM {
+    TupleType type;
+    char pad_4[4];
+    unsigned char kind;
+    unsigned char flags;
+    char pad_a[2];
+    tagSYM *base;
+    char pad_10[0x14];
+    int size;                                // 0x24
+    char pad_28[4];
+    Tuple *value;                            // 0x2c
+    unsigned char alignment;
+    char pad_31[7];
+    ImmedInfo *info;                         // 0x38
+    char pad_3c[0x28];
 };
-extern __declspec(thread) ThreadStateA0 tls_a0;
 
-struct CountBuf {
-    unsigned long value;                        // 0
+struct tagIMMEDHASH {
+    tagIMMEDHASH *next;
+    tagSYM *sym;
+    char pad_8[0x20];
 };
 
-// @ 0x10188c00 open regalloc: the lookup, reuse and create paths follow the original, but the original keeps the new tuple in esi and the hash chain in edx; ours picks different registers and spills an extra local
-Tuple *__fastcall GrgRewriteImmedAsReg(Tuple *first, Tuple *second, unsigned long *count)
+extern __declspec(thread) tagIMMEDHASH *tls_dfa0[64];
+extern __declspec(thread) tagSYM tls_df34;    // dummy register
+
+unsigned GrgImmedTupleHash(Tuple *, tagSYM *);
+tagIMMEDHASH *GrgAddToImmedHashTable(tagSYM *, unsigned);
+tagSYM *GrgNewGlobreg(tagSYM *);
+unsigned char MscRestrictAlign(TupleType, unsigned char);
+char *getmem(unsigned pool, unsigned size);
+
+static __forceinline unsigned char EncodeAlignment(unsigned bytes)
 {
-    unsigned long hash = GrgImmedTupleHash(second);
-    ImmedEntry *entry = tls_a0.table[hash];
-    int kind = (int)second->kind;
-    while (entry) {
-        Tuple *candidate = entry->tuple;
-        Tuple *sym = (Tuple *)candidate->field_2c;
-        if (sym && sym->kind == (unsigned char)kind && get_kind(second) == 7 &&
-            sym->field_28 == second->field_28 && sym->field_2c == second->field_2c) {
-            candidate->flags |= 0x10;
-            unsigned short a = *(unsigned short *)candidate & 0xfff;
-            unsigned short b = *(unsigned short *)second & 0xfff;
-            if (a < b) {
-                Tuple *reg = MakeReg(0x4fb, second, (void *)((char *)&tls_a0 + 0xdf34));
-                Tuple *result = ReplaceAndUnlinkSrc(first, reg);
-                Free(second);
-                return result;
-            }
-        }
-        entry = entry->next;
+    unsigned log = 0;
+    while (bytes >>= 1)
+        ++log;
+    return (unsigned char)log + 1;
+}
+
+// @ 0x10188c00 open 94% regalloc: the lookup keeps the chain in edi and the value in edx, opposite to the original. The hash call also sets a spare argument and the fallback alignment loop stays hot.
+Tuple *GrgRewriteImmedAsReg(Tuple *instr, Tuple *src, unsigned long *count)
+{
+    unsigned hash = GrgImmedTupleHash(src, 0);
+    tagIMMEDHASH *entry;
+    tagSYM *sym;
+    Tuple *value;
+    entry = tls_dfa0[hash];
+    unsigned char kind = src->kind;
+    for (; entry; entry = entry->next) {
+        sym = entry->sym;
+        value = sym->value;
+        if (value->kind != kind)
+            continue;
+        unsigned char srcKind = src->get_kind();
+        if (srcKind == 7) {
+            if (value->immediate == src->immediate)
+                break;
+        } else if (srcKind == 3) {
+            if (value->sym == src->sym)
+                break;
+        } else if (value->field_24 == src->field_24)
+            break;
     }
 
-    Tuple *made = (Tuple *)getmem(0x64, 1);
-    made->kind = 0xd;
-    made->field_24_lo = *(unsigned short *)second;
-    made->field_2c = Copy(second);
-    made->field_1c = made;
-    made->opcode = 8;
-    made->field_3c = getmem(0x18, 0xf);
-    *(unsigned long *)made->field_3c = *count;
-    ++*count;
-    GrgAddToImmedHashTable(made);
-    tagSYM *sym = (tagSYM *)GrgNewGlobreg();
-    *(tagSYM **)made->field_3c = sym;
-    sym->kind = 0;
-    unsigned long align = *(unsigned short *)made;
-    MscRestrictAlign(&align);
-    made->flags = 0;
-    *(unsigned char *)((char *)made + 0x30) = (unsigned char)align;
+    if (entry) {
+        sym->flags |= 0x10;
+        if (sym->type.size() < src->type.size()) {
+            // A matching integer already has the same 64-bit payload.
+            if (value->kind == 7) {
+                value->immediate = src->immediate;
+            }
+            sym->type = src->type;
+        }
+    } else {
+        sym = (tagSYM *)getmem(DEFAULT_POOL, sizeof(tagSYM));
+        sym->kind = 13;
+        sym->type = src->type;
+        sym->value = Tuple::Copy(src, DEFAULT_POOL);
+        sym->base = sym;
+        sym->size = 8;
+        sym->info = (ImmedInfo *)getmem(15, sizeof(ImmedInfo));
+        unsigned long index = *count;
+        sym->info->index = index;
+        *count = index + 1;
+        GrgAddToImmedHashTable(sym, hash);
+        sym->info->globreg = GrgNewGlobreg(sym);
+        // Reading the size in the condition preserves the separate mask test.
+        unsigned size = sym->type.size();
+        unsigned char align = sym->type.size() ? EncodeAlignment(size * 2 - 1) : EncodeAlignment(8);
+        sym->alignment = MscRestrictAlign(sym->type, align);
+    }
 
-    Tuple *reg2 = MakeReg(0x4fb, second, made);
-    Tuple *result2 = ReplaceAndUnlinkSrc(first, reg2);
-    Free(second);
-    return result2;
+    Tuple *reg = Tuple::MakeReg(0x4fb, src->type, sym, &tls_df34);
+    Tuple *replacement = Tuple::ReplaceAndUnlinkSrc(instr, src, reg);
+    Tuple::Free(src);
+    return replacement;
 }

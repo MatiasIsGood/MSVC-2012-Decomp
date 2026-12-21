@@ -1,98 +1,97 @@
-// Creating a new global register, for the global-register pass.
-
-extern int tls_index;
-extern "C" unsigned long __readfsdword(unsigned long offset);
-extern const unsigned int RegClass[];
-extern const unsigned __int64 BIT_masks[];
-extern const unsigned int g_100013b4[];
-
-struct tagSYM;
-struct BitVec {
-    unsigned int base;                              // 0x0
-    unsigned int low;                               // 0x4
-    unsigned int high;                              // 0x8
-    BitVec *next;                                   // 0xc
+// Allocate or recycle a symbol and add its bit to the register class's sparse set.
+struct tagSYM {
+    unsigned type;                          // 0x00
+    tagSYM *source;                         // 0x04
+    unsigned char kind;
+    unsigned char flags;
+    char pad_a[2];
+    tagSYM *representative;                 // 0x0c
+    char pad_10[0x10];
+    unsigned number;                        // 0x20
+    char pad_24[0x10];
+    tagSYM *next;                           // 0x34
+    char pad_38[4];
+    tagSYM *canonical;                      // 0x3c
+    char pad_40[0x24];
 };
-struct GlobregSym {
-    unsigned int reg;                               // 0x0
-    GlobregSym *field_4;                            // 0x4
-    unsigned char byte_8;                           // 0x8
-    unsigned char flags_9;                          // 0x9
-    char pad_a[0x16];                               // 0xa
-    unsigned int number;                            // 0x20
-    char pad_24[0x10];                              // 0x24
-    GlobregSym *field_34;                           // 0x34
-    char pad_38[4];                                 // 0x38
-    GlobregSym *field_3c;                           // 0x3c
+struct tagSBV {
+    unsigned base;
+    unsigned low;
+    unsigned high;
+    tagSBV *next;
 };
+struct tagBV {
+    tagSBV *head;
+    signed char pool;
+};
+extern const int RegClass[];
+struct BitMask {
+    unsigned low, high;
+};
+extern const BitMask BIT_masks[];
 struct TlsState {
     char pad_0[0xca20];
-    GlobregSym *byNumber[0x3f0];                    // 0xca20
-    char pad_df00[0x20];
-    BitVec *byClass[0x20];                          // 0xdf00
-    char pad_df80[0x18];
-    GlobregSym *freeGlobreg;                        // 0xdf20
+    tagSYM *byNumber[1024];                    // 0xca20
+    char pad_da20[0x4e0];
+    tagBV *byClass[8];                         // 0xdf00
+    tagSYM *freeGlobreg;                       // 0xdf20
     char pad_df24[0x74];
-    unsigned int counter;                           // 0xdf98
+    unsigned counter;                          // 0xdf98
 };
+extern int tls_index;
+extern "C" unsigned long __readfsdword(unsigned long offset);
 
 char *__fastcall getmem(unsigned pool, unsigned size);
-BitVec *__fastcall SbvAlloc(BitVec *head);
+tagSBV *__fastcall SbvAlloc(tagBV *set);
 
-__forceinline TlsState *getTls()
+static __forceinline void SetBit(tagBV *set, unsigned number)
 {
-    return ((TlsState **)__readfsdword(0x2c))[tls_index];
+    unsigned base = number & ~63u;
+    tagSBV **link = &set->head;
+    tagSBV *block = *link;
+    while (block) {
+        if (block->base >= base)
+            break;
+        link = &block->next;
+        block = *link;
+    }
+    if (!block || block->base != base) {
+        block = SbvAlloc(set);
+        block->base = base;
+        block->next = *link;
+        *link = block;
+    }
+    unsigned bit = number & 63;
+    block->low |= BIT_masks[bit].low;
+    block->high |= BIT_masks[bit].high;
 }
 
-// @ 0x10188eb0 open other: the original allocates a 0x28-byte symbol, keeps a free list at tls+0xdf20, numbers it from tls+0xdf98, finds the per-class bit vector at tls+0xdf00 and links it into tls+0xca20 by number; this build has those fields and calls but its saved registers, stack slots, loop shape and the two cold blocks differ, and the symbol it allocates is sized from getmem(0xf, 0x100)
+// @ 0x10188eb0 open 85% regalloc: one fewer spill, free-list load shared with the test and cold paths inline
 tagSYM *__fastcall GrgNewGlobreg(tagSYM *sym)
 {
-    GlobregSym *g = (GlobregSym *)sym;
-    if (g->field_3c)
-        g = g->field_3c;
-    TlsState *tls = getTls();
-    GlobregSym *node;
-    if (tls->freeGlobreg) {
+    if (sym->canonical)
+        sym = sym->canonical;
+    TlsState *tls = ((TlsState **)__readfsdword(0x2c))[tls_index];
+    tagSYM *node;
+    if (tls->freeGlobreg != 0) {
         node = tls->freeGlobreg;
-        tls->freeGlobreg = node->field_34;
+        tls->freeGlobreg = node->next;
     } else {
-        node = (GlobregSym *)getmem(0xf, 0x100);
+        node = (tagSYM *)getmem(0xf, sizeof(tagSYM));
         node->number = tls->counter;
-        tls->counter++;
-        node->flags_9 |= 1;
-        node->field_4 = g;
-        node->field_34 = node;
-        node->byte_8 = 2;
+        ++tls->counter;
     }
-    unsigned int number = node->number;
-    unsigned int regclass = RegClass[(g->reg >> 0xc) & 0x1f];
-    unsigned int base = number & 0xffffffc0;
-    BitVec *vec = tls->byClass[regclass];
-    BitVec **link = &vec;
-    while (*link) {
-        BitVec *v = *link;
-        if (v->base == base) {
-            unsigned int index = number & 0x3f;
-            v->low |= (unsigned int)BIT_masks[index];
-            v->high |= g_100013b4[index];
-            break;
-        }
-        if (v->base > base) {
-            BitVec *fresh = SbvAlloc(vec);
-            fresh->base = base;
-            fresh->next = *link;
-            *link = fresh;
-            break;
-        }
-        link = &v->next;
-    }
-    if (!vec) {
-        BitVec *fresh = SbvAlloc(vec);
-        fresh->base = base;
-        fresh->next = 0;
-        vec = fresh;
-    }
-    node->field_34 = tls->byNumber[number & 0x3ff];
-    tls->byNumber[number & 0x3ff] = node;
-    return (tagSYM *)node;
+    node->flags |= 1;
+    node->source = sym;
+    node->representative = node;
+    node->kind = 2;
+
+    unsigned number = node->number;
+    tagBV *set = tls->byClass[RegClass[(sym->type >> 12) & 31]];
+    SetBit(set, number);
+
+    unsigned bucket = node->number & 1023;
+    node->next = tls->byNumber[bucket];
+    tls->byNumber[bucket] = node;
+    return node;
 }
