@@ -78,8 +78,6 @@
 101d3270  open  other: not attempted yet
 101d33a0  open  other: not attempted yet
 101d3480  open  other: not attempted yet
-101d3580  open  other: the block/induction-variable rewrite sequence is not reproduced
 101d3980  open  other: not attempted yet
-101d3b10  open  other: the helper-call sequence for peeling/renaming is not reproduced
 101d3f30  open  other: not attempted yet
 101d4210  open  other: not attempted yet

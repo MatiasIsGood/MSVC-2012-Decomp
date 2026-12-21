@@ -52,3 +52,5 @@ lur/loops2.cpp  ?LurExitLabel@@YIPAVTuple@@PAUtagBLOCK@@@Z  101d2530  frame alig
 lur/loops3.cpp  ?LurInvariantDef@@YIHPAUtagLOOP@@PAVTuple@@@Z  101d2d10  0,1,8,9,2,4,5,6,3,7
 lur/preprocessdowhile.cpp  ?LurPreProcessDoWhile@@YIXPAUtagLOOP@@PAUtagBLOCK@@@Z  101d3220  frame align pad
 lur/simple.cpp  ?LurRenameBackEdgeTest@@YIXPAUtagLOOP@@PAVTuple@@1@Z  101d3370  frame align pad
+lur/doloop.cpp  ?LurTransformDoLoopWithOneIfIteration@@YIHPAUtagLOOP@@@Z  101d3580  reg src ecx; reg t998 esi; reg t1001 eax
+lur/unroll.cpp  ?LurUnrollWhileLoop@@YIXPAUtagLOOP@@PAUtagLUR@@PAUtagFUNC@@@Z  101d3b10  spill t808; csplit condition; slot backEdge -36; slot condition -40
