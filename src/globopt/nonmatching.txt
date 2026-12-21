@@ -19,7 +19,7 @@
 101565b0  open  91% frame: the original aligns its frame to 8 bytes (and esp, -8); then one dead load of tls_de44, registers and block order
 101568c0  open  schedule: 635 bytes with a deeply nested chain walk and two interleaved leaf comparisons; the original tests kind bits with 1 << kind & 6 and keeps the chain pointer and availability flag in registers across calls, while this compiler recomputes them and splits the cold paths differently; the profile block placement is not reproducible without PGO
 10156b40  open  regalloc: 497 bytes against 473; the original keeps b in edi and the chain in ebx and reuses [ebp-4] for base type/index/hash symbol, while this compiler puts b in ebx, the chain in edi and spills the type into the dead argument slot [ebp+8]; it also places the EquivType check in a cold block, a profile placement we cannot reproduce without PGO
-10156d20  open  72% regalloc: counts entry=1000 bi@5.0=0:0:0 fill and speed off recover the loop head, but the low node word loads separately instead of folding into and ecx,[edx+4]
+10156d20  open  83%
 10156da0  open  layout: the original moves the branch-conversion and symbol-definition paths into the cold area; this build keeps them inline and allocates the temporaries in different registers
 10156f10  open  other: the build reloads the destination block through a different register and merges the two "no dominators" paths
 10157000  open  other: the compiler uses a different register for the tuple list and places the cold dead-store path out of line
