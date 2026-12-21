@@ -63,14 +63,3 @@ unsigned long CorSigCompressData(unsigned long value, void *out)
     }
     return size;
 }
-
-// @ 0x100eeba0 open regalloc: the length check adds into eax rather than edi; forcing the sum to edi produces lea
-CorElementType IMetaPeekElementType(const unsigned char *sig, unsigned long length, unsigned long *offset)
-{
-    unsigned long type = 0;
-    *offset = IMetaSkipSigModifier(sig, length);
-    unsigned long size = CorSigUncompressData(sig + *offset, &type);
-    if (*offset + size > length)
-        assert(L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\imeta.cpp", 0x91a);
-    return (CorElementType)type;
-}
