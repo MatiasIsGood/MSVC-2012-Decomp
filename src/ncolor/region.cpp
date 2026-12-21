@@ -52,23 +52,6 @@ int NColHasComponents(Tuple *instr)
     return 0;
 }
 
-// @ 0x1009cbb0 open
-int NColMdGetRegClassIndexFromType(TupleType type)
-{
-    int base = type.BaseType(), index;
-    if (base <= 3)
-        index = 0;
-    else if (base == 5)
-        index = 2;
-    else if (base == 6)
-        index = 0;
-    else if (base > 14)
-        index = 2;
-    else
-        index = 1;
-    return index;
-}
-
 extern __declspec(thread) NCOLDDS tls_f6bc;           // the end of the list
 extern __declspec(thread) NCOLDDS *tls_f6cc;          // its first element
 
