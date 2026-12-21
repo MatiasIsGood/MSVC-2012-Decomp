@@ -1,4 +1,6 @@
-// LoptIsIrregularIV: does the symbol have an increment that is an add or a subtract of the wrong shape?
+// LoptIsIrregularIV: is the symbol an induction variable (some use adds or subtracts to it in the regular shape) that
+// also has an increment of another shape: a candidate that is not a subtract, or one whose operands do not match the
+// add's?
 #include "tuple.h"
 
 struct AddSubUse {
