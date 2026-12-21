@@ -12,6 +12,10 @@
 100e49e0  open  87% regalloc: the original's interval check ends with cmp/jl to the shared return-0 block and a separate xor/inc/jmp for true; this build merges the final result with setge, and spills where differently
 100e4ed0  open  regalloc: the original keeps the CSE table in edi and spills the TLS base, this build does the reverse
 100e50f0  open  regalloc: the same shape as the total test but the original shares the kind checks in a cold block; this build duplicates them and keeps the second symbol's block in ebx
+100dcfd0  open  94% regalloc: the build keeps other in ebx. The original reloads it into edx after each interference call and keeps the source cursor in ebx.
+100dd090  open  100% frame: the build saves end at -4 and writes at -8. The original reverses those slots and tests the destination cursor in ebx instead of eax.
+100e4610  open  86% regalloc: the build saves both blocks at entry and spills the first base. The original delays the second block load and the edi save until it needs the adjusted offsets.
+100e49e0  open  regalloc: the original's interval check ends with cmp/jl to the shared return-0 block and a separate xor/inc/jmp for true; this build merges the final result with setge, and spills where differently
 1012d2d0  open  layout: 36 of the original's bytes are in a cold area — the recursive `ItfGetInitValues`/`SbvOr` tail is moved away and needs its block placement proven with c2force, which is not available here. The lock is also held through a stack slot in the original while this build keeps it in a register, and the field_37 list walk has a different branch order.
 1013c400  open  regalloc: the original keeps the chain pointer in ecx and tests kind 3 then 2 in a cold block; this build uses edx and an inline je/cmp, 3 bytes larger
 101595f0  open  other: needs the compiler's register choices around the two operand walks

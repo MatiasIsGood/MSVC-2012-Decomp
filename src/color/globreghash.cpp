@@ -1,7 +1,34 @@
+// build: ltcg
 // The hash table of global registers of the old allocator (color.obj).
 #include <string.h>
 
-struct tagBV;
+// Sparse vector layout from bitvect/storage.h.
+typedef unsigned __int64 BitWord;
+#pragma pack(push, 4)
+struct tagSBV {
+    unsigned long firstBit;
+    BitWord bits;
+    tagSBV *next;
+};
+#pragma pack(pop)
+
+struct tagBV {
+    union {
+        BitWord *words;
+        tagSBV *head;
+        tagBV *nextFree;
+    };
+    int pool : 8;
+    unsigned bitCount : 24;
+};
+
+struct VectorPools {
+    tagSBV *first[47];
+    tagSBV *last[47];
+    tagBV *vectors[47];
+};
+extern __declspec(thread) VectorPools tls_450;
+
 struct tagSYM {
     char field_0[0x20];
     unsigned globalRegno;                               // 0x20
@@ -11,40 +38,65 @@ struct tagSYM {
     char field_38[0x2c];
 };                                                      // 0x64 bytes
 
-extern __declspec(thread) tagSYM *tls_ca20[0x400];      // hash table by global register number
-extern __declspec(thread) tagSYM *tls_da20;             // list of global registers
-extern __declspec(thread) tagSYM *tls_df20;             // free symbols
+struct ColorState {
+    char pad_0[0xca20];
+    tagSYM *hash[0x400];
+    tagSYM *uncolored;
+    char pad_da24[0xdf20 - 0xda24];
+    tagSYM *free;
+};
+__declspec(thread) ColorState tls;
 
 void __declspec(noreturn) __fastcall assert(const unsigned short *text, int line);
 tagSYM *__fastcall RemoveFromList(tagSYM *sym, tagSYM *list);
-void __fastcall SbvFreeList(tagBV *bv);
+// As in bitvect/storage.cpp, so LTCG sees which registers survive the call.
+__declspec(noinline) void __fastcall SbvFreeList(tagBV *bv)
+{
+    if (bv->head) {
+        int pool = bv->pool;
+        if (tls_450.first[pool])
+            tls_450.last[pool]->next = bv->head;
+        else
+            tls_450.first[pool] = bv->head;
+        for (tagSBV *node = bv->head; node; node = node->next) {
+            if (!node->next) {
+                tls_450.last[pool] = node;
+                break;
+            }
+        }
+        bv->head = 0;
+    }
+}
 void __fastcall BvFreePbv(tagBV *bv);
 extern const unsigned short g_100277b0[];
 
-// @ 0x10197a70 open regalloc: the original keeps the bit vector in ecx across SbvFreeList (a callee known not to write ecx, whole-program knowledge); we reload it from memory; the rare free path and the unlink loop are also placed differently
+// LTCG keeps the saved vector in ecx. The assertion and list removal paths are cold in the original.
+// @ 0x10197a70 layout
 void __fastcall ColRemoveGlobregFromHashTable(tagSYM *sym, int removeFromList)
 {
     unsigned regno = sym->globalRegno;
 
-    if (sym->livebv) {
-        SbvFreeList(sym->livebv);
-        BvFreePbv(sym->livebv);
+    tagBV *live = sym->livebv;
+    if (live) {
+        SbvFreeList(live);
+        BvFreePbv(live);
     }
-    if (removeFromList && tls_da20)
-        tls_da20 = RemoveFromList(sym, tls_da20);
+    if (removeFromList && tls.uncolored)
+        tls.uncolored = RemoveFromList(sym, tls.uncolored);
 
-    tagSYM **link = &tls_ca20[regno & 0x3ff];
-    while (*link != 0) {
+    tagSYM **link = &tls.hash[regno & 0x3ff];
+    for (;;) {
+        if (!*link)
+            assert(g_100277b0, 0x1b06);
         if (*link == sym) {
             *link = sym->classNext;
             unsigned saved = sym->globalRegno;
             memset(sym, 0, sizeof(tagSYM));
-            sym->classNext = tls_df20;
-            tls_df20 = sym;
+            sym->classNext = tls.free;
+            tls.free = sym;
             sym->globalRegno = saved;
             return;
         }
         link = &(*link)->classNext;
     }
-    assert(g_100277b0, 0x1b06);
 }
