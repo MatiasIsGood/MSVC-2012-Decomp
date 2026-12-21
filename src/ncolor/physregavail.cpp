@@ -272,8 +272,11 @@ static __forceinline int Covered(tagNCOLTUPRGN *range, tagNCOLTUPRGN *avail, tag
         }
         for (; avail->start <= end; avail = avail->next) {
             unsigned from = avail->start;
+            // Two tests, not one ||: the lower bound is checked before avail->end is loaded.
+            if (start < from)
+                return 0;
             unsigned to = avail->end;
-            if (start < from || end > to)
+            if (end > to)
                 return 0;
             if (start == from && life && !CanUseAtStart(from, reg, life))
                 return 0;
@@ -286,7 +289,7 @@ static __forceinline int Covered(tagNCOLTUPRGN *range, tagNCOLTUPRGN *avail, tag
     return 1;
 }
 
-// @ 0x1018f620 open 91% frame: every instruction but two jumps of the block order; the original has one stack slot more (0x14 against 0x10)
+// @ 0x1018f620 forced 0,27,28,30,31,1,2,3,4,5,25,7,8,9,10,11,12,13,15,16,23,26,6,17,18,19,20,21,22,14,29,24; frame align pad
 int NColDetermineCovered(tagNCOLTUPRGN *range, tagNCOLTUPRGN *avail, tagNCOLLIFETIME *life, tagSYM *reg)
 {
     return Covered(range, avail, life, reg);
