@@ -62,10 +62,11 @@ struct RegisterEntry {
 extern __declspec(thread) RegisterEntry *tls_113f4;
 extern __declspec(thread) tagUWLIST tls_119fc[];
 
-// @ 0x10198520 open schedule: the build reads the register encoding before computing the bank offset and keeps the TLS base in edi
+// @ 0x10198520 exact
 tagUWLIST *UWGetSaveItem(unsigned long reg)
 {
     unsigned index = reg > 16 ? 16 : 0;
+    __assume(index <= 16); // Keep the bank selection ahead of the encoding lookup.
     index += tls_113f4[reg].encoding;
     return tls_119fc + index;
 }

@@ -122,17 +122,21 @@ bool DataDependence::DD_LoopNotCanonical(Tuple *loop)
     return false;
 }
 
-// @ 0x100edbd0 open regalloc: the build keeps the doubled level in edi rather than reusing ecx after testing distance
+// @ 0x100edbd0 open 93% schedule: layout 0,2,5,6,1,3,4 with mask in edx and bits in eax still materializes 3 before the branches instead of popping it on each path.
 void DataDependence::DD_SetSepDirection(int distance, DVLIST *list, int level)
 {
     unsigned *directions = list->directions;
-    int shift = 2 * level;
-    if (distance > 0)
-        *directions = (*directions & ~(3u << shift)) | (1u << shift);
-    else if (distance < 0)
-        *directions = (*directions & ~(3u << shift)) | (2u << shift);
-    else
-        *directions = (*directions & ~(3u << shift)) | (3u << shift);
+    unsigned mask, bits;
+    if (distance > 0) {
+        mask = 3u << (2 * level);
+        bits = 1u << (2 * level);
+    } else if (distance < 0) {
+        mask = 3u << (2 * level);
+        bits = 2u << (2 * level);
+    } else {
+        bits = mask = 3u << (2 * level);
+    }
+    *directions = (*directions & ~mask) | bits;
 }
 
 // @ 0x100eaea0 forced 0,2,3/1; prio level first

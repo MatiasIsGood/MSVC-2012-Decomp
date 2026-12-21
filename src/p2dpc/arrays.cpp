@@ -1,10 +1,23 @@
-#include "fleet/p2dpc_s016.h"
+#include "fleet/tuple_s015.h"
 
-// @ 0x1022f9c0 open schedule: the original uses idiv with a pushed constant; the build strength-reduces division by 4
+struct tagSYM {
+    char pad[0xc];
+    tagSYM *name;
+    char field_10[0x18];
+    int size;
+};
+
+class DPCCodeEmitter {
+protected:
+    void GenArrayUse(tagSYM *, unsigned, int);
+    void GenDoubleUse(Tuple *, int);
+};
+
+// @ 0x1022f9c0 forced counts entry=1 fill; speed off
 void DPCCodeEmitter::GenDoubleUse(Tuple *t, int isSigned)
 {
     tagSYM *sym = (tagSYM *)t->field_24;
-    Tuple *name = sym->name;
+    tagSYM *name = sym->name;
     int count = sym->size / 4;
     if (isSigned == 0)
         count++;

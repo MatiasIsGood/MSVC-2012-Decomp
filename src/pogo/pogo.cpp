@@ -256,14 +256,18 @@ void __fastcall PogoLoptBlockMoveInit(Tuple *a, Tuple *b, __int64 count, tagLOOP
         tls_10754 = 1;
 }
 
-// @ 0x10205800 open schedule: field_10 test emitted as mov/test instead of cmp, and operand loads reordered
+// @ 0x10205800 forced shrinkwrap off
 void __fastcall PogoPlaceLoopScaleProbes(tagLOOP *loop)
 {
-    if (loop->field_10 == 0) {
-        Tuple *b = (Tuple *)loop->field_18->field_20->field_4;
-        if (b->kind == KIND_LABEL)
-            PogoPlaceScaleProbes(loop->field_c->field_20->field_18, b);
-    }
+    tagPogoOwner *owner = (tagPogoOwner *)loop->field_10;
+    if (!owner)
+        owner = loop->field_c;
+    Tuple *a = owner->field_20->field_18;
+    Tuple *b = (Tuple *)loop->field_18->field_20;
+    Tuple *next = b->next;
+    if (next->kind == KIND_LABEL)
+        b = next;
+    PogoPlaceScaleProbes(a, b);
 }
 
 // @ 0x102076e0 forced prio notTaken first; reg notTaken ecx

@@ -38,7 +38,6 @@
 102055c0  open  other: the original uses lea ecx,[ecx+0x50] for the nested this, the build uses add ecx,0x50
 10205650  open  other: needs the Pogo database imports and tagMOD fields; not reconstructed
 10205750  open  other: needs PogoDb* imports and the override struct; not reconstructed
-10205800  open  schedule: field_10 test emitted as mov/test instead of cmp, and operand loads reordered
 10205870  open  other: not yet reconstructed byte-exact; the per-tuple probe sequence still differs
 10205ab0  open  other: places path probes over a function; not reconstructed
 10205bd0  open  other: needs probe scale tuple fields; not reconstructed
