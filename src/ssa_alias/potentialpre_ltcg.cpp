@@ -31,6 +31,12 @@ __declspec(noinline) void Tuple::set_ssa_DefNo(unsigned value)
     field_14 = (field_14 & 3) | (value << 2);
 }
 
+// Keep the link from folding value == 0 into set_ssa_DefNo.
+void set_ssa_DefNo_elsewhere(Tuple *t, unsigned value)
+{
+    t->set_ssa_DefNo(value);
+}
+
 // @ 0x1008ee20 open 89% other: registers right (t1 stays in ecx); left: this file's only calls of set_ssa_DefNo pass 0, so the link drops the constant argument (push ecx, the original push 0), and the loop test sits at the bottom (block order)
 void __fastcall SsaPotentialPRE(Tuple *t1, Tuple *t2)
 {
