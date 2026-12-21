@@ -3,4 +3,5 @@ ReachingName/state.cpp  ?AnalyzeNamingDefAndCollectDefRanges@ReachingNameAnalyze
 ReachingName/state.cpp  ?CollectAliasedSymDefs@ReachingNameAnalyzer@ReachingName@@AAEXPAUtagSYM@@I@Z  101e0e90  frame align pad
 ReachingName/state.cpp  ?ComputeReachingNamingDefs@ReachingNameAnalyzer@ReachingName@@IAEXXZ  101e1200  frame align pad
 ReachingName/state.cpp  ?EnumerateRegisterAndNamedDefinitions@ReachingNameAnalyzer@ReachingName@@AAEIXZ  101e1470  frame align pad; conv ?EnumerateOneDefinition@ReachingNameAnalyzer@ReachingName@@AAEIPAVTuple@@I@Z dead=0
+ReachingName/getmustownership.cpp  ?GetMustOwnership@ReachingNameAnalyzer@ReachingName@@AAEXXZ  101e16c0  frame align pad
 ReachingName/state.cpp  ?RecordOneGen@ReachingNameAnalyzer@ReachingName@@IAEXPAVTuple@@0PAUtagSYM@@I@Z  101e19e0  swap 20; swap 22; swap 28

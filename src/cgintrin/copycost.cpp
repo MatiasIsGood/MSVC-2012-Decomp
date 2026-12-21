@@ -5,9 +5,13 @@ extern "C" void _ReadWriteBarrier();
 extern __declspec(thread) int tls_dd08;
 int CgiAllUsesCompareWithZero(Tuple *, int, int *);
 
-// @ 0x101aecb0 open frame: even with /Oy- the constant return omits the original ebp frame
-int CgiGcpuMemcpyAlignedStringWorthIt(Tuple *, Tuple *[], int, unsigned __int64, int)
+// @ 0x101aecb0 exact
+int CgiGcpuMemcpyAlignedStringWorthIt(Tuple *, Tuple *[], int, unsigned __int64, int align)
 {
+    // Both call sites in CgiBestBlockIntrinExpansionMethod pass only the 5th argument (sub esp, 0xc);
+    // the original tested align in a compound guard before returning 0, keeping the /Oy- EBP frame.
+    if (!align || align < 4)
+        return 0;
     return 0;
 }
 

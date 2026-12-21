@@ -37,7 +37,6 @@
 10230460  open  other: opcode switch with string globals; exact method table not rebuilt
 102306f0  open  other: needs GenInterlockedMethodForInterface and the operand helpers
 10230c40  open  92% regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
-10230d10  open  100% schedule: shrinkwrap off restores all saves, but xor ebx,ebx stays after the field_24 load instead of preceding test al,6.
 10230f40  open  other: needs the math-memory prolog helper calls and opcode tests
 10231380  open  regalloc: original keeps this in edi and tuple in ebx; this build uses different registers.
 10231510  open  81% regalloc: whole body; with reg:_this$1=edi every instruction after the first block matches; original computes &text into ecx before the second Append and only caches esi at resourceName
@@ -53,10 +52,6 @@
 10233860  open  other: needs the double-use helper and the exact format string
 10233c10  open  regalloc: the original keeps the return buffer in ecx and esi across both branches, this build spills it to a saved register and tail-duplicates the epilogue
 10233c70  open  regalloc: the build uses a different stack frame and spills; the original keeps the string at ebp-0x1c
-102341d0  open  regalloc: original uses ecx/edx for the inline strlen loop; this build uses edx/eax. 90 bytes both, all else matches.
-10234330  open  other: the original keeps idiv for the divide by 4, this compiler always strength-reduces it to shifts
-10234ac0  open  regalloc: the original keeps this in edi, a in edx, b in ecx, i in esi and factors a-b; the build assigns other registers
-102341a0  open  regalloc: the original keeps the opcode in edx, this build spills it to esi across both calls
 10234c90  open  other: large intrinsic switch with exact opcode constants
 10235510  open  schedule: original keeps this in edi and uses fs:[0x2c] TLS access inline; this build uses different registers.
 102356d0  open  other: needs the thread-local list walk and symbol flag updates

@@ -5,6 +5,7 @@ pogofg/pogo_s048.cpp  ?PogoFgFixLoopInversion@@YIXPAVTuple@@0@Z  1020b410
 pogofg/switch_counts.cpp  ?PogoFgGatherSwitchCounts@@YIXPAUtagBLOCK@@PAVTuple@@PAUtagPROBEINFO@@@Z  1020c280
 pogofg/pogo_s048.cpp  ?PogoFgGetCountBucket@@YIPAUtagPOGOCOUNTBUCKET@@PAPAU1@PAU1@_JPAH@Z  1020ce90
 pogofg/pogo_s048.cpp  ?PogoFgI64SplitBlock@@YIPAUtagBLOCK@@PAUtagFUNC@@PAU1@PAVTuple@@@Z  1020d180
+pogofg/mergeblockinternal.cpp  ?PogoFgMergeBlockInternal@@YIXPAUtagFUNC@@PAUtagBLOCK@@1H@Z  1020d520  ltcg
 pogofg/more.cpp  ?PogoFgRemoveRedundantExceptProbes@@YIXPAUtagFUNC@@@Z  1020e0a0
 pogofg/pogo_s048.cpp  ?PogoFgScaleCounts@@YIXPAUtagFUNC@@@Z  1020e2f0
 pogofg/more.cpp  ?PogoFgSetSegmentLoc@@YIXPAUtagFUNC@@@Z  1020e950

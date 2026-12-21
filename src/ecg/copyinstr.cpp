@@ -6,7 +6,7 @@ int __fastcall MscIsTupCopy(Tuple *t, int mode);
 
 // Whether the instruction copies a value to its destination. Anything else is referred to MscIsTupCopy, whose
 // second argument it never reads, so the tail jump passes edx through.
-// @ 0x101ae420 open 100% other: the tail call needs whole-program knowledge. The original ends in a tail jne to
+// @ 0x101ae420 forced conv ?MscIsTupCopy@@YIHPAVTuple@@H@Z dead=1
 // MscIsTupCopy passing no second argument (the callee never reads it, as the whole-program link sees); a one-file
 // build sets edx first, and with the callee's body in an ltcg file the jump targets the local copy. Forcing the
 // argument dead (conv) is byte-exact but never counts

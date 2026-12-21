@@ -20,9 +20,7 @@
 101f74e0  open  -
 101f75d0  open  -
 101f7790  open  regalloc: the original keeps the function in edi and the flags in edx
-101f79b0  open  layout: the original jumps to a shared exit, the compiler duplicates the tail
 101f7a50  open  regalloc: the original keeps abits in ecx and bbits in eax; compiler swaps them
-101f7aa0  open  frame: the original reserves a stack slot for the MakeSym argument
 101f7b20  open  other: the original needs the exact SSR descriptor layout
 101f7c10  open  -
 101f7e60  open  other: the original tests and merges bit vectors

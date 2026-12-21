@@ -4,4 +4,3 @@
 10135110  open  85% regalloc: LTCG with AddEllipsisParameter visible spills this as expected but loses the L2Symtab end relocation
 1013b180  open  97% regalloc: builder in esi instead of edi and the iterator save is delayed past the null check
 101b3f10  open  86% frame: layout 0,2,3,4/1 and frame align pad recover the locals but not the argument order (age at +8, signature at +0xc) or the separate cold return
-101b3fa0  open  other: the build turns the memcmp result into a boolean with neg/sbb/inc rather than test/sete
