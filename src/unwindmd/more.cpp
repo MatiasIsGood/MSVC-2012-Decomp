@@ -49,23 +49,21 @@ initil **__fastcall UWEmitLocBeforeTuple(initil **out, Tuple *t)
     return result;
 }
 
-// @ 0x10254520 open
-// schedule: the final compare in the original uses `cmp ecx,edx / jne / xor eax,eax / inc eax`;
-// ours uses `sete al`, two bytes shorter.
+// @ 0x10254520 forced 0,1,2,3,4,5,6,8,7,9,10,11,12; spill k1
 int __fastcall UWIsInitialPopRCXTuple(Tuple *a, Tuple *b)
 {
-    if (!(b->flags & 1) ||
-        b->opcode != 0x1d4 ||
-        b->dst->kind != 1 ||
-        !((Tuple *)b->dst->field_28) ||
-        *(unsigned char *)&((Tuple *)b->dst->field_28)->opcode != 1 ||
-        *(int *)((char *)((Tuple *)b->dst->field_28) + 0x20) != 2)
-        return 0;
-    while (!(a->flags & 1))
-        a = a->next;
-    while (a != b)
-        return 0;
-    return 1;
+    if ((b->flags & 1) &&
+        b->opcode == 0x1d4 &&
+        b->dst->kind == 1 &&
+        ((Tuple *)b->dst->field_28) &&
+        *(unsigned char *)&((Tuple *)b->dst->field_28)->opcode == 1 &&
+        *(int *)((char *)((Tuple *)b->dst->field_28) + 0x20) == 2) {
+        while (!(a->flags & 1))
+            a = a->next;
+        if (a == b)
+            return 1;
+    }
+    return 0;
 }
 
 struct tagUWLIST { int field_0; unsigned char field_4; unsigned char field_5; char pad[6]; tagUWLIST *field_c; };
@@ -84,7 +82,7 @@ tagUWLIST *__fastcall UWBuildEpilogUnwindOpList(tagFUNC *f, tagWRAPRGN *w,
     return 0;
 }
 
-// @ 0x10254570 open
+// @ 0x10254570 forced frame align pad; order 0 9 < 13 < 10 < 14 < 15
 // frame: the original has an empty push ecx/pop ecx frame (no [ebp-4] access).
 // Any local we add either disappears or emits a store and a `leave`.
 tagUWLIST *__fastcall UWMakeEpilogUnwindOp(tagUWLIST *prev, unsigned char b, unsigned char a)

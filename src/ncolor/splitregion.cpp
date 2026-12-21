@@ -2,8 +2,8 @@
 char *__fastcall getmem(unsigned pool, unsigned size);
 
 // Lists kept backwards: each node is {next, tup number}.
-struct NumNode {
-    NumNode *next;                                  // 0x0
+struct tagNCOLTUPNUMLIST {
+    tagNCOLTUPNUMLIST *next;                        // 0x0
     unsigned num;                                   // 0x4
 };
 
@@ -20,108 +20,92 @@ struct tagNCOLREGION {
     void *field_8;                                  // 0x8
     void *field_c;                                  // 0xc
     tagNCOLTUPRGN *ranges;                          // 0x10
-    NumNode *field_14;                              // 0x14
-    NumNode *field_18;                              // 0x18
-    int pad[3];                                     // 0x1c..0x27
+    tagNCOLTUPNUMLIST *field_14;                    // 0x14
+    tagNCOLTUPNUMLIST *field_18;                    // 0x18
+    int pad[2];                                     // 0x1c..0x23
     unsigned lo;                                    // 0x24
     unsigned hi;                                    // 0x28
 };
 
-NumNode *NColReverseTupNumList(NumNode *);
+tagNCOLTUPNUMLIST *NColReverseTupNumList(tagNCOLTUPNUMLIST *);
 
-// @ 0x10222880 open regalloc: the original keeps pos in eax, the range in ecx and the list tail at [ebp-0x14]; the build spreads them across other registers and a smaller frame
+// @ 0x10222880 open 100% regalloc: 407B exact size, 13 bytes differ at +8e where local spill reload swaps eax and ebx for &r->start and r->start
 tagNCOLREGION *NColSplitRegion(tagNCOLREGION *a, unsigned pos)
 {
     tagNCOLREGION *res = (tagNCOLREGION *)getmem(8, 0x40);
     tagNCOLTUPRGN *tail = 0;
     tagNCOLTUPRGN *r = a->ranges;
-    if (r) {
-        tagNCOLTUPRGN *next;
-        do {
-            next = r->next;
-            if (r->end >= pos) {
-                if (r->start >= pos) {
-                    // whole run moves to the new region
-                    if (r->prev)
-                        r->prev->next = next;
-                    else
-                        a->ranges = next;
-                    if (next)
-                        next->prev = r->prev;
-                } else {
-                    // the run straddles pos: split it
-                    tagNCOLTUPRGN *n = (tagNCOLTUPRGN *)getmem(8, 0x10);
-                    unsigned *pend = &r->end;
-                    unsigned *pstart = &r->start;
-                    n->start = *pstart > pos ? *pstart : pos;
-                    n->end = *pend > pos ? *pend : pos;
-                    unsigned before = pos - 1;
-                    if (*pstart > before) *pstart = before;
-                    if (*pend > before) *pend = before;
-                    r = n;
-                }
-                // append r to the new region's list
-                r->next = 0;
-                if (tail) {
-                    r->prev = tail;
-                    tail->next = r;
-                } else {
-                    res->ranges = r;
-                    r->prev = 0;
-                }
-                tail = r;
+    while (r) {
+        tagNCOLTUPRGN *next = r->next;
+        if (r->end >= pos) {
+            if (r->start >= pos) {
+                // whole run moves to the new region
+                if (!r->prev)
+                    a->ranges = next;
+                else
+                    r->prev->next = next;
+                if (next)
+                    next->prev = r->prev;
+            } else {
+                // the run straddles pos: split it
+                tagNCOLTUPRGN *n = (tagNCOLTUPRGN *)getmem(8, 0x10);
+                n->start = r->start > pos ? r->start : pos;
+                n->end = r->end > pos ? r->end : pos;
+                unsigned before = pos - 1;
+                r->start = r->start < before ? r->start : before;
+                r->end = r->end < before ? r->end : before;
+                r = n;
             }
-        } while ((r = next) != 0);
+            // append r to the new region's list
+            if (!tail) {
+                res->ranges = r;
+                r->prev = 0;
+            } else {
+                r->prev = tail;
+                tail->next = r;
+            }
+            r->next = 0;
+            tail = r;
+        }
+        r = next;
     }
 
     // The field_14 and field_18 lists are kept backwards; reverse, then split.
-    NumNode *l14 = NColReverseTupNumList(a->field_14);
-    NumNode *l18 = NColReverseTupNumList(a->field_18);
+    tagNCOLTUPNUMLIST *l14 = NColReverseTupNumList(a->field_14);
     a->field_14 = 0;
+    tagNCOLTUPNUMLIST *l18 = NColReverseTupNumList(a->field_18);
     a->field_18 = 0;
     a->lo = 0;
     a->hi = 0;
     res->lo = 0;
     res->hi = 0;
 
-    NumNode *q = l14;
-    while (q) {
-        NumNode *next = q->next;
+    for (tagNCOLTUPNUMLIST *q = l14; q; ) {
+        tagNCOLTUPNUMLIST *next = q->next;
         unsigned num = q->num;
-        if (num >= pos) {
-            // move q to the new region's field_14 list
-            q->next = res->field_14;
-            if (res->hi == 0 || num > res->hi) res->hi = num;
-            if (res->lo == 0 || num < res->lo) res->lo = num;
-            res->field_14 = q;
-        } else {
-            q->next = a->field_14;
-            if (a->hi == 0 || num > a->hi) a->hi = num;
-            if (a->lo == 0 || num < a->lo) a->lo = num;
-            a->field_14 = q;
-        }
+        tagNCOLREGION *dst = num >= pos ? res : a;
+        q->next = dst->field_14;
+        dst->field_14 = q;
+        dst->lo = num;
+        if (dst->hi == 0)
+            dst->hi = num;
         q = next;
     }
 
-    NumNode *p = l18;
-    while (p) {
-        NumNode *next = p->next;
+    for (tagNCOLTUPNUMLIST *p = l18; p; ) {
+        tagNCOLTUPNUMLIST *next = p->next;
         unsigned num = p->num;
-        if (num >= pos) {
-            p->next = res->field_18;
-            if (res->lo == 0 || num < res->lo) res->lo = num;
-            if (res->hi == 0 || num > res->hi) res->hi = num;
-            res->field_18 = p;
-        } else {
-            p->next = a->field_18;
-            if (a->lo == 0 || num < a->lo) a->lo = num;
-            if (a->hi == 0 || num > a->hi) a->hi = num;
-            a->field_18 = p;
-        }
+        tagNCOLREGION *dst = num >= pos ? res : a;
+        p->next = dst->field_18;
+        dst->field_18 = p;
+        if (dst->lo == 0 || dst->lo > num)
+            dst->lo = num;
+        if (dst->hi < num)
+            dst->hi = num;
         p = next;
     }
 
-    // Link the new region after a in the tree.
+    // Link the new region after a in the list.
     res->field_0 = a->field_0;
     a->field_0 = res;
     return res;

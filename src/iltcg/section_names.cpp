@@ -75,7 +75,7 @@ int IltcgGetIndexFromSectionName(char *name)
     return suffix != 'p' ? 1 : 7;
 }
 
-// @ 0x100ff1d0 open 100% schedule: reloads the name and pushes size before storing the section offset
+// @ 0x100ff1d0 exact
 void IltcgProcessSection(RefPtr<objf::Section> &section, tagOBJMAPLIST *obj, unsigned char *base)
 {
     RefPtr<SimpleString> name;
@@ -87,6 +87,6 @@ void IltcgProcessSection(RefPtr<objf::Section> &section, tagOBJMAPLIST *obj, uns
     if (index >= 0) {
         obj->sizes[index] = size;
         obj->offsets[index] = data - base;
-        LtcgProcessSection(text, data, size);
     }
+    LtcgProcessSection(text, data, size);
 }

@@ -7,7 +7,7 @@ void __fastcall SsaSetContainingBlocks(tagFUNC *func);
 void __fastcall SsaClearContainingBlocks(tagFUNC *func);
 void __fastcall LurClearVisited(tagFUNC *func);
 int __fastcall LurClassifyNests(tagFUNC *func, tagLOOP *loop);
-void __fastcall LurEndUnroll(tagFUNC *func, tagLOOP *loop, int flag);
+void __fastcall LurEndUnroll(tagFUNC *func, int unused, int flag);
 void __fastcall LurInitUnroll(tagFUNC *func);
 int __fastcall LurUnrollNests(tagFUNC *func, tagLOOP *loop);
 
@@ -27,7 +27,7 @@ extern __declspec(thread) unsigned char tls_f0dc[0x100];
 extern __declspec(thread) unsigned char tls_f1dc[0x100];
 extern __declspec(thread) volatile int tls_dcbc;
 
-// @ 0x100866b0 open schedule: prologue and the 64-bit trip-count clamp match exactly; c2 merges the two memset stack cleanups into one `add esp,0x18` and reschedules the last call block
+// @ 0x100866b0 open 76% schedule: fixed LurEndUnroll(func, int, int) and moved SsaClearContainingBlocks into the else branch; with layout:0,5,7,6,8/1,2,3,4 + conv:LurEndUnroll=dead=1 only the merged memset `add esp, 0x18` (vs two `add esp, 0xc`) differs (272/275 bytes match)
 void __fastcall LurUnroll(tagFUNC *func)
 {
     tls_ed68 = 0;
@@ -49,10 +49,10 @@ void __fastcall LurUnroll(tagFUNC *func)
     if (LurClassifyNests(func, ((FuncLoops *)func)->loops)) {
         LurInitUnroll(func);
         LurUnrollNests(func, ((FuncLoops *)func)->loops);
-        LurEndUnroll(func, ((FuncLoops *)func)->loops, 1);
+        LurEndUnroll(func, 0, 1);
         tls_dcbc = 0;
     } else {
-        LurEndUnroll(func, ((FuncLoops *)func)->loops, 0);
+        LurEndUnroll(func, 0, 0);
+        SsaClearContainingBlocks(func);
     }
-    SsaClearContainingBlocks(func);
 }

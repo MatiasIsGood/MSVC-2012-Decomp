@@ -37,7 +37,7 @@ void set_ssa_DefNo_elsewhere(Tuple *t, unsigned value)
     t->set_ssa_DefNo(value);
 }
 
-// @ 0x1008ee20 open 89% other: registers right (t1 stays in ecx); left: this file's only calls of set_ssa_DefNo pass 0, so the link drops the constant argument (push ecx, the original push 0), and the loop test sits at the bottom (block order)
+// @ 0x1008ee20 forced 0,2,5,3,4,6,8,9,1,7
 void __fastcall SsaPotentialPRE(Tuple *t1, Tuple *t2)
 {
     if (t2->field_24_byte) {

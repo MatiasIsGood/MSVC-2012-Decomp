@@ -1,6 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 1004e850  open  91% other: NumberInstrsPerBlock gets this and MergeLifetimes gets func; the original omits this and pushes a dummy slot.
-1004e8f0  open  frame: the tree constructor takes the address of an empty allocator; the original only reserves its argument slot
 1004e970  open  regalloc: the original hoists 0x521 into ebx and repeats the comparison to select src or dst
 1008d5e0  open  95% other: the assignment-skip loop hoists 0x510 into eax instead of comparing an immediate.
 101e26e0  open  other: a 122-instruction tree rewrite with many conditionally taken branches; not reproduced

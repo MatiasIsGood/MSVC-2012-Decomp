@@ -34,7 +34,7 @@ void ModAddCorSig(tagSYMBOL *sym)
 }
 
 // Add the signature of `sym` to the table kept in `mod`.
-// @ 0x101d7160 open regalloc: cs2 goes in ecx (hoisted above the store of cs) and the native-branch temporaries use eax; the original swaps those choices.
+// @ 0x101d7160 forced reg t191 eax; reg t192 ecx; reg t193 ecx; reg t194 ecx
 void ModAddCorSigToMod(tagSYMBOL *sym, tagCORSIG *cs, tagCORSIG *cs2, tagMOD *mod)
 {
     if (!(sym->flags & 0x2000000))
@@ -52,8 +52,8 @@ void ModAddCorSigToMod(tagSYMBOL *sym, tagCORSIG *cs, tagCORSIG *cs2, tagMOD *mo
     } else {
         node = (tagCORSIG *)getmem(4, 0xc);
         node->field_8 = cs;
-        node->signatureIndex = sym->signatureIndex;
-        node->next = mod->corSigTable[index];
     }
+    node->signatureIndex = sym->signatureIndex;
+    node->next = mod->corSigTable[index];
     mod->corSigTable[index] = node;
 }

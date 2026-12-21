@@ -1,6 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100592b0  open  other: the build keeps the TLS base in a stack slot and uses different registers for the two inner walks
-1005b2e0  open  other: the original scans the reference ranges and the bit vectors of a symbol, then calls GoptFindCopyInitValue/GoptCanCopyValue; the range/bit tests and their register allocation differ
 10061080  open  78% regalloc: next occupies ebx throughout the inner loop; the original spills next at -0xc and reloads end into ebx, but forcing end there displaces next even before the loop
 100623b0  open  other: the compiler merges the two copy-opcode checks and keeps the sentinel in a different register
 100624b0  open  frame: the original aligns the stack to eight bytes and keeps the instruction and its operands in registers throughout; this build uses its own spills and cannot reproduce the cold-area layout
@@ -14,7 +13,6 @@
 1010c770  open  89% frame: 0x44 bytes against 0x4c, inLoop and isSingleDef kept in memory; the operand switches start with a test for < 2; profile block order
 1010d710  open  other: a 946-byte profile-driven function; the original keeps the list nodes in its TLS free pool and places the equivable/interference checks in a cold piece, and the rebuild of the use chain differs
 1010da20  open  regalloc: the original loads __tls_index into edx before fs:[2Ch] into eax; the build reverses the two loads
-10111310  open  schedule: the original pushes ebx before esi, tests 0x514 ahead of the interior-pointer call, and puts the 0x51c and TLS paths in a cold piece; ours places those blocks differently
 101119f0  open  89%
 10156070  open  layout: the original places the wide-string branch in the cold area and keeps the result in a different register
 10156380  open  other: the original carries the small-loop flag and the two block pointers in registers and tail-merges the two data-flow calls; this build uses a larger frame and reloads them
@@ -40,7 +38,6 @@
 10196680  open  other: the compiler here merges the second mask test and CSEs the s->sym load; the original keeps both
 10196ba0  open  94% schedule: layout 0,1,13,2,3,6,7,12,8,9,10,4,5,11 restores both base-type checks but swaps the size masks and emits mov al,1 instead of xor eax,eax / inc eax
 1019b170  open  schedule: the build stores t to a stack home before the first QuerySideEffectHelper call; the original does not
-1019fbc0  open  regalloc: the original copies list to edx and keeps l in eax, next in ecx (loading next before item); forcing reg:*=eax plus a block order comes within a few bytes, not exact
 101a2780  open  layout: the original moves the 0x12/0xdf opcode test into a cold block; the build keeps it inline
 101a29b0  open  frame: the original uses a 0x1c frame, saves t and more in it, and keeps the rewrite in a cold block; ours has no frame and inlines it
 101adad0  open  schedule: the original uses the profiled layout with the 8-, 16- and 64-bit rotate arms in the cold area and reuses ebx/esi for the two halves; this build keeps one switch and recomputes the halves

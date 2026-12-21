@@ -30,8 +30,6 @@
 101f80a0  open  -
 101f84c0  open  regalloc: the original keeps the overlay pointer in a callee-saved register
 101f8640  open  -
-101f8810  open  other: the original selects kinds 1-4 and an extra case for kind 6
-101f8870  open  other: the original tail-calls the symbol test for opcode 1 or 2
 101f88c0  open  other: the original walks the tuple list undoing address CSEs
 101f89b0  open  -
 101f8ca0  open  -

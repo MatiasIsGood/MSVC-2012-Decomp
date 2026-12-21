@@ -244,12 +244,6 @@ __declspec(noinline) int NColCandModifiedInLife(tagNCOLLIFETIME *a, tagNCOLLIFET
     return 0;
 }
 
-// The other caller of NColCandModifiedInLife, cut down to its call: without it ignoreLast would always be 1 and go away.
-int NColCanRecalc(tagNCOLLIFETIME *life, unsigned position)
-{
-    return !NColCandModifiedInLife(life, &tls.candidates[life->sym->candidate], position, 0);
-}
-
 // Is a read in the stretch from b's first position to its last? A read at the first position does not count when the
 // instruction there sets b without needing its old value.
 // @ 0x101ad5b0 forced 0,1,2,3,9,10,4,8,5,6,11,13,12,7~
@@ -270,7 +264,7 @@ __declspec(noinline) int NColCandUsedInLife(tagNCOLLIFETIME *a, tagNCOLLIFETIME 
     return 0;
 }
 
-// @ 0x1009ab40 open 95% regalloc: whole body; the thread block is kept in esi, the original has it in edx and [ebp-4], which moves the other
+// @ 0x1009ab40 forced 0,1,2,3,4,5,6,7,20,21,22,23,24,25,26,27,36,37,38,39,40,41,42,44,46,48,54,55,8,9,10,11,12,18,19,33,34,56,57,58,59,35,17,43,45,28,29,30,31,32,49,50,51,53,52/13,14,15,16,47; shrinkwrap off; reg t642#1 ebx; prio t644#1 38; recalc _homeSize off; reg _copy$1#2 ecx; reg _copy$1#3 ecx; corder tv629 < _def$1$3915
 // slots; and the original saves ebx, esi and edi before the count test, this build after it (docs/codegen.md, the profile).
 void NColSubsumption(unsigned count)
 {
@@ -311,18 +305,18 @@ void NColSubsumption(unsigned count)
             int homeSize = home->size;
             if (size == homeSize) {
                 if (home == src->sym && (!IsTemporary(to->sym) || IsTemporary(from->sym))) {
-                    keep = to;
                     gone = from;
+                    keep = to;
                 } else {
-                    keep = from;
                     gone = to;
+                    keep = from;
                 }
             } else if (size > homeSize) {
-                keep = to;
                 gone = from;
+                keep = to;
             } else {
-                keep = from;
                 gone = to;
+                keep = from;
             }
             NColRemoveFromTupList(&to->defs, position);
             NColRemoveFromTupList(&to->appears, position);
@@ -331,7 +325,8 @@ void NColSubsumption(unsigned count)
             NColCombineLifetimes(keep, gone);
             if (position == keep->firstAppear) {
                 keep->firstAppear = keep->appears->position;
-            } else if (position == keep->lastAppear) {
+            }
+            if (position == keep->lastAppear) {
                 unsigned last;
                 for (tagNCOLTUPNUMLIST *appear = keep->appears; appear; appear = appear->next)
                     last = appear->position;
@@ -343,4 +338,10 @@ void NColSubsumption(unsigned count)
             break;
         }
     }
+}
+
+// The other caller of NColCandModifiedInLife, cut down to its call: without it ignoreLast would always be 1 and go away.
+int NColCanRecalc(tagNCOLLIFETIME *life, unsigned position)
+{
+    return !NColCandModifiedInLife(life, &tls.candidates[life->sym->candidate], position, 0);
 }

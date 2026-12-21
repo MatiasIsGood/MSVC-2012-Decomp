@@ -16,3 +16,4 @@ main/startup.cpp  ?AddFunctionToEnclosingAggregateType@@YIXPAUtagSYMBOL@@PAUtagR
 main/list.cpp  ??$MscListUnlink@UtagMOD@@@@YIXPAUtagMOD@@PAPAU0@0@Z  101d42c0
 main/list.cpp  ??$MscListUnlink@UtagMOD@@@@YIXPAUtagMOD@@PAPAU0@@Z  101d42e0
 main/exception.cpp  ?GetDllName@@YIXPAU_EXCEPTION_POINTERS@@PAG@Z  101d4570
+main/dpc.cpp  ?ProcessDPCInvocation@@YIXPAUtagFUNC@@@Z  101d45a0

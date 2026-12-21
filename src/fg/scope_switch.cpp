@@ -25,10 +25,39 @@ struct tagSYM {
 };
 #pragma pack(pop)
 struct tagARC;
-extern __declspec(thread) unsigned tls_dcbc, tls_dcb0;
-extern __declspec(thread) long tls_dd48;
+__declspec(thread) struct ScopeTls {
+    char pad_0[0xdcb0];
+    unsigned dcb0;
+    char pad_b4[8];
+    unsigned dcbc;
+    char pad_c0[0x88];
+    long dd48;
+} tls_0;
 void SwMdLowerJumpTable(Tuple *, tagFUNC *);
-Tuple *FgGetNextScopeExit(Tuple **, long *, tagARC **, Tuple **);
+tagARC *FgFindScopeArc(void *, void *);
+
+// Non-escaping stand-in for FgGetNextScopeExit (0x101abaa0, same fg.obj): reads and writes
+// through its pointer parameters without escaping their addresses, so LTCG knows &scope
+// cannot alias jump->src->sym.
+__declspec(noinline) Tuple *FgGetNextScopeExit(Tuple **plabel, long *pscope, tagARC **parc, Tuple **pout)
+{
+    Tuple *cur = (*plabel)->next;
+    if (cur && cur->field_40 == *pscope) {
+        *plabel = cur->src;
+        *pscope = cur->field_3c;
+        if (pout)
+            *pout = cur;
+        if (parc)
+            *parc = FgFindScopeArc(cur, *plabel);
+    }
+    return cur;
+}
+
+// A second caller keeps all four parameters of FgGetNextScopeExit live in the LTCG link.
+Tuple *FgNextScopeExitCaller(Tuple **plabel, long *pscope, tagARC **parc, Tuple **pout)
+{
+    return FgGetNextScopeExit(plabel, pscope, parc, pout);
+}
 
 // @ 0x1011b380 open 88% regalloc: esi saved after empty graph check and reused as TLS base instead of edx
 void FgLowerSwitches(tagFUNC *function)
@@ -38,9 +67,9 @@ void FgLowerSwitches(tagFUNC *function)
     for (Tuple *t = function->graph->entry->first->next; t != end; t = next) {
         next = t->next;
         if (t->opcode == 0x550) {
-            tls_dcbc = t->line;
+            tls_0.dcbc = t->line;
             if (t->line)
-                tls_dcb0 = function->firstLine + t->line;
+                tls_0.dcb0 = function->firstLine + t->line;
             next = t->prev;
             SwMdLowerJumpTable(t, function);
         }
@@ -81,13 +110,13 @@ bool DataDependence::DD_SecondaryIVInializedProperly(Tuple *iv, Tuple *loop)
     return false;
 }
 
-// @ 0x101aba30 open 94% schedule: scope store precedes the source symbol load instead of following it
+// @ 0x101aba30 exact
 tagARC *FgGetScopeGotoArc(Tuple *jump)
 {
     tagARC *arc = 0;
     long scope = Tuple::FindPrevOpcode(jump, 0x578)->field_3c;
     Tuple *label = jump->src->sym->label;
-    while (scope != tls_dd48)
+    while (scope != tls_0.dd48)
         FgGetNextScopeExit(&label, &scope, &arc, 0);
     return arc;
 }

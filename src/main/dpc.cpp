@@ -1,7 +1,7 @@
 // DPC invocation helpers.
 struct tagFUNC;
-extern int AbortInProgress;
-void __fastcall ExitPass(int);
+extern volatile long AbortInProgress;
+extern "C" void __fastcall ExitPass(int);
 void __fastcall WriteHLSLByteCode(tagFUNC *);
 void __fastcall UseDwordAddressingMode(tagFUNC *);
 void __fastcall EmitHLSL(tagFUNC *);
@@ -38,22 +38,25 @@ void __fastcall EmitDPCInvocation(tagFUNC *func)
         PublishFrame((char *)frame + 0x50);
 }
 
-// @ 0x101d45a0 open schedule: the original compares AbortInProgress with je, the build with jne
+extern __declspec(thread) int tls_dcbc;
+extern __declspec(thread) int tls_dcf4;
+extern __declspec(thread) int tls_11598;
+
+// @ 0x101d45a0 exact
 void __fastcall ProcessDPCInvocation(tagFUNC *func)
 {
-    TlsState *st = &tls_0;
-    if (st->field_11598)
+    if (tls_11598)
         return;
-    if (st->field_dcf4) {
-        if (!AbortInProgress)
+    if (tls_dcf4) {
+        if (AbortInProgress)
             ExitPass(0x80);
-        st->field_dcbc = 0;
+        tls_dcbc = 0;
         UseDwordAddressingMode(func);
-        st->field_dcbc = 0;
-        if (!AbortInProgress)
-            ExitPass(0x80);
-        st->field_dcbc = 0;
-        EmitHLSL(func);
-        st->field_dcbc = 0;
+        tls_dcbc = 0;
     }
+    if (AbortInProgress)
+        ExitPass(0x80);
+    tls_dcbc = 0;
+    EmitHLSL(func);
+    tls_dcbc = 0;
 }

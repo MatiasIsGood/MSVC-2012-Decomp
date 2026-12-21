@@ -55,102 +55,99 @@ struct tagDAGGRAPH {
 };
 
 struct FuncUnit {
-    int avail;
-    char rest[8];               // 0xc bytes per functional unit
+    short field_0;
+    short field_2;
+    int field_4;
+    int avail;                  // 8: cycles until the unit is free
 };
 
-struct PairingHeuristics {
-    short field_0[4];
-    short field_8;
+struct SchedTls {
+    char field_0[0x848];
+    char *targetInfo;           // 0x848 (tls_850)
+    char field_84c[0x11414 - 0x84c];
+    Tuple *scheduledTail;       // 0x11414 (tls_1141c)
+    tagDAGNODE *readyHead;      // 0x11418 (tls_11420)
+    tagDAGNODE *readyTail;      // 0x1141c (tls_11424)
+    int readyCount;             // 0x11420 (tls_11428)
+    tagDAGNODE *selected[4];    // 0x11424 (tls_1142c)
+    tagDAGNODE *first;          // 0x11434 (tls_1143c)
+    tagDAGNODE *last;           // 0x11438 (tls_11440)
+    int issued;                 // 0x1143c (tls_11444)
+    int field_11440;            // 0x11440 (tls_11448)
+    int cycle;                  // 0x11444 (tls_1144c)
+    int beforeRegalloc;         // 0x11448 (tls_11450)
+    tagDAGNODE *lastIssued;     // 0x1144c (tls_11454)
+    char field_11450[0x11bf8 - 0x11450];
+    FuncUnit units[5];          // 0x11bf8 (tls_11c00; avail at tls_11c08)
+    short issueWidth;           // 0x11c34
+    short field_11c36;
+    short unitCount;            // 0x11c38 (tls_11c40)
 };
 
-extern __declspec(thread) int tls_11444;
-extern __declspec(thread) int tls_11448;
-extern __declspec(thread) tagDAGNODE *tls_1143c;
-extern __declspec(thread) tagDAGNODE *tls_11440;
-extern __declspec(thread) int tls_11454;
-extern __declspec(thread) int tls_11424;
-extern __declspec(thread) int tls_11428;
-extern __declspec(thread) tagDAGNODE *tls_11424_nodes[];
-extern __declspec(thread) tagDAGNODE *tls_11420;
-extern __declspec(thread) int tls_1144c;
-extern __declspec(thread) short tls_11c40;
-extern __declspec(thread) FuncUnit tls_11c08[];
-extern __declspec(thread) char *tls_850;
-extern __declspec(thread) Tuple *tls_1141c;
-extern __declspec(thread) PairingHeuristics *tls_1140c;
-extern __declspec(thread) int tls_11450;
+extern __declspec(thread) SchedTls tls_8;
 
 void __fastcall SchmdResetFuncUnit();
 void __fastcall SchAddToReadyList(tagDAGNODE *node);
 int __fastcall SchSelectInstrs(unsigned);
 int __fastcall SchmdDagThroughput(tagDAGNODE *node);
 
-// @ 0x100e5440 open layout: the original has 35 bytes in a cold area and its loop, the n>1 flag-clearing path and the two issue paths are placed by the profile; plain source puts them in one block and sizes differently (445 against 401 bytes)
+// @ 0x100e5440 forced 0,1,5,6,7,2,20,21,3,8,9,10,18,19,11,12,13,14,22,25,26,16,17~,27,28,29,30,31,4,15/23,24; counts entry=100000 fill L23#1=999/1; speed off; cse L21#5 off; reg _n ebx
 void __fastcall SchSchedGraph(tagDAGGRAPH *g)
 {
-    tls_11444 = 0;
-    tls_11448 = 0;
-    tls_1143c = g->first;
-    tls_11440 = g->last;
-    tls_11454 = 0;
+    tls_8.issued = 0;
+    tls_8.field_11440 = 0;
+    tls_8.first = g->first;
+    tls_8.last = g->last;
+    tls_8.lastIssued = 0;
     SchmdResetFuncUnit();
-    tls_11424 = 0;
-    tls_11420 = 0;
-    tls_11428 = 0;
-    tls_1143c->field_40 |= 0x10;
+    tls_8.readyTail = 0;
+    tls_8.readyHead = 0;
+    tls_8.readyCount = 0;
+    tls_8.first->field_40 |= 0x10;
 
     // Nodes that only depend on the graph's artificial start node are ready.
-    tagDAGEDGE *e = tls_1143c->predecessors;
-    while (e) {
-        tagDAGNODE *node = e->field_c;
-        if (--node->count_a == node->count_b)
-            SchAddToReadyList(node);
-        e = e->field_0;
+    for (tagDAGEDGE *e = tls_8.first->predecessors; e; e = e->field_0) {
+        --e->field_c->count_a;
+        if (e->field_c->count_a == e->field_c->count_b)
+            SchAddToReadyList(e->field_c);
     }
 
-    tls_1144c = 0;
-    while (tls_11420 && tls_11420 != tls_11440) {
-        int n = SchSelectInstrs(tls_1144c);
-        if (n <= 0) {
-            // No instruction could issue in this cycle: age every unit.
-            ++tls_1144c;
-            for (int u = 0; u < tls_11c40; ++u)
-                --tls_11c08[u].avail;
-            continue;
-        }
-
-        if (n > 1) {
-            // The selected group has already been issued by SchSelectInstrs;
-            // drop the bit that marks each node as a candidate.
-            for (int i = 2; n > 0; ++i, --n) {
-                Tuple *atom = tls_11424_nodes[i]->atom;
-                atom->flags &= ~4;
+    tls_8.cycle = 0;
+    while (tls_8.readyHead && tls_8.readyHead != tls_8.last) {
+        int n = SchSelectInstrs(tls_8.cycle);
+        if (n > 1 && n < 4) {
+            for (int i = 0; i < n; ++i) {
+                SchedTls *st = &tls_8;
+                __assume(st != 0);
+                st->selected[i]->atom->flags &= ~4;
             }
-            continue;
         }
+        for (int i = 0; i < n; ++i) {
+            SchedTls *st = &tls_8;
+            tagDAGNODE *node = st->selected[i];
+            Tuple *atom = node->atom;
+            st->scheduledTail->next = atom;
+            atom->prev = st->scheduledTail;
+            tls_8.scheduledTail = atom;
+            ++tls_8.issued;
 
-        // Fast path for a single selected node: append it and charge its unit.
-        tagDAGNODE *node = tls_11424_nodes[2];
-        Tuple *atom = node->atom;
-        tls_1141c->next = atom;
-        atom->prev = tls_1141c;
-        tls_1141c = atom;
-        ++tls_11444;
-
-        if ((unsigned)atom->opcode > 0 && (unsigned)atom->opcode < 0x4f5) {
-            int unit = node->func_unit;
-            if (tls_850[0x398] & 0x40) {
-                int tp = SchmdDagThroughput(node);
-                if (tp > tls_11c08[unit].avail)
-                    tls_11c08[unit].avail = tp;
-            } else {
-                if (tls_11c08[unit].avail < 0)
-                    tls_11c08[unit].avail = 0;
-                tls_11c08[unit].avail += node->field_3c;
+            if ((unsigned)node->atom->opcode < 0x4f5 && (unsigned)node->atom->opcode > 0) {
+                int unit = node->func_unit;
+                if (st->targetInfo[0x398] & 0x40) {
+                    int tp = SchmdDagThroughput(node);
+                    if (tp > st->units[unit].avail)
+                        st->units[unit].avail = tp;
+                } else {
+                    if (st->units[unit].avail < 0)
+                        st->units[unit].avail = 0;
+                    st->units[unit].avail += node->field_3c;
+                }
             }
-        } else {
-            tls_11c08[0].avail = 0;
+        }
+        ++tls_8.cycle;
+        for (int u = 0; u < tls_8.unitCount; ++u) {
+            SchedTls *st = &tls_8;
+            --st->units[u].avail;
         }
     }
 }

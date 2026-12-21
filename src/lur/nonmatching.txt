@@ -9,7 +9,7 @@
 1004ad50  open  other: needs the TLS hash layout and the profiled block order
 1004b070  open  other: the kind dispatch and the two invariant helpers are reproduced, but the rare-block layout and register choices differ
 1004b920  open  other: both the plain-instruction and intrinsic paths are reproduced; the argument setup differs
-100866b0  open  schedule: prologue and the 64-bit trip-count clamp match exactly; c2 merges the two memset stack cleanups into one `add esp,0x18` and reschedules the last call block
+100866b0  open  76% schedule: fixed LurEndUnroll(func, int, int) and moved SsaClearContainingBlocks into the else branch; with layout:0,5,7,6,8/1,2,3,4 + conv:LurEndUnroll=dead=1 only the merged memset `add esp, 0x18` (vs two `add esp, 0xc`) differs (272/275 bytes match)
 10086940  open  other: the guard and the per-tuple rewrite call are reproduced, but the TLS test and block order differ
 100869c0  open  other: needs the exact unroll-amount interface and the profiled block order
 10086ac0  open  other: the heuristic tree is reconstructed but its many
@@ -87,7 +87,6 @@
 101d3480  open  other: not attempted yet
 101d3580  open  other: the block/induction-variable rewrite sequence is not reproduced
 101d3980  open  other: not attempted yet
-101d3a20  open  other: not attempted yet
 101d3b10  open  other: the helper-call sequence for peeling/renaming is not reproduced
 101d3f30  open  other: not attempted yet
 101d4210  open  other: not attempted yet
