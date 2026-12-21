@@ -67,7 +67,7 @@
 101ac190  open  frame: the build pushes ecx instead of reserving 0xc and shares the two leaf walks
 101adfd0  open  regalloc: the instructions match, but the original reserves 12 bytes of frame and keeps b in edi
 101b1860  open  other: the TLS tables are cleared and the expression parsed, but the exact stores differ
-101b18f0  open  regalloc: the profiled build keeps t in EDI and the 1 constant in ESI and repeats the two-operand helper; our compiler picks ESI for t, EBX for 1, and a different switch epilogue
+101b18f0  open  92% regalloc: t in edi and layout 0,1,2,3,4,33,34,5/6 through 32 recover the hot switch; the cold shift seed stays in ebx and the byte test excludes esi
 101b1930  open  regalloc: original keeps the constant one in ebx across the calls; this build keeps it in edx and rematerialises it, with a frame and different instruction scheduling
 101d1c90  open  other: not attempted yet
 101d1d30  open  other: not attempted yet

@@ -5,10 +5,10 @@ struct tagSYMBOL;
 
 extern __declspec(thread) int tls_dc50;
 __declspec(noreturn) void __cdecl fatal(int code, ...);
-void __cdecl warning(int flags, unsigned code, ...);
+void __cdecl warning(unsigned flags, int code, ...);
 unsigned short *__fastcall SSGetUnameW(tagSYMBOL *);
 
-// @ 0x1010b900 open layout: the instructions match but the build inverts the overflow branch and keeps the error path inline while the original moves it to the cold area
+// @ 0x1010b900 forced 0,1,2,6,7/3,4,5
 int __fastcall FgNumberBlocksHelper(tagFLOWGRAPH *graph, tagSYMBOL *sym, int verbose)
 {
     int count = 0;

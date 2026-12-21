@@ -203,28 +203,27 @@ int __fastcall SsaOptLookupIndir(Tuple *t, int hash)
 
 tagOPTRENAME *__fastcall SsaGoptProbeTos(Tuple *t, tagBLOCK *block);
 
-// @ 0x101699b0 open layout: the original moves the tls_11468 branch to a cold piece and loads tls_index first
+// @ 0x101699b0 forced 0,5,1,2,3,6/4; reg index esi
 tagOPTRENAME *__fastcall SsaGoptProbeTos(Tuple *t, tagBLOCK *block)
 {
     Tuple *p = t->field_34;
     if (p->kind == 7) {
+        int index = p->field_28;
         if (t->flags & 8)
-            return (tagOPTRENAME *)tls_11460[p->field_28];
-        return (tagOPTRENAME *)tls_11468[p->field_28];
+            return (tagOPTRENAME *)tls_11460[index];
+        return (tagOPTRENAME *)tls_11468[index];
     }
     return SsaOptTos(SsaOptHshLeaf(p), p);
 }
 
 void __fastcall SsaOptPutPhiInTupleStream(Tuple *t, tagBLOCK *block, SSACLASS cls);
 
-// @ 0x101115e0 open regalloc: the original saves the block in esi and the tuple in edi, the build swaps them
+// @ 0x101115e0 forced 0,1,2,3,4,5,7,8/6
 void __fastcall SsaOptPutPhiInTupleStream(Tuple *t, tagBLOCK *block, SSACLASS cls)
 {
     Tuple *p = block->field_1c;
-    for (; p->kind != 0x19; p = p->next) {
-        if (p->kind != 0x1a || p == block->field_20)
-            break;
-    }
+    while ((p->kind == 0x19 || p->kind == 0x1a) && p != block->field_20)
+        p = p->next;
     Tuple::InsertBefore(p, t);
     block->field_18 |= 2;
     if (cls == SSACLASS_TWO) {

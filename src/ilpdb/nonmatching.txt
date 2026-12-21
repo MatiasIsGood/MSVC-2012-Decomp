@@ -1,3 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101edd70  open  regalloc: the original keeps the PDB pointer in edi and the data in ebx; the build reuses esi and puts data in edi
-101eddf0  open  schedule: the build duplicates the fatal call and its argument pushes where the original shares one path
