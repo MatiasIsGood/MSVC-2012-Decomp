@@ -1,6 +1,6 @@
 #include "decls.h"
 
-// @ 0x10088b20 open  layout: the original keeps the loop bound test at the top and shares a separate advance block, while this build rotates it to the bottom and fuses the increment with the test; the register choices differ too
+// @ 0x10088b20 forced 0,13,1,12,2,3,4,5,6,8,9,10,11,7,14
 void __fastcall LurObtainSecondaryIvs(tagLOOP *loop)
 {
     tagBLOCK *header = loop->header;
@@ -10,15 +10,10 @@ void __fastcall LurObtainSecondaryIvs(tagLOOP *loop)
             break;
         if (t->opcode == 0x529) {
             tagLUR *lur = loop->lur;
-            if (!lur || (lur->field_48 && t->dst->field_24 != *(int *)((char *)lur->field_48 + 0x24))) {
-                tagBLOCK *b = header;
-                if (b->field_1c->next == b->field_20) {
-                    b = (tagBLOCK *)b->field_0;
-                    if (b != (tagBLOCK *)loop->latch->field_0) {
-                        *(unsigned char *)((char *)loop->latch + 0x24) = 0;
-                        return;
-                    }
-                }
+            if (!lur || (lur->field_48 && t->dst->sym != ((Tuple *)lur->field_48)->sym)) {
+                for (tagBLOCK *b = loop->header; b != loop->latch->field_0; b = (tagBLOCK *)b->field_0)
+                    for (Tuple *x = b->field_1c->next; x != b->field_20; x = x->next)
+                        *(unsigned char *)&x->field_24 = 0;
                 LurClassifySecondaryLinearCycle(loop, t);
             }
         }
