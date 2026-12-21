@@ -13,7 +13,6 @@
 10071950  open  92% layout: alias and window loops, spills and placement of the victim comparisons differ
 1009aa20  open  other: the two tuple-list removals and the use reinsertion need the exact order and the insert-use signature before the register choices settle
 1009ae10  open  95% frame: the original reserves 8 bytes more that nothing uses; it reloads the thread's block before the test at the end of the first loop, ours on the way back to the top (with a replayed profile that keeps the loop unrotated c2 does the first); else block order only
-1009cbb0  open  -
 100c65e0  open  regalloc: the original keeps the lifetime's candidate tuple in ebx from the prologue and moves the "src is a coaligned leaf" block to a cold area; this compiler keeps the candidate in edi and inlines that block, and lays the two return-1 paths out differently.
 100c6700  open  94% layout: 0,1,2,8,9,10,11,13,14,15,3,4,5,6,7~,17,18,12,16 leaves only the TLS reload before the loop test instead of on its back edge.
 100c6940  open  88% regalloc: life stays in ebx and the requested size spills, the failure path also differs
@@ -33,7 +32,6 @@
 100c9060  open  regalloc: the original keeps the result in ebx and the TLS base in edx; the build uses edx and edi, and reserves three stack words instead of five
 100c9120  open  regalloc: the original holds the tls block in a stack local, the low bound in edi, the running tup in esi and the candidate region in edx, stepping arr2 by a fixed 0x5b0 stride and reusing the first region across the loop; this compiler assigns these to different registers and needs another local, and lays the cold return blocks out differently under the profile.
 100c9200  open  regalloc: the original keeps the running entry pointer in ecx (using [ecx+0x10] for count) and saves ebx in the prologue; this compiler tracks the address of count in eax and defers the push of ebx to the cold second branch, and inverts the out-of-line list-link branch.
-100c92a0  open  other: the original's 119 bytes include more range checks than this body
 100c98f0  open  regalloc: the profiled build short-circuits an empty use list at the top, caches the use's
 100c99d0  open  regalloc: the profiled build loads the symbol argument from [ebp+8] into edx before the kind
 100c9a40  open  87% layout: the opcode tests stand after the return and in the cold piece; the original spills sym at entry and keeps the position in edi
@@ -58,7 +56,6 @@
 10187560  open  layout: the original has two copies of the getmem/insert block (one for the middle-of-list case and one for the append case) and rotates the loop so the null test is shared; the build merges them into one block and tests edi only once at entry
 10188ac0  open  other: the cluster-index table walk and the order in which the low and high bounds are merged need the exact slot layout before the register choices settle
 1018f620  open  91% frame: every instruction but two jumps of the block order; the original has one stack slot more (0x14 against 0x10)
-10199090  open  86% frame: 0x28 bytes of locals against 0x20: the original keeps the position in edx across NColRemoveUse, which the whole-program link knows leaves it alone; the blocks also stand in profile order
 1019db00  open  layout: the original tests the single-successor airlock case first and keeps the rare "no arc" path in a cold block at 0x102d0570; this compiler falls through into that path and keeps the candidate blocks in different registers.
 1019dc60  open  other: the original takes the thread block through add eax,8 before reading tls_f6cc (the build
 101a0470  open  other: the original's 134 bytes include a zone-list walk this body omits
@@ -67,7 +64,5 @@
 102211e0  open  other: not yet implemented; the original is a 710-byte two-pass walk over blocks with SbvMinus/SbvOr and merging
 102214b0  open  other: not yet implemented; the original is a 215-byte walk of the spill list, bitvector and symbol fields
 10221640  open  93% regalloc: numbering loop and set iterators differ, including TLS state and table offsets
-10222230  open  frame: the original reserves 0xc bytes of spills with sub esp,0xc; the build reserves two dwords with push ecx/push ecx
 102224a0  open  other: partial implementation; the original walks a linked tree of zones and unlinks problematic ones, updating back-pointers through tls_f6ac
-10222580  open  94% regalloc: the stop tuple stays in eax at the back edge where the original compares with its stack slot, and the slots of stop and t are swapped; the kind test is test where the original has and; home->field_c is loaded once, the original loads it again
 10222880  open  100% regalloc: 407B exact size, 13 bytes differ at +8e where local spill reload swaps eax and ebx for &r->start and r->start

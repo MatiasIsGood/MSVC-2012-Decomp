@@ -16,7 +16,7 @@ void CDbgInfoGenerator::CollectBinaryAnnotation()
 {
 }
 
-// @ 0x101dbeb0 open regalloc: this is kept in edi across the recursive call in this build, left in ecx in the original
+// @ 0x101dbeb0 forced conv ?ExposeImplicitDefinition@CDbgInfoGenerator@OptDbg@@IAEXPAVTuple@@@Z dead=0
 void CDbgInfoGenerator::ExposeImplicitDefinition()
 {
     struct Inner { char field_0[4]; void *field_4; };
@@ -29,18 +29,6 @@ void CDbgInfoGenerator::ExposeImplicitDefinition()
             ExposeImplicitDefinition(t);
         t = t->prev;
     }
-}
-
-// @ 0x101dccc0 open regalloc: the compiler uses esi instead of a stack frame, and test al instead of and eax
-tagSYM *CDbgInfoGenerator::GetNormalizedSym(Tuple *t)
-{
-    tagSYM *result = 0;
-    unsigned x = 1;
-    x <<= t->kind;
-    x &= 0x1e;
-    if (x)
-        result = GetNormalizedSym((Tuple *)t->field_24);
-    return result;
 }
 
 // (also written as 0x101dcb20 in src/optdbg/basereg.cpp, open there; that one counts) schedule: only the jump displacement differs (jne to +0x1c vs +0xc)

@@ -1,7 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100fd990  open  80% layout: the original keeps both eviction loops cold and reloads the mapped byte count and threshold on the path that skips files; this build hoists both loads before the policy branch
 10136150  open  94% regalloc: forcing count to esi and sym to edi leaves the repeated kind check in al; a full-width second comparison folds the branch away
-101997d0  open  100% regalloc: the build loads sym->field_c into eax where the original reuses ecx (the
 101d1800  open  regalloc: the original keeps `mapped` in ebx (pushed in the prologue) and the out pointer at
-101d1950  open  68% frame: spill str; reg t144 cl restores the loop, but reserves two words instead of one and delays mov edx,ecx until after the guard
 101d1980  open  regalloc: the original computes &sym in eax and pushes a dead ecx as MSILInit's flag before

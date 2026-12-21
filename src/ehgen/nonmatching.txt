@@ -1,3 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101167f0  open  80% frame: layout 0,1,2,4,6,11,5,8,9,10,7/3 with frame align on and dead singleton this leaves only push ecx and pop ecx around add_sect_completer missing
-10251040  open  90% regalloc: the original spills b to a stack slot (push edx and push InsertBefore early, pop ecx); this build keeps b in esi and pushes both stack args late

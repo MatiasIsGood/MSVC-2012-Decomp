@@ -17,11 +17,11 @@ public:
     Tuple *otherTuple;        // 0x4
     int field_8;
     unsigned short field_c;
-    void __thiscall EndTuple(Tuple *, unsigned, unsigned);
+    void __thiscall EndTuple(Tuple *, unsigned, short);
     void __thiscall StartTuple(Tuple *, unsigned, short, unsigned, unsigned);
 };
 
-// @ 0x10237160 open regalloc: original keeps curTuple in ecx with push/pop save; this build uses eax. 91 vs 95 bytes, logic and offsets match.
+// @ 0x10237160 forced frame align pad
 void __thiscall TupleToHLSLCodeSegLocMap::StartTuple(Tuple *t, unsigned a2, short a3, unsigned a4, unsigned a5)
 {
     if (!t || !(t->flags_d & 1))
@@ -30,15 +30,16 @@ void __thiscall TupleToHLSLCodeSegLocMap::StartTuple(Tuple *t, unsigned a2, shor
     if (prev == t)
         return;
     if (prev != otherTuple) {
-        unsigned short w = t->field_20;
-        if (w != 0)
-            return;
-        if (t->field_c != 0x12)
-            return;
-        if (t->field_48 != 0x992)
-            return;
+        unsigned line = t->field_20;
+        __assume(line <= 0xffff); // Keep the widened load before the word test.
+        if (!(unsigned short)line) {
+            if (t->field_c != 0x12)
+                return;
+            if (t->field_48 != 0x992)
+                return;
+        }
     }
-    EndTuple(prev, a4, a5);
+    EndTuple(prev, a4, (short)a5);
     field_8 = a2;
     curTuple = t;
     field_c = (unsigned short)a3;

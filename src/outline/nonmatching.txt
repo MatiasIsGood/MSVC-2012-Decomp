@@ -4,7 +4,6 @@
 101de460  open  other: a 251-byte enqueuer with a lock xadd; not reduced to source
 101de750  open  other: a 1281-byte function with alloca, sprintf and security-cookie frame; not reduced to source
 101dec60  open  other: a 747-byte constructor of tagFUNC with TLS state; not reduced to source
-101def50  open  regalloc: the original passes getmem's pool value (left in ecx) as the 5th call argument; the build pushes the constant 8 instead
 101defe0  open  frame: the original realigns the stack with 'and esp,0xfffffff8'; not reproduced
 101df240  open  other: a 423-byte procedure retriever with many TLS stores; not reduced to source
 101df450  open  other: a 421-byte recursive leaf scanner; not reduced to source

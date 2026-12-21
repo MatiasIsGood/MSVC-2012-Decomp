@@ -2,6 +2,7 @@
 ssapeepscommon/cleanssasequence.cpp  ?CleanSsa@@YIXPAUtagFUNC@@H@Z  1007c5b0  ltcg
 ssapeepscommon/cleanssaend.cpp  ?CleanSsaEnd@@YIXPAUtagFUNC@@@Z  1007cd30
 ssapeepscommon/worklist.cpp  ?PpSsaWLItemIsInList@@YIHPAUtagPPSSAWORKLIST@@PAVTuple@@@Z  1007d470  ltcg /Ob1
+ssapeepscommon/cclive.cpp  ?PpCcLiveAtTuple@@YIHPAVTuple@@@Z  1008e130
 ssapeepscommon/worklist.cpp  ?IsMemory@PpSsaFoldMemOpEqNS@@YI_NPAVTuple@@@Z  10185b40  ltcg /Ob1
 ssapeepscommon/subsets_t161.cpp  ?CleanSsaMakeSet@@YIIIPAVTuple@@@Z  10197840
 ssapeepscommon/worklist.cpp  ?PpSsaWLAllVisited@@YIHPAUtagPPSSAWORKLIST@@@Z  101a6030  ltcg /Ob1

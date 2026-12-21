@@ -26,7 +26,7 @@ tagSYM *CDbgInfoGenerator::GetPreRenameSymbol(tagSYM *sym)
     return sym;
 }
 
-// @ 0x101dcce0 open regalloc: one load uses [esi+0xc] instead of [edx+0xc] where both hold the same value
+// @ 0x101dcce0 forced copyprop L8#1 off
 long CDbgInfoGenerator::GetNormalizedSymbolOffset(tagSYM *sym)
 {
     tagSYM *s = GetPreRenameSymbol(sym);

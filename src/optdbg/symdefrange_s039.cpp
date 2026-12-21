@@ -1,21 +1,53 @@
-#include "fleet/optdbg_s039.h"
-#include <new>
+// build: /Ob1 /EHs-c-
+
+struct CV_LVARFLAGS {
+    unsigned short bits;
+};
+
+namespace CPPCollectionClasses {
+
+template<int N> class PooledMemoryAllocator {};
+
+template<int N, class A> class Buffer {
+public:
+    Buffer();
+    char data[N + 0x10];
+};
+
+template<class A> class String : public Buffer<0x100, A> {
+    int field_110;
+public:
+    __forceinline String() : field_110(0) { Append(""); }
+    void Append(char const *s);
+};
+
+template<class T, int N, class A> class Array : public Buffer<N * sizeof(T), A> {
+    unsigned count;
+public:
+    Array() : count(0) {}
+};
+
+} // namespace CPPCollectionClasses
 
 namespace OptDbg {
 
-extern char const *g_100163b1;
+struct ReachingNameRange {
+    int fields[7];
+};
 
-// @ 0x101dad30 open
-// frame: placement-new null check and register choice (esi/edi) differ from the original
-SymDefRangeInfo::SymDefRangeInfo(char const *name, unsigned long arg, CV_LVARFLAGS flags)
+struct SymDefRangeInfo {
+    CPPCollectionClasses::String<CPPCollectionClasses::PooledMemoryAllocator<8> > name;
+    unsigned int field_114;
+    CV_LVARFLAGS field_118;
+    CPPCollectionClasses::Array<ReachingNameRange, 0x40, CPPCollectionClasses::PooledMemoryAllocator<8> > ranges;
+    SymDefRangeInfo(char const *n, unsigned long arg, CV_LVARFLAGS flags);
+};
+
+// @ 0x101dad30 forced frame align pad
+SymDefRangeInfo::SymDefRangeInfo(char const *n, unsigned long arg, CV_LVARFLAGS flags)
+    : field_114(arg), field_118(flags)
 {
-    field_110 = 0;
-    Append(g_100163b1);
-    field_114 = arg;
-    field_118 = flags.bits;
-    new (reinterpret_cast<char *>(this) + 0x11c) CPPCollectionClasses::Buffer<0x700, CPPCollectionClasses::PooledMemoryAllocator<8> >;
-    field_82c = 0;
-    Append(name);
+    name.Append(n);
 }
 
 } // namespace OptDbg

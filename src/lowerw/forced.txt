@@ -11,6 +11,7 @@ lowerw/unaligned_t124.cpp  ?WvmMakeUnaligned@@YIXVTupleType@@H@Z  10183110  0,2,
 lowerw/unaligned.cpp  ?WvmIsUnaligned@@YIHVTupleType@@H@Z  10183160  0,5,6,1,2,3,4~
 lowerw/operand.cpp  ?WvmLoOperandAddr@@YIXPAUtagFUNC@@PAVTuple@@@Z  10184120  0,3/1,2
 lowerw/operand.cpp  ?WvmLoAddr@@YIXPAUtagFUNC@@PAVTuple@@@Z  10184140  0,1,6,8,7/2,5,3,4
+lowerw/refopcodes.cpp  ?WvmSetReferenceOpcodes@@YIXXZ  10197490  order 0 3 < 2
 lowerw/removesymsets.cpp  ?WvmLoRemoveSymSets@@YIXPAVTuple@@@Z  101a5410  0,1,3,4,5,7,8,2,6
 lowerw/init_t122.cpp  ?WvmLoInit@@YIXPAUtagFUNC@@@Z  101b01f0  frame align pad
 lowerw/entry.cpp  ?WvmLoEntry@@YIXPAUtagFUNC@@PAVTuple@@@Z  101b0620  frame align pad
@@ -22,3 +23,4 @@ lowerw/getsig.cpp  ?WvmGetTypeSigSymSrc@@YIPAUtagCORSIG@@PAVTuple@@@Z  101b4350 
 lowerw/wvm.cpp  ?WvmEmitVerifiableByrefError@@YIXPBGH@Z  101f2cf0  frame align pad
 lowerw/wvm.cpp  ?WvmGetTypeFromNewArray@@YIPAUtagCORSIG@@PAVTuple@@@Z  101f31f0  frame align pad
 lowerw/switch.cpp  ?WvmLowerSrcToTmp@@YIXPAVTuple@@0@Z  101f3b10  frame align pad; cse L11#1 off; cse L11#2 off
+lowerw/wvmmatchfieldtype.cpp  ?WvmMatchFieldType@@YIHPAUtagSYMBOL@@0@Z  101f3cd0  frame align pad

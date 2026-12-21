@@ -1,21 +1,30 @@
-// Indirect-reference overlap query used by the late SSA peepholes.
-#include "ssa.h"
+#include "sym.h"
 
-int __fastcall PpSsaIndir1Compatible2(Tuple *, Tuple *);
+int PpSsaIndir1Compatible2(Tuple *, Tuple *);
 
-// @ 0x1019ab30 open 92% regalloc: the original keeps the first tuple in esi and the second in edi; this compiler keeps them in edi and ebx and needs a third callee-saved register
-int __fastcall PpSsaIndir1Overlaps2(Tuple *a, Tuple *b)
+static __forceinline int IndirectStart(Tuple *t)
+{
+    return t->field_38 + (t->indirectSym ? t->indirectSym->field_28 : 0);
+}
+
+static __forceinline int IndirectSize(Tuple *t)
+{
+    // Read the size from the low halfword of the tuple type.
+    return static_cast<unsigned short>(t->type.bits) & 0xfff;
+}
+
+// @ 0x1019ab30 forced 0,11,12,1,3,4,6,7,8,9,10,2,5
+int PpSsaIndir1Overlaps2(Tuple *a, Tuple *b)
 {
     if (!PpSsaIndir1Compatible2(a, b))
         return 1;
-    int astart = a->field_38 + (a->field_2c ? *(int *)((char *)a->field_2c + 0x28) : 0);
-    int bstart = b->field_38 + (b->field_2c ? *(int *)((char *)b->field_2c + 0x28) : 0);
-    if (astart < bstart) {
-        if (astart + (a->type & 0xfff) > bstart)
-            return 1;
+    int astart = IndirectStart(a);
+    int bstart = IndirectStart(b);
+    if (astart >= bstart) {
+        if (bstart + IndirectSize(b) <= astart)
+            return 0;
+    } else if (astart + IndirectSize(a) <= bstart) {
         return 0;
     }
-    if (bstart + (b->type & 0xfff) > astart)
-        return 1;
-    return 0;
+    return 1;
 }

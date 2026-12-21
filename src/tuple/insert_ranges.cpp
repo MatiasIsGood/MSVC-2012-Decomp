@@ -1,12 +1,16 @@
 #include "tuple.h"
 
 // All calls in the linked image leave the tail to be found here.
-// @ 0x101acd70 open 100% schedule: even a volatile next load is duplicated before the loop; a do-while with a separate cursor copies list to eax and tests at the bottom
+// @ 0x101acd70 exact
 void Tuple::InsertListBefore(Tuple *where, Tuple *list, Tuple *)
 {
     Tuple *tail = list;
-    while (Tuple *next = tail->next)
-        tail = next;
+    Tuple *next;
+    do {
+        next = tail->next;
+        if (next)
+            tail = next;
+    } while (next);
     Tuple *before = where->prev;
     tail->next = where;
     where->prev = tail;

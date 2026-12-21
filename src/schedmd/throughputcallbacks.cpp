@@ -8,10 +8,15 @@ enum {
 
 int SchmdHasMemoryAccesses(Tuple *atom, int src, int dst);
 
-// @ 0x10253dc0 open 97% regalloc: whole body (682B, tier 3); every case matches except ax/cx swap in 0x69/0x6f mask, eax/ecx swap in 0x200/0x203 constant-1 checks, and three branch/epilogue merges
+// @ 0x10253dc0 exact
 int SchmdThroughputCallbacks(Tuple *atom)
 {
     switch ((unsigned)atom->opcode) {
+    case 0x163:
+        if (((unsigned short)atom->src->type.bits & 0xfff) == 8)
+            return 10;
+        return SchmdHasMemoryAccesses(atom, 0, 1) + 4;
+
     case 0x12:
         if (SchmdHasMemoryAccesses(atom, 0, 1) && atom->src->next->kind == KIND_REG)
             return 7;
@@ -38,7 +43,11 @@ int SchmdThroughputCallbacks(Tuple *atom)
 
     case 0x69:
     case 0x6f: {
-        int extra = (((unsigned short)atom->dst->type.bits & 0xfff) != 4 ? 1 : 0) + 6;
+        int extra;
+        if (((unsigned short)atom->dst->type.bits & 0xfff) == 4)
+            extra = 6;
+        else
+            extra = 7;
         return SchmdHasMemoryAccesses(atom, 0, 1) + extra;
     }
 
@@ -66,11 +75,6 @@ int SchmdThroughputCallbacks(Tuple *atom)
         return 9;
     }
 
-    case 0x163:
-        if (((unsigned short)atom->src->type.bits & 0xfff) == 8)
-            return 10;
-        return SchmdHasMemoryAccesses(atom, 0, 1) + 4;
-
     case 0x1e6:
     case 0x1e7: {
         Tuple *op = atom->src->next;
@@ -83,10 +87,9 @@ int SchmdThroughputCallbacks(Tuple *atom)
 
     case 0x200: {
         unsigned char kind = atom->src->next->kind;
-        if (kind == KIND_INT_CONST
+        return (kind == KIND_INT_CONST
             && (kind == KIND_INT_CONST ? *(__int64 *)&(*(Tuple *volatile *)&atom->src->next)->field_28 : 0) == 1)
-            return 0;
-        return 12;
+            ? 0 : 12;
     }
 
     case 0x203: {
@@ -103,9 +106,9 @@ int SchmdThroughputCallbacks(Tuple *atom)
         return 9;
 
     case 0x28b:
-        if (((unsigned short)atom->type.bits & 0xfff) == 4)
-            return SchmdHasMemoryAccesses(atom, 1, 0) ? 2 : 0;
-        return 7;
+        if (((unsigned short)atom->type.bits & 0xfff) != 4)
+            return 7;
+        return SchmdHasMemoryAccesses(atom, 1, 0) ? 2 : 0;
 
     default:
         __assume(0);

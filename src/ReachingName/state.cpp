@@ -404,46 +404,6 @@ void ReachingName::ReachingNameAnalyzer::RecordOneGen(Tuple *a, Tuple *b, tagSYM
     }
 }
 
-// @ 0x101e16c0 open frame: original reserves 12 bytes of locals with sub esp,0xc and sets changed=0 after loading field_24; this build uses two push ecx and sets it earlier, plus reloads ecx for the first SbvCopy
-void ReachingName::ReachingNameAnalyzer::GetMustOwnership()
-{
-    tagBLOCK *block = field_24->blocks->head;
-    while (block) {
-        block->bv_30 = MustOwnershipGenSet(block->bv_2c);
-        block->bv_48 = MustOwnershipGenSet(block->bv_38);
-        block->bv_4c = MustOwnershipGenSet(block->bv_3c);
-        block->bv_34 = MustOwnershipGenSet(block->bv_34);
-        block = block->next;
-    }
-    tagBV *tmp;
-    int changed;
-    tagFUNC *func;
-    do {
-        tmp = BvAllocPbv((tagMEMPOOL)9);
-        tmp->pool_kind = 9;
-        func = field_24;
-        changed = 0;
-        block = func->blocks->head;
-        if (block)
-            SbvFreeList(tmp);
-        while (block) {
-            ReachingEdge *edge = block->field_8;
-            if (edge) {
-                SbvCopy(tmp, edge->target->bv_4c);
-                for (edge = edge->next; edge; edge = edge->next)
-                    SbvAnd(tmp, edge->target->bv_4c);
-            }
-            if (!SbvCmp(tmp, block->bv_48)) {
-                SbvCopy(block->bv_48, tmp);
-                SbvUnionMinus(block->bv_4c, tmp, block->bv_34, block->bv_30);
-                changed = 1;
-            }
-            block = block->next;
-        }
-    } while (changed == 1);
-    SbvFree(tmp);
-}
-
 // @ 0x101e1470 forced frame align pad; conv ?EnumerateOneDefinition@ReachingNameAnalyzer@ReachingName@@AAEIPAVTuple@@I@Z dead=0
 unsigned ReachingName::ReachingNameAnalyzer::EnumerateRegisterAndNamedDefinitions()
 {

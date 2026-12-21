@@ -34,13 +34,7 @@ int __cdecl _FMput(s_realt *out, double value, short precision, int round)
 }
 
 extern "C" {
-// @ 0x100f5310 open frame: only the argument cleanup differs (add esp,4 instead of pop ecx)
-int __cdecl _FMrt_r4(const s_realt *src, float *out)
-{
-    double value = src->value;
-    *out = (float)(volatile double &)value;
-    return _FMcheck(&value, 4, 1);
-}
+int __cdecl _FMrt_r4(const s_realt *src, float *out);
 
 // @ 0x101afc50 open frame: the float occupies a four-byte frame instead of the original twelve bytes, and edi is saved only on the narrowing path
 int __cdecl _FMrt_trunc(s_realt *src, int precision)

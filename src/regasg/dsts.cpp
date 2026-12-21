@@ -29,16 +29,14 @@ void __fastcall RegAssignDsts(Tuple *t)
                 tagSYM *assigned = RegFindAssignedReg(sym);
                 if (assigned == (tagSYM *)tls_0.temp)
                     assigned = RegAssign(u, t);
-                int size = (unsigned short)u->type.bits & 0xfff;
-                u->reg = RegGetSubReg(assigned, size * 8, u->sym->field_28 * 8);
+                u->reg = RegGetSubReg(assigned, ((unsigned short)u->type.bits & 0xfff) * 8, u->sym->field_28 * 8);
             }
         } else if (u->kind == 0xa) {
             tagSBVNEXTPOS pos;
             tagBV *bv = (tagBV *)u->field_24;
             for (unsigned long reg = SbvNextEx(bv, &pos); reg != -1UL; reg = SbvNextEx(0, &pos)) {
                 if (reg < 0x160) {
-                    tagSYM *held = tls_0.regmap[reg];
-                    if (held && held->field_8 != 1)
+                    if (tls_0.regmap[reg] && tls_0.regmap[reg]->field_8 != 1)
                         RegFixConflict(t, reg);
                 }
             }

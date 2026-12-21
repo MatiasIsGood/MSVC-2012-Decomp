@@ -3,6 +3,4 @@
 101e2dd0  open  90% regalloc: sparse bit index in eax and early destination test
 101e3040  open  other: a 952-byte function that builds per-register bit vectors with SbvSetBit,
 101e3400  open  other: a 1489-byte function with stack realignment that builds the global
-101e3a70  open  regalloc: the original keeps sym, cls, count and the cursor in esi, ebx, edi and edx across the
-101e3b50  open  96% frame: padding, TLS base spill and retained pseudo across RegFindInDstList
 101e3e40  open  other: a 598-byte function that rewrites a tuple sequence with MakeTmpVar, MakeReg,

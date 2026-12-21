@@ -5,7 +5,6 @@
 10052730  open  regalloc: the original keeps the thread block in esi and the entry cursor in ebx, with the type mask split across eax and edx; this build uses a different cursor and orders the two table fills differently
 10099610  open  layout: the original walks a nested scope-record array first (clearing field_0x38 for every entry whose +8 byte is not 0x10), then clears tls_ece8 and inserts the two pragmas; the profile places that array walk on a separate cold path reached only when the scope list is non-empty. Here the two phases are in one fall-through body and the pragma-insertion block order differs.
 100b8b10  open  regalloc: the original keeps the thread block in ebx, the chain in esi and the new record in edi; this build spills the arguments to the frame and uses a different chain cursor
-100d0700  open  regalloc: the original walks the chain in ecx/edx and keeps a separate return-1 block (xor eax,eax; inc eax; ret); this build walks it in eax/ecx and folds the final flag test into the return value. The conditions and offsets are otherwise identical.
 100d07a0  open  layout: the MBarg test and the first-recursion block are cold in the original
 100d0ba0  open  regalloc: the original saves ebx/esi/edi together at entry; this build shrink-wraps esi/edi, and the kind-3 walk uses a shared tail that is placed differently
 100d3150  open  other: this reconstruction omits the tagSYMBOL/SSGetPASIndex branches of the original
@@ -33,4 +32,3 @@
 101cc630  open  93% regalloc: whole body (406B vs 411B); identical sub esp, 0x10 frame and logic except esi=0 hoisted above t1->dst check and ebx/edi swap across WalkAddSub
 101cc830  open  95% schedule: reg ok edx restores the early bv save but the fnSym spill precedes the ok spill and the side-effect exit skips the original xor/test
 101cce10  open  other: the two reference chains and the tuple walk are present, but the allocator keeps tls_index in ebx and spills the tuple where the original keeps the tuple in esi and reloads tls_index
-101ccf10  open  frame: the original reserves a dead second frame slot ([ebp-8]) that no source shape gives, and increments tls_ec48 one instruction earlier

@@ -8,6 +8,7 @@ warn/intrin.cpp  ?WrnIsPackedBitfieldIntrin@@YIHPAVTuple@@@Z  101ecab0
 warn/symlist.cpp  ?WrnRemoveFromSymList@@YIXPAPAUWRNSYMLIST@@PAUtagSYM@@@Z  101ecaf0
 warn/symlist.cpp  ?WrnSymListNodeAlloc@@YIPAUWRNSYMLIST@@XZ  101ecb20
 warn/symlist.cpp  ?WrnSymListNodeFree@@YIXPAUWRNSYMLIST@@@Z  101ecb60
+warn/genkill.cpp  ?WrnUninitGenKillSrcSym@@YIXPAVTuple@@0PAUtagBV@@1H@Z  101ecb80
 warn/initializers.cpp  sub_102951f0  102951f0
 warn/initializers.cpp  sub_10295200  10295200
 warn/initializers.cpp  sub_10295210  10295210

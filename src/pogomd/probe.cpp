@@ -148,10 +148,17 @@ int __fastcall PogoMdTupIsProbe(Tuple *t)
     return Tuple::FindSrcRegInterf(t, (tagSYM *)(tls_113f4 + 0x514)) != 0;
 }
 
-// @ 0x1021d960 open other: the original writes back the stack argument with `sub [ebp+8], 0` before testing it.
+// @ 0x1021d960 exact
 Tuple *__fastcall PogoMdCallProbeLoc(Tuple *before, Tuple *after, POGOCALLPROBETYPES kind)
 {
-    return kind ? before : after;
+    switch (kind) {
+    case PogoCallBefore:
+        return after;
+    case PogoCallAfter:
+        return before;
+    default:
+        __assume(0);
+    }
 }
 
 // @ 0x1021df20 exact

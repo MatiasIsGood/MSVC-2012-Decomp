@@ -45,7 +45,7 @@ void __fastcall SsaOptimize(tagFUNC *func, int a, int b, int c)
 Tuple *__fastcall SsaDeriveInstrDef(Tuple *t);
 Tuple *__fastcall SsaRipThroughLoad(Tuple *t);
 
-// @ 0x1017c260 open layout: the original's cold block ends in a conditional tail call, which the layout checker cannot pair
+// @ 0x1017c260 forced 0,1,2,5/3,4
 Tuple *__fastcall SsaDeriveLvalDef(Tuple *t)
 {
     Tuple *p = t->prev;

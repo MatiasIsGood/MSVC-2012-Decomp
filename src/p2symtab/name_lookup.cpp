@@ -32,7 +32,7 @@ tagSYMBOL *SsrInitSymLookup(tagFUNC *func, tagSYMBOL *sym, int key)
     return result;
 }
 
-// @ 0x10120180 layout
+// @ 0x10120180 forced 0,2,3,4,5,6,7,12,14,15,8,11,13,1/9,10
 int share_namestring(tagSYMBOL *sym, int)
 {
     char *name = sym->name;
@@ -43,9 +43,11 @@ int share_namestring(tagSYMBOL *sym, int)
         return 0;
     switch (sym->field_34) {
     case 1:
-        if ((sym->flags_3b & 0x1e0) != 0x20 || *name != '?')
-            return 0;
-        // Fall through for decorated names.
+        if ((sym->flags_3b & 0x1e0) == 0x20) {
+            if (*name == '?')
+                return 1;
+        }
+        return 0;
     case 4:
     case 9:
         return 1;

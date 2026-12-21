@@ -41,28 +41,3 @@ void __fastcall InlMemorizeCandidateRegPres(tagFUNC *f, tagCANDIDATES *c)
     }
 }
 
-// @ 0x101c9b00 open regalloc: the build uses edi for the outer loop, the original uses edx
-void __fastcall FlagAsmAliasedVars(Tuple *list)
-{
-    for (Tuple *t = list; t; t = t->next) {
-        if (!(t->flags & TUPLE_IS_INSTR))
-            continue;
-        for (Tuple *s = t->src; s; s = s->next) {
-            void *sym;
-            if (s->kind == 3)
-                sym = (void *)s->field_24;
-            else {
-                unsigned char k = s->kind - 5;
-                if (k > 1 || !s->field_2c)
-                    continue;
-                sym = (void *)s->field_2c;
-            }
-            void *def = *(void **)((char *)sym + 0xc);
-            if (*(int *)((char *)def + 0x10) == 0)
-                *(unsigned char *)((char *)sym + 9) |= 2;
-            else
-                SymSetAddrTaken((tagSYM *)sym);
-        }
-    }
-}
-

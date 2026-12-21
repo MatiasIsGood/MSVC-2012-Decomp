@@ -19,7 +19,7 @@ private:
 
 extern __declspec(thread) tagFUNC *tls_dccc;
 
-// @ 0x1004f610 open 83% other: whole body; original relies on LTCG keeping ecx intact across CanWriteRealValue (omits mov ecx, esi before the second call)
+// @ 0x1004f610 forced conv ?CanWriteRealValue@BottomUpInformation@@AAE_NXZ dead=0
 void BottomUpInformation::PublishFrame()
 {
     if (CanWriteRealValue())

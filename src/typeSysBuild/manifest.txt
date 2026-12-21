@@ -11,7 +11,7 @@ typeSysBuild/records.cpp  ?SkipString@TRReader@TypeSystem@@QAEXXZ  10131fb0
 typeSysBuild/records.cpp  ?GetTypeRecord@MergedTRP@TypeSystem@@UAEPBUlfEasy@@IPAH@Z  101331c0
 typeSysBuild/table.cpp  ?DestroyTypes@Builder@TypeSystem@@QAEXXZ  1013b120
 typeSysBuild/records.cpp  ?GetString@Builder@TypeSystem@@QAEPBDAAPBD@Z  10190c50
-typeSysBuild/conversions.cpp  ??$wcstombs_s@$0EAA@@@YAHPAIAAY0EAA@DPBGI@Z  101a28e0  ltcg /Zc:wchar_t-
+typeSysBuild/conversions.cpp  ??$wcstombs_s@$0EAA@@@YAHPAIAAY0EAA@DPBGI@Z  101a28e0  ltcg /Oi /Zc:wchar_t-
 typeSysBuild/records.cpp  ??$Allocate@$0CE@VILTRP@TypeSystem@@@@YIPAVILTRP@TypeSystem@@XZ  101abe10
 typeSysBuild/records.cpp  ?SkipVirtualBaseClassLeaf@TypeSystem@@YIXPAVTRReader@1@@Z  101acbd0
 typeSysBuild/mapping.cpp  ??$WalkDependenciesOfVirtualBaseClassLeaf@UlfVBClass@@VTIMappingVisitor@TypeSystem@@@TypeSystem@@YIXPAUlfVBClass@@AAVTIMappingVisitor@0@@Z  101ad2f0
@@ -19,6 +19,7 @@ typeSysBuild/records.cpp  ??$Allocate@$0CF@VMergedTRP@TypeSystem@@@@YIPAVMergedT
 typeSysBuild/records.cpp  ??$Allocate@$0CF@VPdbTRP@TypeSystem@@@@YIPAVPdbTRP@TypeSystem@@XZ  101b38d0
 typeSysBuild/guidne.cpp  @!=@8  101b3f80
 typeSysBuild/guid.cpp  @==@8  101b3f90
+typeSysBuild/conversions.cpp  @IsEqualGUID@8  101b3fa0  ltcg /Oi /Zc:wchar_t-
 typeSysBuild/records.cpp  ?Delete@PdbTRP@TypeSystem@@QAEXXZ  101b42b0
 typeSysBuild/mapping.cpp  ??$WalkDependenciesOfBaseSymbol@USYMTYPE@@VTIMappingVisitor@TypeSystem@@@TypeSystem@@YIXPAUSYMTYPE@@AAVTIMappingVisitor@0@@Z  101e6bd0
 typeSysBuild/mapping.cpp  ??$WalkDependenciesOfClassRecord@UlfClass@@VTIMappingVisitor@TypeSystem@@@TypeSystem@@YIXPAUlfClass@@AAVTIMappingVisitor@0@@Z  101e6c00

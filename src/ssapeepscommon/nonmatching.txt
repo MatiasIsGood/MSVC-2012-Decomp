@@ -22,12 +22,11 @@
 100804f0  open  type: the build masks cl rather than ecx before the byte comparison; casting the tag also narrows the load
 10080510  open  other: the profile-built jump table for condition codes
 100814e0  open  layout: the original moves the chain-walking and the PpSsaTupRemove recursion into cold blocks; the build keeps them in the main chain
-1008e130  open  schedule: the original loads tls_index just after the empty-list guard; this compiler hoists it above the guard and sinks the register pushes into the two paths
 1008e190  open  regalloc: the original keeps t in ebx, the new type in esi and the register-table entry in edi, and reuses RegGetSubReg's pushed argument for SzoRetypeLeaf; this compiler keeps the type in a caller-saved register and pushes both arguments afresh
 1008f170  open  other: the opcode dispatch and both matching paths are profile-cold blocks at 0x102cd667 and 0x102cd6ee; the source form of the second path is not recovered.
 100a3060  open  frame: the original keeps a frame pointer and a stack slot and orders the four operand walks differently; the build folds them and uses different registers
 100dd970  open  other: the opcode jump table and the reordered interf/range tests are not reproduced
-100e5300  open  93% other: the loop limit comes from a chain of TLS structures whose exact types are not known
+100e5300  open  95% schedule: the build loads the limit into edi instead of eax and tests the first operand list at its latch
 100e7220  open  regalloc: the original keeps the argument in ebx, the new tuple in esi and the probe offset in edi, and stores MakePhysReg's TupleType through a pushed scratch slot
 100e7fc0  open  other: the opcode dispatch, 64-bit range tests and MakeEa rewrite sequence are not reproduced
 100e8cb0  open  other: reconstructed body is ~380 bytes shorter than the original; the retyping rewrite sequence differs
@@ -41,7 +40,6 @@
 10185b60  open  other: the walk over the backward propagation chain and the two rare blocks at 0x102cb6ad and 0x102cb718 are not reproduced exactly.
 1019a890  open  other: the immediate-range tests, interference checks and rewrite sequence are not reproduced
 1019aac0  open  regalloc: the original keeps the range cursor in edi and the source cursor in esi; this compiler swaps them and also spills the range end to a stack slot
-1019ab30  open  92% regalloc: the original keeps the first tuple in esi and the second in edi; this compiler keeps them in edi and ebx and needs a third callee-saved register
 1019af00  open  other: the opcode forms, 64-bit constant comparison and rewrite sequence are not reproduced
 1019b320  open  regalloc: the original keeps def-use indices in ebx/esi and rotates them through the stack slots; the build uses a different register plan
 1019c060  open  layout: the original keeps the opcode dispatch and the value-range checks in a cold piece; the build leaves them in the hot path

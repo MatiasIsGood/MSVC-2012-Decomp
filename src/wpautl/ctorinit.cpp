@@ -1,6 +1,7 @@
 // build: ltcg
-// Whole-program analysis helpers.
-
+// Whole-program analysis helper: the tuple whose constructor-initialiser names a symbol (wpautl.obj). The whole-program
+// link knows that WpaSsrIsCtor leaves edx (the tuple) alone, so t is tested after the call; the body below stands in
+// for it and does the same.
 class TupleType { public: unsigned bits; };
 
 class Tuple {
@@ -69,13 +70,12 @@ int __fastcall WpaSsrIsCtor(tagSYMBOL *s)
     return 1;
 }
 
-// Does `sym` describe the `this` parameter of a constructor?
-// @ 0x101ed2a0 open regalloc: the original copies the FindNext result into edx before loading field_2c; the build loads from eax directly
-int __fastcall sub_101ed2a0(tagFUNC *func, Tuple *t, tagSYM *sym)
+// @ 0x101ed2a0 forced 0,2,3,4,1,5
+int __fastcall WpaIsCtorThisParam(tagFUNC *func, Tuple *t, tagSYM *sym)
 {
-    if (!(WpaSsrIsCtor(func->ssr) && !t))
+    if (!WpaSsrIsCtor(func->ssr))
         return 0;
-    Tuple *found = Tuple::FindNext((*func->field_8)->start, 0x17);
+    Tuple *found = t ? t : Tuple::FindNext((*func->field_8)->start, 0x17);
     Mid *mid = (Mid *)found->field_2c;
     return mid->inner->field_c == sym->field_c;
 }

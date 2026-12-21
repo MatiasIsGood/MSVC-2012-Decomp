@@ -188,7 +188,7 @@ bool __fastcall SsaIsIndirRangeChecked(Tuple *t, tagBLOCK *b, unsigned n, bool f
     }
 }
 
-// @ 0x1018e2a0 open schedule: the tls_11494 store is moved after the tls_114a8 read
+// @ 0x1018e2a0 forced shrinkwrap off; order 0 31 < 32
 void SsaOptRenameInit(tagFUNC *func, int n)
 {
     freemem(MEMPOOL_18);
@@ -205,9 +205,8 @@ void SsaOptRenameInit(tagFUNC *func, int n)
     tls_114a0 = 0;
     tls_114a4 = 0;
     SsaFuncNode *node = func->field_8;
-    while (node) {
+    while ((node = node->next) != 0) {
         *(unsigned *)((char *)node + 0x18) &= ~1u;
-        node = node->next;
     }
 }
 

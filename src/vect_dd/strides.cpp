@@ -8,7 +8,8 @@ struct tagSYM {
     char field_0[9];
     unsigned char flags;
     char field_a[0xe];
-    Tuple *definition;
+    // Read twice in DD_StrictSecondaryStrideFromPhi (tested against zero in memory, then loaded).
+    Tuple *volatile definition;
 };
 
 // Returning the mask from a local keeps the full-width `and eax, imm` instead of `test al, imm`.
@@ -33,7 +34,7 @@ class DataDependence {
     static unsigned char DD_CollectConstant(Coefficient *, Tuple *, Tuple *);
 };
 
-// @ 0x101a1090 open 97% schedule: loads the definition before testing it instead of comparing the member to zero first
+// @ 0x101a1090 forced 0,12,1,2,3,4,5,6,7,10,8,9,11,13,14
 Tuple *DataDependence::DD_StrictSecondaryStrideFromPhi(Tuple *phi)
 {
     for (Tuple *input = phi->src; input; input = input->next) {
@@ -43,9 +44,12 @@ Tuple *DataDependence::DD_StrictSecondaryStrideFromPhi(Tuple *phi)
         if (!def || def->opcode != 0x510)
             continue;
         Tuple *src = def->src;
-        if (!((1u << src->kind) & 6) || !src->sym->definition)
+        if (!((1u << src->kind) & 6))
             continue;
-        Tuple *update = src->sym->definition;
+        tagSYM *sym = src->sym;
+        if (!sym->definition)
+            continue;
+        Tuple *update = sym->definition;
         if (update->opcode == 0x52c)
             for (Tuple *operand = update->src; operand; operand = operand->next)
                 if (operand->kind == 7)

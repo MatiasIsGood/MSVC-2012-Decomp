@@ -8,7 +8,6 @@
 100d7150  open  61% regalloc: forcing the TLS base to ebx restores the prefix, but the two stores clearing head still share an exit
 100d8c80  open  76% regalloc: pos moves to esi at entry instead of staying in edx through the scan.
 100e28f0  open  63% regalloc: the TLS array and index stay live across both paths, adding an ebx save.
-10126710  open  52% regalloc: the original computes the indexed offset separately from the TLS base; speed:on still combines them
 10179f80  open  100% regalloc: the word pointer starts in eax rather than ecx and the partial counts use different registers.
 10180ea0  open  97% schedule: the two halves overlap differently; the high word gets read twice instead of staying in edx.
 1018ac40  open  regalloc: the build spills the mask and keeps the old word live, while the original reloads the word

@@ -1,25 +1,30 @@
 // Filling the reference/instruction opcode tables from the metadata table.
-extern unsigned char *g_10004415;
-extern unsigned char WvmInstrEncodeRef[];
-extern unsigned char g_102fa921[];
-extern unsigned char g_102fa922[];
-extern unsigned char WvmInstrEncodeStd[];
-extern unsigned char g_102fa4f1[];
-extern unsigned char g_102fa4f2[];
+struct RefOpcodeEntry {
+    int opcode;
+    unsigned char ref[3];
+    unsigned char std[3];
+    unsigned char pad[2];
+};
+struct tagENCODEW {
+    unsigned char b[3];
+};
+extern const RefOpcodeEntry g_10004410[];
+extern tagENCODEW WvmInstrEncodeRef[];
+extern tagENCODEW WvmInstrEncodeStd[];
 
-// @ 0x10197490 open schedule: the original saves ESI before loading the table pointer; ours loads the pointer first
+// @ 0x10197490 forced order 0 3 < 2
 void __fastcall WvmSetReferenceOpcodes()
 {
+    const RefOpcodeEntry *p = g_10004410;
     int i = 0x126;
-    unsigned char *p = g_10004415;
     do {
-        int index = (*(int *)(p - 5) - 0x5bb) * 3;
-        WvmInstrEncodeRef[index] = p[-1];
-        g_102fa921[index] = p[0];
-        g_102fa922[index] = p[1];
-        WvmInstrEncodeStd[index] = p[2];
-        g_102fa4f1[index] = p[3];
-        g_102fa4f2[index] = p[4];
-        p += 0xc;
+        int index = p->opcode - 0x5bb;
+        WvmInstrEncodeRef[index].b[0] = p->ref[0];
+        WvmInstrEncodeRef[index].b[1] = p->ref[1];
+        WvmInstrEncodeRef[index].b[2] = p->ref[2];
+        WvmInstrEncodeStd[index].b[0] = p->std[0];
+        WvmInstrEncodeStd[index].b[1] = p->std[1];
+        WvmInstrEncodeStd[index].b[2] = p->std[2];
+        ++p;
     } while (--i);
 }
