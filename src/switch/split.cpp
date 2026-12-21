@@ -23,7 +23,7 @@ long __fastcall SwSplit(casenode_st *, long, long, unsigned __int64);
 long __fastcall SwJumpTableSplit(casenode_st *, long, long, unsigned __int64);
 casenode_st *__fastcall SwCaseIndex(casenode_st *, long);
 
-// @ 0x10167470 open regalloc: the build keeps the node in esi and the index pointer in ecx; the original keeps them in edi and esi.
+// @ 0x10167470 forced conv ?SwSplit@@YIJPAUcasenode_st@@JJ_K@Z dead=2,3; reg node edi; reg indexOut esi
 void __fastcall SwSplitList(casenode_st *node, long a2, long a3, unsigned __int64 a4,
                             casenode_st **out, long *indexOut)
 {

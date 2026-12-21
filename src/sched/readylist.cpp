@@ -27,7 +27,7 @@ struct ReadyListState {
 extern __declspec(thread) ReadyListState tls_11420;
 
 // Take a node off the ready list, stitching its neighbours together.
-// @ 0x100e5e40 open schedule: the original loads fs:[0x2c] before [tls_index] and keeps the node in esi and its next in eax; every spelling here emits the two loads the other way round and keeps the node in ecx
+// @ 0x100e5e40 forced 0,1,3,4,6,5,2; reg node esi; reg t190 edx; reg t183 ecx; reg t184 ecx
 void SchRemoveFromReadyList(tagDAGNODE *node)
 {
     --tls_11420.count;

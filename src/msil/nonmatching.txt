@@ -26,7 +26,6 @@
 101fd840  open  other: the field-offset and metadata-token conversion are not fully reconstructed
 101fd980  open  -
 101fd9e0  open  -
-101fda40  open  regalloc: the original keeps the base in eax and the found index in edx, the build uses edi/eax
 101fdaf0  open  97% frame: padding and duplicated insertion link load
 101fdc80  open  other: 1608-byte MSILInit; PE/CLI header layouts and Win32 import thunks unknown
 101fe2d0  open  -

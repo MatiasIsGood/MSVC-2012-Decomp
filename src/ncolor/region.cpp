@@ -23,19 +23,23 @@ int NColUsesInWindow(tagNCOLREGION *region, unsigned first, unsigned last)
     return 0;
 }
 
-// @ 0x100c8770 open regalloc: the original reuses ecx (root) for a length, the build keeps it and takes edi
+// @ 0x100c8770 forced 0,1,2,3,5,7,8,6,4; counts entry=1000 bi@1.0=0:0:0 fill; speed off
 void NColTreeSortByRange(tagNCOLREGION **root, tagNCOLREGION *region)
 {
-    tagNCOLREGION *r = *root;
-    if (!r) {
-        *root = region;
-        return;
+    for (;;) {
+        tagNCOLREGION *r = *root;
+        if (!r) {
+            *root = region;
+            return;
+        }
+        unsigned mine = region->end - region->start, theirs = r->end - r->start;
+        if (mine > theirs)
+            root = &r->shorter;
+        else if (mine < theirs)
+            root = &r->longer;
+        else
+            root = region->order > r->order ? &r->shorter : &r->longer;
     }
-    unsigned mine = region->end - region->start, theirs = r->end - r->start;
-    if (mine > theirs || (mine == theirs && region->order > r->order))
-        NColTreeSortByRange(&r->shorter, region);
-    else
-        NColTreeSortByRange(&r->longer, region);
 }
 
 // @ 0x101874a0 forced 0,3,4,1,2,5,6,7

@@ -1,7 +1,9 @@
 #include "fleet/pogo_s021.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 // Record where a multi-probe's assignments were placed.
-// @ 0x10205830 open regalloc: the original keeps arg 3 in ecx and arg 4 in esi, the build swaps them
+// @ 0x10205830 exact
 void __fastcall PogoPlaceMultiProbeAssignments(tagLOOP *loop, Tuple *a, Tuple *b, Tuple *c)
 {
     Tuple *chosen;
@@ -14,6 +16,7 @@ void __fastcall PogoPlaceMultiProbeAssignments(tagLOOP *loop, Tuple *a, Tuple *b
         chosen = b;
     }
     ((PogoProbeData *)c->field_28)->field_1c = chosen;
-    ((PogoProbeData *)c->field_28)->field_20 =
-        ((PogoProbeData *)b->field_28)->field_28;
+    void *value = ((PogoProbeData *)b->field_28)->field_28;
+    _ReadWriteBarrier(); // Finish the source load before reloading the destination.
+    ((PogoProbeData *)c->field_28)->field_20 = value;
 }
