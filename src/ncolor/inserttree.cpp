@@ -16,9 +16,7 @@ struct tagNCOLREGION {
     int field_3c;
 };
 
-// @ 0x100c87f0 open regalloc: the profiled build keeps the link pointer in esi and the region in edi, with the
-// regalloc: current root in ecx and one shared insert site reached by the shorter/longer cases; the plain build
-// regalloc: keeps the region in esi and has a separate insert site in each branch of the first comparison.
+// @ 0x100c87f0 forced 0,10,11,12,1,2,4,5,3,6,8,9,7
 void __fastcall NColInsertIntoTree(tagNCOLREGION **link, tagNCOLREGION *region)
 {
     tagNCOLREGION *root = *link;
@@ -29,27 +27,15 @@ void __fastcall NColInsertIntoTree(tagNCOLREGION **link, tagNCOLREGION *region)
     if (root->field_3c == region->field_3c)
         return;
     root->field_3c = region->field_3c;
-
-    tagNCOLREGION **where;
-    if (region->end < root->start) {
-        where = &root->shorter;
-        NColInsertIntoTree(where, region);
-    } else if (region->start <= root->end) {
-        NColInsertIntoTree(&root->overlap, region);
-        where = link;
-    } else {
-        where = &root->longer;
-        NColInsertIntoTree(where, region);
-    }
-    for (;;) {
-        tagNCOLREGION *node = *where;
-        if (region->start < node->start) {
-            NColInsertIntoTree(&node->shorter, region);
-            continue;
-        }
-        if (region->end <= node->end)
-            return;
-        where = &node->longer;
-        NColInsertIntoTree(where, region);
+    if (region->end < (*link)->start)
+        NColInsertIntoTree(&(*link)->shorter, region);
+    else if (region->start > (*link)->end)
+        NColInsertIntoTree(&(*link)->longer, region);
+    else {
+        NColInsertIntoTree(&(*link)->overlap, region);
+        if (region->start < (*link)->start)
+            NColInsertIntoTree(&(*link)->shorter, region);
+        if (region->end > (*link)->end)
+            NColInsertIntoTree(&(*link)->longer, region);
     }
 }

@@ -4,6 +4,7 @@ linscnrg/gettop.cpp  ?LsraPriQGetTop@@YIPAUtagLSRAINTERVAL@@PAUtagLSRAPRIQ@@@Z  
 linscnrg/peek.cpp  ?LsraPriQPeekTop@@YIPAUtagLSRAINTERVAL@@PAUtagLSRAPRIQ@@@Z  1009e400
 linscnrg/spillconflict.cpp  ?LsraSpillConflictingInterval@@YIXPAUtagLSRAPRIQ@@PAUtagLSRAINTERVAL@@0@Z  101968c0
 linscnrg/upheap.cpp  ?LsraPriQUpHeap@@YIXPAUtagLSRAPRIQ@@H@Z  10196a60
+linscnrg/spill_moves.cpp  ?LsraInsertStores@@YIXPAUtagLSRAINTERVAL@@@Z  1019c1c0
 linscnrg/priority.cpp  ?LsraPriQGetSpillCand@@YIPAUtagLSRAINTERVAL@@PAUtagLSRAPRIQ@@@Z  10222be0
 linscnrg/priority.cpp  ?LsraPriQResize@@YIXPAUtagLSRAPRIQ@@@Z  10222c60
 linscnrg/priority.cpp  ?LsraSpillAtInterval@@YIXPAUtagLSRAPRIQ@@PAUtagLSRAINTERVAL@@0@Z  10222ca0

@@ -1,35 +1,24 @@
-// Recognising the copy patterns the dead-store scanner looks for.
 #include "fleet/tuple_s003.h"
 
-extern "C" int MscIsTupCopy(Tuple *);
-extern "C" int MscAvoidGlobalRefetching(Tuple *);
+int MscIsTupCopy(Tuple *t, int n);
+unsigned char MscAvoidGlobalRefetching(Tuple *src);
 
-// @ 0x1017adf0 open regalloc: the pattern tests are right but the build uses movsx where the original uses byte compares
+// A copy from memory can head off either DDS pattern if the source is costly to reload.
+// @ 0x1017adf0 forced 0,1,2,3,5,6,7,14,15,4~,8,9,10,11,12,13; conv ?MscIsTupCopy@@YIHPAVTuple@@H@Z dead=1; frame align pad
 int NColDdsMatchPatternX(Tuple *a, Tuple *b)
 {
-    if (!MscIsTupCopy(a))
+    if (MscIsTupCopy(a, 0) && a->dst->kind == KIND_REG &&
+        (a->src->kind == 6 || a->src->kind == 2) && MscAvoidGlobalRefetching(a->src))
         return 0;
-    if (a->dst->kind != 1)
+    if (!b || !MscIsTupCopy(b, 0) || b->src->kind != KIND_REG)
         return 0;
-    unsigned char k = a->src->kind;
-    if (k != 6 && k != 2) {
-        if (!b || !MscIsTupCopy(b))
-            return 0;
-        if (b->src->kind != 1)
-            return 0;
-        if (!MscAvoidGlobalRefetching(b))
-            return 0;
-    }
-    if (!b)
+    // Check for a memory destination before narrowing the match to kind 2.
+    unsigned char kind = b->dst->kind;
+    if (kind != 2 && kind != 6)
         return 0;
-    unsigned char bk = b->dst->kind;
-    if (bk != 2 && bk != 6)
+    if (b->dst->kind != 2 || !b->dst->field_24)
         return 0;
-    if (b->dst->kind != 2)
+    if (b->src->field_28 != a->dst->field_28)
         return 0;
-    if (!b->dst->field_24)
-        return 0;
-    if (a->src->field_28 != b->dst->field_28)
-        return 0;
-    return a->src->field_24 >= b->dst->field_24;
+    return b->src->field_24 == a->dst->field_24;
 }

@@ -1,56 +1,63 @@
-// Removing the uses of a dummy component from a definition.
-#include "fleet/tuple_s003.h"
+// build: ltcg
+// Remove the matching source for each component and update its use lists.
+#include "tuple.h"
 
-extern "C" int __tls_index;
-extern __declspec(thread) char *tls_f640;
+struct tagSYM {
+    char pad_0[0xc];
+    tagSYM *component;
+    char pad_10[0x28];
+    unsigned id;
+};
+struct tagNCOLTUPNUMLIST {
+    tagNCOLTUPNUMLIST *next;
+    unsigned num;
+};
+struct tagNCOLREGION;
+struct tagNCOLLIFETIME {
+    char pad_0[8];
+    tagNCOLREGION *regions;
+    char pad_c[0xc];
+    tagNCOLTUPNUMLIST *uses, *otherUses;
+    char pad_20[0x3c];
+};
+struct AllocatorTls {
+    char pad_0[0xf640];
+    tagNCOLLIFETIME *candidates;
+};
+__declspec(thread) AllocatorTls tls;
+void NColRemoveFromTupList(tagNCOLTUPNUMLIST **, unsigned);
+void NColRemoveRegionUse(tagNCOLLIFETIME *, unsigned);
 
-struct Component { char pad[0x38]; unsigned id; };
-
-extern "C" {
-    void __fastcall sub_10098b30(Tuple *, Tuple *);                    // Tuple::RemoveSrc
-    void __fastcall sub_1009adf0(void **, unsigned);                   // NColRemoveFromTupList
-    void __fastcall sub_100c66e0(void *, unsigned);                    // NColRemoveRegionUse
-}
-
-static unsigned componentId(Tuple *t)
-{
-    Component *c = *(Component **)((char *)t + 0x24);
-    Component *inner = *(Component **)((char *)c + 0xc);
-    return inner->id;
-}
-
-// @ 0x100ca640 open regalloc: the original walks the source chain with the candidate in ecx and the matching tuple in edx, then falls into a shared removal path; this compiler keeps these in different registers and splits the blocks differently under the profile.
-void __fastcall NColRemoveDummyComponentUses(Tuple *def, Tuple *t, unsigned flag)
+// @ 0x100ca640 forced 0,1,14,2,13,15,3,9,4,5,8,6,7,10,11,12; shrinkwrap off
+void NColRemoveDummyComponentUses(Tuple *def, Tuple *t, unsigned pos)
 {
     if (def->opcode == 0x577)
         return;
-    Tuple *s = t->src;
-    while (s && s->kind != 1)
-        s = s->next;
-    if (!s)
-        return;
-    unsigned id = componentId(s);
-
-    Tuple *match = 0;
-    for (Tuple *c = def->src; c; ) {
-        if (c->kind != 1) {
-            sub_10098b30(def, 0);
-            break;
-        }
-        if (componentId(c) == id) {
-            if (!(*(unsigned char *)((char *)c + 0x1c) & 0x80))
+    for (Tuple *src = t->src; src; src = src->next) {
+        if (src->kind != KIND_REG)
+            continue;
+        unsigned id = src->sym->component->id;
+        Tuple *match = 0;
+        for (Tuple *c = def->src; c; c = c->next) {
+            if (c->kind == KIND_REG && c->sym->component->id == id && !(c->operandFlags & 0x80))
                 match = c;
-            sub_10098b30(def, match);
-            break;
         }
-        c = c->next;
+        Tuple::RemoveSrc(def, match);
+        if (pos) {
+            tagNCOLLIFETIME *life = &tls.candidates[id];
+            NColRemoveFromTupList(&life->uses, pos);
+            NColRemoveFromTupList(&life->otherUses, pos);
+            if (life->regions)
+                NColRemoveRegionUse(life, pos);
+        }
     }
+}
 
-    if (!flag)
-        return;
-    char *entry = tls_f640 + id * 0x5c;
-    sub_1009adf0((void **)(entry + 0x18), 0);
-    sub_1009adf0((void **)(entry + 0x1c), 0);
-    if (*(unsigned *)(entry + 8))
-        sub_100c66e0(entry, 0);
+// The implementation in walks.cpp lets the linker see that pos survives the two removals in edx.
+__declspec(noinline) void NColRemoveFromTupList(tagNCOLTUPNUMLIST **link, unsigned num)
+{
+    tagNCOLTUPNUMLIST *item;
+    while ((item = *link) != 0 && item->num != num)
+        link = &item->next;
+    *link = (*link)->next;
 }

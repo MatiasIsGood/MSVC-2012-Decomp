@@ -3,3 +3,4 @@
 100e29e0  open  88% layout: the original splits overlay tests and callbacks into a cold section and duplicates two control-point calls
 100e4e10  open  -
 100e5020  open  other: register allocation and block order differ; the original keeps the first argument in ebx, saves ebx in its prologue and inlines the mode==1 tail, while ours keeps it in edi.
+101bdc80  open  -

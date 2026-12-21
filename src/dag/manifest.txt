@@ -4,3 +4,6 @@ dag/symbols.cpp  ?DagAddSymDef@@YIXPAUtagSYM@@PAUtagDAGNODE@@@Z  101966d0
 dag/symbols.cpp  ?DagAddSymRef@@YIXPAUtagSYM@@PAUtagDAGNODE@@@Z  10196710
 dag/graph.cpp  ?DagCreateGraph@@YIPAUtagDAGGRAPH@@P6IXPAUtagDAGNODE@@@ZP6IX00PAUtagDAGEDGE@@I@Z@Z  1019de00
 dag/refs.cpp  ?DagGetNoFuncUnit@@YIHPAVTuple@@@Z  101bdcd0
+dag/initializers.cpp  sub_102561c0  102561c0
+dag/initializers.cpp  sub_102561d0  102561d0
+dag/initializers.cpp  sub_102561e0  102561e0

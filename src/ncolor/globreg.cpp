@@ -1,52 +1,118 @@
-// Adding loads and stores for a global register.
-#include "fleet/tuple_s003.h"
+// Rewrite references to a spilled global register, preserving volatile memory transfers.
+struct tagSYM { unsigned type; tagSYM *value; };
+struct tagFUNC {
+    char pad_0[0x48];
+    unsigned lineBase;
+};
+extern __declspec(thread) unsigned tls_dcbc, tls_dcb0;
+enum tagMEMPOOL : int;
 
-extern "C" int __tls_index;
-extern __declspec(thread) unsigned tls_dcbc;
-extern __declspec(thread) unsigned tls_dcb0;
+class TupleType {
+public:
+    unsigned bits;
+    TupleType() : bits(0) {}
+    TupleType(const TupleType &other) : bits(other.bits) {}
+};
 
-struct tagFUNC { char pad[0x48]; unsigned field_48; };
-struct tagSYM { tagSYM *field_4; char pad[0xc]; void *field_10; };
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    int opcode;
+    unsigned char kind;
+    TupleType type;
+    int field_14, field_18;
+    unsigned operandFlags;
+    unsigned short line;
+    tagSYM *sym, *reg;
+    int field_2c;
+    Tuple *src, *dst;
 
-typedef void (__fastcall *InsFn)(Tuple *, Tuple *);
+    static Tuple *FindReg(Tuple *, tagSYM *);
+    static Tuple *ChangeToSym(Tuple *);
+    static Tuple *Copy(Tuple *, tagMEMPOOL);
+    static Tuple *Volatilize(Tuple *, int);
+    static int HasVolatile(Tuple *);
+    static void InsertBefore(Tuple *, Tuple *);
+    static void InsertAfter(Tuple *, Tuple *);
+    static Tuple *MakeUnary(unsigned long, TupleType, Tuple *, Tuple *, void (*)(Tuple *, Tuple *), Tuple *);
+};
 
-extern "C" {
-    Tuple *__fastcall sub_1008f8d0(Tuple *, tagSYM *);                   // Tuple::FindReg
-    int __fastcall sub_100641c0(Tuple *);                                // Tuple::HasVolatile
-    Tuple *__fastcall sub_10099400(Tuple *, int);                        // Tuple::Volatilize
-    Tuple *__fastcall sub_100ce5b0(tagSYM *, tagSYM *, Tuple *);         // CmdInsertEnter
-    Tuple *__fastcall sub_10186800(tagSYM *, tagSYM *, Tuple *);         // CmdInsertExit
-    Tuple *__fastcall sub_100da230(int, Tuple *, void *, void *, InsFn); // MakeUnary
-    Tuple *__fastcall sub_100dacf0(Tuple *);                             // Tuple::Copy
-    void __fastcall sub_100db600(Tuple *, Tuple *);                      // Tuple::InsertAfter
-}
+void LoLegalize(Tuple *);
+Tuple *MscFixUpAlignmentAndSizeMismatch(Tuple *);
 
-// @ 0x10186760 open regalloc: the original keeps the tuple in ebx and the symbol in edi, shares one push of the tuple across both branches, and moves the rare MakeUnary/Volatilize blocks to a cold piece; the equivalent source does none of these under this compiler.
-void __fastcall NColAddGlobregLoadStores(tagFUNC *func, Tuple *t, tagSYM *sym, Tuple *sym2)
+// @ 0x10186680 forced 0,10,1,2,3,5,6,9,11,19,12,13,18,20,21,22,23,24,26,4,25,14,17/7,8,15,16
+void NColSpillGlobregInInstr(tagFUNC *func, Tuple *instr, tagSYM *reg, Tuple *home)
 {
-    tagSYM *a = sym->field_4;
-    unsigned line = t->line;
-    tls_dcbc = line;
-    if (line)
-        tls_dcb0 = line + func->field_48;
-    Tuple *reg = sub_1008f8d0(t->src, sym);
-    if (reg && !sym2) {
-        sub_100ce5b0(a, sym, t);
-        if (!sub_1008f8d0(t->dst, sym))
-            return;
-    } else {
-        if (reg) {
-            Tuple *u = sub_100da230(0x510, reg, *(void **)&reg->type, sym2, (InsFn)Tuple::InsertBefore);
-            if (sub_100641c0(sym2))
-                sub_10099400(u, 0);
-        } else {
-            if (sym2) {
-                Tuple *c = sub_100dacf0(reg);
-                Tuple *u = sub_100da230(0x510, sym2, *(void **)&sym2->type, c, (InsFn)sub_100db600);
-                if (sub_100641c0(sym2))
-                    sub_10099400(u, 0);
+    int fix = 0;
+    int late = 0;
+    for (Tuple *src = instr->src; src; src = src->next) {
+        if (src->kind == 1 && src->reg == reg) {
+            if (src->operandFlags & 0x80)
+                late = 1;
+            else
+                fix = 1;
+            Tuple::ChangeToSym(src);
+            if (home) {
+                Tuple *load = Tuple::MakeUnary(0x510, src->type, Tuple::Copy(src, (tagMEMPOOL)0), home,
+                                               Tuple::InsertBefore, instr);
+                if (Tuple::HasVolatile(home))
+                    Tuple::Volatilize(load, 0);
             }
         }
-        sub_10186800(a, 0, t);
+    }
+    for (Tuple *dst = instr->dst; dst; dst = dst->next) {
+        if (dst->kind == 1 && dst->reg == reg) {
+            Tuple::ChangeToSym(dst);
+            if (home) {
+                Tuple *store = Tuple::MakeUnary(0x510, home->type, home, dst, Tuple::InsertAfter, instr);
+                if (Tuple::HasVolatile(home))
+                    Tuple::Volatilize(store, 0);
+            }
+            fix = 1;
+        }
+    }
+    tls_dcbc = instr->line;
+    if (instr->line)
+        tls_dcb0 = func->lineBase + instr->line;
+    if (fix) {
+        LoLegalize(instr);
+        MscFixUpAlignmentAndSizeMismatch(instr);
+    }
+    if (late)
+        LoLegalize(instr);
+}
+
+Tuple *CmdInsertEnter(tagSYM *, tagSYM *, Tuple *);
+Tuple *CmdInsertExit(tagSYM *, tagSYM *, Tuple *);
+
+// @ 0x10186760 open 84% regalloc: the original splits the memory transfers out of line, spills func, and reloads reg into edi after setting the source line. The build holds reg in ebx from entry.
+void NColAddGlobregLoadStores(tagFUNC *func, Tuple *instr, tagSYM *reg, Tuple *home)
+{
+    tagSYM *value = reg->value;
+    tls_dcbc = instr->line;
+    if (instr->line)
+        tls_dcb0 = func->lineBase + instr->line;
+
+    Tuple *src = Tuple::FindReg(instr->src, reg);
+    if (src) {
+        if (home) {
+            Tuple *load = Tuple::MakeUnary(0x510, src->type, src, home, Tuple::InsertBefore, instr);
+            if (Tuple::HasVolatile(home))
+                Tuple::Volatilize(load, 0);
+        } else {
+            CmdInsertEnter(value, reg, instr);
+        }
+    }
+    Tuple *dst = Tuple::FindReg(instr->dst, reg);
+    if (dst) {
+        if (home) {
+            Tuple *store = Tuple::MakeUnary(0x510, home->type, home, Tuple::Copy(dst, (tagMEMPOOL)0),
+                                            Tuple::InsertAfter, instr);
+            if (Tuple::HasVolatile(home))
+                Tuple::Volatilize(store, 0);
+        } else {
+            CmdInsertExit(value, reg, instr);
+        }
     }
 }
