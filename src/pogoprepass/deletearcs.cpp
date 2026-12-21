@@ -1,39 +1,45 @@
-// Deleting the layout arcs of a call-graph node's first block.
-struct tagCOMPARC {
-    char field_0[0x14];
-    tagCOMPARC *next;
-};
+// build: ltcg /Ob1
+#include "pogolayout.h"
 
-struct PGDInfo {
-    char field_0[0x3c];
-    tagCOMPARC *arc;
-};
+// LTCG sees that both unlink calls preserve the arc argument in ecx.
+void PogoLayoutUnlinkArcFromComp(tagCOMPARC *arc, CARC_ENUM which)
+{
+    tagPOGOCOMP *first = arc->comp[0], *second = arc->comp[1];
+    tagCOMPARC *next = arc->next[which], *prev = arc->prev[which];
+    arc->next[which] = arc->prev[which] = 0;
+    if (prev) {
+        if (prev->comp[0] == first || prev->comp[0] == second)
+            prev->next[0] = next;
+        else
+            prev->next[1] = next;
+    } else {
+        arc->comp[which]->arcs = next;
+    }
+    if (next) {
+        if (next->comp[0] == first || next->comp[0] == second)
+            next->prev[0] = prev;
+        else
+            next->prev[1] = prev;
+    }
+}
 
-void __fastcall PogoLayoutUnlinkArc(tagCOMPARC *arc);
-void __fastcall PogoLayoutFreeArc(tagCOMPARC *arc);
+void PogoLayoutUnlinkArc(tagCOMPARC *arc)
+{
+    PogoLayoutUnlinkArcFromComp(arc, CARC_FIRST);
+    PogoLayoutUnlinkArcFromComp(arc, CARC_SECOND);
+}
 
-#pragma pack(push, 1)
-struct tagCALLGRAPHNODE {
-    char field_0[0x9e];
-    PGDInfo *pgd;
-};
-#pragma pack(pop)
-
-// @ 0x10218b90 open other: the original reuses esi as the single loop pointer throughout, with the loop test at the bottom jumping back to `mov ecx, esi`; the build carries a second pointer in edi and duplicates the unlink/free calls
+// @ 0x10218b90 exact
 void __fastcall PogoPrepDeleteLayoutArcs(tagCALLGRAPHNODE *node)
 {
-    tagCOMPARC *arc = node->pgd->arc;
-    if (!arc)
+    tagPOGOCOMP *comp = node->info->comp;
+    if (!comp)
         return;
-    tagCOMPARC *head = arc->next;
-    if (!head)
-        return;
-    tagCOMPARC *next = head->next;
-    PogoLayoutUnlinkArc(head);
-    PogoLayoutFreeArc(head);
-    for (arc = next; arc; arc = arc->next) {
-        next = arc->next;
+    tagCOMPARC *arc = comp->arcs;
+    while (arc) {
+        tagCOMPARC *next = arc->next[CARC_SECOND];
         PogoLayoutUnlinkArc(arc);
         PogoLayoutFreeArc(arc);
+        arc = next;
     }
 }

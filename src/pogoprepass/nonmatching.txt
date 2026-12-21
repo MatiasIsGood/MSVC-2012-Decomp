@@ -13,7 +13,6 @@
 10218870  open  other: not yet examined
 10218920  open  other: not yet examined
 102189b0  open  -
-10218b90  open  other: the original reuses esi as the single loop pointer throughout, with the loop test at the bottom jumping back to `mov ecx, esi`; the build carries a second pointer in edi and duplicates the unlink/free calls
 10218bc0  open  other: not yet examined
 10218ce0  open  -
 10218ea0  open  other: not yet examined

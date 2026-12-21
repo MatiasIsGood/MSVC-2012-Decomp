@@ -11,6 +11,7 @@ pogoprepass/annotate.cpp  ?PogoPrepAnnotateBranches@@YIXPAUtagFLOWGRAPH@@@Z  102
 pogoprepass/cache.cpp  ?PogoPrepCacheFG@@YIXPAUtagSYMBOL@@PAUtagPGDFUNCRECORD@@@Z  10218260
 pogoprepass/staticlive_s052.cpp  ?PogoPrepComputeStaticLiveInstCG@@YIXPAUtagCALLGRAPHNODE@@@Z  10218600
 pogoprepass/create.cpp  ?PogoPrepCreatePGDDataSet@@YIPAUtagPGDSIMPLECOUNTRECORD@@PAUtagCALLGRAPHNODE@@@Z  10218900
+pogoprepass/deletearcs.cpp  ?PogoPrepDeleteLayoutArcs@@YIXPAUtagCALLGRAPHNODE@@@Z  10218b90  ltcg /Ob1
 pogoprepass/dataset.cpp  ?PogoPrepLocateDataSet@@YIPAUtagPOGODATASET@@PAUtagCALLGRAPHNODE@@K@Z  10218f50
 pogoprepass/merge.cpp  ?PogoPrepMergeSimpleProbes@@YIXGPAUtagPGDSIMPLECOUNTRECORD@@0PAPATtagPGDVALUECOUNTRECORD@@1@Z  10219150
 pogoprepass/postread.cpp  ?PogoPrepPostRead@@YIHPAUtagFLOWGRAPH@@@Z  10219600
