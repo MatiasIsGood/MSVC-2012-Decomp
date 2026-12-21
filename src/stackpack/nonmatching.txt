@@ -1,3 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10091fb0  open  regalloc: forcing layout 0,1,4,3,2 leaves the TLS base in ecx and the result in edx instead of the reverse
+1017c6f0  open  89% regalloc: dropping the allocation receiver and aligning the frame still reloads edx after Contains
+101884a0  open  97% regalloc: partition index spills and array copies differ in the inner loop
 101e62c0  open  other: a two-pivot partition over a sorted color array with TLS state; not reproduced

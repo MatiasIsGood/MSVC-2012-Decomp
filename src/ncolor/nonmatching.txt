@@ -1,5 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 1005e8b0  open  86% regalloc: the profiled build forms the TLS table address with `add eax,8; mov eax,[eax+0xf64c]`
+10066040  open  92% frame: missing stack realignment, dead cost sum and different live ranges across use and definition loops
 10066390  open  other: not matched; the original is a 738-byte driver (114 bytes cold) whose profile moves the hot-trace and subsumption blocks away and forces a different register allocation
 10068680  open  89% frame: the whole body. The original keeps its frame 8-aligned (and esp, -8), which the plain build never does. Forced with that frame, for size and with a hand-made profile (c2force frame align on, speed off, counts) its hot part is 1,736 bytes against 1,737, and 751 of 791 instructions are the original's with their registers and stack slots, 103 of 124 blocks entirely. Left: the two loads of tls_f668 in the test of the window, which the original repeats and ours shares (c2force cse off at the second one gives the original's registers there), and the slots of the sum over the definitions and the sum over the loads, which are exchanged
 10068d50  open  90% regalloc: the whole body; the first loop of the original reads the tuple table through the state pointer; registers and block order are the profile's
@@ -59,6 +60,7 @@
 1019dc60  open  other: the original takes the thread block through add eax,8 before reading tls_f6cc (the build
 101a0470  open  other: the original's 134 bytes include a zone-list walk this body omits
 101a0500  open  89% schedule: frame align on and layout 0,11,1,2,3,4/5,6,7,8,9,10 leave a duplicate parent test in the cold tail; tail recursion also rotates the loop
+101a5750  open  87% layout: definition and use loop order, TLS base registers and cold destination fixup differ
 10220fd0  open  other: not yet implemented; the original is a 518-byte walk through blocks and instr lists with airlock insertion
 102211e0  open  other: not yet implemented; the original is a 710-byte two-pass walk over blocks with SbvMinus/SbvOr and merging
 102214b0  open  other: not yet implemented; the original is a 215-byte walk of the spill list, bitvector and symbol fields

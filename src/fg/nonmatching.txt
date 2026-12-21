@@ -26,7 +26,6 @@
 1011b380  open  88% regalloc: esi saved after empty graph check and reused as TLS base instead of edx
 10157110  open  layout: the original splits the rebuild and mask loops into cold blocks and uses three stack words; the build keeps them inline
 1016bfb0  open  layout: most of the opcode tests live in the original's cold blocks; the build keeps them in the main line
-1016c070  open  other: the build keeps the two interference lists in registers and merges the two DAG-node passes; the original uses [ebp-0x14]/[ebp-0x10] and separate loops
 10178800  open  layout: the original splits the two merge loops into profile-ordered cold blocks; the build keeps them inline
 10178ac0  open  layout: the original keeps the count block and the getmem path out of line; the build emits them inline with two stack words
 10178bb0  open  layout: 60 bytes of the original are in a cold piece, and the branch-opcode tests are rearranged there

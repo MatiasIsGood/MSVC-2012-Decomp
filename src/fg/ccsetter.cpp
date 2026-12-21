@@ -1,60 +1,68 @@
-// Whether a tuple interferes with the setter of a condition code.
+// Interference between an instruction and the nodes of a condition-code setter.
 #include "tuple.h"
 
-struct tagDAGNODE;
-extern unsigned char __fastcall ItfDefInRange(Tuple *a, Tuple *b, Tuple *leaf);
-extern unsigned char __fastcall ItfUseOrDefInRange(Tuple *a, Tuple *b, Tuple *leaf);
-extern unsigned char __fastcall FindSrcRegInterf(Tuple *t, void *reg);
-extern unsigned char __fastcall FindDstRegInterf(Tuple *t, void *reg);
-extern void __fastcall assert(const char *msg, int line);
-extern const char g_10027b48[];
+struct tagDAGNODE {
+    char pad_0[0x1c];
+    Tuple *atom;
+};
+struct tagSYM {
+    char pad_0[0xc];
+    tagSYM *base;
+    char pad_10[8];
+    int def;
+    char pad_1c[0x48];
+};
 
-// @ 0x1016c070 open other: the build keeps the two interference lists in registers and merges the two DAG-node passes; the original uses [ebp-0x14]/[ebp-0x10] and separate loops
+extern __declspec(thread) tagSYM *tls_113f4;
+Tuple *__fastcall ItfDefInRange(Tuple *, Tuple *, Tuple *);
+Tuple *__fastcall ItfUseOrDefInRange(Tuple *, Tuple *, Tuple *);
+__declspec(noreturn) void __fastcall assert(const unsigned short *, int);
+extern const unsigned short g_10027b48[];
+
+// @ 0x1016c070 forced 0,3,5,8,9,6,7,11,12,13,14,15,16,34,17,18,32,33,28,30,35,36,37,38,19,10,20,21,22,23,24,25,26,27,29,31,4/1,2
 unsigned char __fastcall FgTupInterferesWithCCSetter(tagDAGNODE *a, tagDAGNODE *b, Tuple *t)
 {
-    if (!a || !b) {
-        assert(g_10027b48, a ? 0xd34 : 0xd33);
-        return 0;
-    }
-    Tuple *ta = *(Tuple **)((char *)a + 0x1c);
-    Tuple *tb = *(Tuple **)((char *)b + 0x1c);
+    if (!a)
+        assert(g_10027b48, 0xd33);
+    if (!b)
+        assert(g_10027b48, 0xd34);
+    Tuple *first = a->atom;
+    for (Tuple *p = first->src; p; p = p->next)
+        if (ItfDefInRange(t, t, p))
+            return 1;
+    for (Tuple *p = t->src; p; p = p->next)
+        if (ItfDefInRange(first, first, p))
+            return 1;
 
-    for (Tuple *p = ta->dst; p; p = p->next)
-        if (ItfDefInRange(p, t, p))
-            return true;
-
-    for (Tuple *p = t->dst; p; p = p->next)
-        if (ItfDefInRange(p, ta, p))
-            return true;
-
-    bool found = false;
     tagDAGNODE *nodes[2] = { a, b };
-    void *reg = *(void **)((char *)t->src + 0x28);
-    for (int i = 0; i < 2 && !found; ++i) {
-        Tuple *nodeInstr = *(Tuple **)((char *)nodes[i] + 0x1c);
-        for (Tuple *p = nodeInstr->src; p; p = p->next) {
-            if (ItfUseOrDefInRange(p, t, p)) {
-                found = true;
-                break;
-            }
-            Tuple *x = (Tuple *)p->field_24;
-            if (x && *(int *)((char *)x + 0x18)) {
-                found = true;
-                break;
-            }
-        }
-        if (!found) {
-            for (Tuple *q = nodeInstr; q; q = q->next) {
-                if (q->kind == 0x1a || !(q->flags & 1))
-                    continue;
-                if (FindSrcRegInterf(q, reg)) {
-                    found = true;
-                    break;
+    for (int i = 0; i < 2; ++i) {
+        unsigned char overwritten = 0;
+        Tuple *atom = nodes[i]->atom;
+        for (Tuple *p = atom->dst; p; p = p->next) {
+            // Fetch the condition-code register only for register operands.
+            // Keep that same symbol through the range query and forward scan.
+            tagSYM *reg;
+            if (p->kind == KIND_REG && p->reg->base == (reg = &tls_113f4[353])) {
+                if (p->sym->def)
+                    return 1;
+                if (ItfUseOrDefInRange(t, t, p)) {
+                    for (Tuple *q = atom->next; q && q->kind != KIND_LABEL; q = q->next) {
+                        if (!(q->flags & TUPLE_IS_INSTR))
+                            continue;
+                        if (Tuple::FindSrcRegInterf(q, reg))
+                            return 1;
+                        if (Tuple::FindDstRegInterf(q, reg)) {
+                            overwritten = 1;
+                            break;
+                        }
+                    }
+                    if (overwritten)
+                        break;
                 }
-                if (FindDstRegInterf(q, reg))
-                    found = true;
+            } else if (ItfUseOrDefInRange(t, t, p)) {
+                return 1;
             }
         }
     }
-    return found;
+    return 0;
 }

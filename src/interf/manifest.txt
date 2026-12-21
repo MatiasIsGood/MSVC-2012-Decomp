@@ -46,6 +46,7 @@ interf/userglobals.cpp  ?AddUsedUnaliasedGlobal@@YIXPAUtagSYM@@@Z  101a9380
 interf/csekill.cpp  ?ItfGetAggregatePasIndexComponents@@YIPAUtagBV@@I@Z  101aa4a0
 interf/noaliascall.cpp  ?ItfAddRestrictUserVarDerefSideEffectBarrier@@YIXPAVTuple@@PAUtagBV@@IPAUtagBLOCK@@@Z  101ac550
 interf/pas.cpp  ?GetSymWithOffset@@YIPAUtagSYM@@PAU1@J@Z  101cc610
+interf/checkdeadstorable.cpp  ?ItfCheckForDeadStorable@@YIXPAUtagFUNC@@PAUtagBV@@@Z  101cc830  ltcg
 interf/checkmbarg.cpp  ?ItfCheckForMBarg@@YIPAUtagSYM@@PAVTuple@@@Z  101cc9c0
 interf/pas.cpp  ?ItfFindPasBvPairByPas@@YIPAUtagPASBVPAIR@@PAU1@I@Z  101cca10
 interf/symnum.cpp  ?ItfGetSymNum@@YIIPAUtagSYM@@@Z  101cca20
