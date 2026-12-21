@@ -60,7 +60,6 @@ int WpaTupIsRestrictCall(Tuple *t)
             if (sym->flags & 0x4000000)
                 return 1;
             if (sym->attributes & 0x8000) {
-                // Holding the node in a local keeps lea ecx, [ecx + 0x50] instead of add.
                 tagCALLGRAPHNODE *entry = sym->entry;
                 if (entry->bottomUp.get_ipIsRestrict())
                     return 1;
