@@ -38,6 +38,7 @@ public:
     Tuple *src;
     Tuple *dst;
     static void Free(Tuple *t);
+    static Tuple *FindUse(Tuple *t, Tuple **out);
 };
 
 // Helpers whose bodies live in the DLL; only their signatures are needed here.
@@ -53,7 +54,6 @@ public:
  void __fastcall ReplaceSrc(Tuple *instr, Tuple *src);
  void __fastcall Remove(Tuple *instr);
  unsigned short __fastcall OptDemotedIntrinsicNum(Tuple *t);
- Tuple *__fastcall FindUse(Tuple *t, Tuple **out);
  Tuple *__fastcall OptDoubleConstMakeSingle(Tuple *t);
 
 // The symbol reached through field_24; its low type bits are at +0x24.
@@ -127,17 +127,18 @@ void __fastcall OptRemoveLengthenShorten(Tuple *instr, Tuple *src)
     OptLiftSrc(r, src);
 }
 
-// @ 0x101de1d0 open 93% regalloc: the build holds instr in edi and prev in esi, the original the other way round; it also emits test where the original emits and
+// @ 0x101de1d0 forced frame align pad; reg t149 eax; reg prev edi
 Tuple *__fastcall OptTreeToTuples(Tuple *t)
 {
     Tuple *instr = OptRebuildTuples(OptLeftWeightTree(t));
     unsigned mask = (1u << instr->kind) & 0xffe;
+    __assume(mask <= 0xffe); // Materialize the mask rather than folding it into test.
     if (mask) {
         Tuple *use = 0;
         Tuple *prev = instr->field_24->prev;
         Tuple *node = instr;
         instr = prev;
-        FindUse(prev, &use);
+        Tuple::FindUse(prev, &use);
         use->field_28 = node->field_28;
         Tuple::Free(node);
     }

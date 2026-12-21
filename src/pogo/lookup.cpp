@@ -23,20 +23,24 @@ tagPOGOBRANCHINFO *__fastcall PogoLookupBranchInfoFromData(tagPOGOCALLSITE *site
 }
 
 // Read a call-probe count, falling back to the paired count field.
-// @ 0x10204390 open schedule: the build places xor eax,eax after the stores, the original places it before
+// @ 0x10204390 forced 0,2,3,4,5,1,6
 int __fastcall PogoGetCallInfoCount(tagPROBEINFO *pi, POGOCALLPROBETYPES type, __int64 *out)
 {
     unsigned index = pi->field_8 + pi->field_48 * 2 + type;
     if (!PogoGetProfileCount(index, out))
         return 0;
-    if (*(unsigned char *)((char *)pi + 0x4a) & 0x10) {
-        int lo = *(int *)((char *)pi + 0x40);
-        int hi = *(int *)((char *)pi + 0x44);
-        if ((lo & hi) != -1) {
-            *(int *)out = lo;
-            *((int *)out + 1) = hi;
-            return 1;
-        }
+    struct ProbeCount {
+        char pad[0x40];
+        __int64 value;
+        unsigned short field_48;
+        unsigned char flags;
+    };
+    ProbeCount *count = (ProbeCount *)pi;
+    if (count->flags & 0x10) {
+        __int64 value = count->value;
+        if (value == -1)
+            return 0;
+        *out = value;
     }
-    return 0;
+    return 1;
 }

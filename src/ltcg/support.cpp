@@ -84,19 +84,7 @@ int __fastcall LtcgMappingIsSubset(tagOBJMAPLIST *map, int a, int b)
     return (map->field_6c[a] >= startB) && (endA <= endB);
 }
 
-// @ 0x101d16c0 open regalloc: the original keeps `map` in ebx and needs no frame; the build spills it to [ebp-4]
-int __fastcall LtcgFindMappingIndex(tagOBJMAPLIST *map, int count)
-{
-    for (int i = 0; i < 8; ++i) {
-        if (i == count)
-            return count;
-        if (map->field_ac[i] == -1)
-            return count;
-        if (LtcgMappingIsSubset(map, count, i))
-            return i;
-    }
-    return count;
-}
+int __fastcall LtcgFindMappingIndex(tagOBJMAPLIST *map, int count);
 
 tagSYMBOL *__fastcall ModFindL2GlobDefSymByName(char *name);
 

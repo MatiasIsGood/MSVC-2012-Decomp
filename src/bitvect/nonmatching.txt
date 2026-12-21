@@ -12,4 +12,3 @@
 10179f80  open  100% regalloc: the word pointer starts in eax rather than ecx and the partial counts use different registers.
 10180ea0  open  97% schedule: the two halves overlap differently; the high word gets read twice instead of staying in edx.
 1018ac40  open  regalloc: the build spills the mask and keeps the old word live, while the original reloads the word
-101a9a80  open  regalloc: the build delays saving esi until after the empty check and compares the chunk positions in reverse order

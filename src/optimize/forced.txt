@@ -13,3 +13,4 @@ optimize/source_tree.cpp  ?OptDupPureTree@@YIPAVTuple@@PAV1@@Z  101aed70  0,2,3,
 optimize/pushshortconv.cpp  ?OptPushShortConvertWayDown@@YIPAVTuple@@PAV1@0@Z  101b07d0  0,6,1,2,4,5,3; frame align pad; shrinkwrap off
 optimize/popopr_ltcg.cpp  ?OptPopOpr@@YIXPAVTuple@@00@Z  101ddd50  frame align pad
 optimize/opt.cpp  ?OptRemoveLengthenShorten@@YIXPAVTuple@@0@Z  101de130  shrinkwrap off
+optimize/opt.cpp  ?OptTreeToTuples@@YIPAVTuple@@PAV1@@Z  101de1d0  frame align pad; reg t149 eax; reg prev edi
