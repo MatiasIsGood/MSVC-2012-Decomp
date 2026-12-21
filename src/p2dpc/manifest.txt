@@ -35,6 +35,7 @@ p2dpc/descriptor.cpp  ?GetDescriptorSize@ShaderDescriptor@@CIII@Z  10234110
 p2dpc/fileinfo_s016.cpp  ?GetFileData@EncodedFileInfo@folder_encoder_details@@QAEPBXPAH@Z  10234130
 p2dpc/fileinfo.cpp  ?GetFileName@EncodedFileInfo@folder_encoder_details@@QAEPBDXZ  10234160
 p2dpc/misc_s015.cpp  ?GetLastInstrTup@DPCCodeEmitter@@KIPAVTuple@@PAUtagBLOCK@@@Z  10234180
+p2dpc/math_size.cpp  ?GetMathOpPtrToSize@DPCCodeEmitter@@KIIPAVTuple@@@Z  102341a0  ltcg
 p2dpc/analyze.cpp  sub_10234230  10234230  ltcg
 p2dpc/size.cpp  ?GetSymHLSLSize@DPCCodeEmitter@@KIIPAUtagSYM@@@Z  10234340  ltcg
 p2dpc/size.cpp  ?GetTupHLSLSize@DPCCodeEmitter@@KIIPAVTuple@@@Z  10234360  ltcg

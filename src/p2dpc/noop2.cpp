@@ -26,6 +26,3 @@ int DPCCodeEmitter::GenNoOp(unsigned int a, const ptrInfo &pi, Tuple *t, unsigne
 }
 
 template int DPCCodeEmitter::GenNoOp<2>(unsigned int, const ptrInfo &, Tuple *, unsigned int, BASE_TYPE_ID_TYPE, unsigned int);
-
-// @ 0x10227e90 open regalloc: the original uses esi for `this` and edi for the result; the build does the opposite at entry
-template int DPCCodeEmitter::GenNoOp<0>(unsigned int, const ptrInfo &, Tuple *, unsigned int, BASE_TYPE_ID_TYPE, unsigned int);

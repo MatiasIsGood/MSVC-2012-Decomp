@@ -19,8 +19,6 @@ protected:
     static int __fastcall IsTuplePtr(Tuple *t);
 };
 
-extern int __fastcall sub_102349c0(unsigned short op);
-extern int __fastcall sub_10234970(unsigned short op);
 
 // (also written as 0x102343e0 in src/p2dpc/loops.cpp, exact there; that one counts)
 int __fastcall DPCCodeEmitter::InLoopNest(tagLOOP *loop, tagBLOCK *block)
@@ -44,17 +42,6 @@ Tuple *__fastcall DPCCodeEmitter::GetLastInstrTup(tagBLOCK *block)
         }
     }
     return result;
-}
-
-// @ 0x102341a0 open regalloc: the original keeps the opcode in edx, this build spills it to esi across both calls
-unsigned int __fastcall DPCCodeEmitter::GetMathOpPtrToSize(Tuple *t)
-{
-    unsigned short op = *(unsigned short *)((char *)t + 0x48);
-    if (sub_102349c0(op)) {
-        if (!sub_10234970(op))
-            return 8;
-    }
-    return 4;
 }
 
 struct tagOpInfo {
