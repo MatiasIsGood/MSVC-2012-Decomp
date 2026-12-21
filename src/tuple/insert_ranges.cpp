@@ -1,7 +1,7 @@
 #include "tuple.h"
 
 // All calls in the linked image leave the tail to be found here.
-// @ 0x101acd70 open schedule: the compiler loads list->next before the loop instead of reading it at the shared loop head
+// @ 0x101acd70 open 100% schedule: even a volatile next load is duplicated before the loop; a do-while with a separate cursor copies list to eax and tests at the bottom
 void Tuple::InsertListBefore(Tuple *where, Tuple *list, Tuple *)
 {
     Tuple *tail = list;
@@ -14,7 +14,7 @@ void Tuple::InsertListBefore(Tuple *where, Tuple *list, Tuple *)
     before->next = list;
 }
 
-// @ 0x100bd910 open schedule: the build hoists the first next load and puts the empty-suffix return after the splice
+// @ 0x100bd910 open 95% schedule: counts entry=1 fill and speed off put the empty-suffix return before the splice but still read list->next before the shared loop head
 void Tuple::InsertListAfter(Tuple *where, Tuple *list, Tuple *tail)
 {
     Tuple *after = where->next;

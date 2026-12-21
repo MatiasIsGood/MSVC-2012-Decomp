@@ -50,7 +50,7 @@ tagCALLGRAPHEDGE *CgAddCalleeEdge(tagCALLGRAPHEDGE *edge, tagCALLGRAPHNODE *node
     return edge;
 }
 
-// @ 0x101b5fb0 open schedule: the compiler emits push esi / mov esi,ecx / push edi; the original pushes esi and edi before copying the arguments
+// @ 0x101b5fb0 forced order 0 2 < 4
 tagCALLGRAPHEDGE *CgAddCallerEdge(tagCALLGRAPHEDGE *edge, tagCALLGRAPHNODE *node)
 {
     tagCALLGRAPHEDGE *existing = CgFindCallerEdge(node, edge->caller);
