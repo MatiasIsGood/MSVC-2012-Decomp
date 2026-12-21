@@ -325,28 +325,6 @@ static __forceinline int pogoLeafKindMask(unsigned kind)
     return mask;
 }
 
-// @ 0x10214030 open 90% other: the frame and both kind masks match; the link drops the second argument of PogoOptExtractSegName (the original has xor edx, edx before the call) and the tail comes out branchless (neg eax; sbb eax, eax; and eax, esi) where the original tests and jumps
-tagSYMBOL *__fastcall PogoOptCodesegIntrinsicSegName(Tuple *t)
-{
-    SEGCHAIN *src = (SEGCHAIN *)t->src;
-    if (!src || !pogoLeafKindMask(src->kind))
-        return 0;
-    SEGCHAIN *a = (SEGCHAIN *)src->p24;
-    SEGCHAIN *b = (SEGCHAIN *)a->p18;
-    if (!b)
-        return 0;
-    SEGCHAIN *c = (SEGCHAIN *)b->p30;
-    if (!c || !pogoLeafKindMask(c->kind))
-        return 0;
-    SEGCHAIN *d = (SEGCHAIN *)c->p24;
-    tagSYMBOL *seg = (tagSYMBOL *)d->p4;
-    if (!seg)
-        return 0;
-    if (!PogoOptExtractSegName(seg, 0))
-        return 0;
-    return seg;
-}
-
 // @ 0x10213f60 exact
 void __fastcall PogoOptCanonFlowGraph(tagFUNC *func)
 {

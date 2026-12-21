@@ -74,16 +74,6 @@ struct CBranchTuple {
     unsigned short cond;    // +0x44
 };
 
-// @ 0x101f3f90 open frame: the original uses two EBP locals and calls WvmGetTypeSigSrc
-void __fastcall WvmReplaceIntrinsic(Tuple *t, Tuple *sym)
-{
-    tagCORSIG *sig = WvmGetTypeSigSrc(t);
-    if (!sig)
-        return;
-    Tuple *replacement = WvmMakeInstr(0x6a5, sym, 0);
-    ReplaceSrc(t, t->src, replacement);
-}
-
 // @ 0x101f3270 open frame: the original uses TLS and several globals to look up a function descriptor symbol
 tagSYMBOL *__fastcall WvmLoGetFuncDescrSym(tagSYMBOL *sym, unsigned char flag)
 {

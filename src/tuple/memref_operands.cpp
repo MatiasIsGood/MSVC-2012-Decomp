@@ -38,28 +38,6 @@ static __forceinline int detachLeafKindMask(unsigned kind)
     return mask;
 }
 
-// @ 0x100b9780 open 84% schedule: one kind shift serves both masks (xor edx, edx; inc edx; shl edx, cl; test dl, 0x60, then test edx, 0xffe) where the original shifts twice, each from its own seed (and eax, 0x60, then and eax, 0xffe); no cse line separates them; no frame, and block order and registers follow the profile
-void Tuple::DetachInstrMemRefRegs(Tuple *instr)
-{
-    Tuple *dst = instr->dst;
-    Tuple *src = instr->src;
-    for (Tuple *p = dst; p; p = p->next)
-        if (detachMemRefKindMask(p->kind))
-            p->operandFlags |= 0x8000;
-    Tuple *prev = 0, *next;
-    for (Tuple *p = src; p; p = next) {
-        next = p->next;
-        if (detachMemRefKindMask(p->kind))
-            p->operandFlags |= 0x8000;
-        if (detachLeafKindMask(p->kind) && (p->operandFlags & 0x80)) {
-            prev->next = next;
-            p->next = 0;
-        } else {
-            prev = p;
-        }
-    }
-}
-
 // @ 0x100994b0 forced 0,1,2,3,6,7,13,8,9,12~,10,11,4,5; frame align pad
 void Tuple::RemoveVolatilePASes(Tuple *instr, int sources)
 {

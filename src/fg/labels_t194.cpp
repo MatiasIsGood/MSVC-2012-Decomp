@@ -80,34 +80,6 @@ void __fastcall FgDeleteUnusedLabels(tagFUNC *func)
     }
 }
 
-// @ 0x101abaa0 open layout: the original moves the opcode-0x54d and cold FindPrev paths out of line; the build keeps them inline with different live ranges
-Tuple *__fastcall FgGetNextScopeExit(Tuple **out, long *count, tagARC **arcOut, Tuple **arcEnd)
-{
-    Tuple *list = *out;
-    Tuple *t = list->next;
-    Tuple *saved = (Tuple *)list->dst;
-    while (t) {
-        unsigned char kind = t->kind;
-        if (((1u << kind) & 0xa0000) != 0 || kind == KIND_BLOCK)
-            break;
-        if (t->opcode == 0x551) {
-            ArcExtra *scope = (ArcExtra *)t->block;
-            if (scope->field_10 == *count) {
-                *out = (Tuple *)scope->field_18;
-                *count = scope->field_14;
-                if (*arcEnd) {
-                    tagARC *edge = (tagARC *)GrFindEdge((tagGRAPHNODE *)*out, (tagGRAPHNODE *)saved);
-                    *arcOut = edge;
-                    *arcEnd = (Tuple *)edge;
-                }
-                return t;
-            }
-        }
-        t = t->next;
-    }
-    return t;
-}
-
 // @ 0x100470c0 open layout: the original moves the transfer-target, new-label and jump blocks into the cold area; the build keeps them inline
 void __fastcall FgRedirectTransfer(tagFUNC *func, tagARC *arc, tagBLOCK *block)
 {

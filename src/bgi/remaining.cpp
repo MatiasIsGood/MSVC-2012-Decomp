@@ -98,30 +98,6 @@ void __fastcall ColorMemoryLib(tagFUNC *fn, Tuple *t, Tuple *a3, int a4, Tuple *
     ColorMemory(fn, t, a3, a4, 0, a5, (MemoryType)pt);
 }
 
-// @ 0x101c6df0 open
-int __fastcall HasMballocArg(Tuple *t)
-{
-    Tuple *s = t->src;
-    while (s) {
-        if (*(unsigned *)((char *)s + 8) == 0x114)
-            return 1;
-        s = s->src;
-    }
-    return 0;
-}
-
-// @ 0x101c8e80 open
-unsigned __fastcall SizeOfArgs(Tuple *t)
-{
-    unsigned n = 0;
-    Tuple *s = t->src;
-    while (s) {
-        n += *(unsigned *)((char *)s + 0x10);
-        s = (Tuple *)s->next;
-    }
-    return n;
-}
-
 // @ 0x101c7780 open
 int __fastcall InsertRangeCheck(tagFUNC *fn, Tuple *t, Tuple *a3, __int64 a4)
 {
