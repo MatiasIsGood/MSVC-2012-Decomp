@@ -36,7 +36,16 @@ int MscInterferesWithInitializers(Tuple *leaf)
     return 0;
 }
 
-// @ 0x10193300 open 81% regalloc: spilling def with last in esi, sym in edi and frame padding recovers the frame; the kind mask uses test al and the opcode is cached in a register
+// The mask in a local, returned by value, keeps the full-width `and eax, 6` of the original (docs/codegen.md).
+static __forceinline int mscRegKindMask(Tuple *operand)
+{
+    int mask = (1u << operand->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x10193300 open 92% regalloc: with _last$1 in esi, _def$1 and k0 spilled and the padding forced, only the opcode compares differ (mov edx, [ecx+8]; cmp edx, imm where the original compares in memory twice) and the block order
 int MscDestructorForSym(Tuple *list, tagSYM *sym)
 {
     Tuple *last = 0;
@@ -45,9 +54,13 @@ int MscDestructorForSym(Tuple *list, tagSYM *sym)
             last = t;
     if (last && last->kind == 14) {
         Tuple *arg = last->src->next;
-        if (arg && ((1u << arg->kind) & 6) && arg->sym->definition) {
+        if (arg && mscRegKindMask(arg) && arg->sym->definition) {
             Tuple *def = arg->sym->definition;
-            if (def->opcode == 0x50d || def->opcode == 0x524)
+            // Two statements, not one `||`: so each comparison is made in memory, as in the original, and the
+            // opcode is not kept in a register.
+            if (def->opcode == 0x50d)
+                return MscNewLeafForLVO(def, def->src, sym, 0, 0) != 0;
+            if (def->opcode == 0x524)
                 return MscNewLeafForLVO(def, def->src, sym, 0, 0) != 0;
         }
     }
