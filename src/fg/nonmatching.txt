@@ -18,7 +18,6 @@
 101068b0  open  other: the build merges the two node-allocation paths and the cold Pogo hook is reached directly; the original keeps [ebp-8]/[ebp-4] and two separate allocation blocks
 101070e0  open  other: the build drops the dead ecx push and folds the kind dispatch differently; the TLS line stores and the FgAddArc/FgSplitBlock paths are present but placed differently
 10108620  open  layout: the original moves the tls != 0 branch and both delete calls into cold blocks; the build keeps them inline and assigns the two loops to different registers
-10108730  open  schedule: the build rotates the top-test canonicalization loop into a bottom test
 10108be0  open  layout: the original puts the symbol-reference test and both pogo checks in cold blocks; the build keeps them inline and uses one stack word fewer
 101094f0  open  other: the build allocates the two bit vectors in a different order and keeps the dominator set in registers instead of [ebp-4]; the FgComputeDominatorsGraph call and the set-bit loops are present
 101096a0  open  other: the build merges the two bit-vector intersection loops and keeps the worklist in registers; the original has a top-tested outer loop with [ebp-0xc] state

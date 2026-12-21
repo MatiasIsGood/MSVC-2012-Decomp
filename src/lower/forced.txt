@@ -6,3 +6,4 @@ lower/makecall.cpp  ?LoMakeCall@@YIPAVTuple@@KVTupleType@@PAV1@1EP6IX11@Z1@Z  10
 lower/assignresult.cpp  ?LoAssignResult@@YIPAVTuple@@PAV1@00@Z  10150610  0,1,2,8/3,4,5,6,7; frame align pad; reg sub ecx
 lower/nancmp.cpp  ?LoCorrectRelativeCCForNanCompare@@YIEEPAVTuple@@_N@Z  10186360  0,1,2,5,6,7,3,4
 lower/riscify.cpp  ?LoRiscifyIndir@@YIXPAVTuple@@00@Z  10196ab0  0,1,4,8,2,3,5,6/7
+lower/gsshadow.cpp  ?LoRecordGSShadowFormalParams@@YIXPAUtagFUNC@@@Z  10199010  counts entry=1000 bi@5.0=0:0:0 fill; speed off
