@@ -17,28 +17,45 @@ Tuple *Tuple::InsertAfterLeaf(Tuple *instr, Tuple *after, Tuple *leaf)
     return p;
 }
 
-// @ 0x10141b20 open 87% regalloc: instr uses edi and the shared shift seed uses ebx instead of the reverse
+// The mask in a local, returned by value, keeps the full-width `and` of the original (as in src/tuple/cmpinstrs.cpp);
+// the single `return` of Tuple::IsLeaf and Tuple::IsMemRef lets the compiler narrow the tests to `test`.
+static __forceinline int leafKindMask(unsigned kind)
+{
+    int mask = (1 << kind) & 0xffe;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+static __forceinline int memRefKindMask(unsigned kind)
+{
+    int mask = (1 << kind) & 0x60;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x10141b20 forced 0,1,2,5,6,4,7,8,9,12,3/10,11
 Tuple *Tuple::AppendMemRefReg(Tuple *instr, Tuple *reg)
 {
-    if (reg->IsLeaf())
+    if (leafKindMask(reg->kind))
         reg = UseLeaf(reg);
     Tuple *p = instr->src;
     if (!p) {
         instr->src = reg;
     } else {
         Tuple *last = 0;
-        do {
-            if (p == reg) {
-                last = 0;
-                break;
-            }
+        while (p != reg) {
             last = p;
             p = p->next;
-        } while (p);
-        if (last)
-            last->next = reg;
+            if (!p) {
+                if (last)
+                    last->next = reg;
+                break;
+            }
+        }
     }
-    if (reg->IsMemRef() && !(reg->operandFlags & 0x8000))
+    if (memRefKindMask(reg->kind) && !(reg->operandFlags & 0x8000))
         AppendSrcMemRefRegs(instr, reg);
     return reg;
 }
