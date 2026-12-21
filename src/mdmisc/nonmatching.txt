@@ -19,7 +19,6 @@
 1011d730  open  other: the cold libname call and the flags tests are ordered differently in the original
 1013e8a0  open  100% regalloc: layout 0,1,11/2,3,4,5,6,7,8,9,10 still zero-extends both masked sizes.
 1013e8c0  open  schedule: the profile reorders the opcode dispatch and the two-level operand checks
-10141630  open  layout: the can-replace test branches the other way, and the sym load is hoisted before it in this build
 101416a0  open  other: opcode range/jump-table decisions and TLS register test not reproduced
 10141850  open  schedule: the 64-bit range test and the reg-class checks use different branch shapes
 10178310  open  regalloc: flags e4/e8 land in esi/eax instead of eax/esi, and the two final returns are merged into arithmetic

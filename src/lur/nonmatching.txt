@@ -37,7 +37,6 @@
 1008a5e0  open  layout: the build shares the two LurProcessIndirInterf calls and the prologue registers differ
 1008a910  open  frame: the build reserves one dword less and shares the two rename calls
 1008ac50  open  other: needs the exact type/opcode layout and the profiled block order
-1008b350  open  layout: the instruction stream is the same length and the same instructions, but the compiler puts the early-return and advance blocks in a different order and reverses the entry test, so the block-pair walk cannot line them up
 1009b6f0  open  layout: instructions and TLS stores match; the build saves esi in the prologue and falls through
 100dcea0  open  layout: the profile keeps the inner test at the loop top and all callee-saved pushes in the prologue; /O1 rotates the loop and sinks the ebx/esi saves into the loop entry block
 1015b780  open  other: case bodies and registers match, but c2 checks case 1 first with `dec` here while the original compares with 7 first and decrements; the profile chose the reverse comparison order
@@ -49,7 +48,7 @@
 101731a0  open  other: both secondary-IV chains are walked, but the prologue and block order differ
 10173250  open  layout: the build shares the two CopyUniqueList paths and reserves the wrong frame
 10173320  open  other: the tuple-construction sequence and its cold blocks
-10173b10  open  layout: every instruction matches except the profile's extra jmp to the bottom loop test; a while loop rotates the test to the top with a duplicated test, and a do/while drops the jmp
+10173b10  open  92% layout: the loop duplicates the null test at entry instead of jumping to the latch; assert moves to the end and gains an int3
 10178380  open  71% frame: whole body; with reg:t170=eax and layout:0,1,4,6,2,3,5 every instruction matches except a dead push ecx/pop ecx frame word in the original
 10178f90  open  other: the two symbol-flag clears and the recursive inner/outer walks are present, but the compiler's register and block placement differ
 1019b930  open  other: the SSA temporaries, Make* call sequence and cold

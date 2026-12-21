@@ -3,29 +3,32 @@
 
 struct tagLOOP;
 
-extern "C" __declspec(noreturn) void __fastcall assert(const char *msg, int line);
-extern const char g_10017760[];
+__declspec(noreturn) void __fastcall assert(const unsigned short *file, int line);
+
+#pragma pack(push, 1)
+struct ExitLabel {
+    char field_0[0x18];
+    Tuple *tuple;
+};
+struct tagSYMBOL {
+    char field_0[0x37];
+    ExitLabel *label;
+};
+#pragma pack(pop)
 
 struct EarlyExitNest {
     char pad_0[0xac];
     tagLOOP *owner;                                 // 0xac
 };
 
-// @ 0x10173b10 open layout: every instruction matches except the profile's extra jmp to the bottom loop test; a while loop rotates the test to the top with a duplicated test, and a do/while drops the jmp
+// @ 0x10173b10 open 92% layout: the loop duplicates the null test at entry instead of jumping to the latch; assert moves to the end and gains an int3
 int __fastcall LurEarlyExit(tagLOOP *loop, Tuple *t)
 {
-    Tuple *p = t->src;
-    p = *(Tuple **)((char *)p + 0x24);
-    p = *(Tuple **)((char *)p + 0x37);
-    p = *(Tuple **)((char *)p + 0x18);
-    unsigned char k;
-    do {
-        k = p->kind;
-        if (k == 0x19)
-            break;
+    Tuple *p = ((tagSYMBOL *)t->src->sym)->label->tuple;
+    unsigned char kind;
+    while (p && (kind = p->kind) != 0x19)
         p = p->prev;
-    } while (p);
-    if (!p || k != 0x19)
-        assert(g_10017760, 0x2378);
-    return ((EarlyExitNest *)p->field_28)->owner != loop;
+    if (p && kind == 0x19)
+        return ((EarlyExitNest *)p->field_28)->owner != loop;
+    assert((const unsigned short *)L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\lur.c", 0x2378);
 }

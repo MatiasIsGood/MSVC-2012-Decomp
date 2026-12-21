@@ -19,6 +19,7 @@ globopt/loopdataflow.cpp  ?GoptCalcLoopDataFlow@@YIXPAUtagLOOP@@H@Z  1015cdd0  f
 globopt/liveout.cpp  ?GoptCalcLoopLiveOut@@YIXPAUtagLOOP@@PAUtagBV@@@Z  1015d0e0  0,3,4,5,6,7,8,1,2,9; frame align pad
 globopt/loops.cpp  ?GoptCalcLoopExitAvailOut@@YIXPAUtagLOOP@@@Z  1015d140  0,1,2,3,5,6,4; shrinkwrap off; reg t150 edx
 globopt/list.cpp  ?GoptListRemove@@YIPAUtagGOPTLIST@@PAU1@PAX@Z  1015f130  0,1,2,3,7,4,5,6
+globopt/pool.cpp  ?GoptListPop@@YIPAUtagGOPTLIST@@PAU1@PAPAX@Z  1015f420  0,1,3,2; reg t134 ecx; reg list esi
 globopt/cse.cpp  ?GoptIsOnList@@YIEPAUtagGOPTLIST@@PAVTuple@@@Z  10160c40  0,3,4,1,2,6,7,5
 globopt/pool.cpp  ?GoptListPush@@YIPAUtagGOPTLIST@@PAU1@PAX@Z  10160f90  0,2,1
 globopt/sdsutosdmu.cpp  ?GoptChangeSDSUtoSDMU@@YIXPAUtagSYM@@@Z  1016c660  0,4,8,9,10,1,2,6,7,3,5,11

@@ -8,6 +8,8 @@ extern __declspec(thread) tagGOPTLIST *tls_de70;         // the free list of poo
 
 void __fastcall GoptListAlloc();
 char *__fastcall getmem(unsigned pool, unsigned size);
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 // @ 0x10161970 exact
 void __fastcall GoptListAlloc()
@@ -23,18 +25,20 @@ void __fastcall GoptListAlloc()
     p->next = 0;
 }
 
-// @ 0x1015f420 open layout: the original falls into the main body and moves the null case to a cold block; ours inverts the branch and shrink-wraps the `and [edx], 0`
+// @ 0x1015f420 forced 0,1,3,2; reg t134 ecx; reg list esi
 tagGOPTLIST *__fastcall GoptListPop(tagGOPTLIST *list, void **item)
 {
-    if (!list) {
-        *item = 0;
-        return 0;
+    if (list) {
+        void *node = list->node;
+        tagGOPTLIST *rest = list->next;
+        *item = node;
+        _ReadWriteBarrier(); // Release the output register before loading the TLS free list.
+        list->next = tls_de70;
+        tls_de70 = list;
+        return rest;
     }
-    *item = list->node;
-    tagGOPTLIST *rest = list->next;
-    list->next = tls_de70;
-    tls_de70 = list;
-    return rest;
+    *item = 0;
+    return 0;
 }
 
 // @ 0x1010e160 exact
