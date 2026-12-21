@@ -14,10 +14,12 @@ public:
     unsigned char field_3c; // 0x3c
 };
 
-// @ 0x10171b90 open 88% frame: whole body; original saves esi after the early null/align exit and places the kind==6 check after kind==2
+// @ 0x10171b90 forced 0,2,1,3,6,7,4,5,8,9,10,11,12,13,14
 int __fastcall MscIsMisAligned(Tuple *t, int align)
 {
-    if (!t || align < 0x10)
+    if (!t)
+        return 0;
+    if (align < 0x10)
         return 0;
     unsigned int curAlign = 1;
     if (t->kind == 6) {
@@ -29,10 +31,10 @@ int __fastcall MscIsMisAligned(Tuple *t, int align)
     } else {
         return 0;
     }
-    unsigned char req = 0;
+    unsigned int req = 0;
     unsigned int tmp = (unsigned int)align;
     while (tmp >>= 1)
         req++;
     req++;
-    return curAlign < (unsigned int)req;
+    return curAlign < (unsigned int)(unsigned char)req;
 }
