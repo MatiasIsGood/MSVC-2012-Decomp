@@ -1,41 +1,40 @@
-// Which functional unit an instruction's opcode belongs to.
+// Look up the instruction's unit mask and return the first matching unit.
 #include "tuple.h"
 
 struct OpInfo {
     int field_0;
     int field_4;
-    int field_8;
+    unsigned unitMask;
 };
 
-extern __declspec(thread) void *tls_11cb4;   // the OpInfo table
-extern __declspec(thread) short tls_11c48;   // the current unit
-extern int tls_index;
-extern int g_10016338[];                     // 5-word unit masks, one group per unit
+struct DecoderState { char pad_0[0x11cac]; OpInfo *opInfo; };
+extern __declspec(thread) DecoderState tls_8;
+extern __declspec(thread) short tls_11c48;
+extern unsigned g_10016338[][5];
 
-extern __declspec(thread) char tls_8[];
-
-// Reached through the address of the thread's state, which the assumption keeps in a register of its own
-// (docs/codegen.md, "Thread-local state").
-static __forceinline decltype(tls_11cb4) &State_11cb4()
+static __forceinline unsigned unitMask(unsigned opcode)
 {
-    char *state = tls_8;
+    if (opcode >= 0x4f5)
+        return 0;
+    // Keep the thread state in a register of its own before loading the opcode table.
+    DecoderState *state = &tls_8;
     __assume(state != 0);
-    return *(decltype(tls_11cb4) *)(state + 0x11cac);
+    return state->opInfo[opcode].unitMask;
 }
 
-// @ 0x100e47b0 open 55% other: the original repeats the opcode bound check with the limit kept in eax, loads the OpInfo table through base+8+0x11cac, and saves the TLS base in edi; this compiler folds the limit and loads the table directly. The five-way mask search itself matches apart from the loop counter's register.
+// @ 0x100e47b0 forced 0,1,2,4,5,6,9,7,8,10,11,3
 int __fastcall SchmdInstrFuncUnitID(Tuple *t)
 {
     unsigned opcode = t->opcode;
-    unsigned limit = 0x4f5;
-    if (!opcode || opcode >= limit)
+    if (!opcode || opcode >= 0x4f5)
         return 0;
-    int bits = ((OpInfo *)State_11cb4())[opcode].field_8;
-    int *p = g_10016338 + (int)tls_11c48 * 5;
-    for (int i = 0; i < 5; ++i) {
-        if (*p & bits)
-            return i;
-        ++p;
+
+    // The lookup checks the opcode again, as it does before inlining.
+    unsigned bits = unitMask(t->opcode);
+    const unsigned *masks = g_10016338[tls_11c48];
+    for (int unit = 0; unit < 5; ++unit, ++masks) {
+        if (*masks & bits)
+            return unit;
     }
     return 0;
 }

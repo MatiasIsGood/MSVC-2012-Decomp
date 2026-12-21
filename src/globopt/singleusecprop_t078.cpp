@@ -1,35 +1,43 @@
-// Marking the aliases of a single-use copy-propagation reference.
-#include "tuple.h"
+// Aliases prevent single-use copy propagation of reaching definitions.
+#include "cse_cprop.h"
 
-struct RefEntry { void *next; Tuple *t; };
-struct AliasEntry { void *next; Tuple *sym; char pad[0x32]; Tuple *other; };
+struct PasWord { unsigned lo, hi; };
+struct PasGroup {
+    char pad_0[0x38];
+    tagGOPTLIST *members;
+};
+extern __declspec(thread) unsigned tls_ec48;
+extern __declspec(thread) PasWord *tls_ec1c;
+extern __declspec(thread) tagGOPTLIST **tls_ebf0;
 
-extern void __fastcall GoptSingleUseCpropAliasRefIndex(unsigned);
-
-extern __declspec(thread) unsigned char tls_0[0xed00];
-
-// @ 0x1010da20 open regalloc: the original loads __tls_index into edx before fs:[2Ch] into eax; the build reverses the two loads
+// @ 0x1010da20 open 79% layout: the empty group and completed list share an exit in this build. The original gives the empty group a separate tail
 void __fastcall GoptSingleUseCpropAliasRefIndex(unsigned index)
 {
-    if (index >= *(unsigned *)&tls_0[0xec48]) {
-        index -= *(unsigned *)&tls_0[0xec48];
-        RefEntry *r = *(RefEntry **)(*(char **)&tls_0[0xec1c] + index * 8);
-        // cold path
-        return GoptSingleUseCpropAliasRefIndex(0);
-    }
-    Tuple *t = *(Tuple **)(*(char **)&tls_0[0xebf0] + index * 4);
-    if (!t)
-        return;
-    AliasEntry *a = (AliasEntry *)t;
-    while (a) {
-        Tuple *s = a->sym;
-        if (s->kind == 0xc)
-            break;
-        if (s->flags & 8) {
-            // mark chain
-            a = (AliasEntry *)a->other;
-            continue;
+    // The remap path reads the PAS limit again for the subtraction.
+    if (index >= *(volatile unsigned *)&tls_ec48)
+        index = tls_ec1c[(index - tls_ec48) * 2].lo;
+    tagGOPTLIST *node = tls_ebf0[index];
+    tagGOPTLIST *group = 0;
+    while (node) {
+        tagSYM *sym = node->sym;
+        if (sym->storage == 0xc) {
+            group = node;
+            node = ((PasGroup *)sym)->members;
+            if (!node) {
+                node = group->next;
+                group = 0;
+                continue;
+            }
+            sym = node->sym;
         }
-        a = *(AliasEntry **)&a->next;
+        if (sym->isCandidate) {
+            for (tagGOPTLIST *def = sym->defs; def; def = def->next)
+                def->tuple->cseState = 0xb;
+        }
+        node = node->next;
+        if (!node && group) {
+            node = group->next;
+            group = 0;
+        }
     }
 }

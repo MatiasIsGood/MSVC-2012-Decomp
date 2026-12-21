@@ -10,17 +10,12 @@ struct BlockData {
 
 extern __declspec(thread) BlockData *tls_f648;
 
-// @ 0x101870e0 open regalloc: the original keeps the table in esi, a byte offset in ebx and the count in edi; the build folds base+offset into edi and keeps the count in esi
+// @ 0x101870e0 forced shrinkwrap off
 void NColReplaceLivenessBits(unsigned start, unsigned end, unsigned from, unsigned to)
 {
-    if (start > end)
-        return;
-    unsigned count = end - start + 1;
-    BlockData *table = tls_f648;
-    unsigned offset = start * 0x34;
-    do {
-        SbvTransferSetBit(*(tagBV **)((char *)table + offset), from, to);
-        SbvTransferSetBit(*(tagBV **)((char *)table + offset + 4), from, to);
-        offset += 0x34;
-    } while (--count);
+    for (unsigned i = start; i <= end; ++i) {
+        BlockData *block = &tls_f648[i];
+        SbvTransferSetBit(block->field_0, from, to);
+        SbvTransferSetBit(block->field_4, from, to);
+    }
 }
