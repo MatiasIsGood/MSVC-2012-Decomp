@@ -8,6 +8,7 @@ globopt/list.cpp  ?GoptSideEffectsInRange@@YIHPAVTuple@@0@Z  101122e0  0,1,4,5,2
 globopt/small.cpp  ?GoptCantCse@@YIHPAVTuple@@@Z  10155b20  0,2,3,1
 globopt/arguments.cpp  ?GoptUnlinkAndFreeArgs@@YIXPAVTuple@@@Z  10156350  0,5,1,2,3,4,6
 globopt/redundancy.cpp  ?GoptIsRedundantStore@@YIEPAVTuple@@0@Z  10156870  0,7,8,1,2,3,4,5,6
+globopt/remove_tuple.cpp  ?GoptRemove@@YIXPAVTuple@@@Z  10156ee0  0,2/1; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; shrinkwrap off
 globopt/blocks.cpp  ?GoptRehashLexicalRange@@YIXPAVTuple@@0EE@Z  10158300  frame align pad
 globopt/icmotion.cpp  ?GoptInvariantCodeMotionOk@@YIHPAVTuple@@@Z  1015b830  0,2,4,5,3,1
 globopt/blocks.cpp  ?GoptCountLoopAvailOut@@YIPAUtagBV@@PAUtagLOOP@@@Z  1015b900  frame align pad

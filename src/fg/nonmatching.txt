@@ -17,7 +17,6 @@
 100b7280  open  layout: the original moves the PGO field copy and the fresh-arc allocation into cold blocks and uses six stack words; the build keeps both inline
 101068b0  open  other: the build merges the two node-allocation paths and the cold Pogo hook is reached directly; the original keeps [ebp-8]/[ebp-4] and two separate allocation blocks
 101070e0  open  other: the build drops the dead ecx push and folds the kind dispatch differently; the TLS line stores and the FgAddArc/FgSplitBlock paths are present but placed differently
-10107f20  open  layout: the Pogo branch is in a cold piece at the end of the original
 10108620  open  layout: the original moves the tls != 0 branch and both delete calls into cold blocks; the build keeps them inline and assigns the two loops to different registers
 10108730  open  schedule: the build rotates the top-test canonicalization loop into a bottom test
 10108b20  open  layout: loop rotation and branch polarity differ; the build also sinks push edi past the null test

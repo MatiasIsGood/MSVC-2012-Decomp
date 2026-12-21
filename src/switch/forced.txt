@@ -1,0 +1,2 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+switch/cases.cpp  ?SwNoDefault@@YIHPAUcasenode_st@@@Z  10165830  0,1,2,4,5,14,15,3,6/7,8,9,13,10,11,12

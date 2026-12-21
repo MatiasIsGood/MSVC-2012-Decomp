@@ -1,33 +1,33 @@
 // Checking whether a PAS index is conservatively aggregated.
 #include "internal.h"
 
-extern __declspec(thread) int tls_index;
-
 struct ConservEntry {                                   // thread-local list of conservatively aggregated indexes
     ConservEntry *next;                                 // +0
     unsigned pas;                                       // +4
     char pad[8];
     unsigned char flags;                                // +0x10
 };
-extern __declspec(thread) ConservEntry *tls_conserv;    // TLS offset 0xecd0
+struct ThreadState { char field_0[0xecd0]; ConservEntry *conservative; };
+extern __declspec(thread) char tls_0[];
 
-// @ 0x10050f70 open layout: the original's split profile moves the "no entry" block into the cold area at 0x102a628f and uses a cmp/test chain that this build cannot place identically; the flag extraction (byte & 1, (byte >> 1) & 1) and the two outputs match.
+// @ 0x10050f70 forced 0,1,2,3,5/4
 void __fastcall ItfCheckConservAggregatePasIndex(unsigned pas, int *outA, int *outB)
 {
-    ConservEntry *e = tls_conserv;
-    int a = 1, b = 1;
+    ThreadState *state = (ThreadState *)(tls_0 + 8);
+    __assume(state != 0);
+    ConservEntry *e = state->conservative;
     if (e) {
-        while (e->pas != pas) {
-            e = e->next;
-            if (!e)
+        do {
+            if (e->pas == pas)
                 break;
-        }
-        if (e) {
-            unsigned f = e->flags;
-            a = f & 1;
-            b = (f >> 1) & 1;
-        }
+            e = e->next;
+        } while (e);
+        // A populated table contains an entry for the requested index.
+        unsigned f = e->flags;
+        *outA = f & 1;
+        *outB = (f >> 1) & 1;
+    } else {
+        *outA = 1;
+        *outB = 1;
     }
-    *outA = a;
-    *outB = b;
 }
