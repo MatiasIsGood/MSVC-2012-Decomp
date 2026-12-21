@@ -1,3 +1,4 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+regtab/required_subreg.cpp  ?RegGetSubReg@@YIPAUtagSYM@@PAU1@HH@Z  10066c50  0,1,5,6,7,8,10,9,2,3/4
 regtab/reginit.cpp  ?RegInit@@YIXPAUtagSYMBOL@@@Z  10093bb0  0,2,3/1; frame align pad
 regtab/subreg.cpp  ?RegGetSubRegIfCan@@YIPAUtagSYM@@PAU1@HH@Z  101b0ff0  0,1,2,5,6,8,3,4,7,9
