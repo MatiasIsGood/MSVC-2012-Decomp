@@ -31,10 +31,12 @@ p2dpc/basetype.cpp  ?GenBaseType@DPCCodeEmitter@@IAEXW4BASE_TYPE_ID_TYPE@@@Z  10
 p2dpc/symdecl.cpp  ?GenDeclFromBaseSym@DPCCodeEmitter@@IAEXPAUtagSYM@@@Z  1022f3e0
 p2dpc/defaulttype.cpp  ?GenDefaultPrimType@DPCCodeEmitter@@IAEXXZ  1022f710
 p2dpc/emit.cpp  ?GenGroupVarStorageClass@HLSLEmitter@@EAEXXZ  102303d0
+p2dpc/assign_ops.cpp  ?GenInterlockedMethodForInterface@HLSLEmitter@@AAEXG@Z  102305f0
 p2dpc/lvalue.cpp  ?GenLvalue@DPCCodeEmitter@@IAEXPAVTuple@@@Z  10230d10
 p2dpc/emit.cpp  ?GenMemResourceStoreComplete@DPCCodeEmitter@@IAEXXZ  102314f0
 p2dpc/symdecl.cpp  ?GenSideEffectsForSym@DPCCodeEmitter@@IAEXPAUtagSYM@@@Z  10232a60
 p2dpc/reinterp.cpp  ?GenSrcOprReinterpreter@DPCCodeEmitter@@IAEHPAVTuple@@@Z  10232bd0
+p2dpc/assign_ops.cpp  ?GenWriteDword@DPCCodeEmitter@@IAEXPAVTuple@@0VTupleType@@@Z  10233a10
 p2dpc/descriptor.cpp  ?GetDescriptorSize@ShaderDescriptor@@CIII@Z  10234110
 p2dpc/fileinfo_s016.cpp  ?GetFileData@EncodedFileInfo@folder_encoder_details@@QAEPBXPAH@Z  10234130
 p2dpc/fileinfo.cpp  ?GetFileName@EncodedFileInfo@folder_encoder_details@@QAEPBDXZ  10234160

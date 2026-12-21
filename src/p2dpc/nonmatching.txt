@@ -38,6 +38,7 @@
 102306f0  open  other: needs GenInterlockedMethodForInterface and the operand helpers
 10230c40  open  92% regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
 10230f40  open  other: needs the math-memory prolog helper calls and opcode tests
+10231240  open  84% regalloc: frame align on, reg offset ebx and reg wide ecx leave the scalar store clearing ebx early and reloading the offset from the stack for the mask.
 10231380  open  regalloc: original keeps this in edi and tuple in ebx; this build uses different registers.
 10231510  open  81% regalloc: whole body; with reg:_this$1=edi every instruction after the first block matches; original computes &text into ecx before the second Append and only caches esi at resourceName
 10231730  open  other: large opcode switch with many helper calls
