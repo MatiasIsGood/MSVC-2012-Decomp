@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+gzmd/overflow.cpp  ?RtcMDGetOverflowFnName@@YIPAVTuple@@PAV1@@Z  10251080  /GS
 gzmd/initializers.cpp  sub_10297050  10297050
 gzmd/initializers.cpp  sub_10297060  10297060
 gzmd/initializers.cpp  sub_10297070  10297070

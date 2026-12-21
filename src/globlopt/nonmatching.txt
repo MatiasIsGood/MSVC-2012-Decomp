@@ -30,7 +30,6 @@
 10160be0  open  95% schedule: the original keeps the node in edx across the call to GoptIsOnList and places the zero-return block in the cold area
 10160e20  open  layout: the original moves the seven SbvTestBit/SbvSetBit cases into a cold piece; the build keeps them in line with a different loop rotation
 101935a0  open  schedule: the original walks the two instruction chains with edi/esi and keeps the bit-vector state in stack slots; the build differs in register allocation.
-10193a60  open  regalloc: the original keeps t in edx, one in ebx and src in esi; the build uses esi, edx and edi and merges the second kind test into a block.
 1019ca10  open  schedule: the build rotates the work-list loop and merges the two ConsistencyType tests; the original keeps a separate delayed-add path
 1019cfc0  open  regalloc: right instructions and stack frame, but the compiler puts the use pointer in esi and the tuple in edi (the original has them the other way), and places the 0x510 block last
 1019fe80  open  frame: the original reserves a second unused stack slot with push ecx and places the MakeDataAddr block in the cold area; no source form reproduces both

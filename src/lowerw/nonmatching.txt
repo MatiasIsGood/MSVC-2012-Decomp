@@ -48,5 +48,4 @@
 101f3c10  open  frame: the original aligns the stack and stores arguments in EBP locals
 101f3d80  open  regalloc: the original returns STATETYPE and uses many EBP locals
 101f3f00  open  frame: the original aligns the stack and reads a metadata module from thread-local state
-101f3f90  open  frame: the original uses two EBP locals and calls WvmGetTypeSigSrc
 101f3ff0  open  frame: the original has a 647-byte body with an EBP frame and a call to FgBuildFlowGraphMinimal

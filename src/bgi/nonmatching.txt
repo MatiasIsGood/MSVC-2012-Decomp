@@ -39,7 +39,6 @@
 101c6b60  open  regalloc: the original loads g_10027f28 with a plain mov after pushing the alignment and swaps edx/ecx around the calls; the build loads it as a dword out of a zeroed base and keeps the pointer in edi across both calls
 101c6bb0  open  other: the original copies the name with strcpy_s into getmem memory and computes an 8-byte-aligned symbol size from a4; the build passes the name directly to newnametabwithname
 101c6d00  open  other: the original calls strncmp through the import thunk (needs // build: ltcg) which the plain build does not; and it uses xor/inc for the success return instead of neg/sbb/neg
-101c6df0  open  -
 101c6ea0  open  other: needs the object-argument walk
 101c7010  open  other: the call sequence needs the exact LTCG-dropped arguments of MakeCall and Copy
 101c70e0  open  other: needs the alloca symbol walk
@@ -63,7 +62,6 @@
 101c8b50  open  -
 101c8c10  open  other: needs the intrinsic replacement walk
 101c8e30  open  regalloc: the original keeps the flags word in edx across the call to HasEmptyBody and joins the common return; the build spills it to a callee-saved register and duplicates the return
-101c8e80  open  -
 101c8f30  open  other: the original inlines a two-byte-at-a-time strcmp with cmp/test-bl branches and keeps name in edi without a stack frame; the build calls strcmp and needs an ebp frame holding the name pointer
 101c8ff0  open  other: the original reverses the list, walks it calling SSGetBESym/ChangeSymbolAlignment/allotemp/InsertGuardAfter, and restores stack alignment from TLS; the build just sums the +0x28 field of each symbol
 101c90b0  open  other: needs the alloca uncolour walk
