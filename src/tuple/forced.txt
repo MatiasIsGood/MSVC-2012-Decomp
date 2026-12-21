@@ -99,6 +99,7 @@ tuple/instruction_nodes.cpp  ?MakeInstrNoSrc@Tuple@@SIPAV1@KVTupleType@@PAV1@P6I
 tuple/edits.cpp  ?RemoveFromCondSetterList@Tuple@@SIXPAV1@0@Z  10157200  0,1,5/3,2,4; headmerge L5#1 off
 tuple/operand_lists.cpp  ?PrependDst@Tuple@@SIPAV1@PAV1@0@Z  101578b0  0,3,1,2
 tuple/navigation.cpp  ?FindNextOp@Tuple@@SIPAV1@PAV1@@Z  1015cd80  0,4,1,6,2,3,5
+tuple/regdefextended.cpp  ?FindRegDefExtendedBB@Tuple@@SIPAV1@PAV1@PAUtagSYM@@PAPAV1@@Z  1015d640  0,13,14,1,10,11,15,17,12,16/2,3,4,5,6,7,8,9
 tuple/memory_destination.cpp  ?ReplaceDstMemOpt@Tuple@@SIPAV1@PAV1@00@Z  1015d6d0  0,1,2,4,5,3; conv ?ReplaceDstVolatile@Tuple@@SIPAV1@PAV1@0H0H@Z dead=2,4
 tuple/edits.cpp  ?ReplaceDst@Tuple@@SIPAV1@PAV1@00@Z  1015d800  frame align pad
 tuple/instruction_nodes.cpp  ?MakeQuestion@Tuple@@SIPAV1@KVTupleType@@PAV1@111EP6IX11@Z1@Z  10163080  0,1,3/2; frame align pad

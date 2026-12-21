@@ -10,4 +10,6 @@
 10069320  open  layout: most of the body lives in a cold piece after the early-out; the plain build keeps the funclet-kind tests and bit clears inline
 1009e500  open  75% regalloc: the branches agree with the original's. With the order in which the values get their registers forced (prio) and five registers, one difference is left before block order: in the fourth loop the original reloads `order` right at the store and again at the end, ours at the test before it and at the loop's bottom
 1009e500  open  80% regalloc: two return paths recovered, sparse chunk spills and the fourth loop's order reload still differ
+100cb140  open  86% regalloc: the local vector buffer lacks the original aligned frame and the address terms spill differently
+100cb900  open  88% regalloc: destination spills and shared exits differ around the 18-way opcode dispatch
 10185150  open  84% regalloc: whole body. With c2force cse L15 off (the priority read again, not shared), the original's block order, reg lists#1 eax, beforeFound#1 eax and beforeFound#2 edi it has the original's 165 bytes; left is which registers hold before (edx there) and the later pieces of beforeFound, and the order of two stores
