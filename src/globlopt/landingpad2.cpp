@@ -25,25 +25,29 @@ unsigned char __fastcall GoptCopyPropagation(Tuple *t);
 void __fastcall GoptUpdateAvail(Tuple *t, int arg);
 void __fastcall GoptOptimizeExpressionRange(Tuple *first, Tuple *last, tagFUNC *func);
 
-extern __declspec(thread) tagBV *tls_de08;
+struct AvailState {
+    char pad[0xde08];
+    tagBV *available;
+};
+extern __declspec(thread) AvailState tls_0;
 
-// @ 0x101a65e0 open 87% schedule: the original keeps the TLS base in edi, the start in esi and the end in ebx; the build reloads the base and rotates the loop into a bottom test.
+// @ 0x101a65e0 forced counts entry=1000 bi@9.0=0:0:0 fill; speed off
 void __fastcall LoptOptimizeLandingPadRange(Tuple *first, Tuple *last, tagLOOP *loop, tagFUNC *func)
 {
     tagFUNC *f = loop->func;
-    Tuple *savedFirst = first;
-    tls_de08 = f->field_50;
+    tls_0.available = f->field_50;
     tagBV *bv = BvAllocPbv((tagMEMPOOL)9);
     bv->field_4 = 9;
     SbvCopy(bv, f->field_50);
-    tls_de08 = bv;
-    while (first != last->next) {
-        if (first->flags & TUPLE_IS_INSTR) {
-            GoptCopyPropagation(first);
-            GoptUpdateAvail(first, 0);
+    tls_0.available = bv;
+    Tuple *current = first;
+    while (current != last->next) {
+        if (current->flags & TUPLE_IS_INSTR) {
+            GoptCopyPropagation(current);
+            GoptUpdateAvail(current, 0);
         }
-        first = first->next;
+        current = current->next;
     }
-    SbvFree(tls_de08);
-    GoptOptimizeExpressionRange(savedFirst, last, func);
+    SbvFree(tls_0.available);
+    GoptOptimizeExpressionRange(first, last, func);
 }

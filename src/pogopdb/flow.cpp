@@ -16,7 +16,7 @@ struct tagSYMBOL { char field_0[4]; unsigned int field_4; Module2 *field_8; };
 struct FlowRecord { char field_0[4]; unsigned int field_4; unsigned short words[1]; };
 extern "C" __declspec(dllimport) FlowRecord * __stdcall PogoDbReadLinearFlowInlinees(unsigned id);
 
-// @ 0x102172b0 open schedule: the original keeps the word scan's zero test at the top and duplicates the compare, while every source form here makes the compiler rotate the loop
+// @ 0x102172b0 exact
 int __fastcall PogoQueryLinearFlowInlinee(tagSYMBOL *sym, tagPROBEINFO *pi)
 {
     ProgInfo *pinfo = pi->field_0;
@@ -36,10 +36,18 @@ int __fastcall PogoQueryLinearFlowInlinee(tagSYMBOL *sym, tagPROBEINFO *pi)
     FlowRecord *rec = PogoDbReadLinearFlowInlinees(id);
     while (rec) {
         if (rec->field_4 == pinfo->field_14) {
-            for (unsigned short *p = rec->words; *p; ++p) {
-                if (*p == target)
+            unsigned short *p = rec->words;
+            unsigned short word = *p;
+            if (word == 0)
+                return 0;
+            unsigned value = word; // The zero test and the ID comparison use separate registers.
+            do {
+                if ((unsigned short)value == target)
                     return 1;
-            }
+                word = *++p;
+                value = word;
+            } while (word);
+            return 0;
         }
         rec = PogoDbReadLinearFlowInlinees(0);
     }

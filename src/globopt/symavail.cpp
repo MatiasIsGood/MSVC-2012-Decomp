@@ -1,5 +1,7 @@
 // Whether a symbol's bit is set in the sparse bit vector of available symbols.
 typedef unsigned __int64 BitWord;
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 extern const BitWord BIT_masks[];
 
 struct tagSYM {
@@ -21,7 +23,7 @@ struct tagBV {
 
 extern __declspec(thread) tagBV *tls_de08;
 
-// @ 0x10156d20 open regalloc: the original keeps the bit in edi and the aligned bit index in esi and keeps the top-tested node scan; ours uses esi and edx and rotates the scan
+// @ 0x10156d20 open 72% regalloc: counts entry=1000 bi@5.0=0:0:0 fill and speed off recover the loop head, but the low node word loads separately instead of folding into and ecx,[edx+4]
 unsigned char __fastcall GoptIsSymAvail(tagSYM *sym)
 {
     unsigned bit = sym->field_20;
@@ -29,15 +31,20 @@ unsigned char __fastcall GoptIsSymAvail(tagSYM *sym)
         return 0;
     unsigned long first = bit & ~63UL;
     tagBV *bv = tls_de08;
-    for (tagSBV *node = bv->head; node; node = node->next) {
-        if (node->firstBit >= first) {
-            if (node->firstBit != first)
-                return 0;
-            BitWord mask = BIT_masks[bit & 63];
-            if ((node->low & (unsigned)mask) | (node->high & (unsigned)(mask >> 32)))
-                return 1;
+    tagSBV *node = bv->head;
+    while (node && node->firstBit < first)
+        node = node->next;
+    if (node) {
+        if (node->firstBit != first)
             return 0;
-        }
+    } else {
+        node = 0;
+    }
+    if (node) {
+        BitWord mask = BIT_masks[bit & 63];
+        _ReadWriteBarrier(); // Load both halves of the mask before the node bits.
+        if (((unsigned)mask & node->low) | ((unsigned)(mask >> 32) & node->high))
+            return 1;
     }
     return 0;
 }

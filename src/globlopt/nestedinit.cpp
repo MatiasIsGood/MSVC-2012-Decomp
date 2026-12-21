@@ -33,7 +33,7 @@ struct NestedState {
 };
 extern __declspec(thread) NestedState tls_0;
 
-// @ 0x101b2bf0 open schedule: the original rotates the outer loop so the null test follows the three pushes; this build hoists it into the prologue and adds a separate loop-exit test
+// @ 0x101b2bf0 forced 0,1,7,2,3,4,5,10,8,9,6,11; counts entry=1000 bi@1.0=0:0:0 bi@9.0=0:0:0 fill; speed off; shrinkwrap off
 void LoptNestedInit(Loop *loop, int flag)
 {
     while (loop) {
@@ -43,9 +43,9 @@ void LoptNestedInit(Loop *loop, int flag)
             LoopBlock *b = (LoopBlock *)e->block;
             if (b->owner == loop) {
                 if (flag)
-                    SbvOr(tls_0.altered, b->altered);
+                    SbvOr(b->altered, tls_0.altered);
                 else
-                    SbvMinus(tls_0.altered, b->altered);
+                    SbvMinus(b->altered, tls_0.altered);
             }
         }
         loop = loop->field_0;

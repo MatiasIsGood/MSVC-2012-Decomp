@@ -32,4 +32,5 @@ globopt/list.cpp  ?GoptReplaceUse@@YIXPAUtagSYM@@PAVTuple@@1@Z  1019fe60  0,3,4,
 globopt/killassigns.cpp  ?GoptKillAssigns@@YIXPAUtagSYM@@0@Z  101a6420  0,1,2,3,10,4/5,6,7,8,9; frame align on
 globopt/singleusecprop.cpp  ?GoptSingleUseCpropDef@@YIXPAUtagSYM@@PAVTuple@@1E@Z  101a7ba0  0,2,8,10,11,3,9/1,4,5,6,7; frame align pad
 globopt/list.cpp  ?GoptGetAvailbleAssign@@YIPAUtagSYM@@PAU1@PAUtagBV@@@Z  101a9760  0,3,4,6,7,1,2,5
+globopt/assume_t077.cpp  ?GoptCheckAssumeExpr@@YIEPAVTuple@@HPAH@Z  101aa950  0,4,5,6,7,9,10,11,12,2,8,3,1; counts entry=1000 bi@9.0=0:0:0 fill; speed off; reg t149 eax; reg t151 ecx
 globopt/findprev.cpp  ?GoptFindPrevTupNoArgPopState@@YIPAVTuple@@PAV1@0@Z  101b2f60  0,6,7/1,2,3,4,5; spill t150
