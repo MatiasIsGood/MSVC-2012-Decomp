@@ -3,9 +3,6 @@
 10193ff0  open  other: without the body of do_format the compiler pushes buffer and capacity instead of using ecx and edx
 101aaad0  open  91% regalloc: forcing caller to di still puts Disabled in esi instead of ebx and leaves the TLS index in ecx
 101ed780  open  type: the STL map operator[] and TLS layout fix a register/frame shape ours does not reproduce
-101ed880  open  84% regalloc: conv ?get_err@@YIPAGHH@Z dead=1 restores the lookup, but the external cdecl message takes all five arguments on the stack instead of the first two in ecx and edx
-101ed920  open  80% regalloc: with sz in ebx and dead arguments removed from get_err and ExitP2, message still needs the original link's ecx and edx arguments
 101ed9b0  open  regalloc: the original uses ebx/esi where ours reloads through esi
 101eda00  open  regalloc: the aulldvrm divide and digit-table registers differ from the original
-101edab0  open  other: do_format argument passing and the stack slot for the formatted buffer differ
 101edba0  open  75% frame: with a body for warning_helper in this whole-program file the function gets its ebp frame and passes location and code in ecx and edx, as the original does; left: the constant 1 is pushed as the incoming ecx, mov ecx,[ebp+8] comes after the pushes, and the two stack arguments are released with add esp,8 instead of pop ecx; pop ecx
