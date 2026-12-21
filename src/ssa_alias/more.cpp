@@ -84,7 +84,7 @@ char *__fastcall getmem(unsigned pool, unsigned size);
 int __fastcall FbvTestBit(void *bv, void *bit);
 void __fastcall SsaRemoveAllUses(Tuple *t);
 void __fastcall SsaBuildIndirBvs(tagFUNC *func);
-bool __fastcall SsaIsIndirRangeChecked(tagFUNC *func, tagBLOCK *block, unsigned value, int flag);
+bool __fastcall SsaIsIndirRangeChecked(Tuple *func, tagBLOCK *block, unsigned value, bool flag);
 void __fastcall SsaAllocateForwardVects();
 void __fastcall SsaFillForwardVects(tagFUNC *func);
 void __fastcall InsertAfter(Tuple *where, Tuple *t);
@@ -133,11 +133,11 @@ struct RangeEntry {
     Tuple *tuple;                                   // 0x04
     int field_8;                                    // 0x08
     int field_c;                                    // 0x0c
-    unsigned char field_10;                         // 0x10
+    bool field_10;                                  // 0x10
 };
 
 // Hash the leaves of the indirect range list, then decide for each whether it is range checked.
-// @ 0x1017b7f0 open 88% schedule: the original walks the list twice with the TLS base kept in edi, the build reloads it between the walks
+// @ 0x1017b7f0 forced conv ?SsaIsIndirRangeChecked@@YI_NPAVTuple@@PAUtagBLOCK@@I_N@Z dead=0
 void __fastcall SsaOptRangeCheck(tagFUNC *func)
 {
     RangeEntry *p = (RangeEntry *)tls_114bc;
@@ -149,7 +149,7 @@ void __fastcall SsaOptRangeCheck(tagFUNC *func)
     p = (RangeEntry *)tls_114bc;
     while (p) {
         Tuple *tup = p->tuple;
-        tup->tail[5] ^= (SsaIsIndirRangeChecked(func, (tagBLOCK *)p->field_8,
+        tup->tail[5] ^= (SsaIsIndirRangeChecked((Tuple *)func, (tagBLOCK *)p->field_8,
                                                 p->field_c, p->field_10)
                          ^ tup->tail[5]) & 1;
         p = p->next;
