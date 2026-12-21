@@ -3,8 +3,10 @@
 extern "C" __declspec(dllimport) int __stdcall MultiByteToWideChar(unsigned, unsigned, const char *, int, unsigned short *, int);
 
 template <int N, class T> T *__fastcall AllocateArray(unsigned n);
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
-// @ 0x102341d0 open regalloc: original uses ecx/edx for the inline strlen loop; this build uses edx/eax. 90 bytes both, all else matches.
+// @ 0x102341d0 forced frame align pad; reg c al
 unsigned short *__thiscall callStubInfo::GetModuleName()
 {
     if (!moduleNameWide) {
@@ -16,6 +18,7 @@ unsigned short *__thiscall callStubInfo::GetModuleName()
         do {
             c = *p++;
         } while (c);
+        _ReadWriteBarrier(); // Reload the module name after measuring it.
         MultiByteToWideChar(0xfde9, 0, moduleName, (int)(p - start), buf, len);
         moduleNameWide = buf;
     }

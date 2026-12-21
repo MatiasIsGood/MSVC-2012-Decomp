@@ -1,36 +1,57 @@
-#include "fleet/p2dpc_s016.h"
+// build: ltcg
+struct Context {
+    char pad[0x1c];
+    unsigned field_1c;
+};
+extern "C" Context *sub_102342d0();
 
-extern "C" void *__fastcall sub_102342d0();
-extern "C" int __fastcall sub_10234800();
-
-struct LoopNode {
-    char pad[0x10];
-    unsigned int field_10;
-    char pad2[0xc];
-    unsigned int field_1c;
-    void *field_20;
-    LoopNode *next;
+class Tuple {
+public:
+    void *field_0;
+    Tuple *next;
+    unsigned field_8;
+    unsigned char kind, flags;
+    char pad[0x48 - 0xe];
+    unsigned short intrinsic;
+};
+struct tagBLOCK {
+    tagBLOCK *next;
+    char pad[0x18];
+    Tuple *start, *end;
+};
+struct tagLOOP {
+    char pad[0x14];
+    tagBLOCK *first, *last;
 };
 
-// @ 0x1022c960 open regalloc: the original keeps the loop state in esi/edi; the build assigns other registers
-int __fastcall sub_1022c960(LoopNode *loop)
+extern "C" __declspec(noinline) int sub_10234800(Tuple *t)
 {
-    if (!*(unsigned int *)((char *)sub_102342d0() + 0x1c))
-        return 0;
-    LoopNode *end = *(LoopNode **)((char *)loop + 0x18);
-    LoopNode *cur = *(LoopNode **)((char *)loop + 0x14);
-    while (cur != end) {
-        LoopNode *n = *(LoopNode **)((char *)cur + 0x1c);
-        void *p = *(void **)((char *)n + 4);
-        while (*(unsigned char *)((char *)p + 0xd) & 1) {
-            if (sub_10234800())
-                return 1;
-            p = *(void **)((char *)p + 4);
+    int result = 0;
+    if (t->kind == 0x12) {
+        switch (t->intrinsic) {
+        case 0x958: case 0x963: case 0x998:
+            result = 1;
         }
-        if (p == *(void **)((char *)cur + 0x20))
-            cur = *(LoopNode **)cur;
-        else
-            cur = *(LoopNode **)((char *)cur + 0x1c);
+    }
+    return result;
+}
+
+// @ 0x1022c960 exact
+int DPLoopHasBarriers(tagLOOP *loop)
+{
+    if (!sub_102342d0()->field_1c)
+        return 0;
+    tagBLOCK *b = loop->first;
+    tagBLOCK *end = loop->last->next;
+    for (;; b = b->next) {
+        if (b == end)
+            break;
+        for (Tuple *t = b->start->next; ; t = t->next) {
+            if (t == b->end)
+                break;
+            if ((t->flags & 1) && sub_10234800(t))
+                return 1;
+        }
     }
     return 0;
 }

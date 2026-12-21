@@ -1,21 +1,75 @@
-#include "fleet/p2dpc_s016.h"
+class TupleType {
+public:
+    unsigned bits;
+    explicit TupleType(unsigned value) : bits(value) {}
+    TupleType(const TupleType &other) : bits(other.bits) {}
+};
+extern TupleType g_103fa598;
 
-extern char g_103fa598[];
-
-struct SymWrap {
+struct tagSYM {
+    TupleType type;
+    char pad[8];
+    tagSYM *name;
+};
+class Tuple {
+public:
     char pad[0xc];
-    void *field_c;
+    unsigned char kind;
+    TupleType type;
+    char field_14[0x10];
+    tagSYM *sym;
+};
+class DPCCodeEmitter {
+protected:
+    static int UseArray(tagSYM *);
+    void GenReinterpreter(TupleType);
+    void GenReinterpreter(Tuple *);
+    int GenSrcOprReinterpreter(Tuple *);
+    int GenDstOprReinterpreter(Tuple *);
 };
 
-// @ 0x10232690 open
+// @ 0x10232690 forced frame align pad
 void DPCCodeEmitter::GenReinterpreter(Tuple *t)
 {
-    SymWrap *s = (SymWrap *)t->field_24;
-    unsigned tmp = UseArray(0, *(ptrInfo *)s->field_c);
-    Tuple *arg;
-    if (tmp)
-        arg = *(Tuple **)&g_103fa598;
+    if (UseArray(t->sym->name))
+        GenReinterpreter(g_103fa598);
     else
-        arg = *(Tuple **)t->field_24;
-    GenReinterpreter(arg);
+        GenReinterpreter(t->sym->type);
+}
+
+// @ 0x10232bd0 exact
+int DPCCodeEmitter::GenSrcOprReinterpreter(Tuple *t)
+{
+    int result = 0;
+    unsigned type = t->type.bits;
+    if ((1u << t->kind) & 6) {
+        tagSYM *sym = t->sym->name;
+        if (UseArray(sym)) {
+            if (type != 0x2004) {
+                GenReinterpreter(TupleType(type));
+                result = 1;
+            }
+        } else if (sym->type.bits != type) {
+            GenReinterpreter(TupleType(type));
+            result = 1;
+        }
+    }
+    return result;
+}
+
+// @ 0x1022f9f0 forced prio this first; reg this ebx; reg result edi; reg t178 eax; reg s15 ecx
+int DPCCodeEmitter::GenDstOprReinterpreter(Tuple *t)
+{
+    int result = 0;
+    unsigned type = t->type.bits;
+    if (UseArray(t->sym->name)) {
+        if (type != 0x2004) {
+            GenReinterpreter(g_103fa598);
+            result = 1;
+        }
+    } else if (t->sym->type.bits != type) {
+        GenReinterpreter(t->sym->type);
+        result = 1;
+    }
+    return result;
 }
