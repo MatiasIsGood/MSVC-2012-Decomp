@@ -7,6 +7,7 @@ wpatd/propagation.cpp  ?WpaTDCollectSSAConstInfoInstr@@YIHPAVTuple@@H@Z  1007a2c
 wpatd/leaf_alignment.cpp  ?WpaTDLeafIsSymWithMemRefAlignInfo@@YIHPAVTuple@@PA_J@Z  1007ab60  0,1,13,14,18,19,20,12,22,21,3,7,8,9,10,11,15,16,4,5,6,2/17; reg id esi; speed off
 wpatd/leaf_alignment.cpp  ?WpaTDLeafIsConst@@YIHPAVTuple@@PA_J@Z  1007ac90  0,1,2,14,3,4,5,9,13,10,11,6,7/8,12; speed off
 wpatd/propagation.cpp  ?WpaTDConvertIntValToAlign@@YIE_J@Z  1007ad00  0,1,2,5,6,3,4,7,9,8
+wpatd/original_scalars.cpp  ?WpaTDCollectOriginallyRefdScalars@@YIXPAUtagFUNC@@PAVTuple@@PAUtagBV@@@Z  100ce9a0  0,18,19,20,1,2,3,4,15,16,5,14,6,7,8,9,10,11,12,13,21,17
 wpatd/alignment_pass.cpp  ?WpaTDProcessCallInstructionTarget@@YIXPAUtagFUNC@@PAUtagBLOCK@@PAVTuple@@PAUtagSYMBOL@@@Z  101073c0  frame align pad
 wpatd/alignment_pass.cpp  ?WpaWorthGlobOpt@@YIHPAUtagFUNC@@@Z  1019c000  0,2,3,4,5,6,7,8,9/1
 wpatd/global.cpp  ?WpaLeafIsSSAGlobArg@@YIHPAVTuple@@PAI@Z  1019de90  0,6,7,1,2,3,4,5

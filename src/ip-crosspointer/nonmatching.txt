@@ -1,3 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+101353e0  open  95% layout: FgBuildFlowGraphMinimal dead=1, shrinkwrap off and 0,1,2,3,8/4,5,6,7 give LAYOUT; the linked image keeps all 126 bytes together
 101cd0f0  open  regalloc: the original saves esi in the prologue and keeps the result bool in dh, this build does neither
 101cd190  open  other: the 819-byte walk over tuple kinds and bit vectors is not reconstructed yet
