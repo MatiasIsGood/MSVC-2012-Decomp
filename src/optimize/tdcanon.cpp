@@ -168,7 +168,25 @@ __declspec(noinline) int OptIsLegalDistrib(Tuple *factor, Tuple *t)
 
 // Distributes t over the operands of its one operand with opcode op, when t's other operand is its only constant:
 // (a op b) * k becomes (a * k) op (b * k). Returns 1 when it did.
-// @ 0x1004ca30 open 91% other: its two kind tests use and where ours use test; with the block order 0,2,3,4,16,17,5,6,7,8,9,11,12,13,14,15,10~/1 and frame align pad forced nothing else differs
+// The mask in a local, returned by value, keeps the full-width `and`s of this original (docs/codegen.md); the
+// IS_CONST and IS_LEAF macros above give the `test`s of the other functions of this file.
+static __forceinline int distribConstKindMask(Tuple *t)
+{
+    int mask = (1 << t->get_kind()) & 0x180;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+static __forceinline int distribLeafKindMask(Tuple *t)
+{
+    int mask = (1 << t->get_kind()) & 0xffe;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x1004ca30 forced 0,2,3,4,16,17,5,6,7,8,9,11,12,13,14,15,10~/1
 int OptDistrib(Tuple **pt, unsigned long op, Tuple *parent)
 {
     if (NoCodeGenPass.value && OPT_PASS == 1)
@@ -179,7 +197,7 @@ int OptDistrib(Tuple **pt, unsigned long op, Tuple *parent)
     for (s = t->src; s; s = s->next) {
         if (s->opcode == op)
             continue;
-        if (!IS_CONST(s) || factor)
+        if (!distribConstKindMask(s) || factor)
             return 0;
         factor = s;
     }
@@ -195,7 +213,7 @@ int OptDistrib(Tuple **pt, unsigned long op, Tuple *parent)
     Tuple *next;
     for (; s; s = next) {
         next = s->next;
-        if (IS_LEAF(s))
+        if (distribLeafKindMask(s))
             s->operandFlags &= ~0x40;
         s->next = 0;
         Tuple *product = Tuple::MakeTmpBinary(t->opcode, t->type, s, Tuple::Copy(factor, Pool0), 0, 0);
@@ -211,34 +229,44 @@ int OptDistrib(Tuple **pt, unsigned long op, Tuple *parent)
 
 // Forwards a copy into a temporary: t, or the base of the memory operand t, is a temporary whose one definition
 // copies a single value into it. The value takes the temporary's place, and the copy and the temporary are freed.
-// @ 0x1004ba50 open 91% other: its kind tests use and where ours use test (one and leaves a zero that saves it an xor); it has eight more bytes of frame, one more register copy for SymMakeEquiv's arguments and the profile's block order, with the OptEndOfPureExpr, OptInsertConvert and FixIval paths in the cold part
+// The mask in a local, returned by value, keeps the full-width `and`s of this original (docs/codegen.md); the
+// IS_... macros above give the `test`s of the other functions of this file.
+static __forceinline int zapKindMask(Tuple *t, unsigned mask)
+{
+    int m = (1 << t->get_kind()) & mask;
+    if (!m)
+        return 0;
+    return m;
+}
+
+// @ 0x1004ba50 forced 0,1,2,3,5,6,7,8,9,10,11,14,15,16,17,18,22,23,24,26,27,28,30,31,29,32,34,33,4/12,13,19,20,21,25; frame align pad; reg t584 ecx; swap 16
 Tuple *OptZapDummyAssign(Tuple *t, Tuple *parent)
 {
     if (t->get_kind() == 6 && t->dst)
         return t;
-    Tuple *leaf = IS_MEM(t) ? t->src : t;
+    Tuple *leaf = zapKindMask(t, 0x60) ? t->src : t;
     Tuple *def = leaf->sym->definition;
     Tuple *src = def->src;
     if (src->get_kind() == 4 || def->get_field_24() == 1 || src->next)
         return t;
-    if (IS_MEM(t) && !IS_SYMREF(src))
+    if (zapKindMask(t, 0x60) && !zapKindMask(src, 0x1e))
         return t;
     if ((unsigned short)(leaf->type.bits ^ src->type.bits) & 0xfff)
         return t;
     if ((src->flags & 1) && OptEndOfPureExpr(src, 0))
         return t;
-    TupleType type(IS_ADDR(src) ? t->type : leaf->type);
-    if (IS_REG(src) || (IS_ADDR(src) && IS_MEM(t)))
+    TupleType type(zapKindMask(src, 0x18) ? t->type : leaf->type);
+    if (zapKindMask(src, 0x6) || (zapKindMask(src, 0x18) && zapKindMask(t, 0x60)))
         src->sym = SymMakeEquiv(src->sym, type, type.bits & 0xfff, leaf->sym->offset);
     else if ((src->flags & 1) && !TupleType::EquivType(t->type, src->type))
         src = OptInsertConvert(src, def, t->type);
     Tuple::UnlinkSrc(def, src);
-    if (IS_LEAF(src)) {
+    if (zapKindMask(src, 0xffe)) {
         src->type = type;
         if (src->get_kind() == 7)
             src->ival = Tuple::FixIval(src->get_ival(), type);
     }
-    if (IS_MEM(t)) {
+    if (zapKindMask(t, 0x60)) {
         if (src->get_kind() == 3) {
             Tuple::ChangeToExtract(src);
             if (parent)
