@@ -20,14 +20,16 @@ void Tuple::AttachInstrMemRefRegs(Tuple *instr)
         AppendSrcInstrMemRefRegs(instr);
 }
 
-// @ 0x100b9780 open 71% frame: no ebp frame; the source loop shares the shifted kind mask and both loops use immediate 0x8000 instead of ebx
+// @ 0x100b9780 open 75% frame: no ebp frame (push ebp/push ecx/leave); the source CSEs the shifted kind mask into test al,0x60 / test ebx,0xffe where the original recomputes it with and eax,0x60 / and eax,0xffe; the two memref-or blocks are inline here, not cold as in the original; block order and registers follow the profile
 void Tuple::DetachInstrMemRefRegs(Tuple *instr)
 {
-    for (Tuple *p = instr->dst; p; p = p->next)
+    Tuple *dst = instr->dst;
+    Tuple *src = instr->src;
+    for (Tuple *p = dst; p; p = p->next)
         if (p->IsMemRef())
             p->operandFlags |= 0x8000;
     Tuple *prev = 0, *next;
-    for (Tuple *p = instr->src; p; p = next) {
+    for (Tuple *p = src; p; p = next) {
         next = p->next;
         if (p->IsMemRef())
             p->operandFlags |= 0x8000;
