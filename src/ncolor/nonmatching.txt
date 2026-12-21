@@ -6,7 +6,6 @@
 100691f0  open  86% regalloc: different register assignments and block layout
 10069570  open  92% regalloc: the whole body; the original reloads the block table and the number of blocks in each turn of the search for the first free range, and its frame is 4 bytes larger
 10069e00  open  88% other: the build merges the two tests of the region flags into one with 0x22; the original keeps two and stands in profile order; the fifth argument of NColUpdatePhysregAvail is one nobody reads
-10069f20  open  other: the saved record's fields and the order of the two table updates need the exact range-record layout before the loop can settle
 1006a030  open  86% layout: whole body, /O2 and a whole-program link (80% without the link, 74% at /O1); 86% at /O1 with a profile replayed (c2force counts entry=1000 fill, c2scope 4aeed656 or later). Left: block order, the 64-bit bit tests that load the words twice, position * 4 kept as a shared value
 1006b660  open  86% frame: the original reserves 0x10 bytes and spills life; it keeps the tuple in edx and the destination in esi, the build the other way round
 1006b7b0  open  frame: the original keeps a 0x10-byte frame with [ebp-4], [ebp-8] and an AutoWriteLock at [ebp-0xc]; the build uses push ecx and a different loop shape
@@ -17,6 +16,7 @@
 100b98f0  open  86% regalloc: thread state and the source loop use different registers
 100c65e0  open  regalloc: the original keeps the lifetime's candidate tuple in ebx from the prologue and moves the "src is a coaligned leaf" block to a cold area; this compiler keeps the candidate in edi and inlines that block, and lays the two return-1 paths out differently.
 100c6940  open  88% regalloc: life stays in ebx and the requested size spills, the failure path also differs
+100c6a40  open  87% regalloc: the original keeps the block map in edx and the block list in esi at entry. This build retains the map in edi and the list in edx and lays out the two scans differently.
 100c6d40  open  other: the inner loop over the per-physical-register slots and the allocation of a new availability node need the exact record fields before the register choices settle
 100c70b0  open  regalloc: the profiled build keeps the point in edx across NColTupInRegion (lea ecx,[edx+1]) and spills
 100c7120  open  85% frame: the original reserves a padding slot. With frame align pad the save of last in ebx and the split of the clamp tests still differ
@@ -37,11 +37,13 @@
 100c98f0  open  regalloc: the profiled build short-circuits an empty use list at the top, caches the use's
 100c99d0  open  regalloc: the profiled build loads the symbol argument from [ebp+8] into edx before the kind
 100c9a40  open  91% layout: the opcode tests stand after the return and in the cold piece; the original spills sym at entry and keeps the position in edi
+100ca0d0  open  94% regalloc: the original keeps the TLS base in esi and sends the search for the next definition to a cold block. This build uses ebx and inlines that search in the hot path.
 100ca3b0  open  other: only 415 of 646 bytes reproduced; the def-scan and fold epilogue blocks are missing, and the build spreads life/bv/region across different registers
 100ca640  open  regalloc: the original walks the source chain with the candidate in ecx and the matching tuple in edx, then falls into a shared removal path; this compiler keeps these in different registers and splits the blocks differently under the profile.
 100ca6f0  open  87% layout: whole body; the original has the 8-aligned frame (and esp, -8, frame align on), puts the size-mode count and the noFold test in its cold area, and enters the loop at its test
 100ca950  open  other: the two scans over the candidate table and the recalculation test need their exact signatures before the register choices settle
 100cab20  open  92% regalloc: position is stored on the stack where the original reads use->position again, and sym is not copied to edi for the second loop; block order
+100cabf0  open  91% regalloc: the original keeps the lifetime in edi and region in esi. This build uses ebx and edi, and keeps the single-load test in the hot path.
 100dd150  open  94% regalloc: memory is in ebx from the start in the original; get_kind is known to keep ecx there, so t->dst is not read again; block order
 101475b0  open  88% regalloc: whole body, frame size right; keep, gone and the symbols get other registers (edi, esi, ebx there), and the
 1017a350  open  other: the two passes over the function's symbol chains and the counters kept in the out-parameters need the exact record fields before the register choices settle
@@ -55,6 +57,7 @@
 10186760  open  regalloc: the original keeps the tuple in ebx and the symbol in edi, shares one push of the tuple across both branches, and moves the rare MakeUnary/Volatilize blocks to a cold piece; the equivalent source does none of these under this compiler.
 10186fa0  open  regalloc: the original keeps the tls block in a stack local, the low index in esi, the running block in edx and the byte stride in ebx, and allocates a new region with a cold call; this compiler assigns these to different registers and needs a different frame, and lays the profile-selected blocks out differently.
 10188ac0  open  other: the cluster-index table walk and the order in which the low and high bounds are merged need the exact slot layout before the register choices settle
+10190e50  open  79% regalloc: the original holds the TLS base in edi and the range in esi. This build saves edi later and keeps the block map in ebx across the list scans.
 1019db00  open  layout: the original tests the single-successor airlock case first and keeps the rare "no arc" path in a cold block at 0x102d0570; this compiler falls through into that path and keeps the candidate blocks in different registers.
 1019dc60  open  other: the original takes the thread block through add eax,8 before reading tls_f6cc (the build
 101a0470  open  other: the original's 134 bytes include a zone-list walk this body omits

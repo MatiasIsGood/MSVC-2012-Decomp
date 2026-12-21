@@ -25,25 +25,27 @@ tagBV *__fastcall HandleCurrUncolorable(tagSYM *sym, GLOBREGLASS_ENUM cls)
     return result;
 }
 
-// @ 0x101b7520 open 95% regalloc: bv spilled instead of t; extra callee-saved push.
+// @ 0x101b7520 exact
 Tuple *__fastcall ColMakeSplitPoint(Tuple *t, tagBV *a, tagBV *b, tagBV *c)
 {
+    tagBV *nb;
     if (a) {
-        tagBV *bv = SbvCreateFrom(a);
+        nb = SbvCreateFrom(a);
         for (int pass = 0; pass < 2; pass++) {
             Tuple *p = pass == 0 ? t->dst : t->src;
-            do {
+            while (p) {
                 if (p->kind == 1) {
                     tagSYM *s = p->sym;
                     if (s->kind == 2)
-                        SbvClrBit(bv, s->globalRegno);
+                        SbvClrBit(nb, s->globalRegno);
                 }
                 p = p->next;
-            } while (p);
+            }
         }
+    } else {
+        nb = BvAllocPbv((tagMEMPOOL)9);
+        nb->pool = 9;
     }
-    tagBV *nb = BvAllocPbv((tagMEMPOOL)9);
-    ((unsigned char *)nb)[4] = 9;
     if (b) SbvMinus(nb, b);
     if (c) SbvOr(nb, c);
     if (nb->head == 0) {
@@ -68,21 +70,54 @@ Tuple *__fastcall ColMakeSplitPointOne(Tuple *t, unsigned long reg)
     return split;
 }
 
-// @ 0x101b8e80 open other: airlock removal walk not reconstructed.
+struct AirlockBlock;
+struct AirlockEdge {
+    AirlockEdge *next;
+    char pad_4[8];
+    AirlockBlock *block;
+};
+
+struct AirlockBlock {
+    AirlockBlock *next;
+    char pad_4[8];
+    AirlockEdge *edges;
+    char pad_10[8];
+    unsigned flags;
+    Tuple *first;
+    Tuple *last;
+    char pad_24[0x24];
+    tagBV *live;
+};
+
+// @ 0x101b8e80 forced conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; reg t ebx
 void __fastcall ForceNoAirlocks(tagSYM *sym)
 {
-    tagSYM *p = sym->symList;
-    while (p != sym->symListEnd) {
-        Tuple *t = (Tuple *)p->interf;
-        if (t && t->opcode == 0x518 && t->dst && t->dst->sym == sym &&
-            (t->dst->flags2 & 0x20000) && p->interf) {
-            Tuple *q = *(Tuple **)((char *)p->interf + 4);
-            if (q && q->kind == 0x1a)
-                ColMakeSplitPointOne(q, sym->globalRegno);
-            *(unsigned *)((char *)p->interf + 0x18) |= 0x40000;
-            Tuple::Remove(t, 0);
+    AirlockBlock *block = (AirlockBlock *)sym->symList;
+    for (;;) {
+        for (Tuple *t = block->first, *next; t != block->last; t = next) {
+            next = t->next;
+            if (t->opcode == 0x518 && t->dst->sym == sym && (t->dst->flags2 & 0x20000)) {
+                AirlockEdge *edge = block->edges;
+                if (!edge)
+                    continue;
+                unsigned reg = sym->globalRegno;
+                while (edge) {
+                    if (SbvTestBit(edge->block->live, reg)) {
+                        Tuple *where = edge->block->first;
+                        if (where->next->kind == 0x1a)
+                            where = where->next;
+                        ColMakeSplitPointOne(where, reg);
+                        edge->block->flags |= 0x40000;
+                        Tuple::Remove(t, 0);
+                        break;
+                    }
+                    edge = edge->next;
+                }
+            }
         }
-        p = p->nextList;
+        if (block == (AirlockBlock *)sym->symListEnd)
+            break;
+        block = block->next;
     }
 }
 
@@ -140,31 +175,33 @@ tagSYM *__fastcall InsertByBenefit(tagSYM *list, tagSYM *sym)
     return list;
 }
 
-// @ 0x101bb490 open other: obvious spill scan not reconstructed.
-void __fastcall SpillObvious(tagFUNC *func, GLOBREGLASS_ENUM cls, tagBV *bv, tagBV *bv2)
+// @ 0x101bb490 forced conv ?CorrectDeadBits@@YIXPAUtagFUNC@@W4GLOBREGLASS_ENUM@@@Z dead=1
+void __fastcall SpillObvious(tagFUNC *func, GLOBREGLASS_ENUM cls, tagBV *bv, tagBV *split)
 {
     tagBV *spilled = 0;
-    for (;;) {
-        unsigned long reg = SbvNext(bv);
-        if (reg == (unsigned long)-1)
-            break;
+    for (unsigned long reg = SbvNext(bv); reg != (unsigned long)-1; reg = SbvNext(0)) {
         tagSYM *sym = ColGetGlobreg(reg);
-        if (sym->field_28 < 2 && sym->benefit > 0 &&
-            sym->bv40 && (*(int *)((char *)sym->bv40 + 8) != 0x518)) {
+        if (sym->field_28 < 2 && (sym->benefit <= 0 || (sym->bv40 && ((Tuple *)sym->bv40)->opcode != 0x518))) {
             ColSpill(func, sym);
             if (!spilled) {
                 spilled = BvAllocPbv((tagMEMPOOL)9);
-                ((unsigned char *)spilled)[4] = 9;
-                SbvSetBit(spilled, reg);
+                spilled->pool = 9;
             }
+            SbvSetBit(spilled, reg);
         }
     }
     if (spilled) {
         SbvMinus(bv, spilled);
-        if (bv2) SbvMinus(bv2, spilled);
-        if (tls_ca1c) SbvMinus(tls_ca1c, spilled);
+        if (split) {
+            SbvMinus(split, spilled);
+        } else if (tls_ca1c) {
+            SbvMinus(tls_ca1c, spilled);
+            if (!tls_ca1c->head) {
+                SbvFree(tls_ca1c);
+                tls_ca1c = 0;
+            }
+        }
         SbvFree(spilled);
-        tls_ca1c = 0;
         CorrectDeadBits(func, cls);
     }
 }

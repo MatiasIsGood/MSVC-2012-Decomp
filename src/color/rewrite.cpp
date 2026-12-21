@@ -50,16 +50,16 @@ struct tagFUNC {
     char pad_c[0x3c];
     unsigned baseLine;                   // 0x48
 };
-// The standalone link puts this part of the thread state at offset 0x60.
+// The standalone link maps this state directly to the thread base.
 struct RewriteState {
-    char pad[0xdcb0 - 0x60];
+    char pad[0xdcb0];
     unsigned absoluteLine;               // 0xdcb0
     char pad_dcb4[8];
     unsigned line;                       // 0xdcbc
     char pad_dcc0[0x48];
     int field_dd08;                      // 0xdd08
 };
-extern __declspec(thread) RewriteState tls_60;
+__declspec(thread) RewriteState tls;
 extern const unsigned short g_1001b2f0[];
 void assert(const unsigned short *, int);
 unsigned char SbvTestBit(tagBV *, unsigned long);
@@ -76,12 +76,13 @@ __declspec(noinline) void Tuple::Remove(Tuple *t, int)
 
 static __forceinline void SetLine(tagFUNC *func, Tuple *t)
 {
-    tls_60.line = t->line;
-    if (t->line)
-        tls_60.absoluteLine = func->baseLine + t->line;
+    tls.line = t->line;
+    unsigned short line = t->line;
+    if (line)
+        tls.absoluteLine = line + func->baseLine;
 }
 
-// @ 0x101baf40 open 89% regalloc: block in ebx and removal calls merged
+// @ 0x101baf40 open 91% regalloc: the original keeps the block in edi and next in ebx. This build holds the block in ebx and combines the removal calls.
 void __fastcall RewriteAsReal(tagFUNC *func)
 {
     for (tagBLOCK *b = *func->blocks; b; b = b->next) {
@@ -93,14 +94,14 @@ void __fastcall RewriteAsReal(tagFUNC *func)
                     tagSYM *sym = t->dst->sym;
                     tagLOOP *loop = b->loop;
                     if (loop && sym->reg && !SbvTestBit(loop->bv38, sym->reg->bit) &&
-                        (tls_60.field_dd08 || (loop->exits && !loop->exits->next)) &&
+                        (tls.field_dd08 || (loop->exits && !loop->exits->next)) &&
                         !(t->dst->flags2 & 0x2000) && HoistOutOfLoop(loop, t, t->dst->sym, func)) {
                         Tuple::Remove(t, 0);
                         continue;
                     }
                 }
                 for (int pass = 0; pass < 2; ++pass) {
-                    for (Tuple *p = pass ? t->src : t->dst; p; p = p->next) {
+                    for (Tuple *p = pass == 0 ? t->dst : t->src; p; p = p->next) {
                         if (p->kind == 1 && p->reg->kind == 2) {
                             int size = (unsigned short)p->type & 0xfff;
                             p->reg = RegGetSubReg(p->reg->real, size * 8, 0);
@@ -113,6 +114,8 @@ void __fastcall RewriteAsReal(tagFUNC *func)
                 } else if (t->opcode == 0x519) {
                     SetLine(func, t);
                     assert(g_1001b2f0, 0x80);
+                } else {
+                    continue;
                 }
             }
             if (t->kind == 0x1b)

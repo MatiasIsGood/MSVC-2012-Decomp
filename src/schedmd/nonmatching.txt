@@ -1,4 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100e4a70  open  95% layout: the original moves the Atom switch into the cold piece. This build keeps it inline and uses a separate load before masking the operand size.
 100e5950  open  other: the original's late block at 0x100e59c4 picks the related node and writes the out parameter; the compiler here folds the availability test differently and cannot keep the distance result in the same registers, so the fallback paths do not come out byte-exact.
 100e5a30  open  81% layout: whole body; counts (L54#1=999/1 L60#1=999/1) + speed:off + prio/reg reproduce both separate cmp/jae range tests and case 0x32/0x2a4 bl-split; remaining diff is case 3/10/0x29e mov al,[ecx+0xc] and cmp al,2 before cmp al,bl order
 100e6520  open  89% layout: the 0x163 type test uses eax instead of ecx, and the 0x151 and shift cases stay inline instead of in the cold piece
