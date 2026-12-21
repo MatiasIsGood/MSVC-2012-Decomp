@@ -12,22 +12,31 @@ struct tagSYM {
 extern const unsigned long RegAttrib[];
 int PpSsaIndir1Compatible2(Tuple *, Tuple *);
 
+// The mask in a local, returned by value, keeps the full-width `and`s of this original (docs/codegen.md).
+static __forceinline int kindMaskOf(unsigned kind, unsigned mask)
+{
+    int m = (1u << kind) & mask;
+    if (!m)
+        return 0;
+    return m;
+}
+
 // The general definition test survives inlining even after the kind check.
 static __forceinline int hasDefinition(Tuple *leaf)
 {
     unsigned char kind = leaf->kind;
-    if (!((1u << kind) & 6) && !((1u << leaf->kind) & 0x60))
+    if (!kindMaskOf(kind, 6) && !kindMaskOf(leaf->kind, 0x60))
         return 0;
     if (kind == 1 && leaf->reg && leaf->reg->kind == 1 && (RegAttrib[leaf->reg->reg] & 4))
         return 0;
     return leaf->ud_link != 0;
 }
 
-// @ 0x1007ead0 open 81% frame: the leaf routine lacks the original push ecx slot; frame align pad is refused and the kind masks use test instead of and
+// @ 0x1007ead0 open 92% schedule: the original shifts the seed three times for its three kind masks where this build shares shifts; the kind-1 branch of hasDefinition is in line where the original moves it to the cold area, and the blocks are in another order
 int PpSsaIsMemLeaf(Tuple *leaf, long *offset)
 {
     unsigned char kind = leaf->kind;
-    if (!((1u << kind) & 0xffe))
+    if (!kindMaskOf(kind, 0xffe))
         return 0;
     if (kind != 6) {
         if (kind != 2 || hasDefinition(leaf))
