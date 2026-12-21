@@ -17,7 +17,7 @@ public:
 };
 Tuple *FactGetFactor(Tuple *);
 
-// @ 0x1016f0d0 open 80% regalloc: the original spills y and saves edi only on the two-constant path
+// @ 0x1016f0d0 open 84% regalloc: the original spills y and saves edi only on the two-constant path
 int FactCmpConst(Tuple *a, Tuple *b)
 {
     Tuple *x = FactGetFactor(a);
@@ -26,8 +26,9 @@ int FactCmpConst(Tuple *a, Tuple *b)
         return x->kind == 7 ? -1 : 0;
     if (x->kind != 7)
         return 1;
-    unsigned __int64 left = x->value < 0 ? -x->value : x->value;
+    // y's magnitude first: this keeps x in ebx across the second FactGetFactor call.
     unsigned __int64 right = y->value < 0 ? -y->value : y->value;
+    unsigned __int64 left = x->value < 0 ? -x->value : x->value;
     if (left > right)
         return -1;
     return left != right;
