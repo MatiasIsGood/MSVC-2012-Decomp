@@ -38,17 +38,21 @@ int WpaTDLeafIsConst(Tuple *leaf, __int64 *value)
     return 0;
 }
 
-// @ 0x1007ad50 open 95% type: forcing the two loop positions leaves the return without the original movzx eax, al
+// @ 0x1007ad50 forced 0,1,2,4,5,12,13,14,15,3,6,8,9,10,11,7
 unsigned char WpaTDFindSymAlignment(tagSYM *sym)
 {
     int bytes = sym->symbol && (SsrIsAllocateGlobal(sym->symbol) || SsrIsExternGlobal(sym->symbol))
         ? MdmDataAlignment(sym->symbol) : sym->alignment;
     long offset = sym->offset - sym->base->offset;
+    // Keep the encoded result wide: the original zero-extends al before returning it.
+    unsigned result;
     if (offset > 0) {
         long lowBit = offset - (offset & (offset - 1));
-        return encodeAlignment(bytes < lowBit ? bytes : lowBit);
+        result = encodeAlignment(bytes < lowBit ? bytes : lowBit);
+    } else {
+        result = encodeAlignment(bytes);
     }
-    return encodeAlignment(bytes);
+    return (unsigned char)result;
 }
 
 // @ 0x1007ab60 forced 0,1,13,14,18,19,20,12,22,21,3,7,8,9,10,11,15,16,4,5,6,2/17; reg id esi; speed off
