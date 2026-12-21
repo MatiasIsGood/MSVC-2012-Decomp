@@ -10,16 +10,6 @@ tagLOGEDGE *LogMakeEdge(tagLOGNODE *from, tagLOGNODE *to, __int64 weight)
     return e;
 }
 
-// @ 0x10213430 open other: needs the whole-program link to know GrFindEdge leaves ecx/edx alone; plain builds spill from/to
-void LogAddComponentEdge(tagLOGNODE *from, tagLOGNODE *to, __int64 weight)
-{
-    tagLOGEDGE *e = (tagLOGEDGE *)GrFindEdge((tagGRAPHNODE *)from, (tagGRAPHNODE *)to);
-    if (e)
-        e->weight += weight;
-    else
-        LogMakeEdge(from, to, weight);
-}
-
 // @ 0x102134c0 exact
 void LogSubComponentEdge(tagLOGNODE *from, tagLOGNODE *to, __int64 weight)
 {
