@@ -6,7 +6,7 @@
 10194c90  open  100% regalloc: forcing the stack reload to edx also puts the tail in edx instead of eax
 101a9b50  open  83% frame: whole body (206B vs 206B); every call and offset matches except two push ecx slots, kind tested via (1<<kind)&6 bitmask, and cold block placement
 101aca50  open  86% type: cold intrinsic comparison uses a memory operand rather than zero-extending the number into eax
-101b0f70  open  25% layout: whole body; original uses a PGO-split jump table without the default ja bounds check, puts cases 3..13 in cold, and keeps a dead push ecx/pop ecx slot
+101b0f70  open  55% layout: frame align pad and an unreachable default recover the dispatch; the recorded range omits the nine cold cases and the checker stops at the jump table holes
 101e1de0  open  other: the exact sequence of Unlink/InsertListAfter calls and temporary slots does not match yet
 101e1e80  open  other: the by-value small-struct argument pushes of MakeUnary/MakeIndir do not match yet
 101e1f90  open  other: the replicated-definition tree walk and the two InsertListAfter paths do not match yet

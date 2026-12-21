@@ -5,7 +5,6 @@
 10150ac0  open  91% inline: the unpack path still passes count instead of reserving an unused argument word, sharing setup with insert
 10150d30  open  89% frame: padding alone leaves a frameless scan with ebx and edi saved before the constant test
 101518b0  open  98% layout: with t190 in edx and order 0,2,3,8,10,15,16,4,7,5,6,11,14,12,13,9,1 only the final size-four branch polarity differs
-101537b0  open  65% layout: whole body; original duplicates the kind==7 check across both op<=0x97 branches and keeps ebx/edi saves
 101ac950  open  59% other: whole body; original keeps two separate comparisons for 0xb6a..0xb73 instead of unsigned range fold
 101aecb0  open  frame: even with /Oy- the constant return omits the original ebp frame
 101af070  open  93% regalloc: keeps t in esi across the fill check instead of keeping it in ecx

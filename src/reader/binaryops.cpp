@@ -15,7 +15,7 @@ enum p1opcodes_e {
 
 void __fastcall RdrBinaryOp(tagTUPSTACK **stack, unsigned long op, int flag);
 
-// @ 0x101b0f70 open 25% layout: whole body; original uses a PGO-split jump table without the default ja bounds check, puts cases 3..13 in cold, and keeps a dead push ecx/pop ecx slot
+// @ 0x101b0f70 open 55% layout: frame align pad and an unreachable default recover the dispatch; the recorded range omits the nine cold cases and the checker stops at the jump table holes
 void __fastcall RdrBinaryOps(tagTUPSTACK **stack, p1opcodes_e p1op)
 {
     unsigned long op;
@@ -30,7 +30,7 @@ void __fastcall RdrBinaryOps(tagTUPSTACK **stack, p1opcodes_e p1op)
     case P1OP_11: op = 0x531; break;
     case P1OP_12: op = 0x532; break;
     case P1OP_13: op = 0x533; break;
-    default: return;
+    default: __assume(0); // The caller dispatches only the binary opcodes.
     }
     RdrBinaryOp(stack, op, 0);
 }

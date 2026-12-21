@@ -5,6 +5,7 @@ cgintrin/string_length.cpp  ?CgiStringLength@@YIPAVTuple@@PAV1@QAPAV1@PAH@Z  101
 cgintrin/memory_align.cpp  ?CgiFindMemIntrinAlignmentInBytes@@YIHGPAVTuple@@QAPAV1@@Z  10153650  0,1,2,3,6,5,4; speed off; reg _args$2 eax; reg _args$1 edx
 cgintrin/memory_align.cpp  ?CgiGetBlockIntrinArgAlign@@YIHPAVTuple@@0HH@Z  101536c0  0,1,2,5,6,7,8,9,10,12,11,4,3; speed off; reg alignment ecx
 cgintrin/memory_align.cpp  ?CgiPromoteMemIntrinOprAlignIfPossible@@YIXPAVTuple@@0HPAH@Z  10153740  0,1,2,8,3,4,5,6,7
+cgintrin/findmemintrinblocksize.cpp  ?CgiFindMemIntrinBlockSizeInBytes@@YI_KGPAVTuple@@QAPAV1@@Z  101537b0  0,1,2,5,3,4; reg size edi
 cgintrin/memblocktype.cpp  ?CgiGcpuClassifyMemBlockType@@YIH_K@Z  10153800  0,2,3,4,5,16,1,15,6,7,8,10,11,12,13,9,14
 cgintrin/memory_cost.cpp  ?CgiGcpuBlkInitOrMovUnrollWorthIt@@YIHPAVTuple@@QAPAV1@H@Z  101553a0  0,1,2,4,5,6,7,9,8,3
 cgintrin/blkmovtocall.cpp  ?CgiBlkMovToCallLegal@@YIHPAVTuple@@QAPAV1@@Z  10155420  0,2,4,5,6,1,3

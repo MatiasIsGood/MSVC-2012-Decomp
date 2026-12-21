@@ -12,7 +12,7 @@
 10197720  open  78% frame: align pad adds no word; speed on recovers sete but duplicates the epilogue, and an unsigned char result gives sete/movzx at size
 1019cf70  open  86% inline: the specialized comparison drops the mask argument and ends the flag check with sete.
 101a8510  open  other: LTCG specialized SSSetIsWpaNoConst for 1, dropping the edx argument and allowing a conditional tail jump
-101b3ef0  open  layout: the successful return at 0x102c2f0e is outside the recorded function; forcing 0,3,4,6,7,1,2/5 produces an extra cold piece
+101b3ef0  open  100% layout: 0,3,4,6,7,1,2/5 splits the four-byte success return at 0x102c2f0e, assigned to SymIsEHCondVar
 101ed2a0  open  regalloc: the original copies the FindNext result into edx before loading field_2c; the build loads from eax directly
 101ed2f0  open  other: the restrict-parameter bitvector test has not been reconstructed byte-exactly
 101ed420  open  other: the floating-point range negation and MinValForType/MaxValForType paths have not been reconstructed

@@ -172,10 +172,19 @@ static __forceinline tagSBV *FindChunk(tagBV *bv, unsigned long bit)
     return node;
 }
 
-// @ 0x1009e8f0 open layout: the build repeats the position comparison instead of sharing the zero-node path after the search
+// @ 0x1009e8f0 forced 0,1,5,6,10,11,3,4,8,7,2,9; counts entry=1000 bi@1.0=0:0:0 fill; speed off
 void SbvClrBit(tagBV *bv, unsigned long bit)
 {
-    tagSBV *node = FindChunk(bv, bit);
+    unsigned long first = bit & ~63UL;
+    tagSBV *node = bv->head;
+    while (node && node->firstBit < first)
+        node = node->next;
+    if (node) {
+        if (node->firstBit != first)
+            return;
+    } else {
+        node = 0;
+    }
     if (node) {
         node->bits &= BIT_clear_masks[bit & 63];
         if (!node->bits)
