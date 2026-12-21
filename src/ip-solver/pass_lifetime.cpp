@@ -37,12 +37,13 @@ bool CallGraphPass::UnRegisterCallGraphSolver(CallGraphSolver *solver)
     return false;
 }
 
-// @ 0x10137ff0 open 95% layout: forcing node to edi and link to esi leaves a second sentinel test instead of the shared loop header
+// @ 0x10137ff0 forced 0,1,2,6,7,8,3,4,5,9,10; counts entry=1000 bi@17.0=0:0:0 fill; speed off; reg node edi; reg link esi
 void CallGraphPass::Finalize()
 {
     for (tagCALLGRAPHNODE *node = CGnodes.value; node; node = node->next) {
         if (graph->IsValidNode(node) && !(node->flags & 8)) {
-            for (Solvers::Link *link = solvers.head->next; link != solvers.head; link = link->next) {
+            Solvers::Link *link = solvers.head;
+            while ((link = link->next) != solvers.head) {
                 CallGraphSolver *solver = link->value;
                 if (solver->IsEnabled())
                     solver->FinalizeNode(node);

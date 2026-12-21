@@ -22,7 +22,7 @@
 101565b0  open  91% frame: the original aligns its frame to 8 bytes (and esp, -8); then one dead load of tls_de44, registers and block order
 101568c0  open  schedule: 635 bytes with a deeply nested chain walk and two interleaved leaf comparisons; the original tests kind bits with 1 << kind & 6 and keeps the chain pointer and availability flag in registers across calls, while this compiler recomputes them and splits the cold paths differently; the profile block placement is not reproducible without PGO
 10156b40  open  regalloc: 497 bytes against 473; the original keeps b in edi and the chain in ebx and reuses [ebp-4] for base type/index/hash symbol, while this compiler puts b in ebx, the chain in edi and spills the type into the dead argument slot [ebp+8]; it also places the EquivType check in a cold block, a profile placement we cannot reproduce without PGO
-10156d20  open  regalloc: the original keeps the bit in edi and the aligned bit index in esi and keeps the top-tested node scan; ours uses esi and edx and rotates the scan
+10156d20  open  72% regalloc: counts entry=1000 bi@5.0=0:0:0 fill and speed off recover the loop head, but the low node word loads separately instead of folding into and ecx,[edx+4]
 10156da0  open  layout: the original moves the branch-conversion and symbol-definition paths into the cold area; this build keeps them inline and allocates the temporaries in different registers
 10156f10  open  other: the build reloads the destination block through a different register and merges the two "no dominators" paths
 10157000  open  other: the compiler uses a different register for the tuple list and places the cold dead-store path out of line
@@ -44,7 +44,6 @@
 1019fbc0  open  regalloc: the original copies list to edx and keeps l in eax, next in ecx (loading next before item); forcing reg:*=eax plus a block order comes within a few bytes, not exact
 101a2780  open  layout: the original moves the 0x12/0xdf opcode test into a cold block; the build keeps it inline
 101a29b0  open  frame: the original uses a 0x1c frame, saves t and more in it, and keeps the rewrite in a cold block; ours has no frame and inlines it
-101aa950  open  regalloc: the original keeps 1 out of a register (mov dl,1 / xor eax;inc eax) and keeps the top-tested loop; ours CSEs it into ebx and rotates the loop
 101adad0  open  schedule: the original uses the profiled layout with the 8-, 16- and 64-bit rotate arms in the cold area and reuses ebx/esi for the two halves; this build keeps one switch and recomputes the halves
 101c3140  open  other: the build simplifies the opcode range test and keeps the tuple argument in a different register
 101c32a0  open  other: the original is a 359-byte loop with copyprop bookkeeping; reproducing its stack layout byte-for-byte is impractical

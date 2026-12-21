@@ -12,8 +12,7 @@ struct tagLOOP {
 };
 
 Tuple *__fastcall LoptUseOrDefInRange(Tuple *first, Tuple *end, Tuple *probe);
-Tuple *__fastcall LoptGenExpression(TupleType type, Tuple *a, TupleType b, unsigned char c);
-void __fastcall TupleInsertBefore(Tuple *where, Tuple *t);
+Tuple *__fastcall LoptGenExpression(TupleType type, Tuple *a, Tuple *b, unsigned char c);
 
 struct ReinitState {
     char pad_0[0xde54];
@@ -21,26 +20,27 @@ struct ReinitState {
 };
 extern __declspec(thread) ReinitState tls_0;
 
-// @ 0x101a62d0 open regalloc: the original keeps the loop block in ebx and the use/def range in esi/edi and pushes ebx as a call argument; this build recomputes the range from ecx and rotates the registers
+// @ 0x101a62d0 exact
 Tuple *LoptReInitIV(Tuple *t, tagLOOP *loop)
 {
     tagBLOCK *b = loop->field_10;
-    if (LoptUseOrDefInRange((Tuple *)((char *)b + 0x1c), b->first, t))
-        return 0;
-    TupleType type;
-    type.bits = (unsigned)t->type.bits;
-    Tuple *e = LoptGenExpression(type, t, type, 0);
+    Tuple *use = LoptUseOrDefInRange((Tuple *)b->field_1c, b->first, t);
+    if (use)
+        return use;
+    Tuple *expr = tls_0.expr;
+    TupleType type = t->type;
+    Tuple *e = LoptGenExpression(type, t, expr, 0);
     return Tuple::MakeUnary(0x510, type, t, e, Tuple::InsertBefore, tls_0.expr);
 }
 
-// @ 0x101a6260 open regalloc: the original keeps the loop block in edi and computes its range with lea edx+0x1c; this build reloads the block into a different register and orders the stores differently
+// @ 0x101a6260 forced 0,2,1
 void LoptReInitRC(Tuple *t, tagLOOP *loop)
 {
     tagBLOCK *b = loop->field_10;
-    if (LoptUseOrDefInRange((Tuple *)((char *)b + 0x1c), b->first, t))
+    if (LoptUseOrDefInRange((Tuple *)b->field_1c, b->first, t))
         return;
-    TupleType type;
-    type.bits = (unsigned)t->type.bits;
-    Tuple *e = LoptGenExpression(type, t, type, 0);
+    Tuple *expr = tls_0.expr;
+    TupleType type = t->type;
+    Tuple *e = LoptGenExpression(type, t, expr, 0);
     Tuple::MakeUnary(0x510, type, t, e, Tuple::InsertBefore, tls_0.expr);
 }
