@@ -14,7 +14,7 @@ tagSYMBOL *__fastcall LtcgGetNextSym(tagMOD *mod);
 void *__fastcall LtcgGetNextCOFFAuxSym(unsigned state);
 
 extern volatile long AbortInProgress;                    // set when a pass is being abandoned
-extern "C" void __stdcall ExitPass(unsigned code);
+extern "C" void __fastcall ExitPass(unsigned long code);
 
 namespace CCOFF {
 struct XEnumContrib { virtual long __stdcall Reset(); };
@@ -47,7 +47,7 @@ long __stdcall CCOFF::XEnumContrib::Reset()
 }
 
 // Back to the first symbol.
-// @ 0x100f7460 open 82% other: the SEH scope table has no public counterpart: the original's handler is sub_102d2591, a function
+// @ 0x100f7460 open 88% other: the SEH scope table has no public counterpart: the original's handler is sub_102d2591, a function
 // apart in the cold area; here the handler follows the body
 long __stdcall CCOFF::XEnumCOFFSymRO::Reset()
 {
