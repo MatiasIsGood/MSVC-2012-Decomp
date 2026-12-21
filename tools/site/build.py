@@ -44,7 +44,7 @@ KEY = ('<div class="key"><span style="--c:var(--exact)">byte-exact</span><span s
 
 
 def git(*a, raw=False):
-    r = subprocess.run(["git", "-C", ROOT, *a], capture_output=True)
+    r = subprocess.run(["git", "-C", ROOT, *a], capture_output=True, env=dict(os.environ, TZ="UTC"))
     return r.stdout if raw else r.stdout.decode("utf-8", "replace")
 
 
@@ -234,7 +234,9 @@ def main():
             lead.setdefault(r["group"], []).append(va_of[int(r["va"], 16)])
     lead = [(g, fs, done) for g, fs in lead.items()]
     days = {}
-    for l in git("log", "--first-parent", "--format=%H %cs", "HEAD").splitlines():
+    # the day in UTC: %cs is each commit's own time zone, and a merge made on GitHub (+0000) late in the evening of
+    # America's day falls on the next date, before a later local commit that still has the earlier one
+    for l in git("log", "--first-parent", "--format=%H %cd", "--date=format-local:%Y-%m-%d", "HEAD").splitlines():
         c, d = l.split()
         days.setdefault(d, c)                                # newest first: the day's last commit
     points, size_all = [], {f.va: f.total for f in every}
