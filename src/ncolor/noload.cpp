@@ -29,7 +29,14 @@ struct BlockLiveness {
     tagBV *live;                                    // 0x0
     char pad[0x30];
 };
-extern __declspec(thread) BlockLiveness *tls_f648;
+struct AllocatorTls {
+    char pad_0[0xf648];
+    BlockLiveness *liveness;
+    char pad_f64c[4];
+    unsigned *blockOf;
+    Tuple **instructions;
+};
+__declspec(thread) AllocatorTls tls_0;
 
 unsigned char SbvTestBit(tagBV *, unsigned long);
 
@@ -38,12 +45,12 @@ static __forceinline int BytesOverlap(tagSYM *a, tagSYM *b)
     return a->offset < b->size + b->offset && b->offset < a->size + a->offset;
 }
 
-static __forceinline int IsRegOrMem(Tuple *t) { return (1 << t->kind) & 6; }
+static __forceinline int IsRegOrMem(Tuple *t) { return (1u << t->kind) & 6; }
 
-// @ 0x1006b660 open 86% frame: the original reserves 0x10 bytes and spills life; it keeps the tuple in edx and the destination in esi, the build the other way round
+// @ 0x1006b660 open 89% frame: the original reserves 0x10 bytes and spills life; it keeps the tuple in edx and the destination in esi, the build the other way round
 int NColIsNoLoadDef(tagNCOLLIFETIME *life, unsigned position)
 {
-    Tuple *t = tls_f654[position];
+    Tuple *t = tls_0.instructions[position];
     if (!(t->flags & TUPLE_IS_INSTR))
         return 0;
     tagSYM *sym = life->sym;
@@ -71,13 +78,13 @@ int NColIsNoLoadDef(tagNCOLLIFETIME *life, unsigned position)
         return 1;
     if (life->field_2c && SbvTestBit(life->field_2c, position))
         return 1;
-    unsigned block = tls_f650[position];
-    if (SbvTestBit(tls_f648[block].live, sym->candidate))
+    unsigned block = tls_0.blockOf[position];
+    if (SbvTestBit(tls_0.liveness[block].live, sym->candidate))
         return 0;
     for (tagNCOLTUPNUMLIST *use = life->field_14; use; use = use->next) {
         if (use->position == position)
             break;
-        if (tls_f650[use->position] == block)
+        if (tls_0.blockOf[use->position] == block)
             return 0;
     }
     return 1;

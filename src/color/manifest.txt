@@ -23,6 +23,7 @@ color/ordering.cpp  ?InsertInList@@YIPAUtagSYM@@PAU1@0@Z  101ba0a0
 color/globregs.cpp  ?InsertNewGlobregs@@YIPAUtagSYM@@PAUtagBV@@PAU1@@Z  101ba120
 color/lists.cpp  ?LiveAtLoopEdges@@YIHPAUtagLOOP@@I@Z  101baa60
 color/misc.cpp  ?MakeComponentsEquivalent@@YIXPAUtagCOMPONENT@@0@Z  101baa90
+color/loops.cpp  ?NewLiveRanges@@YIXPAUtagSYM@@@Z  101baab0
 color/liveranges.cpp  ?NoOverlappingEnregisterableSyms@@YIHPAUtagSYM@@@Z  101bad10
 color/orderglobregs.cpp  ?OrderGlobregs@@YIPAUtagBV@@PAUtagFUNC@@W4GLOBREGLASS_ENUM@@PAU1@@Z  101bad50
 color/misc.cpp  ?ProcessFoldableDefs@@YIPAUtagBV@@PAUtagDEFLIST@@PAUtagSYM@@@Z  101bae30

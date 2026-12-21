@@ -1,83 +1,139 @@
-// Physical register in an operand list.
-#include "fleet/ncolor_s003.h"
+// Physical registers and overlapping subregisters in an operand list.
+#include "tuple.h"
 
 struct tagSYM {
-    int field_0, field_4, field_8;
-    tagSYM *sym;                                    // 0xc
-    int field_10, field_14, field_18, field_1c;
-    int field_20, field_24, field_28, field_2c;
-    int field_30, field_34;
-    int field_38;
-    int field_3c, field_40, field_44;
+    char pad_0[0xc];
+    tagSYM *home;
+    char pad_10[0x10];
+    unsigned number;
+    int size, offset;
+    char pad_2c[0xc];
+    unsigned candidate;
 };
+struct tagNCOLTUPRGN {
+    tagNCOLTUPRGN *next;
+    unsigned field_4;
+    unsigned start, end;
+};
+struct tagNCOLREGION {
+    tagNCOLREGION *next, *shorter, *middle, *longer;
+    tagNCOLTUPRGN *ranges;
+    char pad_14[8];
+    tagSYM *physreg;
+    char pad_20[0xc];
+    unsigned start, end;
+};
+struct tagNCOLLIFETIME {
+    char pad_0[0xc];
+    tagNCOLREGION *tree;
+    char pad_10[0x3c];
+    unsigned flags;
+    char pad_50[0xc];
+};
+struct ThreadState {
+    char pad_0[0xf638];
+    tagNCOLLIFETIME *lifetimes;
+};
+extern __declspec(thread) ThreadState tls_8;
+
+// The lazily initialised pointer to the physical-register overlap bit vectors.
+class rwlock {
+public:
+    void Release();
+};
+extern rwlock *global_symtab_lock;
+
+class AutoWriteLock {
+public:
+    rwlock *m_lock;                                 // 0x0
+    bool locked;                                    // 0x4
+    AutoWriteLock(rwlock *, char *, int);
+};
+
 struct tagBV;
-struct tagNCOLLIFETIME;
-
-// A node of the region tree kept on a candidate's entry.
-struct RegionTree {
-    int field_0;
-    RegionTree *right;                              // 0x4: pos > end
-    RegionTree *left;                               // 0x8: pos < start
-    void *field_c;                                  // 0xc
-    int field_10;
-    char pad[0x18];
-    unsigned start;                                 // 0x2c
-    unsigned end;                                   // 0x30
+class InitNColPhsyregOverlapsBvs {
+public:
+    static tagBV **create_new_value();
 };
 
-// One 0x5c-byte entry of the availability array at TLS offset 0xf640.
-struct Candidate {
-    int field_0, field_4, field_8;
-    RegionTree *tree;                               // 0xc
-    char pad[0x3c];
-    unsigned flags;                                 // 0x4c
+template<class T, rwlock *&Lock, class Init>
+class SingletonPtr {
+public:
+    T volatile value;
+    operator T();
 };
+extern SingletonPtr<tagBV **, global_symtab_lock, InitNColPhsyregOverlapsBvs> NColPhysregOverlapsBvs;
 
-extern __declspec(thread) unsigned char tls_state[0x11400];
-extern void *NColPhysregOverlapsBvs;
+template<class T, rwlock *&Lock, class Init>
+__forceinline SingletonPtr<T, Lock, Init>::operator T()
+{
+    if (!NColPhysregOverlapsBvs.value) {
+        AutoWriteLock lock(Lock, 0, 0);
+        if (!NColPhysregOverlapsBvs.value)
+            NColPhysregOverlapsBvs.value = Init::create_new_value();
+        if (lock.locked)
+            lock.m_lock->Release();
+    }
+    return NColPhysregOverlapsBvs.value;
+}
+
 unsigned char SbvAnyCommon(tagBV *, tagBV *);
 tagNCOLREGION *NColFindRegionInTree(tagNCOLREGION *, unsigned);
 void NColRewriteAsTree(tagNCOLLIFETIME *);
 
-// @ 0x1006b7b0 open frame: the original keeps a 0x10-byte frame with [ebp-4], [ebp-8] and an AutoWriteLock at [ebp-0xc]; the build uses push ecx and a different loop shape
-int NColPhysregInOprList(Tuple *t, unsigned pos, tagSYM *sym)
+static __forceinline tagNCOLTUPRGN *NColTupInRegion(tagNCOLREGION *r, unsigned pos)
 {
-    // Keep the frame the original reserves for the lock and the saved symbol.
-    int reserved[4];
-    reserved[0] = 0;
-    reserved[3] = 0;
-    tagSYM *s = sym->sym;
-    (void)reserved;
-    Tuple *cur = t;
-    while (cur) {
-        if (cur->kind == 1) {
-            if (!cur->field_28) {
-                Candidate *cand = (Candidate *)(tls_state + 0xf640 + ((tagSYM *)cur->field_24)->sym->field_38 * 0x5c);
-                if (!(cand->flags & 0x100)) {
-                    for (RegionTree *tr = cand->tree; tr; ) {
-                        if (pos < tr->start) { tr = tr->left; continue; }
-                        if (pos > tr->end) { tr = tr->right; continue; }
-                        tagNCOLREGION *r = NColFindRegionInTree((tagNCOLREGION *)tr->field_c, pos);
-                        if (r && r->field_1c[0] == (int)s)
-                            return 1;
-                        break;
-                    }
-                } else if (NColPhysregOverlapsBvs &&
-                           SbvAnyCommon((tagBV *)((char *)tls_state + 0xf650 + sym->field_20 * 4),
-                                        ((tagBV **)NColPhysregOverlapsBvs)[sym->field_20]))
-                    return 1;
-            } else if (s) {
-                for (RegionTree *n = (RegionTree *)s->field_1c; n; n = n->right) {
-                    if (n->field_c == s && n == (RegionTree *)sym)
-                        return 1;
-                    if (pos < n->start) break;
-                }
+    for (tagNCOLTUPRGN *range = r->ranges; range; range = range->next) {
+        if (pos < range->start)
+            return 0;
+        if (pos <= range->end)
+            return range;
+    }
+    return 0;
+}
+
+// One level of the search in removeuse.cpp is inlined here.
+static __forceinline tagNCOLREGION *findRegion(tagNCOLLIFETIME *life, unsigned pos)
+{
+    if (life->flags & 0x100) {
+        NColRewriteAsTree(life);
+        life->flags &= ~0x100;
+    }
+    tagNCOLREGION *r = life->tree;
+    if (!r)
+        return 0;
+    if (pos < r->start)
+        return NColFindRegionInTree(r->shorter, pos);
+    if (pos > r->end)
+        return NColFindRegionInTree(r->longer, pos);
+    if (NColTupInRegion(r, pos))
+        return r;
+    return NColFindRegionInTree(r->middle, pos);
+}
+
+// @ 0x1006b7b0 open 84% frame: padding moves the home and lock slots. The original shifts the register number before loading the overlap vector.
+int NColPhysregInOprList(Tuple *cur, unsigned pos, tagSYM *sym)
+{
+    tagSYM *home = sym->home;
+    for (; cur; cur = cur->next) {
+        if (cur->kind == KIND_REG) {
+            tagSYM *reg = cur->reg;
+            if (!reg) {
+                ThreadState *state = &tls_8;
+                __assume(state != 0);
+                tagNCOLLIFETIME *life = &state->lifetimes[cur->sym->home->candidate];
+                tagNCOLREGION *region = findRegion(life, pos);
+                if (!region || !region->physreg)
+                    continue;
+                reg = region->physreg;
             }
+            if (reg->home == home && (reg == sym ||
+                (reg->offset < sym->size + sym->offset && sym->offset < reg->size + reg->offset)))
+                return 1;
         } else if (cur->kind == 0xa) {
-            NColRewriteAsTree((tagNCOLLIFETIME *)cur->field_24);
-            ((Candidate *)((char *)tls_state + 0xf640 + ((tagSYM *)cur->field_24)->sym->field_38 * 0x5c))->flags &= ~0x100u;
+            if (SbvAnyCommon((tagBV *)cur->sym, NColPhysregOverlapsBvs[sym->number]))
+                return 1;
         }
-        cur = cur->next;
     }
     return 0;
 }
