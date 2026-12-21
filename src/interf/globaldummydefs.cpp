@@ -1,0 +1,104 @@
+// Insert call-site references and definitions for tracked globals.
+// With a kill tree, emit a reference alone when the call can only read.
+#include "tuple.h"
+
+struct tagCALLGRAPHNODE;
+class ValidateNoWorkerWrite;
+template<class T, class Policy> class AccessControlled {
+public:
+    T value;
+};
+extern AccessControlled<tagCALLGRAPHNODE *, ValidateNoWorkerWrite> CGnodes;
+
+struct tagSSRTREE;
+class BottomUpInformation {
+public:
+    bool get_ipNoUnknownRefs();
+    bool get_ipNoUnknownKills();
+    tagSSRTREE *get_ipRefdGlobs();
+    tagSSRTREE *get_ipKilledGlobs();
+};
+struct CallSummary {
+    char pad_0[0x50];
+    BottomUpInformation info;
+};
+#pragma pack(push, 1)
+struct tagSYMBOL {
+    char pad_0[0x34];
+    unsigned char kind;
+    char pad_35[6];
+    unsigned attrs;
+    char pad_3f[25];
+    CallSummary *summary;
+};
+#pragma pack(pop)
+struct tagSYM {
+    unsigned field_0;
+    tagSYMBOL *fe;
+};
+struct GlobalNode {
+    GlobalNode *next;
+    tagSYM *sym;
+};
+struct tagBLOCK {
+    char pad_0[0x1c];
+    Tuple *first;
+    Tuple *last;
+};
+struct GlobalGraph {
+    tagBLOCK *first;
+    tagBLOCK *last;
+};
+struct tagFUNC {
+    char pad_0[8];
+    GlobalGraph *flow;
+};
+struct CallState {
+    char pad_0[0xdd00];
+    int ignoreSummary;
+    char pad_dd04[32];
+    tagSYMBOL *current;
+    char pad_dd28[0xebe4 - 0xdd28];
+    GlobalNode *globals;
+};
+extern __declspec(thread) CallState tls_0;
+int WpaTupIsNoAliasCall(Tuple *);
+int SsrTreeFindSymInTree(tagSSRTREE *, tagSYMBOL *);
+void CreateDummyGlobalRef(tagSYM *, Tuple *);
+void CreateDummyGlobalDef(tagSYM *, Tuple *);
+
+// @ 0x10051fc0 open 92% layout: the reference-only tree checks are in a separate cold block in the original
+void InsertGlobalDummyDefs(tagFUNC *func)
+{
+    if (!tls_0.globals)
+        return;
+    Tuple *end = func->flow->last->last;
+    Tuple *next;
+    for (Tuple *t = func->flow->first->first->next; t != end; t = next) {
+        next = t->next;
+        if (!(t->flags & TUPLE_IS_INSTR) || t->kind != 0xe)
+            continue;
+        tagSYMBOL *fe = Tuple::GetCallFeSym(t);
+        int useSummary = CGnodes.value && !tls_0.ignoreSummary && fe &&
+                         fe != tls_0.current && fe->kind == 4 && (fe->attrs & 0x8000);
+        if (!useSummary && WpaTupIsNoAliasCall(t))
+            continue;
+
+        tagSSRTREE *refs = 0;
+        if (useSummary && !fe->summary->info.get_ipNoUnknownRefs())
+            refs = fe->summary->info.get_ipRefdGlobs();
+        tagSSRTREE *kills = 0;
+        if (useSummary && !fe->summary->info.get_ipNoUnknownKills())
+            kills = fe->summary->info.get_ipKilledGlobs();
+
+        for (GlobalNode *g = tls_0.globals; g; g = g->next) {
+            tagSYMBOL *global = g->sym->fe;
+            if (!kills || SsrTreeFindSymInTree(kills, global)) {
+                CreateDummyGlobalRef(g->sym, t);
+                CreateDummyGlobalDef(g->sym, t);
+            } else if (!refs || SsrTreeFindSymInTree(refs, global)) {
+                CreateDummyGlobalRef(g->sym, t);
+            }
+        }
+    }
+}

@@ -4,6 +4,7 @@ bitvect/sets.cpp  ?SbvAnyCommon@@YIEPAUtagBV@@0@Z  10053c40  0,1,2,4,5,6,9,10,13
 bitvect/sets.cpp  ?SbvFindNode@@YIPAUtagSBV@@PAUtagBV@@PAU1@K@Z  10053c90  0,2,3,6,7,4,8,9,5,1
 bitvect/sets.cpp  ?BvGetNextSetPos@@YIK_K@Z  10053e60  0,1,3,4,6,2,5
 bitvect/insert.cpp  ?SbvSetBit@@YIXPAUtagBV@@K@Z  10055950  0,3,4,1,2,5,14,6,7,13,8,9,10,11,12
+bitvect/minus.cpp  ?SbvMinus@@YIXPAUtagBV@@0@Z  10057e60  0,1,2,3,4,5,18,19,20,6,17,7,8,9,10,12,13,14,16,11,15; speed on; prio dst first; reg dst ebx; prio t268 last
 bitvect/sets.cpp  ?FbvCmp@@YIEPAUtagBV@@0@Z  1006f210  0,2,3,4,5,6,7,9,10,11,8,1
 bitvect/update.cpp  ?FbvSetAll@@YIXPAUtagBV@@K@Z  1006f260  0,2,4,5,6,3,1
 bitvect/sets.cpp  ?FbvAnd2to1@@YIXPAUtagBV@@00@Z  1006f710  reg out ebx; reg left esi; reg right edi; reg count edx
@@ -16,6 +17,7 @@ bitvect/insert.cpp  ?SbvAddNode@@YIPAUtagSBV@@PAUtagBV@@PAU1@@Z  100d6770  0,1,6
 bitvect/nodes.cpp  ?SbvAlloc@@YIPAUtagSBV@@PAUtagBV@@@Z  100d6820  0,1,5,2,3,4; reg t216 edi; reg _end ebx; reg _item edx; shrinkwrap off; reg t214 ecx; prio _node first
 bitvect/sets.cpp  ?SbvCmp@@YIEPAUtagBV@@0@Z  100d6b00  0,6,7,1,2,3,4,5,9,10,8
 bitvect/storage.cpp  ?SbvFree@@YIXPAUtagBV@@@Z  100d6b40  0,1,2,3,5,6,7,8,9,10,11,12,13,4
+bitvect/storage.cpp  ?SbvFreeList@@YIXPAUtagBV@@@Z  100d7150  0,4,5,6,7,10,11,8,2,1,3,9; counts entry=10000 fill; reg pool edi; recalc t192 on; reg t188 ebx; reg t186 edx
 bitvect/operations.cpp  ?FbvCreateFrom@@YIPAUtagBV@@PAU1@@Z  1016beb0  frame align pad
 bitvect/update.cpp  ?SbvTestAndClrBit@@YIEPAUtagBV@@K@Z  10180940  0,1,3,5,6,4,2
 bitvect/sets.cpp  ?SbvIsSubset@@YIHPAUtagBV@@0@Z  101a9a80  0,2,8,9,3,4,5,6,7,13,14,10,12,11,1; shrinkwrap off

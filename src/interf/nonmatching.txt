@@ -1,12 +1,14 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10051fc0  open  92% layout: the reference-only tree checks are in a separate cold block in the original
 10052120  open  other: the makers' by-value TupleType and insert callbacks need the compiler's exact frame
 10052670  open  81% regalloc: sparse word search keeps the node in eax instead of edx and selects the matching word with a mask
 10052730  open  regalloc: the original keeps the thread block in esi and the entry cursor in ebx, with the type mask split across eax and edx; this build uses a different cursor and orders the two table fills differently
 10099610  open  layout: the original walks a nested scope-record array first (clearing field_0x38 for every entry whose +8 byte is not 0x10), then clears tls_ece8 and inserts the two pragmas; the profile places that array walk on a separate cold path reached only when the scope list is non-empty. Here the two phases are in one fall-through body and the pragma-insertion block order differs.
 100b8b10  open  regalloc: the original keeps the thread block in ebx, the chain in esi and the new record in edi; this build spills the arguments to the frame and uses a different chain cursor
-100d07a0  open  layout: the MBarg test and the first-recursion block are cold in the original
-100d0ba0  open  regalloc: the original saves ebx/esi/edi together at entry; this build shrink-wraps esi/edi, and the kind-3 walk uses a shared tail that is placed differently
-100d3150  open  other: this reconstruction omits the tagSYMBOL/SSGetPASIndex branches of the original
+100d07a0  open  89% layout: shared recursive paths and the special intrinsic branch have different placement
+100d0ba0  open  89% layout: intrinsic source recursion and the restrict checks have different placement
+100d1bc0  open  87% layout: the managed intrinsic and nested operand cases are split into cold blocks
+100d3150  open  86% layout: alias counts and the two symbol allocation paths diverge in block order
 100d36e0  open  regalloc: the original keeps the sym in esi and the TLS base in edi, tests `byte [edi+0xec90]` with two separate `test`/`jne` instructions and reaches SbvGetOrAddNode with the bit count in esi; this build folds the kind tests and uses different registers for the two bit-set paths. The `CGnodes`/tls_dd00 early exits are also placed differently.
 100dcfd0  open  layout: the original splits the tuple loop on the `(1u << other->kind) & 0xffe` test into two copies, and has a cold path for non-instruction tuples that restarts the walk with `other` set to the current tuple; here it is one flat loop over t->dst against other->src. The returned-1 epilogue is also reached by more branches there than here.
 100dd090  open  layout: the original rotates the outer loop so the `first == last->next` test sits at the bottom, and gives non-instruction tuples a separate path that walks t->src against other->dst; here the two inner loops (over other->src and other->dst) are fused inside the instruction branch. The profile also moves the return-1 epilogue to a shared tail.
@@ -22,6 +24,7 @@
 10180440  open  regalloc: the original keeps the thread block in esi, the new symbol in ebx and the old one in edx, then spills the list cursor; this build keeps the old symbol in ebx and orders the two list walks differently
 10190740  open  regalloc: the original keeps the operand in esi, the def-info pointer in edi and the TLS base in a stack slot, and pushes the def-info as a stack argument to ProcessOprBeingTracked; this build computes the def-info into a plain local and uses different registers. The `byte_a & 0x10` branch and the `(1u << kind) & 6` branch are also placed in the opposite order by the profile.
 10191810  open  layout: the EH-scope and alternative-scope branches are cold blocks in the original
+101919b0  open  95% layout: label chain matching and the definition loop have different cold placement
 1019abf0  open  schedule: the original loads the TLS array base (mov edx,[tls_index]/mov eax,fs:[2c]/mov esi,[eax+edx*4]) at the very top before the `pas == 1` test; here it is sunk below that early-exit branch. The tail is also a merge-free switch (sete al / shared epilogue) versus this build's chain of compares, another layout choice driven by the profile. The field tests and SbvTestBit call are otherwise the same.
 101a0610  open  layout: the original skips kind 0x16 tuples with a `je` into the loop tail, calls SSGetBESym twice on the same symbol (once for the test, once for the stored value) and places the getmem path on a cold branch; this build calls it once and keeps the loop in one block. The profile-driven order of the `Remove` and pragma-opcode tests also differs.
 101ab500  open  layout: the setjmp-list construction and the two intrinsic opcode cases are cold in the original

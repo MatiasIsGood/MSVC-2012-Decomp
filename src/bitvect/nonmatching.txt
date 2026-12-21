@@ -1,12 +1,14 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10055410  open  79% frame: two stack words instead of three, spilling the low mask rather than both halves of the old word
-10055a30  open  71% regalloc: speed on, shrinkwrap off, first edi, link esi, end ebx, node#2 ecx, item edx, t278 edx and t276 ecx recover the search; the build spills the indexed TLS address instead of the TLS base and shares the return
-10057e60  open  81% frame: dst spills to an extra stack slot when the empty node is returned to its pool.
+10055410  open  82% schedule: the two old halves spill before the mask loads and the epilogue uses two stack words
+10055a30  open  82% regalloc: the indexed TLS address spills and the fast return shares the epilogue
 10084510  open  91% schedule: index reset follows both word stores; the low half is loaded before its zero test.
 100d3900  open  regalloc: the original keeps bit in edi and uses edx for both a missing node and the boolean result
-100d7150  open  61% regalloc: forcing the TLS base to ebx restores the prefix, but the two stores clearing head still share an exit
+100d62c0  open  77% regalloc: pool base and end pointer lifetimes differ across getmem and the trailing unlink loop
+100d6470  open  87% regalloc: different registers for the insertion link and the three inlined node allocations
+100d68b0  open  88% regalloc: block order and TLS addressing differ across the node and suffix release paths
 100d8c80  open  76% regalloc: pos moves to esi at entry instead of staying in edx through the scan.
 100e28f0  open  63% regalloc: the TLS array and index stay live across both paths, adding an ebx save.
+1016ba90  open  73% regalloc: allocation spills and the final word insertion have different block placement
 10179f80  open  100% regalloc: the word pointer starts in eax rather than ecx and the partial counts use different registers.
-10180ea0  open  97% schedule: the two halves overlap differently; the high word gets read twice instead of staying in edx.
+10180ea0  open  100% schedule: the high word stays live but the compiler interleaves the two half sums
 1018ac40  open  regalloc: the build spills the mask and keeps the old word live, while the original reloads the word

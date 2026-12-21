@@ -1,45 +1,60 @@
-// Removing the tuples of a block, with optional label preservation.
+// build: ltcg
+// Remove the tuples of a block, optionally preserving labels.
 class Tuple {
 public:
-    char pad_0[4];
-    Tuple *next;              // 4
-    char pad_8[4];            // 8
-    unsigned char kind;       // c
-    char pad_d[0xb];          // d
-    void *field_18;           // 18
-    static void __declspec(noalias) __fastcall Remove(Tuple *, int);
-    static void __declspec(noalias) __fastcall RemoveBranch(Tuple *);
-    static void __declspec(noalias) __fastcall RemoveLabel(Tuple *);
-    static void __declspec(noalias) __fastcall RemoveSwitch(Tuple *);
+    void *vtable;
+    Tuple *next;
+    int opcode;
+    unsigned char kind;
+    char field_d[0xb];
+    Tuple *prev;
+    static void Free(Tuple *);
+    static void Remove(Tuple *, int);
+    static void RemoveBranch(Tuple *);
+    static void RemoveLabel(Tuple *);
+    static void RemoveSwitch(Tuple *);
 };
+
+// As in color/rewrite.cpp, linking the unlink operation here lets LTCG
+// see that the second argument is unused.
+__declspec(noinline) void Tuple::Remove(Tuple *t, int)
+{
+    t->prev->next = t->next;
+    t->next->prev = t->prev;
+    Free(t);
+}
 
 struct tagBLOCK {
-    char pad_0[0x1c];
-    Tuple *first;             // 1c
-    Tuple *last;              // 20
+    char field_0[0x1c];
+    Tuple *marker;
+    Tuple *last;
 };
 
-// @ 0x1017e5d0 open frame: the build emits a full ebp frame and keeps the flag in a stack slot
-void __fastcall FgDeleteTuples(tagBLOCK *block, unsigned char flag)
+// @ 0x1017e5d0 forced 0,1,2,3,6,9,10,8,4,5,7; shrinkwrap off
+void FgDeleteTuples(tagBLOCK *block, unsigned char removeLabels)
 {
-    unsigned char keep = flag;
     Tuple *last = block->last;
-    Tuple *t = block->first->next;
+    Tuple *t = block->marker->next;
     while (t != last) {
         Tuple *next = t->next;
-        if (t->kind == 0x11) {
+        switch (t->kind) {
+        case 0x11:
             Tuple::RemoveBranch(t);
-        } else if (t->kind == 0x13) {
+            break;
+        case 0x13:
             Tuple::RemoveSwitch(t);
-        } else if (t->kind == 0x1a) {
-            if (keep) {
+            break;
+        case 0x1a:
+            if (removeLabels) {
                 Tuple::RemoveLabel(t);
-                int *p = *(int **)&t->field_18;
-                if (p[2] == 0x59e)
-                    Tuple::RemoveSwitch(t);
+                Tuple *prev = next->prev;
+                if (prev->opcode == 0x59e)
+                    Tuple::Remove(prev, 0);
             }
-        } else {
+            break;
+        default:
             Tuple::Remove(t, 0);
+            break;
         }
         t = next;
     }

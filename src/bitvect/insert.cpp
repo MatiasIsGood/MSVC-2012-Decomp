@@ -39,7 +39,10 @@ tagSBV *SbvAddNode(tagBV *bv, tagSBV *prev)
     return node;
 }
 
-// @ 0x10055a30 open 71% regalloc: speed on, shrinkwrap off, first edi, link esi, end ebx, node#2 ecx, item edx, t278 edx and t276 ecx recover the search; the build spills the indexed TLS address instead of the TLS base and shares the return
+// Optimize the standalone lookup for speed. SetBit inlines the
+// same search under its own size policy.
+#pragma optimize("t", on)
+// @ 0x10055a30 open 82% regalloc: the indexed TLS address spills and the fast return shares the epilogue
 __forceinline tagSBV *SbvGetOrAddNode(tagBV *bv, unsigned long bit)
 {
     unsigned long first = bit & ~63UL;
@@ -60,6 +63,7 @@ __forceinline tagSBV *SbvGetOrAddNode(tagBV *bv, unsigned long bit)
     *link = node;
     return node;
 }
+#pragma optimize("", on)
 
 // @ 0x10055950 forced 0,3,4,1,2,5,14,6,7,13,8,9,10,11,12
 void SbvSetBit(tagBV *bv, unsigned long bit)
