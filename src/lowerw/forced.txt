@@ -14,6 +14,7 @@ lowerw/operand.cpp  ?WvmLoAddr@@YIXPAUtagFUNC@@PAVTuple@@@Z  10184140  0,1,6,8,7
 lowerw/removesymsets.cpp  ?WvmLoRemoveSymSets@@YIXPAVTuple@@@Z  101a5410  0,1,3,4,5,7,8,2,6
 lowerw/init_t122.cpp  ?WvmLoInit@@YIXPAUtagFUNC@@@Z  101b01f0  frame align pad
 lowerw/entry.cpp  ?WvmLoEntry@@YIXPAUtagFUNC@@PAVTuple@@@Z  101b0620  frame align pad
+lowerw/typesigcallsrc.cpp  ?WvmGetTypeSigCallSrc@@YIPAUtagCORSIG@@PAVTuple@@@Z  101b0e40  0,5,6,7,8,11,10,9~/1,2,3,4; frame align on; reg t178 eax; reg sym ecx
 lowerw/rettype.cpp  ?WvmGetNontrivialRetTypeFromSig@@YIPAUtagCORSIG@@PAUtagSYMBOL@@@Z  101b0e90  0,1,2,3,4,8,5,7,6~; frame align pad
 lowerw/cmod.cpp  ?WvmCorsigSkipCMod@@YIPAEPAUtagCORSIG@@@Z  101b0f00  0,1,2,4,3
 lowerw/sig_t122.cpp  ?WvmCorsigCompressedDataSize@@YIHPAE@Z  101b0f30  0,2,3/1

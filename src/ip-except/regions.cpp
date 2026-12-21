@@ -97,12 +97,13 @@ void CppEHRegionNode::AppendChildRegion(CppEHRegionNode *child)
         firstChild = child;
 }
 
-// @ 0x10138b80 open schedule: even with layout 0,3,1,4,2 the ecx reload follows the parent step instead of starting the loop
+// @ 0x10138b80 open 100% schedule: both recursion and an explicit parent walk put mov ecx,esi on the back edge with layout 0,3,1,4,2; suppressing ftail duplicates IsCatch
 tagBV *CppEHRegionNode::GetInFlightThrowInfoSymbols()
 {
-    if (IsCatch() || IsRoot())
-        return inFlightThrowInfoSymbols;
-    return parent->GetInFlightThrowInfoSymbols();
+    CppEHRegionNode *node = this;
+    while (!node->IsCatch() && !node->IsRoot())
+        node = node->parent;
+    return node->inFlightThrowInfoSymbols;
 }
 
 // @ 0x10138bf0 forced 0,2,3,1
@@ -146,7 +147,7 @@ bool CppEHRegionNode::SetHasUnknownInFlightThrownTypes()
     return !wasUnknown;
 }
 
-// @ 0x10138b50 open schedule: the build reloads ecx after stepping to the parent instead of at the IsCatch loop head, even with block order forced
+// @ 0x10138b50 open 100% schedule: layout 0,3,1,4,2 leaves mov ecx,esi on the back edge; a barrier before IsCatch and counts entry=1 fill both fail to move it to the loop head
 bool CppEHRegionNode::GetHasUnknownInFlightThrownTypes()
 {
     CppEHRegionNode *node = this;

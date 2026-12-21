@@ -39,7 +39,7 @@ void RefCounting::FindRefPtrEHInfo(tagFUNC *func)
     }
 }
 
-// @ 0x101a2f10 open 88% frame: alignment plus block order reproduces the original; explicitly aligning pos gives a different prologue.
+// @ 0x101a2f10 forced 0,2,13,14,3,4,5,6,12,1,9,10,7,11,8; frame align on
 bool RefCountingOpt::LifetimeIsMerged(int id, tagBV *visited)
 {
     RefLifetimeInfo *info = lookup(id);

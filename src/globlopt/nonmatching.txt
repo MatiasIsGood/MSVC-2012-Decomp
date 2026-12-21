@@ -24,10 +24,8 @@
 1015b400  open  schedule: the original places its early-return blocks at the end and top-tests the dependency chain; this build's blocks are ordered with the tests inline and the loop bottom-tested
 1015b9e0  open  regalloc: the build keeps the candidate in esi and the increment in ebx with a different spill order; the original reloads the loop and function pointers from the frame between calls
 1015bb20  open  schedule: the original pushes both stack arguments early and reserves a stack slot at the prologue
-1015be10  open  schedule: the compiler hoists the load of tls_ddec above the store to tls_ddf0; volatile adds reloads
 1015bed0  open  schedule: same calls and bit vectors; the compiled build rotates the two SbvNextEx loops differently and orders the trailing Free/CalcTerm/ScratchTerm blocks unlike the original
 1015c0a0  open  regalloc: the original keeps the loop's symbol set in ecx and the bit position in a stack local; this build keeps the block in esi and hoists the null test and bit-vector walk into different registers
-1015cc90  open  schedule: the compiler hoists the bits load above the empty-edges test and sends a failed bit test to a cold return block; the original loads bits after the test and returns 0 inline
 1015d3f0  open  regalloc: the original keeps kind in dl across both tests and tests it against the flags word; our build keeps kind in al, tests an immediate, and merges the kind-2 and kind-3 paths
 1015d8c0  open  layout: the original has a cold DPLoopHasBarriers branch and a jmp into the middle of the cleaned-up path; the build orders the 27 phase calls differently
 1015da70  open  regalloc: every source shape and compile option matches all 98 bytes except the final type write in the cold block: the original uses mov eax,[ebp+8]/mov [esi+0x10],eax, the build uses ecx. With early returns that store uses eax but the preceding FixIval argument setup switches to ecx/edx instead of eax/ecx. No declaration or /O or ltcg variant keeps both in eax at once.

@@ -12,4 +12,4 @@
 101ed9b0  open  regalloc: the original uses ebx/esi where ours reloads through esi
 101eda00  open  regalloc: the aulldvrm divide and digit-table registers differ from the original
 101edab0  open  other: do_format argument passing and the stack slot for the formatted buffer differ
-101edba0  open  schedule: the original loads ecx before lea/push; ours loads it after the two pushes
+101edba0  open  66% frame: the linked warning_helper takes location and code in ecx and edx, but its public cdecl declaration passes both on the stack

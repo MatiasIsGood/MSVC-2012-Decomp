@@ -70,14 +70,6 @@ unsigned long align_from_coff_scn_align(unsigned long flags)
     }
 }
 
-// @ 0x101b61e0 open frame: the original reserves a dead 4-byte stack slot (push ecx / pop ecx, no [ebp-4] use); no source construct found that keeps the slot without extra code
-void CoffWriteSegmentInit(tagSYMBOL *s, long len, char *buf)
-{
-    coff_setsection(s);
-    IfilePutNbytes(buf, (unsigned long)len, 0);
-    *(unsigned long *)((char *)s + 0x18) += (unsigned long)len;
-}
-
 // @ 0x101b6300 exact
 unsigned char coff_comdat_type(unsigned char c)
 {

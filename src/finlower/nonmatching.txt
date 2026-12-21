@@ -6,4 +6,3 @@
 10193c70  open  91% other: logic read off the branch targets (pass 9) and Remove's dead argument given; left the original's unrotated loops (test at the top), the early push esi and the 0x29e compare against an immediate
 101a3a80  open  other: the BGI branch and the const-rewrite path are not byte-identical.
 101a4dd0  open  other: the source-level symbol liveness test does not reproduce the profile's block order.
-101a7ce0  open  regalloc: the original keeps t->src in edx and reloads src->next twice; this build uses ecx and one load.

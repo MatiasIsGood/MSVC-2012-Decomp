@@ -1,4 +1,6 @@
 #include "tuple.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 struct VectorOptions {
     char field_0[0x20];
@@ -6,10 +8,12 @@ struct VectorOptions {
 };
 extern __declspec(thread) VectorOptions *tls_dccc;
 
-// @ 0x101a68f0 open regalloc: the build compares kind in memory instead of loading al first
+// @ 0x101a68f0 forced 0,1,3,4,2
 bool VECT_CgMdTranslationRequired(Tuple *t)
 {
-    if (t->kind != 0x12 || t->intrinNum != 0xc09)
+    unsigned char kind = t->kind;
+    _ReadWriteBarrier(); // Keep the kind load in al.
+    if (kind != 0x12 || t->intrinNum != 0xc09)
         return false;
     return true;
 }

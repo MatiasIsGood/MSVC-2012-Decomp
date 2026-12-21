@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101824d0  open  schedule: after ordering the blocks the count increment still precedes the tail store
 10183de0  open  64% regalloc: after moving allocation last, the state store uses edx directly instead of copying the entry to eax
 101f9800  open  other: this function has many inlined STL/vector operations; source shape not recovered
 101f9890  open  other: large instruction-dispatch function; source shape not recovered

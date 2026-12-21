@@ -27,8 +27,7 @@ extern volatile unsigned g_103e7f84;
 void __fastcall UtcCOMUpdateStatus(unsigned long a, unsigned long b);
 
 // Writes a byte string into the mbyte buffer, or just skips over it when tracing is off.
-// @ 0x101007e0 open 78% schedule: one byte: the store is [edx+eax] here where the original has [eax+edx]; the
-// buffer pointer has to land in the SIB base and the position in the index, and no spelling tried does that
+// @ 0x101007e0 open 78% schedule: the original store is [edx+eax], this build uses [eax+edx]; reversing the pointer addition and swap:0 both leave the buffer in the base field
 void __fastcall LtcgWriteMbyte(const char *bytes, int count)
 {
     if (g_103e7f8c) {

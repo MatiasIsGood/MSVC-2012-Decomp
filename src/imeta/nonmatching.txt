@@ -1,28 +1,21 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100c6390  open  72% regalloc: TLS base and tail share EBX instead of reusing the stack slot at ebp-4.
 100ee120  open  98% layout: with size in EDI and n in EBX the first iteration still jumps past mov ecx,esi.
-100eeba0  open  regalloc: the length check adds into eax rather than edi; forcing the sum to edi produces lea
 1013db90  open  86% frame: with the fallback cold the holder starts at ebp-20 rather than ebp-16 and the name pointer is above it; GS prevents a slot swap
 1013dd20  open  73% frame: even with the failure blocks last, esi is saved only after CreateALink succeeds
-101ee200  open  other: the original keeps the sign bit in a callee-saved register across the call
 101ee320  open  -
-101ee400  open  other: the member-definition call passes two corsigs
 101ee460  open  -
 101ee530  open  -
 101ee6e0  open  -
-101ee810  open  regalloc: the original saves ecx twice in the prologue
 101ee860  open  -
 101ee8d0  open  -
 101eeae0  open  -
 101eeb70  open  -
-101eec50  open  other: assert message contents are not reproduced
 101eecb0  open  regalloc: the original keeps pbSig in ebx, the running offset in esi and pcch in edi and uses a 0x14-byte frame; this build spills them differently and shares the element type with the loop count
-101ef050  open  other: signature modifier copying details differ
 101ef0a0  open  -
 101ef1c0  open  -
 101ef260  open  -
 101ef2f0  open  -
-101ef360  open  other: CStream construction and the emitter interface are not reproduced
 101ef480  open  -
 101ef650  open  -
 101ef710  open  other: COM interface calls and security-cookie code need the exact source layout to match; this reconstruction differs in register allocation
@@ -35,15 +28,11 @@
 101f0410  open  -
 101f0770  open  -
 101f08c0  open  -
-101f09e0  open  other: the assert message string contents are not reproduced
 101f0a20  open  -
-101f0b10  open  other: the module-name call takes a second buffer length argument
 101f0b60  open  -
 101f0dd0  open  -
 101f0ec0  open  other: a large switch over token types with COM interface calls; exact reproduction needs the original struct layouts and call order
-101f1460  open  other: assert messages and the MSCOREE scope lookup are not reproduced
 101f14c0  open  -
 101f1560  open  -
-101f16c0  open  regalloc: the original keeps the signature pointer in ebx, the build uses esi/edi
 101f1700  open  -
 101f1890  open  -

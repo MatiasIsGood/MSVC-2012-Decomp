@@ -1,21 +1,7 @@
 // build: ltcg /Ob1
 #include "handlers.h"
 
-extern __declspec(thread) int tls_11404;
 extern TupleType g_103f3360;
-void FgFreeExistingGraph(tagFUNC *);
-void RgnRethreadRegion(tagREGION *);
-void RgnPostOrderTraversal(tagREGION *, void (__fastcall *)(tagREGION *));
-
-// @ 0x10103d20 open 81% frame: esi is saved only on the traversal path and the root loads before the TLS store
-void RgnRethreadRegions(tagFUNC *function, int mode)
-{
-    FgFreeExistingGraph(function);
-    if (function->flags & 0x4800000) {
-        tls_11404 = mode;
-        RgnPostOrderTraversal(function->root, RgnRethreadRegion);
-    }
-}
 
 struct Reference {
     char field_0[0x64];

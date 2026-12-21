@@ -1,5 +1,7 @@
 // build: ltcg /Ob1
 #include "tuple.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 struct tagBLOCK {
     char field_0[0x1c];
     Tuple *first, *last;
@@ -35,7 +37,8 @@ __declspec(noinline) unsigned char VNF_ShouldParseStatement(tagBLOCK *block)
     return t->kind != KIND_LABEL && t->kind != KIND_BLOCK;
 }
 
-// @ 0x1015f700 open 85% schedule: the original loads each kind into al and reloads the operand before parsing; this build compares in memory and reuses the operand
+// Both operands are reloaded after the kind check.
+// @ 0x1015f700 forced 0,1,2,3,4,7,10,11,8,9,5,6; shrinkwrap off
 __declspec(noinline) void DataDependence::DD_ParseAssignStmt(Tuple *, tagBLOCK *block)
 {
     int number = 0;
@@ -46,11 +49,13 @@ __declspec(noinline) void DataDependence::DD_ParseAssignStmt(Tuple *, tagBLOCK *
         next = t->next;
         if (t->opcode == 0x512) {
             unsigned char kind = t->src->kind;
+            _ReadWriteBarrier();
             if (kind == 6)
                 DD_ParseIndir(t->src->src, t, block);
         }
         if (t->opcode == 0x510) {
             unsigned char kind = t->dst->kind;
+            _ReadWriteBarrier();
             if (kind == 6)
                 DD_ParseIndir(t->dst->src, t, block);
         }

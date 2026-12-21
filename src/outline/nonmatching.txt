@@ -13,5 +13,4 @@
 101dfae0  open  other: a 189-byte debug-info splitter with linked-list manipulation; not reduced to source
 101dfba0  open  other: a 1171-byte shared-symbol splitter; not reduced to source
 101e0040  open  other: a 554-byte symbol-table rebuild with SymSwapSymtab; not reduced to source
-101e0270  open  schedule: the original loads the 'other' byte into al then compares (mov al,[eax+0xc]; cmp al,3); the build folds it into one cmp byte [eax+0xc],3
 101e0300  open  other: a 497-byte symtab-walk callback with many opcode branches; not reduced to source

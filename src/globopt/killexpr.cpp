@@ -1,42 +1,46 @@
 // Killing the expressions that depend on a symbol.
-#include "globopt.h"
-
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 struct tagBV;
-extern void __fastcall SbvMinus(tagBV *dst, tagBV *src);
-extern void __fastcall SbvOr(tagBV *dst, tagBV *src);
-extern void __fastcall GoptKillExpr(tagSYM *a, tagSYM *b);
+void SbvMinus(tagBV *, tagBV *);
+void SbvOr(tagBV *, tagBV *);
+extern __declspec(thread) tagBV *tls_de08;
+extern __declspec(thread) tagBV *tls_de0c;
+extern __declspec(thread) unsigned tls_de4c;
 
-extern __declspec(thread) unsigned char tls_0[0xdf00];
+struct tagSYM {
+    char field_0[0xc];
+    tagSYM *base, *next;
+    char field_14[0x10];
+    int size, offset;
+    char field_2c[0x1c];
+    tagBV *expressions;
+    int field_4c;
+    unsigned generation;
+};
 
-// @ 0x10055e90 open frame: the original aligns esp to 8 and loads fs:[2Ch] before __tls_index; the build omits the alignment
-void __fastcall GoptKillExpr(tagSYM *a, tagSYM *b)
+// @ 0x10055e90 forced 0,1,2,3,4,5,6,7,11,12/8,9,10; frame align on
+void GoptKillExpr(tagSYM *sym, tagSYM *parent)
 {
-    unsigned *f50 = (unsigned *)((char *)a + 0x50);
-    void *f48 = *(void **)((char *)a + 0x48);
-    if (*f50 != *(unsigned *)&tls_0[0xde4c]) {
-        if (f48) {
-            SbvMinus(*(tagBV **)&tls_0[0xde08], (tagBV *)f48);
-            if (*(tagBV **)&tls_0[0xde0c])
-                SbvOr(*(tagBV **)&tls_0[0xde0c], (tagBV *)f48);
-        }
-        *f50 = *(unsigned *)&tls_0[0xde4c];
+    if (sym->generation == tls_de4c)
+        return;
+    if (sym->expressions) {
+        SbvMinus(tls_de08, sym->expressions);
+        if (tls_de0c)
+            SbvOr(tls_de0c, sym->expressions);
+        sym->generation = tls_de4c;
     }
-    tagSYM *alias = (tagSYM *)a->field_c;
-    if (alias == b || !alias)
+    _ReadWriteBarrier(); // Finish the generation update before loading the alias chain.
+    tagSYM *base = sym->base;
+    if (base == parent)
         return;
-    if (alias == a) {
-        alias = (tagSYM *)a->field_10;
-        if (!alias)
-            return;
-    } else {
-        if ((int)a->field_24 + (int)a->field_28 >= (int)alias->field_28 ||
-            (int)alias->field_24 + (int)alias->field_28 >= (int)a->field_28)
-            return;
-        GoptKillExpr(alias, b);
-        return;
+    for (tagSYM *s = base; s; s = s->next) {
+        if (s == sym)
+            continue;
+        if (s->offset >= sym->size + sym->offset)
+            continue;
+        if (sym->offset >= s->size + s->offset)
+            continue;
+        GoptKillExpr(s, base);
     }
-    if ((int)a->field_24 + (int)a->field_28 >= (int)alias->field_28 ||
-        (int)alias->field_24 + (int)alias->field_28 >= (int)a->field_28)
-        return;
-    GoptKillExpr(alias, b);
 }

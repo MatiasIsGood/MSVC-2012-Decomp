@@ -1,3 +1,4 @@
+// build: /Zc:wchar_t-
 // Decompiled functions from imeta.obj.
 #include "fleet/tuple_s035.h"
 #include "pool.h"
@@ -13,9 +14,9 @@ struct tagCORSIG {
 unsigned long CorSigCompressData(unsigned long data, void *p);
 unsigned long CorSigUncompressData(const unsigned char *p, unsigned long *out);
 unsigned long CorSigCompressToken(unsigned int token, void *p);
-unsigned long CorSigUncompressToken(const unsigned char *p, unsigned long *out);
-unsigned long IMetaSkipSigModifier(const unsigned char **, const unsigned char *);
-int IMetaFindPinnedInSigModifier(const unsigned char *, const unsigned char *);
+unsigned long CorSigUncompressToken(const unsigned char *p, unsigned int *out);
+unsigned long IMetaSkipSigModifier(const unsigned char *, unsigned long);
+int IMetaFindPinnedInSigModifier(const unsigned char *, unsigned long, const unsigned char **, unsigned long *);
 
 // @ 0x101ee1b0 exact
 unsigned long CorSigCompressToken(unsigned int token, void *pData)
@@ -34,19 +35,22 @@ unsigned long CorSigCompressToken(unsigned int token, void *pData)
     return CorSigCompressData(compressed, pData);
 }
 
-// @ 0x101ee200 open other: the original keeps the sign bit in a callee-saved register across the call
+// @ 0x101ee200 exact
 unsigned long CorSigUncompressSignedInt(const unsigned char *pData, int *pInt)
 {
     unsigned long value;
     unsigned long len = CorSigUncompressData(pData, &value);
     if (len == (unsigned long)-1)
         return len;
-    if (value & 1) {
+    unsigned long sign = value & 1;
+    value >>= 1;
+    __assume(sign <= 1); // Preserve the masked bit across the shift.
+    if (sign) {
         if (len == 1) value |= 0xffffffc0;
         else if (len == 2) value |= 0xffffe000;
         else value |= 0xf0000000;
     }
-    *pInt = (int)(value >> 1);
+    *pInt = (int)value;
     return len;
 }
 
@@ -206,14 +210,12 @@ tagCORSIG *IMetaGetCorsigFromCorsigBuilder(tagCORSIGBUILDER *b, int pool)
 
 // ---- Tokens ----------------------------------------------------------------
 
-// @ 0x101f16c0 open regalloc: the original keeps the signature pointer in ebx, the build uses esi/edi
+// @ 0x101f16c0 forced swap 4
 int IMetaIsByRefOrPinned(tagCORSIG *sig)
 {
-    const unsigned char *p = sig->data;
-    const unsigned char *end = sig->data + sig->size;
-    IMetaSkipSigModifier(&p, end);
-    if ((*p & 0x10) != 0) return 1;
-    return IMetaFindPinnedInSigModifier(p, end) != 0;
+    unsigned long offset = IMetaSkipSigModifier(sig->data, sig->size);
+    return sig->data[offset] == 0x10 ||
+        IMetaFindPinnedInSigModifier(sig->data, sig->size, 0, 0);
 }
 
 // @ 0x101f17b0 exact
@@ -312,11 +314,10 @@ struct IMDInternalImport {
     virtual void vf39() = 0;
     virtual void vf40() = 0;
     virtual void __stdcall GetSigFromToken(unsigned long, const unsigned char **, unsigned long *) = 0;
-    // Simplified stand-ins for the other virtual calls used by this file.
-    virtual int __stdcall GetMemberFlagsStub(unsigned long, unsigned long *) = 0;
-    virtual int __stdcall GetMethodPropsStub(unsigned long, unsigned long *) = 0;
-    virtual int __stdcall GetModuleRefNameStub(unsigned long, unsigned short *, unsigned long, unsigned long *) = 0;
-    virtual int __stdcall FindTypeRefStub(unsigned int *, const unsigned short *, unsigned short, unsigned long) = 0;
+    virtual int __stdcall GetModuleRefProps(unsigned, unsigned short *, unsigned long, unsigned long *) = 0;
+    virtual void vf43() = 0;
+    virtual void vf44() = 0;
+    virtual void vf45() = 0;
     virtual void vf46() = 0;
     virtual void vf47() = 0;
     virtual void vf48() = 0;
@@ -326,16 +327,33 @@ struct IMDInternalImport {
     virtual void vf52() = 0;
     virtual void vf53() = 0;
     virtual void vf54() = 0;
-    virtual void vf55() = 0;
+    virtual int __stdcall FindTypeRef(unsigned, const unsigned short *, unsigned *) = 0;
     virtual int __stdcall GetMemberProps(unsigned, unsigned *, unsigned short *, unsigned long,
         unsigned long *, unsigned long *, const unsigned char **, unsigned long *,
         unsigned long *, unsigned long *, unsigned long *, const void **, unsigned long *) = 0;
 };
 
+class CStream;
+struct MetadataEmit {
+    virtual void vf0() = 0;
+    virtual void vf1() = 0;
+    virtual void vf2() = 0;
+    virtual void vf3() = 0;
+    virtual void vf4() = 0;
+    virtual int __stdcall SaveToStream(CStream *, unsigned long) = 0;
+    virtual void vf6() = 0;
+    virtual void vf7() = 0;
+    virtual void vf8() = 0;
+    virtual void vf9() = 0;
+    virtual void vf10() = 0;
+    virtual void vf11() = 0;
+    virtual int __stdcall DefineTypeRefByName(unsigned, const unsigned short *, unsigned *) = 0;
+};
+
 struct tagCILMETASCOPE {
     unsigned char field_0[0x18];
     IMDInternalImport *p18;
-    void *p1c;
+    MetadataEmit *p1c;
 };
 
 unsigned long IMetaGetFieldRVA(tagCILMETASCOPE *, unsigned long);
@@ -354,17 +372,14 @@ void IMetaGetSigFromToken(tagCILMETASCOPE *scope, unsigned long token, const uns
 
 // ---- Metadata import calls -------------------------------------------------
 
-extern "C" int g_1003a830;
-void assert(const char *, unsigned long);
-
-unsigned long CorSigUncompressToken(const unsigned char *, unsigned long *);
-unsigned long scopeTokenStub(tagCILMETASCOPE *, tagCILMETASCOPE *, unsigned long);
-unsigned long CopySigModifierStub(tagCILMETASCOPE *, tagCILMETASCOPE *, const unsigned char *, const unsigned char *, unsigned long, unsigned long *);
-unsigned long CopySubSignatureStub(tagCILMETASCOPE *, tagCILMETASCOPE *, const unsigned char *, const unsigned char *, unsigned long, unsigned long *);
-void CopySigStub(tagCILMETASCOPE *, tagCILMETASCOPE *, const unsigned char *, const unsigned char **, unsigned long);
-void EmitStub(tagCILMETASCOPE *, void *);
-unsigned long DefineMemberDefStub(tagCILMETASCOPE *, char *, unsigned char *, unsigned long, unsigned long);
-void *IMetaGetMSCorLibScopeStub(tagCILMETASCOPE *);
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+unsigned IMetaGetTokenFromScope(tagCILMETASCOPE *, tagCILMETASCOPE *, unsigned);
+unsigned long IMetaCopySigModifier(tagCILMETASCOPE *, tagCILMETASCOPE *, const unsigned char *, const unsigned char *, unsigned long, unsigned long *);
+unsigned long IMetaCopySubSignature(tagCILMETASCOPE *, tagCILMETASCOPE *, const unsigned char *, const unsigned char *, unsigned long, unsigned long *);
+unsigned long IMetaCopySig(tagCILMETASCOPE *, tagCILMETASCOPE *, const unsigned char *, const unsigned char **, unsigned long, unsigned long *);
+unsigned long IMetaDefineMemberDef(tagCILMETASCOPE *, char *, unsigned long, const unsigned char *, unsigned long, unsigned);
+unsigned IMetaGetMSCorLibScope(tagCILMETASCOPE *);
 
 // @ 0x101f0890 exact
 unsigned long IMetaGetMemberFlags(tagCILMETASCOPE *scope, unsigned int token)
@@ -382,97 +397,112 @@ int IMetaHasSecurityCheck(tagCILMETASCOPE *scope, unsigned int token)
     return flags & 0x4000;
 }
 
-// @ 0x101f09e0 open other: the assert message string contents are not reproduced
+// @ 0x101f09e0 exact
 unsigned int IMetaGetMethodParentToken(tagCILMETASCOPE *scope, unsigned int token)
 {
-    unsigned long parent = 0;
-    int r = scope->p18->GetMethodPropsStub(token, &parent);
+    unsigned parent = 0;
+    int r = scope->p18->GetMethodProps(token, &parent, 0, 0, 0, 0, 0, 0, 0, 0);
     if (r < 0) {
-        assert("bad token", 0x122d);
-        return (unsigned int)-1;
+        __declspec(noreturn) void assert(const unsigned short *, int);
+        assert(L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\imeta.cpp", 0x122d);
     }
     return parent;
 }
 
-// @ 0x101f0b10 open other: the module-name call takes a second buffer length argument
+// @ 0x101f0b10 exact
 unsigned short *IMetaGetModuleRefName(tagCILMETASCOPE *scope, unsigned int token, int)
 {
-    unsigned short name[1] = {0};
     unsigned long needed;
-    scope->p18->GetModuleRefNameStub(token, name, 1, &needed);
+    scope->p18->GetModuleRefProps(token, 0, 0, &needed);
     unsigned short *result = (unsigned short *)getmem(32, needed * 2);
-    scope->p18->GetModuleRefNameStub(token, result, needed, &needed);
+    scope->p18->GetModuleRefProps(token, result, needed, &needed);
     return result;
 }
 
-// @ 0x101f1460 open other: assert messages and the MSCOREE scope lookup are not reproduced
+// @ 0x101f1460 exact
 unsigned int IMetaGetTypeRefToken(tagCILMETASCOPE *scope, unsigned int *token, const unsigned short *name, int len)
 {
+    void assert(const unsigned short *, int);
     if (*token == 0) {
-        unsigned long scopeToken = 0;
-        tagCILMETASCOPE *mscorlib = (tagCILMETASCOPE *)IMetaGetMSCorLibScopeStub(scope);
-        int r = mscorlib->p18->FindTypeRefStub(token, name, len, scopeToken);
+        unsigned scopeToken = IMetaGetMSCorLibScope(scope);
+        int r = scope->p18->FindTypeRef(scopeToken, name, token);
         if (r < 0) {
-            r = scope->p18->FindTypeRefStub(token, name, len, scopeToken);
-            if (r < 0) assert("bad type ref", 0x1219);
+            r = scope->p1c->DefineTypeRefByName(scopeToken, name, token);
+            if (r < 0)
+                assert(L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\imeta.cpp", 0x1219);
         }
     }
     return *token;
 }
 
-// @ 0x101eec50 open other: assert message contents are not reproduced
-unsigned long IMetaCopySigToken(tagCILMETASCOPE *a, tagCILMETASCOPE *b, const unsigned char *p, const unsigned char *end, unsigned long limit, unsigned long *out)
+// @ 0x101eec50 exact
+unsigned long IMetaCopySigToken(tagCILMETASCOPE *a, tagCILMETASCOPE *b, const unsigned char *p, const unsigned char *dest, unsigned long limit, unsigned long *out)
 {
-    unsigned long token;
+    unsigned token;
     unsigned long len = CorSigUncompressToken(p, &token);
     if (len > limit) {
-        assert("out of range", 0xa9d);
-        return 0;
+        __declspec(noreturn) void assert(const unsigned short *, int);
+        assert(L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\imeta.cpp", 0xa9d);
     }
-    unsigned long newToken = scopeTokenStub(a, b, token);
-    *out += CorSigCompressToken((unsigned int)newToken, (void *)end);
+    unsigned newToken = IMetaGetTokenFromScope(a, b, token);
+    *out += CorSigCompressToken(newToken, (void *)(dest + *out));
     return len;
 }
 
-// @ 0x101ef050 open other: signature modifier copying details differ
+// @ 0x101ef050 forced frame align on
 unsigned long IMetaCopyTypeSig(tagCILMETASCOPE *a, tagCILMETASCOPE *b, const unsigned char *p, const unsigned char *end, unsigned long limit, unsigned long *out)
 {
-    unsigned long n = CopySigModifierStub(a, b, p, end, limit, out);
-    return n + CopySubSignatureStub(a, b, p + n, end, limit - n, out);
+    unsigned long n = IMetaCopySigModifier(a, b, p, end, limit, out);
+    return n + IMetaCopySubSignature(a, b, p + n, end, limit - n, out);
 }
 
-// @ 0x101ef360 open other: CStream construction and the emitter interface are not reproduced
+// The DLL imports the allocator through the operator new IAT entry.
+extern void *(__cdecl *g_103fc9c8)(unsigned);
+class CStream {
+public:
+    static void *operator new(unsigned size) throw() { return g_103fc9c8(size); }
+    virtual unsigned long __stdcall AddRef();
+    unsigned long (__fastcall *write)(unsigned char *, unsigned long);
+    unsigned refs;
+    unsigned field_c;
+    CStream() : refs(1) {}
+};
+unsigned long CoffWriteMeta(unsigned char *, unsigned long);
+
+// @ 0x101ef360 exact
 void IMetaEmit(tagCILMETASCOPE *scope, unsigned long (__fastcall *fn)(unsigned char *, unsigned long))
 {
-    void *stream = operator new(0x10);
-    if (stream) {
-        *(void **)stream = (void *)0;
-        *(unsigned *)((char *)stream + 8) = 1;
+    CStream *stream = new CStream;
+    stream->write = CoffWriteMeta; // The linked caller specializes the callback.
+    if (scope->p1c->SaveToStream(stream, 0) < 0) {
+        void assert(const unsigned short *, int);
+        assert(L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\imeta.cpp", 0xe95);
+        _ReadWriteBarrier(); // Keep the call before the shared return.
     }
-    *(void **)((char *)stream + 4) = (void *)fn;
-    EmitStub(scope, stream);
 }
 
-// @ 0x101ee810 open regalloc: the original saves ecx twice in the prologue
+// @ 0x101ee810 forced frame align pad
 tagCORSIG *IMetaCopyCorSigToScope(tagCILMETASCOPE *a, tagCILMETASCOPE *b, tagCORSIG *sig, int pool)
 {
+    unsigned long copied;
     const unsigned char *p;
-    CopySigStub(a, b, sig->data, &p, sig->size);
-    tagCORSIG *result = (tagCORSIG *)getmem(pool, sig->size + 4);
-    result->size = sig->size;
-    memcpy(&result->data, p, sig->size);
+    IMetaCopySig(a, b, sig->data, &p, sig->size, &copied);
+    unsigned long size = copied;
+    tagCORSIG *result = (tagCORSIG *)getmem(pool, size + 4);
+    memcpy(result->data, p, size);
+    result->size = size;
     return result;
 }
 
-// @ 0x101ee400 open other: the member-definition call passes two corsigs
-unsigned long IMetaAddNewMemberDef(tagCILMETASCOPE *scope, char *name, unsigned long, unsigned char, tagCORSIG *sig1, tagCORSIG *sig2, unsigned long flags, unsigned char, unsigned int)
+// @ 0x101ee400 forced conv ?IMetaGetNewCorsigBuilder@@YIPAUtagCORSIGBUILDER@@KH@Z dead=0,1; conv ?IMetaDefineMemberDef@@YIKPAUtagCILMETASCOPE@@PADKPBEKI@Z dead=2
+unsigned long IMetaAddNewMemberDef(tagCILMETASCOPE *scope, char *name, unsigned long count, unsigned char, tagCORSIG *sig1, tagCORSIG *sig2, unsigned long flags, unsigned char, unsigned int parent)
 {
     tagCORSIGBUILDER *b = IMetaGetNewCorsigBuilder(0, 0);
     IMetaEncodeByte(b, 0);
-    IMetaEncodeULong(b, flags);
+    IMetaEncodeULong(b, count);
     IMetaEncodeCorsig(b, sig1);
     IMetaEncodeCorsig(b, sig2);
-    return DefineMemberDefStub(scope, name, b->buffer, b->used, 0);
+    return IMetaDefineMemberDef(scope, name, flags, b->buffer, b->used, parent);
 }
 
 // ---- Delay-load functors ---------------------------------------------------
@@ -559,14 +589,3 @@ int __cdecl MSILEHMarkerSort(const void *pa, const void *pb)
         result = (b->kind == 7 || a->kind == 0) ? 1 : (b->kind != 5) * 2 - 1;
     return result;
 }
-
-// ---- Forward declarations used by the stubs above --------------------------
-
-unsigned long CorSigUncompressToken(const unsigned char *, unsigned long *) { return 0; }
-unsigned long scopeTokenStub(tagCILMETASCOPE *, tagCILMETASCOPE *, unsigned long) { return 0; }
-unsigned long CopySigModifierStub(tagCILMETASCOPE *, tagCILMETASCOPE *, const unsigned char *, const unsigned char *, unsigned long, unsigned long *) { return 0; }
-unsigned long CopySubSignatureStub(tagCILMETASCOPE *, tagCILMETASCOPE *, const unsigned char *, const unsigned char *, unsigned long, unsigned long *) { return 0; }
-void CopySigStub(tagCILMETASCOPE *, tagCILMETASCOPE *, const unsigned char *, const unsigned char **, unsigned long) {}
-void EmitStub(tagCILMETASCOPE *, void *) {}
-unsigned long DefineMemberDefStub(tagCILMETASCOPE *, char *, unsigned char *, unsigned long, unsigned long) { return 0; }
-void *IMetaGetMSCorLibScopeStub(tagCILMETASCOPE *) { return 0; }

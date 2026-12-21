@@ -1,4 +1,6 @@
 #include "tuple.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern __declspec(thread) int tls_1073c;
 extern __declspec(thread) unsigned short tls_dcbc;
@@ -19,13 +21,14 @@ void Tuple::SetLinenumbers(Tuple *first, Tuple *end)
         t->line = tls_dcbc;
 }
 
-// @ 0x10157200 open schedule: even with 0,1,5/3,2,4 the build loads item->next before comparing the setter
+// @ 0x10157200 forced 0,1,5/3,2,4; headmerge L5#1 off
 void Tuple::RemoveFromCondSetterList(Tuple *branch, Tuple *setter)
 {
     Tuple **link = &branch->condSetterList;
     Tuple *item = *link;
     // List nodes carry the setter pointer in the type word.
     if ((Tuple *)item->type.bits == setter) {
+        _ReadWriteBarrier(); // Keep the head unlink separate from the search.
         *link = item->next;
     } else {
         while ((Tuple *)item->next->type.bits != setter)

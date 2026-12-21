@@ -10,7 +10,9 @@ globlopt/misc.cpp  ?LoptCombineInterf@@YIEPAVTuple@@00@Z  1015a080  0,1,3,4,6,2,
 globlopt/tupconstk.cpp  ?LoptTupConstK@@YIPAVTuple@@PAUtagSYM@@0@Z  1015b3d0  reg t152 eax; reg _t$1 esi
 globlopt/dependentinduc.cpp  ?LoptIsDependentInduc@@YIHPAUtagSYM@@0@Z  1015b750  0,1,2,5,6,3,4
 globlopt/loptscratchclear_1015bbb0_ltcg.cpp  ?LoptScratchClear@@YIXXZ  1015bbb0  0,1,3,4,2; frame align pad
+globlopt/calc.cpp  ?LoptScratchInit@@YIXXZ  1015be10  reg t140 ecx; order 0 8 < 9
 globlopt/calc.cpp  ?LoptCalcInit@@YIXXZ  1015be50  reg t140 ecx; order 0 8 < 9
+globlopt/loops_t085.cpp  ?LoptBlockDominatesAllExits@@YIEPAUtagBLOCK@@PAUtagLOOP@@@Z  1015cc90  0,1,2,5,7,3,4,6; shrinkwrap off
 globlopt/moreloops.cpp  ?LoptSaveInitInfo@@YIXPAUtagLOOP@@@Z  1015dd10  0,5,1,4,2,3,6; frame align pad
 globlopt/ivcombine_t088.cpp  ?LoptIsLoopLiveOut@@YIEPAVTuple@@@Z  1015f4e0  0,1,7,8,2,5,6,9,10,11,3,4~
 globlopt/loptscratchclear_1015bbb0_ltcg.cpp  ?LoptCalcClear@@YIXXZ  10160ba0  0,1,3,4,2; frame align pad
