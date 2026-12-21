@@ -107,13 +107,6 @@ template <> void DPCCodeEmitter::GenMemoryOp<3>(unsigned a, ptrInfo const &p, Tu
     self->GenWrite(tmp, a, p, t);
 }
 
-// @ 0x102337c0 open regalloc: the original saves ecx in the prologue and passes it as the third argument, this build passes esi and omits the save
-void DPCCodeEmitter::GenVarDecl(Tuple *t, int n)
-{
-    GenVar(t, 1, (int)this, n, 0);
-    buffer.Append(g_1003afdc);
-}
-
 // (also written as 0x1022f710 in src/p2dpc/defaulttype.cpp, exact there; that one counts)
 void DPCCodeEmitter::GenDefaultPrimType()
 {

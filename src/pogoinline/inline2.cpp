@@ -40,16 +40,3 @@ void __fastcall PogoInlinePtInlTest(tagSYMBOL *sym)
     if (h && !PogoDbReadPartialInlinees(h))
         SSSetEEAlwaysPartialInline(sym, 0);
 }
-
-// @ 0x10211fd0 open    regalloc: /O1 omits the dead push/pop ecx in the prologue/epilogue
-void __fastcall PogoInlineUndoPartialInlineDS(tagCALLGRAPHNODE *node, tagPOGODATASET *ds)
-{
-    if (ds->field_44) {
-        PogoPrepAddDataSet(node, ds, (tagPOGODATASET *)ds->field_44);
-        tagPOGODATASET *child = (tagPOGODATASET *)ds->field_44;
-        child->next_free = PogoDataSetsFreeList.value;
-        PogoDataSetsFreeList.value = child;
-        ds->field_44 = 0;
-    }
-    ds->field_20 = *(int *)((char *)node->pgd + 0x5c);
-}
