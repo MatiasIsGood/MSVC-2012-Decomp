@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100ffa70  open  92% regalloc: old flags reloaded from the symbol instead of ecx, and esi saved only on the patch path
 10119850  open  86% regalloc: keeps the section in ebx and this in edi; spilling the section still omits the edi save
-1018cea0  open  77% schedule: forcing name=ebx, kind=edi, lock=eax, t128=esi, t131=eax leaves the lock store two moves early
 1018d0d0  open  92% frame: the original builds the end() iterator in the dead home of its parameter ([ebp + 8]);
 1018d550  open  89% frame: omits the spare word and reuses twice the capacity instead of recomputing it on the growth path
 101be860  open  frame: the temporary array starts at -0x1818 instead of -0x1820 and the loop keeps its count in ecx

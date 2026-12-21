@@ -1,5 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100f5dd0  open  other: the original reserves the last IfileCopyToBufferOrFile argument with push ecx instead of push 0
+100fd990  open  80% layout: the original keeps both eviction loops cold and reloads the mapped byte count and threshold on the path that skips files; this build hoists both loads before the policy branch
 101007e0  open  78% schedule: one byte: the store is [edx+eax] here where the original has [eax+edx]; the
 10136150  open  91% regalloc: count and sym swap esi and edi; forcing both still leaves byte comparisons instead of movzx and dword comparisons
 101361b0  open  74% frame: switch restores movzx and dec but the eight-byte-aligned frame and local word are missing

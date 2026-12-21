@@ -17,6 +17,7 @@ dbg/idscope.cpp  ?IsIdCrossScope@IdScopeManager@@QAE_NPAUtagMOD@@K@Z  1018bae0  
 dbg/arrays.cpp  ??0DecoratedItemId@CodeViewInfo@@QAE@_NK@Z  1018bbe0  0,2,1
 dbg/section_writer.cpp  ?WriteSubsection@V7DebugSSectionWriter@DebugInfoClasses@@QAEXHPBXI@Z  1018c2d0  frame align pad
 dbg/file_blocks.cpp  ?StartNewFileBlock@DebugSLines@DebugInfoClasses@@IAEXPBGEEPAE@Z  1018ce10  frame align pad
+dbg/register_file.cpp  @DbgNewSourceFile@16  1018cea0  prio lock last; reg name ebx; reg kind edi; reg id esi; reg t128 esi; reg t131 eax
 dbg/strings.cpp  @DbgAddStringToStringTable@4  1018d020  frame align on; reg t132 eax
 dbg/strings.cpp  ?AddString@?$StringTable@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@QAEIPBD@Z  1018d070  0,1,3,2
 dbg/strings.cpp  ?Find@?$StringTable@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@IBE_NPBDPAI@Z  1018d0a0  0,2,3,1
