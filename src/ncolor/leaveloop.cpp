@@ -1,32 +1,45 @@
-// Leaving a loop zone.
-#include "fleet/ncolor_internal_s003.h"
-
+// Find the enclosing loop zone, then leave nested zones through this loop.
+struct tagLOOP;
+struct tagBLOCK {
+    char pad_0[0xac];
+    tagLOOP *loop;
+    char pad_b0[8];
+    int number;
+};
+struct tagLOOP {
+    char pad_0[0x14];
+    tagBLOCK *last;
+    tagBLOCK *first;
+};
 struct tagHOTZONE {
-    char pad[0xac];
-    void *field_ac;                                 // 0xac
+    tagHOTZONE *parent;
+    char pad_4[0xc];
+    tagBLOCK *first;
 };
 
-tagHOTZONE *NColLeaveHotZone(tagHOTZONE *, tagBLOCK *, int);
+tagHOTZONE *NColLeaveHotZone(tagHOTZONE *, tagBLOCK *, unsigned);
 
-// @ 0x101a0470 open other: the original's 134 bytes include a zone-list walk this body omits
+static __forceinline bool StartsLoop(tagBLOCK *b)
+{
+    return b->loop && b->loop->first == b;
+}
+static __forceinline bool InLoop(tagHOTZONE *zone, tagBLOCK *b)
+{
+    return StartsLoop(zone->first) && zone->first->loop == b->loop;
+}
+
+// @ 0x101a0470 open 97% regalloc: the parent walk uses eax instead of esi. The original moves its parent step and loop exit to the cold tail
 tagHOTZONE *NColLeaveLoopZone(tagHOTZONE *zone, tagBLOCK *block)
 {
-    tagHOTZONE *z = zone;
-    while (z) {
-        void *n = *(void **)((char *)z + 0x10);
-        void *inner = *(void **)((char *)n + 0xac);
-        if (!inner || *(void **)((char *)inner + 0x18) != n)
-            break;
-        if (*(unsigned *)((char *)block + 0xb8) <= *(unsigned *)((char *)inner + 0xb8))
-            break;
-        void *n2 = *(void **)((char *)z + 0x10);
-        void *inner2 = *(void **)((char *)n2 + 0xac);
-        if (!inner2 || *(void **)((char *)inner2 + 0x18) != n2 || inner2 != *(void **)((char *)block + 0xac))
-            break;
-        tagHOTZONE *left = NColLeaveHotZone(z, block, 0);
-        if (!left)
-            return 0;
-        z = (tagHOTZONE *)*(void **)z;
-    }
-    return z;
+    tagHOTZONE *outer = zone;
+    while (!StartsLoop(outer->first))
+        outer = outer->parent;
+    if (block->number > outer->first->loop->last->number)
+        return outer;
+
+    while (!InLoop(zone, block))
+        zone = NColLeaveHotZone(zone, block, 0);
+    while (zone && InLoop(zone, block))
+        zone = NColLeaveHotZone(zone, block, 0);
+    return zone;
 }

@@ -17,6 +17,7 @@ interf/bottomupinfo.cpp  ?get_ipRefdGlobs@BottomUpInformation@@QAEPAUtagSSRTREE@
 interf/bottomupflags.cpp  ?get_ipNoUnknownRefs@BottomUpInformation@@QAE_NXZ  10051000
 interf/bottomupflags.cpp  ?get_ipNoUnknownKills@BottomUpInformation@@QAE_NXZ  10051020
 interf/restrictvars.cpp  ?InsertRestrictUserVarEntryDefs@@YIXPAUtagFUNC@@@Z  10051f80
+interf/dummydef_t054.cpp  ?CreateDummyGlobalDef@@YIXPAUtagSYM@@PAVTuple@@@Z  10052120
 interf/dummyglobal.cpp  ?CreateDummyGlobalRef@@YIXPAUtagSYM@@PAVTuple@@@Z  100521b0
 interf/smallq.cpp  ?ItfWPAfBuildInterference@@YIXPAUtagFUNC@@W4WPA_PHASE@@@Z  10098e90
 interf/smallq.cpp  ?ItfCSEGetNextValNum@@YIIXZ  100a6210
