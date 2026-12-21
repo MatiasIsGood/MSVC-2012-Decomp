@@ -8,30 +8,16 @@ struct tagNCOLTUPNUMLIST {
 
 extern __declspec(thread) tagNCOLBLOCKDATA **tls_f650;
 
-// @ 0x100ca070 open layout: the range check's branches are inverted (the build tests num<b first and needs an extra jmp) and the return-0 block is placed differently; the loop and TLS access match
+// @ 0x100ca070 forced 0,10,11,1,2,9,13,14,3,4,5,6,12,7,8~
 int NColInterveningDef(unsigned a, unsigned b, tagNCOLTUPNUMLIST *list)
 {
     tagNCOLBLOCKDATA *block = tls_f650[b];
-    if (!list)
-        return 0;
     for (; list; list = list->next) {
         unsigned num = list->num;
-        if (num == a)
-            return 0;
-        if (tls_f650[num] == block) {
-            if (num >= b) {
-                if (a < b)
-                    return 0;
-                if (a >= num)
-                    return 0;
-            } else {
-                if (a < num)
-                    return 1;
-                if (a < b)
-                    return 0;
-            }
+        if (num == a || tls_f650[num] != block)
+            continue;
+        if (num < b ? (a < num || a >= b) : (a >= b && a < num))
             return 1;
-        }
     }
     return 0;
 }

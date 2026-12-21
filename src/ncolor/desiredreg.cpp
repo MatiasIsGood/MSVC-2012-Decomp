@@ -13,19 +13,17 @@ struct tagSYM {
     unsigned length;                                // 0x28
 };
 
-// @ 0x100c6680 open layout: the original shares the loop's null test between entry and back-edge and compares list/candidate as cmp edi,esi; the build uses a separate top test and the opposite operand order
+// @ 0x100c6680 forced 0,7,1,2,3,4,5,8,6
 tagSYM *NColDesiredReg(tagSYM *list, unsigned value, tagBV *bv)
 {
     tagSYM *s = list->field_c;
-    if (!s)
-        return 0;
-    do {
-        if ((s->bits & 0xfff) == value && s != list &&
-            (int)list->length < (int)(s->start + s->length) &&
-            (int)s->length < (int)(list->start + list->length) &&
+    while (s) {
+        if ((s->bits & 0xfff) == value &&
+            (list == s || ((int)list->length < (int)(s->start + s->length) &&
+                           (int)s->length < (int)(list->start + list->length))) &&
             SbvTestBit(bv, (unsigned long)(size_t)s->field_20))
-            return s;
+            break;
         s = s->next;
-    } while (s);
-    return 0;
+    }
+    return s;
 }

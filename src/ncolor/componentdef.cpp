@@ -1,6 +1,11 @@
 // build: ltcg
 // Move the definition of one component ahead of a group of tuples, following the source chain of copies.
-struct tagSYM;
+struct tagSYM {
+    char field_0[0xc];
+    tagSYM *root;
+    char field_10[0x14];
+    int size, offset;
+};
 
 class Tuple {
 public:
@@ -17,7 +22,7 @@ public:
     void *block;                                    // 0x1c
     unsigned short line;                            // 0x20
     unsigned short field_22;                        // 0x22
-    int field_24;                                   // 0x24
+    tagSYM *sym;                                    // 0x24
     int field_28;                                   // 0x28
     int field_2c;                                   // 0x2c
     Tuple *src;                                     // 0x30
@@ -32,13 +37,19 @@ enum { TUPLE_IS_INSTR = 1, KIND_REG = 1 };
 // In the original this callee is in the same link unit, so the compiler knows it leaves edx alone.
 Tuple *Tuple::FindDstSym(Tuple *t, tagSYM *sym)
 {
-    for (Tuple *p = t; p; p = p->next)
-        if (p->kind == KIND_REG && (void *)p->field_28 == sym)
+    for (Tuple *p = t->dst; p; p = p->next) {
+        if (!((1u << p->kind) & 6))
+            continue;
+        tagSYM *dst = p->sym;
+        if (dst->root == sym->root &&
+            (dst == sym || (dst->offset < sym->size + sym->offset &&
+                            sym->offset < dst->size + dst->offset)))
             return p;
+    }
     return 0;
 }
 
-// @ 0x100c6520 open layout: all instructions and registers match, but the build rotates the search loop: it keeps the first iteration's end test on edi (which is invariant) and moves the later tests to the bottom with an extra branch, while the original tests esi at the top each time
+// @ 0x100c6520 forced 0,4,5,1,2,6,8,12,13,9,11,3,7,10; copyprop L4#2 off
 void NColMoveComponentDef(tagSYM *sym, Tuple *first, Tuple *last)
 {
     Tuple *t = first;
@@ -53,6 +64,6 @@ void NColMoveComponentDef(tagSYM *sym, Tuple *first, Tuple *last)
         Tuple::MoveBefore(first, t);
     for (Tuple *s = t->src; s; s = s->next) {
         if (s->kind == KIND_REG)
-            NColMoveComponentDef((tagSYM *)s->field_24, t, last);
+            NColMoveComponentDef(s->sym, t, last);
     }
 }

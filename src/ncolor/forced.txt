@@ -11,6 +11,8 @@ ncolor/subsumption.cpp  ?NColCandModifiedInLife@@YIHPAUtagNCOLLIFETIME@@0IH@Z  1
 ncolor/uses.cpp  ?NColFindAppearOnList@@YIPAVTuple@@PAV1@PAUtagSYM@@@Z  1009b0b0  0,5,1,2,3,6,4
 ncolor/cleanup.cpp  ?NColCleanupLoad@@YIXPAUtagNCOLLOAD@@@Z  100c64b0  0,2/1; frame align pad; reg reg esi; reg load edi
 ncolor/componentuse.cpp  ?NColFindFirstComponentUse@@YIPAVTuple@@PAUtagSYM@@I@Z  100c64d0  0,4,5,1,2,6,8,3,7
+ncolor/componentdef.cpp  ?NColMoveComponentDef@@YIXPAUtagSYM@@PAVTuple@@1@Z  100c6520  0,4,5,1,2,6,8,12,13,9,11,3,7,10; copyprop L4#2 off
+ncolor/desiredreg.cpp  ?NColDesiredReg@@YIPAUtagSYM@@PAU1@IPAUtagBV@@@Z  100c6680  0,7,1,2,3,4,5,8,6
 ncolor/removeuse.cpp  ?NColRemoveRegionUse@@YIXPAUtagNCOLLIFETIME@@I@Z  100c66e0  0,3,1,4,2
 ncolor/region.cpp  ?NColUsesInWindow@@YIHPAUtagNCOLREGION@@II@Z  100c6910  0,1,2,3,4,6,5,7
 ncolor/canmake.cpp  ?NColCanMakeAvail@@YIHIIPAUtagSYM@@@Z  100c7210  0,8,9,1,2,3,4,5,6,7,11,12,10
@@ -23,6 +25,7 @@ ncolor/addload.cpp  ?NColAddLoad@@YIXPAUtagNCOLREGION@@IIII@Z  100c9960  0,1,3,2
 ncolor/compare.cpp  ?NColTupInOtherRegion@@YIHPAUtagNCOLREGION@@I@Z  100c9b40  0,7,8,10,11,1,5,2,3,4,6,9
 ncolor/tupregion.cpp  ?NColInsertTupRegion@@YIXPAUtagNCOLREGION@@II@Z  100c9b70  0,2,3,4,5,6,1
 ncolor/pointreaches.cpp  ?NColPointReachesPoint@@YIHII@Z  100c9ff0  0,1,2,3,5,4
+ncolor/intervening.cpp  ?NColInterveningDef@@YIHIIPAUtagNCOLTUPNUMLIST@@@Z  100ca070  0,10,11,1,2,9,13,14,3,4,5,6,12,7,8~
 ncolor/killpoints.cpp  ?NColSetKillPoints@@YIXPAUtagNCOLLIFETIME@@II@Z  100ca260  0,4,1,2,3,5; reg node edx
 ncolor/loadinterf.cpp  ?NColPhysregLoadInterf@@YIHPAUtagNCOLLIFETIME@@PAUtagNCOLLOAD@@I@Z  100ca2d0  0,6,7,1,5,9,10,2,3,4,8
 ncolor/check.cpp  ?NColCheckForUncolored@@YIHIH@Z  100ca350  0,7,8,1,6,10,11,2,3,4,5,9

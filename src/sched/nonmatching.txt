@@ -4,4 +4,3 @@
 100e5e40  open  schedule: the original loads fs:[0x2c] before [tls_index] and keeps the node in esi and its next in eax; every spelling here emits the two loads the other way round and keeps the node in ecx
 100e65c0  open  layout: the original has 495 bytes with the branch-dependence loop and the negative-shift paths moved into cold blocks by the profile; plain source keeps them inline and sizes differently
 10188910  open  regalloc: the original keeps the first tuple in edi, last in esi, step count in ebx and walked tuple in ecx across the call; without whole-program optimization this source spills the count
-10192d50  open  layout: same code, but the original puts the SchmdBlockNeedPreSchedule call in a cold block after the loop, tests the loop at the top, and keeps two epilogues (93 bytes against our 91)
