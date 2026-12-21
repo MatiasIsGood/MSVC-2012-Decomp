@@ -14,12 +14,15 @@
 100d0ba0  open  regalloc: the original saves ebx/esi/edi together at entry; this build shrink-wraps esi/edi, and the kind-3 walk uses a shared tail that is placed differently
 100d0d40  open  84% frame: 0x44 vs 0x48. Padding and dropping the unused callee argument still leave a shared zero in ebx and different summary dispatch.
 100d1a70  open  92% regalloc: the saved defs pointer reloads at the loop latch and after the managed-intrinsic test
+100d1330  open  87% layout: argument loops and safe global fallback have different block order
 100d3150  open  other: this reconstruction omits the tagSYMBOL/SSGetPASIndex branches of the original
 100d36e0  open  regalloc: the original keeps the sym in esi and the TLS base in edi, tests `byte [edi+0xec90]` with two separate `test`/`jne` instructions and reaches SbvGetOrAddNode with the bit count in esi; this build folds the kind tests and uses different registers for the two bit-set paths. The `CGnodes`/tls_dd00 early exits are also placed differently.
 100dcfd0  open  layout: the original splits the tuple loop on the `(1u << other->kind) & 0xffe` test into two copies, and has a cold path for non-instruction tuples that restarts the walk with `other` set to the current tuple; here it is one flat loop over t->dst against other->src. The returned-1 epilogue is also reached by more branches there than here.
 100dd090  open  layout: the original rotates the outer loop so the `first == last->next` test sits at the bottom, and gives non-instruction tuples a separate path that walks t->src against other->dst; here the two inner loops (over other->src and other->dst) are fused inside the instruction branch. The profile also moves the return-1 epilogue to a shared tail.
 100de090  open  90% layout: the kind switch and the three membership walks are ordered differently
 100e1a00  open  90% regalloc: the member index spills across getmem and the two symbol table loads are folded together
+100ddb70  open  85% layout: nested operand dispatch and shared false returns differ in the overlay and register paths
+100de4f0  open  77% layout: bit intersection and field comparisons have different block order and cold splitting
 100e4610  open  regalloc: the original keeps the first symbol in esi and its block in ebx, and places the kind-filter block before the TLS test; this build keeps the block in esi and orders the tests differently
 100e49e0  open  87% regalloc: the original's interval check ends with cmp/jl to the shared return-0 block and a separate xor/inc/jmp for true; this build merges the final result with setge, and spills where differently
 100e4ed0  open  regalloc: the original keeps the CSE table in edi and spills the TLS base, this build does the reverse
@@ -56,3 +59,4 @@
 101cc630  open  93% regalloc: whole body (406B vs 411B); identical sub esp, 0x10 frame and logic except esi=0 hoisted above t1->dst check and ebx/edi swap across WalkAddSub
 101cc830  open  95% schedule: reg ok edx restores the early bv save but the fnSym spill precedes the ok spill and the side-effect exit skips the original xor/test
 101cce10  open  89% frame: tuple save and TLS addressing differ in the two operand loops
+101cce10  open  other: the two reference chains and the tuple walk are present, but the allocator keeps tls_index in ebx and spills the tuple where the original keeps the tuple in esi and reloads tls_index

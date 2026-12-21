@@ -90,85 +90,87 @@ struct DeadStoreTls {
 };
 __declspec(thread) DeadStoreTls ds_itf_tls;
 
-// @ 0x101cc830 open 95% schedule: reg ok edx restores the early bv save but the fnSym spill precedes the ok spill and the side-effect exit skips the original xor/test
+// @ 0x101cc830 exact
 void __fastcall ItfCheckForDeadStorable(tagFUNC *func, tagBV *bv)
 {
-    DeadStoreFuncSym *fnSym = func->sym;
     DeadStoreTuple *t = func->flow->head->first;
     int ok = 1;
+    DeadStoreFuncSym *fnSym = func->sym;
 
-    while (t) {
-        if (t->flags & 1) {
-            if (t->opcode == 0x58d) {
-                do {
-                    t = t->next;
-                } while (t->opcode != 0x58d);
-            } else {
-                // Keep both byte loads separate from their tests.
-                unsigned char kind = t->kind;
-                _ReadWriteBarrier();
-                if (kind == 0xe) {
-                    tagSYMBOL *fe = Tuple::GetCallFeSym((Tuple *)t);
-                    if (!fe)
-                        return;
-                    if (fe != (tagSYMBOL *)fnSym) {
-                        if (Tuple::QuerySideEffectForDeadStore((Tuple *)t)) {
-                            ok = 0;
-                            break;
-                        }
-                    }
+    if (t) {
+        do {
+            if (t->flags & 1) {
+                if (t->opcode == 0x58d) {
+                    do {
+                        t = t->next;
+                    } while (t->opcode != 0x58d);
                 } else {
-                    unsigned char isRet = t->byte_24;
+                    // Keep both byte loads separate from their tests.
+                    unsigned char kind = t->kind;
                     _ReadWriteBarrier();
-                    if (!isRet) {
-                        for (DeadStoreTuple *d = t->dst; d; d = d->next) {
-                            unsigned int pas;
-                            unsigned char dk = d->kind;
-                            if (dk == 6) {
-                                if (d->flags_1c & 0x100)
-                                    return;
-                                pas = d->pas_28;
-                            } else if (dk == 0xb) {
-                                pas = d->pas;
-                            } else if (dk == 2) {
-                                if (d->flags_1c & 0x100)
-                                    return;
-                                unsigned char sk = d->sym->kind;
-                                if (sk == 7 || sk == 8) {
-                                    ok = 0;
-                                    break;
-                                }
-                                continue;
-                            } else {
-                                continue;
+                    if (kind == 0xe) {
+                        tagSYMBOL *fe = Tuple::GetCallFeSym((Tuple *)t);
+                        if (!fe)
+                            return;
+                        if (fe != (tagSYMBOL *)fnSym) {
+                            if (Tuple::QuerySideEffectForDeadStore((Tuple *)t)) {
+                                ok = 0;
+                                break;
                             }
-
-                            if (pas < ds_itf_tls.ec68)
-                                return;
-                            if (pas >= ds_itf_tls.ec2c) {
-                                if (ItfIsAggregatePasIndex(pas)) {
-                                    int a, b;
-                                    ItfCheckConservAggregatePasIndex(pas, &a, &b);
-                                    if (a || b)
+                        }
+                    } else {
+                        unsigned char isRet = t->byte_24;
+                        _ReadWriteBarrier();
+                        if (!isRet) {
+                            for (DeadStoreTuple *d = t->dst; d; d = d->next) {
+                                unsigned int pas;
+                                unsigned char dk = d->kind;
+                                if (dk == 6) {
+                                    if (d->flags_1c & 0x100)
                                         return;
+                                    pas = d->pas_28;
+                                } else if (dk == 0xb) {
+                                    pas = d->pas;
+                                } else if (dk == 2) {
+                                    if (d->flags_1c & 0x100)
+                                        return;
+                                    unsigned char sk = d->sym->kind;
+                                    if (sk == 7 || sk == 8) {
+                                        ok = 0;
+                                        break;
+                                    }
+                                    continue;
                                 } else {
-                                    if (!SbvTestBit(bv, pas))
-                                        return;
-                                    if (SbvTestBit(ds_itf_tls.ec84, pas))
-                                        return;
+                                    continue;
+                                }
+
+                                if (pas < ds_itf_tls.ec68)
+                                    return;
+                                if (pas >= ds_itf_tls.ec2c) {
+                                    if (ItfIsAggregatePasIndex(pas)) {
+                                        int a, b;
+                                        ItfCheckConservAggregatePasIndex(pas, &a, &b);
+                                        if (a || b)
+                                            return;
+                                    } else {
+                                        if (!SbvTestBit(bv, pas))
+                                            return;
+                                        if (SbvTestBit(ds_itf_tls.ec84, pas))
+                                            return;
+                                    }
                                 }
                             }
                         }
+                        if (!ok)
+                            return;
                     }
-                    if (!ok)
-                        return;
                 }
             }
-        }
-        t = t->next;
+            t = t->next;
+        } while (t);
+        _ReadWriteBarrier();
+        if (!ok)
+            return;
     }
-
-    if (ok) {
-        ((BottomUpInformation *)fnSym->bu->info)->set_ipIsDeadStoreable(true);
-    }
+    ((BottomUpInformation *)fnSym->bu->info)->set_ipIsDeadStoreable(true);
 }

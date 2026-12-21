@@ -16,8 +16,6 @@
 100b4d10  open  93% regalloc: whole body, all but one jmp of the original's instructions. Left: ours pushes ebx and edi
 100b4e10  open  91% other: whole body; the walk, the size rule and the merge as the original. Left: the size
 100b6d60  open  other: full 782-byte body present (a state machine); the compiler's register allocation
-100b7150  open  regalloc: the full body is here; the build clears eax for the zero tested against a->field_26/field_1c where the original clears ecx, so the rest of the instructions match but the bytes do not
-100b8c60  open  other: the full body is here, but the profiled loop and the shared return blocks have not been reconstructed byte-exactly
 10166c10  open  other: too many instructions; source structure and register allocation differ
 10167260  open  other: the original shares bases in callee-saved registers and has no null checks at these points; source structure differs
 10177ff0  open  other: full 788-byte body present (a state machine); instruction selection, register
