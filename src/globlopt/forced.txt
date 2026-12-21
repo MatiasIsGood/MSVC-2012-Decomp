@@ -25,6 +25,7 @@ globlopt/loops_t085.cpp  ?LoptBlockDominatesAllExits@@YIEPAUtagBLOCK@@PAUtagLOOP
 globlopt/forcesrctype.cpp  ?LoptForceSrcType@@YIPAVTuple@@KPAV1@VTupleType@@@Z  1015da70  0,1,5/2,3,4; reg t171 eax
 globlopt/replaceiv.cpp  ?LoptReplaceInductionVariable@@YIXPAUtagLOOP@@PAVTuple@@11PAH@Z  1015daa0  0,1,2,6,7,11,16,12,13,14,22,28,24,26,27,3,8,9,10,20,21,5,15,4,17,18/19,23,25; counts entry=1000 bi@9.0=0:0:0 bi@37.0=0:0:0 bi@85.0=0:0:0 bi@189.0=0:0:0 fill; speed off
 globlopt/moreloops.cpp  ?LoptSaveInitInfo@@YIXPAUtagLOOP@@@Z  1015dd10  0,5,1,4,2,3,6; frame align pad
+globlopt/irregular_iv.cpp  ?LoptIsIrregularIV@@YIHPAUtagSYM@@@Z  1015e160  0,1,2,3,5,6,7,13,14,15,16,17,18,9,11,12~,4,8,10~; reg _regular$1 ebx; prio _regular$1 first
 globlopt/opcode.cpp  ?LoptTranslateOpcode@@YIKK@Z  1015e3c0  0,1,2,3,4,5,9,10,12,14,8,11,7,6,13
 globlopt/deleteexpr.cpp  ?LoptDeleteExpression@@YIXPAVTuple@@@Z  1015ec80  0,1,2,3,5,7,8,9,12,13,6~,14,4,10,11; frame align pad; shrinkwrap off
 globlopt/combineiv_loop.cpp  ?LoptCombineInductionVariables@@YIEPAUtagLOOP@@PAUtagFUNC@@@Z  1015f1c0  0,31,1,27,28,30,29,2,3,4,5,6,8,10,13,14,15,16,17,18,32,33,34,36,37,35,7,25,24,26,11,12,19,20,22,21,23~,9~; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; frame align pad; tailmerge L45,L54#1 off; prio _b8$1 first; reg _b8$1 ebx; reg t429 eax; prio t430 last; reg _cand1$1 edi; spill _a$1; spill _a$2; spill _changed$1; reg _a$3 al; reg _a$4 al
