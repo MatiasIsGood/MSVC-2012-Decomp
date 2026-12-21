@@ -5,13 +5,13 @@
 struct tagFUNC;
 struct tagSYMLIST {
     tagSYMLIST *next;
-    tagSYMBOL *symbol;
+    tagSYMBOL *sym;
 };
 struct _tag_NSYMLIST {
-    int count;
+    unsigned count;
     tagSYMLIST *head;
     tagSYMLIST *tail;
-    unsigned flags;
+    unsigned pool;
 };
 struct StackModule {
     char pad_0[0x398];
@@ -45,15 +45,15 @@ void StackPack::AllocateAutomatics(tagFUNC *)
         ordered.count = 0;
         ordered.head = 0;
         ordered.tail = 0;
-        ordered.flags = 0;
+        ordered.pool = 0;
         for (; list; list = list->next)
-            if (!Contains(&tls_0.reserved, list->symbol))
-                InsertSymbolTail(&ordered, list->symbol);
+            if (!Contains(&tls_0.reserved, list->sym))
+                InsertSymbolTail(&ordered, list->sym);
         for (list = tls_0.reserved.head; list; list = list->next)
-            InsertSymbol(&ordered, list->symbol);
+            InsertSymbol(&ordered, list->sym);
         list = ordered.head;
     }
     for (; list; list = list->next)
-        if (!(list->symbol->flags & 0x800))
-            StkAllocateAutomatic(list->symbol);
+        if (!(list->sym->flags & 0x800))
+            StkAllocateAutomatic(list->sym);
 }
