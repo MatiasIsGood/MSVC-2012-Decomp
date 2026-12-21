@@ -1,4 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100c44b0  open  62% other: the unused call-info kind test disappears; spilling direct restores a stack slot but not the missing test
-100c4560  open  63% frame: whole body; original checks kind via bitmask (1<<kind)&0x60, reserves a push ecx slot with leave, and moves the kind 5/6 path to cold
+100c4560  open  92% other: the hot part matches; the kind 5/6 block lacks the original's xor ecx, ecx; test eax, eax; je (sym = 0 and a second test of field_2c, folded here after the early return) and is not moved to the cold area
 101f2210  open  other: walks exception scopes and emits EIT records; not reproduced
