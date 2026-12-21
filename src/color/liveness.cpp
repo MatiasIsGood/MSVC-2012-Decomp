@@ -21,7 +21,7 @@ struct tagCOBLOCKLIST {
     LiveBlock *block;
 };
 
-// @ 0x101b80e0 open 90% regalloc: change mask stays in a register through the edge walks
+// @ 0x101b80e0 exact
 void __fastcall ComputeNewLiveness(tagCOBLOCKLIST *first, tagCOBLOCKLIST *last, int extra)
 {
     unsigned changed;
@@ -33,10 +33,11 @@ void __fastcall ComputeNewLiveness(tagCOBLOCKLIST *first, tagCOBLOCKLIST *last, 
             for (LiveEdge *e = b->succ; e; e = e->nextSucc)
                 out |= e->to->in;
             if (out != b->out) {
-                b->out = out;
+                unsigned oldIn = b->in;
                 unsigned updated = (out & ~b->kill) | b->use;
-                changed |= updated ^ b->in;
+                b->out = out;
                 b->in = updated;
+                changed |= updated ^ oldIn;
             }
         }
     } while (changed);
@@ -57,10 +58,11 @@ void __fastcall ComputeNewLiveness(tagCOBLOCKLIST *first, tagCOBLOCKLIST *last, 
                 in |= e->from->out;
             in &= b->liveIn;
             if (in != b->in) {
-                b->in = in;
+                unsigned oldOut = b->out;
                 unsigned updated = ((in & ~b->kill) | b->def) & b->liveOut;
-                changed |= updated ^ b->out;
+                b->in = in;
                 b->out = updated;
+                changed |= updated ^ oldOut;
             }
         }
     } while (changed);
@@ -81,25 +83,31 @@ void __fastcall ComputeNewLiveness(tagCOBLOCKLIST *first, tagCOBLOCKLIST *last, 
                 for (LiveEdge *e = b->succ; e; e = e->nextSucc)
                     out |= e->to->in;
                 if (out != b->out) {
-                    b->out = out;
+                    unsigned oldIn = b->in;
                     unsigned updated = (out & ~b->extraKill) | b->extraUse;
-                    changed |= updated ^ b->in;
+                    b->out = out;
                     b->in = updated;
+                    changed |= updated ^ oldIn;
                 }
             }
         } while (changed);
         for (tagCOBLOCKLIST *p = first; p; p = p->next) {
             LiveBlock *b = p->block;
-            b->extraUse = b->out;
-            b->in = b->out = 0;
+            unsigned oldOut = b->out;
+            b->in = 0;
+            b->out = 0;
+            b->extraUse = oldOut;
         }
     } else {
         for (tagCOBLOCKLIST *p = first; p; p = p->next) {
             LiveBlock *b = p->block;
-            b->liveIn = b->in;
+            unsigned oldIn = b->in;
             b->in = 0;
-            b->liveOut = b->out;
-            b->out = b->extraUse = 0;
+            b->liveIn = oldIn;
+            unsigned oldOut = b->out;
+            b->out = 0;
+            b->extraUse = 0;
+            b->liveOut = oldOut;
         }
     }
 }
