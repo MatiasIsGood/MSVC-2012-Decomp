@@ -1,5 +1,6 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 typeSysBuild/library_ltcg.cpp  ??$_Umove@PAV?$_List_unchecked_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@QBDI@std@@@std@@@std@@@std@@@?$vector@V?$_List_unchecked_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@QBDI@std@@@std@@@std@@@std@@U?$_Wrap_alloc@V?$UTCPoolAllocator@$03V?$_List_unchecked_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@QBDI@std@@@std@@@std@@@std@@@@@2@@std@@IAEPAV?$_List_unchecked_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@QBDI@std@@@std@@@std@@@1@PAV21@00@Z  100fe7d0  ltcg
+typeSysBuild/library_vector_richtype.cpp  ??$_Uninit_move@PAIPAIV?$UTCPoolAllocator@$0CG@I@@I@std@@YIPAIPAI00AAU?$_Wrap_alloc@V?$UTCPoolAllocator@$0CG@I@@@0@0U_Nonscalar_ptr_iterator_tag@0@@Z  10118920  ltcg
 typeSysBuild/symbol_types.cpp  ?StoreVirtualFuncSymbol@Builder@TypeSystem@@QAEXPAUtagSYMBOL@@PAUtagMOD@@@Z  101189a0  /Ob1
 typeSysBuild/new.cpp  ?New@Merger@TypeSystem@@SIPAV12@XZ  1012e040
 typeSysBuild/library_tree_members.cpp  ?_Init@?$_Hash@V?$_Umap_traits@IIV?$_Uhash_compare@IU?$hash@I@std@@U?$equal_to@I@2@@std@@V?$UTCPoolAllocator@$0CF@U?$pair@II@std@@@@$00@std@@@std@@IAEXI@Z  1012e140
@@ -13,6 +14,7 @@ typeSysBuild/library_unordered_map.cpp  ?_Assign_n@?$vector@V?$_List_unchecked_i
 typeSysBuild/library_unordered_map.cpp  ?_Init@?$_Hash@V?$_Umap_traits@IIV?$_Uhash_compare@IU?$hash@I@std@@U?$equal_to@I@2@@std@@V?$UTCPoolAllocator@$0CG@U?$pair@II@std@@@@$0A@@std@@@std@@IAEXI@Z  1012f050
 typeSysBuild/library_unordered_map.cpp  ?_Assign_n@?$vector@V?$_List_unchecked_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@$$CBII@std@@@std@@@std@@@std@@U?$_Wrap_alloc@V?$UTCPoolAllocator@$0CG@V?$_List_unchecked_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@$$CBII@std@@@std@@@std@@@std@@@@@2@@std@@IAEXIABV?$_List_unchecked_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@$$CBII@std@@@std@@@std@@@2@@Z  1012f080
 typeSysBuild/appendbase.cpp  ?AppendBaseType@LookupContext@TypeSystem@@AAEXPAUtagRICHTYPE@@0@Z  1012f740
+typeSysBuild/library_vector_richtype.cpp  ??$_Umove@PAI@?$vector@IV?$UTCPoolAllocator@$0CG@I@@@std@@IAEPAIPAI00@Z  1012fc30  ltcg
 typeSysBuild/records.cpp  ?GetVftableRecord@PdbTRP@TypeSystem@@UAEPBUlfVftable@@I@Z  1012fd50
 typeSysBuild/library_tree_members.cpp  ??$_Fn@V?$UTCPoolAllocator@$0CE@U?$_List_node@U?$pair@$$CBIU?$pair@HJ@std@@@std@@PAX@std@@@@U?$pair@$$CBIU?$pair@HJ@std@@@std@@U23@@_Alloc_construct@std@@SIXU_Wrap_int@1@AAV?$UTCPoolAllocator@$0CE@U?$_List_node@U?$pair@$$CBIU?$pair@HJ@std@@@std@@PAX@std@@@@PAU?$pair@$$CBIU?$pair@HJ@std@@@1@$$QAU41@@Z  1012fe60
 typeSysBuild/library_tree_members.cpp  ??R?$_Uhash_compare@IU?$hash@I@std@@U?$equal_to@I@2@@std@@QBE_NABI0@Z  10130390
