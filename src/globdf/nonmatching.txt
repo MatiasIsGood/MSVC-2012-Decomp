@@ -8,4 +8,5 @@
 1016e980  open  regalloc: the bit-vector word walk and the SbvAlloc insertion are register-allocated differently from the original, and the profile moves the rare allocation path out of line
 1017cb20  open  regalloc: the four bit-vector walks are register-allocated differently and the profile moves several allocation paths into cold blocks
 1018a190  open  90% regalloc: depth allocated to ebx instead of edx (push ebx/pop ebx); 97 bytes vs original 82
+1018f780  open  76% layout: with the block order `0,12,13,14,16,19,17,18,20,21,15/1,8,10,9,11,2,3,5,4,6,7` (the
 1018f8a0  open  regalloc: the original keeps the key in edx and the hash bucket in eax, pushes ecx in the prologue, and calls (not jumps to) SbvMinus before the epilogue; this build swaps the two registers and tail-calls

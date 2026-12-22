@@ -6,6 +6,7 @@
 10095a00  open  layout: profiled cold blocks and the base-block scan do not match byte-exactly
 100b8a10  open  regalloc: the original keeps the tree root in esi and the walk cursor in ebx; the build swaps them
 100b8d10  open  regalloc: whole body present; the build recomputes the src list head where the original keeps it in a spilled slot
+100b99e0  open  87% regalloc: the original keeps the instruction in esi, each leaf in edx and the leaf that
 100ba640  open  layout: the profiled cold blocks reorder the flag propagation tail and the frame differs
 100baf10  open  layout: the original walks the actual arguments and the source list together, with the rare
 100bb0d0  open  regalloc: whole body present; the build holds the walkers in esi/edi in the opposite order
