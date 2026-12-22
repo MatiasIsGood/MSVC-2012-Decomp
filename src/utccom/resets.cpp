@@ -9,9 +9,9 @@ struct tagMOD;
 
 int __fastcall ComExceptFilter(unsigned long code, _EXCEPTION_POINTERS *info);
 void *__fastcall CoffGetNextSection(int first);
-void *__fastcall LtcgGetNextCOFFSym(int first, unsigned *state);
+void *__fastcall LtcgGetNextCOFFSym(int first, unsigned long *state);
 tagSYMBOL *__fastcall LtcgGetNextSym(tagMOD *mod);
-void *__fastcall LtcgGetNextCOFFAuxSym(unsigned state);
+void *__fastcall LtcgGetNextCOFFAuxSym(unsigned long state);
 
 extern volatile long AbortInProgress;                    // set when a pass is being abandoned
 extern "C" void __fastcall ExitPass(unsigned long code);
@@ -30,8 +30,7 @@ struct XCOFFSymRW { virtual long __stdcall ISym(unsigned long *out); };
 }
 
 // Back to the first contribution.
-// @ 0x100f7350 open 87% other: the SEH scope table has no public counterpart: the original's handler is sub_102d25b2, a function
-// apart in the cold area; here the handler follows the body
+// @ 0x100f7350 forced 0,2,6,1/3,4,5
 long __stdcall CCOFF::XEnumContrib::Reset()
 {
     __try {
@@ -47,8 +46,7 @@ long __stdcall CCOFF::XEnumContrib::Reset()
 }
 
 // Back to the first symbol.
-// @ 0x100f7460 open 88% other: the SEH scope table has no public counterpart: the original's handler is sub_102d2591, a function
-// apart in the cold area; here the handler follows the body
+// @ 0x100f7460 forced 0,2,6,1/3,4,5
 long __stdcall CCOFF::XEnumCOFFSymRO::Reset()
 {
     __try {
@@ -80,12 +78,12 @@ long __stdcall CCOFF::XEnumCOFFSymRW::Reset()
 }
 
 // Back to the first public symbol of the module the enumerator belongs to.
-// @ 0x100f81b0 open 81% other: the SEH scope table has no public counterpart: the original's handler is sub_102d25d3, a function
-// apart in the cold area; here the handler follows the body
+// @ 0x100f81b0 forced 0,2,6,1/3,4,5
 long __stdcall CC2::XEnumPublics::Reset()
 {
+    char *self = (char *)this - 0x18;
     __try {
-        LtcgGetNextSym(*(tagMOD **)((char *)this - 0x18));
+        LtcgGetNextSym(*(tagMOD **)self);
         if (AbortInProgress)
             ExitPass(0x80);
     }
@@ -97,12 +95,12 @@ long __stdcall CC2::XEnumPublics::Reset()
 }
 
 // Back to the first auxiliary record of the symbol.
-// @ 0x1011e200 open 81% other: the SEH scope table has no public counterpart: the original's handler is sub_102d2570, a function
-// apart in the cold area; here the handler follows the body
+// @ 0x1011e200 forced 0,2,6,1/3,4,5
 long __stdcall CCOFFSym::XEnumAuxSym::Reset()
 {
+    char *self = (char *)this - 0x18;
     __try {
-        LtcgGetNextCOFFAuxSym(*(unsigned long *)((char *)this - 0xc));
+        LtcgGetNextCOFFAuxSym(*(unsigned long *)(self + 0xc));
         if (AbortInProgress)
             ExitPass(0x80);
     }
@@ -114,12 +112,12 @@ long __stdcall CCOFFSym::XEnumAuxSym::Reset()
 }
 
 // Leaves the symbol's index in *out.
-// @ 0x1018f500 open 82% other: the SEH scope table has no public counterpart: the original's handler is sub_102d22b8, a function
-// apart in the cold area; here the handler follows the body
+// @ 0x1018f500 forced 0,2,6,1/3,4,5
 long __stdcall CCOFFSym::XCOFFSymRW::ISym(unsigned long *out)
 {
+    char *self = (char *)this - 0x18;
+    *out = *(unsigned long *)(self + 0x4);
     __try {
-        *out = *(unsigned long *)((char *)this - 0x14);
         if (AbortInProgress)
             ExitPass(0x80);
     }

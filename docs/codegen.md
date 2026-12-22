@@ -77,6 +77,10 @@ shows it.
   `copyprop L18#2 off`.
 * A `__try` body in the original with no store of -2 to `[ebp-4]` and no `jmp` before the filter: the end of the body is
   never reached. `__assume(0);` as its last statement gives that (`0x10224460`, `0x10224640`).
+* A method that loads `this` (`mov ecx, [ebp+8]`) before `and [ebp-4], 0` finds its owner before the `__try`: put
+  `Owner *self = owner<Owner>(this);` in front of it, not inside. That was the last difference but block order in 19
+  methods of `utccom.obj`, for instance `CAuxSym` (`0x1018a4a0`) and `StorageClass` (`0x10187cf0`). The filter and
+  handler of these stand in the cold area: force their blocks after the `/`, the filter's lone `ret` included.
 
 * For a `bool` result, `return (a || b) && c;` gave `xor eax, eax / inc eax` for true in
   `VECT_CgMdUseSetIntrinsic` (`0x10174fe0`). Writing `if ((a || b) && c) return true; return false;`

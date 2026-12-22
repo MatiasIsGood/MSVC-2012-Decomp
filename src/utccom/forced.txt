@@ -3,19 +3,34 @@ utccom/release.cpp  ?ExternalRelease@CC2@@QAEKXZ  100f2080  0,1,4,2,3
 utccom/link_factories.cpp  ?PbContentsRO@XObjectContrib@CObjectContrib@@UAGJPAPAUILinkDataRO@@@Z  100f5a40  0,1,3,5,6,2,4
 utccom/link_factories.cpp  ?SzSectionName@XObjectContrib@CObjectContrib@@UAGJPAPAUILinkDataRO@@@Z  100f5ab0  0,1,3,5,6,2,4
 utccom/interface_queries.cpp  ?ExternalQueryInterface@CLinkData@@QAEHPBU_GUID@@PAPAX@Z  100f5c70  0,3,4,1,5,6,10,2/7,8,9
+utccom/coff_records.cpp  ?RgRelocsEx@XObjectContrib@CObjectContrib@@UAGJPAEK@Z  100f5e30  0,2,6,1/3,4,5
+utccom/resets.cpp  ?Reset@XEnumContrib@CCOFF@@UAGJXZ  100f7350  0,2,6,1/3,4,5
+utccom/coff_symbol_rw.cpp  ?EnumContrib@XCOFFObj@CC2@@UAGJPAPAUIEnumContrib@@@Z  100f73b0  0,2,6,1/3,4,5
+utccom/resets.cpp  ?Reset@XEnumCOFFSymRO@CCOFF@@UAGJXZ  100f7460  0,2,6,1/3,4,5
+utccom/coff_symbol_rw.cpp  ?GetSymbolTableRO@XCOFFObj@CC2@@UAGJPAPAUICOFFSymTabRO@@@Z  100f74a0  0,2,6,1/3,4,5
 utccom/interface_queries.cpp  ?ExternalQueryInterface@CCOFF@@QAEHPBU_GUID@@PAPAX@Z  100f74f0  0,3,4,1,5,6,10,2/7,8,9
 utccom/object_dispatch.cpp  ?IObjFileForFile2@XObjHandler6@CC2@@UAGJPAGGKK_KW4__MIDL___MIDL_itf_objint_0000_0000_0002@@PAPAUIObjFile2@@PAK@Z  100f7c00  0,1,3,4,5,7,9,10,11,2,6,8
+utccom/resets.cpp  ?Reset@XEnumPublics@CC2@@UAGJXZ  100f81b0  0,2,6,1/3,4,5
 utccom/interface_queries.cpp  ?ExternalQueryInterface@CC2@@QAEHPBU_GUID@@PAPAX@Z  100f8220  0,1,2,3,4,5,6,10/7,8,9
 utccom/interface_queries.cpp  ?ExternalQueryInterface@CPublicSym@@QAEHPBU_GUID@@PAPAX@Z  10118610  0,3,4,1,5,6,10,2/7,8,9
 utccom/interface_queries.cpp  ?ExternalQueryInterface@CObjectContrib@@QAEHPBU_GUID@@PAPAX@Z  10119740  0,3,4,1,5,6,10,2/7,8,9
+utccom/resets.cpp  ?Reset@XEnumAuxSym@CCOFFSym@@UAGJXZ  1011e200  0,2,6,1/3,4,5
 utccom/interface_queries.cpp  ?ExternalQueryInterface@CCOFFAuxSym@@QAEHPBU_GUID@@PAPAX@Z  1011e320  0,3,4,1,5,6,10,2/7,8,9
 utccom/interface_queries.cpp  ?ExternalQueryInterface@CCOFFSym@@QAEHPBU_GUID@@PAPAX@Z  101200e0  0,1,2,3,4,5,6,10/7,8,9
 utccom/recycle_interfaces.cpp  ?Release@XCOFFSymRO@CCOFFSym@@UAGKXZ  10187500  0,1,2,3,6,5/4; prio remaining first; reg remaining esi
+utccom/coff_symbol_rw.cpp  ?StorageClass@XCOFFSymRW@CCOFFSym@@UAGJPAE@Z  10187cf0  0,1,2,5,7,11,3,4,6/8,9,10
+utccom/coff_symbol_rw.cpp  ?ISection@XCOFFSymRW@CCOFFSym@@UAGJPAH@Z  10188780  0,1,2,5,7,11,3,4,6/8,9,10
+utccom/coff_symbol_rw.cpp  ?TkFile@XCOFFSymRW@CCOFFSym@@UAGJPA_K@Z  10189de0  0,1,2,4,6,10,3,5/7,8,9
+utccom/coff_symbol_rw.cpp  ?Value@XCOFFSymRW@CCOFFSym@@UAGJPAK@Z  1018a260  0,1,2,5,7,11,3,4,6/8,9,10
 utccom/recycle_interfaces.cpp  ?Release@XObjectContrib@CObjectContrib@@UAGKXZ  1018a2c0  0,1,2,3,6,4,5
 utccom/recycle_interfaces.cpp  ?Release@XLinkDataRO@CLinkData@@UAGKXZ  1018a320  0,1,2,5,6,9,8,3,4,7; prio remaining first; reg remaining esi
+utccom/coff_records.cpp  ?CAuxSym@XCOFFSymRW@CCOFFSym@@UAGJPAE@Z  1018a4a0  0,2,6,1/3,4,5
+utccom/coff_records.cpp  ?Type@XCOFFSymRW@CCOFFSym@@UAGJPAG@Z  1018a580  0,1,3,5,9,2,4/6,7,8
 utccom/recycle_interfaces.cpp  ?Release@XCOFFSymRW@CCOFFSym@@UAGKXZ  1018a5e0  0,1,2,3,6,5/4; prio remaining first; reg remaining esi
+utccom/resets.cpp  ?ISym@XCOFFSymRW@CCOFFSym@@UAGJPAK@Z  1018f500  0,2,6,1/3,4,5
 utccom/recycle_interfaces.cpp  ?Release@XCOFFAuxSym@CCOFFAuxSym@@UAGKXZ  10190fd0  0,1,2,3,6,5/4
 utccom/com_interfaces.cpp  ?GetDataPointer@XLinkDataRO@CLinkData@@UAGJPAPAEPAH@Z  10192d20  0,1,3,2
+utccom/coff_symbol_rw.cpp  ?SetValue@XCOFFSymRW@CCOFFSym@@UAGJK@Z  10193c10  0,1,2,5,7,11,3,4,6/8,9,10
 utccom/report_link.cpp  ?UtcCOMReportError@@YIXW4__MIDL___MIDL_itf_objint_0000_0022_0001@@_K1PAGK@Z  10194480  0,1,3,4,5,2
 utccom/interface_queries.cpp  ?ExternalQueryInterface@CLinkError@@QAEHPBU_GUID@@PAPAX@Z  10194530  0,3,4,1,5,6,10,2/7,8,9
 utccom/notify_pdb.cpp  ?WpaNotifyPdbToLinker@@YIXPAUtagPDBFILELIST@@@Z  10194590  0,1,3,4,5,6,2; conv ??2CEnumExternalFilenames@@SIPAXI@Z dead=0; conv ??B?$SingletonPtr@PAUILinkNotify2@@$E?ErrorReportingLock@@3PAVrwlock@@AVInitLinkNotify@@@@QAEPAUILinkNotify2@@XZ dead=0
@@ -24,11 +39,18 @@ utccom/link_factories.cpp  ?EnumExternalFilenames@XObjFile2@CC2@@UAGJPAPAUIEnumE
 utccom/interface_queries.cpp  ?ExternalQueryInterface@CEnumExternalFilenames@@QAEHPBU_GUID@@PAPAX@Z  101949d0  0,3,4,1,5,6,10,2/7,8,9
 utccom/notify.cpp  ??B?$SingletonPtr@PAUILinkNotify2@@$E?ErrorReportingLock@@3PAVrwlock@@AVInitLinkNotify@@@@QAEPAUILinkNotify2@@XZ  10194ae0  0,5,1,2,3,4
 utccom/notify.cpp  ?create_new_value@InitLinkNotify@@SIPAUILinkNotify2@@XZ  10194b30  0,1,3,2; prio linker first; reg linker eax
+utccom/coff_records.cpp  ?SetISection@XCOFFSymRW@CCOFFSym@@UAGJH@Z  10194d00  0,1,3,5,9,2,4/6,7,8
 utccom/com_interfaces.cpp  ?Release@XEnumAuxSym@CCOFFSym@@UAGKXZ  10194f20  0,1,2,4,3
+utccom/coff_records.cpp  ?CheckSum@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAK@Z  101961c0  0,2,6,1/3,4,5
 utccom/com_interfaces.cpp  ?CRelocs@XObjectContrib@CObjectContrib@@UAGJPAK@Z  10197660  0,2,1
 utccom/com_interfaces.cpp  ?ExternalRelease@CCOFF@@QAEKXZ  10198030  0,1,4,2,3
+utccom/coff_records.cpp  ?SelType@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAE@Z  10198060  0,2,6,1/3,4,5
+utccom/coff_records.cpp  ?FComdat@XPublicSym@CPublicSym@@UAGJPAHPAE@Z  10199780  0,2,6,1/3,4,5
+utccom/coff_records.cpp  ?ISym@XPublicSym@CPublicSym@@UAGJPA_K@Z  1019b2d0  0,2,6,1/3,4,5
 utccom/object_dispatch.cpp  ?CodeGen3@XObjHandler6@CC2@@UAGJHPAPAGPAUILinkDataRO@@1PAPAU3@2@Z  101a7510  0,2,3,1
 utccom/external_names.cpp  ?Next@XEnumExternalFilenames2@CEnumExternalFilenames@@UAGJKPAW4__MIDL___MIDL_itf_objint_0000_0000_0004@@PAPAGPAK@Z  101acdf0  0,2,10,11,12,3,4,6,7,8,9,1/5
+utccom/coff_records.cpp  ?MiscTotalSize@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAK@Z  101ad320  0,2,6,1/3,4,5
+utccom/coff_records.cpp  ?TagIndex@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAK@Z  101ad370  0,2,6,1/3,4,5
 utccom/com_interfaces.cpp  ?CSymbols@XCOFFSymTabRO@CCOFF@@UAGJPAK@Z  101b2de0  reg t74 ecx
 utccom/com_interfaces.cpp  ?GetDataPointer@XLinkDataRW@CLinkData@@UAGJPAPAEPAH@Z  101b30d0  0,1,3,2
 utccom/linkerror2sz.cpp  ?Sz@XLinkError2@CLinkError@@UAGJPAPAG@Z  101b43e0  0,2,4,5,1,3
