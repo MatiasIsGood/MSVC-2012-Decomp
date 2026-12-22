@@ -47,7 +47,32 @@ public:
     Tuple *dst;                         // 0x34
 };
 
-unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit);
+typedef unsigned __int64 BitWord;
+extern const BitWord BIT_masks[];
+
+#pragma pack(push, 4)
+struct tagSBV {
+    unsigned long firstBit;             // 0x00
+    BitWord bits;                       // 0x04
+    tagSBV *next;                       // 0x0c
+};
+#pragma pack(pop)
+
+struct tagBV {
+    tagSBV *head;                       // 0x00
+};
+
+// As in bitvect/sets.cpp: the link sees that the test writes no memory.
+__declspec(noinline) unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit)
+{
+    tagSBV *node = bv->head;
+    unsigned long first = bit & ~63;
+    while (node && node->firstBit < first)
+        node = node->next;
+    if (!node || node->firstBit != first)
+        return 0;
+    return (node->bits & BIT_masks[bit & 63]) != 0;
+}
 tagSYM *__fastcall RegGetSubReg(tagSYM *sym, int size, int offset);
 
 __declspec(noinline) Tuple *__fastcall RegFindInDstList(tagSYM *sym, Tuple *t)
@@ -68,39 +93,47 @@ __declspec(noinline) Tuple *__fastcall RegFindInSrcList(tagSYM *sym, Tuple *t)
     return 0;
 }
 
-// @ 0x101b6f70 open 92% regalloc: constant 0xfff hoisted into edi over the definition chain walk
+// The second test is folded away. It is why the original has the kind in al (`mov al, [opr+0xc] / cmp al, 1`), as in
+// Spillcosts.
+static __forceinline bool IsReg(Tuple *opr)
+{
+    unsigned char k = opr->kind;
+    return k == 1 || k == 1;
+}
+
+// @ 0x101b6f70 exact
 int __fastcall CanColorPseudoreg(Tuple *t, tagSYM *sym, tagSYM *phys)
 {
     if (RegFindInDstList(sym, t))
         return 0;
 
-    Tuple *use = t->src;
-    Tuple *def;
     Tuple *opr;
-    for (tagSYM *var = use->sym; (opr = RegFindInSrcList(sym, def = var->def)) != 0; var = opr->sym) {
+    Tuple *def = t->src->sym->def;
+    while ((opr = RegFindInSrcList(sym, def)) != 0) {
         if (opr->type.size != def->type.size)
             return 0;
+        def = opr->sym->def;
     }
 
     for (Tuple *p = def->next; p != t; p = p->next) {
         if (p->flags & 1) {
-            for (Tuple *s = p->src; s; s = s->next) {
-                if (s->kind == 1 && s->reg->base == phys)
+            for (opr = p->src; opr; opr = opr->next) {
+                if (IsReg(opr) && opr->reg->base == phys)
                     return 0;
             }
-            for (Tuple *d = p->dst; d; d = d->next) {
-                if (d->kind == 1) {
-                    if (d->reg->base == phys)
+            for (opr = p->dst; opr; opr = opr->next) {
+                if (IsReg(opr)) {
+                    if (opr->reg->base == phys)
                         return 0;
-                } else if (d->kind == 0xa) {
-                    if (SbvTestBit(d->killed, phys->bit))
+                } else if (opr->kind == 0xa) {
+                    if (SbvTestBit(opr->killed, phys->bit))
                         return 0;
                 }
             }
         }
     }
 
-    for (opr = use; opr; opr = RegFindInSrcList(sym, def)) {
+    for (opr = t->src; opr; opr = RegFindInSrcList(sym, def)) {
         tagSYM *var = opr->sym;
         opr->reg = RegGetSubReg(phys, opr->type.size * 8, var->offset * 8);
         def = var->def;

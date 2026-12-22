@@ -3,7 +3,17 @@
 #include "tuple.h"
 
 enum { RegCount = 0x160, LastUse = 0x4000 };
-struct tagBV;
+typedef unsigned __int64 BitWord;
+#pragma pack(push, 4)
+struct tagSBV {
+    unsigned long firstBit;
+    BitWord bits;
+    tagSBV *next;
+};
+#pragma pack(pop)
+struct tagBV {
+    tagSBV *head;
+};
 struct tagSYM {
     char pad_0[8];
     unsigned char kind, flags;
@@ -33,16 +43,20 @@ struct RegState {
     unsigned enabled[17];
 };
 __declspec(thread) RegState tls_0;
-extern unsigned RegAttrib[];
+extern const unsigned long RegAttrib[];
 extern const unsigned short g_1002a8a8[];
 void __declspec(noreturn) __fastcall assert(const unsigned short *, int);
-unsigned char SbvTestBit(tagBV *, unsigned long);
+extern const BitWord BIT_masks[];
 tagSYM *RegAssigned(unsigned long, tagSYM *);
-int RegFindPhysRegUse(Tuple *, unsigned long, Tuple **);
 void RegSpill(unsigned long, Tuple *, Tuple *);
 
 // As in peeps/storedst.cpp, the link drops the unused second argument.
 extern const TupleType g_103e7370, g_103e736c, g_103e7368;
+__declspec(noinline) bool TupleType::EquivType(const TupleType &a, const TupleType &b)
+{
+    return a.bits == b.bits;
+}
+
 static bool CopyOperandType(const TupleType &type)
 {
     if (TupleType::EquivType(type, g_103e7370) || TupleType::EquivType(type, g_103e736c) ||
@@ -82,27 +96,125 @@ __declspec(noinline) Tuple *Tuple::FindNextInstrBB(Tuple *t)
     return 0;
 }
 
-static __forceinline bool usable(tagSYM *s, unsigned long r)
+// As in regasg/build.cpp: the members of an operand are read through accessors with an assertion in them (`__assume` in a
+// release build), and so its register is loaded again for a second use.
+static __forceinline tagSYM *regOf(Tuple *opr)
 {
-    return !(s->flags & 0x80) || r < 6;
+    __assume(opr->kind == KIND_REG);
+    return opr->reg;
 }
 
-// @ 0x101e2a90 open 94% regalloc: the spill search keeps the best distance in a register and moves the assertion to the end
+static __forceinline TupleType &typeOf(Tuple *opr)
+{
+    __assume(opr->kind != KIND_BLOCK);
+    return opr->type;
+}
+
+static __forceinline unsigned char kindOf(Tuple *opr)
+{
+    __assume(opr != 0);
+    return opr->kind;
+}
+
+static __forceinline Tuple *srcOf(Tuple *t)
+{
+    __assume(t != 0);
+    return t->src;
+}
+
+static __forceinline Tuple *dstOf(Tuple *t)
+{
+    __assume(t != 0);
+    return t->dst;
+}
+
+// The second test is folded away; the kind is a value of its own until the registers are chosen.
+static __forceinline bool isReg(Tuple *opr)
+{
+    unsigned char k = opr->kind;
+    return k == KIND_REG || k == KIND_REG;
+}
+
+// The three searches below are the ones of bitvect/sets.cpp, tuple/register_search.cpp and regasg/physuse.cpp. They stand
+// here so that the link sees what they leave alone: the spill search tests sym->flags once, before its loop.
+__declspec(noinline) unsigned char SbvTestBit(tagBV *bv, unsigned long bit)
+{
+    tagSBV *node = bv->head;
+    unsigned long first = bit & ~63;
+    while (node && node->firstBit < first)
+        node = node->next;
+    if (!node || node->firstBit != first)
+        return 0;
+    return (node->bits & BIT_masks[bit & 63]) != 0;
+}
+
+static __forceinline bool overlaps(tagSYM *a, tagSYM *b)
+{
+    return a->offset < b->offset + b->size && b->offset < a->offset + a->size;
+}
+
+__declspec(noinline) Tuple *Tuple::FindDstRegInterf(Tuple *t, tagSYM *sym)
+{
+    tagSYM *base = sym->base;
+    for (Tuple *d = t->dst; d; d = d->next) {
+        if (d->kind == KIND_REG) {
+            tagSYM *reg = d->reg;
+            if (reg && reg->base == base && (reg == sym || overlaps(reg, sym)))
+                return d;
+        } else if (d->kind == 10 && SbvTestBit((tagBV *)d->field_24, base->number)) {
+            return d;
+        }
+    }
+    return 0;
+}
+
+__declspec(noinline) int RegFindPhysRegUse(Tuple *t, unsigned long reg, Tuple **out)
+{
+    int count = 0;
+    tagSYM *sym = tls_0.regmap[reg];
+    tagSYM *base = sym->base;
+    Tuple *p = t->next;
+    while (p->kind != KIND_BLOCK) {
+        ++count;
+        if (p->flags & TUPLE_IS_INSTR) {
+            Tuple *u;
+            for (u = p->src; u; u = u->next)
+                if (u->kind == KIND_REG && u->reg->base == base && (u->reg == sym || overlaps(sym, u->reg)))
+                    break;
+            if (u)
+                break;
+        }
+        p = p->next;
+    }
+    if (p->kind == KIND_BLOCK)
+        ++count;
+    *out = p;
+    return count;
+}
+
+static __forceinline bool isByte(tagSYM *s)
+{
+    return (s->flags & 0x80) != 0;
+}
+
+static __forceinline bool usable(tagSYM *s, unsigned long r)
+{
+    return !isByte(s) || r < 6;
+}
+
+// @ 0x101e2a90 open 96% regalloc: in the spill search the order pointer and the choice exchange eax and ecx; n is reloaded later, and the assertion is moved to the end
 tagSYM *__fastcall RegAssign(Tuple *dst, Tuple *t)
 {
-    tagSYM *sym = dst->reg;
+    tagSYM *sym = regOf(dst);
     unsigned long n = sym->number;
     if (!sym->preferred) {
-        if (MscIsTupCopy(t, 0) && t->src->kind == KIND_REG &&
-            !(RegAttrib[t->src->reg->base->base->number] & 2) &&
-            t->dst->type.IsCompatibleWith(t->src->type))
-            sym->preferred = t->src->reg->base;
-        if (!sym->preferred && t->opcode == 0x114) {
-            Tuple *mem = t->src;
-            if (mem->kind == 5 && mem->src && !mem->indirectSym &&
-                (!mem->dst || (!(mem->operandFlags & 15) && !mem->field_38)))
-                sym->preferred = mem->src->reg;
-        }
+        if (MscIsTupCopy(t, 0) && isReg(t->src) &&
+            !(RegAttrib[regOf(t->src)->base->base->number] & 2) &&
+            typeOf(t->dst).IsCompatibleWith(t->src->type))
+            sym->preferred = regOf(t->src)->base;
+        if (!sym->preferred && t->opcode == 0x114 && kindOf(t->src) == 5 && srcOf(t->src) && !t->src->indirectSym &&
+            (!dstOf(t->src) || (!(t->src->operandFlags & 15) && !t->src->field_38)))
+            sym->preferred = regOf(srcOf(t->src));
     }
 
     if (sym->preferred) {
@@ -113,12 +225,12 @@ tagSYM *__fastcall RegAssign(Tuple *dst, Tuple *t)
         if (usable(sym, r) && MscIsTupCopy(t, 0) && dst->sym->kind == 3 &&
             dst->sym->field_18 && sym->kind == 3) {
             Tuple *src = t->src;
-            if (src->kind == KIND_REG && src->reg->kind == 1 && sym->preferred == src->reg->base) {
+            if (isReg(src) && regOf(src)->kind == 1 && sym->preferred == regOf(src)->base) {
                 Tuple *use;
                 Tuple *next = Tuple::FindUse(t, &use);
                 if (next == Tuple::FindNextInstrBB(t)) {
                     for (Tuple *s = next->src; s; s = s->next)
-                        if (s->kind == KIND_REG && s->reg->kind == 1 && src->reg == s->reg &&
+                        if (isReg(s) && regOf(s)->kind == 1 && regOf(src) == regOf(s) &&
                             (s->operandFlags & LastUse))
                             return RegAssigned(r, sym);
                 }
@@ -153,21 +265,19 @@ tagSYM *__fastcall RegAssign(Tuple *dst, Tuple *t)
     }
 
     // Prefer spilling the register with the most distant next use.
-    int furthest = 0;
     Tuple *stop = 0;
-    // The original assumes a candidate exists. Use zero if the order has no eligible entry.
-    unsigned long choice = 0;
-    bool byteOnly = (sym->flags & 0x80) != 0;
+    int furthest = 0;
+    unsigned long choice;                               // not set when no register of the order qualifies
     for (unsigned long *p = order; *p;) {
         unsigned long r = *p++;
-        if ((!byteOnly || r < 6) && !Tuple::FindDstRegInterf(t, &tls_0.physical[r])) {
+        if (usable(sym, r) && !Tuple::FindDstRegInterf(t, &tls_0.physical[r])) {
             Tuple *use;
             int count = RegFindPhysRegUse(t, r, &use);
             if (count > furthest) {
                 stop = use;
                 choice = r;
                 furthest = count;
-                if (stop->kind == KIND_BLOCK)
+                if (kindOf(stop) == KIND_BLOCK)
                     break;
             }
         }

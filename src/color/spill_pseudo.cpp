@@ -1,3 +1,4 @@
+// build: ltcg /Ob1
 // Spilling a pseudo-register across a live range (color.obj).
 
 struct tagBV { void *head; unsigned char pool; };
@@ -84,23 +85,92 @@ tagSYM *__fastcall SymMakeTmpReg(TupleType type);
 void __fastcall SymSetSyDef(tagSYM *sym, Tuple *def);
 
 extern const int RegClass[];
-extern __declspec(thread) unsigned int tls_dcb0;
-extern __declspec(thread) unsigned int tls_dcbc;
+struct LineState {
+    char pad_0[0xdcb0];
+    unsigned currentLine;
+    char pad_dcb4[8];
+    unsigned relativeLine;
+};
+__declspec(thread) LineState tls_0;
 
-// Two returns, not a ?: expression: that is what leaves eax as it is when reg is null.
-static __forceinline Tuple *DefOf(Tuple *reg)
+// From tuple/navigation.cpp: the link sees that the search leaves `reg` in edx.
+__declspec(noinline) Tuple *__fastcall Tuple::FindReg(Tuple *list, tagSYM *reg)
 {
-    if (!reg)
-        return 0;
-    return reg->sym24->def;
+    while (list) {
+        if (list->kind == 1 && list->sym28 == reg)
+            break;
+        list = list->next;
+    }
+    return list;
+}
+
+// Reads of a tuple through accessors with an assertion in them (`__assume` in a release build).
+static __forceinline unsigned char KindOf(Tuple *t)
+{
+    __assume(t != 0);
+    return t->kind;
+}
+
+static __forceinline tagSYM *RegOf(Tuple *opr)
+{
+    __assume(opr->kind == 1);
+    return opr->sym28;
+}
+
+static __forceinline tagSYM *SymOf(Tuple *opr)
+{
+    __assume(opr->kind != 0x19);
+    return opr->sym24;
+}
+
+static __forceinline unsigned short LineOf(Tuple *t)
+{
+    __assume(t->flags & 1);
+    return t->line;
+}
+
+// The second test is folded away; the kind is a value of its own until the registers are chosen.
+static __forceinline bool IsReg(Tuple *opr)
+{
+    unsigned char k = opr->kind;
+    return k == 1 || k == 1;
+}
+
+// Takes the address of the thread's variable: with that a store into it may change what a pointer points to, and the line
+// is read again after it, as in the original.
+static __forceinline void SetLine(unsigned *slot, unsigned line)
+{
+    *slot = line;
+}
+
+static __forceinline void SetLines(tagFUNC *func, Tuple *t)
+{
+    SetLine(&tls_0.relativeLine, LineOf(t));
+    if (LineOf(t))
+        SetLine(&tls_0.currentLine, LineOf(t) + func->baseLine);
 }
 
 static __forceinline int IsUseOf(Tuple *t, tagSYM *sym)
 {
-    return t->kind == 1 && t->sym28 == sym;
+    return IsReg(t) && t->sym28 == sym;
 }
 
-// @ 0x101bb700 open 95% regalloc: whole body. The bit set (seen) is reloaded into ecx before the backward loop tests its block again in the original, so the two copies of that test merge and the loop ends in a jump to the top; ours reloads it after the test. pickedInstr = 0 goes through eax there and is stored straight to the stack here. 1,300 spellings tried (loop forms, shared operand variable, inline predicates); the inline helper with two returns is worth 23 instructions
+// The first use of `pseudo` from `instr` on. `instr` is left at its instruction. Without one, the operand is `none`.
+static __forceinline Tuple *FindNextUse(Tuple *&instr, tagSYM *pseudo, Tuple *none)
+{
+    Tuple *use = none;
+    for (; instr; instr = instr->next) {
+        if (instr->flags & 1) {
+            for (use = instr->src; use; use = use->next) {
+                if (IsUseOf(use, pseudo))
+                    return use;
+            }
+        }
+    }
+    return use;
+}
+
+// @ 0x101bb700 open 95% regalloc: the bit set is coloured before the picked operand and gets its esi; the first return stands at the end, not in the loop
 tagSYM *__fastcall SpillPseudo(tagFUNC *func, GLOBREGLASS_ENUM cls, Tuple *t, tagBV *bv)
 {
     Tuple *pickedInstr = 0;
@@ -112,80 +182,68 @@ tagSYM *__fastcall SpillPseudo(tagFUNC *func, GLOBREGLASS_ENUM cls, Tuple *t, ta
     seen->pool = 9;
 
     for (s = t->src; s; s = s->next) {
-        if (s->kind == 1 && s->sym28->kind == 3)
-            SbvSetBit(seen, s->sym28->bit);
+        if (IsReg(s) && RegOf(s)->kind == 3)
+            SbvSetBit(seen, RegOf(s)->bit);
     }
 
     for (cur = t->prev;; cur = cur->prev) {
-        if (cur->kind == 0x19)
+        if (KindOf(cur) == 0x19)
             break;
         if (cur->flags & 1) {
             for (Tuple *d = cur->dst; d; d = d->next) {
-                if (d->kind == 1 && d->sym28->kind == 3 &&
-                    RegClass[d->type.BaseType()] == cls &&
-                    !SbvTestBit(seen, d->sym28->bit)) {
+                if (IsReg(d) && RegOf(d)->kind == 3 && RegClass[d->type.BaseType()] == cls &&
+                    !SbvTestBit(seen, RegOf(d)->bit)) {
                     pickedInstr = cur;
                     pickedDst = d;
                 }
             }
             for (s = cur->src; s; s = s->next) {
-                if (s->kind == 1 && s->sym28->kind == 3)
-                    SbvSetBit(seen, s->sym28->bit);
+                if (IsReg(s) && RegOf(s)->kind == 3)
+                    SbvSetBit(seen, RegOf(s)->bit);
             }
         }
     }
 
     SbvFree(seen);
 
-    tagSYM *pseudo = pickedDst->sym28;
-    for (useInstr = t->next; useInstr; useInstr = useInstr->next) {
-        if (useInstr->flags & 1) {
-            for (s = useInstr->src; s; s = s->next) {
-                if (IsUseOf(s, pseudo))
-                    break;
-            }
-            if (s)
-                break;
-        }
-    }
+    tagSYM *pseudo = RegOf(pickedDst);
+    useInstr = t->next;
+    Tuple *use = FindNextUse(useInstr, pseudo, s);
 
     TupleType maxType = pickedDst->type;
     unsigned maxSize = pickedDst->type.Size();
     Tuple *reg = Tuple::FindReg(pickedInstr->src, pseudo);
-    Tuple *def = DefOf(reg);
+    Tuple *def = reg ? SymOf(reg)->def : 0;
     while (def) {
         if (reg && reg->type.Size() > maxSize) {
             maxType = reg->type;
             maxSize = reg->type.Size();
         }
         reg = Tuple::FindReg(def->src, pseudo);
-        def = DefOf(reg);
+        if (!reg)
+            break;
+        def = SymOf(reg)->def;
     }
 
     pickedDst->sym24 = SymMakeEquiv(pickedDst->sym24, maxType, maxSize, 0);
     Tuple *tmp = Tuple::MakeTmpVar(maxType);
 
-    unsigned short line = pickedInstr->line;
-    tls_dcbc = line;
-    if (pickedInstr->line)
-        tls_dcb0 = pickedInstr->line + func->baseLine;
+    SetLines(func, pickedInstr);
 
     Tuple *store = Tuple::MakeUnary(LoMoveOpcode(maxType), maxType, tmp, pickedDst, Tuple::InsertAfter, pickedInstr);
     if (pickedDst->flags2 & 0x100)
         Tuple::Volatilize(store, 0);
     store->src->flags2 |= 0x4000;
 
-    unsigned short useLine = useInstr->line;
-    tls_dcbc = useLine;
-    if (useInstr->line)
-        tls_dcb0 = useInstr->line + func->baseLine;
+    SetLines(func, useInstr);
 
     Tuple *load = Tuple::MakeTmpUnary(LoMoveOpcode(maxType), maxType, tmp, Tuple::InsertBefore, useInstr);
     load->dst->flags2 |= 0x4000;
-    s->sym24 = SymMakeEquiv(load->dst->sym24, maxType, maxSize, 0);
-    tagSYM *newPseudo = load->dst->sym24;
+    use->sym24 = SymMakeEquiv(SymOf(load->dst), maxType, maxSize, 0);
+    tagSYM *newPseudo = SymOf(load->dst);
 
-    for (Tuple *it = useInstr->next; it; it = it->next) {
+    // From the instruction of the first use on: the new load stands before it.
+    for (Tuple *it = load->next; it; it = it->next) {
         if (!(it->flags & 1))
             continue;
         for (Tuple *u = it->src; u; u = u->next) {
