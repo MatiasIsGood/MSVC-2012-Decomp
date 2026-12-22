@@ -36,7 +36,7 @@ class StackPack {
     void StkAllocateAutomatic(tagSYMBOL *);
 };
 
-// @ 0x1017c6f0 open 89% regalloc: dropping the allocation receiver and aligning the frame still reloads edx after Contains
+// @ 0x1017c6f0 forced 0,14,11,12,13,15/1,2,3,4,5,6,7,8,9,10; frame align on; conv ?StkAllocateAutomatic@StackPack@@AAEXPAUtagSYMBOL@@@Z dead=0; conv ?InsertSymbolTail@@YIXPAU_tag_NSYMLIST@@PAUtagSYMBOL@@@Z dead=1,2
 void StackPack::AllocateAutomatics(tagFUNC *)
 {
     tagSYMLIST *list = automatics;

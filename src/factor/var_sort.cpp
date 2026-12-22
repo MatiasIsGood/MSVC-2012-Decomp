@@ -3,7 +3,7 @@ extern __declspec(thread) unsigned long tls_dc40, tls_dc44;
 int FactCmpUseCount(Tuple *, Tuple *);
 template<class T> T *MscMergeSort(T *, int (*)(T *, T *), T **);
 
-// @ 0x1016ed30 open 83% inline: writing the two bounds as (op <= 0x53e || op > 0x540) keeps the original's two compares; the whole-program link pushes ecx for the unused merge-sort argument, this file pushes 0. With frame align pad and layout 0,7,1,3,4,6,8,9,14,15,5,10,11,12,13,2 forced, that push is the only difference left.
+// @ 0x1016ed30 forced 0,1,2,3,4,5,6,11,7,8,9,12,13,14,15,16,17,10; frame align pad; speed off; conv ??$MscMergeSort@VTuple@@@@YIPAVTuple@@PAV0@P6IH00@ZPAPAV0@@Z dead=2; counts entry=26987 fill L2=26987/58812 L3=58406/406 L4=46565/12247 L10#2=12800/4036 L11=3025/1011 L13#1=2484/541 L13#2=541/0 L13#3=0/0 L10#1=99/1
 void FactVarSort(Tuple *expr, unsigned long opcode, unsigned long wrapper)
 {
     for (Tuple *src = expr->src; src; src = src->next) {
