@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-1004d9e0  open  75% frame: no low-word spill as in MsIntConsiderDiv; the constant 1 stays in a register (sub edx,ebx).
+1004d9e0  open  89% regalloc: spill s257, recalc t195 on, reg t175 eax and reg s256 ebx leave only the block order and an empty push esi, push edi / pop edi, pop esi pair around the last or.
 101583c0  open  82% schedule: two separate zero tests keep the divisor pointer in ecx and reach the shared xor/inc/ret like the original; its two negations are still cold blocks after the returns (js, common case falling through) and its zero test is a signed jle, which this build inlines and booleanises; forcing counts on the branch sites gives the cold negs but not the exact bytes
 10195d00  open  84% frame: original aligns ESP to eight; even with alignment forced the MsLookup call lacks the extra push/pop.
-101a63b0  open  80% frame: the value stays in two registers; original spills the low word at ebp-8 and re-reads the member.

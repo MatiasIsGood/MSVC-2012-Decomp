@@ -1,5 +1,10 @@
 // build: ltcg
 // Turn an immediate operand into a reference to a global register (globregs.obj).
+#include "accessors.h"
+
+CHECKED_READ(kind)
+CHECKED_READ(immediate)
+
 struct tagSYM;
 enum tagMEMPOOL { DEFAULT_POOL = 0 };
 
@@ -81,7 +86,7 @@ static __forceinline unsigned char EncodeAlignment(unsigned bytes)
     return (unsigned char)log + 1;
 }
 
-// @ 0x10188c00 open 94% regalloc: the lookup keeps the chain in edi and the value in edx, opposite to the original. The hash call also sets a spare argument and the fallback alignment loop stays hot.
+// @ 0x10188c00 open 96% regalloc: the lookup keeps the chain in edi and the value in edx, opposite to the original. The hash call also sets a spare argument and the fallback alignment loop stays hot.
 Tuple *GrgRewriteImmedAsReg(Tuple *instr, Tuple *src, unsigned long *count)
 {
     unsigned hash = GrgImmedTupleHash(src, 0);
@@ -89,15 +94,15 @@ Tuple *GrgRewriteImmedAsReg(Tuple *instr, Tuple *src, unsigned long *count)
     tagSYM *sym;
     Tuple *value;
     entry = tls_dfa0[hash];
-    unsigned char kind = src->kind;
+    unsigned char kind = Read_kind(src);
     for (; entry; entry = entry->next) {
         sym = entry->sym;
         value = sym->value;
-        if (value->kind != kind)
+        if (Read_kind(value) != kind)
             continue;
         unsigned char srcKind = src->get_kind();
         if (srcKind == 7) {
-            if (value->immediate == src->immediate)
+            if (Read_immediate(value) == Read_immediate(src))
                 break;
         } else if (srcKind == 3) {
             if (value->sym == src->sym)
@@ -110,8 +115,8 @@ Tuple *GrgRewriteImmedAsReg(Tuple *instr, Tuple *src, unsigned long *count)
         sym->flags |= 0x10;
         if (sym->type.size() < src->type.size()) {
             // A matching integer already has the same 64-bit payload.
-            if (value->kind == 7) {
-                value->immediate = src->immediate;
+            if (Read_kind(value) == 7) {
+                value->immediate = Read_immediate(src);
             }
             sym->type = src->type;
         }

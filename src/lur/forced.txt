@@ -37,12 +37,15 @@ lur/blockmoves.cpp  ?LurGenerateBlockMoves@@YIHPAUtagLOOP@@@Z  10178380  0,1,4,6
 lur/initunroll.cpp  ?LurInitUnroll@@YIXPAUtagFUNC@@@Z  10178f40  0,2,1
 lur/interf_t111.cpp  ?LurIntermediateLoopInterfInfo@@YIXPAUtagLOOP@@@Z  101790b0  0,1,2,3,6,7,4,5~
 lur/visited_loop.cpp  ?LurClearVisited@@YIXPAUtagLOOP@@@Z  10191d30  0,1,3,4,5,6,2
+lur/widen_comparison.cpp  ?LurWidenComparison@@YIHPAUtagLOOP@@PAVTuple@@@Z  1019b800  0,1,2,3,4,6,8,9,10,5,7
 lur/widen_t111.cpp  ?LurFindIvWidenInsertionPoint@@YIPAVTuple@@PAUtagBLOCK@@@Z  1019bb80  0,1,3,4,5,6,7,8,2
 lur/rotate.cpp  ?LurGetRotateOpcode@@YIGHH@Z  1019bbc0  0,1,2,4,3,6,7/5
 lur/insert.cpp  ?LurInsertTreeForSrc@@YIXPAVTuple@@0@Z  1019c620  0,1,3,4,2
 lur/unroll_t110.cpp  ?LurCompletelyUnroll@@YIHPAUtagLOOP@@_J@Z  101a0370  0,1,2,3,4,5,7,6
+lur/tuplecount.cpp  ?LurTupleCountOfLoop@@YIHPAUtagLOOP@@@Z  101a0410  0,3,4,5,6,1,2,7,13,14,8,9,10,12,11
 lur/classifywhile.cpp  ?LurClassifyWhile@@YIHPAUtagLOOP@@_J11@Z  101a50b0  0,1,3,2
 lur/sdumove.cpp  ?LurSduMoveTreeBefore@@YIXPAVTuple@@0PAUtagBLOCK@@@Z  101aa3a0  0,1,2,4,5,6,3
+lur/zero_trip.cpp  ?LurIsZeroTripTestOfAnInnerLoop@@YIHPAVTuple@@PAUtagLOOP@@AAPAU2@@Z  101aa610  0,8,9,1,2,7,11,12,3,5,4,6,10
 lur/renamereductions.cpp  ?LurRenameReductions@@YIPAVTuple@@PAUtagLOOP@@PAV1@H@Z  101ac130  shrinkwrap off
 lur/consttype.cpp  ?LurMakeConstWithType@@YIPAVTuple@@PAV1@VTupleType@@@Z  101aef50  0,1,3,2
 lur/reduction_t111.cpp  ?LurPushReduction@@YIXPAVTuple@@00PAUtagLOOP@@@Z  101b09d0  0,2,1; shrinkwrap off; reg lur ebx; reg a edi; reg b esi

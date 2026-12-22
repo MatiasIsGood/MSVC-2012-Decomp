@@ -1,6 +1,10 @@
 // build: /Oi
 #include "tuple.h"
 #include <string.h>
+#include "accessors.h"
+
+CHECKED_READ(head)
+
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -52,7 +56,7 @@ Tuple *RdrTupStackPop(tagTUPSTACK **stack)
     return list;
 }
 
-// @ 0x10113480 open 96% frame: reserves 16 rather than 20 bytes and loads the old list before testing it
+// @ 0x10113480 forced 0,1,2,3,4,5,6,8,9,7; frame align pad; reg t203 ecx
 void RdrInsertPrelist(tagTUPSTACK *stack)
 {
     Tuple *head = Tuple::MakeBlock();
@@ -64,12 +68,12 @@ void RdrInsertPrelist(tagTUPSTACK *stack)
         RdrFreeTupStack(p);
     }
     if (head->next) {
-        if (stack->head->next)
-            Tuple::InsertListAfter(tail, stack->head->next, 0);
+        if (Read_head(stack)->next)
+            Tuple::InsertListAfter(tail, Read_head(stack)->next, 0);
         else
             stack->tail = tail;
-        stack->head->next = head->next;
-        stack->head->next->prev = 0;
+        Read_head(stack)->next = head->next;
+        Read_head(stack)->next->prev = 0;
     }
     stack->prelist = 0;
     Tuple::Free(head);
@@ -80,12 +84,11 @@ Tuple *RdrTopStackDst(tagTUPSTACK *, int, TupleType);
 TupleType type_aryth(TupleType, TupleType);
 Tuple *RdrAddCvts(Tuple **, TupleType, Tuple **);
 
-// @ 0x10164be0 open 92% frame: eight rather than twelve bytes and reloads the arithmetic type from its local rather than through eax
+// @ 0x10164be0 open 92% schedule: only the padding (forced: frame align pad) and the first load of *stack differ; it stays behind the store of the type argument, which the link knows not to alias (the one caller, RdrGetTuples, passes the address of a local)
 void RdrUnaryOp(tagTUPSTACK **stack, unsigned long opcode)
 {
     TupleType type;
-    tagTUPSTACK *s = *stack;
-    Tuple *src = RdrTopStackDst(s, 0, g_103ea4cc);
+    Tuple *src = RdrTopStackDst(*stack, 0, g_103ea4cc);
     type = type_aryth(src->type, g_103ea4bc);
     RdrAddCvts(&src, type, &(*stack)->tail);
     (*stack)->tail = Tuple::MakeTmpUnary(opcode, src->type, src, Tuple::InsertListAfter, (*stack)->tail);

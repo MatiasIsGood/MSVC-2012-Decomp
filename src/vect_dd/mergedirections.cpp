@@ -9,13 +9,23 @@ class DataDependence {
     static DVLIST *DD_MergeDirectionVectors(DVLIST *, DVLIST *, int, char *const);
 };
 
-static unsigned setDirection(unsigned vector, int shift, unsigned direction)
+static __forceinline unsigned getDirection(unsigned vector, int shift)
 {
-    return (vector & ~(3u << shift)) | ((direction & 3) << shift);
+    unsigned direction = (vector >> shift) & 3;
+    // Keeps this mask and the one in setDirection apart, as in the original.
+    __assume(direction <= 3);
+    return direction;
+}
+
+static __forceinline unsigned setDirection(unsigned vector, int shift, unsigned direction)
+{
+    unsigned bits = direction & 3;
+    vector &= ~(3u << shift);
+    return vector | (bits << shift);
 }
 
 // The left vector supplies the unselected dimensions of each product.
-// @ 0x100ed870 open 98% other: duplicate two-bit mask folds away at +0x97 and depth growth stays in the main body
+// @ 0x100ed870 forced 0,1,2,3,4,5,7,8,9,10,11,12/6
 DVLIST *DataDependence::DD_MergeDirectionVectors(DVLIST *left, DVLIST *right,
                                                 int count, char *const levels)
 {
@@ -31,7 +41,7 @@ DVLIST *DataDependence::DD_MergeDirectionVectors(DVLIST *left, DVLIST *right,
             for (int k = 0; k < count; ++k) {
                 int level = levels[k];
                 int shift = 2 * level;
-                unsigned direction = (b >> shift) & 3;
+                unsigned direction = getDirection(b, shift);
                 a = setDirection(a, shift, direction);
                 if (int((a >> 28) & 7) < level)
                     a = (a & 0xfffffff) | ((level & 7u) << 28);

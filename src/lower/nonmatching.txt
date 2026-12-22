@@ -2,31 +2,30 @@
 10044f60  open  schedule: the original walks both source lists in one pass with a shared insert-move tail; this build has two separate tails and a different order of the kind tests
 100463c0  open  layout: the original sends the kind-1 and opcode-0x504 paths to a cold area; this build keeps both inline, so the blocks and the branch directions differ
 10046470  open  schedule: the original pushes esi at entry and keeps the rare base-type-7 check in a trailing block that jumps back to the shared body; every source form here starts the body only after both leading checks and pushes esi inside it
-100467d0  open  regalloc: the original keeps the alignment result in esi across the allshl calls and returns it with mov eax,esi; every source form here keeps the result of the kind-6 path in eax and inverts the two bound branches
 100645c0  open  other: 150 bytes of this function live in the cold area and encode the VM-safe and x86-64 register-save rules with a chain of overlapping tests; this build covers the paths but with a different layout
 10064e40  open  layout: profiled; the preallocated-register and exception cases were moved cold.
-100b2520  open  regalloc: the original keeps the tuple in edi, the shift result in esi and spills one to [ebp-4]; the build assigns the first two the other way round and needs no spill
+100b2520  open  96% regalloc: the original keeps the tuple in edi, the shift result in esi and spills one to [ebp-4]; the build assigns the first two the other way round and needs no spill
 100c0550  open  layout: profiled; the rebuild of the register/op tuples and the rare copy path were moved cold.
 10142750  open  schedule: the original walks the two bit vectors and the destination list in one interleaved loop with the allocations in the cold area; this build keeps the three walks separate
 10144830  open  schedule: the original runs the destination pass before the source pass and shares one insert-a-copy tail; this build duplicates that tail and orders the two loops differently
+101449e0  open  80% regalloc: the original keeps the source's kind in bl from a push ebx that follows the test of
 10144c70  open  other: the pass ordering, the per-operand lowering state machine and its cold block placement all differ; every pass and cold path is invoked
-10145d10  open  other: the operand-kind switch, its cold blocks and the stack-passed constructor calls differ; this is a full translation of every case
+10145d10  open  67% other: the operand-kind switch, its cold blocks and the stack-passed constructor calls differ; this is a full translation of every case
 10146d30  open  other: 506 of the 786 bytes are in the cold area and build a long chain of indirect loads; this source covers the same paths but the argument setup and the register plan differ throughout
 10146e50  open  layout: profiled; the base-type dispatch and the VEX/alignment cases were moved cold.
 10147070  open  regalloc: the original keeps the base type in ecx, the operand in eax and the mapped opcode in edx, sharing one vex check at the end; this build keeps the mapped opcode in eax and duplicates the check per case
 1014d410  open  regalloc: the original keeps the tuple in edi, the operand bits in esi and the 0xfff mask in ebx across LoDivBody; every source form here assigns those three values to other registers and moves the rare bits-1 block to the cold area
 1014d4a0  open  other: the original has three intertwined loops over the divisor symbol and keeps the sign test in the cold area; this build expresses the same checks with a single helper and different branches
 1014dfb0  open  other: the original walks each instruction of the function with a security cookie and three shape-dependent conversion tails; this build expresses the same conversions with a single pass and no cookie
-10152db0  open  layout: the two base-type-6/7 cases sit in the original's cold area and share their tail; this build leaves them inline and emits a different order of the symbol tests
+10152db0  open  82% layout: the two base-type-6/7 cases sit in the original's cold area and share their tail; this build leaves them inline and emits a different order of the symbol tests
 10153950  open  regalloc: the original uses edx for the opcode and folds the comparisons into 16-bit tests, with part of the switch in the cold area; this build uses eax and a different block order
-10153fe0  open  layout: the original has two conversion tails chosen by a 16-bit type comparison and keeps the stack frame eight-byte aligned; this build chooses the tails in the opposite order and uses a plain frame
+10153fe0  open  79% layout: the original has two conversion tails chosen by a 16-bit type comparison and keeps the stack frame eight-byte aligned; this build chooses the tails in the opposite order and uses a plain frame
 101860b0  open  layout: profiled; the floating-point and swapped-operand cases were moved cold.
 1018d940  open  layout: the three wide-type cases are in the original's cold area and the 15-type case has a short-circuit test on three globals; this build keeps them inline and folds the tests into one condition
 10196860  open  schedule: the original keeps all opcode comparisons in one leading block with four shared return blocks; every source form here splits or merges them differently
 1019b270  open  regalloc: the original keeps the type bits in eax and the shifted mask in edx and emits `sete; add` for both opcodes; this build keeps them in the opposite registers and uses sbb/neg arithmetic
 1019bcb0  open  regalloc: the original holds the bit vector in esi and the loop counter in edi; this build has them the other way round and emits the loop counter before the allocation call
 1019d480  open  other: the opcode-to-register-class table and its cold-block placement differ; every range is handled
-101a0ad0  open  regalloc: the original holds the symbol chain in ecx without folding the last load into the compare and shares the epilogue with a jmp; this build uses eax and folds the load
 101a9c30  open  regalloc: the original caches the operand bits in ebx across the MapOpcode call and keeps the tuple in edi, feeding MapOpcode's result straight into a stack-built TupleType; every source form here either keeps the tuple in ebx or reloads the bits after the call
 101aab60  open  schedule: the original's switch on the opcode class uses a sub-eax chain (sub 0 / sub 3) and keeps the rare opcode comparisons in a cold block; every source form here compiles to test/cmp and one decision tree
 101ab740  open  schedule: the original keeps the tuple-walk condition at the top of the loop with all continue edges going to a shared increment block, and writes edx from the old source before pushing the newly made register; every source form here rotates to a bottom-tested loop and pushes first

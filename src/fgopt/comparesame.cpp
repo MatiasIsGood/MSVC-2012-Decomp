@@ -2,8 +2,8 @@
 // Whether two compare instructions can be merged.
 #include "tuple.h"
 
-extern __int64 Opcode_dope[];
-extern const char TupCCReverse[];
+extern const __int64 Opcode_dope[];
+extern const unsigned char TupCCReverse[];
 void __fastcall FgInvertConditional(Tuple *a);
 unsigned char __fastcall FgMdInstrsMatch(Tuple *a, Tuple *b);
 
@@ -20,12 +20,21 @@ __declspec(noinline) Tuple *__fastcall Tuple::FindNextInstr(Tuple *t)
     return 0;
 }
 
-// @ 0x10185d70 open 86% schedule: opcode masks share a load and the compiler folds the repeated test
+// The tuples that set the condition of a conditional branch; null for any other tuple.
+static __forceinline Tuple *CondSetters(Tuple *t)
+{
+    Tuple *setters = 0;
+    if (t->kind == 0x11)
+        setters = t->condSetterList;
+    return setters;
+}
+
+// @ 0x10185d70 forced 0,2,3,4,5,6,7,8,9,10,11,12,13,24,25,1,14,15,16,17,18,19,20,21,23,22; cse L9#3 off; cse L11#3 off; cse L14#3 off; cse L14#4 off; cse L16#3 off; frame align pad; reg t273 eax
 int __fastcall FgAreSameCompare(Tuple *a, Tuple *b, Tuple *branch, int invert, int reject)
 {
     if (FgMdInstrsMatch(a, b))
         return 1;
-    if (branch->kind != 0x11 || !branch->field_3c)
+    if (!CondSetters(branch))
         return 0;
 
     unsigned op = a->opcode;
@@ -70,9 +79,8 @@ int __fastcall FgAreSameCompare(Tuple *a, Tuple *b, Tuple *branch, int invert, i
     if (invert) {
         FgInvertConditional(a);
         Tuple::SwapSrcs(a);
-        return 1;
+    } else if (reject) {
+        return 0;
     }
-    if (!reject)
-        return 1;
-    return 0;
+    return 1;
 }

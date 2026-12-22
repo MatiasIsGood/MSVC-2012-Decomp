@@ -1,0 +1,46 @@
+// Destructor of CC2 (utccom.obj): stops the LTCG helpers, frees the saved argument vector,
+// tears down the thread pool when no worker state is active, and frees recycled objects.
+#include <stdlib.h>
+#include "symtab.h"
+
+struct CCOFF {
+    static void operator delete(void *);
+};
+
+struct CC2 {
+    int field_0;
+    CCOFF *coff;
+    int field_8;
+    ~CC2();
+};
+
+void LtcgUnmapAllFiles();
+void MainFinal();
+void DestroyThreadPool();
+void FreeAllRecycledObjects();
+
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<unsigned short **, ValidateNoWorkerWrite> NoResetArgv;
+extern AccessControlled<int, ValidateNoWorkerWrite> NoResetArgc;
+
+// @ 0x100f2270 exact
+CC2::~CC2()
+{
+    LtcgUnmapAllFiles();
+    MainFinal();
+    if (coff)
+        CCOFF::operator delete(coff);
+    if (NoResetArgv.value) {
+        int i = NoResetArgc.value;
+        while (i != 0) {
+            --i;
+            free(NoResetArgv.value[i]);
+        }
+        free(NoResetArgv.value);
+    }
+    tagTLS8 *tls = (tagTLS8 *)((char *)tls_0 + 8);
+    if (!tls || tls->field_6e4 == 0)
+        DestroyThreadPool();
+    FreeAllRecycledObjects();
+}

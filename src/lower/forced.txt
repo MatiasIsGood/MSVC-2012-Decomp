@@ -1,5 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 lower/branch.cpp  ?LoBranch@@YIPAVTuple@@PAV1@@Z  10044ee0  frame align pad; reg old dl; reg cc cl; swap 30
+lower/alignopr.cpp  ?LoGetCorrectOprAlignment@@YIIPAVTuple@@II@Z  100467d0  0,1,2,3,4,7,8,10,12,5,6~,11,9
 lower/mktmp.cpp  ?LoMakeTmpVarReg@@YIPAVTuple@@VTupleType@@@Z  10046c20  0,1,3/2
 lower/branches.cpp  ?LoInvertCBranch@@YIXPAVTuple@@@Z  10048380  0,3,1,2
 lower/pushpop.cpp  ?LoMakePopReg@@YIPAVTuple@@HPAV1@@Z  100b16f0  frame align pad
@@ -11,3 +12,4 @@ lower/canreplacereg.cpp  ?LoMdCanReplaceRegWithReg@@YIHPAVTuple@@0@Z  1018f850  
 lower/riscify.cpp  ?LoRiscifyIndir@@YIXPAVTuple@@00@Z  10196ab0  0,1,4,8,2,3,5,6/7
 lower/gsshadow.cpp  ?LoRecordGSShadowFormalParams@@YIXPAUtagFUNC@@@Z  10199010  counts entry=1000 bi@5.0=0:0:0 fill; speed off
 lower/hasdstpos.cpp  ?LoMdHasDstInPos@@YIXHPAVTuple@@PAUtagSYM@@@Z  1019cbe0  0,1,2,3,7,9,11,12,13,14,8,10,4,6,5; frame align pad
+lower/removedeadarg.cpp  ?LoRemoveArgIfDead@@YI_NPAVTuple@@@Z  101a0ad0  0,1,5,2,3,4; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; cse L7#6 off; reg t141 ecx; reg t142 ecx; reg t143 ecx

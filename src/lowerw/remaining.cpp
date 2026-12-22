@@ -24,11 +24,9 @@ extern "C" Tuple *__fastcall FindPrev(Tuple *, int);
 extern "C" void *__fastcall SehGetScopeGotoLabel(void *, int, int);
 extern "C" void __fastcall Remove(Tuple *);
 extern "C" int __fastcall QuerySideEffectHelper(Tuple *, int);
-extern "C" void __fastcall WvmLowerSrcToTmp(Tuple *, Tuple *);
+void __fastcall WvmLowerSrcToTmp(Tuple *, Tuple *);
 extern "C" Tuple *__fastcall WvmMakeInstr(int, void *, void *);
 
-// These are objects whose addresses (not contents) fill the table.
-extern "C" char g_103f9f08, g_103f9f48, g_103f9f88, g_103f9fc8, g_103fa008, g_103fa048, g_103fa088;
 extern "C" int g_103fa10c;
 extern "C" unsigned char g_100056d5[], g_10005545[];
 extern "C" void *g_103f99c4;
@@ -49,54 +47,40 @@ struct FlowNode {
     void *field_20;
 };
 
-enum LoCvtOp { LO_CVT_NONE = 0 };
-
-template <class T> struct BaseTypeMap;
-
-// The map whose constructor initialises the global table.
-template <> class BaseTypeMap<LoCvtOp> {
-public:
-    void *slot[7];
-};
-
-template <> class BaseTypeMap<const BaseTypeMap<LoCvtOp> *> {
-public:
-    BaseTypeMap(const BaseTypeMap<LoCvtOp> *, const BaseTypeMap<LoCvtOp> *, const BaseTypeMap<LoCvtOp> *,
-                const BaseTypeMap<LoCvtOp> *, const BaseTypeMap<LoCvtOp> *, const BaseTypeMap<LoCvtOp> *,
-                const BaseTypeMap<LoCvtOp> *);
-};
-
-// @ 0x101f2340 open layout: this is a static table initializer emitted as a constructor
-extern "C" void *g_103fa0c8[7];
-
-BaseTypeMap<const BaseTypeMap<LoCvtOp> *>::BaseTypeMap(
-    const BaseTypeMap<LoCvtOp> *a1, const BaseTypeMap<LoCvtOp> *a2, const BaseTypeMap<LoCvtOp> *a3,
-    const BaseTypeMap<LoCvtOp> *a4, const BaseTypeMap<LoCvtOp> *a5, const BaseTypeMap<LoCvtOp> *a6,
-    const BaseTypeMap<LoCvtOp> *a7)
-{
-    g_103fa0c8[0] = (void *)&g_103f9f08;
-    g_103fa0c8[1] = (void *)&g_103f9f48;
-    g_103fa0c8[2] = (void *)&g_103f9f88;
-    g_103fa0c8[3] = (void *)&g_103f9fc8;
-    g_103fa0c8[4] = (void *)&g_103fa008;
-    g_103fa0c8[5] = (void *)&g_103fa048;
-    g_103fa0c8[6] = (void *)&g_103fa088;
-}
-
-// @ 0x101f3b50 open layout: the original uses a jump table and a cold area; plain source uses branches
+// @ 0x101f3b50 exact
 void __fastcall WvmLowerSrcsToTmps(Tuple *t)
 {
-    unsigned op = t->opcode - 0x5af;
-    if (op > 0x37)
-        return;
-    if (op == 2) {
-        WvmLowerSrcToTmp(t, (Tuple *)t->prev);
-        return;
-    }
-    if (op == 3) {
-        Tuple *s = (Tuple *)t->prev;
-        WvmLowerSrcToTmp(t, s);
-        WvmLowerSrcToTmp(t, s->prev);
+    switch (t->opcode) {
+    case 0x50d:
+    case 0x50f:
+    case 0x510:
+    case 0x514:
+    case 0x515:
+    case 0x516:
+    case 0x517:
+    case 0x51d:                                     // operations with one source
+        WvmLowerSrcToTmp(t, t->src);
+        break;
+    case 0x52c:
+    case 0x52d:
+    case 0x52e:
+    case 0x530:
+    case 0x531:
+    case 0x532:
+    case 0x533:
+    case 0x534:
+    case 0x535:
+    case 0x537:
+    case 0x53d:
+    case 0x53f:
+    case 0x540:
+    case 0x541:
+    case 0x542:
+    case 0x543:
+    case 0x544:                                     // with two
+        WvmLowerSrcToTmp(t, t->src);
+        WvmLowerSrcToTmp(t, t->src->next);
+        break;
     }
 }
 

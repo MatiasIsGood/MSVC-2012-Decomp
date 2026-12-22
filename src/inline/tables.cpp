@@ -1,5 +1,8 @@
 // Construction of parameter comparison tables and maximum loop size analysis.
 #include "fleet/tuple_s012.h"
+#include "accessors.h"
+
+CHECKED_READ(child1n)
 
 struct tagFUNC;
 extern int NoCodeGenPass;
@@ -28,7 +31,7 @@ struct tagPARAMCMPLIST {
     tagPARAMCMP sample;
 };
 
-// @ 0x101a2de0 open layout: whole body present; the profiled cold blocks that build the two children are placed away from the main loop
+// @ 0x101a2de0 open 58% layout: whole body present; the profiled cold blocks that build the two children are placed away from the main loop
 tagPARAMCMP (*__fastcall InlNewParamCmpTable(tagPARAMCMPLIST *list, unsigned short n))[10]
 {
     unsigned flags = NoCodeGenPass ? 4 : 0x12;
@@ -45,9 +48,9 @@ tagPARAMCMP (*__fastcall InlNewParamCmpTable(tagPARAMCMPLIST *list, unsigned sho
             e->child2 = InlNewParamCmpTable(list, list->child2n);
             e->f0 = list->child2n;
         }
-        if (list->child1n) {
-            e->child1 = InlNewParamCmpTable(list, list->child1n);
-            e->f4 = list->child1n;
+        if (Read_child1n(list)) {
+            e->child1 = InlNewParamCmpTable(list, Read_child1n(list));
+            e->f4 = Read_child1n(list);
         }
         dst += 0x1f;
         --left;

@@ -7,6 +7,7 @@ coffemit/tables.cpp  ??0AutoReadLock@@QAE@PAVrwlock@@PADH@Z  100f5240
 coffemit/tables.cpp  ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z  100f5260
 coffemit/buffers.cpp  ?CoffDeleteSection@@YIXPAUtagCOFF_VIRTSECT@@@Z  100f6590  /Ob1
 coffemit/buffers.cpp  ?IfileDeleteBuffers@@YIXPAUtagIFILE@@@Z  100f65b0  /Ob1
+coffemit/section_table.cpp  ?CoffSetSectionTableSize@@YIXG@Z  100f69f0
 coffemit/lookup.cpp  ?Find@?$BTree@$09UtagSTRINGTABLEITEM@@@@QAEPAUtagSTRINGTABLEITEM@@I@Z  100f71d0  ltcg /Ob1 /EHs-c-
 coffemit/tables.cpp  ?CoffAddString@@YIKPADH@Z  100f7240
 coffemit/lists.cpp  ??$MscListFreeList@UtagSYMKEYLIST@@@@YIXPAUtagSYMKEYLIST@@PAPAU0@@Z  100f7710  /Ob1 /Oi

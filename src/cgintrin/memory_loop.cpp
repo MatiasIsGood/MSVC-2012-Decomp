@@ -1,5 +1,11 @@
 // build: ltcg /Ob1
 #include "memory_args.h"
+#include "accessors.h"
+
+CHECKED_READ(intrinsic)
+CHECKED_READ(kind)
+CHECKED_READ(value)
+CHECKED_READ(elementSize)
 
 // In this standalone LTCG link the thread state starts at +0x10.
 struct LoopState {
@@ -9,16 +15,16 @@ struct LoopState {
 extern __declspec(thread) LoopState tls_10;
 int CgiBlkMovToCallLegal(Tuple *, Tuple *[]);
 
-// @ 0x101af070 open 93% regalloc: keeps t in esi across the fill check instead of keeping it in ecx
+// @ 0x101af070 forced 0,1,8,2,7/3,4,5,6
 int CgiGcpuBlkInitOrMovToCallWorthIt(Tuple *t, Tuple *args[], int, int allowCall)
 {
     if (!allowCall)
         return 0;
-    if (t->intrinsic == 0x97) {
+    if (Read_intrinsic(t) == 0x97) {
         Tuple *fill = args[1];
-        if (fill->kind == 7 && !fill->value)
+        if (Read_kind(fill) == 7 && !Read_value(fill))
             return 1;
-        return t->elementSize == 1;
+        return Read_elementSize(t) == 1;
     }
     return CgiBlkMovToCallLegal(t, args) != 0;
 }

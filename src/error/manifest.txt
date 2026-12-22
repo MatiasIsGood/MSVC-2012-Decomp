@@ -1,6 +1,8 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+error/remaining.cpp  ?warning@@YAXIHZZ  100fa1c0  ltcg /Zc:wchar_t-
 error/sync.cpp  ?FinishSyncDiagnostic@@YAXXZ  101ed760  ltcg
 error/reporting.cpp  ?SetErrorReportingMode@@YIXXZ  101ed7f0
 error/sync.cpp  ?StartSyncDiagnostic@@YAXXZ  101ed840  ltcg
 error/filter.cpp  ?error_reporting_filter_core@@YAJPAU_EXCEPTION_POINTERS@@@Z  101ed8d0  ltcg
 error/report_failure.cpp  ?report_failure@@YIXXZ  101edb00  ltcg /GS
+error/remaining.cpp  ?warning_sz@@YAXIHZZ  101edba0  ltcg /Zc:wchar_t-

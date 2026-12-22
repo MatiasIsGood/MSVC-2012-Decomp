@@ -4,7 +4,9 @@
 struct s_realt { float value; };
 extern s_realt Flzero, Flone;
 
-// @ 0x1004cf50 open regalloc: the -1 case materialises edx first here; the original uses eax and shares its epilogue with the 0 case.
+// The tests stand in the order the original's code makes them; the author probably wrote a switch, and the test for 0x530,
+// which is never reached with that value, is left over from it.
+// @ 0x1004cf50 open 91% other: a switch (0x52e, 0x534: 1; 0x531: -1; default 0) gives the three result blocks byte for byte, and with counts v@1=... and speed off also the shared "mov edx, eax", but not the order of tests. Written as that order with one __int64 set on every path, only the 0 block differs in instructions (edx zeroed first, then copied to eax; the original the other way); the counts, prio, swap, copyprop and tailmerge lines tried did not turn it round
 __int64 __fastcall nop_val(Tuple *t)
 {
     unsigned op = t->opcode;

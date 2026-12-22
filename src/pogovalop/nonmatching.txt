@@ -14,5 +14,5 @@
 1021cc90  open  other: the original builds a case tree from profile data with several helper calls
 1021cde0  open  other: the original builds a case tree from a templated profile with a 1796-byte body
 1021d4f0  open  frame: the original loops over two tuple chains with a saved ecx and a TLS probe lookup
-1021d5f0  open  other: the original realigns esp to 8 bytes and uses a stack buffer for the result array; the build uses a leaf-style prologue
+1021d5f0  open  73% other: the original realigns esp to 8 bytes and uses a stack buffer for the result array; the build uses a leaf-style prologue
 1021d6f0  open  frame: the original walks probe info arrays with an ebp frame and stack slots

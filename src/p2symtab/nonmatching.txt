@@ -5,6 +5,5 @@
 101978d0  open  67% other: c2 folds the second kind test and uses an immediate instead of keeping 1 in EDI.
 101ab7b0  open  regalloc: the build reuses zero in ebx across MdmDataAlignment instead of clearing ecx after the call
 101e0630  open  other: 326-byte name-shortener; the build's loop and register allocation differ from the original
-101e07e0  open  regalloc: the original keeps 'this' in ebx and the comparison in [ebp+0xc]; the build uses other registers
 101e0930  open  regalloc: the original uses ebx=0, esi=TLS block, edi=size; the build allocates other registers
 101e09c0  open  regalloc: the original keeps the TLS block in esi, zero in ebx and the size in edi; the build differs

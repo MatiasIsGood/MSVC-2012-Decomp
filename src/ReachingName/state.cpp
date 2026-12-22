@@ -72,8 +72,8 @@ tagBV *ReachingName::ReachingNameAnalyzer::MustOwnershipGenSet(tagBV *bv)
     while (idx != (unsigned)-1) {
         if (idx >= 2) {
             ReachingNamingDefInfo *info = &defs[idx];
-            tagSYM *sym = (tagSYM *)info->field_4;
-            if (sym->kind == 1 && sym->field_28 && sym->field_28->field_8 == 1) {
+            Tuple *def = (Tuple *)info->field_4;
+            if (def->kind == KIND_REG && def->field_28 && ((SymInfo28 *)def->field_28)->field_8 == 1) {
                 tagBV *b = ReachingToMustOwnership(info);
                 SbvOr(result, b);
             }
@@ -83,7 +83,7 @@ tagBV *ReachingName::ReachingNameAnalyzer::MustOwnershipGenSet(tagBV *bv)
     return result;
 }
 
-// @ 0x101e1820 open 96% schedule: counts entry=1000 bi@5.0=0:0:0 fill and speed off share the SbvNextEx call; clearing start after CollectDefRange emits xor eax,eax instead of jumping past the skip test
+// @ 0x101e1820 forced frame align pad
 void ReachingName::ReachingNameAnalyzer::NamingStateGen(tagBV *bv, Tuple *t, unsigned n, tagBV *d)
 {
     tagSBVNEXTPOS pos;
@@ -91,43 +91,26 @@ void ReachingName::ReachingNameAnalyzer::NamingStateGen(tagBV *bv, Tuple *t, uns
     while (idx != (unsigned)-1) {
         ReachingNamingDefInfo *info = &defs[idx];
         unsigned char flag = 0;
-        tagSYM *sym = (tagSYM *)info->field_4;
-        if (d && sym->kind == 1 && sym->field_28 && sym->field_28->field_8 == 1
-            && !SbvTestBit((tagBV *)d, (unsigned long)sym->field_18))
+        Tuple *def = (Tuple *)info->field_4;
+        if (d && def->kind == KIND_REG && def->field_28 && ((SymInfo28 *)def->field_28)->field_8 == 1
+            && !SbvTestBit(d, (unsigned long)def->prev))
             flag = 1;
-        unsigned start = info->field_14;
-        if (start && info->field_c != flag) {
+        // A range starts here when none is open, or when the open one was
+        // collected because its ownership flag changes.
+        bool startsRange = false;
+        if (info->field_14 && info->field_c != flag) {
             dbg->CollectDefRange(info, symbol, t, n);
-            start = 0;
+            startsRange = true;
+        } else if (!info->field_14) {
+            startsRange = true;
         }
-        if (!start) {
+        if (startsRange) {
             info->field_14 = (unsigned)t;
             info->field_10 = n;
             info->field_c = flag;
         }
         idx = SbvNextEx(0, &pos);
     }
-}
-
-// @ 0x101e1930 open regalloc: original reserves 24 bytes of locals and spills c to [ebp-0xc], keeping result in edi and b in esi; this build reserves 16 bytes, keeps c in edi and result in esi, and inlines the end-iterator comparison
-tagBV *ReachingName::ReachingNameAnalyzer::ReachingToMustOwnership(ReachingNamingDefInfo *info)
-{
-    tagSYM *sym = (tagSYM *)info->field_4;
-    SymFieldC *c = sym->field_28->field_c;
-    tagSYM *b = sym->field_24;
-    SymRegPair key(b->field_20, c->field_20);
-    MustOwnershipMap::iterator it = mustOwnership.lower_bound(key);
-    MustOwnershipMap::iterator end = mustOwnership.end();
-    if (it != end)
-        return it->second;
-    tagBV *result = BvAllocPbv((tagMEMPOOL)9);
-    result->pool_kind = 9;
-    if (((tagSYM *)info->field_0)->def_bv || b->def_bv) {
-        SbvCopy(result, c->def_bv);
-        SbvAnd(result, c->def_bv);
-    }
-    mustOwnership[key] = result;
-    return result;
 }
 
 // @ 0x101e1200 forced frame align pad
@@ -193,61 +176,6 @@ void ReachingName::ReachingNameAnalyzer::ComputeGenKill()
     }
 }
 
-// @ 0x101e12d0 open other: the original switches on the tuple kind with a fall-through chain and rotates the PAS walk; this build uses a plain switch with ordinary loops and a different register allocation
-unsigned ReachingName::ReachingNameAnalyzer::EnumerateOneDefinition(Tuple *t, unsigned count)
-{
-    unsigned result = 0;
-    switch (t->kind) {
-    case KIND_REG: {
-        tagSYM *sym = OptDbg::CDbgInfoGenerator::GetNormalizedSym(t);
-        if (!sym)
-            result = 1;
-        else if (sym->field_48 != 0) {
-            for (tagSYM *chain = sym->field_44; chain; chain = chain->field_44) {
-                sym = chain;
-                if (!sym->field_3c)
-                    sym->field_3c = BvAllocPbv((tagMEMPOOL)9);
-                SbvSetBit(sym->field_3c, count + result);
-                ++result;
-            }
-        }
-        break;
-    }
-    case 2: {
-        tagSYM *sym = (tagSYM *)(size_t)((SymInfo28 *)(size_t)t->field_24)->field_c;
-        if (sym->field_48 != 0) {
-            for (tagSYM *chain = sym->field_44; chain; chain = chain->field_44) {
-                sym = chain;
-                if (!sym->field_3c)
-                    sym->field_3c = BvAllocPbv((tagMEMPOOL)9);
-                SbvSetBit(sym->field_3c, count);
-                ++count;
-            }
-        }
-        result = count;
-        break;
-    }
-    case 6:
-    case KIND_PAS: {
-        tagPAS *pas = ItfGetPas((unsigned long)(t->kind == 6 ? t->field_28 : t->field_24));
-        for (TagPasNode *node = (TagPasNode *)pas; node; node = node->next) {
-            tagSYM *sym = OptDbg::CDbgInfoGenerator::GetNormalizedSym(node->sym);
-            if (sym && sym->field_48 != 0) {
-                if (!sym->field_3c)
-                    sym->field_3c = BvAllocPbv((tagMEMPOOL)9);
-                SbvSetBit(sym->field_3c, count + result);
-                ++result;
-            }
-        }
-        break;
-    }
-    default:
-        break;
-    }
-    t->prev = (Tuple *)(size_t)count;
-    return result ? (count + result) : count;
-}
-
 // A local view of symbol fields used by the definition walk. The
 // chain and eligibility fields follow the slot at +0x40 here.
 struct DefinitionSymbol {
@@ -269,43 +197,144 @@ struct DefinitionRegister {
     DefinitionSymbol *base;
     char field_10[0x54];
 };
-extern __declspec(thread) DefinitionRegister *tls_113f4;
-// These two walks call the unsigned-int overload in the public symbols.
+// The compiler's per-thread state; it starts 8 bytes into the thread's block.
+struct RegisterState {
+    char pad_0[0x113ec];
+    DefinitionRegister *registers;              // +0x113ec
+};
+extern __declspec(thread) RegisterState tls_8;
+// The three PAS walks below call the unsigned-int overload in the public symbols.
 tagPAS *__fastcall ItfGetPas(unsigned);
 
-// @ 0x101e14f0 open 89% regalloc: the PAS walk spills the kill vector and the register test shares the normalized symbol load
+// Number a definition of a symbol among those of the variable it is a part of.
+static __forceinline void AddSymbolDef(DefinitionSymbol *sym, unsigned bit)
+{
+    if (sym->chain)
+        sym = sym->chain;
+    tagBV *bv = sym->aliases;
+    if (!bv) {
+        bv = BvAllocPbv((tagMEMPOOL)9);
+        bv->pool_kind = 9;
+        sym->aliases = bv;
+    }
+    SbvSetBit(bv, bit);
+}
+
+// Give the definitions that one operand makes their numbers, from `next` on, and return the next free one. The operand
+// keeps its first number; 0 and 1 stand for definitions that are not followed.
+// @ 0x101e12d0 forced conv ?CollectAliasedSymDefs@ReachingNameAnalyzer@ReachingName@@AAEXPAUtagSYM@@I@Z dead=0; reg _t$1 edi
+unsigned ReachingName::ReachingNameAnalyzer::EnumerateOneDefinition(Tuple *t, unsigned next)
+{
+    unsigned index = next;
+    int n = 0;
+    switch (t->kind) {
+    case KIND_REG: {
+        tagSYM *sym = OptDbg::CDbgInfoGenerator::GetNormalizedSym(t);
+        if (!sym) {
+            index = 1;
+            break;
+        }
+        CollectAliasedSymDefs((tagSYM *)((DefinitionSymbol *)t->field_28)->base, index);
+        int width = (unsigned short)t->type.bits & 0xfff;
+        if (width >= ((DefinitionSymbol *)sym)->width)
+            CollectAliasedSymDefs(sym, index);
+        else
+            CollectAliasedSymDefs((tagSYM *)t->field_24, index);
+        n = 1;
+        break;
+    }
+    case 2: {
+        DefinitionSymbol *sym = ((DefinitionSymbol *)t->field_24)->base;
+        if (sym->eligible) {
+            AddSymbolDef(sym, index);
+            n = 1;
+        } else {
+            index = 1;
+        }
+        break;
+    }
+    case 6:
+    case KIND_PAS:
+        if (t->kind == 6 ? t->field_28 : t->field_24) {
+            TagPasNode *node = (TagPasNode *)ItfGetPas((unsigned)(t->kind == 6 ? t->field_28 : t->field_24));
+            TagPasNode *outer = 0;
+            while (node) {
+                tagSYM *sym = node->sym;
+                if (sym->field_8 == 0xc) {
+                    outer = node;
+                    node = (TagPasNode *)sym->def_bv;
+                    if (!node) {
+                        node = outer->next;
+                        continue;
+                    }
+                    sym = node->sym;
+                }
+                tagSYM *norm = OptDbg::CDbgInfoGenerator::GetNormalizedSym(sym);
+                if (norm && ((DefinitionSymbol *)norm)->eligible) {
+                    AddSymbolDef((DefinitionSymbol *)norm, index + n);
+                    ++n;
+                }
+                node = node->next;
+                if (!node && outer) {
+                    node = outer->next;
+                    outer = 0;
+                }
+            }
+            if (!n)
+                index = 0;
+        } else {
+            index = 0;
+        }
+        break;
+    case 0xa:
+        index = 1;
+        break;
+    default:
+        index = 0;
+        break;
+    }
+    t->prev = (Tuple *)(size_t)index;
+    if (n)
+        return index + n;
+    return next;
+}
+
+// @ 0x101e14f0 exact
 void ReachingName::ReachingNameAnalyzer::GetGenKillSet(tagBV *gen, tagBV *kill, Tuple *t)
 {
     unsigned long index = (unsigned long)t->prev;
     int n = 0;
-    unsigned char kind = t->kind;
-    if (kind == KIND_REG) {
+    if (t->kind == KIND_REG) {
         DefinitionSymbol *reg = (DefinitionSymbol *)t->field_28;
         tagBV *bv = reg->base->definitions;
-        if (reg->reg - 0x86 <= 9)
+        unsigned number = reg->reg;
+        if (number >= 0x86 && number <= 0x8f)
             bv = 0;
         if (bv)
             SbvOr(kill, bv);
         DefinitionSymbol *sym = (DefinitionSymbol *)OptDbg::CDbgInfoGenerator::GetNormalizedSym(t);
         if (sym) {
-            int width = (unsigned short)t->type.bits & 0xfff;
-            SbvOr(kill, width >= sym->width ? sym->definitions :
-                  ((DefinitionSymbol *)t->field_24)->definitions);
             n = 1;
+            int width = (unsigned short)t->type.bits & 0xfff;
+            if (width >= sym->width)
+                SbvOr(kill, sym->definitions);
+            else
+                SbvOr(kill, ((DefinitionSymbol *)t->field_24)->definitions);
         }
-    } else if (kind == 0xa) {
+    } else if (t->kind == 0xa) {
         tagSBVNEXTPOS pos;
         unsigned long key = SbvNextEx((tagBV *)t->field_24, &pos);
         while (key != ~0ul) {
-            tagBV *bv = tls_113f4[key].base->definitions;
+            RegisterState *state = &tls_8;
+            __assume(state != 0);
+            tagBV *bv = state->registers[key].base->definitions;
             if (bv)
                 SbvOr(kill, bv);
             key = SbvNextEx(0, &pos);
         }
-    } else if (kind == 6 || kind == KIND_PAS) {
-        tagPAS *pas = ItfGetPas((unsigned)(kind == 6 ? t->field_28 : t->field_24));
+    } else if (t->kind == 6 || t->kind == KIND_PAS) {
+        TagPasNode *node = (TagPasNode *)ItfGetPas((unsigned)(t->kind == 6 ? t->field_28 : t->field_24));
         TagPasNode *outer = 0;
-        TagPasNode *node = (TagPasNode *)pas;
         while (node) {
             tagSYM *sym = node->sym;
             if (sym->field_8 == 0xc) {
@@ -348,15 +377,15 @@ void ReachingName::ReachingNameAnalyzer::GetGenKillSet(tagBV *gen, tagBV *kill, 
         }
     }
     if (index >= 2) {
-        while (n > 0) {
+        for (int i = 0; i < n; ++i) {
             SbvClrBit(kill, index);
-            SbvSetBit(gen, index++);
-            --n;
+            SbvSetBit(gen, index);
+            ++index;
         }
     }
 }
 
-// @ 0x101e1a40 open 97% frame: shrink wrapping delays the ebx and edi saves and the GetGenKillSet call reloads this
+// @ 0x101e1a40 forced frame align pad; conv ?GetGenKillSet@ReachingNameAnalyzer@ReachingName@@IAEXPAUtagBV@@0PAVTuple@@@Z dead=0
 void ReachingName::ReachingNameAnalyzer::RecordOneGenKill(tagBLOCK *block, Tuple *a, Tuple *b)
 {
     unsigned idx = (unsigned)(size_t)b->prev;   // +0x18 doubles as the definition index
@@ -376,14 +405,12 @@ void ReachingName::ReachingNameAnalyzer::RecordOneGenKill(tagBLOCK *block, Tuple
     }
     if (idx < 2)
         return;
-    unsigned char kind = b->kind;
-    if (kind != 6 && kind != KIND_PAS) {
+    if (b->kind != 6 && b->kind != KIND_PAS) {
         RecordOneGen(a, b, OptDbg::CDbgInfoGenerator::GetNormalizedSym(b), idx);
         return;
     }
-    tagPAS *pas = ItfGetPas((unsigned)(kind == 6 ? b->field_28 : b->field_24));
+    TagPasNode *node = (TagPasNode *)ItfGetPas((unsigned)(b->kind == 6 ? b->field_28 : b->field_24));
     TagPasNode *outer = 0;
-    TagPasNode *node = (TagPasNode *)pas;
     while (node) {
         tagSYM *sym = node->sym;
         if (sym->field_8 == 0xc) {
@@ -402,50 +429,10 @@ void ReachingName::ReachingNameAnalyzer::RecordOneGenKill(tagBLOCK *block, Tuple
         }
         node = node->next;
         if (!node && outer) {
-            TagPasNode *resume = outer;
+            node = outer->next;
             outer = 0;
-            node = resume->next;
         }
     }
-}
-
-// @ 0x101e0ee0 open other: the original keeps the state bit-vectors in nine registers and rotates the block loop; this build uses locals and ordinary loops
-void ReachingName::ReachingNameAnalyzer::CollectDefRanges()
-{
-    GetMustOwnership();
-    tagBV *entry = BvAllocPbv((tagMEMPOOL)9);
-    entry->pool_kind = 9;
-    tagBV *gen = BvAllocPbv((tagMEMPOOL)9);
-    gen->pool_kind = 9;
-    tagBV *tmp = BvAllocPbv((tagMEMPOOL)9);
-    tmp->pool_kind = 9;
-    unsigned pos = 2;
-    for (; pos < count; ++pos)
-        SbvSetBit(entry, pos);
-    NamingStateGen(entry, field_24->blocks->head->tuples, 0, 0);
-    for (tagBLOCK *block = field_24->blocks->head; block; block = block->next) {
-        for (Tuple *t = block->tuples; t != block->tuples_end; t = t->next) {
-            if (!(t->flags & TUPLE_IS_INSTR))
-                continue;
-            tagBV *bv = (tagBV *)(size_t)t->field_2c;
-            tagSYM *sym = (tagSYM *)(size_t)t->field_24;
-            tagSYM *norm = sym ? OptDbg::CDbgInfoGenerator::GetNormalizedSym(sym) : 0;
-            if (norm) {
-                if (norm->def_bv)
-                    SbvOr(gen, norm->def_bv);
-                for (TagPasNode *node = (TagPasNode *)ItfGetPas((unsigned long)t->field_28);
-                     node; node = node->next) {
-                    GetGenKillSet(tmp, gen, t);
-                    NamingStateUpdate(block->bv_2c, bv, t, pos, gen);
-                }
-            }
-            SbvFreeList(gen);
-            SbvFreeList(tmp);
-        }
-    }
-    SbvFree(entry);
-    SbvFree(gen);
-    SbvFree(tmp);
 }
 
 // @ 0x101e19e0 forced swap 20; swap 22; swap 28

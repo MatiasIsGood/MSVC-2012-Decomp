@@ -1,16 +1,14 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100eb110  open  other: the original uses a 0x546/0x547 opcode test and builds either a 0x627 branch or a 0x628/0x61f call; the cold path uses TLS 0x12438 for insertion
-100eb2a0  open  frame: the original homes ECX and several locals in an EBP frame and passes a four-word argument
+100eb2a0  open  52% frame: the original homes ECX and several locals in an EBP frame and passes a four-word argument
 100eb4c0  open  other: the original dispatches on Tuple::kind through a byte table and keeps the current line in TLS 0xdcbc/0xdcb0; its block order follows the profile
 100eb5d0  open  frame: the original keeps func in EBX and the tuple in EDI, homes func at [esp+0x10], and builds a
 100eba10  open  other: the original dispatches on t->opcode through a byte table of 13 handler classes; its blocks are reordered by the profile
-100ebb50  open  schedule: the original keeps a home slot for ECX and a full call to WvmLoConvert; ours tail-calls and places the cold block first
 100ebbf0  open  other: the original chooses among 0x5c8/0x693 unary loads using FindPrevInstrBB and TLS 0x12430; the cold path builds 0x6aa/0x670/0x691 instructions
 100ebe60  open  other: the original builds a seven-argument MakeCall through a stack slot and homes the incoming opcode; no plain declaration reproduces the pushed argument order
 100ef6e0  open  regalloc: the original keeps func in ESI, the TLS base in EDI and tls_index in EBX; its early
 100f0f80  open  regalloc: the original keeps the TLS block in ESI and homes ECX; plain source uses different registers
 100f1a50  open  layout: the opcode dispatch uses a jump table and most cases sit in the cold area;
-10181960  open  80% frame: the original keeps ECX in ESI across the call and passes three stack arguments through a scratch slot; the build folds the frame
 101819c0  open  layout: almost all of this function lives in the profile's cold area, with branches
 10181a50  open  other: the original reads the TLS array through fs:[0x2c] and branches to its two return-1 blocks; ours uses fs:[0] and a sete
 101830b0  open  regalloc: the original keeps the flag in ESI and homes the by-value TupleType with
@@ -18,15 +16,14 @@
 10183250  open  other: the original switches on t->opcode-0x52c through a 37-entry jump table; the cold cases pick their opcode from the type's high bits and report through a TLS bit vector
 10183f60  open  other: the original lowers a multi-byte unary through IsStatementRoot, allshl and WvmMakeUnaligned; the cold path handles 0xba5/0xba7 byref forms
 10197400  open  layout: the compiler moves the rare module-list blocks after the return, and the
-101a5390  open  layout: the kind dispatch has several cold blocks whose order follows the profile,
+101a5390  open  85% layout: the kind dispatch has several cold blocks whose order follows the profile,
 101ae2e0  open  frame: C-linkage thread-local access goes through fs:[0] and loads __tls_index after
 101b15e0  open  layout: most of this function lives in the original's cold area
 101b1fe0  open  layout: the original moves rare blocks to the cold area; plain source keeps them inline
 101b27f0  open  other: the original switches on a metadata signature byte through a byte table and compares the result with the per-type table g_103f9c68; its rare blocks are moved to the cold area
 101b36f0  open  layout: most of the body lives in the cold area; the compiler must place those blocks
-101b41a0  open  other: a 415-byte profile-driven function with two BV liveness passes and a cold area; not reduced to source
+101b41a0  open  59% other: a 415-byte profile-driven function with two BV liveness passes and a cold area; not reduced to source
 101b4550  open  other: a 295-byte profile-driven switch with a cold area and metadata lookups; not reduced to source
-101f2340  open  layout: this is a static table initializer emitted as a constructor
 101f2390  open  98% frame: 0x20 local bytes instead of 0x24 and different offset reuse in the overlapping symbol checks
 101f2760  open  regalloc: the original reads TLS directly and uses tail calls; plain source uses a frame
 101f27f0  open  frame: the original uses TLS, a struct temporary and several globals
@@ -35,8 +32,8 @@
 101f2c50  open  regalloc: the original uses a table lookup for opcode classes and several EBP locals
 101f2d10  open  frame: the original aligns the stack and calls assert() with a global
 101f2f60  open  frame: the original has two ECX home slots and EBP locals; plain source differs in stack layout
-101f2fe0  open  frame: the original has an EBP frame with four callee-saved registers; plain source uses fewer
-101f3070  open  frame: the original has an EBP frame with a flag byte in it; plain source keeps the flag in a register
+101f2fe0  open  80% frame: the original has an EBP frame with four callee-saved registers; plain source uses fewer
+101f3070  open  83% frame: the original has an EBP frame with a flag byte in it; plain source keeps the flag in a register
 101f3130  open  frame: the original aligns the stack and homes ECX; plain source has no frame
 101f3270  open  frame: the original uses TLS and several globals to look up a function descriptor symbol
 101f3320  open  frame: the original aligns the stack and has a large switch over opcode classes
@@ -44,7 +41,6 @@
 101f3590  open  frame: the original has a 743-byte body with a large switch over opcodes
 101f3880  open  other: the original keeps a switch descriptor in TLS 0x12438/0x1243c and lowers the case list with 0x66e/0x66f/0x627 tuples
 101f3a30  open  frame: the original aligns the stack and homes ECX
-101f3b50  open  layout: the original uses a jump table and a cold area; plain source uses branches
 101f3c10  open  frame: the original aligns the stack and stores arguments in EBP locals
 101f3d80  open  regalloc: the original returns STATETYPE and uses many EBP locals
 101f3f00  open  frame: the original aligns the stack and reads a metadata module from thread-local state

@@ -79,7 +79,7 @@ int MscWantToCSEIntrin(Tuple *t)
     return !Tuple::CallReferenceTooBigPasIndex(t);
 }
 
-// @ 0x1019d3d0 open schedule: forcing 0,3,4,1,2 leaves and esi,ecx before the last subtraction instead of and ecx,esi after masking the remainder
+// @ 0x1019d3d0 forced counts entry=1000 fill; speed off; swap 9
 unsigned char MscShouldFillGapPartially(unsigned long offset, int align, int size, int fill)
 {
     if (fill <= ((align - offset) & (align - 1))) {

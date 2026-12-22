@@ -1,5 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 sizeopt/reset.cpp  ?SzoResetLeafHiZero@@YIXPAVTuple@@@Z  10141ef0  0,1,2,3,5,6,7,4
+sizeopt/leafsx32.cpp  ?SzoLeafHiSignExtensionOfLo32@@YIHPAVTuple@@@Z  101429f0  0,1,7,9,2,8,3,4,6,5; conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3
 sizeopt/prophigarb.cpp  ?SzoInstrPropagatesHiGarbage@@YIHPAVTuple@@@Z  10142b60  0,3,4,1,2
 sizeopt/hizero_t170.cpp  ?SzoLeafHiZero@@YIHPAVTuple@@@Z  10142fc0  0,2,5,7,3,4,6,1
 sizeopt/sizeopt.cpp  ?SizeOpt@@YIXPAUtagFUNC@@@Z  10143160  0,1,2,6,3,5,4,7,8,9,10,11,12
@@ -8,3 +9,4 @@ sizeopt/signext_t170.cpp  ?SzoInstrHiSignExtensionOfLo32@@YIHPAVTuple@@@Z  10143
 sizeopt/signext_t170.cpp  ?SzoInstrHiSignExtensionOfLo16@@YIHPAVTuple@@@Z  10143820  0,1,2,6,7,3,4,5
 sizeopt/unsignedcc.cpp  ?SzoUnsignedCC@@YIHPAVTuple@@@Z  101aa370  0,1,3,2
 sizeopt/retype_leaf.cpp  ?SzoMakeRetypeLeaf@@YIPAVTuple@@PAV1@VTupleType@@H@Z  101ad9e0  0,2,4,5,6,12,13,1,3/8,10,11,9,7
+sizeopt/int64switch.cpp  ?SzoWantInt64Switch@@YIHPAUcasenode_st@@PAVTuple@@@Z  101e4be0  headmerge L2#1 off; shrinkwrap off

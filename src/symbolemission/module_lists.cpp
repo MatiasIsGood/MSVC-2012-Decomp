@@ -1,4 +1,8 @@
 #include "emission.h"
+#include "accessors.h"
+
+CHECKED_READ(flags_36)
+
 extern "C" __declspec(dllimport) int __cdecl strncmp(const char *, const char *, unsigned);
 void data_cache_opt(tagSYMLIST *);
 void LiListSymbols();
@@ -44,7 +48,7 @@ void SymbolEmission::EmitAllSegments()
     tls_850 = saved;
 }
 
-// @ 0x10121a10 open 62% frame: LiListSymbols becomes a tail jump without the ebp frame; the second flag uses a memory test rather than a shift and mask
+// @ 0x10121a10 open 80% frame: LiListSymbols becomes a tail jump without the ebp frame; the second flag uses a memory test rather than a shift and mask
 void SymbolEmission::EmitSymbolList(tagSYMLIST *list)
 {
     data_cache_opt(list);
@@ -57,7 +61,7 @@ void SymbolEmission::EmitSymbolList(tagSYMLIST *list)
         }
         if (sym->kind == 4) {
             bool external = (sym->flags_3b >> 15) & 1;
-            bool emitted = (sym->flags_36 >> 1) & 1;
+            bool emitted = (Read_flags_36(sym) >> 1) & 1;
             if (external && emitted)
                 continue;
         }

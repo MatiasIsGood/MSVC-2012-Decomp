@@ -148,8 +148,8 @@ class Code:
         self._bytes, self._rel = bytes(b), rel
 
     def _cold(self, raw):
-        """(first, end) of this function's cold piece: code its jumps reach that starts no function of the map, read
-        from there until no path goes on (a jump back, a ret, a call that does not return). (0, 0) without one."""
+        """(first, end) of this function's cold piece: code its jumps reach, or its scope table names, that starts no
+        function of the map, read from there until no path goes on (a jump back, a ret, a call that does not return). (0, 0) without one."""
         im, va = self.obj, self.va
         todo = []
         for i in MD.disasm(raw, va):
@@ -157,6 +157,15 @@ class Code:
                 t = int(i.op_str, 16)
                 if not va <= t < va + len(raw) and t not in im.names:
                     todo.append(t)
+        for r in im.rel[bisect.bisect_left(im.rel, va):bisect.bisect_left(im.rel, va + len(raw))]:
+            table = struct.unpack_from("<I", raw, r - va)[0]
+            if im.names.get(table, ("",))[0].startswith("__sehtable$"):       # a __try: its filters and handlers
+                i = bisect.bisect_right(im.starts, table)
+                end = im.starts[i] if i < len(im.starts) else table + 28      # no next name: the first record only
+                for x in im.rel[bisect.bisect_left(im.rel, table):bisect.bisect_left(im.rel, end)]:
+                    t = struct.unpack_from("<I", im.mem, x - im.base)[0]
+                    if not va <= t < va + len(raw) and t not in im.names:
+                        todo.append(t)
         if not todo:
             return 0, 0
         seen, lo, hi = set(), min(todo), min(todo)

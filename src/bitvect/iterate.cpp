@@ -1,5 +1,10 @@
 #include "storage.h"
 #include <intrin.h>
+#include "accessors.h"
+
+CHECKED_READ(head)
+CHECKED_READ(firstBit)
+
 #pragma intrinsic(_BitScanForward)
 
 extern const BitWord BIT_clear_masks[];
@@ -90,11 +95,11 @@ unsigned long SbvNextEx(tagBV *bv, tagSBVNEXTPOS *pos)
 }
 
 // Read the upper half only if the lower one is zero.
-// @ 0x100e28f0 open 83% regalloc: the initial head loads into ecx before the TLS base, with different continuation block order
+// @ 0x100e28f0 open 85% regalloc: the initial head loads into ecx before the TLS base, with different continuation block order
 unsigned long SbvNext(tagBV *bv)
 {
     if (bv) {
-        tls_0.node = bv->head;
+        tls_0.node = Read_head(bv);
         if (tls_0.node)
             tls_0.remaining.bits = tls_0.node->bits;
         else
@@ -119,7 +124,7 @@ unsigned long SbvNext(tagBV *bv)
     else
         bit = ~0UL;
     if (bit != ~0UL) {
-        bit += tls_0.node->firstBit;
+        bit += Read_firstBit(tls_0.node);
         tls_0.remaining.bits &= BIT_clear_masks[bit & 63];
     }
     return bit;

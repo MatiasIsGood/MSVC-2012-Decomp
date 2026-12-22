@@ -6,38 +6,38 @@ struct OperandAlignSym {
     unsigned char alignment;
 };
 
-// @ 0x100467d0 open regalloc: the original keeps the alignment result in esi across the allshl calls and returns it with mov eax,esi; every source form here keeps the result of the kind-6 path in eax and inverts the two bound branches
+// Alignments are kept as the exponent plus one; 0 means none is recorded.
+static __forceinline unsigned AlignmentBytes(unsigned char code)
+{
+    return (unsigned)(1ULL << (unsigned char)(code - 1));
+}
+
+// The alignment asked for, lowered to what the operand is known to have, and kept between 1 and maxAlign.
+// @ 0x100467d0 forced 0,1,2,3,4,7,8,10,12,5,6~,11,9
 unsigned __fastcall LoGetCorrectOprAlignment(Tuple *t, unsigned align, unsigned maxAlign)
 {
-    unsigned result = align;
-    unsigned char kind = t->kind;
-    do {
-        if (kind == 0)
-            return 0;
-        if (kind <= 3) {
-            unsigned char n = ((OperandAlignSym *)t->sym)->alignment;
-            if (n == 0)
-                return 0;
-            n--;
-            if (result >= (unsigned)(1ULL << n)) {
-                result = maxAlign;
-                break;
-            }
-            return 0;
+    switch (t->kind) {
+    case 1:
+    case 2:
+    case 3: {
+        unsigned char code = ((OperandAlignSym *)t->sym)->alignment;
+        if (code != 0) {
+            unsigned bytes = AlignmentBytes(code);
+            if (align >= bytes)
+                align = bytes;
         }
-        if (kind == 5) {
-            result = 1;
-            break;
-        }
-        if (kind != 6)
-            return 0;
-        unsigned char m = (unsigned char)t->field_3c;
-        m--;
-        result = (unsigned)(1ULL << m);
-        if (result == 0)
-            result = 1;
-        if (result >= maxAlign)
-            result = maxAlign;
-    } while (0);
-    return result;
+        break;
+    }
+    case 5:
+        align = 1;
+        break;
+    case 6:
+        align = AlignmentBytes((unsigned char)t->field_3c);
+        break;
+    }
+    if (align < 1)
+        align = 1;
+    if (align >= maxAlign)
+        align = maxAlign;
+    return align;
 }

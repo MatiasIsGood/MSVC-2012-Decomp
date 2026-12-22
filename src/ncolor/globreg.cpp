@@ -1,4 +1,8 @@
 // Rewrite references to a spilled global register, preserving volatile memory transfers.
+#include "accessors.h"
+
+CHECKED_READ(line)
+
 struct tagSYM { unsigned type; tagSYM *value; };
 struct tagFUNC {
     char pad_0[0x48];
@@ -86,13 +90,13 @@ void NColSpillGlobregInInstr(tagFUNC *func, Tuple *instr, tagSYM *reg, Tuple *ho
 Tuple *CmdInsertEnter(tagSYM *, tagSYM *, Tuple *);
 Tuple *CmdInsertExit(tagSYM *, tagSYM *, Tuple *);
 
-// @ 0x10186760 open 84% regalloc: the original splits the memory transfers out of line, spills func, and reloads reg into edi after setting the source line. The build holds reg in ebx from entry.
+// @ 0x10186760 open 91% regalloc: the original splits the memory transfers out of line, spills func, and reloads reg into edi after setting the source line. The build holds reg in ebx from entry.
 void NColAddGlobregLoadStores(tagFUNC *func, Tuple *instr, tagSYM *reg, Tuple *home)
 {
     tagSYM *value = reg->value;
-    tls_dcbc = instr->line;
-    if (instr->line)
-        tls_dcb0 = func->lineBase + instr->line;
+    tls_dcbc = Read_line(instr);
+    if (Read_line(instr))
+        tls_dcb0 = func->lineBase + Read_line(instr);
 
     Tuple *src = Tuple::FindReg(instr->src, reg);
     if (src) {

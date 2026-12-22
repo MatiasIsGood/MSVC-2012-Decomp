@@ -24,7 +24,7 @@ public:
 };
 unsigned long MapOpcode(unsigned long);
 
-// @ 0x10044e00 open 92% schedule: frame align pad, Init dead=3 and layout 0,3,4,5,7,8,1,2~,6 leave mov esi,edx before push edi rather than after
+// @ 0x10044e00 forced 0,3,4,5,7,8,1,2~,6; conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3; frame align pad; order 0 2 < 3
 void Tuple::ChangeMbOpToOp(Tuple *t, unsigned long opcode)
 {
     SetKind(t, 12);

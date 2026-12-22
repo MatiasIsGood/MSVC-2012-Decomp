@@ -1,6 +1,9 @@
 // GoptOptimizeExpressionRange (globopt.obj): rebuild the expressions of the instructions from first up to last, then run
 // the copy propagations over the adds of the range whose destination is a symbol another instruction defines.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(line)
 
 extern __declspec(thread) int tls_dcbc;         // line of the instruction being rebuilt
 extern __declspec(thread) int tls_dcb0;         // that line plus the function's base
@@ -25,7 +28,7 @@ Tuple *OptInstrExpr(Tuple *t);
 unsigned char GoptLocalForwardCopyPropagation(Tuple *t);
 unsigned char GoptLocalReverseCopyPropagation(Tuple *t);
 
-// @ 0x10162290 open 83% schedule: the next instruction is read before OptInstrExpr, as in the original; left: the copy
+// @ 0x10162290 open 85% schedule: the next instruction is read before OptInstrExpr, as in the original; left: the copy
 // propagations are inline where the original has them in a cold piece, fn stays in a register where the original loads
 // it again, and the frame has one word less; no counts line moves the block out of line
 void GoptOptimizeExpressionRange(Tuple *first, Tuple *last, tagFUNC *fn)
@@ -35,9 +38,9 @@ void GoptOptimizeExpressionRange(Tuple *first, Tuple *last, tagFUNC *fn)
     while (t != end) {
         // The next instruction is read first: OptInstrExpr may put another instruction in place of this one.
         Tuple *next = t->next;
-        tls_dcbc = t->line;
-        if (t->line)
-            tls_dcb0 = t->line + fn->field_48;
+        tls_dcbc = Read_line(t);
+        if (Read_line(t))
+            tls_dcb0 = Read_line(t) + fn->field_48;
         if ((t->flags & TUPLE_IS_INSTR) && field25(t) != 2)
             OptInstrExpr(t);
         t = next;

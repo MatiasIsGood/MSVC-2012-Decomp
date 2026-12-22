@@ -1,58 +1,15 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100f5880  open  87% other: SEH table cannot pair the local filter with the cold filter at 0x102d25f4
 100f5940  open  85% other: unnamed SEH filter at 0x102d24e6; size passed where LTCG pushes ecx
-100f59b0  open  87% other: SEH table cannot pair the local filter with the cold filter at 0x102d274e
-100f5b70  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d26fc
-100f5e30  open  88% other: SEH table filter at 0x102d2615 has no public counterpart
-100f6f00  open  87% other: SEH table cannot pair the local filter with the cold filter at 0x102d2528
-100f7350  open  87% other: the SEH scope table has no public counterpart: the original's handler is sub_102d25b2, a function
-100f73b0  open  86% other: SEH table cannot pair the local filter with the cold filter at 0x102d1ed0
-100f7460  open  88% other: the SEH scope table has no public counterpart: the original's handler is sub_102d2591, a function
-100f74a0  open  83% other: SEH table cannot pair the local filter with the cold filter at 0x102d217c
-100f81b0  open  81% other: the SEH scope table has no public counterpart: the original's handler is sub_102d25d3, a function
-101173f0  open  81% other: SEH filter at 0x102d26db is unpaired and the subtype branches share different output stores
-1011af90  open  87% other: the guard's unwind filter at 0x102d2815 is unpaired, and the named scope table and cold ExitPass branch layout cannot be reproduced
-1011e200  open  81% other: the SEH scope table has no public counterpart: the original's handler is sub_102d2570, a function
-1011e380  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d1eaf
-10187cc0  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d2699
-10187cf0  open  92% other: SEH table cannot pair the local filter with the cold filter at 0x102d26ba
-10188750  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d2255
-10188780  open  93% other: SEH table cannot pair the local filter with the cold filter at 0x102d2276
-10189db0  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d27d3
-10189de0  open  93% other: SEH table cannot pair the local filter with the cold filter at 0x102d27f4
-1018a230  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d2878
-1018a260  open  93% other: SEH table cannot pair the local filter with the cold filter at 0x102d2899
-1018a470  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d1e10
-1018a4a0  open  88% other: SEH table filter at 0x102d1e31 has no public counterpart
-1018a550  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d2836
-1018a580  open  91% other: SEH table filter at 0x102d2857 has no public counterpart
-1018f4d0  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d2297
-1018f500  open  82% other: the SEH scope table has no public counterpart: the original's handler is sub_102d22b8, a function
-10193c10  open  92% other: SEH table cannot pair the local filter with the cold filter at 0x102d2678
-10194d00  open  91% other: SEH table filter at 0x102d2657 is unnamed; case 2 stays ahead of the abort test
-101961c0  open  89% other: SEH table filter at 0x102d1e52 has no public counterpart
-10198060  open  89% other: SEH table filter at 0x102d2636 has no public counterpart
-10199780  open  88% other: SEH table filter at 0x102d2074 has no public counterpart
-10199cb0  open  88% other: the filter and the handler are cold functions without names in the original; here they are funclets of this function, and the state is stored before this is read
-1019aba0  open  88% other: as VirtualAddress above
-1019b2d0  open  89% other: SEH table filter at 0x102d22d9 has no public counterpart
+101173f0  open  82% other: SEH filter at 0x102d26db is unpaired and the subtype branches share different output stores
+1011af90  open  88% other: the guard's unwind filter at 0x102d2815 is unpaired, and the named scope table and cold ExitPass branch layout cannot be reproduced
 101a9600  open  92% schedule: layout 0,1,2,4,5,3 with shrinkwrap off, t175 in esi and speed off leaves inc ecx and pop esi swapped; hold 0 13 < 12 is refused because 13 depends on 12
-101ad320  open  89% other: SEH table filter at 0x102d2325 has no public counterpart
-101ad370  open  89% other: SEH table filter at 0x102d27b2 has no public counterpart
-101b2560  open  87% other: SEH table cannot pair the local filter with the cold filter at 0x102d2507
 10224230  open  other: same SEH scope-table mismatch
-10224410  open  95% other: same SEH scope-table mismatch
-10224460  open  other: SEH scope table has no public counterpart; filter funclet is g_10224470
 102244d0  open  other: same SEH scope-table mismatch
-10224520  open  other: call to SEH_epilog4 is scheduled before mov eax; a direct
-10224560  open  95% other: the method body is byte-exact, delegating to ISymTabWriter's slot-5 method; only the SEH scope table differs (local funclet $LN5 vs the original's named g_1022458b)
 102245b0  open  other: same SEH scope-table mismatch
-10224640  open  other: same SEH scope-table mismatch; COMDAT-folded with CLineNo/CRelocs/ImgAuxSym
 102246d0  open  other: same SEH scope-table mismatch
 10224740  open  other: same SEH scope-table mismatch
 10224aa0  open  schedule: compiler hoists the out pointer into edi and materialises the vtable addresses into eax; original uses direct relocations
 10224b10  open  other: same SEH scope-table mismatch
-10224bd0  open  95% other: same SEH scope-table mismatch
 10224c20  open  schedule: same allocation prologue mismatch as RgLineNo
 10224c90  open  other: same SEH scope-table mismatch
 10224d40  open  other: same SEH scope-table mismatch

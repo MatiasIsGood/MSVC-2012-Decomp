@@ -1,4 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10223ba0  open  schedule: the original materialises the DWORD size and saves edi at different points in the block
 10223c60  open  other: 945 bytes of event, module list and stack-walk setup not reconstructed
 10224120  open  other: the original switches stacks with hand-written prologue code (not expressible in plain C++)

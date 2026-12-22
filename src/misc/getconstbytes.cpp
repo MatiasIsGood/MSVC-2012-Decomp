@@ -1,4 +1,9 @@
 // Extracts the raw bytes pointer and length from a string literal tuple.
+#include "accessors.h"
+
+CHECKED_READ(kind)
+CHECKED_READ(bytes)
+
 #pragma pack(push, 1)
 struct tagSTRDATA {
     char pad_00[0x0c];
@@ -36,10 +41,10 @@ public:
 
 int __fastcall IsStringLiteral(tagSYMBOL *sym);
 
-// @ 0x101505c0 open 94% regalloc: whole body; original keeps symbol in edx across IsStringLiteral and loads bytes before the null checks without pushing edi
+// @ 0x101505c0 open 100% regalloc: whole body; original keeps symbol in edx across IsStringLiteral and loads bytes before the null checks without pushing edi
 bool __fastcall GetConstBytes(Tuple *t, const unsigned char **outBytes, unsigned int *outLen)
 {
-    if (t->kind != 3)
+    if (Read_kind(t) != 3)
         return false;
     tagSYM *sym = t->sym;
     if (!(sym->flags & 0x80))
@@ -51,6 +56,6 @@ bool __fastcall GetConstBytes(Tuple *t, const unsigned char **outBytes, unsigned
     if (outLen)
         *outLen = data->len;
     if (outBytes)
-        *outBytes = data->bytes;
+        *outBytes = Read_bytes(data);
     return true;
 }

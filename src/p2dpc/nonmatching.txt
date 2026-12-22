@@ -1,6 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10226a00  open  regalloc: frame 0x30 vs 0x34; otherwise identical structure.
-10226ad0  open  regalloc: stack alignment and slot offsets differ; logic matches.
 10226be0  open  other: needs the memory-op helper calls and exact operand order
 10226e90  open  other: needs the memory-op helper calls and exact operand order
 10227120  open  other: needs the memory-op helper calls and exact operand order
@@ -28,7 +26,6 @@
 1022f540  open  other: iterates every symbol and calls the declaration helpers
 10230460  open  other: opcode switch with string globals; exact method table not rebuilt
 102306f0  open  other: needs GenInterlockedMethodForInterface and the operand helpers
-10230c40  open  92% regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
 10230f40  open  other: needs the math-memory prolog helper calls and opcode tests
 10231240  open  84% regalloc: frame align on, reg offset ebx and reg wide ecx leave the scalar store clearing ebx early and reloading the offset from the stack for the mask.
 10231730  open  other: large opcode switch with many helper calls
@@ -46,6 +43,5 @@
 102367c0  open  95% schedule: the destination mask becomes test al,6 instead of and eax,6; materializing the mask with __assume recovers the and but adds a stack slot.
 102368b0  open  other: needs FindDefSym and the exact opcode constants
 10236d50  open  other: needs the ID3D10Blob reflection calls and string globals
-102371c0  open  98% layout: shrinkwrap off and 0,1,2,3,4,7,8,9,5,6 recover the ebx save and block order; the original also tests edx on the nonaggregate path before loading the bit index.
 10237300  open  other: needs the thread-local symbol flags and their exact offsets
 10237ac0  open  92% frame: original aligns esp and spills the opcode above the saved registers

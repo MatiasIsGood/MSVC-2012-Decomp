@@ -66,7 +66,7 @@ template tagCOFF_VIRTSECT *BTree<10, tagCOFF_VIRTSECT>::Find(unsigned);
 
 extern BTree<10, tagCOFF_PHYSSECT> *g_103e6fe0;
 
-// @ 0x100f7390 open type: the build zero-extends the bool before pushing it; the original pushes eax directly after setne al
+// @ 0x100f7390 forced counts entry=160 fill
 void *CoffGetNextSection(int restart)
 {
     return g_103e6fe0->Foreach(bool(restart));

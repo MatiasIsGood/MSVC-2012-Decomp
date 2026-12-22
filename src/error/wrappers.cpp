@@ -1,18 +1,8 @@
 // build: ltcg /Oi /Zc:wchar_t-
 #include <stdarg.h>
 
-void __cdecl warning_helper(unsigned, int, int, va_list);
 void __cdecl do_format(unsigned short *, int, const unsigned short *, int, va_list);
 extern const int UTC_KNOWN_WARNINGS[631];
-
-// @ 0x100fa1c0 open other: the linked warning_helper takes location and code in ecx and edx instead of stack arguments
-void __cdecl warning(unsigned location, int code, ...)
-{
-    va_list args;
-    va_start(args, code);
-    warning_helper(location, code, 0, args);
-    va_end(args);
-}
 
 // @ 0x10193ff0 open other: without the body of do_format the compiler pushes buffer and capacity instead of using ecx and edx
 void __cdecl format(unsigned short *buffer, int capacity, const unsigned short *pattern, ...)

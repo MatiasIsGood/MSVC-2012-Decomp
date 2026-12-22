@@ -1,5 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 tuple/multi_operands.cpp  ?MakeMultiSrc@Tuple@@SIPAV1@KVTupleType@@PAV1@1111P6IX11@Z1@Z  10044d70  0,1,3,4,5,6,7,2
+tuple/change_mb.cpp  ?ChangeMbOpToOp@Tuple@@SIXPAV1@K@Z  10044e00  0,3,4,5,7,8,1,2~,6; conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3; frame align pad; order 0 2 < 3
 tuple/list.cpp  ?FindNextBB@Tuple@@SIPAV1@PAV1@E@Z  10047160  0,4,1,2,6,5,3
 tuple/leaf_constructors.cpp  ?MakeCodeAddr@Tuple@@SIPAV1@KPAUtagSYMBOL@@@Z  10047ce0  0,1,3/2
 tuple/leaf_constructors.cpp  ?MakeSymSet@Tuple@@SIPAV1@I@Z  10047d60  0,1,3/2; frame align pad
@@ -51,8 +52,10 @@ tuple/fix_integer.cpp  ?FixIval@Tuple@@SI_J_JVTupleType@@@Z  100ae740  0,1,2,4,3
 tuple/register_makers.cpp  ?MakePhysReg@Tuple@@SIPAV1@KVTupleType@@@Z  100b0030  0,2,3,1
 tuple/register_search.cpp  ?FindSrcRegInterf@Tuple@@SIPAV1@PAV1@PAUtagSYM@@@Z  100b2980  0,10,1,2,3,7,9,4,11,5,6/8
 tuple/search.cpp  ?FindNextInstr@Tuple@@SIPAV1@PAV1@@Z  100b29e0  0,3,1,2,4,5; speed off
+tuple/remove_label.cpp  ?RemoveLabel@Tuple@@SIXPAV1@@Z  100b2bc0  0,1,8,10,12,13,9,2,5,7,6,11/3,4; frame align pad; reg _ref$1 edi
 tuple/navigation.cpp  ?HasBranchLabel@Tuple@@SIHPAV1@@Z  100b33d0  reg found ecx; reg src edx
 tuple/list.cpp  ?FindPrevLabelOrInstr@Tuple@@SIPAV1@PAV1@@Z  100b4520  0,4,1,6,2,3,5
+tuple/operand_walks.cpp  ?LeafListsAreEquivalent@Tuple@@SIEPAV1@0@Z  100b5570  0,11,12,2,4,5,7,8,9,10,15,16,14,18,19,13,3,1~,6,17
 tuple/search.cpp  ?FindPrevInstr@Tuple@@SIPAV1@PAV1@@Z  100b5780  0,3,1,5,2,4; speed off
 tuple/navigation.cpp  ?FindPrevLabelOrInstrBB@Tuple@@SIPAV1@PAV1@@Z  100b57a0  0,5,1,7,2,3,4,6
 tuple/operand_lists.cpp  ?UnlinkMemRefRegs@Tuple@@SIXPAV1@0@Z  100b8140  0,1,2,3,6,4,5
@@ -147,6 +150,7 @@ tuple/branch_nodes.cpp  ?CopyCondSetterList@Tuple@@SIPAV1@PAV1@@Z  1019dcd0  0,2
 tuple/label_flow.cpp  ?RemoveNBRefLabel@Tuple@@SIXPAV1@@Z  1019f0f0  0,1,2,5,3/4
 tuple/def_lookup.cpp  ?FindDefSym@Tuple@@SIPAV1@PAV1@PAUtagSYM@@PAPAV1@@Z  1019f830  0,1,2,3,4,5,9,6,8,10,7
 tuple/backward_search.cpp  ?FindPrevLineOffset@Tuple@@SIKPAV1@@Z  101a21f0  0,1,2,4,5,14,13,6,7,8,9,11,12,15,16,10,3
+tuple/replacesrcvolatile.cpp  ?ReplaceSrcVolatile@Tuple@@SIPAV1@PAV1@0H0H@Z  101a24d0  0,1,2,5,3,4
 tuple/addvolatilepas.cpp  ?AddVolatilePAS@Tuple@@SIXPAV1@HP6IPAV1@0I@Z@Z  101a2530  0,2,3,1
 tuple/navigation.cpp  ?FindPrevInstrEBB@Tuple@@SIPAV1@PAV1@@Z  101a4440  0,4,1,2,6,3,5
 tuple/cmpival.cpp  ?CmpIval@Tuple@@SIHPAV1@_J@Z  101a4970  0,1,2,9,4,5,6,8,7,3
@@ -159,3 +163,4 @@ tuple/ranges.cpp  ?FindNextLoweredInstr@Tuple@@SIPAV1@PAV1@@Z  101b2d90  0,4,5,1
 tuple/operands.cpp  ?QueryDefsLeaf@Tuple@@SIEPAV1@0@Z  101b3df0  0,3,4,1,5,2,6,7
 tuple/append.cpp  ?AppendTmpregDst@Tuple@@SIXPAV1@0@Z  101e7320  frame align pad
 tuple/makers.cpp  ?MakeTextConst@Tuple@@SIPAV1@PAD@Z  101e77b0  frame align pad
+tuple/intrinsic_makers.cpp  ?MakeTmpIntrinsic@Tuple@@SIPAV1@GVTupleType@@PAV1@11P6IX11@Z1@Z  101e7800  frame align pad

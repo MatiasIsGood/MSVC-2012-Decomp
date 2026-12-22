@@ -70,7 +70,7 @@ static __forceinline bool IsCandidateOperand(Tuple *op, tagSYM *sym)
         || (op->kind == 1 && op->reg && op->reg->kind == 2 && opSym->parent == sym);
 }
 
-// @ 0x100ce260 open 94% regalloc: the original CSEs op->sym after testing op->kind == 1 and drops Tuple::Remove's dead second argument under /LTCG; this build loads op->sym ahead of the kind check to avoid an airlock enterload and swaps esi/edi without LTCG dead-arg convention
+// @ 0x100ce260 open 94% schedule: with the dead second argument of Tuple::Remove dropped (conv) and instr forced into edi, op->sym is still read before the first kind test, which the original does after it, and the second kind test over dst compares cl with itself instead of with 1
 void __fastcall UndoRegCandidate(tagFUNC *func, tagSYM *sym, Tuple *limit)
 {
     tagGRINFO *info = sym->regInfo;

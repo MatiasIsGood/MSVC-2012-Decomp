@@ -1,4 +1,7 @@
 // Immediate-value hash table of the global-register pass.
+#include "accessors.h"
+
+CHECKED_READ(sym)
 
 struct tagSYM;
 struct tagIMMEDHASH {
@@ -49,14 +52,14 @@ public:
 // The null input path loads from absolute 0x20. Its reachability is unknown.
 extern unsigned int g_20;
 
-// @ 0x10188db0 open 81% frame: missing stack slot, different placement of kind-1 substitution and masked return
+// @ 0x10188db0 open 86% frame: missing stack slot, different placement of kind-1 substitution and masked return
 unsigned __fastcall GrgImmedTupleHash(Tuple *t, tagSYM *)
 {
     unsigned int v;
     if (t) {
         unsigned char kind = t->kind;
         if (kind == 1) {
-            Tuple *ref = t->sym->field_2c;
+            Tuple *ref = Read_sym(t)->field_2c;
             if (ref)
                 t = ref;
         }
@@ -65,11 +68,11 @@ unsigned __fastcall GrgImmedTupleHash(Tuple *t, tagSYM *)
         if (kind == 7)
             v = t->field_28;
         else if (kind == 3)
-            v = t->sym->field_20;
+            v = Read_sym(t)->field_20;
         else if (kind == 1)
-            v = t->sym->field_20;
-        else if (t->sym->byte_34 == 4 && (t->sym->bits_3b & 0x8000))
-            v = t->sym->word_60;
+            v = Read_sym(t)->field_20;
+        else if (Read_sym(t)->byte_34 == 4 && (Read_sym(t)->bits_3b & 0x8000))
+            v = Read_sym(t)->word_60;
         else
             v = 0;
     } else {

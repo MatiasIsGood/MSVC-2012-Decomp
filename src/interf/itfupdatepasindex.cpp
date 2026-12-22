@@ -1,38 +1,32 @@
 // interf.obj: update the PAS index recorded on a tuple.
-// build: /Oy
 #include "internal.h"
 
-extern int tls_index;                                          // this module's TLS slot (plain global)
-extern "C" unsigned long __readfsdword(unsigned long offset);
-
-struct PasWord { unsigned lo, hi; };                           // map table entry, walked as two words per entry
-
-// The thread's TLS block: tls_ec1c (the map table) at offset 0xec1c, tls_ec48 (first PAS index) at 0xec48.
-struct TlsBlock {
-    char pad_ec1c[0xec1c];
-    PasWord *pasMap;                                           // 0xec1c: tls_ec1c, the PAS map table
-    char pad_to_ec48[0xec48 - 0xec1c - sizeof(PasWord *)];
-    unsigned firstPasIndex;                                    // 0xec48: tls_ec48
+struct PasWord {                                        // the map table is walked in 8-byte words, two to an entry
+    unsigned lo;
+    unsigned hi;
 };
-
-__forceinline TlsBlock *getTls()
-{
-    return ((TlsBlock **)__readfsdword(0x2c))[tls_index];
-}
+struct PasState {
+    PasWord *table;                                     // the map table
+    char pad_4[0x28];
+    unsigned first;                                     // the pas number it starts at
+};
+extern __declspec(thread) PasState tls_ec1c;
 
 unsigned ItfNewPAS(unsigned pas, long delta, unsigned baseType);
 
-// @ 0x10172440 open 93% regalloc: the compiler keeps the tuple in ebp and orders the callee-saved saves before the TLS load; the original keeps the tuple in ebx, loads fs:[0x2c] first and reads the PAS base straight from the TLS block (esi=TLS block via [eax+esi*4]) with no frame pointer. The remaining gap is register allocation / instruction ordering, not source logic: the TLS model now matches (fs:[0x2c] + plain-global tls_index + single block base at 0xec1c/0xec48).
-void __fastcall ItfUpdatePasIndex(Tuple *t, unsigned pas)
+static __forceinline unsigned short baseTypeAndSize(Tuple *t)
 {
-    TlsBlock *tls = getTls();
-    if (pas >= tls->firstPasIndex) {
-        unsigned short kind = (unsigned short)t->type.bits & 0xfff;
-        unsigned slot = (unsigned)t->field_28 - tls->firstPasIndex;
-        slot += slot;
-        unsigned delta = tls->pasMap[slot + 1].hi;
-        unsigned other = (pas - tls->firstPasIndex) * 2;
-        delta -= tls->pasMap[other + 1].hi;
-        t->field_28 = (int)ItfNewPAS(pas, delta, kind);
+    return (unsigned short)t->type.bits & 0xfff;
+}
+
+// Express the operand's place through `pas`, at the distance between the two in the map table.
+// @ 0x10172440 forced order 1 13 < 8
+void ItfUpdatePasIndex(Tuple *t, unsigned pas)
+{
+    if (pas >= tls_ec1c.first) {
+        PasState &state = tls_ec1c;             // c2 does not share the test's read of `first` with reads through it
+        t->field_28 = ItfNewPAS(pas, state.table[(t->field_28 - state.first) * 2 + 1].hi
+                                         - state.table[(pas - state.first) * 2 + 1].hi,
+                                baseTypeAndSize(t));
     }
 }

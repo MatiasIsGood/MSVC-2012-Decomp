@@ -4,7 +4,7 @@ enum tagMEMPOOL { POOL_TWO = 2 };
 
 struct tagBLOCK {
     char pad_0[4];
-    tagBLOCK *next;         // 4
+    tagBLOCK *prev;         // 4
     char pad_8[0xa0 - 8];
     tagBV *dom;             // a0
     char pad_a4[0xb8 - 0xa4];
@@ -13,7 +13,7 @@ struct tagBLOCK {
 
 struct tagFLOWGRAPH {
     char pad_0[4];
-    tagBLOCK *first;        // 4
+    tagBLOCK *last;         // 4
 };
 
 struct tagFUNC {
@@ -30,14 +30,14 @@ void __fastcall FbvSetBit(tagBV *, unsigned long);
 void __fastcall FbvSetAll(tagBV *, unsigned long);
 void __fastcall FgCorrectPostDominators2(tagFUNC *);
 
-// @ 0x1006f750 open other: the build drops the dead stack arguments passed around BvAllocPbv
+// @ 0x1006f750 open 82% frame: only push ecx and pop ecx around BvAllocPbv are missing; the callee has no stack parameter, and neither frame align pad nor on gives them
 void __fastcall FgFindPostDominators2(tagFUNC *func)
 {
-    tagBLOCK *block = func->graph->first;
+    tagBLOCK *block = func->graph->last;
     tagBV *bv = FbvCreate(POOL_TWO, tls_dc50);
     block->dom = bv;
     FbvSetBit(bv, block->number);
-    for (block = block->next; block; block = block->next) {
+    for (block = block->prev; block; block = block->prev) {
         bv = FbvInit(BvAllocPbv(POOL_TWO), POOL_TWO, tls_dc50);
         block->dom = bv;
         FbvSetAll(bv, tls_dc50);

@@ -25,8 +25,8 @@ struct tagDAGEDGE {
 struct tagDAGNODE {
     int field_0;
     int field_4;
-    tagDAGEDGE *successors;         // 8
-    tagDAGEDGE *predecessors;       // 0xc
+    tagDAGEDGE *predecessors;       // 8
+    tagDAGEDGE *successors;         // 0xc
     tagDAGNODE *field_10;           // 0x10
     unsigned short field_14;        // 0x14
     unsigned short field_16;        // 0x16
@@ -48,7 +48,27 @@ static __forceinline bool IsFloatOrDoubleConst(Tuple *op)
     return t == 7 || t == 8;
 }
 
-// @ 0x100e5a30 open 86% regalloc: the atom and opcode stay in ecx instead of edx. The high condition ranges return directly rather than sharing the original return block.
+// The conditions on sign, parity and overflow (a branch on one fuses with test and and only).
+static __forceinline bool IsSignParityOrOverflow(unsigned char cond)
+{
+    if (cond < 0xb)
+        return false;
+    if (cond > 0x10)
+        return false;
+    return true;
+}
+
+// The unsigned conditions, which read the carry (inc and dec leave it alone).
+static __forceinline bool IsUnsignedCondition(unsigned char cond)
+{
+    if (cond < 7)
+        return false;
+    if (cond > 0xa)
+        return false;
+    return true;
+}
+
+// @ 0x100e5a30 open 91% regalloc: with reg t358 bl only the block order and one instruction differ: for add, and and sub the original loads the first source's kind into al, this build compares it in memory
 int __fastcall SchmdShouldDelayForMacroFusion(tagDAGNODE *node)
 {
     MacroFusionTls8 *tls = &tls_8;
@@ -57,11 +77,11 @@ int __fastcall SchmdShouldDelayForMacroFusion(tagDAGNODE *node)
     if (node->field_26 != 1)
         return 0;
 
-    tagDAGNODE *pred = node->predecessors->field_c;
-    Tuple *predAtom = pred->atom;
-    if (!predAtom || !(predAtom->flags & 1) || predAtom->opcode != 0xff)
+    tagDAGNODE *branch = node->successors->field_c;
+    Tuple *branchAtom = branch->atom;
+    if (!branchAtom || !(branchAtom->flags & 1) || branchAtom->opcode != 0xff)
         return 0;
-    if (pred->count_a == 1)
+    if (branch->count_a == 1)
         return 0;
 
     Tuple *atom = node->atom;
@@ -104,18 +124,18 @@ int __fastcall SchmdShouldDelayForMacroFusion(tagDAGNODE *node)
         return 0;
     }
 
-    unsigned char cond = predAtom->condition & 0x1f;
+    unsigned char cond = branchAtom->condition & 0x1f;
     switch (op) {
     case 10:
     case 0x2a4:
-        if (cond >= 0xb)
-            return cond <= 0x10;
+        if (IsSignParityOrOverflow(cond))
+            return 1;
         // fall through
     case 3:
     case 0x32:
     case 0x29e:
-        if (cond >= 7)
-            return cond <= 0xa;
+        if (IsUnsignedCondition(cond))
+            return 1;
         // fall through
     case 0x75:
     case 0xf7:

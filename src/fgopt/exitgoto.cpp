@@ -44,40 +44,33 @@ struct CaseListNode {
 
 unsigned char __fastcall FgCanRemoveLabel(Tuple *t);
 
-// @ 0x10049500 open layout: the rare blocks are in the cold area (160 of 208 bytes), not inline
-// The original's rare blocks are moved to the cold area (160 of 208 bytes); our
-// ordinary build keeps them inline. The compiler also strength-reduces the range test and
-// uses different registers (bl/edx vs dl/eax). The control flow and conditions match.
+// @ 0x10049500 forced 0,1,2,5,24,25,6/3,4,7,8,9,10,11,12,13,14,15,16,17,18,20,21,19,22,23; frame align pad
+// Every use reads kind and opcode from the tuple again; a local for either changes the registers.
 int __fastcall FgPretendToRemoveExitGoto(Tuple *t)
 {
-    Tuple *prev;
-    for (;;) {
-        prev = Tuple::FindPrevLabelOrInstr(t);
-        if (!prev)
+    do {
+        t = Tuple::FindPrevLabelOrInstr(t);
+        if (!t)
             return 0;
-        if (prev->kind == 0x14) {
-            if (prev->opcode != 0x58f || ((tagSYM_FG *)prev->reg)->field_4 != 5)
-                break;
-            t = prev;
-            continue;
-        }
-        break;
-    }
-    if (prev->kind != 0x1a)
+    } while (t->kind == 0x14 && t->opcode == 0x58f && ((tagSYM_FG *)t->reg)->field_4 == 5);
+    if (t->kind != 0x1a)
         return 0;
 
-    for (CaseListNode *p = (CaseListNode *)prev->src; p; p = p->next) {
+    CaseListNode *next;
+    for (CaseListNode *p = (CaseListNode *)t->src; p; p = next) {
         Tuple *c = p->tuple;
-        unsigned char kind = c->kind;
-        unsigned op = c->opcode;
-        if (kind != 0x11 || c->field_3c != 0 || op == 0x54d ||
-            (op > 0x5bb && op != 0x627 && op != 0x63f &&
-             op != 0x6ae && op != 0x6af && op < 0x71d)) {
-            if (kind == 0x13)
-                *(unsigned char *)&c->field_50 |= 2;
-            else if (kind == 0x1d && ((tagBLOCK_FG *)c->block)->field_8 != 0x551)
-                Tuple::RemoveCaseList(c);
+        next = p->next;           // read before the body, as in the original
+        if (c->kind != 0x11 || c->field_3c != 0 || c->opcode == 0x54d ||
+            ((unsigned)c->opcode > 0x5bb && (unsigned)c->opcode < 0x71d && c->opcode != 0x627 &&
+             c->opcode != 0x63f && c->opcode != 0x6ae && c->opcode != 0x6af)) {
+            // The original tests for 0x13 a second time after 0x1d has matched.
+            if (c->kind == 0x13 || c->kind == 0x1d) {
+                if (c->kind == 0x13)
+                    *(unsigned char *)&c->field_50 |= 2;
+                else if (((tagBLOCK_FG *)c->block)->field_8 != 0x551)
+                    Tuple::RemoveCaseList(c);
+            }
         }
     }
-    return FgCanRemoveLabel(prev);
+    return FgCanRemoveLabel(t);
 }

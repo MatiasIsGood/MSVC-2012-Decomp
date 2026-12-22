@@ -51,13 +51,4 @@ void CollectCatchObjects(tagSYMBOL *sym)
     InsertSymbol((_tag_NSYMLIST *)&tls_b95c, sym);
 }
 
-// @ 0x101c8a20 open other: CeilDiv's divisor is already in EDX in the original, saving `push 8; pop edx`
-int NextMaskFits(tagFUNC *func, tagSYMBOL *sym, tagSYMBOL *sym2, unsigned off)
-{
-    (void)func;
-    tagSYM *s = SSGetBESym(sym2);
-    int words = CeilDiv(s->field_24, 8);
-    unsigned zeros = NumZeroBits(sym, sym2);
-    unsigned total = zeros + off;
-    return words + total <= 0x39;
-}
+// NextMaskFits (0x101c8a20) is in bgi/numzerobits_ltcg.cpp: it needs the whole-program link.

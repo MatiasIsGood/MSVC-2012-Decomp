@@ -1,17 +1,25 @@
-// Previous source line lookup. The original walks a per-thread list of source
-// lines, keeping the last visited node in a thread-local slot.
-#include "fleet/list_s050.h"
+// build: ltcg
+// The listed source line before a given one. The thread keeps the list and the node of the last search.
+struct SourceLine {
+    unsigned long line;
+    SourceLine *next;
+};
 
-struct PrevLine { unsigned long line; PrevLine *next; };
+struct ThreadState {
+    char field_0[0x987c];
+    SourceLine *firstLine;      // 0x987c
+    SourceLine *curLine;        // 0x9880
+};
+__declspec(thread) ThreadState tls_0;
 
-// @ 0x101ce850 open frame: the TLS write forces fs:[0] and an extra push esi; the original uses fs:[2Ch] with hardcoded offsets
+// @ 0x101ce850 open 79% regalloc: the original works through eax and edx alone and reads both list pointers again at each step; this build saves esi and keeps the current node in ecx
 unsigned long LiGetPrevLine(unsigned long line)
 {
-    PrevLine *head = (PrevLine *)tls_987c;
-    if (head->line == line) return head->line - 1;
-    PrevLine *p = (PrevLine *)tls_9880;
-    if (p->line >= line) p = head;
-    while (p->next->line >= line) p = p->next;
-    tls_9880 = (tagSYMBOL *)p;
-    return p->line;
+    if (tls_0.firstLine->line == line)
+        return tls_0.firstLine->line - 1;
+    if (tls_0.curLine->line >= line)
+        tls_0.curLine = tls_0.firstLine;
+    while (tls_0.curLine->next->line < line)
+        tls_0.curLine = tls_0.curLine->next;
+    return tls_0.curLine->line;
 }

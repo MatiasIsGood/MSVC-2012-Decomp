@@ -1,5 +1,8 @@
 // Rewrites that replace an expression by an equivalent one.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(reg)
 
 void __fastcall InsertAfter(Tuple *where, Tuple *t);
 
@@ -26,11 +29,11 @@ Tuple *__fastcall OpeqSearchForAndOfOpr(Tuple *t, Tuple *b);
 
 struct XformFunc { char pad[8]; void *field_8; char pad2[0x10]; TupleType type; char pad3[0x24]; Tuple *dst; };
 
-// @ 0x101ac3d0 open layout: the rare volatile block was moved to the cold area in the original; this build keeps it inline.
+// @ 0x101ac3d0 open 89% layout: the rare volatile block was moved to the cold area in the original; this build keeps it inline.
 void __fastcall opeq_xform(Tuple *t, Tuple *a, Tuple *b, Tuple *c)
 {
     Tuple *src = t->src;
-    if (src->kind == 1 && src->reg != 0) {
+    if (src->kind == 1 && Read_reg(src) != 0) {
         Tuple *sym = (Tuple *)src->sym;
         if (sym->opcode == 3 && sym->prev) {
             Tuple *made = MakeBinary(0, t->type, src, a, b, InsertAfter, c);

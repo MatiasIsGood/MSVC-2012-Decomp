@@ -59,11 +59,12 @@ inline Owner *owner(Interface *iface)
     return (Owner *)((char *)iface - offsetof(Owner, iface));
 }
 
-// @ 0x10187cf0 open 92% other: SEH table cannot pair the local filter with the cold filter at 0x102d26ba
+// @ 0x10187cf0 forced 0,1,2,5,7,11,3,4,6/8,9,10
 long __stdcall CCOFFSym::XCOFFSymRW::StorageClass(unsigned char *out)
 {
+    CCOFFSym *self = owner<CCOFFSym>(this);
     __try {
-        CoffEntry *entry = owner<CCOFFSym>(this)->entry;
+        CoffEntry *entry = self->entry;
         unsigned char storage;
         switch (entry->kind) {
         case CoffEntry::File: storage = 0x67; break;
@@ -79,11 +80,12 @@ long __stdcall CCOFFSym::XCOFFSymRW::StorageClass(unsigned char *out)
     }
 }
 
-// @ 0x10188780 open 93% other: SEH table cannot pair the local filter with the cold filter at 0x102d2276
+// @ 0x10188780 forced 0,1,2,5,7,11,3,4,6/8,9,10
 long __stdcall CCOFFSym::XCOFFSymRW::ISection(int *out)
 {
+    CCOFFSym *self = owner<CCOFFSym>(this);
     __try {
-        CoffEntry *entry = owner<CCOFFSym>(this)->entry;
+        CoffEntry *entry = self->entry;
         int section;
         switch (entry->kind) {
         case CoffEntry::File: section = -2; break;
@@ -99,11 +101,12 @@ long __stdcall CCOFFSym::XCOFFSymRW::ISection(int *out)
     }
 }
 
-// @ 0x1018a260 open 93% other: SEH table cannot pair the local filter with the cold filter at 0x102d2899
+// @ 0x1018a260 forced 0,1,2,5,7,11,3,4,6/8,9,10
 long __stdcall CCOFFSym::XCOFFSymRW::Value(unsigned long *out)
 {
+    CCOFFSym *self = owner<CCOFFSym>(this);
     __try {
-        CoffEntry *entry = owner<CCOFFSym>(this)->entry;
+        CoffEntry *entry = self->entry;
         unsigned long value;
         switch (entry->kind) {
         case CoffEntry::File: value = entry->file->value; break;
@@ -119,11 +122,12 @@ long __stdcall CCOFFSym::XCOFFSymRW::Value(unsigned long *out)
     }
 }
 
-// @ 0x10193c10 open 92% other: SEH table cannot pair the local filter with the cold filter at 0x102d2678
+// @ 0x10193c10 forced 0,1,2,5,7,11,3,4,6/8,9,10
 long __stdcall CCOFFSym::XCOFFSymRW::SetValue(unsigned long value)
 {
+    CCOFFSym *self = owner<CCOFFSym>(this);
     __try {
-        CoffEntry *entry = owner<CCOFFSym>(this)->entry;
+        CoffEntry *entry = self->entry;
         switch (entry->kind) {
         case CoffEntry::File: entry->file->value = value; break;
         case CoffEntry::Section: entry->section->value = value; break;
@@ -137,11 +141,12 @@ long __stdcall CCOFFSym::XCOFFSymRW::SetValue(unsigned long value)
     }
 }
 
-// @ 0x10189de0 open 93% other: SEH table cannot pair the local filter with the cold filter at 0x102d27f4
+// @ 0x10189de0 forced 0,1,2,4,6,10,3,5/7,8,9
 long __stdcall CCOFFSym::XCOFFSymRW::TkFile(unsigned __int64 *out)
 {
+    CCOFFSym *self = owner<CCOFFSym>(this);
     __try {
-        tagSYMBOL *symbol = owner<CCOFFSym>(this)->entry->symbol;
+        tagSYMBOL *symbol = self->entry->symbol;
         *out = symbol && symbol->module ? symbol->module->fileToken : 0;
         if (AbortInProgress)
             ExitPass(0x80);
@@ -175,11 +180,12 @@ struct CC2 {
     } iface;
 };
 
-// @ 0x100f74a0 open 83% other: SEH table cannot pair the local filter with the cold filter at 0x102d217c
+// @ 0x100f74a0 forced 0,2,6,1/3,4,5
 long __stdcall CC2::XCOFFObj::GetSymbolTableRO(ICOFFSymTabRO **out)
 {
+    CC2 *self = owner<CC2>(this);
     __try {
-        owner<CC2>(this)->coff->ExternalQueryInterface(&_GUID_cbdfd0d0_b21f_11d1_a71b_0060083e8c78, (void **)out);
+        self->coff->ExternalQueryInterface(&_GUID_cbdfd0d0_b21f_11d1_a71b_0060083e8c78, (void **)out);
         if (AbortInProgress)
             ExitPass(0x80);
         return 0;
@@ -188,11 +194,12 @@ long __stdcall CC2::XCOFFObj::GetSymbolTableRO(ICOFFSymTabRO **out)
     }
 }
 
-// @ 0x100f73b0 open 86% other: SEH table cannot pair the local filter with the cold filter at 0x102d1ed0
+// @ 0x100f73b0 forced 0,2,6,1/3,4,5
 long __stdcall CC2::XCOFFObj::EnumContrib(IEnumContrib **out)
 {
+    CC2 *self = owner<CC2>(this);
     __try {
-        owner<CC2>(this)->coff->ExternalQueryInterface(&_GUID_6ec1c970_911f_11d1_a712_0060083e8c78, (void **)out);
+        self->coff->ExternalQueryInterface(&_GUID_6ec1c970_911f_11d1_a712_0060083e8c78, (void **)out);
         (*out)->Reset();
         if (AbortInProgress)
             ExitPass(0x80);

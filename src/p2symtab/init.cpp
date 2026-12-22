@@ -53,20 +53,23 @@ void FESYMMAP::SetIsLocalWpaNoConst(tagSYMBOL *sym, int set)
     entry->isLocalWpaNoConst = set;
 }
 
-// @ 0x101e07e0 open regalloc: the original keeps 'this' in ebx and the comparison in [ebp+0xc]; the build uses other registers
-int FESYMMAP::TransferEntry(tagSYMBOL *sym, unsigned long flags)
+// @ 0x101e07e0 forced reg t174 ecx
+int FESYMMAP::TransferEntry(tagSYMBOL *sym, unsigned long hash)
 {
-    unsigned oldh = sym->hash & 0x3ff;
-    unsigned newh = flags & 0x3ff;
-    bool moved = oldh != newh;
-    MapEntry *entry = GetEntry(sym, false, moved);
-    if (!entry)
-        return 0;
-    if (moved) {
-        entry->next = buckets[newh];
-        buckets[newh] = entry;
+    unsigned from = sym->hash & 0x3ff;
+    unsigned to = hash & 0x3ff;
+    bool moves = from != to;
+    int found = 0;
+    // GetEntry unlinks the entry from its bucket when the last argument is true.
+    MapEntry *entry = GetEntry(sym, false, moves);
+    if (entry) {
+        if (moves) {
+            entry->next = buckets[to];
+            buckets[to] = entry;
+        }
+        found = 1;
     }
-    return 1;
+    return found;
 }
 
 // @ 0x101e0830 exact

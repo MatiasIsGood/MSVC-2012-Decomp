@@ -1,4 +1,8 @@
 // Rewriting of dead EH-pop state tuples.
+#include "accessors.h"
+
+CHECKED_READ(src)
+
 struct tagSYM {
     char field_0[0x18];
     class Tuple *field_18;
@@ -48,11 +52,11 @@ public:
 
 Tuple *__fastcall EhgUpdateEhState(int state, int previous, _eh_info *info, Tuple *t);
 
-// @ 0x101a29b0 open frame: the original uses a 0x1c frame, saves t and more in it, and keeps the rewrite in a cold block; ours has no frame and inlines it
+// @ 0x101a29b0 open 81% frame: the original uses a 0x1c frame, saves t and more in it, and keeps the rewrite in a cold block; ours has no frame and inlines it
 void __fastcall GoptRewriteDeadPopState(Tuple *t)
 {
-    if (t->src->next) {
-        Tuple *s = t->src->next;
+    if (Read_src(t)->next) {
+        Tuple *s = Read_src(t)->next;
         if (s) {
             while (s) {
                 int mask = (1 << s->kind) & 6;
@@ -62,7 +66,7 @@ void __fastcall GoptRewriteDeadPopState(Tuple *t)
                     if (more) {
                         if (more->opcode == 0x57a) {
                             Clause *clause = more->clause;
-                            int st = more->src->kind == 7 ? more->src->field_28 : clause->state;
+                            int st = Read_src(more)->kind == 7 ? Read_src(more)->field_28 : clause->state;
                             EhgUpdateEhState(st, clause->funclet->previousState, (_eh_info *)clause->funclet, more);
                             Tuple::Remove(more, 0);
                             Tuple::RemoveSrc(t, s);

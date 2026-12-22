@@ -100,7 +100,7 @@ __forceinline T *owner(I *iface)
     return (T *)((char *)iface - offsetof(T, iface));
 }
 
-// @ 0x100f5880 open 87% other: SEH table cannot pair the local filter with the cold filter at 0x102d25f4
+// @ 0x100f5880 forced 0,1,3,5,7,11,2,4,6/8,9,10
 long __stdcall CObjectContrib::XObjectContrib::RgRelocs(ILinkDataRO **out)
 {
     CLinkData *data = new CLinkData;
@@ -108,8 +108,9 @@ long __stdcall CObjectContrib::XObjectContrib::RgRelocs(ILinkDataRO **out)
         return 0x8007000e;
     data->mode = 1;
     data->ExternalQueryInterface(&_GUID_0ce9b320_ae0f_11d1_a719_0060083e8c78, (void **)out);
+    CObjectContrib *self = owner<CObjectContrib>(this);
     __try {
-        LtcgGetContribRelocs(owner<CObjectContrib>(this)->contribution, data);
+        LtcgGetContribRelocs(self->contribution, data);
         if (AbortInProgress)
             ExitPass(0x80);
         return 0;
@@ -118,7 +119,7 @@ long __stdcall CObjectContrib::XObjectContrib::RgRelocs(ILinkDataRO **out)
     }
 }
 
-// @ 0x101b2560 open 87% other: SEH table cannot pair the local filter with the cold filter at 0x102d2507
+// @ 0x101b2560 forced 0,1,3,5,7,11,2,4,6/8,9,10
 long __stdcall CObjectContrib::XObjectContrib::PbContentsRW(ILinkDataRW **out)
 {
     CLinkData *data = new CLinkData;
@@ -126,8 +127,9 @@ long __stdcall CObjectContrib::XObjectContrib::PbContentsRW(ILinkDataRW **out)
         return 0x8007000e;
     data->mode = 2;
     data->ExternalQueryInterface(&_GUID_db97c491_ae41_11d1_a719_0060083e8c78, (void **)out);
+    CObjectContrib *self = owner<CObjectContrib>(this);
     __try {
-        LtcgGetContribContentsRW(owner<CObjectContrib>(this)->contribution, data);
+        LtcgGetContribContentsRW(self->contribution, data);
         if (AbortInProgress)
             ExitPass(0x80);
         return 0;
@@ -136,7 +138,7 @@ long __stdcall CObjectContrib::XObjectContrib::PbContentsRW(ILinkDataRW **out)
     }
 }
 
-// @ 0x100f59b0 open 87% other: SEH table cannot pair the local filter with the cold filter at 0x102d274e
+// @ 0x100f59b0 forced 0,1,3,5,7,11,2,4,6/8,9,10
 long __stdcall CPublicSym::XPublicSym::SzName(ILinkDataRO **out)
 {
     CLinkData *data = new CLinkData;
@@ -144,8 +146,9 @@ long __stdcall CPublicSym::XPublicSym::SzName(ILinkDataRO **out)
         return 0x8007000e;
     data->mode = 1;
     data->ExternalQueryInterface(&_GUID_0ce9b320_ae0f_11d1_a719_0060083e8c78, (void **)out);
+    CPublicSym *self = owner<CPublicSym>(this);
     __try {
-        LtcgGetSymName(owner<CPublicSym>(this)->symbol, data);
+        LtcgGetSymName(self->symbol, data);
         if (AbortInProgress)
             ExitPass(0x80);
         return 0;
@@ -154,7 +157,7 @@ long __stdcall CPublicSym::XPublicSym::SzName(ILinkDataRO **out)
     }
 }
 
-// @ 0x100f6f00 open 87% other: SEH table cannot pair the local filter with the cold filter at 0x102d2528
+// @ 0x100f6f00 forced 0,1,3,5,7,11,2,4,6/8,9,10
 long __stdcall CC2::XObjFile2::PbDirectives(ILinkDataRO **out)
 {
     CLinkData *data = new CLinkData;
@@ -162,8 +165,9 @@ long __stdcall CC2::XObjFile2::PbDirectives(ILinkDataRO **out)
         return 0x8007000e;
     data->mode = 1;
     data->ExternalQueryInterface(&_GUID_0ce9b320_ae0f_11d1_a719_0060083e8c78, (void **)out);
+    CC2 *self = owner<CC2>(this);
     __try {
-        LtcgGetDirectives(data, owner<CC2>(this)->module);
+        LtcgGetDirectives(data, self->module);
         if (AbortInProgress)
             ExitPass(0x80);
         return 0;
@@ -172,11 +176,12 @@ long __stdcall CC2::XObjFile2::PbDirectives(ILinkDataRO **out)
     }
 }
 
-// @ 0x101173f0 open 81% other: SEH filter at 0x102d26db is unpaired and the subtype branches share different output stores
+// @ 0x101173f0 open 82% other: SEH filter at 0x102d26db is unpaired and the subtype branches share different output stores
 long __stdcall CPublicSym::XPublicSym::SymType(SymKind *out)
 {
+    CPublicSym *self = owner<CPublicSym>(this);
     __try {
-        tagSYMBOL *sym = owner<CPublicSym>(this)->symbol;
+        tagSYMBOL *sym = self->symbol;
         int type, subtype;
         LtcgGetSymType(sym, &type, &subtype);
         if (type > 2) {
@@ -234,11 +239,12 @@ public:
 extern BTree<10, tagCOFF_SYM> *g_103e6fe4;
 unsigned __int64 CoffGetSymToken(void *);
 
-// @ 0x1011af90 open 87% other: the guard's unwind filter at 0x102d2815 is unpaired, and the named scope table and cold ExitPass branch layout cannot be reproduced
+// @ 0x1011af90 open 88% other: the guard's unwind filter at 0x102d2815 is unpaired, and the named scope table and cold ExitPass branch layout cannot be reproduced
 long __stdcall CObjectContrib::XObjectContrib::TkFile(unsigned __int64 *out)
 {
+    CObjectContrib *self = owner<CObjectContrib>(this);
     __try {
-        unsigned index = owner<CObjectContrib>(this)->contribution->index;
+        unsigned index = self->contribution->index;
         BTree<10, tagCOFF_SYM> *tree = g_103e6fe4;
         tagCOFF_SYM **slot;
         {

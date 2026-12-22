@@ -42,7 +42,19 @@ __declspec(noinline) int __thiscall PointsToAnalysis::TrackMultiDep(tagSYM *a, t
     return changed;
 }
 
-// @ 0x102371c0 open 98% layout: shrinkwrap off and 0,1,2,3,4,7,8,9,5,6 recover the ebx save and block order; the original also tests edx on the nonaggregate path before loading the bit index.
+// Marks b in a's set; true when it was not there yet.
+static __forceinline int TrackSingleDep(tagSYM *a, tagSYM *b)
+{
+    unsigned long bit = b->field_20;
+    if (SbvTestBit((tagBV *)a->field_40, bit))
+        return 0;
+    SbvSetBit((tagBV *)a->field_40, bit);
+    return 1;
+}
+
+// The two outer arms do the same when b is no aggregate; the compiler merges them and leaves the `test edx, edx`
+// of the inner condition behind, as the original has it.
+// @ 0x102371c0 exact
 int __thiscall PointsToAnalysis::TrackDep(tagSYM *a, tagSYM *b)
 {
     int result = 0;
@@ -51,14 +63,15 @@ int __thiscall PointsToAnalysis::TrackDep(tagSYM *a, tagSYM *b)
     if (base == 6 || base == 7)
         flag = 1;
     base = (b->bits >> 12) & 0x1f;
-    if ((base == 6 || base == 7) && flag) {
-        result = TrackMultiDep(a, b);
+    if (base == 6 || base == 7) {
+        if (flag)
+            result = TrackMultiDep(a, b);
+        else
+            result = TrackSingleDep(a, b);
+    } else if (flag) {
+        result = TrackSingleDep(a, b);
     } else {
-        unsigned long bit = b->field_20;
-        if (!SbvTestBit((tagBV *)a->field_40, bit)) {
-            SbvSetBit((tagBV *)a->field_40, bit);
-            result = 1;
-        }
+        result = TrackSingleDep(a, b);
     }
     return result;
 }

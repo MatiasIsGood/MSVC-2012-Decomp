@@ -29,7 +29,7 @@ void Tuple::Remove(Tuple *t, int)
     Free(t);
 }
 
-// @ 0x100b2bc0 open 84% layout: padding and label in esi recover the hot path, but the name allocation stays contiguous with LTCG
+// @ 0x100b2bc0 forced 0,1,8,10,12,13,9,2,5,7,6,11/3,4; frame align pad; reg _ref$1 edi
 void Tuple::RemoveLabel(Tuple *label)
 {
     tagSYMBOL *symbol = (tagSYMBOL *)label->indirectSym;

@@ -2,6 +2,9 @@
 // Decide which reloads can recompute their operands. After the decision,
 // clone the selected definitions and find stores for any remaining loads.
 #include <malloc.h>
+#include "accessors.h"
+
+CHECKED_READ(defs)
 
 class ValidateNoWorkerWrite;
 template<class T, class V> class AccessControlled {
@@ -94,7 +97,7 @@ unsigned NColUniqueReachingDef(tagNCOLLIFETIME *, tagNCOLLOAD *, unsigned *);
 void NColAddComponentUses(tagNCOLLIFETIME *, tagNCOLLOAD *, unsigned);
 void NColDetermineStores(tagNCOLLIFETIME *);
 
-// @ 0x10069ad0 open 94% frame: holding the initial region through the variable-size definition array adds a spill
+// @ 0x10069ad0 open 96% frame: holding the initial region through the variable-size definition array adds a spill
 void NColCalcFixupCodeForLifetime(tagNCOLLIFETIME *life)
 {
     tagBV *stores = BvAllocPbv(MP_8);
@@ -109,7 +112,7 @@ void NColCalcFixupCodeForLifetime(tagNCOLLIFETIME *life)
     if (!first)
         return;
 
-    if (tls_0.optimize && !FWvmSafe && !(life->flags & 8) && life->defs) {
+    if (tls_0.optimize && !FWvmSafe && !(life->flags & 8) && Read_defs(life)) {
         int recalc = 0;
         int reload = 0;
         int uncolored = 0;
@@ -119,8 +122,8 @@ void NColCalcFixupCodeForLifetime(tagNCOLLIFETIME *life)
             integer = 1;
         else
             integer = 0;
-        if (!life->defs->next) {
-            unsigned def = life->defs->position;
+        if (!Read_defs(life)->next) {
+            unsigned def = Read_defs(life)->position;
             if (NColCanRecalc(life, def) && !NColRecalcUsesExtraReg(life, def)) {
                 for (region = life->regions; region; region = region->next) {
                     for (tagNCOLLOAD *l = region->loads; l; l = l->next) {
@@ -137,7 +140,7 @@ void NColCalcFixupCodeForLifetime(tagNCOLLIFETIME *life)
             }
         } else {
             int count = 0;
-            for (tagNCOLTUPNUMLIST *d = life->defs; d; d = d->next)
+            for (tagNCOLTUPNUMLIST *d = Read_defs(life); d; d = d->next)
                 ++count;
             unsigned *defs = (unsigned *)_alloca((count + 1) * sizeof(unsigned));
             for (; region; region = region->next) {

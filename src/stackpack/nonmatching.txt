@@ -6,7 +6,6 @@
 100d3980  open  88% regalloc: 48 local bytes versus 52, and different loop registers in the grouped points-at scans
 100d4540  open  90% regalloc: 32 local bytes versus 40, with different spills across sparse merge and operand scans
 100e1b40  open  91% frame: 32 local bytes instead of 28, and the partition guard remains in the hot piece
-1017c6f0  open  89% regalloc: dropping the allocation receiver and aligning the frame still reloads edx after Contains
 1017c7c0  open  88% layout: profile operands, nested instruction lists and the final profile symbol are in a cold range
 101884a0  open  97% regalloc: partition index spills and array copies differ in the inner loop
 101e62c0  open  other: a two-pivot partition over a sorted color array with TLS state; not reproduced

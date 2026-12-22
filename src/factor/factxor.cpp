@@ -1,6 +1,10 @@
 // Two masks that complement each other (factor.obj). The operands of a sum, an or or an xor are (x & c) and (y & ~c):
 // their bits do not overlap, and the expression becomes ((x ^ y) & c) ^ y. A mask applied before a shift is first
 // pulled out through the shift, and pushed back down when nothing came of it.
+#include "accessors.h"
+
+CHECKED_READ(next)
+
 class TupleType {
 public:
     unsigned bits;                  // bits 12..16: the base type (2: unsigned integer)
@@ -145,7 +149,8 @@ int FactXor(Tuple *expr, Tuple *)
 // (z & m) << k becomes (z << k) & (m << k), and (z & m) >> k in an unsigned type (z >> k) & (m >> k): the shift
 // moves inside, the shifted mask (fitted to expr's type) outside. *mask gets m, for FactPushDownMask to undo it.
 // Returns 1 when it did.
-// @ 0x100af8f0 open 97% regalloc: the original loads inner->src into ebx and the constant into eax, moved to ebx after its next test (c2's own pick here is a full cover in ebx); with frame align pad and the block order 0,1,11,12,2,3,4,5,6,7,9,10,8 forced nothing else differs
+// The checked read of next keeps the step to the constant a value of its own (mov ebx, eax), as in the original.
+// @ 0x100af8f0 forced 0,1,11,12,2,3,4,5,6,7,9,10,8; frame align pad
 int FactPullMaskUp(Tuple *expr, __int64 *mask)
 {
     if (expr->opcode != OPSHL && (expr->opcode != OPSHR || (expr->type.bits & 0x1f000) != 0x2000))
@@ -154,8 +159,10 @@ int FactPullMaskUp(Tuple *expr, __int64 *mask)
     Tuple *count = inner->next;
     if (count->get_kind() != 7 || inner->opcode != OPAND)
         return 0;
-    Tuple *constant = inner->src->next;
-    if (constant->next || constant->get_kind() != 7)
+    if (inner->src->next->next)
+        return 0;
+    Tuple *constant = Read_next(inner->src);
+    if (constant->get_kind() != 7)
         return 0;
     *mask = constant->get_ival();
     Tuple::UnlinkSrc(expr, count);

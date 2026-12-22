@@ -1,6 +1,12 @@
 // CORSIG (CLR signature) helpers in lowerw.obj.
 #include "fleet/lowerw_s007.h"
 #include <string.h>
+#include "accessors.h"
+
+CHECKED_READ(field_34)
+CHECKED_READ(token_4d)
+
+CHECKED_READ(kind)
 
 unsigned char *__fastcall WvmCorsigGetNextElement(unsigned char *);
 extern "C" void *__fastcall WvmCorsigSkipCMod(unsigned char *);
@@ -53,7 +59,7 @@ tagCORSIG *__fastcall WvmGetAddrOfSig(tagCORSIG *sig, int flag)
     return (tagCORSIG *)out;
 }
 
-// @ 0x101f3070 open frame: the original has an EBP frame with a flag byte in it; plain source keeps the flag in a register
+// @ 0x101f3070 open 83% frame: the original has an EBP frame with a flag byte in it; plain source keeps the flag in a register
 tagCORSIG *__fastcall WvmGetCorsigFromSymbol(tagSYM *sym, unsigned char flag)
 {
     tagMOD *mod = (tagMOD *)sym->field_4;
@@ -62,9 +68,9 @@ tagCORSIG *__fastcall WvmGetCorsigFromSymbol(tagSYM *sym, unsigned char flag)
         sig = ModGetCorSig(mod);
         if (flag && !(sym->field_a & 0x40) && (sym->flags_20 & 0x1000000))
             sig = WvmGetAddrOfSig(sig, 1);
-    } else if (sym->field_34 == 1 && (sym->flags_20 & 0x200000)) {
+    } else if (Read_field_34(sym) == 1 && (sym->flags_20 & 0x200000)) {
         int token_type = (!(sym->field_a & 0x40) && !(sym->flags_20 & 0x1000000)) ? 0xf : 0x10;
-        sig = IMetaGetTypeSigFromToken(mod, sym->token_4d, 1, (CorElementType)token_type);
+        sig = IMetaGetTypeSigFromToken(mod, Read_token_4d(sym), 1, (CorElementType)token_type);
     }
     return sig;
 }
@@ -100,17 +106,17 @@ tagCORSIG *__fastcall WvmGetRetTypeFromFnptrSig(SigBlob *sig)
     return (tagCORSIG *)out;
 }
 
-// @ 0x101f2fe0 open frame: the original has an EBP frame with four callee-saved registers; plain source uses fewer
+// @ 0x101f2fe0 open 80% frame: the original has an EBP frame with four callee-saved registers; plain source uses fewer
 tagCORSIG *__fastcall WvmGetCorsigFromLeafTuple(Tuple *t)
 {
-    unsigned mask = 1u << t->kind;
+    unsigned mask = 1u << Read_kind(t);
     Tuple *src = t->src;
     void *src_sym = *(void **)((char *)src + 0x18);
     if ((mask & 6) && src_sym) {
         Tuple *v = *(Tuple **)((char *)src_sym + 0x30);
-        mask = 1u << v->kind;
+        mask = 1u << Read_kind(v);
         if (!(mask & 0x180)) {
-            int is_three = (v->kind == 3);
+            int is_three = (Read_kind(v) == 3);
             tagSYM *sym = *(tagSYM **)((char *)v->src + 0x24);
             tagCORSIG *sig = WvmGetCorsigFromSymbol(sym, (unsigned char)is_three);
             if (!sig) {

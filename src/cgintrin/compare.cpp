@@ -34,7 +34,7 @@ int CgiCanUseComparison(Tuple *instr, Tuple **comparison, Tuple **consumer, unsi
     return 1;
 }
 
-// @ 0x1014edc0 open 94% frame: swapping args and length restores the local slots but loop calls still pass length instead of an unused stack word
+// @ 0x1014edc0 forced 0,1,2,3,5,11,8,9,10,6,4,7; conv ?CgiMemcmpLoop@@YIPAVTuple@@PAV1@PAPAV1@HHH00@Z dead=3; conv ?CgiMemcmpLoopUnroll2@@YIPAVTuple@@PAV1@PAPAV1@HHH00@Z dead=3
 Tuple *CgiMemcmp(Tuple *instr, Tuple **args, int wide, int convert, int *changed)
 {
     int width = wide ? 2 : 1;
@@ -42,11 +42,10 @@ Tuple *CgiMemcmp(Tuple *instr, Tuple **args, int wide, int convert, int *changed
     Tuple *comparison, *consumer;
     switch (CgiBestMemcmpExpansionMethod(instr, args, width, convert, &length, &stride, &comparison, &consumer)) {
     case 0:
-        if (convert) {
+        if (convert)
             instr->intrinNum = wide ? 0x34d : 0xa5;
-            *changed = 1;
-            CgiBlockIntrinToCallRemoveExtraSources(instr);
-        }
+        *changed = 1;
+        CgiBlockIntrinToCallRemoveExtraSources(instr);
         return CgiChangeToCall(instr);
     case 1:
         return CgiMemcmpReturnZero(instr);

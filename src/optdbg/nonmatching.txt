@@ -24,5 +24,4 @@
 101dcb40  open  -
 101dcbf0  open  -
 101dce40  open  -
-101dcf00  open  100% regalloc: only the final or and store differ; the build combines into ax instead of dx. swap 13 changes how the reserved bits are masked.
 101dcf90  open  -

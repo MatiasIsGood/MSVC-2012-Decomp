@@ -1,6 +1,9 @@
 // build: /GS /Oy
 // Rebuild a floating-point constant load as an integer move, folding a matching use.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(dst)
 
 union tagYMMVALTYPE {
     unsigned words[8];
@@ -43,7 +46,7 @@ static __forceinline unsigned char Kind(Tuple *t)
     return t->kind;
 }
 
-// @ 0x1016ad10 open 84% frame: 0x38 vs 0x34 aligned frame, next cursor spilled and use target check kept inline
+// @ 0x1016ad10 open 86% frame: 0x38 vs 0x34 aligned frame, next cursor spilled and use target check kept inline
 void __fastcall GrgAvoidFpConstantLoads(tagFUNC *fn)
 {
     Tuple *end = fn->blocks->last->end;
@@ -56,12 +59,12 @@ void __fastcall GrgAvoidFpConstantLoads(tagFUNC *fn)
             continue;
 
         Tuple *target;
-        if (Kind(t->dst) == KIND_REG) {
+        if (Kind(Read_dst(t)) == KIND_REG) {
             PerThread *tls = &tls_0.state;
-            if (!tls->field_dd28 || !((1u << (Kind(t->dst) & 31)) & 6) || !t->dst->sym->definition)
+            if (!tls->field_dd28 || !((1u << (Kind(Read_dst(t)) & 31)) & 6) || !Read_dst(t)->sym->definition)
                 continue;
             use = Tuple::FindUse(t, &target);
-            if (!use || use->opcode != 0x159 || Kind(use->dst) == KIND_REG)
+            if (!use || use->opcode != 0x159 || Kind(Read_dst(use)) == KIND_REG)
                 continue;
         }
         Tuple *constant = Tuple::MakeIntConst(g_103e7938, value.words[0]);
@@ -69,11 +72,11 @@ void __fastcall GrgAvoidFpConstantLoads(tagFUNC *fn)
             target = use;
         else
             target = t;
-        Tuple *move = Tuple::MakeUnary(0x13b, g_103e7938, target->dst, constant,
+        Tuple *move = Tuple::MakeUnary(0x13b, g_103e7938, Read_dst(target), constant,
                                        Tuple::InsertBefore, target);
-        if (Kind(move->dst) == 2)
-            move->dst->sym = SymMakeEquiv(move->dst->sym, g_103e7938, 0, 0);
-        move->dst->type = g_103e7938;
+        if (Kind(Read_dst(move)) == 2)
+            Read_dst(move)->sym = SymMakeEquiv(Read_dst(move)->sym, g_103e7938, 0, 0);
+        Read_dst(move)->type = g_103e7938;
         move->line = target->line;
         Tuple::Remove(t, 0);
         if (use)
