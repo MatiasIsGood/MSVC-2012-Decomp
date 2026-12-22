@@ -272,7 +272,7 @@ unsigned char IMetaMapGuidToChksum(_GUID *p)
 struct IMDInternalImport {
     virtual void vf0() = 0;
     virtual void vf1() = 0;
-    virtual void vf2() = 0;
+    virtual void __stdcall Release() = 0;
     virtual void vf3() = 0;
     virtual void vf4() = 0;
     virtual void vf5() = 0;
@@ -337,7 +337,7 @@ class CStream;
 struct MetadataEmit {
     virtual void vf0() = 0;
     virtual void vf1() = 0;
-    virtual void vf2() = 0;
+    virtual void __stdcall Release() = 0;
     virtual void vf3() = 0;
     virtual void vf4() = 0;
     virtual int __stdcall SaveToStream(CStream *, unsigned long) = 0;
@@ -468,6 +468,23 @@ public:
     CStream() : refs(1) {}
 };
 unsigned long CoffWriteMeta(unsigned char *, unsigned long);
+
+__declspec(noreturn) void __cdecl fatal(int, ...);
+
+// @ 0x100f1fa0 forced 0,1,3,5,7,2,4/6
+void __fastcall IMetaWrite(tagCILMETASCOPE *scope)
+{
+    CStream *stream = new CStream;
+    if (!stream)
+        fatal(2);
+    stream->write = CoffWriteMeta;
+    if (scope->p1c->SaveToStream(stream, 0) < 0) {
+        __declspec(noreturn) void assert(const unsigned short *, int);
+        assert(L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\imeta.cpp", 0x1fe);
+    }
+    scope->p18->Release();
+    scope->p1c->Release();
+}
 
 // @ 0x101ef360 exact
 void IMetaEmit(tagCILMETASCOPE *scope, unsigned long (__fastcall *fn)(unsigned char *, unsigned long))
