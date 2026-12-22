@@ -44,9 +44,22 @@ jobs:
           persist-credentials: false
 
       - name: Fetch the pull request's commits
+        env:
+          WANT: ${{ github.event.pull_request.head.sha }}        # empty when started by hand
         run: |
           case "$PR" in ''|*[!0-9]*) echo "not a pull request number"; exit 1;; esac
-          git fetch -q origin "+refs/pull/$PR/head:refs/remotes/pr/head"
+          # GitHub may update this reference some seconds after it starts the check: before that it is missing, or still
+          # names the commit before, and the check would judge the wrong one
+          got=
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            if git fetch -q origin "+refs/pull/$PR/head:refs/remotes/pr/head"; then
+              got=$(git rev-parse refs/remotes/pr/head)
+              if [ -z "$WANT" ] || [ "$got" = "$WANT" ]; then break; fi
+            fi
+            echo "waiting for ${WANT:-the reference}, there is ${got:-none}"; got=; sleep 5
+          done
+          [ -n "$got" ] || { echo "the pull request's commit did not appear"; exit 1; }
+          echo "checking $got"
           echo "BASE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: What matches on main
