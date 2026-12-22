@@ -1,5 +1,12 @@
 // Remaining mdmisc lowering routines, reconstructed from their disassembly.
 #include "internal.h"
+#include "accessors.h"
+
+CHECKED_READ(src)
+
+CHECKED_READ(kind)
+
+CHECKED_READ(opcode)
 
 struct tagSYMBOL;
 struct tagFUNC { char pad[8]; };
@@ -107,7 +114,7 @@ void __fastcall MdmRegArgInfoClear()
     }
 }
 
-// @ 0x1011b7e0 open regalloc: the 64-bit displacement test and the many early exits use different registers
+// @ 0x1011b7e0 open 56% regalloc: the 64-bit displacement test and the many early exits use different registers
 long __fastcall MdAdjustBranchLength(Tuple **pp, long bias, unsigned char c, long delta, tagSYMBOL *sym)
 {
     Tuple *t = *pp;
@@ -122,16 +129,16 @@ long __fastcall MdAdjustBranchLength(Tuple **pp, long bias, unsigned char c, lon
     if (*(unsigned char *)((char *)b + 0x24) != c) {
         disp += (int)delta - bias;
         if (delta) {
-            if (b->opcode != (unsigned)delta)
+            if (Read_opcode(b) != (unsigned)delta)
                 return 0;
             if (disp > 0x7f || disp < -0x80)
                 return -1;
             return 0;
         }
     }
-    if (t->opcode == 0xff)
+    if (Read_opcode(t) == 0xff)
         return 0;
-    if (t->opcode == 0x100) {
+    if (Read_opcode(t) == 0x100) {
         t->opcode = MapOpcode(0x145);
         t->field_24 = csize(t);
         return (int)t->field_24 - c;
@@ -169,7 +176,7 @@ void __fastcall MdmEnsureFuncHotPatchable(tagFUNC *func)
     }
 }
 
-// @ 0x101046e0 open layout: the cold repair path and the 0x59f search were moved away by the profile
+// @ 0x101046e0 open 56% layout: the cold repair path and the 0x59f search were moved away by the profile
 void __fastcall MdmEnsureNotIllegalEnd(tagFUNC *func)
 {
     Tuple *t = *(Tuple **)((char *)func + 8);
@@ -181,7 +188,7 @@ void __fastcall MdmEnsureNotIllegalEnd(tagFUNC *func)
         return;
     }
     Tuple *p = FindPrevInstrBB(found);
-    if (!p || p->kind != 0xe)
+    if (!p || Read_kind(p) != 0xe)
         return;
     Tuple *c = Tuple::MakeIntConst(*(TupleType *)&g_103fa80c, 3);
     Tuple *u = Tuple::MakeUnaryNoDst(0xfb, *(TupleType *)&g_103fa814, c, Tuple::InsertBefore, found);
@@ -214,10 +221,10 @@ Tuple *__fastcall MdmGenRegRestore(tagFUNC *func, int reg, Tuple *where)
 
 int __fastcall MdmDataAlignment(tagSYMBOL *sym);
 
-// @ 0x10141850 open schedule: the 64-bit range test and the reg-class checks use different branch shapes
+// @ 0x10141850 open 64% schedule: the 64-bit range test and the reg-class checks use different branch shapes
 int __fastcall MdmCanShortenLoadImmedWithReg(Tuple *t, Tuple *other, tagSYM *sym)
 {
-    __int64 a = *(int *)((char *)t->src + 0x28) + ((__int64)*(int *)((char *)t->src + 0x2c) << 32);
+    __int64 a = *(int *)((char *)Read_src(t) + 0x28) + ((__int64)*(int *)((char *)Read_src(t) + 0x2c) << 32);
     __int64 b = *(int *)((char *)other + 0x28) + ((__int64)*(int *)((char *)other + 0x2c) << 32);
     __int64 d = a - b + 0x80;
     if ((unsigned)(d >> 32) > 0 || (unsigned)d > 0xff)
@@ -229,7 +236,7 @@ int __fastcall MdmCanShortenLoadImmedWithReg(Tuple *t, Tuple *other, tagSYM *sym
     int c = 0;
     if (*(int *)((char *)*(Tuple **)((char *)sym + 0xc) + 0x20) < 9)
         c = 1;
-    if (*(int *)((char *)*(Tuple **)((char *)dst->src + 0xc) + 0x20) >= 9)
+    if (*(int *)((char *)*(Tuple **)((char *)Read_src(dst) + 0xc) + 0x20) >= 9)
         c = 0;
     if ((unsigned)d < 0x80)
         return 2 - c;

@@ -1,4 +1,8 @@
 // Comparing two nodes by their dynamic instruction counts.
+#include "accessors.h"
+
+CHECKED_READ(field_64)
+
 #pragma pack(push, 1)
 struct PGDInfo {
     char field_0[0x5c];
@@ -19,7 +23,7 @@ struct NodeRef {
     tagSymbol *sym;
 };
 
-// @ 0x102174b0 open other: the original's three-way comparisons use `sbb eax,eax / neg eax` for the field_6c tie-break; the build uses `setle al / dec eax` and orders its early returns differently
+// @ 0x102174b0 open 81% other: the original's three-way comparisons use `sbb eax,eax / neg eax` for the field_6c tie-break; the build uses `setle al / dec eax` and orders its early returns differently
 int __cdecl FCmpNodeDynInstr(const void *ap, const void *bp)
 {
     const NodeRef *a = (const NodeRef *)ap, *b = (const NodeRef *)bp;
@@ -35,9 +39,9 @@ int __cdecl FCmpNodeDynInstr(const void *ap, const void *bp)
         return -1;
     if (alo < pb->countLo)
         return 1;
-    if (pa->field_64 < pb->field_64)
+    if (Read_field_64(pa) < Read_field_64(pb))
         return 1;
-    if (pa->field_64 > pb->field_64)
+    if (Read_field_64(pa) > Read_field_64(pb))
         return -1;
     int d = pa->field_6c - pb->field_6c;
     return d > 0 ? -1 : 0;

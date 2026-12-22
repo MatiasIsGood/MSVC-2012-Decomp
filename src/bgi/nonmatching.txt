@@ -35,7 +35,7 @@
 101c6680  open  other: needs the local colouring walk
 101c6890  open  regalloc: the compiler puts the atomic counter in ecx and defers saving esi/edi past the early exit; the original keeps it in esi and saves both in the prologue
 101c6950  open  other: needs the global initializer list walk
-101c6ae0  open  -
+101c6ae0  open  84%
 101c6b60  open  regalloc: the original loads g_10027f28 with a plain mov after pushing the alignment and swaps edx/ecx around the calls; the build loads it as a dword out of a zeroed base and keeps the pointer in edi across both calls
 101c6bb0  open  other: the original copies the name with strcpy_s into getmem memory and computes an 8-byte-aligned symbol size from a4; the build passes the name directly to newnametabwithname
 101c6d00  open  other: the original calls strncmp through the import thunk (needs // build: ltcg) which the plain build does not; and it uses xor/inc for the success return instead of neg/sbb/neg

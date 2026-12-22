@@ -18,7 +18,7 @@ static __forceinline decltype(tls_850) &State_850()
     return *(decltype(tls_850) *)(state + 0x848);
 }
 
-// @ 0x1004f480 open 80% other: whole body; original places the non-float branch first
+// @ 0x1004f480 forced 0,2,3,1; reg _state$1 eax
 int __fastcall MscGetMaximumVectorSize(int isFloat)
 {
     if (isFloat)

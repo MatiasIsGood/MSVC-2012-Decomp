@@ -8,6 +8,12 @@
 #include "mdmiscw.h"
 #include <string.h>
 #include <malloc.h>
+#include "accessors.h"
+
+CHECKED_READ(field_1c)
+CHECKED_READ(field_14)
+
+CHECKED_READ(line)
 
 // Helpers in other object files, declared with their public names from
 // data/functions.csv so that the addresses in the comparison resolve.
@@ -127,7 +133,7 @@ static inline int ld(void *p, unsigned off) { return *(int *)((char *)p + off); 
 static inline void st(void *p, unsigned off, int v) { *(int *)((char *)p + off) = v; }
 static inline unsigned char ldb(void *p, unsigned off) { return *(unsigned char *)((char *)p + off); }
 
-// @ 0x101f74e0 open
+// @ 0x101f74e0 open 75%
 // regalloc: the `(1 << kind) & 6` switch test and the ESP-aligned frame are not reproduced.
 void WvmGetRelatedDefs(tagSYM *sym, tagBV *bv, Tuple *arg)
 {
@@ -141,7 +147,7 @@ void WvmGetRelatedDefs(tagSYM *sym, tagBV *bv, Tuple *arg)
         MdTuple *p = (MdTuple *)ld(s, 0x24);
         if (!p || !p->prev)
             continue;
-        if ((s->field_1c & 0x80) && t->opcode == 0x114) {
+        if ((Read_field_1c(s) & 0x80) && t->opcode == 0x114) {
             WvmGetRelatedDefs(sym, bv, (Tuple *)p->prev);
             continue;
         }
@@ -149,7 +155,7 @@ void WvmGetRelatedDefs(tagSYM *sym, tagBV *bv, Tuple *arg)
             continue;
         MdTuple *d = s->prev;
         if (d) {
-            unsigned bit = (unsigned)d->field_14 >> 2;
+            unsigned bit = (unsigned)Read_field_14(d) >> 2;
             if (SbvTestBit(bv, bit))
                 continue;
             tagBV *lifetime = WvmGetDefLifetime(sym, bit);
@@ -207,7 +213,7 @@ int WvmCanInlineEntry(tagSYMBOL *a, tagSYMBOL *b)
     return 1;
 }
 
-// @ 0x101f9470 open
+// @ 0x101f9470 open 68%
 // regalloc: the type-bit tests and the TLS write are not reproduced.
 void WvmUndoRecalcs(tagFUNC *fn)
 {
@@ -231,9 +237,9 @@ void WvmUndoRecalcs(tagFUNC *fn)
         return;
     tagWVMUNDOINFO *info = (tagWVMUNDOINFO *)WvmUndoGetUndoInfo(d, p);
     if (info->size >= 2 && (info->flags & 1) == 0 && info->field_14 != info->field_18) {
-        tls_dcbc = (unsigned short)s->line;
-        if (s->line)
-            tls_dcb0 = (unsigned)s->line + (unsigned long)fn->field_48;
+        tls_dcbc = (unsigned short)Read_line(s);
+        if (Read_line(s))
+            tls_dcb0 = (unsigned)Read_line(s) + (unsigned long)fn->field_48;
         WvmUndoAttemptUndo((tagSYM *)d, (Tuple *)d, info, 1);
     }
 }

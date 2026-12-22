@@ -6,4 +6,4 @@
 1004e1d0  open  other: the recursive walk and its compatibility checks come out in a different order here.
 1019b5d0  open  layout: the rare floating-point test was moved to the cold area in the original.
 101a45b0  open  other: the bit-assignment rewrite uses a different register and block order here.
-101ac3d0  open  layout: the rare volatile block was moved to the cold area in the original; this build keeps it inline.
+101ac3d0  open  89% layout: the rare volatile block was moved to the cold area in the original; this build keeps it inline.

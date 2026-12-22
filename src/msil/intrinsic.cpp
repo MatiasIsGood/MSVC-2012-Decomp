@@ -37,7 +37,7 @@ Tuple *__fastcall MSILSizeof(Tuple *t, Tuple *a, Tuple *where)
     return result;
 }
 
-// @ 0x101feae0 open
+// @ 0x101feae0 forced reg s20 ecx; reg t205 eax
 // regalloc: only the choice of ebx/esi/edi for the three live temporaries differs.
 Tuple *__fastcall MSILLoadLen(Tuple *t, Tuple *where)
 {

@@ -1,5 +1,8 @@
 // Whether two tuples interfere over their whole range.
 #include "internal.h"
+#include "accessors.h"
+
+CHECKED_READ(field_24)
 
 extern __declspec(thread) int tls_index;
 extern __declspec(thread) void *tls_ec2c;      // lowest indirect descriptor
@@ -17,7 +20,7 @@ struct IndirInfo {
 int __fastcall ItfSymsTotalInterf(tagSYM *, tagSYM *);
 int __fastcall IndirCompleteOverlap(Tuple *, Tuple *);
 
-// @ 0x100e49e0 open 87% regalloc: the original's interval check ends with cmp/jl to the shared return-0 block and a separate xor/inc/jmp for true; this build merges the final result with setge, and spills where differently
+// @ 0x100e49e0 open 89% regalloc: the original's interval check ends with cmp/jl to the shared return-0 block and a separate xor/inc/jmp for true; this build merges the final result with setge, and spills where differently
 int __fastcall ItfTotalInterf(Tuple *a, Tuple *b)
 {
     if (a == b)
@@ -36,7 +39,7 @@ int __fastcall ItfTotalInterf(Tuple *a, Tuple *b)
             int v = pb->field_28;
             if (pa->field_28 > v)
                 return 0;
-            if (pa->field_24 + pa->field_28 >= pb->field_24 + v)
+            if (Read_field_24(pa) + pa->field_28 >= Read_field_24(pb) + v)
                 return 1;
             return 0;
         }

@@ -1,5 +1,8 @@
 // Remaining buffer-overflow instrumentation helpers.
 #include "fleet/bgi_s029.h"
+#include "accessors.h"
+
+CHECKED_READ(b40)
 
 // @ 0x101c9780 open frame: the original stores the line at tls+0xdcbc and tls+0xdcb0 with 4-byte-displaced TLS accesses; the build uses tls_dcb0[0] and tls_dcb0[3] with shorter offsets, giving a one-byte difference in the TLS access encoding
 void __fastcall WrapFunctionCall(tagFUNC *fn, Tuple *t, Tuple *src, char *name)
@@ -14,7 +17,7 @@ void __fastcall WrapFunctionCall(tagFUNC *fn, Tuple *t, Tuple *src, char *name)
     ReplaceSrc(t, src, code);
 }
 
-// @ 0x101c6ae0 open
+// @ 0x101c6ae0 open 84%
 tagSYMBOL *__fastcall CreateGuardSymbol(tagFUNC *fn, char *name, unsigned int a3, int a4)
 {
     tagSYMBOL *sym = newnametabwithname(name, (struct tagSYMTAB *)*(void **)((char *)fn + 0x18), 0, 1, 0, (enum tagMEMPOOL)0, 0, 0, 1, 6, 0);
@@ -29,7 +32,7 @@ tagSYMBOL *__fastcall CreateGuardSymbol(tagFUNC *fn, char *name, unsigned int a3
     unsigned y = a3 >> 1;
     unsigned bl = 0;
     if (y) { bl = 1; y >>= 1; if (!y) bl++; }
-    unsigned char al = sym->b40 & 0xf | (bl << 4);
+    unsigned char al = Read_b40(sym) & 0xf | (bl << 4);
     sym->b40 = al;
     return sym;
 }

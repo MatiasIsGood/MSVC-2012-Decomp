@@ -1,6 +1,10 @@
 // build: /Oi
 #include "tuple.h"
 #include <string.h>
+#include "accessors.h"
+
+CHECKED_READ(head)
+
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -52,7 +56,7 @@ Tuple *RdrTupStackPop(tagTUPSTACK **stack)
     return list;
 }
 
-// @ 0x10113480 forced 0,1,2,3,4,5,6,8,9,7; frame align pad; spill t189; reg t184 edx; reg t186 ecx
+// @ 0x10113480 forced 0,1,2,3,4,5,6,8,9,7; frame align pad; reg t203 ecx
 void RdrInsertPrelist(tagTUPSTACK *stack)
 {
     Tuple *head = Tuple::MakeBlock();
@@ -64,12 +68,12 @@ void RdrInsertPrelist(tagTUPSTACK *stack)
         RdrFreeTupStack(p);
     }
     if (head->next) {
-        if (stack->head->next)
-            Tuple::InsertListAfter(tail, stack->head->next, 0);
+        if (Read_head(stack)->next)
+            Tuple::InsertListAfter(tail, Read_head(stack)->next, 0);
         else
             stack->tail = tail;
-        stack->head->next = head->next;
-        stack->head->next->prev = 0;
+        Read_head(stack)->next = head->next;
+        Read_head(stack)->next->prev = 0;
     }
     stack->prelist = 0;
     Tuple::Free(head);

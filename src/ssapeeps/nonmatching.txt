@@ -1,10 +1,10 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100755c0  open  layout: the profiled build moves the register-class comparisons into a cold block at 0x102ceea0; ours keeps them inline
+100755c0  open  60% layout: the profiled build moves the register-class comparisons into a cold block at 0x102ceea0; ours keeps them inline
 10076110  open  layout: the profiled build moves the two opcode cases into cold blocks; ours evaluates them in line
 10081a60  open  layout: the profiled build moves the exit and the second worklist into cold blocks at 0x102cee65; ours keeps the loops in line
 10081ba0  open  layout: the profiled build puts the kind-2 path in a cold block; ours evaluates it inline
 10081c60  open  layout: the profiled build moves the leaf-kind switches into cold blocks; ours keeps them inline
-1013f7e0  open  other: the original's two TLS tables and shared cold return need whole-program knowledge of the callees
+1013f7e0  open  74% other: the original's two TLS tables and shared cold return need whole-program knowledge of the callees
 1018b170  open  layout: the profiled build moves the condition-code rewrite into a cold block at 0x102ceb72 behind a jump table; ours keeps it in line
 10196500  open  layout: the profiled build moves the kind-2 and register-class paths into cold blocks; ours falls through
 1019a0e0  open  layout: the profiled build moves the rewrite decision into a cold block; our branches fall through differently

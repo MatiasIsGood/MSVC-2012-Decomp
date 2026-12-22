@@ -2,6 +2,9 @@
 // build: /Oi
 #include <intrin.h>
 #include "globopt.h"
+#include "accessors.h"
+
+CHECKED_READ(field_20)
 
 extern void SymSetSyDef(tagSYM *sym, Tuple *t);
 
@@ -41,14 +44,14 @@ Tuple *GoptFoldByteSwap(Tuple *t)
     return 0;
 }
 
-// @ 0x101c34e0 open other: the build spills the source operand and computes the wide-string length with a different loop shape
+// @ 0x101c34e0 open 90% other: the build spills the source operand and computes the wide-string length with a different loop shape
 Tuple *GoptFoldConstantWcslen(Tuple *t)
 {
     Tuple *p = (Tuple *)t->src->field_24;
     tagSYM *sym2 = (tagSYM *)p->prev->src->field_24;
     tagWcstr *cs = (tagWcstr *)sym2->field_c;
     tagSYMBOL *sym = (tagSYMBOL *)cs->field_4;
-    if (!(sym->field_20 & 0x480) || !SsrIsInConst(sym))
+    if (!(Read_field_20(sym) & 0x480) || !SsrIsInConst(sym))
         return t;
     tagWcstr *wc = (tagWcstr *)sym->field_37;
     tagWcsData *d = (tagWcsData *)wc->field_4;

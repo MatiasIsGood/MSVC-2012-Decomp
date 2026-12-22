@@ -1,4 +1,8 @@
 // Cache the transitive initializer references under the symbol-table lock.
+#include "accessors.h"
+
+CHECKED_READ(kind)
+
 class rwlock {
 public:
     void AcquireExclusive();
@@ -44,7 +48,7 @@ tagSYM *__fastcall SSGetBESym(tagSYMBOL *sym);
 unsigned char __fastcall SbvTestAndSetBit(tagBV *bv, unsigned long bit);
 void __fastcall SbvOr(tagBV *dst, tagBV *src);
 
-// @ 0x1012d2d0 open 88% regalloc: saved lock and symbol, traversal order and cold recursive union
+// @ 0x1012d2d0 open 90% regalloc: saved lock and symbol, traversal order and cold recursive union
 tagBV *__fastcall ItfGetInitValues(tagSYMBOL *sym)
 {
     rwlock *lock = global_symtab_lock;
@@ -53,13 +57,13 @@ tagBV *__fastcall ItfGetInitValues(tagSYMBOL *sym)
     if (!bv) {
         bv = ItfInsertInitValueRec(sym);
         InitNode *node = sym->values;
-        if (node && node->kind == 0) {
+        if (node && Read_kind(node) == 0) {
             while ((node = node->next) != 0) {
-                if (node->kind != 2)
+                if (Read_kind(node) != 2)
                     continue;
                 State *state = &tls_0.state;
                 tagSYMBOL *found = SsrInitSymLookup(state->func, sym, node->id);
-                if (found->kind == 1 && !SbvTestAndSetBit(bv, found->bit) &&
+                if (Read_kind(found) == 1 && !SbvTestAndSetBit(bv, found->bit) &&
                     (found->flags & 0x80) && SSGetBESym(found) && (SSGetBESym(found)->flags & 0x80))
                     SbvOr(bv, ItfGetInitValues(found));
             }

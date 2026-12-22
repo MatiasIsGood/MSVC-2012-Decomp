@@ -193,6 +193,9 @@ The check compares mangled names, so a callee declared with other types is a dif
   - Why: `GoptSingleUseCopyProp` folds the inlined accessors' results into their uses, after which equal reads are
     merged. An `__assume` makes it keep the results before it, so the reads hang on different variables and stay apart
     (c2scope, `docs/c2/loadcse.md` section 9: changing the opcode it tests for merged them again).
+  - `src/include/accessors.h` writes them: `CHECKED_READ(sym)` defines `Read_sym(p)`. The accessor has to return the field;
+    an inline function that only checks the pointer and returns it changes nothing. Tried on 1,200 open functions (every
+    field a function reads, one at a time, then together), it brought 200 closer, 122 of them by 2 points or more.
   - `volatile` gives the reads too, but in `LgoEvaluateZero`'s hot blocks the profile has put the `<= 0x7f` test before
     the `>= 0x70` one, which a compiler may not do with volatile reads.
 

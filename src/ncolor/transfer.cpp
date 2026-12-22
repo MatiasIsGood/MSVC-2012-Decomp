@@ -1,4 +1,8 @@
 // Transfer spill code, the copies inserted at block boundaries.
+#include "accessors.h"
+
+CHECKED_READ(first)
+
 enum tagMEMPOOL { MP_DEFAULT = 0 };
 struct tagFUNC;
 struct tagBLOCK;
@@ -109,7 +113,7 @@ unsigned char NColMdRequiresSingleSuccAirlock(tagSYM *, tagBLOCK *);
 tagBLOCK *FgInsertAirlockBlock(tagFUNC *, tagARC *, tagBLOCK *, tagBLOCK *);
 
 // Move the original sequence down the first edge needing it, copying it for further edges.
-// @ 0x10220fd0 open 93% frame: the compiler reserves 0x28 rather than 0x2c bytes and keeps the transfer pointer in edi instead of esi
+// @ 0x10220fd0 open 96% frame: the compiler reserves 0x28 rather than 0x2c bytes and keeps the transfer pointer in edi instead of esi
 void NColAdjustTransferSpills(tagFUNC *func)
 {
     tagNCOLTRANSFERSPILL *list = NColBuildTransferSpillCodeList();
@@ -120,7 +124,7 @@ void NColAdjustTransferSpills(tagFUNC *func)
             continue;
         tagSYM *reg = p->reg;
         tagNCOLTRANSFERSPILL *spill = NColGetTransferSpillCode(list, tls_0.blocks[pos]);
-        Tuple *first = spill->first;
+        Tuple *first = Read_first(spill);
         Tuple *last = spill->last;
         while (!last->dst || last->dst->kind != KIND_REG || last->dst->reg != reg)
             last = last->prev;
@@ -129,7 +133,7 @@ void NColAdjustTransferSpills(tagFUNC *func)
             prev = prev->prev;
         if (prev)
             first = prev->next;
-        if (first == spill->first)
+        if (first == Read_first(spill))
             spill->first = last->next;
         if (last == spill->last)
             spill->last = first->prev;
@@ -152,7 +156,7 @@ void NColAdjustTransferSpills(tagFUNC *func)
             if ((!from->succ || from->succ->next || NColMdRequiresSingleSuccAirlock(reg, from)) &&
                 (!to->pred || to->pred->nextPred))
                 to = FgInsertAirlockBlock(func, arc, from, to);
-            Tuple *where = to->first->next;
+            Tuple *where = Read_first(to)->next;
             if (where->kind == KIND_LABEL)
                 where = where->next;
             if (moved) {

@@ -21,7 +21,7 @@
 10088700  open  other: needs TLS state and the profiled block order
 10088870  open  other: the loop over blocks and the two helper calls are present, but the TLS flag and block order differ
 100888f0  open  layout: the build shares the linear/side-effect tests the original duplicates in a cold block
-100889c0  open  layout: the prologue register and TLS form differ, and the dispatch blocks are cold
+100889c0  open  73% layout: the prologue register and TLS form differ, and the dispatch blocks are cold
 10088a90  open  other: the reduction discovery loop is reproduced; the counter and block placement differ
 100896a0  open  other: the dispatch and the two helper calls are reproduced; the cold block is inline here
 10089730  open  regalloc: the build swaps the 0xfff mask and the constant 8 between esi and edx, emits a branchless sbb/neg for the final comparison, and returns the first three opcodes through a rotated test
@@ -35,7 +35,7 @@
 1009b6f0  open  42% frame: ftail L25#1 off and layout 0,1,2,4,6,3,5 recover both zero returns but esi is saved before the guards and popped on the early exit too
 101728a0  open  other: the guard/peel helper-call sequence and its cold blocks are not reproduced
 10172e90  open  other: the copy chain, SSA list walks and frame shape are
-101730e0  open  other: profile-moved cold blocks plus idiv-by-64 (build emits shift strength reduction) and an early push edi; candidate scan and SduRemoveTree paths are complete
+101730e0  open  89% other: profile-moved cold blocks plus idiv-by-64 (build emits shift strength reduction) and an early push edi; candidate scan and SduRemoveTree paths are complete
 101731a0  open  other: both secondary-IV chains are walked, but the prologue and block order differ
 10173250  open  layout: the build shares the two CopyUniqueList paths and reserves the wrong frame
 10173320  open  other: the tuple-construction sequence and its cold blocks
@@ -57,7 +57,7 @@
 101adfd0  open  regalloc: the instructions match, but the original reserves 12 bytes of frame and keeps b in edi
 101b1860  open  other: the TLS tables are cleared and the expression parsed, but the exact stores differ
 101b18f0  open  92% regalloc: t in edi and layout 0,1,2,3,4,33,34,5/6 through 32 recover the hot switch; the cold shift seed stays in ebx and the byte test excludes esi
-101b1930  open  regalloc: original keeps the constant one in ebx across the calls; this build keeps it in edx and rematerialises it, with a frame and different instruction scheduling
+101b1930  open  88% regalloc: original keeps the constant one in ebx across the calls; this build keeps it in edx and rematerialises it, with a frame and different instruction scheduling
 101d1c90  open  other: not attempted yet
 101d1d30  open  other: not attempted yet
 101d1dd0  open  other: not attempted yet

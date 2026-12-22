@@ -4,17 +4,16 @@
 1014edc0  open  94% frame: swapping args and length restores the local slots but loop calls still pass length instead of an unused stack word
 10150d30  open  98% layout: with counts entry=1000 bi@13.0=0:0:0 bi@33.0=0:0:0 bi@45.0=0:0:0 fill and speed off it is layout (the loops stay top-tested as in the profiled original), but no order proves it: c2 puts the second loop's blocks into two or three dead-code pieces where the original has one cold piece, and keeps a lone jmp to the return; the plain build rotates the loops and keeps 0x510 in edi. The second `return 0` is needed: written as one `if (kind == KIND_REG) { ... }` c2 saves ebx and edi before the kind test
 101ac950  open  59% other: whole body; original keeps two separate comparisons for 0xb6a..0xb73 instead of unsigned range fold
-101af070  open  93% regalloc: keeps t in esi across the fill check instead of keeping it in ecx
 10240e50  open  other: 32 KB static data initializer; not attempted
 10248dc0  open  other: the compiler clears the flags byte of the symbol differently
 10248e20  open  regalloc: `this` in ecx in the original; the build spills it into a callee-saved register.
 10248fb0  open  other: 747-byte expansion; requires the original's instruction selection
 102492a0  open  regalloc: the original keeps the opcode in a different register across the call
 10249320  open  type: the unsigned immediate needs the original's register assignment; const by-value type differences remain.
-10249400  open  82% regalloc: whole body (648B vs 635B); every call, flag, offset, and SymExtractOpcode lookup matches; only ebx/esi/edi register choices and TLS add edx,8 struct offset differ
+10249400  open  86% regalloc: whole body (648B vs 635B); every call, flag, offset, and SymExtractOpcode lookup matches; only ebx/esi/edi register choices and TLS add edx,8 struct offset differ
 10249690  open  other: the CRC32 expansion chain needs exact helper call order; the build schedules it differently.
 10249770  open  other: 620-byte expansion; requires the original's instruction scheduling
-102499e0  open  other: the compiler computes the constant with sete/and instead of sbb/neg
+102499e0  open  71% other: the compiler computes the constant with sete/and instead of sbb/neg
 10249a60  open  other: the compiler emits setcc instead of sbb/neg
 10249af0  open  regalloc: the bswap expansion uses `esi` for self in the original; the build uses `edi`.
 10249ba0  open  other: the compiler emits the immediate with a different instruction
@@ -59,7 +58,7 @@
 1024e010  open  other: the compiler reuses a register for the physical register number and the tuple
 1024e0a0  open  other: large intrinsic expansion; the build spills ecx/edx in the prologue and sets up the
 1024e1f0  open  regalloc: the build chooses a different register for the result across the ReadEflags chain.
-1024e2f0  open  other: the compiler computes the register number with sbb/neg instead of a branch
+1024e2f0  open  70% other: the compiler computes the register number with sbb/neg instead of a branch
 1024e360  open  regalloc: the build picks different registers for the GS-index and Tuple pointer.
 1024e660  open  other: 409-byte expansion; TLS base computation and temporaries differ
 1024e800  open  other: 770-byte expansion; requires the original's register allocation
@@ -80,7 +79,7 @@
 1024fd10  open  type: the first Tuple* is `const`, which changes the mangled name; address-based name used.
 1024fdd0  open  regalloc: the original keeps the argument array in edi across the loop
 1024fe30  open  regalloc: the build picks different registers for the WriteEflags operands.
-1024ff40  open  regalloc: the original computes the opcode with a branch and keeps the register in edi
+1024ff40  open  62% regalloc: the original computes the opcode with a branch and keeps the register in edi
 1024ffa0  open  type: the first Tuple* is `const`, changing the mangled name; address-based name used.
 10250090  open  regalloc: the build keeps the WriteMSR operands in different registers than the original.
 102501e0  open  other: 1843-byte expansion; requires the original's temporaries and scheduling

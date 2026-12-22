@@ -2,6 +2,15 @@
 // build: /Oi
 #include "tuple.h"
 #include "globopt.h"
+#include "accessors.h"
+
+CHECKED_READ(field_24)
+
+CHECKED_READ(kind)
+
+CHECKED_READ(flags)
+CHECKED_READ(field_a)
+CHECKED_READ(field_20)
 
 typedef unsigned __int64 BitWord;
 extern const BitWord BIT_masks[];
@@ -150,7 +159,7 @@ bool __fastcall GoptIsCompromisedExpression(Tuple *t)
 }
 
 // Build the conservative set of expressions reaching the end of a loop.
-// @ 0x101564e0 open other: the build assigns the loop's bit sets to different registers and merges the allocation blocks
+// @ 0x101564e0 open 75% other: the build assigns the loop's bit sets to different registers and merges the allocation blocks
 void __fastcall GoptBuildConservativeReaching(tagLOOP *loop)
 {
     struct Loop { char pad[0x14]; tagBLOCK *blocks; tagBLOCK *end; };
@@ -163,12 +172,12 @@ void __fastcall GoptBuildConservativeReaching(tagLOOP *loop)
         Tuple *instr = (Tuple *)((char *)blk + 0x1c);
         Tuple *end = (Tuple *)((char *)blk + 0x20);
         for (Tuple *t = instr->next; t != end; t = t->next) {
-            if (!(t->flags & 1))
+            if (!(Read_flags(t) & 1))
                 continue;
             tagSYM *sym = (tagSYM *)t->field_24;
             if (!sym)
                 continue;
-            if (sym->field_a != 2)
+            if (Read_field_a(sym) != 2)
                 continue;
             tagSYM *base = (tagSYM *)sym->field_24;
             if (!base || *(int *)((char *)base + 0x1c) == 0)
@@ -176,7 +185,7 @@ void __fastcall GoptBuildConservativeReaching(tagLOOP *loop)
             void *set = *(void **)((char *)t + 0x2c);
             if (set)
                 break;
-            unsigned bit = base->field_20;
+            unsigned bit = Read_field_20(base);
             unsigned chunk = bit & ~63u;
             tagBV *cur = (tagBV *)((char *)loop + 0x18);
             tagSBV *node = cur->head;
@@ -375,7 +384,7 @@ Tuple *__fastcall GoptFoldConstantStrlen(Tuple *t)
 }
 
 // Local copy propagation over the instructions of the first block.
-// @ 0x100623b0 open other: the compiler merges the two copy-opcode checks and keeps the sentinel in a different register
+// @ 0x100623b0 open 67% other: the compiler merges the two copy-opcode checks and keeps the sentinel in a different register
 void __fastcall GoptLocalCopyPropagation(tagFUNC *func)
 {
     struct Func { char pad[8]; struct Graph { tagBLOCK *first; } *graph; };
@@ -401,10 +410,10 @@ void __fastcall GoptLocalCopyPropagation(tagFUNC *func)
         }
         case 0x510: {
             tagSYM *sym = (tagSYM *)t->src;
-            if (sym && sym->field_a == 7)
+            if (sym && Read_field_a(sym) == 7)
                 break;
             Tuple *d = t->dst;
-            if (((1u << d->kind) & 6) && *(int *)((char *)d->field_24 + 0x18))
+            if (((1u << d->kind) & 6) && *(int *)((char *)Read_field_24(d) + 0x18))
                 t->opcode = MapOpcode(0x510);
             break;
         }
@@ -414,14 +423,14 @@ void __fastcall GoptLocalCopyPropagation(tagFUNC *func)
 }
 
 // Reverse copy propagation: replace a copy's destination with its source when the two are compatible.
-// @ 0x10064210 open other: the compiler keeps the source and destination in different registers and merges the two failure tails
+// @ 0x10064210 open 81% other: the compiler keeps the source and destination in different registers and merges the two failure tails
 unsigned char __fastcall GoptLocalReverseCopyPropagation(Tuple *t)
 {
     Tuple *src = t->src;
-    if (src->kind != 1)
+    if (Read_kind(src) != 1)
         return 0;
     Tuple *old = t->dst;
-    if (((1u << old->kind) & 6) == 0)
+    if (((1u << Read_kind(old)) & 6) == 0)
         return 0;
     tagSYM *sym = (tagSYM *)old->field_24;
     if (!sym || !*(int *)((char *)sym + 0x18))
@@ -433,11 +442,11 @@ unsigned char __fastcall GoptLocalReverseCopyPropagation(Tuple *t)
         return 0;
     if (!IsCompatibleWith(&t->type, &prev->type))
         return 0;
-    if (prev->kind != 0xc)
+    if (Read_kind(prev) != 0xc)
         return 0;
     Tuple *use = (Tuple *)prev->dst;
     Tuple *s2 = (Tuple *)use->field_24;
-    if (s2->kind == 1 && (void *)s2 == *(void **)((char *)use + 0x28) && use == (Tuple *)s2) {
+    if (Read_kind(s2) == 1 && (void *)s2 == *(void **)((char *)use + 0x28) && use == (Tuple *)s2) {
         Tuple *r = ReplaceDst(prev, use, old);
         Tuple *base = (Tuple *)r->field_24;
         if (*(int *)((char *)base + 0x18)) {

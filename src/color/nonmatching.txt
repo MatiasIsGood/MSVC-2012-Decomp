@@ -1,7 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10197a70  layout  -
 101b6cd0  open  92% regalloc: the compiler keeps the result in edi instead of a fifth local and merges repeated symbol-kind loads
-101b6f70  open  92% regalloc: constant 0xfff hoisted into edi over the definition chain walk
+101b6f70  open  97% regalloc: constant 0xfff hoisted into edi over the definition chain walk
 101b7860  open  93% regalloc: sym stays in edi across the split walk. The original reloads it from the frame and drops arguments 2 and 4 of ReplaceDstVolatile
 101b82a0  open  other: corrects dead bits by walking defs and clearing masks across the function; source shape not yet found
 101b8620  open  other: builds gen/kill sets by walking instructions and propagating globalreg masks; source shape not yet found
@@ -15,4 +15,4 @@
 101bb100  open  other: rewrites split global registers through a block list with complex per-instruction updates; source shape not yet found
 101bb700  open  95% regalloc: whole body. The bit set (seen) is reloaded into ecx before the backward loop tests its block again in the original, so the two copies of that test merge and the loop ends in a jump to the top; ours reloads it after the test. pickedInstr = 0 goes through eax there and is stored straight to the stack here. 1,300 spellings tried (loop forms, shared operand variable, inline predicates); the inline helper with two returns is worth 23 instructions
 101bc640  open  92% regalloc: the definition list moves to ecx instead of edi and the frame is 24 bytes instead of 28
-101bc990  open  96% frame: the compiler eliminates the saved appearance mask and uses 40 bytes instead of 48
+101bc990  open  98% frame: the compiler eliminates the saved appearance mask and uses 40 bytes instead of 48

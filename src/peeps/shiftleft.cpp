@@ -1,5 +1,8 @@
 // Recognising a shift-left-by-one pattern, SSA peepholes.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(type)
 
 extern Tuple *__fastcall PpFindUniqueDefSequence(Tuple *t, Tuple *limit, Tuple **out, int *count, int flag);
 
@@ -8,16 +11,16 @@ struct SymKind {
     unsigned char kind;                             // 0x08
 };
 
-// @ 0x1019f650 open other: the original feeds three differently flagged PpFindUniqueDefSequence calls and returns the surviving tuple through several early-exit blocks; this source has the same decisions but a different block order
+// @ 0x1019f650 open 97% other: the original feeds three differently flagged PpFindUniqueDefSequence calls and returns the surviving tuple through several early-exit blocks; this source has the same decisions but a different block order
 Tuple *__fastcall PpIs1ShiftLeft(Tuple *t, Tuple *limit, Tuple **out, Tuple **out2, int *count)
 {
     *count = 0;
-    unsigned short base = (unsigned short)t->type.bits;
+    unsigned short base = (unsigned short)Read_type(t).bits;
     base &= 0xfff;
     Tuple *def = PpFindUniqueDefSequence(t, limit, out2, count, 0);
     if (!def)
         return 0;
-    if (def->opcode != 0x288 || (def->type.bits & 0xfff) != base)
+    if (def->opcode != 0x288 || (Read_type(def).bits & 0xfff) != base)
         return 0;
     *out = def;
     Tuple *second = PpFindUniqueDefSequence(def, def->src, out2, count, 0);

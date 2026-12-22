@@ -1,3 +1,9 @@
+#include "accessors.h"
+
+CHECKED_READ(value)
+
+CHECKED_READ(kind)
+
 enum tagMEMPOOL { expressionPool = 0 };
 class TupleType {
 public:
@@ -17,28 +23,28 @@ public:
 };
 Tuple *FactGetFactor(Tuple *);
 
-// @ 0x1016f0d0 open 84% regalloc: the original spills y and saves edi only on the two-constant path
+// @ 0x1016f0d0 open 86% regalloc: the original spills y and saves edi only on the two-constant path
 int FactCmpConst(Tuple *a, Tuple *b)
 {
     Tuple *x = FactGetFactor(a);
     Tuple *y = FactGetFactor(b);
-    if (y->kind != 7)
-        return x->kind == 7 ? -1 : 0;
-    if (x->kind != 7)
+    if (Read_kind(y) != 7)
+        return Read_kind(x) == 7 ? -1 : 0;
+    if (Read_kind(x) != 7)
         return 1;
-    unsigned __int64 right = y->value < 0 ? -y->value : y->value;
-    unsigned __int64 left = x->value < 0 ? -x->value : x->value;
+    unsigned __int64 right = Read_value(y) < 0 ? -Read_value(y) : Read_value(y);
+    unsigned __int64 left = Read_value(x) < 0 ? -Read_value(x) : Read_value(x);
     if (left > right)
         return -1;
     return left != right;
 }
 
-// @ 0x1004d580 open 90% regalloc: the original keeps y in ecx across the opcode dispatch and uses eax for the decrement chain
+// @ 0x1004d580 open 93% regalloc: the original keeps y in ecx across the opcode dispatch and uses eax for the decrement chain
 Tuple *FactGetCommonFactor(Tuple *a, Tuple *b, unsigned long opcode)
 {
     Tuple *x = FactGetFactor(a);
     Tuple *y = FactGetFactor(b);
-    if (x->kind == 7) {
+    if (Read_kind(x) == 7) {
         switch (opcode) {
         case 0x52e: {
             Tuple *factor = Tuple::Copy(y, expressionPool);
@@ -51,9 +57,9 @@ Tuple *FactGetCommonFactor(Tuple *a, Tuple *b, unsigned long opcode)
         case 0x532: return Tuple::Copy(y, expressionPool);
         case 0x530:
         default:
-            if (a->kind == 7)
+            if (Read_kind(a) == 7)
                 return Tuple::Copy(y, expressionPool);
-            if (b->kind != 7 && y->value <= x->value)
+            if (Read_kind(b) != 7 && y->value <= x->value)
                 return Tuple::Copy(y, expressionPool);
             break;
         }

@@ -1,8 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-1004f480  open  80% other: whole body; original places the non-float branch first
 10085ad0  open  97% layout: counts entry=1000 bi@1.0=0:0:0 fill; speed off; layout 0,1,3,4,2,5,6,7,8 restores the latch but drops the test esi,esi / je after finding the label
 10113340  open  87% regalloc: forcing the TLS base to edx removes the reload of ecx for QuerySideEffectHelper; the original copies kind from al to cl for the dispatch
-101505c0  open  94% regalloc: whole body; original keeps symbol in edx across IsStringLiteral and loads bytes before the null checks without pushing edi
+101505c0  open  100% regalloc: whole body; original keeps symbol in edx across IsStringLiteral and loads bytes before the null checks without pushing edi
 1016d460  open  97% frame: c2 hoists the node load before CanWriteRealValue and pushes &status, keeping one more frame slot; dead=3 for MscCollectRegsKilledByInstr, dead=0 for CanWriteRealValue, shrinkwrap off and layout 0,5,1,2,3,4 reach 103 bytes, not exact
 1016d510  open  97% frame: passing the status address requires ebp; LTCG drops it but also removes the original spare word
 1016e290  open  92% frame: whole body; original checks kind via bitmask (1<<kind)&6, reserves two push ecx frame slots with leave, and stores t->offset to [ebp-4] before MakeIndir
