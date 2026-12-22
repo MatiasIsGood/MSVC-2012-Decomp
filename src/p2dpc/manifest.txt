@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+p2dpc/library_regex.cpp  ??$?0PAD@?$vector@DV?$allocator@D@std@@@std@@QAE@PAD0PAPAX@Z  10226360
 p2dpc/library_regex.cpp  ??$?8DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YI_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z  10226740
 p2dpc/allocate_spec.cpp  ??$Allocate@$04UD3DCompilerHandle@@@@YIPAUD3DCompilerHandle@@XZ  10226760
 p2dpc/allocate_spec.cpp  ??$Allocate@$07VIntrinsicsIncludeHandler@@@@YIPAVIntrinsicsIncludeHandler@@XZ  102267a0
@@ -120,4 +121,5 @@ p2dpc/library_regex.cpp  ?do_hash@?$collate@D@std@@MBEJPBD0@Z  1023b070
 p2dpc/library_regex.cpp  ?end@?$vector@_NV?$allocator@_N@std@@@std@@QAE?AV?$_Vb_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@2@XZ  1023b120
 p2dpc/library_regex.cpp  ?flags@?$basic_regex@DV?$regex_traits@D@std@@@std@@QBE?AW4syntax_option_type@regex_constants@2@XZ  1023b390
 p2dpc/library_regex.cpp  ?mark_count@?$basic_regex@DV?$regex_traits@D@std@@@std@@QBEIXZ  1023b410
+p2dpc/library_regex.cpp  ?resize@?$vector@IV?$allocator@_N@std@@@std@@QAEXIABI@Z  1023ba40
 p2dpc/library_regex.cpp  ?value@?$regex_traits@D@std@@QBEHDH@Z  1023c640
