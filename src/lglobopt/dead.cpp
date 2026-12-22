@@ -1,5 +1,8 @@
 // Dead-store elimination: find instructions whose destination is never read and remove them,
 // then re-scan for stores that have to be replaced by a probe so their targets still get defined.
+#include "accessors.h"
+
+CHECKED_READ(kind)
 
 class TupleType {
 public:
@@ -79,7 +82,7 @@ static void insertProbe(Tuple *at)
     Tuple::AppendSrc(instr, Tuple::MakeRegSet(bv));
 }
 
-// @ 0x1007bb90 open layout: the original is a profiled 828-byte pass whose cold blocks were moved to 0x102c94f5; plain compilation cannot reproduce its block placement or register allocation
+// @ 0x1007bb90 open 64% layout: the original is a profiled 828-byte pass whose cold blocks were moved to 0x102c94f5; plain compilation cannot reproduce its block placement or register allocation
 void __fastcall LgoDeadCode(tagFUNC *func)
 {
     unsigned char *tls = (unsigned char *)&tls_0;
@@ -89,13 +92,13 @@ void __fastcall LgoDeadCode(tagFUNC *func)
 
     // First pass: collect the stores that LgoCanDeleteTup says can go.
     for (Tuple *t = (*func->body)->first; t; t = t->next) {
-        if (t->kind == 0x15) {
+        if (Read_kind(t) == 0x15) {
             if (t->opcode == 0x555) { changed = 1; continue; }
             if (!keepOpcode((unsigned)t->opcode)) continue;
         } else {
             if ((unsigned char)t->sym) continue;
             if (!(t->flags & 1)) continue;
-            if (t->kind == 0x15) {
+            if (Read_kind(t) == 0x15) {
                 if (t->opcode == 0x555) continue;
                 if (!keepOpcode((unsigned)t->opcode)) continue;
             }
@@ -104,25 +107,25 @@ void __fastcall LgoDeadCode(tagFUNC *func)
             } else {
                 if (t->opcode == 0x54e || t->opcode == 0x54d ||
                     t->opcode == 0x54c || t->opcode == 0x547) continue;
-                if (t->kind == 0x14) {
+                if (Read_kind(t) == 0x14) {
                     // handled by the second pass
                 } else {
                     if (*(int *)(tls + 0x114c8)) {
                         if (*(unsigned char *)((char *)t + 0x25) == 0x12) continue;
                         if (!keepOpcode((unsigned)t->opcode)) continue;
                     }
-                    if (t->kind == 0x11 || t->kind == 0xe) continue;
-                    if (t->kind == 0x15) {
+                    if (Read_kind(t) == 0x11 || Read_kind(t) == 0xe) continue;
+                    if (Read_kind(t) == 0x15) {
                         if (t->opcode == 0x555) continue;
                         if (!keepOpcode((unsigned)t->opcode)) continue;
                     }
-                    if (t->kind == 0xf) continue;
+                    if (Read_kind(t) == 0xf) continue;
                     if (LmdIsSpecialInstr(t)) continue;
                     if (Tuple::QuerySideEffectHelper(t, 0)) continue;
                 }
             }
         }
-        if (t->kind != 0x15 && t->kind != 0x14 && !LgoCanDeleteTup(t)) continue;
+        if (Read_kind(t) != 0x15 && Read_kind(t) != 0x14 && !LgoCanDeleteTup(t)) continue;
         tagSYMLIST *node = MscListNew<tagSYMLIST>(8, (tagSYMLIST **)(tls + 0xed2c));
         node->next = kill;
         node->field_4 = (tagSYMLIST *)t;
@@ -144,14 +147,14 @@ void __fastcall LgoDeadCode(tagFUNC *func)
     for (Tuple *u = (*func->body)->first; u; u = u->next) {
         if (*(unsigned char *)u->sym) continue;
         if (!(u->flags & 1)) continue;
-        if (u->kind == 0x15) {
+        if (Read_kind(u) == 0x15) {
             if (u->opcode == 0x555) continue;
             if (!keepOpcode((unsigned)u->opcode)) continue;
         }
         if (u->opcode == 0x529 || u->opcode == 0x52a) continue;
         Tuple *dst = u->dst;
         if (!dst) continue;
-        if ((unsigned char)dst->sym == 0 || !(dst->flags & 1) || dst->kind != 1) continue;
+        if ((unsigned char)dst->sym == 0 || !(dst->flags & 1) || Read_kind(dst) != 1) continue;
         unsigned long field = (unsigned long)dst->field_24 & 0xfff;
         if (dst->opcode == 0x529 || dst->opcode == 0x52a) continue;
         if (field > 0x10) continue;

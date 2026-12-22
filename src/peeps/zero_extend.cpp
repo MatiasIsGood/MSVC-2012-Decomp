@@ -1,12 +1,15 @@
 // Widening a zero-extended value when the defining instruction can be changed in place.
 #include "peeps.h"
+#include "accessors.h"
 
-// @ 0x1019bd80 open other: the original shares the failure exit across many checks; a structured version keeps one
+CHECKED_READ(kind)
+
+// @ 0x1019bd80 open 79% other: the original shares the failure exit across many checks; a structured version keeps one
 // exit per check and the compiler assigns the scratch registers differently.
 Tuple *__fastcall PpZeroExtendPeep(Tuple *t)
 {
     Tuple *dst = (Tuple *)t->dst;
-    unsigned char dk = dst->kind;
+    unsigned char dk = Read_kind(dst);
     if (!((1u << dk) & 6))
         return t->next;
     tagSYM *dsym = (tagSYM *)dst->sym;
@@ -17,12 +20,12 @@ Tuple *__fastcall PpZeroExtendPeep(Tuple *t)
         return t->next;
 
     Tuple *src = (Tuple *)t->src;
-    if (src->kind != 1)
+    if (Read_kind(src) != 1)
         return t->next;
     tagSYM *ssym = (tagSYM *)src->sym;
     if (ssym->byte_8 != 3 || ssym->field_18)
         return t->next;
-    if (!((1u << src->kind) & 6))
+    if (!((1u << Read_kind(src)) & 6))
         return t->next;
     ssym = (tagSYM *)src->sym;
     if (ssym->byte_8 != 3 || ssym->field_18)
@@ -31,7 +34,7 @@ Tuple *__fastcall PpZeroExtendPeep(Tuple *t)
     Tuple *u = t->prev;
     if (!u)
         return t->next;
-    if (u->kind == 0x19)
+    if (Read_kind(u) == 0x19)
         return t->next;
     if (!(u->flags & 1))
         return t->next;
@@ -48,7 +51,7 @@ Tuple *__fastcall PpZeroExtendPeep(Tuple *t)
             return t->next;
     }
     Tuple *usrc = (Tuple *)u->src;
-    if (usrc->kind == 7)
+    if (Read_kind(usrc) == 7)
         return t->next;
     if (ItfKilledInRange(t, (Tuple *)t->prev, usrc))
         return t->next;

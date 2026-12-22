@@ -1,5 +1,8 @@
 // Remove redundant prefetch instructions from a loop's instruction chain.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(src)
 
 struct tagLOOP;
 
@@ -19,7 +22,7 @@ static __forceinline bool IsPrefetchCandidate(Tuple *p)
     return false;
 }
 
-// @ 0x101730e0 open other: profile-moved cold blocks plus idiv-by-64 (build emits shift strength reduction) and an early push edi; candidate scan and SduRemoveTree paths are complete
+// @ 0x101730e0 open 89% other: profile-moved cold blocks plus idiv-by-64 (build emits shift strength reduction) and an early push edi; candidate scan and SduRemoveTree paths are complete
 void __fastcall LurRemoveExtraPrefetches(tagLOOP *loop, Tuple *t, int a, int b)
 {
     (void)loop;
@@ -32,7 +35,7 @@ void __fastcall LurRemoveExtraPrefetches(tagLOOP *loop, Tuple *t, int a, int b)
             if (a == -1) {
                 SduRemoveTree(p);
             } else {
-                Tuple *q = (Tuple *)*(char **)((char *)p->src + 4);
+                Tuple *q = (Tuple *)*(char **)((char *)Read_src(p) + 4);
                 q = (Tuple *)*(char **)((char *)q + 4);
                 q = (Tuple *)*(char **)((char *)q + 4);
                 if (q) {

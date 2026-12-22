@@ -1,5 +1,9 @@
 // Interface sets attached to the tuples of an exception funclet (interf.obj).
 #include "internal.h"
+#include "accessors.h"
+
+CHECKED_READ(field_3c)
+CHECKED_READ(pas)
 
 struct tagPAS;
 
@@ -56,19 +60,19 @@ tagPAS *__fastcall AddToPas(tagPAS *pas, tagSYM *sym, int flag);
 // The funclet's symbol set is merged with the one stored on its scope, then the resulting PAS number is handed to
 // every tuple in the funclet's src chain.  The original's rare blocks (an EH scope still open, or a scope with no
 // symbol set) live in the cold area; their placement there is decided by the profile, not by the source.
-// @ 0x10191810 open layout: the EH-scope and alternative-scope branches are cold blocks in the original
+// @ 0x10191810 open 67% layout: the EH-scope and alternative-scope branches are cold blocks in the original
 void __fastcall ItfProcessFunclet(Tuple *t, tagBV *bv, SCOPESTACK *scopes, unsigned index)
 {
-    FuncletScope *scope = (FuncletScope *)((char *)t->field_3c + 4);
+    FuncletScope *scope = (FuncletScope *)((char *)Read_field_3c(t) + 4);
     FuncletAsmInfo *node = 0;
 
-    if (!scope->pas) {
+    if (!Read_pas(scope)) {
         node = (FuncletAsmInfo *)getmem(8, 0x20);
         BuildTupleListPointsAtSets(EhFuncletTuples(t), 0, bv, 0, 1, node, true);
 
         tagSYM *s = scope->symbol;
-        if (s && s->field_3c)
-            node->field_8 = AddPasToPas(node->field_8, (tagPAS *)s->field_3c, 0);
+        if (s && Read_field_3c(s))
+            node->field_8 = AddPasToPas(node->field_8, (tagPAS *)Read_field_3c(s), 0);
 
         FuncletEhState *eh = tls_1168c;
         if (eh)

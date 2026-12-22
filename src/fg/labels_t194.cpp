@@ -1,5 +1,8 @@
 // Label, scope-goto and transfer rewriting in the flow graph.
 #include "flowblocks.h"
+#include "accessors.h"
+
+CHECKED_READ(field_48)
 
 struct tagGRAPH;
 struct tagGRAPHEDGE;
@@ -125,7 +128,7 @@ tagBLOCK *__fastcall FgInsertSafeAirlockBlock2(tagFUNC *func, tagARC *arc, tagBL
     return airlock;
 }
 
-// @ 0x100b2b10 open layout: the original places the flag-setting and NB-ref blocks after the loop; the build emits them in path order
+// @ 0x100b2b10 open 70% layout: the original places the flag-setting and NB-ref blocks after the loop; the build emits them in path order
 void __fastcall FgCoalesceLabelGroup(Tuple *a, Tuple *b, Tuple *end)
 {
     Tuple *t = a->next;
@@ -137,7 +140,7 @@ void __fastcall FgCoalesceLabelGroup(Tuple *a, Tuple *b, Tuple *end)
             continue;
         }
         Tuple *sym = (Tuple *)t->field_2c;
-        if ((sym->field_48 >> 2 & 1) != 0) {
+        if ((Read_field_48(sym) >> 2 & 1) != 0) {
             FgCoalesceNBRefs(t, b);
             t = next;
             continue;
@@ -147,9 +150,9 @@ void __fastcall FgCoalesceLabelGroup(Tuple *a, Tuple *b, Tuple *end)
             t = next;
             continue;
         }
-        if ((sym->field_48 & 1) != 0) {
+        if ((Read_field_48(sym) & 1) != 0) {
             ((Tuple *)b->field_2c)->field_48 |= 4;
-            if ((sym->field_48 >> 4 & 1) != 0)
+            if ((Read_field_48(sym) >> 4 & 1) != 0)
                 ((Tuple *)b->field_2c)->field_48 |= 0x10;
         }
         Tuple::MoveBefore(t, (Tuple *)((char *)b + 0x18));

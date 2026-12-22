@@ -2,6 +2,11 @@
 // What inlining one call would save, for the inliner's cost model (InlCallGraphDecision) and for the
 // profile's call graph: the call and its argument set-up, constant arguments that decide compares in the
 // callee, code and data addresses passed, a result compared with a constant, and pure callees already inlined.
+#include "accessors.h"
+
+CHECKED_READ(sym)
+CHECKED_READ(stores)
+
 class ValidateNoWorkerWrite;
 template<class T, class V> class AccessControlled { public: T value; };
 extern AccessControlled<int, ValidateNoWorkerWrite> PogoMasterFlag, Ltcg;
@@ -154,7 +159,7 @@ int __fastcall WpaWpaParamIsConst(unsigned param, tagSYMBOL *sym, unsigned char 
 void __fastcall InlBenefitForScope(CMPARR *cmps, unsigned long n, Tuple *consts[], tagINLSAVINGS *sav,
                                    unsigned long size);
 
-// @ 0x10109c00 open 76% layout: the profile put the pogo loop (not rotated) and the result-compare part in the cold piece and inlined WpaWpaParamIsConst at the other site (inline forces); here the loop stays hot and rotated, so sav is spilled (frame 0x42c with the forces); the original's nargs % 2 is a signed division by a 2 kept in a stack slot, which no /O or speed setting gives
+// @ 0x10109c00 open 78% layout: the profile put the pogo loop (not rotated) and the result-compare part in the cold piece and inlined WpaWpaParamIsConst at the other site (inline forces); here the loop stays hot and rotated, so sav is spilled (frame 0x42c with the forces); the original's nargs % 2 is a signed division by a 2 kept in a stack slot, which no /O or speed setting gives
 tagINLSAVINGS *__fastcall InlBenefit(tagCALLGRAPHNODE *node, Tuple *call, tagFUNC *func, int pogo)
 {
     Tuple *consts[256];
@@ -163,7 +168,7 @@ tagINLSAVINGS *__fastcall InlBenefit(tagCALLGRAPHNODE *node, Tuple *call, tagFUN
     int nargs = 0;
     int param = 0;
     unsigned long size = InlExtractFuncSize(node);
-    tagSYMBOL *sym = node->sym;
+    tagSYMBOL *sym = Read_sym(node);
     tagINLSAVINGS *sav = (tagINLSAVINGS *)getmem(8, node->numCmps * 4 + 0x24);
     sav->callBytes = 1;
     sav->foldBytes = 0;
@@ -174,9 +179,9 @@ tagINLSAVINGS *__fastcall InlBenefit(tagCALLGRAPHNODE *node, Tuple *call, tagFUN
     sav->constArgs = 0;
     sav->callsInlinedPure = 0;
     for (Tuple *arg = call->src->next; arg; arg = arg->next) {
-        if (!HasSym(arg) || !arg->sym->def)
+        if (!HasSym(arg) || !Read_sym(arg)->def)
             continue;
-        if (arg->sym->def->opcode != 0x50d && arg->sym->def->opcode != 0x524)
+        if (Read_sym(arg)->def->opcode != 0x50d && Read_sym(arg)->def->opcode != 0x524)
             continue;
         if (param >= 0xfe)
             continue;
@@ -188,7 +193,7 @@ tagINLSAVINGS *__fastcall InlBenefit(tagCALLGRAPHNODE *node, Tuple *call, tagFUN
             param++;
             continue;
         }
-        Tuple *value = arg->sym->def->src;
+        Tuple *value = Read_sym(arg)->def->src;
         if (value->kind == 4) {
             sav->codeAddrArgs++;
             if (!Tuple::QueryCallSsrSideEffect(Tuple::GetFeSym(value)))
@@ -199,7 +204,7 @@ tagINLSAVINGS *__fastcall InlBenefit(tagCALLGRAPHNODE *node, Tuple *call, tagFUN
             sav->dataAddrArgs++;
             // A frame symbol's address counts twice. The test spells "not a parameter (kind 5)" twice: once in
             // the kind list and once after it, which the original tests again for kinds 4, 3 and 6.
-            tagSYM *s = value->sym;
+            tagSYM *s = Read_sym(value);
             if (s && (s->kind == 4 || s->kind != 5 && (s->kind == 8 || s->kind == 3 || s->kind == 6)) && s->kind != 5)
                 sav->dataAddrArgs++;
         }
@@ -221,12 +226,12 @@ tagINLSAVINGS *__fastcall InlBenefit(tagCALLGRAPHNODE *node, Tuple *call, tagFUN
         param++;
     }
     if (tls_dccc->symbol->flags_8d & 8)
-        sav->callBytes += node->stores ? (unsigned short)(node->stores * size / 0xfffe) : 0;
+        sav->callBytes += Read_stores(node) ? (unsigned short)(Read_stores(node) * size / 0xfffe) : 0;
     if (haveConst)
         InlBenefitForScope(node->cmps, node->topCmps, consts, sav, size);
     if (node->flags & 0x80) {
         Tuple *dst = call->dst;
-        if (dst && HasSym(dst) && dst->sym->def) {
+        if (dst && HasSym(dst) && Read_sym(dst)->def) {
             Tuple *leaf;
             Tuple *use = Tuple::FindUse(call, &leaf);
             if (use->opcode == 0x53d) {
@@ -242,7 +247,7 @@ tagINLSAVINGS *__fastcall InlBenefit(tagCALLGRAPHNODE *node, Tuple *call, tagFUN
         tagSYMBOL *s = e->target->sym;
         if (!Tuple::QueryCallSsrSideEffect(s) && (s->flags_8d & 1)) {
             for (PureFunctionNode *p = tls_eba4; p; p = p->next) {
-                if (p->sym == s) {
+                if (Read_sym(p) == s) {
                     sav->callsInlinedPure = 1;
                     return sav;
                 }

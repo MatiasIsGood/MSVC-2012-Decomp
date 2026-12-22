@@ -1,5 +1,10 @@
 // SSA alias analysis: instruction initialization, forward vectors, killing, popping and rewriting.
 // Tuple layout read off c2.dll 17.00.61030.
+#include "accessors.h"
+
+CHECKED_READ(next)
+CHECKED_READ(kind)
+
 class Tuple {
 public:
     void *vtable;                   // 0x00
@@ -286,7 +291,7 @@ void __fastcall SsaLoptRenameInstrUnaliased(Tuple *t, tagBLOCK *block, int flag)
 tagOPTRENAME *__fastcall SsaOptMaintainAssociateSet(Tuple *t, Tuple *a, int b, tagOPTRENAME *arg1, tagOPTRENAME *arg2, tagBLOCK *block);
 
 // ---- 0x101ad000 ----
-// @ 0x101ad000 open other: forward rewrite/store not yet matched
+// @ 0x101ad000 open 61% other: forward rewrite/store not yet matched
 int __fastcall SsaRewriteAndStoreForward(Tuple *t, Tuple *b, Tuple *c, int d, Tuple **out)
 {
     (void)c; (void)d; (void)out;
@@ -296,20 +301,20 @@ int __fastcall SsaRewriteAndStoreForward(Tuple *t, Tuple *b, Tuple *c, int d, Tu
     int done = 0;
     if (int_at(blk, 4) || int_at((void *)int_at(blk, 0xc), 0))
         done = 1;
-    if (!done && (t->opcode != 0x510 || b->kind != 6 || b->next))
+    if (!done && (t->opcode != 0x510 || Read_kind(b) != 6 || Read_next(b)))
         done = 1;
     if (!done) {
         Tuple *src = t->src;
-        if (src->kind == 6 || src->next) {
-            Tuple *lhs = src->next;
-            if (!(byte_at(lhs, 0x1c) & 0x80) || lhs->next)
+        if (Read_kind(src) == 6 || Read_next(src)) {
+            Tuple *lhs = Read_next(src);
+            if (!(byte_at(lhs, 0x1c) & 0x80) || Read_next(lhs))
                 done = 1;
         }
     }
     if (!done) {
         Tuple *instr = (Tuple *)int_at((void *)int_at(blk, 8), 0x20);
         instr = instr->prev;
-        if (instr->kind == 0x11 && instr->field_2c) {
+        if (Read_kind(instr) == 0x11 && instr->field_2c) {
             if (tls_1073c == 2 || b->succ)
                 done = 1;
             else if (!SsaValidateCmovBlock(blk, t))
@@ -331,14 +336,14 @@ int __fastcall SsaRewriteAndStoreForward(Tuple *t, Tuple *b, Tuple *c, int d, Tu
         int end = int_at((void *)int_at((void *)d, 0x1c), 0x20);
         int found = 0;
         while ((int)n != end) {
-            if ((n->flags & 1) && n->kind != 0x1a && n->opcode == 0x529) {
+            if ((n->flags & 1) && Read_kind(n) != 0x1a && n->opcode == 0x529) {
                 Tuple *sub = n->succ;
-                if (sub->kind == 7 && int_at(sub, 0x28) == d && int_at(sub, 0x2c) == end) {
+                if (Read_kind(sub) == 7 && int_at(sub, 0x28) == d && int_at(sub, 0x2c) == end) {
                     found = 1;
                     break;
                 }
             }
-            n = n->next;
+            n = Read_next(n);
         }
         if (found) {
             set_ssa_DefNo(b, 0);
@@ -350,7 +355,7 @@ int __fastcall SsaRewriteAndStoreForward(Tuple *t, Tuple *b, Tuple *c, int d, Tu
             InsertBefore(cp, b);
             PrependSrc(cp, t);
             Tuple *src2 = b->src;
-            if (((1u << src2->kind) & 6) && src2->field_24 &&
+            if (((1u << Read_kind(src2)) & 6) && src2->field_24 &&
                 int_at((void *)src2->field_24, 0x18))
                 SduMoveTreeBefore((Tuple *)int_at((void *)src2->field_24, 0x18), t);
         }

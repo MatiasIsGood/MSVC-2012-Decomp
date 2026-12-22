@@ -1,5 +1,8 @@
 // build: ltcg
 // Coloring a short-lived pseudo-register directly into a free physical register.
+#include "accessors.h"
+
+CHECKED_READ(kind)
 
 struct tagBV;
 struct tagSYM;
@@ -68,7 +71,7 @@ __declspec(noinline) Tuple *__fastcall RegFindInSrcList(tagSYM *sym, Tuple *t)
     return 0;
 }
 
-// @ 0x101b6f70 open 92% regalloc: constant 0xfff hoisted into edi over the definition chain walk
+// @ 0x101b6f70 open 97% regalloc: constant 0xfff hoisted into edi over the definition chain walk
 int __fastcall CanColorPseudoreg(Tuple *t, tagSYM *sym, tagSYM *phys)
 {
     if (RegFindInDstList(sym, t))
@@ -85,14 +88,14 @@ int __fastcall CanColorPseudoreg(Tuple *t, tagSYM *sym, tagSYM *phys)
     for (Tuple *p = def->next; p != t; p = p->next) {
         if (p->flags & 1) {
             for (Tuple *s = p->src; s; s = s->next) {
-                if (s->kind == 1 && s->reg->base == phys)
+                if (Read_kind(s) == 1 && s->reg->base == phys)
                     return 0;
             }
             for (Tuple *d = p->dst; d; d = d->next) {
-                if (d->kind == 1) {
+                if (Read_kind(d) == 1) {
                     if (d->reg->base == phys)
                         return 0;
-                } else if (d->kind == 0xa) {
+                } else if (Read_kind(d) == 0xa) {
                     if (SbvTestBit(d->killed, phys->bit))
                         return 0;
                 }

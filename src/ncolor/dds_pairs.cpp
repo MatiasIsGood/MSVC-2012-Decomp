@@ -1,5 +1,8 @@
 // Adjacent-copy recognition and assignment of disjoint duplicate-spill groups.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(kind)
 
 struct tagBLOCK {
     char field_0[0x1c];
@@ -149,7 +152,7 @@ static __forceinline bool considerPair(Tuple *prev, Tuple *t)
     return true;
 }
 
-// @ 0x1017a870 open 91% regalloc: after ordering the blocks and putting x in edx the sentinel address is still cached and the second destination kind test is folded
+// @ 0x1017a870 open 93% regalloc: after ordering the blocks and putting x in edx the sentinel address is still cached and the second destination kind test is folded
 void NColDdsDetermineCandidatePairs(tagFUNC *func)
 {
     Tuple *prev = 0;
@@ -162,9 +165,9 @@ void NColDdsDetermineCandidatePairs(tagFUNC *func)
             Tuple *dst = t->dst;
             if (dst) {
                 // The binary tests for a non-register again after the kind-2 check.
-                if (dst->kind == 2 && dst->kind != KIND_REG)
+                if (Read_kind(dst) == 2 && Read_kind(dst) != KIND_REG)
                     NColDdsDeleteCand(dst->sym);
-                else if (t->kind == KIND_PAS || t->kind == 6)
+                else if (Read_kind(t) == KIND_PAS || Read_kind(t) == 6)
                     deleteAliases(t);
             }
         }

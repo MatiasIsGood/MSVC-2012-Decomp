@@ -1,6 +1,10 @@
 // build: ltcg
 // Whether a label tuple can be removed.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(kind)
+CHECKED_READ(flags)
 
 #pragma pack(push, 1)
 struct BlockBits {
@@ -41,22 +45,22 @@ __declspec(noinline) Tuple *Tuple::FindPrevInstr(Tuple *t)
     return 0;
 }
 
-// @ 0x10048d50 open 79% regalloc: the tuple and result compete with the TLS index for registers across both searches
+// @ 0x10048d50 open 91% regalloc: the tuple and result compete with the TLS index for registers across both searches
 unsigned char __fastcall FgCanRemoveLabel(Tuple *t)
 {
     unsigned char result = 0;
     if (tls_0.profile == 2 && tls_0.field_10748) {
         Tuple *prev = Tuple::FindPrevInstr(t);
-        if (prev && prev->kind == 0x14 && prev->opcode == 0x58f &&
+        if (prev && Read_kind(prev) == 0x14 && prev->opcode == 0x58f &&
             ((LabelMarker *)prev->field_28)->code == 0xf)
             return 0;
         Tuple *next = Tuple::FindNextInstr(t);
-        if (next && next->kind == 0x14 && next->opcode == 0x58f &&
+        if (next && Read_kind(next) == 0x14 && next->opcode == 0x58f &&
             ((LabelMarker *)next->field_28)->code == 0x10)
             return 0;
     }
     BlockBits *block = (BlockBits *)t->field_2c;
-    if (!block->field_3f && !(block->flags & 1))
+    if (!block->field_3f && !(Read_flags(block) & 1))
         result = 1;
     return result;
 }

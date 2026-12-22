@@ -1,6 +1,10 @@
 // build: ltcg /Ob1
 // Building the interference graph for the old allocator.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(kind)
+CHECKED_READ(dst)
 
 enum tagMEMPOOL { Temp = 9 };
 enum { RegCount = 0x160, LastUse = 0x4000 };
@@ -150,7 +154,7 @@ static __forceinline void byteSymbol(tagSYM *s)
     s->flags |= 0x80;
 }
 
-// @ 0x101e3040 open 93% regalloc: the line update reuses the first load of t->line and the TLS base spills differently
+// @ 0x101e3040 open 96% regalloc: the line update reuses the first load of t->line and the TLS base spills differently
 void __fastcall RegBuildConflict(tagFUNC *func)
 {
     tagBV *physical = FbvCreate(Temp, RegCount);
@@ -162,10 +166,10 @@ void __fastcall RegBuildConflict(tagFUNC *func)
         setLine(func, t);
 
         for (Tuple *u = t->src; u; u = u->next) {
-            if (u->kind != KIND_REG || !tracked(u->sym))
+            if (Read_kind(u) != KIND_REG || !tracked(u->sym))
                 continue;
             tagSYM *sym = u->reg;
-            if (sym->kind == 1) {
+            if (Read_kind(sym) == 1) {
                 unsigned long reg = sym->base->number;
                 if (reg < RegCount) {
                     FbvClrBit(physical, reg);
@@ -174,20 +178,20 @@ void __fastcall RegBuildConflict(tagFUNC *func)
             } else {
                 if (!RegFindInDstList(sym, t)) {
                     SbvClrBit(live, sym->number);
-                    if (MscIsTupCopy(t, 0) && t->dst->kind == KIND_REG &&
-                        t->dst->reg->kind == 1 && !(u->operandFlags & 0x80) &&
-                        !excluded(t->dst->reg->base->base->number))
-                        sym->preferred = t->dst->reg->base;
+                    if (MscIsTupCopy(t, 0) && Read_kind(Read_dst(t)) == KIND_REG &&
+                        Read_dst(t)->reg->kind == 1 && !(u->operandFlags & 0x80) &&
+                        !excluded(Read_dst(t)->reg->base->base->number))
+                        sym->preferred = Read_dst(t)->reg->base;
                 }
                 byteOperand(u);
             }
         }
 
-        for (Tuple *d = t->dst; d; d = d->next) {
-            if (d->kind == KIND_REG) {
+        for (Tuple *d = Read_dst(t); d; d = d->next) {
+            if (Read_kind(d) == KIND_REG) {
                 if (tracked(d->sym)) {
                     tagSYM *sym = d->reg;
-                    if (sym->kind == 1) {
+                    if (Read_kind(sym) == 1) {
                         unsigned long reg = sym->base->number;
                         if (!excluded(reg)) {
                             FbvSetBit(physical, reg);
@@ -213,7 +217,7 @@ void __fastcall RegBuildConflict(tagFUNC *func)
                     if (!excluded(reg))
                         addConflicts(reg, live);
                 }
-            } else if (d->kind == 10) {
+            } else if (Read_kind(d) == 10) {
                 tagSBVNEXTPOS pos;
                 for (unsigned long r = SbvNextEx((tagBV *)d->field_24, &pos); r != ~0UL; r = SbvNextEx(0, &pos))
                     if (!excluded(r))

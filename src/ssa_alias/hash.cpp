@@ -1,5 +1,9 @@
 // Symbol-address and indirect-base hash functions.
 #include "ssa.h"
+#include "accessors.h"
+
+CHECKED_READ(kind)
+CHECKED_READ(prev)
 
 // @ 0x1017bb50 open layout: the insertion path is placed after the early-exit blocks; the build keeps it in line
 int SsaOptHshSymAddr(Tuple *t)
@@ -28,30 +32,30 @@ int SsaOptHshSymAddr(Tuple *t)
     return tls_114a4;
 }
 
-// @ 0x1017c2b0 open layout: rare blocks are moved into the cold area, this build keeps them in line
+// @ 0x1017c2b0 open 75% layout: rare blocks are moved into the cold area, this build keeps them in line
 int SsaOptBucketIndirBase(Tuple *t)
 {
     Tuple *p = t;
-    if (((1u << t->kind) & 6) && t->field_24) {
+    if (((1u << Read_kind(t)) & 6) && t->field_24) {
         Tuple *base = (Tuple *)t->field_24;
-        if (base->prev && base->prev->src) {
-            Tuple *src = base->prev->src;
-            if (src->kind != 0xa && src->kind != 0xb)
+        if (Read_prev(base) && Read_prev(base)->src) {
+            Tuple *src = Read_prev(base)->src;
+            if (Read_kind(src) != 0xa && Read_kind(src) != 0xb)
                 p = src;
         }
     }
     for (;;) {
-        if (p->kind == 6)
+        if (Read_kind(p) == 6)
             return SsaDetermineIndirBucket(p);
-        if (((1u << p->kind) & 6) == 0)
+        if (((1u << Read_kind(p)) & 6) == 0)
             return SsaOptHshLeaf(p);
-        if (p->kind == 1) {
+        if (Read_kind(p) == 1) {
             Tuple *operand = (Tuple *)p->field_28;
-            if (operand && operand->kind == 1 && ((tagSYM *)operand->field_28)->kind == 1)
+            if (operand && Read_kind(operand) == 1 && ((tagSYM *)operand->field_28)->kind == 1)
                 return SsaDetermineIndirBucket(p);
             return SsaOptHshLeaf(p);
         }
-        Tuple *prev = p->prev;
+        Tuple *prev = Read_prev(p);
         if (!prev)
             return SsaOptHshLeaf(p);
         if (prev->flags & 1) {
@@ -61,7 +65,7 @@ int SsaOptBucketIndirBase(Tuple *t)
             }
             return (int)tls_11488[prev->field_14 >> 2];
         }
-        if ((1u << p->kind) & 0x60)
+        if ((1u << Read_kind(p)) & 0x60)
             return SsaOptHshLeaf(p);
         return SsaDetermineIndirBucket(p);
     }

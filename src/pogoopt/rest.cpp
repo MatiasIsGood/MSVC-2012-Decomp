@@ -1,6 +1,9 @@
 // Profile-guided optimisation of the flow graph: the larger passes.
 // The source here is a readable transcription of the disassembly; the ones that are not byte-exact are left open.
 #include <string.h>
+#include "accessors.h"
+
+CHECKED_READ(liveOut)
 
 class Tuple {
 public:
@@ -254,7 +257,7 @@ tagBLOCK *__fastcall PogoOptFormTracesAndMetaBlock(tagFUNC *func, tagBLOCK *b1, 
     return b1;
 }
 
-// @ 0x10216390 open other: the original sorts on liveOut then liveIn then weight; the build's comparison tree differs
+// @ 0x10216390 open 75% other: the original sorts on liveOut then liveIn then weight; the build's comparison tree differs
 void __fastcall PogoQuickSortBlocks(tagBLOCK **blocks, long lo, long hi)
 {
     tagBLOCK **save = blocks;
@@ -266,7 +269,7 @@ void __fastcall PogoQuickSortBlocks(tagBLOCK **blocks, long lo, long hi)
     while (j <= hi) {
         tagBLOCK *a = blocks[j], *b = blocks[lo];
         int cmp = 0;
-        if (a->liveOut != b->liveOut) cmp = a->liveOut > b->liveOut ? 1 : -1;
+        if (Read_liveOut(a) != Read_liveOut(b)) cmp = Read_liveOut(a) > Read_liveOut(b) ? 1 : -1;
         else if (a->liveIn != b->liveIn) cmp = a->liveIn > b->liveIn ? 1 : -1;
         else if (a->weight < b->weight) cmp = 1;
         if (cmp > 0) {

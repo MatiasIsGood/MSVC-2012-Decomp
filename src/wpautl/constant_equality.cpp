@@ -1,4 +1,8 @@
 // build: ltcg /Ob1
+#include "accessors.h"
+
+CHECKED_READ(kind)
+
 struct s_realt {
     double value;
     short field_8, precision;
@@ -22,14 +26,14 @@ extern "C" int __cdecl _FMcompare(unsigned short mask, const s_realt *a, const s
     return (mask & relation) != 0;
 }
 
-// @ 0x10079780 open 80% frame: omits the spare word and LTCG specializes the comparison mask instead of passing one in ecx
+// @ 0x10079780 open 94% frame: omits the spare word and LTCG specializes the comparison mask instead of passing one in ecx
 int WpaEqualConstInfo(tagWPACONSTINFO *a, tagWPACONSTINFO *b)
 {
-    if (a->kind != b->kind)
+    if (Read_kind(a) != Read_kind(b))
         return 0;
-    if (a->kind == 1)
+    if (Read_kind(a) == 1)
         return a->integer == b->integer;
-    if (a->kind == 2)
+    if (Read_kind(a) == 2)
         return _FMcompare(1, a->real, b->real);
     return a->key == b->key;
 }

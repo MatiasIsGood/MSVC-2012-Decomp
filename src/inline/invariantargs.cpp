@@ -8,6 +8,11 @@
     static int QueryCallSideEffect(Tuple *call); \
     static Tuple *FindMemRef(Tuple *t, Tuple *use, Tuple **found)
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(kind)
+CHECKED_READ(info)
+
 #undef QuerySideEffect
 #include "bottomup.h"
 
@@ -91,7 +96,7 @@ static __forceinline bool isArgumentPass(Tuple *t)
     return t->opcode == 0x50d || t->opcode == 0x524;
 }
 
-// @ 0x10192070 open 90% regalloc: c2 keeps the callee, the argument and the loop tuple in other registers and slots (same frame); the profile block order and cold piece are not reproduced
+// @ 0x10192070 open 94% regalloc: c2 keeps the callee, the argument and the loop tuple in other registers and slots (same frame); the profile block order and cold piece are not reproduced
 int __fastcall InlInvariantArgs(Tuple *call)
 {
     InlSym *syms[5];
@@ -108,7 +113,7 @@ int __fastcall InlInvariantArgs(Tuple *call)
         if (!isArgumentPass(pass))
             continue;
         Tuple *value = pass->src;
-        if (value->kind == 6)
+        if (Read_kind(value) == 6)
             return 0;
         // A value computed by a call has to be a call without side effects whose own arguments are invariant.
         if (isDefinedValue(value)) {
@@ -118,20 +123,20 @@ int __fastcall InlInvariantArgs(Tuple *call)
                 return 0;
         }
         // An address the callee may write through: it must not also be read through.
-        if (value->kind == 3) {
-            if (!callee || !callee->info->bottomUp.get_ipKillDerefParamsBv()
-                || SbvTestBit(callee->info->bottomUp.get_ipKillDerefParamsBv(), argNumber)) {
+        if (Read_kind(value) == 3) {
+            if (!callee || !Read_info(callee)->bottomUp.get_ipKillDerefParamsBv()
+                || SbvTestBit(Read_info(callee)->bottomUp.get_ipKillDerefParamsBv(), argNumber)) {
                 if (symOf(value)->kind == 7)
                     return 0;
-                if (!callee->info->bottomUp.get_ipRefDerefParamsBv()
-                    || SbvTestBit(callee->info->bottomUp.get_ipRefDerefParamsBv(), argNumber))
+                if (!Read_info(callee)->bottomUp.get_ipRefDerefParamsBv()
+                    || SbvTestBit(Read_info(callee)->bottomUp.get_ipRefDerefParamsBv(), argNumber))
                     return 0;
             }
         }
-        if (value->kind == 2
-            || (value->kind == 3
-                && (!callee || !callee->info->bottomUp.get_ipRefDerefParamsBv()
-                    || SbvTestBit(callee->info->bottomUp.get_ipRefDerefParamsBv(), argNumber)))) {
+        if (Read_kind(value) == 2
+            || (Read_kind(value) == 3
+                && (!callee || !Read_info(callee)->bottomUp.get_ipRefDerefParamsBv()
+                    || SbvTestBit(Read_info(callee)->bottomUp.get_ipRefDerefParamsBv(), argNumber)))) {
             if (symOf(value)->kind == 7)
                 return 0;
             syms[count++] = symOf(value);
@@ -146,7 +151,7 @@ int __fastcall InlInvariantArgs(Tuple *call)
     // Walk back to the start of the block the call is in, outside any region opened before it.
     Tuple *start;
     for (start = call; start; start = start->prev) {
-        if (start->kind == KIND_BLOCK && !depth)
+        if (Read_kind(start) == KIND_BLOCK && !depth)
             break;
         if (start->opcode == 0x5a3)
             ++depth;
@@ -163,7 +168,7 @@ int __fastcall InlInvariantArgs(Tuple *call)
             // Uses of the addresses that were collected.
             if (!memoryChanges) {
                 for (Tuple *s = t->src; s; s = s->next) {
-                    if (s->kind != 3)
+                    if (Read_kind(s) != 3)
                         continue;
                     for (int i = 0; i < count; ++i) {
                         if (syms[i]->base != symOf(s)->base)
@@ -172,7 +177,7 @@ int __fastcall InlInvariantArgs(Tuple *call)
                         Tuple *x = t;
                         while (x->dst && isDefinedValue(x->dst)) {
                             x = Tuple::FindUse(x, &use);
-                            if (x->kind == 0xe)
+                            if (Read_kind(x) == 0xe)
                                 break;
                             if (use->operandFlags & 0x80) {
                                 Tuple *mem;
@@ -182,7 +187,7 @@ int __fastcall InlInvariantArgs(Tuple *call)
                                 break;
                             }
                         }
-                        if (x->kind == 0xe || (x->dst && (!use || !(use->operandFlags & 0x80))))
+                        if (Read_kind(x) == 0xe || (x->dst && (!use || !(use->operandFlags & 0x80))))
                             memoryChanges = 1;
                         break;
                     }
@@ -190,16 +195,16 @@ int __fastcall InlInvariantArgs(Tuple *call)
             }
 
             // A call in the loop that may change what an address argument points to.
-            if (t->kind == 0xe) {
+            if (Read_kind(t) == 0xe) {
                 int number = 0;
                 tagSYMBOL *other = Tuple::GetCallFeSym(t);
                 for (Tuple *a = t->src; a; a = a->next) {
                     if (!isDefinedValue(a) || !isArgumentPass(symOf(a)->definition))
                         continue;
-                    if (!other || !hasSummary(other) || !other->info->bottomUp.get_ipKillDerefParamsBv()
-                        || SbvTestBit(other->info->bottomUp.get_ipKillDerefParamsBv(), number)) {
+                    if (!other || !hasSummary(other) || !Read_info(other)->bottomUp.get_ipKillDerefParamsBv()
+                        || SbvTestBit(Read_info(other)->bottomUp.get_ipKillDerefParamsBv(), number)) {
                         Tuple *value = symOf(a)->definition->src;
-                        if (value->kind == 3) {
+                        if (Read_kind(value) == 3) {
                             for (int i = 0; i < count; ++i)
                                 if (symOf(value)->base == syms[i]->base)
                                     return 0;
@@ -213,7 +218,7 @@ int __fastcall InlInvariantArgs(Tuple *call)
 
             // Stores to the collected variables.
             for (Tuple *d = t->dst; d; d = d->next) {
-                if (!isDefinedValue(d) && d->kind == 2 && symOf(d)->kind != 7) {
+                if (!isDefinedValue(d) && Read_kind(d) == 2 && symOf(d)->kind != 7) {
                     InlSym *sym = symOf(d);
                     for (int i = 0; i < count; ++i) {
                         if (syms[i]->base != sym->base)
@@ -224,7 +229,7 @@ int __fastcall InlInvariantArgs(Tuple *call)
                             return 0;
                     }
                 }
-                if (d->kind == 6 && memoryChanges)
+                if (Read_kind(d) == 6 && memoryChanges)
                     return 0;
             }
         }

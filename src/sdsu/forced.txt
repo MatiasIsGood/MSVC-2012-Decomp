@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+sdsu/tree_queries.cpp  ?SduHasMballo@@YIHPAVTuple@@H@Z  1005fd20  0,8,13,9,10,11,12,1,3,4,5,7,2,6,14; reg t193 ecx; reg t194 eax
 sdsu/sideeffect.cpp  ?SduTreeQuerySideEffect@@YIHPAVTuple@@@Z  100b9d20  0,2,1,3
 sdsu/tree_queries.cpp  ?SduTreeQuerySideEffect2@@YIHPAVTuple@@@Z  100b9d40  0,1,2,5,16,17,10,13,14,11,12,3,4,6,7,8,9,15; speed off; reg t227 ecx; reg s6 edx; spill t233
 sdsu/tree_queries.cpp  ?SduTreeHasSideEffect@@YIHPAVTuple@@@Z  101a72e0  0,2,6,7,9,14,15,10,13,3,4,5,17,18,19,11,12,16,1,8; speed off; reg t201 ecx; spill t204

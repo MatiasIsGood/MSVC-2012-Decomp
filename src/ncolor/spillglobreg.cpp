@@ -1,6 +1,10 @@
 // build: ltcg
 // Putting a global register back into memory over the part of the function it was given.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(field_28)
+CHECKED_READ(flags)
 
 struct tagBLOCK {
     char pad_0[0x1c];
@@ -38,7 +42,7 @@ static __forceinline void SpillInstr(tagFUNC *func, Tuple *t, tagSYM *reg, Tuple
 // first instruction of a run that uses it: it is rewritten at the next definition, at a label, at the register's own
 // load, and at the end, when it is known whether anything else in the run read the register. Returns 0 when something
 // did, so that the register is still needed for part of the way.
-// @ 0x10186460 open 84% regalloc: the original has the double-aligned frame (and esp, -8). With frame:align=on, the block order and reg _src$1 ecx forced, all that is left is that it keeps the constants 0 and 1 for inLastBlock and result in eax (xor eax, eax / mov / inc eax / mov) where ours stores them as immediates, and which of two endings shares the reload of dst
+// @ 0x10186460 open 86% regalloc: the original has the double-aligned frame (and esp, -8). With frame:align=on, the block order and reg _src$1 ecx forced, all that is left is that it keeps the constants 0 and 1 for inLastBlock and result in eax (xor eax, eax / mov / inc eax / mov) where ours stores them as immediates, and which of two endings shares the reload of dst
 int NColSpillGlobreg(tagFUNC *func, tagSYM *reg)
 {
     if (!reg->firstBlock)
@@ -52,7 +56,7 @@ int NColSpillGlobreg(tagFUNC *func, tagSYM *reg)
     Tuple *home = 0;
     for (;;) {
         Tuple *next = t->next;
-        if (t->flags & TUPLE_IS_INSTR) {
+        if (Read_flags(t) & TUPLE_IS_INSTR) {
             if (t->opcode == OP_EXIT) {
                 if (t->src->reg == reg)
                     Tuple::Remove(t, 0);
@@ -107,10 +111,10 @@ int NColSpillGlobreg(tagFUNC *func, tagSYM *reg)
                 SpillInstr(func, pending, reg, home, alone);
                 pending = 0;
             }
-        } else if (t->kind == KIND_BLOCK && t->field_28) {
+        } else if (t->kind == KIND_BLOCK && Read_field_28(t)) {
             if (inLastBlock)
                 break;
-            if ((tagBLOCK *)t->field_28 == lastBlock)
+            if ((tagBLOCK *)Read_field_28(t) == lastBlock)
                 inLastBlock = 1;
         }
         t = next;

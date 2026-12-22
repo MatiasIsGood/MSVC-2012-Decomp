@@ -3,6 +3,10 @@
 // their byte offsets in it.  These functions are reconstructions: each is
 // marked open with the reason it does not yet match byte for byte.
 #include "fleet/tuple_s011.h"
+#include "accessors.h"
+
+CHECKED_READ(kind)
+CHECKED_READ(next)
 
 enum SSACLASS { SSA_ONE = 1, SSA_TWO = 2, SSA_THREE = 3 };
 
@@ -394,30 +398,30 @@ void __fastcall SsaComputeForwardVectSizes(tagBLOCK *block)
     }
 }
 
-// @ 0x1016f160 open other: the aliased-end walk over a function's blocks, the RegAttrib test and the RemoveDst/Remove calls are reconstructed, but the two cold opcode tables do not match
+// @ 0x1016f160 open 64% other: the aliased-end walk over a function's blocks, the RegAttrib test and the RemoveDst/Remove calls are reconstructed, but the two cold opcode tables do not match
 void __fastcall SsaOptimizeAliasedEnd(tagFUNC *func)
 {
     for (Tuple *blk = *(Tuple **)((char *)func + 8); blk; blk = *(Tuple **)((char *)blk + 4)) {
         for (Tuple *t = *(Tuple **)((char *)blk + 4);
-             t != *(Tuple **)((char *)blk + 0x20); t = t->next) {
+             t != *(Tuple **)((char *)blk + 0x20); t = Read_next(t)) {
             if (!(t->flags & 1) || t->opcode == 0x529)
                 continue;
             Tuple *def = 0;
-            for (Tuple *p = t->src; p; p = p->next) {
-                unsigned char k = p->kind;
+            for (Tuple *p = t->src; p; p = Read_next(p)) {
+                unsigned char k = Read_kind(p);
                 if (!((1u << k) & 0x66))
                     continue;
                 if (k == 1) {
                     RenameNode *u = (RenameNode *)p->field_28;
-                    if (u && u->kind == 1 && (RegAttrib[u->field_20 * 4] & 4))
+                    if (u && Read_kind(u) == 1 && (RegAttrib[u->field_20 * 4] & 4))
                         continue;
                 }
                 if (k == 2) {
                     RenameNode *src = (RenameNode *)p->field_24;
-                    if (src->kind == 4 && (src->flags & 2) && (src->field_a & 0x80)) {
+                    if (Read_kind(src) == 4 && (src->flags & 2) && (src->field_a & 0x80)) {
                         p->field_14 = 0;
                         p->field_28 = 0;
-                    } else if (!(src->kind == 3 || src->kind == 5 || src->kind == 6)) {
+                    } else if (!(Read_kind(src) == 3 || Read_kind(src) == 5 || Read_kind(src) == 6)) {
                         continue;
                     }
                 }
@@ -426,13 +430,13 @@ void __fastcall SsaOptimizeAliasedEnd(tagFUNC *func)
             if (!def)
                 continue;
             RenameNode *sym = (RenameNode *)def->field_24;
-            unsigned char k = sym->kind;
+            unsigned char k = Read_kind(sym);
             if (k == 1) {
-                if (sym->next && sym->next->kind == 1 && (RegAttrib[sym->next->field_20 * 4] & 4))
+                if (Read_next(sym) && Read_kind(Read_next(sym)) == 1 && (RegAttrib[Read_next(sym)->field_20 * 4] & 4))
                     continue;
             } else if (k == 2) {
                 RenameNode *src = (RenameNode *)sym->field_c;
-                if (src && ((src->kind == 3 || src->kind == 4) && (src->flags & 2) && (src->field_a & 0x80)))
+                if (src && ((Read_kind(src) == 3 || Read_kind(src) == 4) && (src->flags & 2) && (src->field_a & 0x80)))
                     Remove(def, t);
                 else if (sym->field_4)
                     RemoveDst((Tuple *)sym->field_4, t);

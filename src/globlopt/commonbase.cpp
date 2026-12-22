@@ -1,5 +1,8 @@
 // Building a common base expression for two uses of the same induction variable.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(sym)
 
 enum tagMEMPOOL { MP_9 = 9 };
 struct tagBV { char pad_0[4]; unsigned char pool_kind; };
@@ -77,11 +80,11 @@ Tuple *__fastcall LoptFindCommonBase(Tuple *a, Tuple *b)
     return result;
 }
 
-// @ 0x10158100 open frame: the original reserves a 0x10-byte frame and saves ebx/esi/edi; this build needs no frame and drops most of the reconstruction
+// @ 0x10158100 open 61% frame: the original reserves a 0x10-byte frame and saves ebx/esi/edi; this build needs no frame and drops most of the reconstruction
 Tuple *__fastcall LoptBuildNewCommonBase(Tuple *a, Tuple *b, Tuple *extra)
 {
     if (!Tuple::CmpLeafs(a, b)) {
-        BaseSym *sym = (BaseSym *)a->sym;
+        BaseSym *sym = (BaseSym *)Read_sym(a);
         Tuple *inner = LoptBuildNewCommonBase(a, (Tuple *)((BaseNode *)sym->field_5c)->field_c, extra);
         if (!Tuple::CmpLeafs(inner, b))
             return inner;
@@ -90,7 +93,7 @@ Tuple *__fastcall LoptBuildNewCommonBase(Tuple *a, Tuple *b, Tuple *extra)
     Tuple *delta = (Tuple *)node->field_30;
     if (delta->opcode == 0x510 && delta->src->opcode == 0x52c) {
         long long diff = (long long)((BaseSym *)((BaseNode *)delta)->field_24)->field_20
-                       - (long long)((BaseSym *)a->sym)->field_20;
+                       - (long long)((BaseSym *)Read_sym(a))->field_20;
         Tuple *constant = Tuple::MakeIntConst(a->type, diff);
         unsigned long op = LoptTranslateOpcode(a, 0x510);
         return LoptMakeIVorRC(a, a->type, constant, op, extra);

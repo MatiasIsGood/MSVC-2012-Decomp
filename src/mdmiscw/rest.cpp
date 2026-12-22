@@ -2,6 +2,9 @@
 // register allocation or block layout does not come out of ordinary source.
 #include "fleet/mdmiscw_s046.h"
 #include <string.h>
+#include "accessors.h"
+
+CHECKED_READ(offset_44)
 
 struct tagBLOCK;
 typedef void (__fastcall *RpCallback)(tagBLOCK *, Tuple *, unsigned char);
@@ -32,7 +35,7 @@ struct BreakupNode {
     unsigned offset_44;
 };
 
-// @ 0x101f6330 open other: the original finds the largest candidate before allocating
+// @ 0x101f6330 open 94% other: the original finds the largest candidate before allocating
 tagWVMOVERLAY *WvmBreakupOneOverlay(tagWVMOVERLAY *ov)
 {
     BreakupOverlay *best = 0, *prev = 0;
@@ -41,7 +44,7 @@ tagWVMOVERLAY *WvmBreakupOneOverlay(tagWVMOVERLAY *ov)
         BreakupNode *node = (BreakupNode *)cur->head_4;
         BreakupNode *next = node->candidate_34;
         for (; next; next = next->candidate_34) {
-            unsigned size = node->offset_44 - next->offset_44;
+            unsigned size = Read_offset_44(node) - Read_offset_44(next);
             if (size > best_size) {
                 best_size = size;
                 best = (BreakupOverlay *)node;

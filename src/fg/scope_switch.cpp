@@ -1,5 +1,8 @@
 // build: ltcg /Ob1
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(line)
 
 struct tagBLOCK {
     char field_0[0x1c];
@@ -59,7 +62,7 @@ Tuple *FgNextScopeExitCaller(Tuple **plabel, long *pscope, tagARC **parc, Tuple 
     return FgGetNextScopeExit(plabel, pscope, parc, pout);
 }
 
-// @ 0x1011b380 open 88% regalloc: esi saved after empty graph check and reused as TLS base instead of edx
+// @ 0x1011b380 open 91% regalloc: esi saved after empty graph check and reused as TLS base instead of edx
 void FgLowerSwitches(tagFUNC *function)
 {
     Tuple *end = function->graph->exit->last;
@@ -67,9 +70,9 @@ void FgLowerSwitches(tagFUNC *function)
     for (Tuple *t = function->graph->entry->first->next; t != end; t = next) {
         next = t->next;
         if (t->opcode == 0x550) {
-            tls_0.dcbc = t->line;
-            if (t->line)
-                tls_0.dcb0 = function->firstLine + t->line;
+            tls_0.dcbc = Read_line(t);
+            if (Read_line(t))
+                tls_0.dcb0 = function->firstLine + Read_line(t);
             next = t->prev;
             SwMdLowerJumpTable(t, function);
         }

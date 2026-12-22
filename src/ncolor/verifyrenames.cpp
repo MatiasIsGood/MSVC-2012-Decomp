@@ -1,4 +1,8 @@
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(next)
+CHECKED_READ(flags)
 
 struct tagBLOCK {
     tagBLOCK *next;
@@ -42,15 +46,15 @@ static __forceinline void deleteChain(tagSYM *s, unsigned bits)
             NColDdsDeleteCand(s);
 }
 
-// @ 0x1017a490 open 93% regalloc: the original keeps the block in ebx and the destination in esi. Here the block spills and the source scan uses a different accumulator. LTCG drops the second argument to NColDdsGetLeafBits.
+// @ 0x1017a490 open 97% regalloc: the original keeps the block in ebx and the destination in esi. Here the block spills and the source scan uses a different accumulator. LTCG drops the second argument to NColDdsGetLeafBits.
 void NColDdsVerifyLegalRenames(tagFUNC *func)
 {
-    for (tagBLOCK *block = func->graph->blocks; block; block = block->next) {
+    for (tagBLOCK *block = func->graph->blocks; block; block = Read_next(block)) {
         unsigned live = block->liveOut;
         for (Tuple *t = block->last->prev; t != block->first; t = t->prev) {
-            if (!(t->flags & TUPLE_IS_INSTR))
+            if (!(Read_flags(t) & TUPLE_IS_INSTR))
                 continue;
-            for (Tuple *dst = t->dst; dst; dst = dst->next) {
+            for (Tuple *dst = t->dst; dst; dst = Read_next(dst)) {
                 unsigned bits = NColDdsGetLeafBits(dst, 1);
                 if (!(live & bits))
                     continue;
@@ -69,15 +73,15 @@ void NColDdsVerifyLegalRenames(tagFUNC *func)
                             outer = p;
                             p = sym->members;
                             if (!p) {
-                                p = outer->next;
+                                p = Read_next(outer);
                                 continue;
                             }
                             sym = p->sym;
                         }
                         deleteChain(sym, bits);
-                        p = p->next;
+                        p = Read_next(p);
                         if (!p && outer) {
-                            p = outer->next;
+                            p = Read_next(outer);
                             outer = 0;
                         }
                     }
@@ -87,7 +91,7 @@ void NColDdsVerifyLegalRenames(tagFUNC *func)
                 if (!NColDdsRemaining())
                     return;
             }
-            for (Tuple *src = t->src; src; src = src->next)
+            for (Tuple *src = t->src; src; src = Read_next(src))
                 live |= NColDdsGetLeafBits(src, 0);
         }
     }

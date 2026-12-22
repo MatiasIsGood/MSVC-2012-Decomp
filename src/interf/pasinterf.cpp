@@ -1,5 +1,9 @@
 // build: /O2 /Oy-
 // Test whether two points-at sets might alias, including stack overlays.
+#include "accessors.h"
+
+CHECKED_READ(sym)
+
 struct tagSYM;
 struct tagPAS {
     tagPAS *next;
@@ -68,7 +72,7 @@ static __forceinline bool IsSpecial(unsigned pas)
     return tls_0.types[BaseSet(pas)] == 1;
 }
 
-// @ 0x100de4f0 open 77% layout: bit intersection and field comparisons have different block order and cold splitting
+// @ 0x100de4f0 open 79% layout: bit intersection and field comparisons have different block order and cold splitting
 int __fastcall ItfPasInterf(unsigned a, unsigned b)
 {
     if (a == 2 || b == 2)
@@ -107,7 +111,7 @@ int __fastcall ItfPasInterf(unsigned a, unsigned b)
     tagPAS *p = tls_0.lists[a];
     tagPAS *saved = 0;
     while (p) {
-        tagSYM *sym = p->sym;
+        tagSYM *sym = Read_sym(p);
         if (sym->kind == 12 && sym != tls_0.globals && sym != tls_0.safeGlobals) {
             saved = p;
             p = sym->members;
@@ -115,11 +119,11 @@ int __fastcall ItfPasInterf(unsigned a, unsigned b)
                 p = saved->next;
                 continue;
             }
-            sym = p->sym;
+            sym = Read_sym(p);
         }
         if (sym->kind == 4 || sym->kind == 5 || sym->kind == 3 || sym->kind == 6) {
             for (tagSYMLIST *s = StkGetOverlayedSyms(sym); s; s = s->next)
-                if ((s->sym->flags & 2) && ItfIsMemberOfPas(s->sym, b))
+                if ((Read_sym(s)->flags & 2) && ItfIsMemberOfPas(Read_sym(s), b))
                     return 1;
         }
         p = p->next;

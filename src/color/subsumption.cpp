@@ -1,5 +1,10 @@
 // build: ltcg
 // Subsumption and recalculation in the old register allocator.
+#include "accessors.h"
+
+CHECKED_READ(kind)
+CHECKED_READ(liveIn)
+
 struct tagFUNC;
 struct tagBLOCK;
 struct tagDEFLIST;
@@ -316,7 +321,7 @@ static __forceinline void AbandonRecalc(tagBV *inputs, tagDEFLIST *places)
         ColFreeDefLists(places);
 }
 
-// @ 0x101bc990 open 96% frame: the compiler eliminates the saved appearance mask and uses 40 bytes instead of 48
+// @ 0x101bc990 open 98% frame: the compiler eliminates the saved appearance mask and uses 40 bytes instead of 48
 void __fastcall TryToRecalc(tagSYM *sym)
 {
     Tuple *def = sym->recalc;
@@ -324,7 +329,7 @@ void __fastcall TryToRecalc(tagSYM *sym)
     Tuple *memory = 0;
     int count = 0;
     for (Tuple *s = def->src; s; s = s->next) {
-        if (s->kind == 1) {
+        if (Read_kind(s) == 1) {
             if (s->sym->kind != 0xd) {
                 if (!inputs) {
                     inputs = BvAllocPbv(Scratch);
@@ -334,7 +339,7 @@ void __fastcall TryToRecalc(tagSYM *sym)
                 if (!s->reg->phys)
                     ++count;
             }
-        } else if (s->kind == 2 || s->kind == 6) {
+        } else if (Read_kind(s) == 2 || Read_kind(s) == 6) {
             memory = s;
         }
     }
@@ -349,10 +354,10 @@ void __fastcall TryToRecalc(tagSYM *sym)
     tagBLOCK *b;
     for (b = sym->first; ; b = b->next) {
         unsigned available = b->flags & AtEntry;
-        int live = SbvTestBit(b->liveIn, sym->bit);
+        int live = SbvTestBit(Read_liveIn(b), sym->bit);
         for (Tuple *t = b->first; t != b->last; t = t->next) {
             if (!(t->flags & 1)) {
-                if (t->kind == 0x1b && SbvTestBit(t->split, sym->bit))
+                if (Read_kind(t) == 0x1b && SbvTestBit(t->split, sym->bit))
                     available = 0;
                 continue;
             }
@@ -362,11 +367,11 @@ void __fastcall TryToRecalc(tagSYM *sym)
             }
             if (!available) {
                 for (Tuple *s = t->src; s; s = s->next) {
-                    if (s->kind != 1 || s->reg != sym)
+                    if (Read_kind(s) != 1 || s->reg != sym)
                         continue;
-                    if (inputs && SbvTestBit(b->liveIn, sym->bit)) {
+                    if (inputs && SbvTestBit(Read_liveIn(b), sym->bit)) {
                         tagBV *missing = SbvCreateFrom(inputs);
-                        SbvMinus(missing, b->liveIn);
+                        SbvMinus(missing, Read_liveIn(b));
                         if (missing->head) {
                             // A single input can reach the first instruction from the only predecessor.
                             if (extend || t != b->first->next || b->pred->nextPred ||
@@ -395,7 +400,7 @@ void __fastcall TryToRecalc(tagSYM *sym)
                 continue;
             if (inputs) {
                 for (Tuple *d = t->dst; d; d = d->next) {
-                    if (d->kind == 1 && d->reg->kind == 2 && SbvTestBit(inputs, d->reg->bit)) {
+                    if (Read_kind(d) == 1 && d->reg->kind == 2 && SbvTestBit(inputs, d->reg->bit)) {
                         AbandonRecalc(inputs, places);
                         return;
                     }
@@ -410,7 +415,7 @@ void __fastcall TryToRecalc(tagSYM *sym)
                 }
             }
             for (Tuple *s = t->src; s; s = s->next) {
-                if (s->kind == 1 && s->reg == sym && (s->operandFlags & LastUse))
+                if (Read_kind(s) == 1 && s->reg == sym && (s->operandFlags & LastUse))
                     available = live = 0;
             }
         }
@@ -426,12 +431,12 @@ void __fastcall TryToRecalc(tagSYM *sym)
     if (inputs) {
         for (tagDEFLIST *p = places; p; p = p->next) {
             for (Tuple *t = p->tuple->prev; ; t = t->prev) {
-                if (t->kind == 0x19)
+                if (Read_kind(t) == 0x19)
                     break;
                 if (!(t->flags & 1))
                     continue;
                 for (Tuple *s = t->src; s; s = s->next) {
-                    if (s->kind == 1 && s->reg->kind == 2 && (s->operandFlags & LastUse) &&
+                    if (Read_kind(s) == 1 && s->reg->kind == 2 && (s->operandFlags & LastUse) &&
                         SbvTestBit(inputs, s->reg->bit)) {
                         AbandonRecalc(inputs, places);
                         return;
@@ -448,7 +453,7 @@ void __fastcall TryToRecalc(tagSYM *sym)
         copy->splitFlags = 0;
         copy->line = p->tuple->line;
         for (Tuple *s = copy->src; s; s = s->next)
-            if (s->kind == 1 && s->sym->kind == 0xd)
+            if (Read_kind(s) == 1 && s->sym->kind == 0xd)
                 s = GrgChangeRegToImmed(copy, s, s->sym);
         Tuple::InsertBefore(p->tuple, copy);
         ColGetInstrBlock(p->tuple)->flags |= Changed;
@@ -457,14 +462,14 @@ void __fastcall TryToRecalc(tagSYM *sym)
     sym->flags |= 0x10;
     if (extend) {
         Tuple *s = def->src;
-        while (s && !(s->kind == 1 && s->reg->kind == 2 && s->sym->kind != 0xd))
+        while (s && !(Read_kind(s) == 1 && s->reg->kind == 2 && s->sym->kind != 0xd))
             s = s->next;
         tagSYM *reg = s->reg;
-        SbvSetBit(extend->liveIn, reg->bit);
+        SbvSetBit(Read_liveIn(extend), reg->bit);
         if (reg->phys)
             SbvSetBit(extend->physIn, reg->phys->bit);
         for (s = extend->first->next->src; s; s = s->next) {
-            if (s->kind == 1 && s->reg == reg) {
+            if (Read_kind(s) == 1 && s->reg == reg) {
                 s->operandFlags |= LastUse;
                 break;
             }

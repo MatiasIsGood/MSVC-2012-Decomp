@@ -1,4 +1,8 @@
 // After the flow graph has its counts: each profiled branch gets how often it was taken and not taken.
+#include "accessors.h"
+
+CHECKED_READ(opcode)
+
 struct tagPROBEINFO {
     char pad_0[0x16];
     unsigned short flags_16;             // 0x16, 0x10: the record has its counts already
@@ -72,13 +76,13 @@ static __forceinline __int64 CountOf(tagBLOCK *block)
     return block->count;
 }
 
-// @ 0x10201b30 open 84% regalloc: the whole body. Ours reads tls_index once before the loop and keeps it in ebx, so the
+// @ 0x10201b30 open 91% regalloc: the whole body. Ours reads tls_index once before the loop and keeps it in ebx, so the
 // taken count goes to memory; the original reads it again at each of the three stores and has the count in ebx:edx.
 void __fastcall PogoAnnotateBranches(tagFUNC *func)
 {
     for (tagBLOCK *block = func->blocks->head; block; block = block->next) {
         Tuple *t = block->last->prev;
-        if (t->kind != KIND_BRANCH || !(t->condition || IS_CBRANCH_OP(t->opcode)) || t->opcode == OPGOTO)
+        if (t->kind != KIND_BRANCH || !(t->condition || IS_CBRANCH_OP(Read_opcode(t))) || Read_opcode(t) == OPGOTO)
             continue;
         if (t->probe->flags_16 & 0x10)
             continue;
