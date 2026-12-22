@@ -88,7 +88,7 @@ int NColAllDefsSameMem(tagNCOLLIFETIME *life, Tuple *store)
     return 1;
 }
 
-// @ 0x100c78d0 open 93% regalloc: starting the saved-register scan before testing the operand removes the extra spill. The original keeps pos in edi and the TLS base in ebx. This build puts pos in ebx and reloads the base before the call.
+// @ 0x100c78d0 open 93% regalloc: the original keeps pos in edi and the TLS base in ebx. With p set inside `if (extra && reg->kind == 1)` and the base coloured after the offsets (prio t282 16) only the null test of extra differs, a register for the memory operand
 int NColRecalcUsesExtraReg(tagNCOLLIFETIME *life, unsigned pos)
 {
     ExtraReg *extra = tls_0.extraRegs;

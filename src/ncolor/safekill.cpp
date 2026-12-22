@@ -10,7 +10,7 @@ struct DdsNode {
 int NColDdsMatchCommonPattern(Tuple *, Tuple *);
 int NColDdsMatchPatternX(Tuple *, Tuple *);
 
-// @ 0x1017af00 open other: all checks and calls match, but the final nonzero test re-reads [ecx+0x38] in the original while the build keeps the value in ecx and uses test ecx,ecx; the return blocks are also laid out differently
+// @ 0x1017af00 forced 0,2,3,4,5,1,8,6,7; frame align pad; cse L17#2 off; reg t183 edx
 int NColDdsIsSafeKill(Tuple *a, Tuple *b)
 {
     if (!b)

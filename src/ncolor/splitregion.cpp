@@ -29,7 +29,7 @@ struct tagNCOLREGION {
 
 tagNCOLTUPNUMLIST *NColReverseTupNumList(tagNCOLTUPNUMLIST *);
 
-// @ 0x10222880 open 100% regalloc: 407B exact size, 13 bytes differ at +8e where local spill reload swaps eax and ebx for &r->start and r->start
+// @ 0x10222880 open 100% regalloc: 407B exact size, 13 bytes differ at +8e: the reload of &r->start takes the gap of pos in eax here, the gap of &r->end in ebx in the original, and r->start the other one
 tagNCOLREGION *NColSplitRegion(tagNCOLREGION *a, unsigned pos)
 {
     tagNCOLREGION *res = (tagNCOLREGION *)getmem(8, 0x40);
