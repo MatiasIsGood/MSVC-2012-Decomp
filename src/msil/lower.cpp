@@ -1,5 +1,6 @@
 // build: ltcg
-// MSIL lowering: what the reader left in place of a return becomes a real one.
+// MSIL lowering: the exception instruction 0x574, which the reader makes for operator 0x6ac (msil/bytes.cpp), becomes a
+// return tuple with that operator.
 class Tuple;
 enum tagMEMPOOL { MP_HEAP = 0 };
 

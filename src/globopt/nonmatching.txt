@@ -33,7 +33,6 @@
 1015c650  open  other: the original keeps the dominator result and end marker in registers and merges the two bit-vector copy loops; this build stores them in its frame and keeps the loops apart
 1015c7c0  open  89% layout: block order follows the profile (the assignment path and the invariance tests lie elsewhere); the original also has a 0x28 frame against 0x24, rotates the operand walks differently, and reads s->sym->definition twice in the hoisting loops; it calls MscCanCSEIntrin without the unused tuple argument
 1015ccc0  open  90% other: the compiler shares the two bit-set walks through different temporaries, and keeps both range end points live
-1015f550  open  regalloc: the original keeps b in edx across FindBlock and shares one call site; ours moves it into ebx and duplicates the final call
 10162290  open  83% schedule: the next instruction is read before OptInstrExpr, as in the original; left: the copy
 10164e90  open  layout: the original moves the two pogo flag updates into cold blocks; the build keeps them inline
 1016a340  open  layout: the original moves the SbvSetBit call into a cold block; the build keeps it inline
@@ -41,13 +40,8 @@
 1018af30  open  layout: the original has a cold arm for the type-mask comparison and keeps the block end and current instruction in registers; this build inlines the arm and spills them
 1018eb30  open  other: the original rebuilds the min/max operands into a temporary and an indirect store with a frame-based saved pair; this build uses a different register allocation around MakeTmpReg and MakeIndir
 10192ca0  open  other: the original has a /GS cookie frame and an x87 fild/fadd sequence that the plain build does not emit
-10196ba0  open  94% schedule: layout 0,1,13,2,3,6,7,12,8,9,10,4,5,11 restores both base-type checks but swaps the size masks and emits mov al,1 instead of xor eax,eax / inc eax
-1019b170  open  schedule: the build stores t to a stack home before the first QuerySideEffectHelper call; the original does not
 101a2780  open  layout: the original moves the 0x12/0xdf opcode test into a cold block; the build keeps it inline
 101a29b0  open  frame: the original uses a 0x1c frame, saves t and more in it, and keeps the rewrite in a cold block; ours has no frame and inlines it
 101adad0  open  schedule: the original uses the profiled layout with the 8-, 16- and 64-bit rotate arms in the cold area and reuses ebx/esi for the two halves; this build keeps one switch and recomputes the halves
-101c3140  open  other: the build simplifies the opcode range test and keeps the tuple argument in a different register
 101c32a0  open  other: the original is a 359-byte loop with copyprop bookkeeping; reproducing its stack layout byte-for-byte is impractical
-101c3410  open  other: register allocation after MakeUnary keeps dst in esi and the result in eax; the original keeps dst in esi and the result in edx
-101c34e0  open  other: the build spills the source operand and computes the wide-string length with a different loop shape
 101c3640  open  100% other: only the branch at +0x22 skips the redundant kind 2 test when kind is already 6

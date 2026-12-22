@@ -1,8 +1,8 @@
 // build: ltcg
 // InsertGuardAfter and BGIAllocateUnsafeLocal (bgi.obj). The whole-program link knows that ShouldInsertGuard and
 // SSGetBESym leave ecx (the symbol) alone, so the symbol stays in ecx over both calls, and that InsertGuardAfter does
-// not read its second argument. ShouldInsertGuard below is the real body (bgi/analysis.cpp, 0x101c8df0); SSGetBESym
-// stands in for 0x1005fc70 (p2symtab-accessors/attributes.cpp): like the original it only uses eax and edx.
+// not read its second argument. ShouldInsertGuard (bgi/analysis.cpp, 0x101c8df0) and
+// SSGetBESym (p2symtab-accessors/attributes.cpp, 0x1005fc70) below are the real bodies.
 #include "fleet/bgi_s028.h"
 
 struct BeSymEntry {
@@ -17,7 +17,9 @@ extern __declspec(thread) BeSymMap tls_858;
 
 __declspec(noinline) tagSYM *SSGetBESym(tagSYMBOL *sym)
 {
-    BeSymEntry *entry = tls_858.buckets[sym->field_28 & 0x3ff];
+    BeSymMap *map = &tls_858;
+    __assume(map != 0);
+    BeSymEntry *entry = map->buckets[sym->field_28 & 0x3ff];
     while (entry && entry->sym != sym)
         entry = entry->next;
     return entry ? entry->beSym : 0;

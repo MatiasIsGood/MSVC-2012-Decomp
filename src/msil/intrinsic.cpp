@@ -45,6 +45,9 @@ public:
     static Tuple *MakeUnaryNoDst(unsigned long, TupleType, Tuple *, InsertFn, Tuple *);
     static Tuple *MakeIntrinsic(unsigned long, TupleType, Tuple *, Tuple *, Tuple *, Tuple *, Tuple *,
                                 unsigned short, InsertFn, Tuple *);
+    static void InsertListAfter(Tuple *, Tuple *);
+    static Tuple *MakeTmpIntrinsic(unsigned long, TupleType, Tuple *, Tuple *, Tuple *, Tuple *,
+                                   unsigned short, InsertFn, Tuple *);
     void set_isGcPtrRef(unsigned char);
 };
 class IntrinsicTuple : public Tuple {
@@ -72,8 +75,9 @@ unsigned long MapOpcode(unsigned long);
 Tuple *MSILUntangleExprs(Tuple *, Tuple *);
 
 // The original was linked knowing that MakeIntrinsic does not read the opcode it is given, that set_isGcPtrRef leaves
-// ecx alone, and which arguments differ between their callers. So these bodies (matched in files of their own) and
-// two call shapes are here for the whole-program link.
+// ecx alone, and which arguments differ between their callers. So these are here for the
+// whole-program link: the body of MakeIntrinsic (0x100bb8e0, still open in tuple/intrinsic_makers.cpp, where registers and
+// block order differ), the matched ones of set_isGcPtrRef and MSILLoweredUnary, and two other callers.
 Tuple *Tuple::MakeIntrinsic(unsigned long, TupleType type, Tuple *dest, Tuple *a, Tuple *b,
                             Tuple *c, Tuple *d, unsigned short number, InsertFn insert, Tuple *where)
 {
@@ -120,16 +124,32 @@ Tuple *MSILLoweredUnary(unsigned long opcode, Tuple *t, Tuple *where, int gc)
     return r;
 }
 
-// LoMBAssign (0x10046289) supplies all four sources.
-Tuple *MakeBlockAssignment(TupleType type, Tuple *dest, Tuple *a, Tuple *b, Tuple *c, Tuple *d, Tuple *where)
+// The call that LoMBAssign (0x10045f80) makes: all four sources, no destination.
+Tuple *MakeBlockAssignment(TupleType type, Tuple *a, Tuple *b, Tuple *c, Tuple *d, Tuple *where)
 {
-    return Tuple::MakeIntrinsic(0x553, type, dest, a, b, c, d, 0xac, Tuple::InsertBefore, where);
+    return Tuple::MakeIntrinsic(0x553, type, 0, a, b, c, d, 0xac, Tuple::InsertBefore, where);
 }
 
-// The read of the thread's block that MdmGetTlsArrayBase (0x10252ff0) makes goes after its place.
-Tuple *MakeTlsArrayRead(TupleType type, Tuple *dest, unsigned short number, Tuple *where)
+// The real bodies of MdmGetTlsArrayBase (0x10252ff0, mdmisc/tlsbase.cpp) and of the builder it calls, which insert after.
+Tuple *Tuple::MakeTmpIntrinsic(unsigned long, TupleType type, Tuple *a, Tuple *b, Tuple *c,
+                               Tuple *, unsigned short number, InsertFn insert, Tuple *where)
 {
-    return Tuple::MakeIntrinsic(0x553, type, dest, 0, 0, 0, 0, number, Tuple::InsertAfter, where);
+    Tuple *dest = MakeTmpReg(type);
+    Tuple *instr = MakeIntrinsic(0x553, type, dest, a, b, c, 0, number, insert, where);
+    dest->sym->definer = instr;
+    return instr;
+}
+
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<int, ValidateNoWorkerWrite> GenFiber;
+extern TupleType g_103fa81c;
+
+Tuple *MdmGetTlsArrayBase(Tuple **where)
+{
+    unsigned n = GenFiber.value ? 0xb9f : 0xb9e;
+    *where = Tuple::MakeTmpIntrinsic(0x553, g_103fa81c, 0, 0, 0, 0, n, Tuple::InsertListAfter, *where);
+    return (*where)->dst;
 }
 
 // @ 0x101fa090 exact

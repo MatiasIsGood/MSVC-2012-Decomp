@@ -23,7 +23,8 @@ public:
 unsigned char __fastcall GoptCoveredBySideEffect(Tuple *t, Tuple *u)
 {
     unsigned char result = Tuple::QuerySideEffectHelper(u, 1);
-    // What the instruction itself does: its operands are taken off for the query.
+    // What the instruction itself does: its operands are taken off for the query; kind 0xe keeps its
+    // first one, kind 0x12 keeps all.
     if (t->kind == 0xe) {
         Tuple *saved = t->src->next;
         t->src->next = 0;

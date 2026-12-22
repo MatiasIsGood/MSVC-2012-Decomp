@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+globlopt/disam_remove_convert.cpp  ?DisamRemoveConvert@@YIXPAVTuple@@@Z  1008b3c0  0,1,19,20,2,3,4,5,18,6,7,8,9,10,11,12,13,15,16,17,14; frame align pad; cse L17#5 off
 globlopt/oplea.cpp  ?LoptRewriteAddAsLEA@@YIXPAVTuple@@PAUtagSYM@@@Z  100e82f0  0,1,2,3,4,5,7,8,9,10,11,12,6; shrinkwrap off; counts entry=1000 bi@9.0=0:0:0 fill; speed off
 globlopt/looptail.cpp  ?LoptLoopTailCompare@@YIPAVTuple@@PAUtagBLOCK@@PAPAV1@@Z  101014c0  0,2,3,4,5,6,7,9,10,8,1; reg out ebx; reg tail esi; reg setters edi; copyprop L7#2 off; reg t194 edx; reg cond eax
 globlopt/deadstores.cpp  ?LoptDeadStores@@YIXPAUtagLOOP@@H@Z  10106240  0,2,3,5,4,1
@@ -21,6 +22,7 @@ globlopt/loptscratchclear_1015bbb0_ltcg.cpp  ?LoptScratchClear@@YIXXZ  1015bbb0 
 globlopt/calc.cpp  ?LoptScratchInit@@YIXXZ  1015be10  reg t140 ecx; order 0 8 < 9
 globlopt/calc.cpp  ?LoptCalcInit@@YIXXZ  1015be50  reg t140 ecx; order 0 8 < 9
 globlopt/loops_t085.cpp  ?LoptBlockDominatesAllExits@@YIEPAUtagBLOCK@@PAUtagLOOP@@@Z  1015cc90  0,1,2,5,7,3,4,6; shrinkwrap off
+globlopt/regconst_req.cpp  ?LoptRegionConstRequiresReg@@YIEPAVTuple@@@Z  1015d3f0  0,1,2,5,6,8,9,7,3,4~
 globlopt/forcesrctype.cpp  ?LoptForceSrcType@@YIPAVTuple@@KPAV1@VTupleType@@@Z  1015da70  0,1,5/2,3,4; reg t171 eax
 globlopt/replaceiv.cpp  ?LoptReplaceInductionVariable@@YIXPAUtagLOOP@@PAVTuple@@11PAH@Z  1015daa0  0,1,2,6,7,11,16,12,13,14,22,28,24,26,27,3,8,9,10,20,21,5,15,4,17,18/19,23,25; counts entry=1000 bi@9.0=0:0:0 bi@37.0=0:0:0 bi@85.0=0:0:0 bi@189.0=0:0:0 fill; speed off
 globlopt/moreloops.cpp  ?LoptSaveInitInfo@@YIXPAUtagLOOP@@@Z  1015dd10  0,5,1,4,2,3,6; frame align pad
@@ -30,6 +32,7 @@ globlopt/deleteexpr.cpp  ?LoptDeleteExpression@@YIXPAVTuple@@@Z  1015ec80  0,1,2
 globlopt/combineiv_loop.cpp  ?LoptCombineInductionVariables@@YIEPAUtagLOOP@@PAUtagFUNC@@@Z  1015f1c0  0,31,1,27,28,30,29,2,3,4,5,6,8,10,13,14,15,16,17,18,32,33,34,36,37,35,7,25,24,26,11,12,19,20,22,21,23~,9~; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; frame align pad; tailmerge L45,L54#1 off; prio _b8$1 first; reg _b8$1 ebx; reg t429 eax; prio t430 last; reg _cand1$1 edi; spill _a$1; spill _a$2; spill _changed$1; reg _a$3 al; reg _a$4 al
 globlopt/ivcombine_t088.cpp  ?LoptIsLoopLiveOut@@YIEPAVTuple@@@Z  1015f4e0  0,1,7,8,2,5,6,9,10,11,3,4~
 globlopt/loptscratchclear_1015bbb0_ltcg.cpp  ?LoptCalcClear@@YIXXZ  10160ba0  0,1,3,4,2; frame align pad
+globlopt/loptadddeletelist.cpp  ?LoptAddDeleteList@@YIEPAVTuple@@@Z  10160be0  0,2,3,1
 globlopt/landingpad1.cpp  ?LoptOptimizeLandingPadPhase1@@YIXPAUtagLOOP@@PAUtagFUNC@@@Z  10163290  0,4,1,2,3,5
 globlopt/loptstate.cpp  ?LoptInitFunc@@YIXPAUtagFUNC@@@Z  101887e0  0,6,7,8,1,5,2,3,4; frame align pad
 globlopt/hoistableconvert.cpp  ?LoptIsHoistableConvertCandidate@@YIEPAVTuple@@@Z  10193a60  0,9,10,1,2,3,4,5,6,7,8

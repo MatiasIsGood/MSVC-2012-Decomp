@@ -1,12 +1,10 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101c3ad0  open  regalloc: the original saves t in [ebp-4] and sym in ebx, builds the TupleType argument to MakeSym through push ecx/mov edi,esp, and uses esi for the address tuple across the branch; the build has no ebp locals and uses edi differently
-101c3b40  open  regalloc: the original keeps the call symbol in ecx across get_nonimport and pushes [ecx+4] for WrapFunctionCall; the build keeps it in eax and loads the two arguments from eax
 101c3b90  open  other: the original uses a two-step TLS dereference through [tls+0x850] then +0x398 and ranges the flags value; the build uses the tls_850 symbol directly and folds the range check into add/cmp
 101c3c20  open  other: needs the symbol appearance walk
 101c3d20  open  other: needs the intrinsic appearance walk
 101c3e70  open  -
 101c3ef0  open  other: needs the write appearance walk
-101c4010  open  other: register allocation (ESI vs EDI for sym and alignment)
 101c4050  open  -
 101c40e0  open  -
 101c4160  open  schedule: the compiler delays the callee-saved prologue past the first call and reorders the global stores after the loop exit
@@ -21,12 +19,10 @@
 101c5150  open  other: body needs the exact list and SDSU walks
 101c5550  open  other: body needs the exact intrinsic SDSU walks
 101c5720  open  other: body needs the exact source SDSU walks
-101c5810  open  regalloc: the original keeps fn in ebx, the end tuple in edi, and the iteration tuple in edx with a single [ebp-4] slot; the build needs two ebp slots and keeps fn in ebx but uses esi/edi differently
 101c5870  open  other: needs the range-check logic
 101c59b0  open  other: needs the fixup-symbol range-check logic
 101c5ae0  open  other: needs the symbol range-check logic
 101c5c50  open  -
-101c5cf0  open  regalloc: original caches t->field_1c in ESI and keeps t in ECX across calls
 101c5d20  open  other: needs the address-taken walk
 101c5e40  open  -
 101c6010  open  other: needs the memory colouring walk
@@ -35,8 +31,6 @@
 101c6680  open  other: needs the local colouring walk
 101c6890  open  regalloc: the compiler puts the atomic counter in ecx and defers saving esi/edi past the early exit; the original keeps it in esi and saves both in the prologue
 101c6950  open  other: needs the global initializer list walk
-101c6ae0  open  -
-101c6b60  open  regalloc: the original loads g_10027f28 with a plain mov after pushing the alignment and swaps edx/ecx around the calls; the build loads it as a dword out of a zeroed base and keeps the pointer in edi across both calls
 101c6bb0  open  other: the original copies the name with strcpy_s into getmem memory and computes an 8-byte-aligned symbol size from a4; the build passes the name directly to newnametabwithname
 101c6d00  open  other: the original calls strncmp through the import thunk (needs // build: ltcg) which the plain build does not; and it uses xor/inc for the success return instead of neg/sbb/neg
 101c6ea0  open  other: needs the object-argument walk
@@ -44,7 +38,6 @@
 101c70e0  open  other: needs the alloca symbol walk
 101c71c0  open  other: needs the entrypoint wrapper call walk
 101c7300  open  other: needs the entrypoint wrapper call walk
-101c7430  open  85% other: ECX survives ShouldInsertGuard/SSGetBESym calls
 101c7460  open  other: needs the indirect-call check walk
 101c7700  open  frame: the original pushes the TupleType stack argument through ecx=esp and passes InsertBefore as the callback; the build pushes it directly and drops the callback to zero because of a calling-convention mismatch
 101c7780  open  -
@@ -57,16 +50,13 @@
 101c85d0  open  -
 101c8690  open  regalloc: the original uses ecx as the return-value pointer throughout and reads the tuple from edx, folding the result stores into the shared epilogue; the build swaps the arguments (ecx=tuple, edx=result) and emits separate returns
 101c87a0  open  other: the original follows the tuple's def chain through FindDefSym and checks symbol flags at +0x34/+0x3f/+0x35; the build uses a simpler IsBetween loop
-101c8a20  open  other: CeilDiv's divisor is already in EDX in the original, saving `push 8; pop edx`
 101c8a80  open  other: the call sequence needs the exact LTCG-dropped arguments of MakeCall and Copy
 101c8b50  open  -
 101c8c10  open  other: needs the intrinsic replacement walk
-101c8e30  open  regalloc: the original keeps the flags word in edx across the call to HasEmptyBody and joins the common return; the build spills it to a callee-saved register and duplicates the return
 101c8f30  open  other: the original inlines a two-byte-at-a-time strcmp with cmp/test-bl branches and keeps name in edi without a stack frame; the build calls strcmp and needs an ebp frame holding the name pointer
 101c8ff0  open  other: the original reverses the list, walks it calling SSGetBESym/ChangeSymbolAlignment/allotemp/InsertGuardAfter, and restores stack alignment from TLS; the build just sums the +0x28 field of each symbol
 101c90b0  open  other: needs the alloca uncolour walk
 101c91c0  open  other: needs the exit uncolour walk
 101c92d0  open  other: needs the stack uncolour walk
-101c9780  open  frame: the original stores the line at tls+0xdcbc and tls+0xdcb0 with 4-byte-displaced TLS accesses; the build uses tls_dcb0[0] and tls_dcb0[3] with shorter offsets, giving a one-byte difference in the TLS access encoding
 101c9830  open  other: the call sequence needs the exact LTCG-dropped arguments of MakeCall and Copy
 101c9960  open  other: the original copies both input strings then formats them with __snprintf_s and two format strings; the build concatenates a fixed _wrp suffix without formatting

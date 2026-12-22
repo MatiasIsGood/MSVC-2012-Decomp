@@ -4,6 +4,8 @@
 struct s_realt { float value; };
 extern s_realt Flzero, Flone;
 
+// The tests stand in the order the original's code makes them; the author probably wrote a switch, and the test for 0x530,
+// which is never reached with that value, is left over from it.
 // @ 0x1004cf50 open 91% other: a switch that sets one __int64 and returns it once gives the three result blocks byte for byte, but not the profile's order of tests; written as that order of tests, the -1 is built in edx first
 __int64 __fastcall nop_val(Tuple *t)
 {

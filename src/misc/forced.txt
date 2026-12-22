@@ -4,6 +4,7 @@ misc/shrink_dominance.cpp  ?Dominates@@YIHPAUtagSHRINKLOC@@0@Z  10044e90  0,2,10
 misc/buildquestion.cpp  ?BuildQuestion@@YIPAVTuple@@PAUtagFUNC@@PAV1@H@Z  1004e3d0  0,4,3,6,5/1,2
 misc/buildtuples.cpp  ?MscQuestionSkipDuringWalk@@YI_NPAVTuple@@@Z  1004e6c0  0,1,2,4,3,6,7,5
 misc/queries.cpp  ?MscInitializerOptsAreAllowed@@YIHPAUtagFUNC@@@Z  1004eeb0  0,1,5,6,2,3,4
+misc/maxvecsize.cpp  ?MscGetMaximumVectorSize@@YIHH@Z  1004f480  counts entry=2322 fill L2=2316/6; speed off; reg _state$1#1 eax
 misc/tree_compression.cpp  ?SsrTreeCompressTree@@YIPAUtagSSRTREE@@PAU1@PAUtagBV@@W4tagMEMPOOL@@@Z  10050da0  0,1,15,2,3,14,4,6,7,13,5,8,12,9,11,10
 misc/ssrtree.cpp  ?SsrTreePopulateBvSyms@@YIXPAUtagSSRTREE@@PAUtagBV@@@Z  10050e90  0,5,1,2,3,4~; frame align on
 misc/sort_segments.cpp  ?MscAddToSegment@@YIXPAUtagSYMBOL@@@Z  10064cb0  frame align pad
@@ -68,6 +69,7 @@ misc/kill_walks.cpp  ?MscCleanupParameterAppearances@@YIXPAUtagFUNC@@@Z  101975c
 misc/warning_state.cpp  ?MscSetSkipLinenumber@@YIXPAUtagFUNC@@@Z  10198a10  frame align pad
 misc/runtime.cpp  ?MscCreateIsaAvailableSymbol@@YIXXZ  1019ce40  frame align pad
 misc/runtime.cpp  ?MscCreateGlobalSecurityCookie@@YIXXZ  1019ce60  frame align on
+misc/queries.cpp  ?MscShouldFillGapPartially@@YIEKHHH@Z  1019d3d0  counts entry=1000 fill; speed off; swap 9
 misc/rvo.cpp  ?MscIsConstructorForRVO@@YIHPAVTuple@@PAUtagSYM@@@Z  1019ff60  0,11,12,1,2,3,4,5,6,8,9,10,7; reg def eax
 misc/parameters.cpp  ?MscStructParam@@YIXPAUtagFUNC@@PAVTuple@@@Z  1019ffd0  0,2,1
 misc/tree_insert.cpp  ?SsrTreeAddSymToTree@@YIPAUtagSSRTREE@@PAU1@PAUtagBV@@PAUtagSYMBOL@@W4tagMEMPOOL@@@Z  101a4070  0,2,7,1,3,4,5,6
