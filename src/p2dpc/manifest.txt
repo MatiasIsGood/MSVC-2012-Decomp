@@ -72,5 +72,6 @@ p2dpc/propagate.cpp  ?PropagateAddrOfForMBSyms@PointsToAnalysis@@CIXPAUtagSYM@@0
 p2dpc/com.cpp  ?Release@IntrinsicsIncludeHandler@@UAGKXZ  102365f0  /O2
 p2dpc/vline.cpp  ?SetVLineToDPCallSite@@YIXXZ  10236ef0
 p2dpc/sprintf.cpp  ?SprintfToTmpBuffer@DPCCodeEmitter@@IAAXPBDZZ  10237100
+p2dpc/trackdep.cpp  ?TrackDep@PointsToAnalysis@@AAEHPAUtagSYM@@0@Z  102371c0  ltcg
 p2dpc/tupletype.cpp  ?UseDwordType@DPCCodeEmitter@@KIHPAVTuple@@@Z  10237920
 p2dpc/bytecode.cpp  ?WriteHLSLByteCode@@YIXPAUtagFUNC@@@Z  10237c30

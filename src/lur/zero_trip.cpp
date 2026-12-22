@@ -1,40 +1,51 @@
 // Find the inner loop whose zero-trip test is a given tuple.
 #include "tuple.h"
 
+// What a branch jumps to: only the fields read here.
+struct BranchTarget {
+    char field_0[0x20];
+    Tuple *field_20;                                // 0x20: the tuple in front of it is where the test is looked for
+};
+
+struct LoopEntryList {
+    char field_0[8];
+    BranchTarget *target;                           // 0x8
+};
+
+struct LoopEntry {
+    char field_0[8];
+    LoopEntryList *list;                            // 0x8
+};
+
 struct tagLOOP {
-    tagLOOP *outer;                                 // 0x0
-    tagLOOP *inner;                                 // 0x4
-    char pad_8[0x10];                               // 0x8
-    void *field_18;                                 // 0x18
-    void *field_1c;                                 // 0x1c
-    void *field_20;                                 // 0x20
-    int field_24;                                   // 0x24
-    int field_28;                                   // 0x28
-    Tuple *field_2c;                                // 0x2c
-    char pad_30[0x1c];                              // 0x30
+    tagLOOP *next;                                  // 0x0: the next loop inside the same outer loop
+    tagLOOP *inner;                                 // 0x4: the first of the loops inside this one
+    char field_8[8];                                // 0x8
+    LoopEntry *entry;                               // 0x10
+    char field_14[0x38];                            // 0x14
     unsigned char flags_4c;                         // 0x4c
 };
 
-// @ 0x101aa610 open other: the nested loop walk and both match tests are present; the build lays out the early exits and the out-parameter store differently
+// Looks through the loops directly inside `loop` for one that starts at the target of the branch t and has t in front of
+// it, tuples of opcode 0x52a in between left out.
+// @ 0x101aa610 forced 0,8,9,1,2,7,11,12,3,5,4,6,10
 int __fastcall LurIsZeroTripTestOfAnInnerLoop(Tuple *t, tagLOOP *loop, tagLOOP *&found)
 {
+    tagLOOP *l = loop->inner;
     found = 0;
-    if (!loop)
-        return 0;
-    while (loop) {
-        if (loop->flags_4c & 2) {
-            Tuple *cand = *(Tuple **)((char *)*(void **)((char *)*(void **)((char *)loop + 0x10) + 8) + 8);
-            if (cand == (Tuple *)t->field_2c) {
-                Tuple *test = *(Tuple **)((char *)*(Tuple **)((char *)cand + 0x20) + 0x18);
-                if ((test->flags & TUPLE_IS_INSTR) && (unsigned)test->opcode == 0x52a) {
-                    found = loop;
+    for (; l; l = l->next) {
+        if (l->flags_4c & 2) {
+            BranchTarget *target = l->entry->list->target;
+            if (target == (BranchTarget *)t->field_2c) {
+                Tuple *test = target->field_20->prev;
+                while ((test->flags & TUPLE_IS_INSTR) && test->opcode == 0x52a)
+                    test = test->prev;
+                if (test->prev == t) {
+                    found = l;
                     return 1;
                 }
-                if (*(Tuple **)((char *)test + 0x18) != t)
-                    return 0;
             }
         }
-        loop = loop->outer;
     }
     return 0;
 }

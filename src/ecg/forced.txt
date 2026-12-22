@@ -26,6 +26,7 @@ ecg/graph_pass.cpp  ?ECGAddCallGraphEdges@@YIXPAUtagCALLGRAPHNODE@@@Z  1013ab90 
 ecg/virtual_callees.cpp  ?ECGDontSelfDevirtualize@@YIHPAUtagFUNC@@@Z  10184810  0,2,11,3,4,5,8,10,6,7,13,15,16,9,12,14,1; speed off
 ecg/queries.cpp  ?ECGGetTupleType@@YIPAUtagRICHTYPE@@PAVTuple@@@Z  1018aba0  0,4,5,1,2,3
 ecg/queries.cpp  ?ECGGetBaseAggregateType@@YIPAUtagRICHTYPE@@AAUtagVirtualCalleeMapEntry@@@Z  101904f0  0,2,1
+ecg/virtual_callees.cpp  ?ECGAllocateVirtualCalleeMap@@YIXPAUtagFUNC@@@Z  1019f360  0,4,1,2,3; order 2 2<1; order 2 9<8; order 2 16<15; shrinkwrap off
 ecg/queries.cpp  ?ECGIsVftableSettingInstruction@@YIHPAVTuple@@@Z  1019fb10  0,2,1,3,4,5,6
 ecg/queries.cpp  ?ECGIsVftableSymbol@@YIHPAUtagSYMBOL@@@Z  1019fb40  0,2,3,1
 ecg/invasion.cpp  ?ECGInvasionAnalysisPartOne@@YIXXZ  101a0b90  0,5,1,2,4,3,6

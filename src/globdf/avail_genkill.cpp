@@ -11,7 +11,7 @@ struct AvailState {
     char pad_0[0xdd64];
     void *field_dd64, *field_dd68, *field_dd6c;
 };
-extern int __tls_index;
+extern "C" int _tls_index;          // the CRT's __tls_index
 
 struct BlockExt {
     char pad_0[0x44];
@@ -21,11 +21,11 @@ struct BlockExt {
 };
 struct Head { char pad_0[4]; Tuple *first; };
 
-// @ 0x10057f40 open 97%
+// @ 0x10057f40 forced 0,4,1,2,3,5; order 2 2 < 5 < 3 < 6 < 4
 void __fastcall GdfCalcGenKillForAvail(tagBLOCK *block)
 {
     BlockExt *b = (BlockExt *)block;
-    int idx = __tls_index;          // load tls_index early (matches original schedule)
+    int idx = _tls_index;          // load tls_index early (matches original schedule)
     void *d = b->field_4c;          // field_4c first, then field_44, then field_48 (original load order)
     void *a = b->field_44;
     void *c = b->field_48;

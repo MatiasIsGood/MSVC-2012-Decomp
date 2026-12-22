@@ -45,13 +45,11 @@
 1019b930  open  other: the SSA temporaries, Make* call sequence and cold
 101a0170  open  layout: the out-parameter order and shared success epilogues differ
 101a03b0  open  other: the block walk, the nested-loop recursion and the reuse-count scaling are present; the build's branch order differs
-101a0410  open  regalloc: the original keeps the running count in edi and the exit marker in esi, loads both unroll fields before the sign test and shares the nest search's advance block; this build swaps count and marker, loads field_14 in the taken branch, and duplicates the search test
 101a2fa0  open  schedule: the prologue and the guard's stack slot differ from the original
 101a3c80  open  other: needs the exact flag/symbol layout and the large cold block order
 101a5120  open  layout: the build shares the profile-driven cold branches and reserves one dword less
 101a8610  open  other: the NoCodeGenPass guard and kind dispatch are reproduced; the cold block is inline here
 101aa560  open  layout: this function has cold blocks moved to the far area; the build keeps the flag in a register
-101aa610  open  other: the nested loop walk and both match tests are present; the build lays out the early exits and the out-parameter store differently
 101ab860  open  62% layout: sharing the enabled test restores both TLS loads; the fallback becomes neg/sbb/and instead of a second test and a branch to return 3
 101ac190  open  frame: the build pushes ecx instead of reserving 0xc and shares the two leaf walks
 101adfd0  open  regalloc: the instructions match, but the original reserves 12 bytes of frame and keeps b in edi

@@ -4,7 +4,6 @@
 100eb4c0  open  other: the original dispatches on Tuple::kind through a byte table and keeps the current line in TLS 0xdcbc/0xdcb0; its block order follows the profile
 100eb5d0  open  frame: the original keeps func in EBX and the tuple in EDI, homes func at [esp+0x10], and builds a
 100eba10  open  other: the original dispatches on t->opcode through a byte table of 13 handler classes; its blocks are reordered by the profile
-100ebb50  open  schedule: the original keeps a home slot for ECX and a full call to WvmLoConvert; ours tail-calls and places the cold block first
 100ebbf0  open  other: the original chooses among 0x5c8/0x693 unary loads using FindPrevInstrBB and TLS 0x12430; the cold path builds 0x6aa/0x670/0x691 instructions
 100ebe60  open  other: the original builds a seven-argument MakeCall through a stack slot and homes the incoming opcode; no plain declaration reproduces the pushed argument order
 100ef6e0  open  regalloc: the original keeps func in ESI, the TLS base in EDI and tls_index in EBX; its early

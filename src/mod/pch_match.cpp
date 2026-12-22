@@ -1,5 +1,6 @@
 // build: /GS /Zc:wchar_t-
 #include <string.h>
+#include "accessors.h"
 
 struct tagILMAP { char *cursor, *start; };
 struct tagPCHFILELIST {
@@ -21,14 +22,16 @@ void nread(tagILMAP *, int, char *);
 __declspec(noreturn) void __cdecl fatal(int, ...);
 #pragma intrinsic(wcscmp)
 
-// @ 0x101b14e0 open 100% regalloc: after forcing block order the null checks use opposite registers and test the stored signature first
+CHECKED_READ(signature)
+
+// @ 0x101b14e0 forced 0,1,2,3,4,5,7,8,9,10,11,13,6,12
 int ModPchMatches(unsigned short *name, char *signature, tagPCHFILELIST *pch)
 {
     if (wcscmp(name, pch->name))
         return 0;
-    if (!pch->signature != !signature)
-        return 0;
-    if (signature && memcmp(pch->signature, signature, 8))
+    // A local, then the checked read: without them c2 tests the stored signature first.
+    int noSignature = !signature;
+    if (noSignature != !Read_signature(pch) || (signature && memcmp(pch->signature, signature, 8)))
         return 0;
     return 1;
 }

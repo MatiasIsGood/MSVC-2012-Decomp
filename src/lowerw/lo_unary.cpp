@@ -7,7 +7,7 @@ void __fastcall WvmLoConvert(Tuple *t, unsigned char flag);
 void __fastcall WvmLoOvConvert(Tuple *t);
 Tuple *__fastcall WvmMakeInstr(unsigned long opcode, TupleType type);
 
-// @ 0x100ebb50 open schedule: the original keeps a home slot for ECX and a full call to WvmLoConvert; ours tail-calls and places the cold block first
+// @ 0x100ebb50 forced 0,1,2,3,4,10,9,5,6,7/8; frame align pad
 void __fastcall WvmLoUnary(tagFUNC *func, Tuple *t)
 {
     Tuple *src = t->src;
@@ -19,15 +19,13 @@ void __fastcall WvmLoUnary(tagFUNC *func, Tuple *t)
         WvmLoConvert(t, 0);
         break;
     case 0x515:
-        WvmLoOvConvert(t);
+        WvmMakeInstr(0x667, type);
         break;
     case 0x516:
         WvmMakeInstr(0x668, type);
         break;
     case 0x51d:
-        WvmMakeInstr(0x667, type);
+        WvmLoOvConvert(t);
         break;
     }
-    volatile Tuple *after = t;
-    (void)after;
 }

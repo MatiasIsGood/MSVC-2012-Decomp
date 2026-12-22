@@ -15,6 +15,7 @@ globlopt/regionconst_t087.cpp  ?LoptGetRegionConstantValue@@YIPAVTuple@@PAV1@PAU
 globlopt/subsume_info.cpp  ?LoptSaveSubsumeInductionVariableInfo@@YIXPAUtagLOOP@@@Z  10159710  0,17,1,16,2,15,3,4,5,6,7,8,10,11,13,14,12,9~; frame align pad
 globlopt/initvalue.cpp  ?LoptGetInitValue@@YIPAVTuple@@PAV1@PAUtagLOOP@@@Z  101597f0  reg state ecx
 globlopt/misc.cpp  ?LoptCombineInterf@@YIEPAVTuple@@00@Z  1015a080  0,1,3,4,6,2,5
+globlopt/calcstep.cpp  ?LoptCalcDirectionAndStep@@YIXPAE0PAPAVTuple@@PAV1@2PAUtagLOOP@@@Z  1015af40  0,1,2,3,5,6,7,9,10,11,12,13,15,8,4,14
 globlopt/bestiv.cpp  ?LoptFindBestIV@@YIPAU_induct@@PAUtagSYM@@PAVTuple@@PAUtagLOOP@@VTupleType@@HH@Z  1015b320  0,1,7,2,3,5,6,4; conv ?LoptFindNextIV@@YIPAU_induct@@PAUtagLOOP@@PAU1@PAUtagSYM@@PAPAVTuple@@VTupleType@@HH@Z dead=1; frame align pad
 globlopt/derivdepth.cpp  ?LoptDerivationDepth@@YIHPAUtagSYM@@0H@Z  1015b400  0,3,10,5,6,7,8,9,2,11,12,1,4; counts entry=1000 bi@21.0=0:0:0 fill; speed off; reg best edi; reg node esi
 globlopt/dependentinduc.cpp  ?LoptIsDependentInduc@@YIHPAUtagSYM@@0@Z  1015b750  0,1,2,5,6,3,4

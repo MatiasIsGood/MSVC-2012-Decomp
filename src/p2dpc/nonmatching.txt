@@ -43,6 +43,5 @@
 102367c0  open  95% schedule: the destination mask becomes test al,6 instead of and eax,6; materializing the mask with __assume recovers the and but adds a stack slot.
 102368b0  open  other: needs FindDefSym and the exact opcode constants
 10236d50  open  other: needs the ID3D10Blob reflection calls and string globals
-102371c0  open  98% layout: shrinkwrap off and 0,1,2,3,4,7,8,9,5,6 recover the ebx save and block order; the original also tests edx on the nonaggregate path before loading the bit index.
 10237300  open  other: needs the thread-local symbol flags and their exact offsets
 10237ac0  open  92% frame: original aligns esp and spills the opcode above the saved registers

@@ -6,9 +6,6 @@
 100ecb90  open  92% frame: separable-test outputs have distinct slots and the callee argument lists retain unused inputs
 100ed150  open  94% layout: joining subscript groups stays in the hot region and the saved flags change slots
 100ed270  open  95% other: direct byte compares replace the two mark loads and tests, and the shared return moves
-100ed470  open  100% schedule: count store moves past the statement loads and the kind branches have different placement
-100ed870  open  98% other: duplicate two-bit mask folds away at +0x97 and depth growth stays in the main body
-100edbd0  open  93% schedule: layout 0,2,5,6,1,3,4 with mask in edx and bits in eax still materializes 3 before the branches instead of popping it on each path.
 1015f5b0  open  82% schedule: clears the reference count before setting the graph flag; the failure block sits before the epilogue, with an extra jump, instead of after it
 1015f870  open  85% frame: one saved local instead of two and merged induction-variable checks
 101a4c60  open  71% inline: the original repeats the kind mask at each definition lookup; this build shares it and saves edi for the second operand

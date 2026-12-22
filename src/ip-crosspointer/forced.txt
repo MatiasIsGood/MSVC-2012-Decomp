@@ -1,3 +1,4 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+ip-crosspointer/summarize.cpp  ?SummarizeFunction@InterProceduralCrossPointer@@YIXPAUtagFUNC@@@Z  101353e0  0,1,2,3,8/4,5,6,7; conv ?FgBuildFlowGraphMinimal@@YIXPAUtagFUNC@@_N@Z dead=1; frame align pad
 ip-crosspointer/markarguments.cpp  ?MarkArguments@InterProceduralCrossPointer@@YI_NPAUtagFUNC@@PAUtagBV@@@Z  101cd0f0  frame align pad
 ip-crosspointer/ip.cpp  ?MarkGenBlock@InterProceduralCrossPointer@@YIXPAVTuple@@PAUtagBV@@@Z  101cd4d0  frame align pad

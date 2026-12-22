@@ -1,11 +1,15 @@
-// build: ltcg
+// build: ltcg /Zc:wchar_t-
 // Diagnostic reporting and formatting in error.obj.
 #include <stdarg.h>
 
 // The warning-level map lives in the thread state; the lookup is the STL
 // map<tagMOD*, WARNING_TABLE>::operator[] with the pool-48 allocator, and the
 // table is scanned with 16-bit compares.
-struct tagMOD;
+struct tagMOD {
+    char field_0[0x394];
+    unsigned flags;                              // 0x394
+    unsigned warningLevel() const { return (flags >> 7) & 7; }
+};
 class WARNING_TABLE { public: short e[128][2]; };
 namespace std {
 template<class T> struct less { bool operator()(const T &, const T &) const; };
@@ -134,21 +138,57 @@ int __fastcall our_lltoa(__int64 value, char *buf, int radix, int flags)
     return 0;
 }
 
-void __cdecl warning_helper(unsigned, int, int, va_list);
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<int, ValidateNoWorkerWrite> NoCodeGenPass, Ltcg, Fcvtcil;
+int GetWarnLevel(int);
+__declspec(noreturn) void assert(const unsigned short *, int);
 
-extern int g_warningCount, g_warningLocation, g_warningCode, g_warningFirst;
-
-// The whole-program link gives warning_helper a convention of its own: the first two arguments travel in ecx and
-// edx, the other two on the stack. The body below stands in for it and reads all four.
-__declspec(noinline) void __cdecl warning_helper(unsigned location, int code, int count, va_list args)
+// warning_helper (0x100fa1e0), written from the original's code: its two callers below depend on what it does, since
+// the whole-program link passes the first two arguments in ecx and edx and knows which registers it changes.
+__declspec(noinline) void __cdecl warning_helper(unsigned level, int code, int size, va_list args)
 {
-    g_warningLocation = (int)location;
-    g_warningCode = code;
-    g_warningCount = count;
-    g_warningFirst = *(int *)args;
+    if (NoCodeGenPass.value)
+        return;
+    int setting = GetWarnLevel(code);
+    bool always = false;
+    switch (setting) {
+    case 0:                                      // no setting of its own
+        always = (tls_0.mod->flags & 0x400) != 0;
+        break;
+    case 1: case 2: case 3: case 4:
+        level = setting;
+        break;
+    case 5:                                      // reported once, then disabled
+        ResetUserWarningLevel(code, 13);
+        break;
+    case 13:                                     // disabled
+        return;
+    case 14:                                     // reported as an error
+        message(2000, code + 2000, get_err(code + 4000, 0), size, args);
+        if (Nerrors.value == 0)
+            _InterlockedIncrement(&Nerrors.value);
+        return;
+    default:
+        assert(L"f:\\dd\\vctools\\compiler\\utc\\src\\common\\error.c", 0x103);
+    }
+    if (!always && (tls_0.mod->warningLevel() < level || level == 6))
+        return;
+    if ((tls_0.mod->flags & 0x800) && Nerrors.value == 0)
+        error(220, Ltcg.value && !Fcvtcil.value ? L"executable" : L"object");
+    message(4000, code, get_err(code + 4000, 0), size, args);
 }
 
-// @ 0x101edba0 open 75% frame: with a body for warning_helper in this whole-program file the function gets its ebp frame and passes location and code in ecx and edx, as the original does; left: the constant 1 is pushed as the incoming ecx, mov ecx,[ebp+8] comes after the pushes, and the two stack arguments are released with add esp,8 instead of pop ecx; pop ecx
+// @ 0x100fa1c0 exact
+void __cdecl warning(unsigned location, int code, ...)
+{
+    va_list args;
+    va_start(args, code);
+    warning_helper(location, code, 0, args);
+    va_end(args);
+}
+
+// @ 0x101edba0 exact
 void __cdecl warning_sz(unsigned location, int code, ...)
 {
     va_list args;

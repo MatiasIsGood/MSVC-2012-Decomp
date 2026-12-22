@@ -50,13 +50,13 @@ __declspec(noreturn) void assert(const unsigned short *, int);
 
 // What is left of operand's constant factor when the common factor `factor` is taken out of it, as a new
 // constant; the identity constant of the operation when nothing is left.
-// @ 0x1004d360 open 91% regalloc: the original keeps operand in esi and f in edx (each also in a stack slot) and f's value and the low half of factor's value in edx, ecx and ebx, where ours keeps operand in eax, f in esi and the high half of factor's value in ecx; the multiply and OPSHL arms take the low half from ebx, the default arm reads it from memory again. Forced (frame align pad, reg operand esi, reg f edx, prio t67 first, reg t67 ebx, spill t86) it is 354 bytes against 355; left are where f is reloaded for the compare and the OPSHL shift count, which ours reads from memory; frame: the original's unused fourth slot (frame align pad); layout: the profile's block order, with the OPOR arm and the shared tail of the two difference arms in the cold area
+// @ 0x1004d360 open 93% regalloc: the original keeps f in edx and factor in eax, then reloads each where it is used (factor into edi, in the default arm's difference into ebx), with f's value in edx:ecx and the low half of factor's in ebx. With the default arm's test written operand->kind too (in memory in the original; plain it merges the two difference arms, 84%) and frame align pad, reg f edx, reg f#1 ecx, reg factor edi, reg factor#1 eax, the low half first and in ebx, the high half spilled, the entry up to the switch is the original's but for one mov ecx,edx; left are the shift count of the OPSHL arm (ebx there, read from memory here) and the difference arm of the default case, which is merged with OPSHL's; frame: padding; layout: the profile's block order
 Tuple *FactRemConst(Tuple *factor, Tuple *operand, unsigned long opcode)
 {
     Tuple *f = FactGetFactor(operand);
     if (f->get_kind() == KIND_INT_CONST && factor->get_kind() == KIND_INT_CONST
         && (f->value != factor->value
-            || operand->get_kind() == KIND_INT_CONST && (opcode == OPSHR || opcode == OPSHL))) {
+            || operand->kind == KIND_INT_CONST && (opcode == OPSHR || opcode == OPSHL))) {
         TupleType type = f->type;
         __int64 rem;
         switch (opcode) {

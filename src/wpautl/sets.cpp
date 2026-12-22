@@ -72,7 +72,7 @@ int WpaSymIsListMember(tagBESYMLIST *list, tagSYM *sym)
     return 0;
 }
 
-// @ 0x101b3ef0 open 100% layout: 0,3,4,6,7,1,2/5 splits the four-byte success return at 0x102c2f0e, assigned to SymIsEHCondVar
+// @ 0x101b3ef0 open 100% layout: with 0,3,4,6,7,1,2/5 forced the listing is the original's, but its cold return (`xor eax, eax; inc eax; ret` at 0x102c2f0e) is shared with SymIsEHCondVar (0x1018e970) and data/functions.csv lists it for that function only, so the check refuses the jump there
 int WpaSymbolIsListMember(tagSYMLIST *list, tagSYMBOL *symbol)
 {
     for (; list; list = list->next)

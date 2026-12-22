@@ -18,13 +18,19 @@ tagREGION *Tuple::GetRegion(Tuple *t)
     return region;
 }
 
-// @ 0x100b5570 open 95% layout: skips PAS leaves inline instead of branching to the two advances after the return
+// Written in place, the two tests of the last loop get a copy in front of it that the original does not have.
+static __forceinline bool IsPas(Tuple *t)
+{
+    return t && t->kind == KIND_PAS;
+}
+
+// @ 0x100b5570 forced 0,11,12,2,4,5,7,8,9,10,15,16,14,18,19,13,3,1~,6,17
 unsigned char Tuple::LeafListsAreEquivalent(Tuple *a, Tuple *b)
 {
     while (a) {
-        while (a && a->kind == KIND_PAS)
+        while (IsPas(a))
             a = a->next;
-        while (b && b->kind == KIND_PAS)
+        while (IsPas(b))
             b = b->next;
         if (!a)
             break;
@@ -33,7 +39,7 @@ unsigned char Tuple::LeafListsAreEquivalent(Tuple *a, Tuple *b)
         a = a->next;
         b = b->next;
     }
-    while (b && b->kind == KIND_PAS)
+    while (IsPas(b))
         b = b->next;
     if (b)
         return 0;

@@ -37,7 +37,7 @@ unsigned long MarkDoublePointers(tagFUNC *);
 void MarkBlocks(tagFUNC *, unsigned long);
 void CleanMarkedElements(tagFUNC *);
 
-// @ 0x101353e0 open 95% layout: FgBuildFlowGraphMinimal dead=1, shrinkwrap off and 0,1,2,3,8/4,5,6,7 give LAYOUT; the linked image keeps all 126 bytes together
+// @ 0x101353e0 forced 0,1,2,3,8/4,5,6,7; conv ?FgBuildFlowGraphMinimal@@YIXPAUtagFUNC@@_N@Z dead=1; frame align pad
 void SummarizeFunction(tagFUNC *func)
 {
     bool built = false;

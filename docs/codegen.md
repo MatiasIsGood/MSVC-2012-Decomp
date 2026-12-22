@@ -73,7 +73,10 @@ shows it.
   source and check copy propagation at the first test with `flowlog:`. In `freelst` (`0x10060090`),
   holding layout and speed fixed, `copyprop L6#1 off` changed `test edi, edi` to `test eax, eax`
   and moved the cursor copy before the zeroing of the previous pointer. That resolved the last five
-  differing bytes. The site number depends on the function.
+  differing bytes. The site number depends on the function. `ItfMovableInRange` (`0x100dd090`) is a second case:
+  `copyprop L18#2 off`.
+* A `__try` body in the original with no store of -2 to `[ebp-4]` and no `jmp` before the filter: the end of the body is
+  never reached. `__assume(0);` as its last statement gives that (`0x10224460`, `0x10224640`).
 
 * For a `bool` result, `return (a || b) && c;` gave `xor eax, eax / inc eax` for true in
   `VECT_CgMdUseSetIntrinsic` (`0x10174fe0`). Writing `if ((a || b) && c) return true; return false;`

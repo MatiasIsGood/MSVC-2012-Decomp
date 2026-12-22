@@ -24,6 +24,7 @@ interf/samevalue.cpp  ?ItfSameValue@@YIHPAUtagPASRDLIST@@PAUtagBLOCK@@PAUtagBV@@
 interf/indirpas.cpp  ?IndirPas@@YIIPAVTuple@@PAUtagBV@@IPAUtagBLOCK@@@Z  100d3830  shrinkwrap off
 interf/pasqueries.cpp  ?ItfGetPas@@YIPAUtagPAS@@I@Z  100d4360  0,2,1
 interf/stackloc.cpp  ?ItfStackLocIsMemberOfPas@@YIHPAUtagSYM@@I@Z  100dcf70  0,2,6,10,7,8,9,3,4,5,11,12,1
+interf/movableinrange.cpp  ?ItfMovableInRange@@YIHPAVTuple@@00@Z  100dd090  0,1,2,3,4,5,6,7,8,14,23,24,16,17,18,19,20,21,22,10,11,12,13,25,26,27,28,29,9,15; speed off; counts entry=1000 bi@1.0=0:0:0 fill; copyprop L18#2 off
 interf/volfilter.cpp  ?ItfInterfVolatileFilter@@YIHPAVTuple@@000P6IH00@Z@Z  100e4d70  0,7,12,13,1,2,4,5,6,3/8,9,10,11
 interf/cseclear_t056.cpp  ?ItfCSEClearInfo@@YIXPAUtagSYM@@PAVTuple@@I@Z  100e4ed0  0,1,2,13,14,15,3,4,5,6,7,8,10,12,9~,11~; reg value eax; reg t247 eax
 interf/cseclear_t054.cpp  ?ItfCSEClearSymValueInfo@@YIXPAUtagSYM@@PAVTuple@@I@Z  100e4f90  0,12,1,11,2,3,4,10,13,5,6,7,9,8~

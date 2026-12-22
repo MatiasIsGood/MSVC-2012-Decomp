@@ -1,4 +1,7 @@
 // build: /Ob1
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+
 #pragma pack(push, 1)
 struct tagSYMBOL {
     int field_0;
@@ -43,15 +46,15 @@ void LtcgMarkExtRef_OneSym(tagSYMBOL *sym)
     }
 }
 
-// @ 0x10136150 open 94% regalloc: forcing count to esi and sym to edi leaves the repeated kind check in al; a full-width second comparison folds the branch away
+// @ 0x10136150 forced 0,1,2,4,5,7,9,10,11,3~,6,8
 void LtcgMarkExtRefSyms(unsigned __int64 *refs, int count)
 {
     while (count) {
         tagSYMBOL *sym = (tagSYMBOL *)refs[--count];
         unsigned kind = sym->kind;
-        __assume(kind <= 255); // Keep the widened kind across both comparisons.
         if (kind == 4 || kind == 1) {
-            unsigned unrestricted = (unsigned char)kind == 4 ? (sym->typeInfo >> 22) & 1 : SSGetIsWpaNoRestrict(sym);
+            _ReadWriteBarrier(); // Keeps the second test of kind from being folded into the first.
+            unsigned unrestricted = kind == 4 ? (sym->typeInfo >> 22) & 1 : SSGetIsWpaNoRestrict(sym);
             if (unrestricted)
                 sym = ModFindL2GlobDefSymByName(sym->name);
         }
