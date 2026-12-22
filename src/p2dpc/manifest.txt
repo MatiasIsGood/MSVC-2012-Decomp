@@ -22,7 +22,9 @@ p2dpc/cfinfo.cpp  ??0CFInfo@DPCCodeEmitter@@QAE@XZ  10229e30  /O2
 p2dpc/pta_ctor.cpp  ??0PointsToAnalysis@@QAE@PAUtagFUNC@@@Z  1022a040
 p2dpc/ctor.cpp  ??0TupleToHLSLCodeSegLocMap@@QAE@PAVTuple@@@Z  1022a0f0
 p2dpc/library_regex.cpp  ??0_Node_back@std@@QAE@I@Z  1022a150
+p2dpc/library_regex.cpp  ??0_Node_endif@std@@QAE@XZ  1022a200
 p2dpc/library_regex.cpp  ??0locale@std@@QAE@ABV01@@Z  1022a310
+p2dpc/library_regex.cpp  ??1_Node_assert@std@@UAE@XZ  1022a4e0
 p2dpc/library_regex.cpp  ??1locale@std@@QAE@XZ  1022a560
 p2dpc/strings.cpp  ??RCompareUTFStrings@@QAE_NPBE0@Z  1022a9e0  ltcg
 p2dpc/helper.cpp  ?AddGroupSharedVarMapping@GroupSharedSymMap@@QAEXPAEPAUtagSYM@@@Z  1022ac80
