@@ -3,6 +3,8 @@
 
 // @ 0x10237eb0 exact
 // @ 0x1023a6d0 exact
+// @ 0x1023b390 exact
+// @ 0x1023b410 exact
 // @ 0x10239300 exact
 // @ 0x10239a80 exact
 template class std::basic_regex<char, std::regex_traits<char> >;
