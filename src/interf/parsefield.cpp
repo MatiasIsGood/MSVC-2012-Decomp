@@ -41,7 +41,7 @@ struct ChainB { char pad[0x18]; ChainC *field_18; };
 struct ChainA { char pad[0x24]; ChainB *field_24; };
 struct ChainRoot { int field_0; ChainA *field_4; };
 
-// @ 0x1013c400 open 100% schedule: the two-argument metadata helper now resolves. The field and output-pointer loads are reversed and the kind-2 branch stays hot
+// @ 0x1013c400 forced 0,1,3,4,5,6,8,2,7; order 4 3 < 2
 int __fastcall ItfManagedParseObjectField(Tuple *t, int *a, int *b, tagMOD **c)
 {
     if (MscCorObjectAccessIntrin(t->field_48)) {

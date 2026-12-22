@@ -14,7 +14,7 @@ static __forceinline int regKindMask(unsigned kind)
     return mask;
 }
 
-// @ 0x1019cbe0 open 93% frame: the original has two unused words (push ecx / push ecx) where this build has one, and its kind tests sit in a block after the return
+// @ 0x1019cbe0 forced 0,1,2,3,7,9,11,12,13,14,8,10,4,6,5; frame align pad
 void __fastcall LoMdHasDstInPos(int pos, Tuple *t, tagSYM *sym)
 {
     Tuple *dst = t->dst;
