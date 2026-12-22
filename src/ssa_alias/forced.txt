@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+ssa_alias/opt_tos.cpp  ?SsaOptTos@@YIPAUtagOPTRENAME@@HPAVTuple@@@Z  1005e7c0  0,5,6,7,14,15,16,19,8,12,13,18,9,10,11/1,2,3,4,17
 ssa_alias/ssa_t152.cpp  ?SsaGoptPushPhiLval@@YIXPAVTuple@@PAUtagBLOCK@@@Z  1005e850  0,2,3,1
 ssa_alias/more.cpp  ?SsaRewriteAliasedUse@@YIPAVTuple@@PAV1@00@Z  1008d6f0  reg _copy$1 ebx; reg _t$1 edi; frame align pad
 ssa_alias/ssa_t152.cpp  ?SsaMarkInitialUselessPhis@@YIXPAUtagFUNC@@@Z  1008e730  0,10,11,12,1,9,2,3,6,7,4,5,8

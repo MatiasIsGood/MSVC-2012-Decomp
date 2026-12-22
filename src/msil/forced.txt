@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+msil/label.cpp  ?MSILAddLabelOffset@@YIPAUtagLABELOFFSETLIST@@PAU1@IPAUtagFUNC@@@Z  101f9ec0  frame align pad; copyprop L11#1 off
 msil/intrinsic.cpp  ?MSILArglist@@YIPAVTuple@@PAV1@0@Z  101fa090  conv ?MakeIntrinsic@Tuple@@SIPAV1@KVTupleType@@PAV1@1111GP6IX11@Z1@Z dead=0
 msil/misc.cpp  ?MSILBuildLabelOffsetList@@YIPAUtagLABELOFFSETLIST@@PAUtagCILMETASCOPE@@PAUtagFUNC@@PAEI@Z  101fa440  frame align pad; swap 39
 msil/helpers.cpp  ?MSILExceptSrc@@YIPAVTuple@@PAV1@K0@Z  101fd1a0  frame align pad

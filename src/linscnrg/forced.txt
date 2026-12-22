@@ -1,5 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 linscnrg/pointkill.cpp  ?LsraCreatePointKill@@YIXPAUtagSYM@@PAVTuple@@1@Z  1008fe20  0,12,1,13,14,2,3,4,5,6,11/7,8,9,10
+linscnrg/regalloc.cpp  ?LinScanRegAlloc@@YIXPAUtagFUNC@@@Z  10091160  0,2,1; conv ?LsraProcessIntervals@@YIXPAUtagFUNC@@@Z dead=0; conv ?LsraAssignRegsAndSpills@@YIXPAUtagFUNC@@@Z dead=0
 linscnrg/reginitavail.cpp  ?LsraRegInitAvail@@YIPAUtagBV@@PAUtagLSRAINTERVAL@@@Z  1009cbe0  0,1,3,2; frame align pad
 linscnrg/queue_remove.cpp  ?LsraPriQDownHeap@@YIXPAUtagLSRAPRIQ@@H@Z  1009d420  0,1,2,3,5,6,7,8,4
 linscnrg/interval_spills.cpp  ?LsraAssignRegsAndSpills@@YIXPAUtagFUNC@@@Z  101474a0  0,5,1,2,4,6,11,7,8,10,12,16,13,14,15,17,3,9

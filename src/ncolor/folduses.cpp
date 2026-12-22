@@ -1,129 +1,180 @@
+// build: ltcg
 // Folding a use into its reaching definition: the new register allocator's use-fold pass.
-#include "fleet/tuple_s003.h"
+#include <string.h>
+#pragma intrinsic(memset)
+#include "tuple.h"
 
-struct tagBV { void *nodes; signed char width; };
-enum tagMEMPOOL { MP_8 = 8 };
-tagBV *BvAllocPbv(tagMEMPOOL);
-unsigned char SbvTestBit(tagBV *, unsigned long);
-void SbvSetBit(tagBV *, unsigned long);
-
-struct NCOLUSE { NCOLUSE *next; unsigned position; };
-
-struct tagNCOLREGION {
-    int field_0;
-    tagNCOLREGION *shorter;
-    int field_8;
-    tagNCOLREGION *longer;
-    int field_10;
-    int field_14;
-    NCOLUSE *uses;
-    int field_1c[4];
-    unsigned start;
-    unsigned end;
-    int order;
+struct tagSYM {
+    char pad_0[0xc];
+    tagSYM *root;                                   // 0xc: the symbol whose storage this one is a part of
+    char pad_10[0x14];
+    int size;                                       // 0x24
+    int offset;                                     // 0x28
+    char pad_2c[0xc];
+    unsigned candidate;                             // 0x38: index of its lifetime
+    int field_3c;
+    unsigned references;                            // 0x40
 };
 
-struct FoldDef { FoldDef *next; int reg; };
+struct tagBV {
+    void *nodes;                                    // 0x0
+    signed char pool;                               // 0x4
+};
+
+enum tagMEMPOOL { MP_8 = 8 };
+
+struct tagNCOLTUPNUMLIST {
+    tagNCOLTUPNUMLIST *next;                        // 0x0
+    unsigned position;                              // 0x4
+};
+
+struct tagNCOLREGION {
+    char pad_0[0x14];
+    tagNCOLTUPNUMLIST *defs;                        // 0x14
+    tagNCOLTUPNUMLIST *uses;                        // 0x18
+};
 
 struct tagNCOLLIFETIME {
     int field_0;
-    int field_4;
+    tagSYM *sym;                                    // 0x4
     char pad_8[0xc];
-    FoldDef *field_14;
-    void *field_18;
-    char pad_1c[8];
-    unsigned field_24;
-    tagBV *field_28;
+    tagNCOLTUPNUMLIST *defs;                        // 0x14
+    tagNCOLTUPNUMLIST *uses;                        // 0x18
+    tagNCOLTUPNUMLIST *appearances;                 // 0x1c
+    int field_20;
+    tagBV *noFold;                                  // 0x24
+    tagBV *foldableDefs;                            // 0x28
+    char pad_2c[0x5c - 0x2c];
 };
 
-struct tagNCOLLOAD { char bytes[0x54]; };
+struct tagNCOLLOAD {
+    tagNCOLLOAD *next;                              // 0x0
+    int field_4;
+    Tuple *def;                                     // 0x8
+    int field_c;
+    unsigned block;                                 // 0x10
+    unsigned position;                              // 0x14
+    unsigned defPosition;                           // 0x18
+    unsigned flags;                                 // 0x1c
+};
 
-extern __declspec(thread) unsigned char tls_state[0x11400];
-#define TLS_F64C(i) (*(void **)(tls_state + 0xf64c + (unsigned)(i) * 4))
-#define TLS_F654(i) (*(tagBV **)(tls_state + 0xf654 + (unsigned)(i) * 4))
+struct AllocatorState {
+    char pad_0[0xf638];
+    tagNCOLLIFETIME *candidates;                    // 0xf640 of the thread's block
+    char pad_f63c[0xf64c - 0xf63c];
+    Tuple **tuples;                                 // 0xf654 of the thread's block
+};
 
-int NColMdIsFoldableDef(void *);
-int NColUniqueReachingDef(tagNCOLLIFETIME *, tagNCOLLOAD *, int);
-int NColMdNoFoldBenefit(void *, void *, unsigned, int);
-int NColCheckForUncolored(void *, unsigned);
+struct ThreadState {
+    char pad_0[8];
+    AllocatorState state8;
+};
+__declspec(thread) ThreadState tls_0;
+
+static __forceinline Tuple *TupleAt(unsigned position)
+{
+    AllocatorState *state = &tls_0.state8;
+    __assume(state != 0);                           // keeps the original's `add eax, 8`
+    return state->tuples[position];
+}
+
+tagBV *BvAllocPbv(tagMEMPOOL);
+unsigned char SbvTestBit(tagBV *, unsigned long);
+void SbvSetBit(tagBV *, unsigned long);
+int NColMdIsFoldableDef(Tuple *);
+int NColCheckForUncolored(unsigned, int);
 int NColCanRecalc(tagNCOLLIFETIME *, unsigned);
+unsigned NColUniqueReachingDef(tagNCOLLIFETIME *, tagNCOLLOAD *, unsigned *);
+int NColMdNoFoldBenefit(Tuple *, Tuple *, tagSYM *, unsigned char);
 int NColLoadCanBeRecalcd(tagNCOLLIFETIME *, tagNCOLLOAD *, unsigned);
-void *FindDstSym(void *, unsigned);
-void NColFoldAppearOnList(void *, void *, void *, void *);
-void NColRemoveFromTupList(void **, unsigned);
-void NColUpdateRegionFirstAppear(tagNCOLREGION *);
-void NColInsertUse(void *, void *, void *);
+void NColFoldAppearOnList(Tuple *, Tuple *, tagSYM *, Tuple *);
+void NColUpdateRegionFirstAppear(tagNCOLREGION *, unsigned);
+void NColInsertUse(tagNCOLLIFETIME *, unsigned);
 
-// @ 0x100ca3b0 open other: only 415 of 646 bytes reproduced; the def-scan and fold epilogue blocks are missing, and the build spreads life/bv/region across different registers
+// The bodies of tuple/finddstsym.cpp (0x10069360) and walks.cpp (0x1009adf0): the link sees that neither writes edx,
+// and NColTryFoldUses keeps the symbol, then the position, there over the calls.
+__declspec(noinline) Tuple *Tuple::FindDstSym(Tuple *t, tagSYM *sym)
+{
+    Tuple *leaf;
+    for (leaf = t->dst; leaf; leaf = leaf->next)
+        if ((1 << leaf->kind) & 6) {
+            tagSYM *s = leaf->sym;
+            if (s->root == sym->root && (s == sym || (s->offset < sym->size + sym->offset && sym->offset < s->size + s->offset)))
+                break;
+        }
+    return leaf;
+}
+
+__declspec(noinline) void NColRemoveFromTupList(tagNCOLTUPNUMLIST **pptnl, unsigned num)
+{
+    tagNCOLTUPNUMLIST *ptnl;
+    while ((ptnl = *pptnl) != 0 && ptnl->position != num)
+        pptnl = &ptnl->next;
+    *pptnl = (*pptnl)->next;
+}
+
+// @ 0x100ca3b0 forced 0,1,2,3,7,8,9,10,13,14,15,30,31,34,35,4,5,6,11,12,16,17,18,20,21,22,23,25,27,28,29,32,33,24,19,26; cse L34#5 off
 int __fastcall NColTryFoldUses(tagNCOLREGION *region, tagNCOLLIFETIME *life)
 {
-    tagBV *bv = life->field_28;
-    if (!bv) {
-        bv = BvAllocPbv(MP_8);
-        bv->width = 8;
-        life->field_28 = bv;
-    }
-    if (life->field_14) {
-        for (FoldDef *def = life->field_14; def; def = def->next) {
-            if (NColMdIsFoldableDef(TLS_F64C(def->reg))) {
-                Tuple *t = (Tuple *)life->field_24;
-                t = (Tuple *)t->field_24;
-                ++*(unsigned *)((char *)t + 0x40);
-                return 1;
-            }
+    tagBV *foldableDefs = life->foldableDefs;
+    if (!foldableDefs) {
+        foldableDefs = BvAllocPbv(MP_8);
+        foldableDefs->pool = 8;
+        life->foldableDefs = foldableDefs;
+        for (tagNCOLTUPNUMLIST *def = life->defs; def; def = def->next) {
+            unsigned defPos = def->position;
+            Tuple *defTuple = TupleAt(defPos);
+            if (NColMdIsFoldableDef(defTuple) &&
+                !NColCheckForUncolored(defPos, (1 << ((defTuple->type.bits >> 12) & 0x1f)) & 0x1e) &&
+                NColCanRecalc(life, defPos))
+                SbvSetBit(foldableDefs, defPos);
         }
-        if (bv->nodes == 0)
-            return 0;
     }
-
-    tagNCOLLOAD load = {};
-    unsigned field4 = life->field_4;
-    unsigned field24 = life->field_24;
-    NCOLUSE *use = region->uses;
-    if (!use)
+    if (!foldableDefs->nodes)
         return 0;
-    NCOLUSE *nextUse = use->next;
-    unsigned pos = use->position;
 
-    unsigned def = 0;
-    int canFold = 0;
-    if (!field24) {
-        def = NColUniqueReachingDef(life, &load, 0);
-        if (def && SbvTestBit(bv, def)) {
-            tagBV *b1 = TLS_F654(def);
-            tagBV *b2 = TLS_F654(pos);
-            if (NColMdNoFoldBenefit(b1, b2, field4, 0) == 0x7fffffff) {
-                for (NCOLUSE *nu = nextUse; nu; nu = nu->next) {
-                    unsigned mask = (1u << ((field24 >> 12) & 0x1f)) & 0x1e;
-                    if (NColCheckForUncolored((void *)field24, mask))
-                        break;
-                    if (!NColCanRecalc(life, pos))
-                        break;
-                    SbvSetBit(bv, pos);
-                    break;
-                }
-                canFold = 1;
-            }
+    tagNCOLLOAD load;
+    memset(&load, 0, sizeof(load));
+    tagSYM *sym = life->sym;
+    tagBV *noFold = life->noFold;
+
+    for (tagNCOLTUPNUMLIST *prevUse = 0, *use = region->uses, *nextUse; use; prevUse = use, use = nextUse) {
+        nextUse = use->next;
+        unsigned pos = use->position;
+        if (noFold && SbvTestBit(noFold, pos))
+            continue;
+        load.position = pos;
+        unsigned defPos = NColUniqueReachingDef(life, &load, 0);
+        if (!defPos || !SbvTestBit(foldableDefs, defPos))
+            continue;
+        Tuple *defTuple = tls_0.state8.tuples[defPos];
+        Tuple *useTuple = tls_0.state8.tuples[pos];
+        if (NColMdNoFoldBenefit(useTuple, defTuple, sym, 0) == 0x7fffffff)
+            continue;
+        if (!NColLoadCanBeRecalcd(life, &load, defPos) || Tuple::FindDstSym(useTuple, sym))
+            continue;
+
+        if (prevUse)
+            prevUse->next = nextUse;
+        else
+            region->uses = nextUse;
+        use = prevUse;
+
+        NColFoldAppearOnList(useTuple, useTuple->src, sym, defTuple);
+        NColRemoveFromTupList(&life->appearances, pos);
+        NColRemoveFromTupList(&life->uses, pos);
+        NColUpdateRegionFirstAppear(region, pos);
+
+        for (Tuple *src = defTuple->src; src; src = src->next) {
+            unsigned char kind = src->kind;
+            if (kind == KIND_REG)
+                NColInsertUse(&tls_0.state8.candidates[src->sym->root->candidate], pos);
+            else if (kind == 2)
+                ++src->sym->root->references;
         }
-    } else {
-        if (!SbvTestBit((tagBV *)field24, pos))
-            canFold = 1;
     }
 
-    if (canFold) {
-        if (bv->nodes == 0)
-            return 0;
-        return 0;
-    }
-
-    if (!NColLoadCanBeRecalcd(life, &load, def))
-        return 0;
-    if (FindDstSym((void *)life->field_18, field4))
-        return 0;
-    void *reg = load.bytes;
-    NColFoldAppearOnList((void *)life->field_18, (void *)((char *)life->field_18 + 0x30), reg, (void *)pos);
-    NColRemoveFromTupList((void **)&region->field_1c[0], pos);
-    NColRemoveFromTupList((void **)&region->uses, pos);
-    NColUpdateRegionFirstAppear(region);
+    if (!region->uses && !region->defs)
+        return 1;
     return 0;
 }

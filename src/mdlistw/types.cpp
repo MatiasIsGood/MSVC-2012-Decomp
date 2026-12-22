@@ -1,32 +1,60 @@
 // The spelling of a type, for the emitted listing.
 #include "fleet/mdlistw_s058.h"
 
-// @ 0x101f4810 open 87% schedule: with shrinkwrap:off and case 0x2001 added, the build emits the original's sub eax,0xff9 and je-forward, but has one extra 2-byte jne (goes to the global default g_1003b2c8 instead of falling through to g_1001ac50; the original's low range defaults to g_1001ac50)
+// The letter of a type; a multi-byte type is followed by its size. Other types don't occur: the original has no test
+// for them.
+// @ 0x101f4810 forced shrinkwrap off
 char *__fastcall WvmMdGetType2(TupleType type, long value)
+{
+    unsigned int kind = (type.bits >> 12) & 0x1f;
+    if (kind == 6 || kind == 7) {                   // a multi-byte type
+        char *buf = getmem(0, 20);
+        sprintf_s(buf, 20, "M<%-3d>", value);
+        return buf;
+    }
+    // The kind in bits 12 to 16, the size in bytes below it.
+    switch (type.bits) {
+    case 0x1001: return "I";                        // signed
+    case 0x1002: return "I";
+    case 0x1004: return "I";
+    case 0x1008: return "J";
+    case 0x2001: return "I";                        // unsigned
+    case 0x2002: return "I";
+    case 0x2004: return "I";
+    case 0x2008: return "I";
+    case 0x3004: return "P";                        // pointer
+    case 0x5004: return "R";                        // floating point
+    case 0x5008: return "D";
+    case 0x8000: return "V";                        // void
+    default:     __assume(0);
+    }
+}
+
+// The same with longer names.
+// @ 0x101f48c0 exact
+char *__fastcall WvmMdGetType(TupleType type, long value, int managed)
 {
     unsigned int kind = (type.bits >> 12) & 0x1f;
     if (kind == 6 || kind == 7) {
         char *buf = getmem(0, 20);
-        sprintf_s(buf, 20, g_1003b2b4, value);
+        sprintf_s(buf, 20, "mb%-3d", value);
         return buf;
     }
+    if (managed)
+        return "mptr";
     switch (type.bits) {
-    case 0x1001: return g_1001ac50;
-    case 0x1002: return g_1001ac50;
-    case 0x1004: return g_1001ac50;
-    case 0x1008: return g_1003b2bc;
-    case 0x2001: return g_1001ac50;
-    case 0x2004: return g_1001ac50;
-    case 0x2008: return g_1001ac50;
-    case 0x3004: return g_1002b9f8;
-    case 0x5004: return g_1003b2c0;
-    case 0x5008: return g_1003b2c4;
-    default:     return g_1003b2c8;
+    case 0x1001: return "i1";
+    case 0x1002: return "i2";
+    case 0x1004: return "i4";
+    case 0x1008: return "i8";
+    case 0x2001: return "u1";
+    case 0x2002: return "u2";
+    case 0x2004: return "u4";
+    case 0x2008: return "u8";
+    case 0x3004: return "ptr";
+    case 0x5004: return "r4";
+    case 0x5008: return "r8";
+    case 0x8000: return "void";
+    default:     __assume(0);
     }
-}
-
-// @ 0x101f48c0 open other: large type-name decision tree, not reproduced byte-exactly
-char *__fastcall WvmMdGetType(TupleType type, long value, int flag)
-{
-    return WvmMdGetType2(type, value);
 }

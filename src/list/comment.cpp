@@ -51,14 +51,6 @@ void LiPrintBeSym(tagSYM *sym)
     tls_98a0 += LiPrint(g_1002856c, p->field_20);
 }
 
-// @ 0x101ceee0 open frame: the compiler needs push esi to keep line across LiGetPrevLine, and uses fs:[0] instead of fs:[2Ch]
-void LiPrintAssocSrcLines(unsigned long line)
-{
-    if (!tls_9880) return;
-    if (!tls_987c) return;
-    LiPrintRangeSrcLines(LiGetPrevLine(line), line + 1);
-}
-
 // @ 0x101cfe90 exact
 unsigned long LiPrintLineNum(unsigned long n)
 {

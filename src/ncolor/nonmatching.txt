@@ -1,9 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10055f10  open  82% regalloc: current block and weight spill around calls and the hash loop uses another induction register
-1005e8b0  open  90% frame: one short-circuit condition gives the original's registers and shared cold
 10065930  open  83% layout: suffix scan, null names and parameter search have a different block order
 10066040  open  92% frame: missing stack realignment, dead cost sum and different live ranges across use and definition loops
-10066390  open  other: not matched; the original is a 738-byte driver (114 bytes cold) whose profile moves the hot-trace and subsumption blocks away and forces a different register allocation
 10066600  open  91% layout: the memory and subregister paths remain in the main body instead of a cold range
 10066cc0  open  87% frame: the build reserves 0x18 bytes for locals instead of 0x14 and keeps the copy checks inline
 10068680  open  91% frame: the frame is now aligned but reserves 0x50 rather than 0x44 bytes, and block placement still differs
@@ -40,7 +38,6 @@
 100c9bc0  open  96% frame: the 36-byte frame is four bytes shorter, and both cold paths remain inline
 100c9ee0  open  93% regalloc: the build keeps the multiple flag in esi and spills the list node. The original keeps the node in ebx and the output base in esi.
 100ca0d0  open  94% regalloc: the original keeps the TLS base in esi and sends the search for the next definition to a cold block. This build uses ebx and inlines that search in the hot path.
-100ca3b0  open  other: only 415 of 646 bytes reproduced; the def-scan and fold epilogue blocks are missing, and the build spreads life/bv/region across different registers
 100ca6f0  open  90% frame: ordinary build lacks the 8-byte alignment and cold noFold and size loops
 100ca950  open  94% regalloc: the compiler keeps the definition tuple in edx instead of ecx and saves esi later in the candidate loop
 100cab20  open  92% regalloc: position is stored on the stack where the original reads use->position again, and sym is not copied to edi for the second loop; block order

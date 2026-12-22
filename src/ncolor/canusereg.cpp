@@ -1,35 +1,36 @@
-// Whether a physical register can still be used at a start point: the start tuple must be an instruction,
-// must not mention the symbol, must not be a no-load definition, and must not already use the register.
+// Whether a physical register can still be used where a region starts. It can not when the tuple there is an instruction
+// that needs the value (its sources mention the lifetime's symbol, or it is not a no-load definition) and one of its
+// sources is already in that register.
 #include "tuple.h"
 
 struct tagNCOLLIFETIME {
-    Tuple *first;                               // 0
-    tagSYM *field_4;                            // 4
+    int field_0;
+    tagSYM *sym;                                    // 0x4
 };
 
-// The tuple-at-a-position table starts at TLS offset 0xf654: eight bytes of module data at the head
-// of the block, then the table at +0xf64c from the state pointer.
-struct TlsTupleState {
-    char pad[0xf64c];
-    Tuple **tuples;
+struct AllocatorState {
+    char pad_0[0xf64c];
+    Tuple **tuples;                                 // 0xf654 of the thread's block: the tuple at each position
 };
-extern __declspec(thread) unsigned char tls_0[0xf654];
 
-int NColIsNoLoadDef(tagNCOLLIFETIME *life, unsigned reg);
-int NColPhysregInOprList(Tuple *list, unsigned reg, tagSYM *sym);
+struct ThreadState {
+    char pad_0[8];
+    AllocatorState state8;
+};
+extern __declspec(thread) ThreadState tls_0;
 
-// @ 0x1005e8b0 open 90% frame: one short-circuit condition gives the original's registers and shared cold
-// frame: zero block. Forcing `frame:align=pad` and `layout:0,1,2,3,4,6,5` reaches 107 of 109 bytes;
-// frame: c2 here still leaves out the hot path's `xor eax, eax` before `inc eax`.
-int __fastcall NColCanUsePhysregAtStartPoint(unsigned reg, tagSYM *sym, tagNCOLLIFETIME *life)
+int NColIsNoLoadDef(tagNCOLLIFETIME *life, unsigned pos);
+int NColPhysregInOprList(Tuple *list, unsigned pos, tagSYM *reg);
+
+// @ 0x1005e8b0 forced 0,1,2,3,5,6,4; frame align pad
+int __fastcall NColCanUsePhysregAtStartPoint(unsigned pos, tagSYM *reg, tagNCOLLIFETIME *life)
 {
-    unsigned char *state = tls_0 + 8;
-    __assume(state != 0);                       // keeps the original's `add eax, 8`
-    Tuple *t = ((TlsTupleState *)state)->tuples[reg];
-    if (!(t->flags & 1) ||
-        Tuple::FindSrcSym(t, life->field_4) ||
-        NColIsNoLoadDef(life, reg) ||
-        NColPhysregInOprList(t->src, reg, sym))
+    AllocatorState *state = &tls_0.state8;
+    __assume(state != 0);                           // keeps the original's `add eax, 8`
+    Tuple *t = state->tuples[pos];
+    if ((t->flags & TUPLE_IS_INSTR) &&
+        (Tuple::FindSrcSym(t, life->sym) || !NColIsNoLoadDef(life, pos)) &&
+        NColPhysregInOprList(t->src, pos, reg))
         return 0;
     return 1;
 }
