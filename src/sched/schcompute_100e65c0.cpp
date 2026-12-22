@@ -27,8 +27,8 @@ struct Tuple {
 struct tagDAGNODE {
     tagDAGNODE *next;           // 0, next in the graph
     tagDAGNODE *prev;           // 4, prev in the graph
-    tagDAGEDGE *successors;     // 8
-    tagDAGEDGE *predecessors;   // c
+    tagDAGEDGE *predecessors;   // 8
+    tagDAGEDGE *successors;     // c
     tagDAGNODE *field_10;       // 10
     unsigned short field_14;
     unsigned short field_16;
@@ -90,7 +90,7 @@ void __fastcall SchComputeStaticPriority(tagDAGGRAPH *g)
     // Count the longest path from each node to the end of the graph.
     for (tagDAGNODE *node = last->prev; node != first->prev; node = node->prev) {
         int best = 0;
-        for (tagDAGEDGE *e = node->predecessors; e; e = e->field_0) {
+        for (tagDAGEDGE *e = node->successors; e; e = e->field_0) {
             int d = e->field_c->field_38 + e->field_14;
             if (best < d)
                 best = d;
@@ -101,13 +101,13 @@ void __fastcall SchComputeStaticPriority(tagDAGGRAPH *g)
 
     for (tagDAGNODE *node = first; node != last; node = node->next) {
         if (!tls_11450) {
-            for (tagDAGEDGE *e = node->predecessors; e; e = e->field_0)
+            for (tagDAGEDGE *e = node->successors; e; e = e->field_0)
                 SchmdDepIsBreakable(e);
         }
         if (node != first && node->count_a == node->count_b)
             DagMakeBackwardControlDep(node);
         if (node->field_40 & 1) {
-            for (tagDAGEDGE *e = node->predecessors; e; e = e->field_0) {
+            for (tagDAGEDGE *e = node->successors; e; e = e->field_0) {
                 tagDAGNODE *dep = e->field_c;
                 if (node->field_38 == dep->field_38 + (e->field_14 + 1))
                     dep->field_40 |= 1;

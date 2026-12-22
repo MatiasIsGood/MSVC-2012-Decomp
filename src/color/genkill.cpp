@@ -28,7 +28,7 @@ public:
     unsigned opcode;
     unsigned char kind, flags;                    // 0x0c, 0x0d
     char pad_e[0xa];
-    union { Tuple *prev; unsigned loops; };       // 0x18  an operand has a set of bits here
+    union { Tuple *prev; unsigned field_18; };    // 0x18  of an operand: only tested for 0
     unsigned flags2;                              // 0x1c
     char pad_20[4];
     union { tagSYM *sym; unsigned char listed; }; // 0x24
@@ -67,7 +67,7 @@ static __forceinline tagBV *SplitSetOf(Tuple *t)
 // @ 0x101b8620 forced reg _kill$1#1 edx; reg _opr$2 ecx
 int __fastcall CreateGenAndKill(tagCOBLOCKLIST *list, tagBV *regs)
 {
-    unsigned loops = 0;
+    unsigned extra = 0;
     tagCOBLOCKLIST *next;
     for (; list; list = next) {
         tagBLOCK *block = list->block;
@@ -121,7 +121,7 @@ int __fastcall CreateGenAndKill(tagCOBLOCKLIST *list, tagBV *regs)
                         use &= ~mask;
                         extraUse &= ~mask;
                         extraKill |= mask;
-                        loops |= opr->loops;
+                        extra |= opr->field_18;
                     }
                 }
                 for (opr = t->src; opr; opr = opr->next) {
@@ -145,5 +145,5 @@ int __fastcall CreateGenAndKill(tagCOBLOCKLIST *list, tagBV *regs)
         block->kill = kill;
         block->in = use;
     }
-    return loops;
+    return extra;
 }

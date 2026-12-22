@@ -217,7 +217,7 @@ struct LiveBlock {
     tagBV *touched;                                     // 0x50  global registers live anywhere in the block
 };
 
-// Walks the blocks of the live range backwards. A last use of `sym` or of the copy's destination is not really the
+// Walks the blocks of the live range in order, and each block backwards. A last use of `sym` or of the copy's destination is not really the
 // last one where the other of the two is still live.
 // @ 0x101b8890 exact
 void __fastcall FlagAsNotReallyLastUseHard(tagSYM *sym, Tuple *t)

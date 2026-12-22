@@ -93,12 +93,12 @@ __declspec(noinline) Tuple *__fastcall RegFindInSrcList(tagSYM *sym, Tuple *t)
     return 0;
 }
 
-// The second test is folded away. It is why the original has the kind in al (`mov al, [opr+0xc] / cmp al, 1`), as in
-// Spillcosts.
-static __forceinline bool IsReg(Tuple *opr)
+// The kind read through a function, and the register through one with an assert on the kind, as in deadbits.cpp.
+static __forceinline unsigned char KindOf(Tuple *opr) { return opr->kind; }
+static __forceinline tagSYM *RegOf(Tuple *opr)
 {
-    unsigned char k = opr->kind;
-    return k == 1 || k == 1;
+    __assume(opr->kind == 1);
+    return opr->reg;
 }
 
 // @ 0x101b6f70 exact
@@ -118,14 +118,14 @@ int __fastcall CanColorPseudoreg(Tuple *t, tagSYM *sym, tagSYM *phys)
     for (Tuple *p = def->next; p != t; p = p->next) {
         if (p->flags & 1) {
             for (opr = p->src; opr; opr = opr->next) {
-                if (IsReg(opr) && opr->reg->base == phys)
+                if (KindOf(opr) == 1 && RegOf(opr)->base == phys)
                     return 0;
             }
             for (opr = p->dst; opr; opr = opr->next) {
-                if (IsReg(opr)) {
-                    if (opr->reg->base == phys)
+                if (KindOf(opr) == 1) {
+                    if (RegOf(opr)->base == phys)
                         return 0;
-                } else if (opr->kind == 0xa) {
+                } else if (KindOf(opr) == 0xa) {
                     if (SbvTestBit(opr->killed, phys->bit))
                         return 0;
                 }

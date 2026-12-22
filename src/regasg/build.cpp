@@ -125,7 +125,7 @@ void __fastcall RegResetRegMap(Tuple *t)
     }
 }
 
-// The members of a tuple are read through these two. The original's reads are not shared the way reads of plain members
+// The members of a tuple are read through these three. The original's reads are not shared the way reads of plain members
 // are: `t->dst->reg` is loaded again for its second use, and t->line is loaded before the thread's block is found. An
 // assertion in the accessor (`__assume` in a release build) gives both.
 static __forceinline unsigned short lineOf(Tuple *t)
@@ -163,13 +163,9 @@ static __forceinline unsigned excluded(unsigned long reg)
     return RegAttrib[reg] & 2;
 }
 
-// The second test is folded away. It is why the original has the kind in al (`mov al, [opr+0xc] / cmp al, 1`), as in
-// Spillcosts.
-static __forceinline bool isReg(Tuple *opr)
-{
-    unsigned char k = opr->kind;
-    return k == KIND_REG || k == KIND_REG;
-}
+// The kind read through a function of its own: that keeps it in al (`mov al, [opr+0xc] / cmp al, 1`), as in the original.
+static __forceinline unsigned char kindOf(Tuple *opr) { return opr->kind; }
+static __forceinline bool isReg(Tuple *opr) { return kindOf(opr) == KIND_REG; }
 
 static __forceinline void addConflicts(unsigned long reg, tagBV *live)
 {

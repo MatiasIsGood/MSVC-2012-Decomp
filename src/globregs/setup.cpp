@@ -23,7 +23,7 @@ struct tagSYM {
 // The compiler's per-thread state; it starts 8 bytes into the thread's block.
 struct ThreadState {
     char pad_0[0xdf94];
-    tagSYM **symbols;                           // +0xdf94, by lifetime bit
+    tagSYM **symbols;                           // +0xdf94, by symbol number
 };
 extern __declspec(thread) ThreadState tls_8;
 

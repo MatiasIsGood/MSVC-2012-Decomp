@@ -25,8 +25,8 @@ struct tagDAGEDGE {
 struct tagDAGNODE {
     int field_0;
     int field_4;
-    tagDAGEDGE *successors;         // 8
-    tagDAGEDGE *predecessors;       // 0xc
+    tagDAGEDGE *predecessors;       // 8
+    tagDAGEDGE *successors;         // 0xc
     tagDAGNODE *field_10;           // 0x10
     unsigned short field_14;        // 0x14
     unsigned short field_16;        // 0x16
@@ -77,11 +77,11 @@ int __fastcall SchmdShouldDelayForMacroFusion(tagDAGNODE *node)
     if (node->field_26 != 1)
         return 0;
 
-    tagDAGNODE *pred = node->predecessors->field_c;
-    Tuple *predAtom = pred->atom;
-    if (!predAtom || !(predAtom->flags & 1) || predAtom->opcode != 0xff)
+    tagDAGNODE *branch = node->successors->field_c;
+    Tuple *branchAtom = branch->atom;
+    if (!branchAtom || !(branchAtom->flags & 1) || branchAtom->opcode != 0xff)
         return 0;
-    if (pred->count_a == 1)
+    if (branch->count_a == 1)
         return 0;
 
     Tuple *atom = node->atom;
@@ -124,7 +124,7 @@ int __fastcall SchmdShouldDelayForMacroFusion(tagDAGNODE *node)
         return 0;
     }
 
-    unsigned char cond = predAtom->condition & 0x1f;
+    unsigned char cond = branchAtom->condition & 0x1f;
     switch (op) {
     case 10:
     case 0x2a4:

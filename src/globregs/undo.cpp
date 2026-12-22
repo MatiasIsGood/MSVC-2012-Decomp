@@ -70,7 +70,7 @@ static __forceinline bool IsCandidateOperand(Tuple *op, tagSYM *sym)
         || (op->kind == 1 && op->reg && op->reg->kind == 2 && opSym->parent == sym);
 }
 
-// @ 0x100ce260 open 94% schedule: with the dead second argument of Tuple::Remove dropped (conv) and instr forced into edi, op->sym is still read before the first kind test, which the original does after it; the original also tests the kind twice and shares that one read
+// @ 0x100ce260 open 94% schedule: with the dead second argument of Tuple::Remove dropped (conv) and instr forced into edi, op->sym is still read before the first kind test, which the original does after it, and the second kind test over dst compares cl with itself instead of with 1
 void __fastcall UndoRegCandidate(tagFUNC *func, tagSYM *sym, Tuple *limit)
 {
     tagGRINFO *info = sym->regInfo;

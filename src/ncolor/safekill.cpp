@@ -1,10 +1,12 @@
-// Whether a tuple can be killed safely: both it and its predecessor must be instructions, both patterns
-// must match, and the destination symbols of their dds lists must agree and be nonzero.
-#include "fleet/ncolor_s003.h"
+// Whether the write that `a` makes to a grouped symbol is safe. The two tuples before it, `b` and the one before `b`,
+// must be instructions of the common pattern, the first of the two must match pattern X with `a`, and the destinations
+// of `a` and `b` must belong to the same duplicate-spill group.
+#include "tuple.h"
 
-struct DdsNode {
-    char pad[0x38];
-    unsigned field_38;                              // 0x38
+struct tagNCOLDDSSYM;
+struct tagSYM {
+    char pad_0[0x38];
+    tagNCOLDDSSYM *group;                           // 0x38
 };
 
 int NColDdsMatchCommonPattern(Tuple *, Tuple *);
@@ -24,9 +26,9 @@ int NColDdsIsSafeKill(Tuple *a, Tuple *b)
         return 0;
     if (!NColDdsMatchPatternX(p, a))
         return 0;
-    DdsNode *bside = (DdsNode *)*(void **)((char *)b->dst + 0x24);
-    DdsNode *aside = (DdsNode *)*(void **)((char *)a->dst + 0x24);
-    if (bside->field_38 != aside->field_38)
+    tagSYM *prevDst = b->dst->sym;
+    tagSYM *dst = a->dst->sym;
+    if (prevDst->group != dst->group)
         return 0;
-    return aside->field_38 != 0;
+    return dst->group != 0;
 }

@@ -49,7 +49,7 @@ struct tagBLOCK {
 struct BlockList { tagBLOCK *first; tagBLOCK *last; };
 struct tagFUNC { char pad_0[8]; BlockList *blocks; };
 
-// The scatter-gather list of register/stack copies (dds_t041.cpp).
+// The list of duplicate-spill groups that NColDetectDuplicateSpills builds (walked in dds_t041.cpp too).
 struct tagNCOLDDSSYM {
     tagSYM *first;                                  // the symbol it was built for
     int field_4;
@@ -80,7 +80,7 @@ __declspec(noinline) int NColDdsStillLegal(tagSYM *sym)
     return 0;
 }
 
-extern unsigned long g_100025b8[];
+extern const unsigned long SymExtractOpcode[];
 
 static __forceinline void RenameOperands(Tuple *t, Tuple *op, bool src)
 {
@@ -89,7 +89,7 @@ static __forceinline void RenameOperands(Tuple *t, Tuple *op, bool src)
         if (op->kind == 2 && NColDdsStillLegal(op->sym)) {
             RenamePair *pair = op->sym->rename;
             tagSYM *sym = pair->preferred ? pair->preferred : pair->alternate;
-            Tuple *replacement = Tuple::MakeSym(g_100025b8[sym->storage], op->type, sym);
+            Tuple *replacement = Tuple::MakeSym(SymExtractOpcode[sym->storage], op->type, sym);
             if (src)
                 Tuple::ReplaceSrcMemOpt(t, op, replacement);
             else
@@ -115,19 +115,4 @@ void NColDdsRenameCandidates(tagFUNC *func)
         RenameOperands(t, t->src, true);
         RenameOperands(t, t->dst, false);
     }
-}
-
-// The list's other walk, as in dds.cpp. A function has to follow the one above: the check takes a cold piece that comes
-// directly after its function for a part of it.
-void NColDdsDeleteListTail(tagNCOLDDSSYM *group)
-{
-    tagNCOLDDSSYM **link = &tls_0.groups;
-    tagNCOLDDSSYM *d = *link;
-    while (d != &tls_0.tail) {
-        if (d == group)
-            break;
-        link = &d->next;
-        d = *link;
-    }
-    *link = &tls_0.tail;
 }

@@ -7,20 +7,20 @@ struct tagBV {
     void *head;
     unsigned char pool;                         // +4
 };
-struct tagSYM;
-struct SymInfo {
-    char pad_0[0xc];
-    tagSYM *sym;                                // +0xc
-};
 struct tagSYM {
-    char pad_0[0x20];
+    char pad_0[0xc];
+    tagSYM *base;                               // +0xc
+    char pad_10[0x10];
     unsigned id;                                // +0x20
-    tagSYM *field_24;                           // +0x24
-    SymInfo *info;                              // +0x28
-    char pad_2c[0xc];
+    char pad_24[0x14];
     tagBV *defs;                                // +0x38
 };
-class Tuple;
+class Tuple {
+public:
+    char pad_0[0x24];
+    tagSYM *sym;                                // +0x24
+    tagSYM *reg;                                // +0x28
+};
 enum tagMEMPOOL;
 
 tagBV *BvAllocPbv(tagMEMPOOL pool);
@@ -30,8 +30,8 @@ void SbvAnd(tagBV *dst, tagBV *src);
 namespace ReachingName {
 
 struct ReachingNamingDefInfo {
-    tagSYM *reg;                                // +0
-    tagSYM *name;                               // +4
+    tagSYM *sym;                                // +0, the normalized symbol, as RecordOneGen stores it
+    Tuple *operand;                             // +4, the operand that defines it
 };
 
 class ReachingNameAnalyzer {
@@ -58,15 +58,15 @@ private:
 // @ 0x101e1930 open 86% inline: the original calls the iterators' operator!=, and with that call forced and shrinkwrap off only the size of the frame differs: 0x18 bytes with an unused lowest word, 0x14 here
 tagBV *ReachingNameAnalyzer::ReachingToMustOwnership(ReachingNamingDefInfo *info)
 {
-    tagSYM *reg = info->name->info->sym;
-    tagSYM *name = info->name->field_24;
+    tagSYM *reg = info->operand->reg->base;
+    tagSYM *name = info->operand->sym;
     SymRegPair key(name->id, reg->id);
     MustOwnershipMap::iterator it = mustOwnership.find(key);
     if (it != mustOwnership.end())
         return it->second;
     tagBV *result = BvAllocPbv((tagMEMPOOL)9);
     result->pool = 9;
-    tagBV *defs = info->reg->defs;
+    tagBV *defs = info->sym->defs;
     if (!defs)
         defs = name->defs;
     if (defs) {

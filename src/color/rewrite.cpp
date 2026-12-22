@@ -184,13 +184,12 @@ static __forceinline tagSYM *NewPiece(tagSYM *reg, Tuple *opr, tagBLOCK *block)
     return piece;
 }
 
-// The line number read through an accessor with an assert on its range. The compiler does not merge such a read with
-// others: that is what the original has here, and not in RewriteAsReal.
+// The line number read through an accessor with an assert, as in spill_pseudo.cpp. The original reads the line twice here
+// and in RewriteAsReal; only here is the second read copied to another register before the base line is added.
 static __forceinline unsigned short LineOf(Tuple *t)
 {
-    unsigned short line = t->line;
-    __assume(line <= 0xffff);
-    return line;
+    __assume(t->flags & 1);
+    return t->line;
 }
 
 static __forceinline void SetLineChecked(tagFUNC *func, Tuple *t)

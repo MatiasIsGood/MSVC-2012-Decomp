@@ -252,9 +252,8 @@ static __forceinline void AddDef(tagDEFLIST *&list, Tuple *t)
 // others, and compares it in a register.
 static __forceinline unsigned short LineOf(Tuple *t)
 {
-    unsigned short line = t->line;
-    __assume(line <= 0xffff);
-    return line;
+    __assume(t->flags & 1);
+    return t->line;
 }
 static __forceinline unsigned char KindOf(Tuple *t) { return t->kind; }
 static __forceinline Tuple *NextOf(Tuple *t)
@@ -958,7 +957,7 @@ static __forceinline bool JoinNeighbour(tagBLOCK *block, tagDEFLIST *groups, int
     return false;
 }
 
-// @ 0x101b9970 open 98% regalloc: total takes ebx ahead of regs in the second loop (allocation priorities 193 and 187), so regs is reloaded; the first half is as the original
+// @ 0x101b9970 open 98% regalloc: in the second loop total gets ebx for itself, where the original starts it on the stack and keeps regs in ebx; the first half differs in stack slots only
 void __fastcall InsertAdditionalSplits(tagFUNC *func, tagBV *regs, tagBV *available)
 {
     tagDEFLIST *groups = 0;

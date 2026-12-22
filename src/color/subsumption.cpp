@@ -119,7 +119,7 @@ __declspec(noinline) void Tuple::Remove(Tuple *t, int)
 static __forceinline bool IsReg(Tuple *opr)
 {
     unsigned char k = opr->kind;
-    return k == 1 || k == 1;
+    return k == 1;
 }
 
 // Reads of an operand through accessors with an assertion in them (`__assume` in a release build).
@@ -375,7 +375,7 @@ static __forceinline void AbandonRecalc(tagBV *inputs, tagDEFLIST *places)
         ColFreeDefLists(places);
 }
 
-// @ 0x101bc990 open 99% regalloc: the block pointer is read through eax and ecx, not edx, and the walk back to the start of a block tests its kind at the bottom
+// @ 0x101bc990 open 99% regalloc: sym and the block exchange stack slots; the block is read through ecx and the list of places through eax, not edx; the walk back to the start of a block tests its kind at the bottom
 void __fastcall TryToRecalc(tagSYM *sym)
 {
     Tuple *def = sym->recalc;

@@ -133,7 +133,7 @@ static __forceinline unsigned short LineOf(Tuple *t)
 static __forceinline bool IsReg(Tuple *opr)
 {
     unsigned char k = opr->kind;
-    return k == 1 || k == 1;
+    return k == 1;
 }
 
 // Takes the address of the thread's variable: with that a store into it may change what a pointer points to, and the line
@@ -155,7 +155,8 @@ static __forceinline int IsUseOf(Tuple *t, tagSYM *sym)
     return IsReg(t) && t->sym28 == sym;
 }
 
-// The first use of `pseudo` from `instr` on. `instr` is left at its instruction. Without one, the operand is `none`.
+// The first use of `pseudo` from `instr` on. `instr` is left at its instruction. Without one the result is 0: `none` is the operand variable of the loops
+// before, which is 0 by then.
 static __forceinline Tuple *FindNextUse(Tuple *&instr, tagSYM *pseudo, Tuple *none)
 {
     Tuple *use = none;
@@ -170,7 +171,7 @@ static __forceinline Tuple *FindNextUse(Tuple *&instr, tagSYM *pseudo, Tuple *no
     return use;
 }
 
-// @ 0x101bb700 open 95% regalloc: the bit set is coloured before the picked operand and gets its esi; the first return stands at the end, not in the loop
+// @ 0x101bb700 open 95% regalloc: the backward walk tests its block at the bottom, where the original jumps to the test at the top; the bit set is coloured before the picked operand and gets its esi; the first return stands at the end, not in the loop
 tagSYM *__fastcall SpillPseudo(tagFUNC *func, GLOBREGLASS_ENUM cls, Tuple *t, tagBV *bv)
 {
     Tuple *pickedInstr = 0;

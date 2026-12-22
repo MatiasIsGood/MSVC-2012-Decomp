@@ -152,7 +152,7 @@ static __forceinline bool considerPair(Tuple *prev, Tuple *t)
     return true;
 }
 
-// @ 0x1017a870 open 91% regalloc: with x in edx and the constant kept out of the second kind test (copyprop L12#12 off) only the end of the list differs: the original keeps the thread's base in memory and adds the offset again at each loop test
+// @ 0x1017a870 open 91% regalloc: with x in edx and the constant kept out of the second kind test (copyprop L12#12 off) two things differ: the original loads the kind again for that test, and at the end of the list it keeps the thread's base in memory and adds the offset again at each loop test
 void NColDdsDetermineCandidatePairs(tagFUNC *func)
 {
     Tuple *prev = 0;

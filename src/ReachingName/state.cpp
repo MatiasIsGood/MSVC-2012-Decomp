@@ -72,8 +72,8 @@ tagBV *ReachingName::ReachingNameAnalyzer::MustOwnershipGenSet(tagBV *bv)
     while (idx != (unsigned)-1) {
         if (idx >= 2) {
             ReachingNamingDefInfo *info = &defs[idx];
-            tagSYM *sym = (tagSYM *)info->field_4;
-            if (sym->kind == 1 && sym->field_28 && sym->field_28->field_8 == 1) {
+            Tuple *def = (Tuple *)info->field_4;
+            if (def->kind == KIND_REG && def->field_28 && ((SymInfo28 *)def->field_28)->field_8 == 1) {
                 tagBV *b = ReachingToMustOwnership(info);
                 SbvOr(result, b);
             }
@@ -91,9 +91,9 @@ void ReachingName::ReachingNameAnalyzer::NamingStateGen(tagBV *bv, Tuple *t, uns
     while (idx != (unsigned)-1) {
         ReachingNamingDefInfo *info = &defs[idx];
         unsigned char flag = 0;
-        tagSYM *sym = (tagSYM *)info->field_4;
-        if (d && sym->kind == 1 && sym->field_28 && sym->field_28->field_8 == 1
-            && !SbvTestBit((tagBV *)d, (unsigned long)sym->field_18))
+        Tuple *def = (Tuple *)info->field_4;
+        if (d && def->kind == KIND_REG && def->field_28 && ((SymInfo28 *)def->field_28)->field_8 == 1
+            && !SbvTestBit(d, (unsigned long)def->prev))
             flag = 1;
         // A range starts here when none is open, or when the open one was
         // collected because its ownership flag changes.
@@ -203,7 +203,7 @@ struct RegisterState {
     DefinitionRegister *registers;              // +0x113ec
 };
 extern __declspec(thread) RegisterState tls_8;
-// These two walks call the unsigned-int overload in the public symbols.
+// The three PAS walks below call the unsigned-int overload in the public symbols.
 tagPAS *__fastcall ItfGetPas(unsigned);
 
 // Number a definition of a symbol among those of the variable it is a part of.

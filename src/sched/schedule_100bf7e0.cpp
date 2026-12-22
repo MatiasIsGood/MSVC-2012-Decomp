@@ -39,7 +39,7 @@ struct tagFUNC {
 struct tagDAGNODE;
 struct tagDAGEDGE;
 struct tagDAGGRAPH {
-    tagDAGNODE *last, *first;
+    tagDAGNODE *first, *last;
     int field_8, field_c;
     unsigned pool, nodeSize, edgeSize;
     tagDAGNODE *freeNodes;
@@ -118,8 +118,8 @@ __declspec(noinline) int __fastcall SchmdFuncNeedSchedule(tagFUNC *func, int fla
 __declspec(noinline) tagDAGGRAPH *__fastcall DagCreateGraph(DagWalkFn walk, DagDepFn dep)
 {
     tagDAGGRAPH *g = (tagDAGGRAPH *)getmem(8, 0x38);
-    g->last = 0;
     g->first = 0;
+    g->last = 0;
     g->field_8 = 0;
     g->field_c = 0;
     g->freeNodes = 0;
@@ -318,28 +318,3 @@ void __fastcall Schedule(tagFUNC *func, int flag)
     freemem(MEMPOOL_SCHED);
 }
 
-// The caller of Schedule. It stands last, so that in the linked file a named function follows Schedule and ends it
-// before its cold piece. Its own marker is in src/main/emitfunction.cpp.
-void __fastcall dop2_PreEncode(tagFUNC *func)
-{
-    if (tls_0.optimize && !FWvmSafe.value) {
-        if (AbortInProgress)
-            ExitPass(0x80);
-        tls_0.field_dcbc = 0;
-        MscClean(func);
-        tls_0.field_dcbc = 0;
-    }
-    if (tls_0.optimize && !FWvmSafe.value && !(func->flags & 0x4000000) && !(tls_0.module->flags & 0x4000000) &&
-        !(func->flags & 0xa00000)) {
-        if (AbortInProgress)
-            ExitPass(0x80);
-        tls_0.field_dcbc = 0;
-        Schedule(func, 0);              // the second parameter is never read
-        tls_0.field_dcbc = 0;
-    }
-    if (AbortInProgress)
-        ExitPass(0x80);
-    tls_0.field_dcbc = 0;
-    LoFinalRunAtEnd(func);
-    tls_0.field_dcbc = 0;
-}

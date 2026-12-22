@@ -39,8 +39,8 @@ static __forceinline int IsConstant(unsigned char kind)
 {
     if (kind == KIND_7)
         return 1;
-    int mask = (1 << kind) & (1 << KIND_3 | 1 << KIND_4);
-    if (!mask)                                      // the mask in a local: `and eax, 0x18` in the caller, not `test`
+    int mask = (1 << kind) & (1 << KIND_3 | 1 << KIND_4);   // returned by value: `and eax, 0x18` in the caller, not `test`
+    if (!mask)                                      // changes no instruction; without it the frame lacks 8 unused bytes
         return 0;
     return mask;
 }

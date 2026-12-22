@@ -128,12 +128,9 @@ static __forceinline Tuple *dstOf(Tuple *t)
     return t->dst;
 }
 
-// The second test is folded away; the kind is a value of its own until the registers are chosen.
-static __forceinline bool isReg(Tuple *opr)
-{
-    unsigned char k = opr->kind;
-    return k == KIND_REG || k == KIND_REG;
-}
+// The kind read through a function of its own, as in regasg/build.cpp.
+static __forceinline unsigned char plainKindOf(Tuple *opr) { return opr->kind; }
+static __forceinline bool isReg(Tuple *opr) { return plainKindOf(opr) == KIND_REG; }
 
 // The three searches below are the ones of bitvect/sets.cpp, tuple/register_search.cpp and regasg/physuse.cpp. They stand
 // here so that the link sees what they leave alone: the spill search tests sym->flags once, before its loop.
