@@ -189,10 +189,13 @@ The check compares mangled names, so a callee declared with other types is a dif
     `const unsigned &` to the number), one per range: `IsXmmReg(x->sym) || IsWideReg(x->sym)`. One `&&` / `||`
     expression, or helpers that take the number by value, load it once (`LgoMakeFullRegMov`, 0x101a7da0).
     `LgoEvaluateUpperBits` (0x1021e6e0), which has no cold part, has the four compares in the original too.
-  - Built for speed (`/O2`, or `speed` forced) the same source loads it once. There, forcing `spill:tN` on the temporary
-    gives the four compares (`LgoEvaluateZero`, 41 places). A `volatile` member gives them too, but the original is not
-    volatile: in its hot blocks the profile has put the `<= 0x7f` test before the `>= 0x70` one, which a compiler may
-    not do with volatile reads.
+  - Built for speed (`/O2`, or `speed` forced) a load goes back into a compare only when that is its one use, and every
+    spelling tried so far has c2 merge the four reads into one load. The original's reads were not merged. Forcing proves
+    it: `cse FUNC L103#6 off`, and the same for `#10`, `#11` and `#16`, gives the four compares of one test in
+    `LgoEvaluateZero`; the four sites stand at the same distances (0, 4, 5, 10) in all 46 tests of the function
+    (`docs/forced/1006d150-reads.txt`). Forcing `spill:tN` on the merged temporary gives the same compares but hides
+    the cause. A `volatile` member gives them too, but the original is not volatile: in its hot blocks the profile has
+    put the `<= 0x7f` test before the `>= 0x70` one, which a compiler may not do with volatile reads.
 
 ## The frame
 
