@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+optdbg/library_vector_fill.cpp  ??$_Fill@PAII@std@@YIXPAI0ABI@Z  101daaa0
 optdbg/collections.cpp  ??0?$Buffer@$0BAA@V?$PooledMemoryAllocator@$07@CPPCollectionClasses@@@CPPCollectionClasses@@QAE@XZ  101dab90
 optdbg/collections.cpp  ??0?$Buffer@$0CAA@V?$PooledMemoryAllocator@$07@CPPCollectionClasses@@@CPPCollectionClasses@@QAE@XZ  101dabb0
 optdbg/collections.cpp  ??0?$Buffer@$0HAA@V?$PooledMemoryAllocator@$07@CPPCollectionClasses@@@CPPCollectionClasses@@QAE@XZ  101dabd0
@@ -31,4 +32,5 @@ optdbg/sort.cpp  ?Sort@?$SortedArray@UReachingNameRange@OptDbg@@$0EA@V?$PooledMe
 optdbg/mangle_probe.cpp  ?UnpackUdtMember@@YIXAAUDEFRANGESYMREGISTERREL@@I@Z  101dcf00
 optdbg/emitter.cpp  ?VisitingSegmentStart@BinaryAnnotationEmitter@OptDbg@@QAEXKPAUtagSYMBOL@@K@Z  101dcf30
 optdbg/emitter.cpp  ?VisitingStart@BinaryAnnotationEmitter@OptDbg@@QAEXXZ  101dcf70
+optdbg/library_vector_fill.cpp  ?_Inside@?$vector@KV?$allocator@K@std@@@std@@IBE_NPBK@Z  101dd3e0
 optdbg/dbentry.cpp  ?db_entry@DebugSOptimizedCodeSymbols@DebugInfoClasses@@QAEXPAUtagFUNC@@@Z  101dd490
