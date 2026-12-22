@@ -1,45 +1,47 @@
-// Global data-flow: kill the bit vectors for symbols that may alias this one.
-struct tagSYM { char pad_0[0xc]; void *field_c; };
-
-struct SymRef {
+// Global data-flow: kill the expressions that read a symbol through one of its aliases.
+struct tagSYM;
+struct AliasList {
     char pad_0[4];
-    void *field_4;
-    char pad_8[0x20];
-    unsigned field_28;
+    tagSYM *first;                              // +4
 };
+struct tagSYM {
+    char pad_0[0xc];
+    AliasList *aliases;                         // +0xc
+    char pad_10[0x18];
+    unsigned hash;                              // +0x28
+};
+
+// The map from a symbol to the number of its set in tls_e294.
 struct AliasEntry {
     AliasEntry *next;
-    void *key;
+    tagSYM *sym;
     char pad_8[4];
-    int symIndex;
+    unsigned index;                             // +0xc
+};
+struct AliasMap {
+    AliasEntry *buckets[0x400];
 };
 
 struct tagBV;
-void __fastcall SbvOr(tagBV *, tagBV *);
-void __fastcall SbvMinus(tagBV *, tagBV *);
+void SbvOr(tagBV *, tagBV *);
+void SbvMinus(tagBV *, tagBV *);
 
-extern __declspec(thread) unsigned char tls_0[0xdf00];
-#define DD64 (*(tagBV **)(tls_0 + 0xdd64))
-#define DD68 (*(tagBV **)(tls_0 + 0xdd68))
-#define DD6C (*(tagBV **)(tls_0 + 0xdd6c))
-#define HASH(i) (*(AliasEntry **)(tls_0 + 0x858 + (i) * 4))
-#define SYMTABLE (*(void ***)(tls_0 + 0xe294))
+extern __declspec(thread) AliasMap tls_858;
+extern __declspec(thread) tagBV **tls_e294;
+extern __declspec(thread) tagBV *tls_dd6c;
+extern __declspec(thread) tagBV *tls_dd68;
+extern __declspec(thread) tagBV *tls_dd64;
 
-// @ 0x1018f8a0 open regalloc: the original keeps the key in edx and the hash bucket in eax, pushes ecx in the prologue, and calls (not jumps to) SbvMinus before the epilogue; this build swaps the two registers and tail-calls
-void __fastcall GdfKillAliasesSym(tagSYM *sym)
+// @ 0x1018f8a0 forced 0,1,3,4,6,2/5; frame align pad
+void GdfKillAliasesSym(tagSYM *sym)
 {
-    void *key = ((SymRef *)sym->field_c)->field_4;
-    unsigned hash = ((SymRef *)key)->field_28 & 0x3ff;
-    AliasEntry *e = HASH(hash);
-    while (e) {
-        if (e->key == key)
-            break;
+    tagSYM *alias = sym->aliases->first;
+    AliasEntry *e = tls_858.buckets[alias->hash & 0x3ff];
+    while (e && e->sym != alias)
         e = e->next;
-    }
-    if (!e)
-        return;
-    void *bv = SYMTABLE[e->symIndex];
-    SbvOr(DD6C, (tagBV *)bv);
-    SbvOr(DD68, (tagBV *)bv);
-    SbvMinus(DD64, (tagBV *)bv);
+    unsigned index = e ? e->index : 0;          // set 0 for a symbol that the map does not have
+    tagBV *bv = tls_e294[index];
+    SbvOr(tls_dd6c, bv);
+    SbvOr(tls_dd68, bv);
+    SbvMinus(tls_dd64, bv);
 }
