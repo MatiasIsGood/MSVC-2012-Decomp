@@ -13,9 +13,10 @@ p2dpc/memop1.cpp  ??$GenMemoryOp@$01@DPCCodeEmitter@@IAEXIABUptrInfo@@PAVTuple@@
 p2dpc/emit.cpp  ??$GenMemoryOp@$02@DPCCodeEmitter@@IAEXIABUptrInfo@@PAVTuple@@IIW4BASE_TYPE_ID_TYPE@@I@Z  102270f0
 p2dpc/memory.cpp  ??$GenMemoryOp@$03@DPCCodeEmitter@@IAEXIABUptrInfo@@PAVTuple@@IIW4BASE_TYPE_ID_TYPE@@I@Z  102273b0
 p2dpc/memory.cpp  ??$GenMemoryOp@$04@DPCCodeEmitter@@IAEXIABUptrInfo@@PAVTuple@@IIW4BASE_TYPE_ID_TYPE@@I@Z  102276d0
+p2dpc/noop0.cpp  ??$GenNoOp@$03@DPCCodeEmitter@@IAEHIABUptrInfo@@PAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227d80
 p2dpc/sizecheck.cpp  ??$GenSizeCheck@$03@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  102281b0  ltcg
-p2dpc/points_to_s015.cpp  ??$sprintf_s@$0EA@@@YAHAAY0EA@DPBDZZ  10229470  /O2
-p2dpc/points_to_s015.cpp  ??0AddrOf@PointsToAnalysis@@QAE@XZ  10229e20  /O2
+p2dpc/points_to_s015.cpp  ??$sprintf_s@$0EA@@@YAHAAY0EA@DPBDZZ  10229470  ltcg /O2
+p2dpc/points_to_s015.cpp  ??0AddrOf@PointsToAnalysis@@QAE@XZ  10229e20  ltcg /O2
 p2dpc/cfinfo.cpp  ??0CFInfo@DPCCodeEmitter@@QAE@XZ  10229e30  /O2
 p2dpc/pta_ctor.cpp  ??0PointsToAnalysis@@QAE@PAUtagFUNC@@@Z  1022a040
 p2dpc/ctor.cpp  ??0TupleToHLSLCodeSegLocMap@@QAE@PAVTuple@@@Z  1022a0f0
@@ -25,15 +26,22 @@ p2dpc/com.cpp  ?AddRef@IntrinsicsIncludeHandler@@UAGKXZ  1022acb0  /O2
 p2dpc/adjacent.cpp  ?AreCodeSegsAdjacent@HLSLCodeSegLoc@@SI_NAAU1@ABU1@@Z  1022c110
 p2dpc/descriptor.cpp  ?CreateDescriptor@ShaderDescriptor@@SIPAU1@XZ  1022c930
 p2dpc/loopbarriers.cpp  ?DPLoopHasBarriers@@YIHPAUtagLOOP@@@Z  1022c960  ltcg
-p2dpc/points_to_s015.cpp  ?FindSymToAddrOf@PointsToAnalysis@@CI?ATAddrOf@1@PBT21@PAUtagSYM@@@Z  1022d2a0  /O2
+p2dpc/points_to_s015.cpp  ?FindSymToAddrOf@PointsToAnalysis@@CI?ATAddrOf@1@PBT21@PAUtagSYM@@@Z  1022d2a0  ltcg /O2
 p2dpc/format.cpp  ?Format@TextBuffer@DPCCodeEmitter@@QAAXPBDZZ  1022d2c0  /GS
 p2dpc/basetype.cpp  ?GenBaseType@DPCCodeEmitter@@IAEXW4BASE_TYPE_ID_TYPE@@@Z  1022d420
 p2dpc/symdecl.cpp  ?GenDeclFromBaseSym@DPCCodeEmitter@@IAEXPAUtagSYM@@@Z  1022f3e0
 p2dpc/defaulttype.cpp  ?GenDefaultPrimType@DPCCodeEmitter@@IAEXXZ  1022f710
+p2dpc/genfunc.cpp  ?GenFuncHeader@HLSLEmitter@@UAEXXZ  10230250
 p2dpc/emit.cpp  ?GenGroupVarStorageClass@HLSLEmitter@@EAEXXZ  102303d0
+p2dpc/assign_ops.cpp  ?GenInterlockedMethodForInterface@HLSLEmitter@@AAEXG@Z  102305f0
+p2dpc/lvalue.cpp  ?GenLvalue@DPCCodeEmitter@@IAEXPAVTuple@@@Z  10230d10
+p2dpc/memresstore.cpp  ?GenMemResourceLoad@DPCCodeEmitter@@IAEXPAVTuple@@IH@Z  10231380
 p2dpc/emit.cpp  ?GenMemResourceStoreComplete@DPCCodeEmitter@@IAEXXZ  102314f0
+p2dpc/memresstore.cpp  ?GenMemResourceStoreStart@DPCCodeEmitter@@IAEXPAVTuple@@IH@Z  10231510
 p2dpc/symdecl.cpp  ?GenSideEffectsForSym@DPCCodeEmitter@@IAEXPAUtagSYM@@@Z  10232a60
 p2dpc/reinterp.cpp  ?GenSrcOprReinterpreter@DPCCodeEmitter@@IAEHPAVTuple@@@Z  10232bd0
+p2dpc/assign_ops.cpp  ?GenWriteDword@DPCCodeEmitter@@IAEXPAVTuple@@0VTupleType@@@Z  10233a10
+p2dpc/getcstring.cpp  ?GetCString@TextBuffer@DPCCodeEmitter@@QAEPBDXZ  10233c70  /GS /EHs-c-
 p2dpc/descriptor.cpp  ?GetDescriptorSize@ShaderDescriptor@@CIII@Z  10234110
 p2dpc/fileinfo_s016.cpp  ?GetFileData@EncodedFileInfo@folder_encoder_details@@QAEPBXPAH@Z  10234130
 p2dpc/fileinfo.cpp  ?GetFileName@EncodedFileInfo@folder_encoder_details@@QAEPBDXZ  10234160
@@ -53,6 +61,7 @@ p2dpc/analyze.cpp  sub_102348c0  102348c0  ltcg
 p2dpc/intrinsic.cpp  ?IsDPWrappedIntrinsic@@YIHPAVTuple@@@Z  10234920  ltcg
 p2dpc/addrarr.cpp  ?IsSymToAddrArrsDifferent@PointsToAnalysis@@AAEHPBTAddrOf@1@0@Z  10234ac0
 p2dpc/misc_s015.cpp  ?IsTuplePtr@DPCCodeEmitter@@KIHPAVTuple@@@Z  10234b10
+p2dpc/passes.cpp  ?LoopFastOptCheck@DPCCodeEmitter@@QAEXPAUtagLOOP@@@Z  10234b40
 p2dpc/emit.cpp  ?LoopFastOptCheckNests@DPCCodeEmitter@@QAEXPAUtagLOOP@@@Z  10234c60
 p2dpc/marksym.cpp  ?MarkSymToDeclCallback@DPCCodeEmitter@@KIXPAUtagSYMWALKDATA@@@Z  102352f0
 p2dpc/emit.cpp  ?NewLine@TextBuffer@DPCCodeEmitter@@QAEXXZ  10235350
@@ -60,6 +69,7 @@ p2dpc/includeopen.cpp  ?Open@IntrinsicsIncludeHandler@@UAGJW4_D3D_INCLUDE_TYPE@@
 p2dpc/populate.cpp  ?PopulateSym@PointsToAnalysis@@CIXPAUtagSYM@@@Z  102353f0
 p2dpc/propagate.cpp  ?PropagateAddrOfForMBSyms@PointsToAnalysis@@CIXPAUtagSYM@@0PATAddrOf@1@@Z  10235f90
 p2dpc/com.cpp  ?Release@IntrinsicsIncludeHandler@@UAGKXZ  102365f0  /O2
+p2dpc/vline.cpp  ?SetVLineToDPCallSite@@YIXXZ  10236ef0
 p2dpc/sprintf.cpp  ?SprintfToTmpBuffer@DPCCodeEmitter@@IAAXPBDZZ  10237100
 p2dpc/tupletype.cpp  ?UseDwordType@DPCCodeEmitter@@KIHPAVTuple@@@Z  10237920
 p2dpc/bytecode.cpp  ?WriteHLSLByteCode@@YIXPAUtagFUNC@@@Z  10237c30

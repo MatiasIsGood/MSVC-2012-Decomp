@@ -2,8 +2,10 @@
 ncolor/queries.cpp  ?NColBlPostDominatesBl@@YIHII@Z  100720b0
 ncolor/rewrite.cpp  ?NColRewriteAppearOnList@@YIXPAVTuple@@0PAUtagSYM@@1@Z  100c67c0  ltcg
 ncolor/queries.cpp  ?NColBlDominatesBl@@YIHII@Z  100c6ce0
+ncolor/addavails.cpp  ?NColAddToAvails@@YIPAUtagNCOLPHYSREGAVAILS@@IIPAUtagSYM@@PAU1@@Z  100c7470
 ncolor/walks.cpp  ?NColGetPhysregAssignedAtAppear@@YIPAUtagSYM@@IPAUtagNCOLLIFETIME@@@Z  100c79a0
 ncolor/walks.cpp  ?NColReverseTupNumList@@YIPAUtagNCOLTUPNUMLIST@@PAU1@@Z  100c7ee0
+ncolor/rewritetree.cpp  ?NColRewriteAsTree@@YIXPAUtagNCOLLIFETIME@@@Z  100c8710  ltcg
 ncolor/queries.cpp  ?NColRegAvailAtExit@@YIHPAUtagSYM@@I@Z  100c8ec0
 ncolor/queries.cpp  ?NColBlReachesBl@@YIHII@Z  100ca040
 ncolor/zerosym.cpp  ?NColZeroSymScratch@@YIXXZ  10179100  /O2
@@ -17,6 +19,7 @@ ncolor/appearsloop.cpp  ?NColAppearsInLoop@@YIHPAUtagBLOCK@@@Z  1018a140
 ncolor/coverage.cpp  ?NColIsLousyCoverage@@YIHPAUtagNCOLREGION@@HPAI1II@Z  10190c70
 ncolor/spill_t047.cpp  ?NColAddToPhysregSpillList@@YIXPAUtagSYM@@II@Z  10220ea0
 ncolor/hot.cpp  ?NColAddingHotTraceToCluster@@YIHPAUtagBLOCK@@I@Z  10220f60
+ncolor/buildtraces.cpp  ?NColBuildTraces@@YIXPAUtagFUNC@@@Z  102211e0
 ncolor/store.cpp  ?NColCombineStoreRegion@@YIXPAUtagNCOLLIFETIME@@PAUtagNCOLREGION@@I@Z  10221590
 ncolor/dds.cpp  ?NColDdsDeleteListTail@@YIXPAUtagNCOLDDSSYM@@@Z  10221610
 ncolor/traces.cpp  ?NColFreeTrace@@YIXPATtagNCOLTRACE@@@Z  102221d0
@@ -24,6 +27,7 @@ ncolor/blocks.cpp  ?NColGetBlockLoadPositionStart@@YIPAVTuple@@PAUtagBLOCK@@@Z  
 ncolor/region.cpp  ?NColGetTransferSpillCode@@YIPAUtagNCOLTRANSFERSPILL@@PAU1@I@Z  10222210
 ncolor/instr.cpp  ?NColInstrContainsImmed@@YIPAVTuple@@PAV1@0@Z  102222b0
 ncolor/traces.cpp  ?NColNewTrace@@YIPATtagNCOLTRACE@@XZ  10222450
+ncolor/hotzones.cpp  ?NColPruneProblematicHotZones@@YIXPAUtagHOTZONE@@@Z  102224a0
 ncolor/lifetime.cpp  ?NColSDSULife@@YIHPAUtagNCOLLIFETIME@@@Z  10222550
 ncolor/traces.cpp  ?NColSetBlockTrace@@YIXPATtagNCOLTRACE@@H@Z  102227f0
 ncolor/availability.cpp  ?NColTerminateAvailability@@YIXPAUtagBV@@I@Z  10222a20

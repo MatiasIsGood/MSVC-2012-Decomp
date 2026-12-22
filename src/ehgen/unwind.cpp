@@ -30,17 +30,15 @@ public:
 
     static Tuple *__fastcall MakeTmpUnary(unsigned long, TupleType, Tuple *, void (__fastcall *)(Tuple *, Tuple *), Tuple *);
     static void __fastcall InsertBefore(Tuple *, Tuple *);
+    static Tuple *__fastcall MakeLabelRef(Tuple *, int);
 };
 
 extern Tuple *g_103fa630;
 
-Tuple *__fastcall MakeLabelRef(Tuple *, int);
-
-// @ 0x10251040 open 90% regalloc: the original spills b to a stack slot (push edx and push InsertBefore early, pop ecx); this build keeps b in esi and pushes both stack args late
+// @ 0x10251040 forced frame align pad
 Tuple *__fastcall EhgMdMakeLocalUnwindArg(int arg, Tuple *b, Tuple *c)
 {
     *(unsigned short *)((unsigned char *)c->field_2c + 0x47) |= 1;
     *(unsigned short *)((unsigned char *)c->field_2c + 0x47) |= 8;
-    Tuple *label = MakeLabelRef(c, (int)b);
-    return Tuple::MakeTmpUnary(0x50d, *(TupleType *)&g_103fa630, label, Tuple::InsertBefore, b);
+    return Tuple::MakeTmpUnary(0x50d, *(TupleType *)&g_103fa630, Tuple::MakeLabelRef(c, (int)b), Tuple::InsertBefore, b);
 }

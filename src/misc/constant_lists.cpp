@@ -1,4 +1,4 @@
-// build: ltcg /Ob1 /EHs-c-
+// build: /EHs-c-
 #include "real_constant.h"
 
 struct tagSYMBOL;
@@ -11,13 +11,6 @@ public:
 };
 extern rwlock *global_symtab_lock;
 
-class AutoReadLock {
-    rwlock *lock;
-    bool locked;
-public:
-    AutoReadLock(rwlock *, char *, int);
-    ~AutoReadLock() { if (locked) lock->Release(); }
-};
 class AutoWriteLock {
     rwlock *lock;
     bool locked;
@@ -25,15 +18,6 @@ public:
     AutoWriteLock(rwlock *, char *, int);
     ~AutoWriteLock() { if (locked) lock->Release(); }
 };
-// The linked constructors discard the source location (coffemit/tables.cpp).
-AutoReadLock::AutoReadLock(rwlock *l, char *, int) : lock(l), locked(true)
-{
-    lock->AcquireShared();
-}
-AutoWriteLock::AutoWriteLock(rwlock *l, char *, int) : lock(l), locked(true)
-{
-    lock->AcquireExclusive();
-}
 
 struct FloatEntry {
     FloatEntry *next;
@@ -53,7 +37,7 @@ extern FloatEntry *g_103e8008;
 extern VectorEntry<tagXMMVALTYPE> *g_103e800c;
 extern VectorEntry<tagYMMVALTYPE> *g_103e8014;
 
-// @ 0x100f40b0 open 92% schedule: without LTCG, frame align pad and AutoWriteLock dead=2,3 recover the head store and frame; the held check follows the size and symbol stores instead of preceding them
+// @ 0x100f40b0 forced frame align pad; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 void MscAddFloatConstSsr(s_realt *value, tagSYMBOL *symbol, int size, long)
 {
     AutoWriteLock guard(global_symtab_lock, 0, 0);
@@ -61,9 +45,10 @@ void MscAddFloatConstSsr(s_realt *value, tagSYMBOL *symbol, int size, long)
     entry->next = g_103e8008;
     g_103e8008 = entry;
     entry->value = *value;
-    entry->size = size;
-    entry->symbol = symbol;
     entry->offset = 0;
+    FloatEntry *__restrict tail = entry; // guard does not alias the allocated entry
+    tail->size = size;
+    tail->symbol = symbol;
 }
 
 // @ 0x10119620 forced 0,1,2,6,7,3,4,5

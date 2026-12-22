@@ -20,42 +20,34 @@ public:
     unsigned char kind;                  // 0xc
 };
 
-struct TlsBlock {
-    char pad[0xda60];
-    tagDAGSYMLIST *da60;
-};
-struct TlsSymbols {
-    char pad[0x113f4];
-    unsigned char *base;
-};
-extern __declspec(thread) TlsBlock tls_block;
-extern __declspec(thread) TlsSymbols tls_syms;
+extern __declspec(thread) tagDAGSYMLIST *tls_da60;
+extern __declspec(thread) unsigned char *tls_113f4;
 extern int g_103e706c;
 extern int g_103e7070;
 
 int __fastcall ItfSymsPartialInterf(tagSYM *a, tagSYM *b);
 int __fastcall ItfSymsTotalInterf(tagSYM *a, tagSYM *b);
-void *__fastcall DagMakeOrUpdateDep(tagDAGNODE *on, tagDAGNODE *node, unsigned mode);
+tagDAGEDGE *__fastcall DagMakeOrUpdateDep(tagDAGNODE *on, tagDAGNODE *node, unsigned mode);
 void __fastcall SchmdAdjustRegOutputDepStall(tagSYM *sym, tagDAGEDGE *edge);
 void __fastcall SchmdAdjustRegTrueDepStall(tagDAGEDGE *edge, tagSYM *sym, tagSYM *sym2);
 
-// @ 0x100e5020 open other: register allocation and block order differ; the original keeps the first argument in ebx, saves ebx in its prologue and inlines the mode==1 tail, while ours keeps it in edi.
+// @ 0x100e5020 forced 0,1,2,3,5,11,12,13,7,14,15,16,4,17,18,19,8,9,10/6; conv ?SchmdAdjustRegOutputDepStall@@YIXPAUtagSYM@@PAUtagDAGEDGE@@@Z dead=0; conv ?SchmdAdjustRegTrueDepStall@@YIXPAUtagDAGEDGE@@PAUtagSYM@@1@Z dead=1; counts entry=1000 bi@1.0=0:0:0 fill; speed off
 void __fastcall DagChkSymDefs(tagSYM *sym, tagDAGNODE *node, unsigned mode, Tuple *tuple)
 {
-    for (tagDAGSYMLIST *e = tls_block.da60; e; e = e->next) {
+    for (tagDAGSYMLIST *e = tls_da60; e; e = e->next) {
         if (!ItfSymsPartialInterf(e->sym, sym))
             continue;
 
         if (mode == 1) {
-            tagDAGEDGE *edge = (tagDAGEDGE *)DagMakeOrUpdateDep(e->node, node, 1);
+            tagDAGEDGE *edge = DagMakeOrUpdateDep(e->node, node, 1);
             SchmdAdjustRegTrueDepStall(edge, sym, sym);
         } else if (mode == 4) {
-            tagDAGEDGE *edge = (tagDAGEDGE *)DagMakeOrUpdateDep(e->node, node, 4);
-            SchmdAdjustRegOutputDepStall((tagSYM *)e->node, edge);
-            if (sym->field_c == (int)(tls_syms.base + 0x89e4))
+            tagDAGEDGE *edge = DagMakeOrUpdateDep(e->node, node, 4);
+            SchmdAdjustRegOutputDepStall(sym, edge);
+            if (sym->field_c == (int)(tls_113f4 + 0x89e4))
                 continue;
         } else if (mode == 0x20) {
-            tagDAGEDGE *edge = (tagDAGEDGE *)DagMakeOrUpdateDep(e->node, node, 0x20);
+            tagDAGEDGE *edge = DagMakeOrUpdateDep(e->node, node, 0x20);
             edge->field_14 = 1;
         } else {
             DagMakeOrUpdateDep(e->node, node, mode);

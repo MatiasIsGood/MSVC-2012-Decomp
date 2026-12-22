@@ -1,3 +1,4 @@
+// build: ltcg
 // Rebuild a lifetime's region tree: fill in each region's range from its range chain, clear its tree links,
 // sort the regions, then walk the sorted tree into the lifetime.
 struct Range {
@@ -16,6 +17,7 @@ struct tagNCOLREGION {
     char pad_14[0x2c - 0x14];
     unsigned start;                                 // 0x2c
     unsigned end;                                   // 0x30
+    int order;                                      // 0x34
 };
 
 struct tagNCOLLIFETIME {
@@ -24,10 +26,28 @@ struct tagNCOLLIFETIME {
     tagNCOLREGION *tree;                            // 0xc
 };
 
-void NColTreeSortByRange(tagNCOLREGION **root, tagNCOLREGION *region);
+// As in region.cpp, the sort leaves its region argument in edx.
+__declspec(noinline) void NColTreeSortByRange(tagNCOLREGION **root, tagNCOLREGION *region)
+{
+    for (;;) {
+        tagNCOLREGION *r = *root;
+        if (!r) {
+            *root = region;
+            return;
+        }
+        unsigned mine = region->end - region->start, theirs = r->end - r->start;
+        if (mine > theirs)
+            root = &r->shorter;
+        else if (mine < theirs)
+            root = &r->longer;
+        else
+            root = region->order > r->order ? &r->shorter : &r->longer;
+    }
+}
+
 void NColWalkSortedTree(tagNCOLREGION **out, tagNCOLREGION *sorted, unsigned *state);
 
-// @ 0x100c8710 open regalloc: the original keeps the region in edx, the constant zero in esi and &life->tree in edi; the build keeps the region in esi, the zero in edi and needs an extra push ebx for &life->tree
+// @ 0x100c8710 exact
 void NColRewriteAsTree(tagNCOLLIFETIME *life)
 {
     unsigned state = 0;

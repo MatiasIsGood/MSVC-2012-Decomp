@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100bf7e0  open  layout: the original has 49 bytes in a cold area; the line-number fixups, the inlined-frame check and the SchNeedSchedule branch are all placed by the profile. Plain source keeps them inline and sizes differently
-100e5440  open  layout: the original has 35 bytes in a cold area and its loop, the n>1 flag-clearing path and the two issue paths are placed by the profile; plain source puts them in one block and sizes differently (445 against 401 bytes)
-100e65c0  open  layout: the original has 495 bytes with the branch-dependence loop and the negative-shift paths moved into cold blocks by the profile; plain source keeps them inline and sizes differently
+100bf7e0  open  90% layout: whole body reconstructed; remaining diffs are cmp ebx, ebx cold guard (0x102d3ab5) and layout
+100e65c0  open  95% regalloc: conv ?SchmdFindCBranchDep dead=0 + reg:t592=edx match prologue, both loops and all 5 weighted shifts; only _h$1 eax vs ecx reload and add edi, eax swap remain before layout
 10188910  open  regalloc: the original keeps the first tuple in edi, last in esi, step count in ebx and walked tuple in ecx across the call; without whole-program optimization this source spills the count

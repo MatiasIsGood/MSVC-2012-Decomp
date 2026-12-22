@@ -8,10 +8,13 @@ color/pools.cpp  ?ColFreeDefLists@@YIXPAUtagDEFLIST@@@Z  101b7430
 color/misc.cpp  ?ColGetInstrBlock@@YIPAUtagBLOCK@@PAVTuple@@@Z  101b74a0
 color/pools.cpp  ?ColGetNewBlockList@@YIPAUtagCOBLOCKLIST@@XZ  101b74c0
 color/pools.cpp  ?ColGetNewDefList@@YIPAUtagDEFLIST@@XZ  101b74f0
+color/advanced.cpp  ?ColMakeSplitPoint@@YIPAVTuple@@PAV1@PAUtagBV@@11@Z  101b7520
 color/advanced.cpp  ?ColMakeSplitPointOne@@YIPAVTuple@@PAV1@K@Z  101b75d0
 color/lists.cpp  ?ColOprIsPhysreg@@YIHPAVTuple@@PAUtagSYM@@@Z  101b7610
 color/advanced.cpp  ?ComponentKilled@@YIHPAUtagSYM@@PAVTuple@@10@Z  101b7fb0
+color/liveness.cpp  ?ComputeNewLiveness@@YIXPAUtagCOBLOCKLIST@@0H@Z  101b80e0
 color/blocks.cpp  ?CreateBlockBvs@@YIXPAUtagFUNC@@@Z  101b85b0
+color/ordering.cpp  ?FlagAsNotReallyLastUseEasy@@YIXPAUtagSYM@@PAVTuple@@@Z  101b8840
 color/blocks.cpp  ?ForceSingleBlockLives@@YIXPAUtagSYM@@@Z  101b8f30
 color/pools.cpp  ?FreeGlobList@@YIXPAUtagGLOBLIST@@@Z  101b8f70
 color/pools.cpp  ?GetGlobListNode@@YIPAUtagGLOBLIST@@XZ  101b8fa0
@@ -21,6 +24,7 @@ color/ordering.cpp  ?InsertInList@@YIPAUtagSYM@@PAU1@0@Z  101ba0a0
 color/globregs.cpp  ?InsertNewGlobregs@@YIPAUtagSYM@@PAUtagBV@@PAU1@@Z  101ba120
 color/lists.cpp  ?LiveAtLoopEdges@@YIHPAUtagLOOP@@I@Z  101baa60
 color/misc.cpp  ?MakeComponentsEquivalent@@YIXPAUtagCOMPONENT@@0@Z  101baa90
+color/loops.cpp  ?NewLiveRanges@@YIXPAUtagSYM@@@Z  101baab0
 color/liveranges.cpp  ?NoOverlappingEnregisterableSyms@@YIHPAUtagSYM@@@Z  101bad10
 color/orderglobregs.cpp  ?OrderGlobregs@@YIPAUtagBV@@PAUtagFUNC@@W4GLOBREGLASS_ENUM@@PAU1@@Z  101bad50
 color/misc.cpp  ?ProcessFoldableDefs@@YIPAUtagBV@@PAUtagDEFLIST@@PAUtagSYM@@@Z  101bae30

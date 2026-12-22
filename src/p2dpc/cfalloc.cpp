@@ -28,4 +28,5 @@ namespace PointsToAnalysis {
         static __forceinline void *__cdecl operator new[](unsigned n) { return getmem(8, n); }
     };
 }
+// @ 0x10226940 forced 0,1,3,2; counts entry=1 fill; speed off
 template PointsToAnalysis::AddrOf *__fastcall AllocateArray<8, PointsToAnalysis::AddrOf>(unsigned);

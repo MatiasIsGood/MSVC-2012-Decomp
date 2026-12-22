@@ -21,7 +21,7 @@ struct tagSYM {
 };
 struct ExtraReg {
     ExtraReg *next;
-    int field_4;
+    struct tagNCOLTUPRGN *range;
     tagSYM *reg;
 };
 // In a one-file LTCG link the thread offsets are resolved here.
@@ -65,33 +65,37 @@ __declspec(noinline) int MscIsTupCopy(Tuple *t, int)
     }
 }
 
-// @ 0x100c6700 open 94% layout: 0,1,2,8,9,10,11,13,14,15,3,4,5,6,7~,17,18,12,16 leaves only the TLS reload before the loop test instead of on its back edge.
+// @ 0x100c6700 forced 0,1,2,8,9,10,11,13,14,15,3,4,5,6,7~,17,18,12,16
 int NColAllDefsSameMem(tagNCOLLIFETIME *life, Tuple *store)
 {
     Tuple *mem = store->dst;
-    for (Definition *d = life->defs; d; d = d->next) {
-        Tuple *t = tls_0.instructions[d->position];
-        if (!MscIsTupCopy(t, 0) || t->dst->kind != KIND_REG ||
-            (t->src->kind != 6 && t->src->kind != 2) || t->dst->next ||
-            Tuple::CmpLeafs(t->src, mem)) {
-            do {
-                t = t->next;
-            } while (t->opcode == 0x577);
-            if (!MscIsTupCopy(t, 0) || t->src->kind != KIND_REG ||
-                (t->dst->kind != 2 && t->dst->kind != 6) || Tuple::CmpLeafs(t->dst, mem))
-                return 0;
-        }
+    Definition *d = life->defs;
+    if (d) {
+        do {
+            Tuple *t = tls_0.instructions[d->position];
+            if (!MscIsTupCopy(t, 0) || t->dst->kind != KIND_REG ||
+                (t->src->kind != 6 && t->src->kind != 2) || t->dst->next ||
+                Tuple::CmpLeafs(t->src, mem)) {
+                do {
+                    t = t->next;
+                } while (t->opcode == 0x577);
+                if (!MscIsTupCopy(t, 0) || t->src->kind != KIND_REG ||
+                    (t->dst->kind != 2 && t->dst->kind != 6) || Tuple::CmpLeafs(t->dst, mem))
+                    return 0;
+            }
+        } while (d = d->next);
     }
     return 1;
 }
 
-// @ 0x100c78d0 open 88% regalloc: c2 spills the overlapping register offset into a third local and reloads the TLS base inside the list walk.
+// @ 0x100c78d0 open 93% regalloc: starting the saved-register scan before testing the operand removes the extra spill. The original keeps pos in edi and the TLS base in ebx. This build puts pos in ebx and reloads the base before the call.
 int NColRecalcUsesExtraReg(tagNCOLLIFETIME *life, unsigned pos)
 {
     ExtraReg *extra = tls_0.extraRegs;
     if (!pos)
         pos = life->defs->position;
     for (Tuple *src = tls_0.instructions[pos]->src; src; src = src->next) {
+        ExtraReg *p = extra;
         if (src->kind != KIND_REG)
             continue;
         tagSYM *reg = src->reg;
@@ -100,12 +104,10 @@ int NColRecalcUsesExtraReg(tagNCOLLIFETIME *life, unsigned pos)
             if (!reg)
                 continue;
         }
-        if (extra && reg->kind == 1) {
-            ExtraReg *p = extra;
-            tagSYM *root = reg->root;
+        if (p && reg->kind == 1) {
             do {
                 tagSYM *other = p->reg;
-                if (root == other->root &&
+                if (reg->root == other->root &&
                     (reg == other || (reg->offset < other->size + other->offset &&
                                       other->offset < reg->size + reg->offset)))
                     return 1;

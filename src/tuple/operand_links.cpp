@@ -1,49 +1,60 @@
 #include "operand_lists.h"
 
-// The x86 shift uses the low five bits, including for non-leaf kinds.
-static __forceinline unsigned isLeafKind(unsigned kind)
+// The mask in a local, returned by value, keeps the full-width `and` of the original (as in src/tuple/cmpinstrs.cpp);
+// the single `return` of Tuple::IsLeaf and Tuple::IsMemRef lets the compiler narrow the tests to `test`.
+static __forceinline int leafKindMask(unsigned kind)
 {
-    return (1u << (kind & 31)) & 0xffe;
+    int mask = (1 << kind) & 0xffe;
+    if (!mask)
+        return 0;
+    return mask;
 }
 
-// @ 0x1004cd20 open 86% regalloc: separate kind shifts but the seed stays in eax instead of esi and both masks use test
+static __forceinline int memRefKindMask(unsigned kind)
+{
+    int mask = (1 << kind) & 0x60;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x1004cd20 forced 0,4,1/2,3; cse L5#6 off; cse L5#5 off
 Tuple *Tuple::InsertAfterLeaf(Tuple *instr, Tuple *after, Tuple *leaf)
 {
     Tuple *p = UseLeaf(leaf);
     p->next = after->next;
     after->next = p;
-    if (isLeafKind(p->kind) && p->IsMemRef() && !(p->operandFlags & 0x8000))
+    if (leafKindMask(p->kind) && memRefKindMask(p->kind) && !(p->operandFlags & 0x8000))
         AppendSrcMemRefRegs(instr, p);
     return p;
 }
 
-// @ 0x10141b20 open 87% regalloc: instr uses edi and the shared shift seed uses ebx instead of the reverse
+// @ 0x10141b20 forced 0,1,2,5,6,4,7,8,9,12,3/10,11
 Tuple *Tuple::AppendMemRefReg(Tuple *instr, Tuple *reg)
 {
-    if (reg->IsLeaf())
+    if (leafKindMask(reg->kind))
         reg = UseLeaf(reg);
     Tuple *p = instr->src;
     if (!p) {
         instr->src = reg;
     } else {
         Tuple *last = 0;
-        do {
-            if (p == reg) {
-                last = 0;
-                break;
-            }
+        while (p != reg) {
             last = p;
             p = p->next;
-        } while (p);
-        if (last)
-            last->next = reg;
+            if (!p) {
+                if (last)
+                    last->next = reg;
+                break;
+            }
+        }
     }
-    if (reg->IsMemRef() && !(reg->operandFlags & 0x8000))
+    if (memRefKindMask(reg->kind) && !(reg->operandFlags & 0x8000))
         AppendSrcMemRefRegs(instr, reg);
     return reg;
 }
 
-// @ 0x100b8ab0 open 86% frame: padding alone gives push ecx without the ebp frame; the masked shift count also needs an extra register
+// @ 0x100b8ab0 forced 0,1,3,5,6,7,8,10,2,4/9; cse L12#4 off; cse L12#5 off
 Tuple *Tuple::UnlinkDst(Tuple *instr, Tuple *dst)
 {
     Tuple *prev = 0;
@@ -54,11 +65,10 @@ Tuple *Tuple::UnlinkDst(Tuple *instr, Tuple *dst)
     else
         instr->dst = dst->next;
     dst->next = 0;
-    if (isLeafKind(dst->kind)) {
+    if (leafKindMask(dst->kind))
         dst->operandFlags &= ~0x40;
-        if (dst->IsMemRef())
-            UnlinkMemRefRegs(instr, dst);
-    }
+    if (dst->IsMemRef())
+        UnlinkMemRefRegs(instr, dst);
     return dst;
 }
 

@@ -17,7 +17,7 @@ struct IndirInfo {
 int __fastcall ItfSymsTotalInterf(tagSYM *, tagSYM *);
 int __fastcall IndirCompleteOverlap(Tuple *, Tuple *);
 
-// @ 0x100e49e0 open regalloc: the original's interval check ends with cmp/jl to the shared return-0 block and a separate xor/inc/jmp for true; this build merges the final result with setge, and spills where differently
+// @ 0x100e49e0 open 87% regalloc: the original's interval check ends with cmp/jl to the shared return-0 block and a separate xor/inc/jmp for true; this build merges the final result with setge, and spills where differently
 int __fastcall ItfTotalInterf(Tuple *a, Tuple *b)
 {
     if (a == b)
@@ -45,6 +45,7 @@ int __fastcall ItfTotalInterf(Tuple *a, Tuple *b)
     case 2:
         break;
     case 6: {
+        if (b->kind != 6) return 0;
         IndirInfo *pa = (IndirInfo *)a->field_28;
         if ((unsigned)pa != (unsigned)b->field_28)
             return 0;
@@ -59,7 +60,7 @@ int __fastcall ItfTotalInterf(Tuple *a, Tuple *b)
         if (b->kind != 1)
             return 0;
         IndirInfo *pb = (IndirInfo *)b->field_28;
-        if (!pb || pb->kind_8 != 2)
+        if (pb && pb->kind_8 != 2)
             return 0;
     }
     return ItfSymsTotalInterf(a->sym, b->sym);

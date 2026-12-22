@@ -1,4 +1,6 @@
 #include "storage.h"
+#include <intrin.h>
+#pragma intrinsic(_ReadWriteBarrier)
 
 static __forceinline unsigned countHalf(unsigned x)
 {
@@ -16,12 +18,15 @@ static __forceinline unsigned countWord(BitWord bits)
     return countHalf(low) + countHalf(high);
 }
 
-// @ 0x10180ea0 open 97% schedule: the two halves overlap differently; the high word gets read twice instead of staying in edx.
+// @ 0x10180ea0 open 100% schedule: the high word stays live but the compiler interleaves the two half sums
 unsigned long SbvCount(tagBV *bv)
 {
     unsigned long count = 0;
-    for (tagSBV *node = bv->head; node; node = node->next)
-        count += countWord(node->bits);
+    for (tagSBV *node = bv->head; node; node = node->next) {
+        BitWord bits = node->bits;
+        _ReadWriteBarrier();
+        count += countWord(bits);
+    }
     return count;
 }
 

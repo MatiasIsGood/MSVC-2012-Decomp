@@ -1,64 +1,67 @@
-// Restoring the extra availability record saved during allocation.
-#include "recon_common.h"
-
-struct ExAvail {
-    void *next;                                     // 0x0
-    void *record;                                   // 0x4
-    unsigned start;                                 // 0x8
-    unsigned end;                                   // 0xc
+// Reverse NColAddToAvails for every register alias whose range was detached.
+enum { NUM_REGS = 0x16c };
+struct tagSYM {
+    char pad_0[0x20];
+    unsigned number;
 };
-struct AvailNode {
-    void *field_0;
-    void *field_4;
-    unsigned start;                                 // 0x8
-    unsigned end;                                   // 0xc
+struct tagNCOLTUPRGN {
+    tagNCOLTUPRGN *next, *prev;
+    unsigned start, end;
 };
+struct tagNCOLPHYSREGAVAILS {
+    tagNCOLPHYSREGAVAILS *next;
+    tagNCOLTUPRGN *range;
+    tagSYM *reg;
+};
+struct AllocatorTls {
+    char pad_0[0xf650];
+    unsigned *blockOf;
+    char pad_f654[8];
+    tagNCOLTUPRGN **byBlock;
+    char pad_f660[0x30];
+    unsigned numBlocks;
+    char pad_f694[0x48];
+    tagNCOLPHYSREGAVAILS *saved;
+};
+__declspec(thread) AllocatorTls tls_0;
+tagNCOLTUPRGN *NColFindFirstOverlappingAvailRegion(tagSYM *, unsigned, unsigned);
 
-AvailNode *NColFindFirstOverlappingAvailRegion(tagSYM *, unsigned, unsigned);
-
-// @ 0x10069f20 open other: the saved record's fields and the order of the two table updates need the exact range-record layout before the loop can settle
+// @ 0x10069f20 forced 0,14,1,2,3,4,5,6,7,8,9,11,12,13,10
 void NColRestoreExtraPhysAvail()
 {
-    ExAvail *saved = (ExAvail *)tls_f6dc;
-    if (!saved) {
-        tls_f6dc = 0;
-        return;
-    }
-    ExAvail *entry = saved;
-    do {
-        AvailNode *rec = (AvailNode *)entry->record;
-        unsigned lo = rec->start;
-        unsigned hi = rec->end;
-        AvailNode *found = NColFindFirstOverlappingAvailRegion((tagSYM *)entry->next, lo, hi);
-        if (found) {
-            if (found->start <= lo) {
-                if (found->end >= hi) {
-                    rec->end = found->end;
-                    found->start = rec->start;
-                    rec->start = found->start;
-                    rec->field_4 = (void *)found;
-                    found->field_0 = rec;
-                    found->field_4 = rec;
-                    unsigned slot = hi;
-                    unsigned idx = slot * 0x16c + lo;
-                    void *table = 0;
-                    unsigned i = 1;
-                    while (i < (unsigned)tls_f690) {
-                        if (*((void **)table + idx) == found) {
-                            *((void **)table + idx) = rec;
-                            idx += 0x16c / 4;
-                            i++;
-                        } else {
-                            i++;
-                        }
-                    }
-                } else {
-                    found->end = hi;
+    for (tagNCOLPHYSREGAVAILS *item = tls_0.saved; item; item = item->next) {
+        tagSYM *reg = item->reg;
+        tagNCOLTUPRGN *saved = item->range;
+        unsigned first = saved->start;
+        unsigned last = saved->end;
+        tagNCOLTUPRGN *r = NColFindFirstOverlappingAvailRegion(reg, first, last);
+        if (!r)
+            continue;
+
+        if (r->start <= first) {
+            if (r->end >= last) {
+                saved->end = r->end;
+                r->end = first;
+                saved->start = last;
+                saved->next = r->next;
+                saved->prev = r;
+                r->next->prev = saved;
+                r->next = saved;
+                unsigned b = tls_0.blockOf[last] + 1;
+                unsigned index = reg->number;
+                for (; b < tls_0.numBlocks; ++b) {
+                    // Naming the slot keeps the original base and index order in both accesses.
+                    unsigned slot = b * NUM_REGS + index;
+                    if (tls_0.byBlock[slot] != r)
+                        break;
+                    tls_0.byBlock[slot] = saved;
                 }
             } else {
-                found->start = lo;
+                r->end = first;
             }
+        } else {
+            r->start = last;
         }
-        entry = (ExAvail *)entry->next;
-    } while (entry);
+    }
+    tls_0.saved = 0;
 }

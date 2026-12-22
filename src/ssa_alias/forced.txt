@@ -2,15 +2,19 @@
 ssa_alias/ssa_t152.cpp  ?SsaGoptPushPhiLval@@YIXPAVTuple@@PAUtagBLOCK@@@Z  1005e850  0,2,3,1
 ssa_alias/more.cpp  ?SsaRewriteAliasedUse@@YIPAVTuple@@PAV1@00@Z  1008d6f0  reg _copy$1 ebx; reg _t$1 edi; frame align pad
 ssa_alias/ssa_t152.cpp  ?SsaMarkInitialUselessPhis@@YIXPAUtagFUNC@@@Z  1008e730  0,10,11,12,1,9,2,3,6,7,4,5,8
+ssa_alias/potentialpre_ltcg.cpp  ?SsaPotentialPRE@@YIXPAVTuple@@0@Z  1008ee20  0,2,5,3,4,6,8,9,1,7
 ssa_alias/ssa_t152.cpp  ?SsaOptUnaliasedScalarSym@@YIPAUtagSYM@@PAVTuple@@@Z  1008f580  0,1,2,3,5,7,6/4
 ssa_alias/ssa_t152.cpp  ?SsaOptPutPhiInTupleStream@@YIXPAVTuple@@PAUtagBLOCK@@W4SSACLASS@@@Z  101115e0  0,1,2,3,4,5,7,8/6
 ssa_alias/peepholes.cpp  ?SsaMarkIndirPhi@@YIXPAVTuple@@0@Z  10112630  0,1,2,4,5,3
 ssa_alias/more.cpp  ?SsaRewritePhiLval@@YIPAVTuple@@PAV1@00HPAPAV1@@Z  10158720  frame align pad
 ssa_alias/more.cpp  ?SsaComputeForwardEdges@@YIXPAUtagFUNC@@@Z  10168f10  frame align pad
 ssa_alias/ssa_t152.cpp  ?SsaGoptProbeTos@@YIPAUtagOPTRENAME@@PAVTuple@@PAUtagBLOCK@@@Z  101699b0  0,5,1,2,3,6/4; reg index esi
+ssa_alias/more.cpp  ?SsaOptRangeCheck@@YIXPAUtagFUNC@@@Z  1017b7f0  conv ?SsaIsIndirRangeChecked@@YI_NPAVTuple@@PAUtagBLOCK@@I_N@Z dead=0
 ssa_alias/more.cpp  ?SsaOptHshIndir@@YIHPAVTuple@@@Z  1017bc10  shrinkwrap off
 ssa_alias/ssa_t152.cpp  ?SsaOptLookupIndir@@YIHPAVTuple@@H@Z  1017bdb0  0,4,5,1,2,3,7,8,6; frame align pad
+ssa_alias/ssa_t152.cpp  ?SsaDeriveLvalDef@@YIPAVTuple@@PAV1@@Z  1017c260  0,1,2,5/3,4
 ssa_alias/ssa_t152.cpp  ?SsaDetermineIndirBucket@@YIHPAVTuple@@@Z  1017c280  0,2,7/1,3,4,5,6; frame align on
+ssa_alias/rewrites.cpp  ?SsaOptRenameInit@@YIXPAUtagFUNC@@H@Z  1018e2a0  shrinkwrap off; order 0 31 < 32
 ssa_alias/ssa_t152.cpp  ?SsaLoptRenameLval@@YIXPAVTuple@@0PAUtagBLOCK@@H@Z  1019aca0  0,2,3/1
 ssa_alias/phi_rewrites.cpp  ?SsaRemoveUse@@YIXIPAPAVTuple@@@Z  1019b520  0,2,1,3
 ssa_alias/ssa_t152.cpp  ?SsaVisitExpressionTree@@YIXPAVTuple@@@Z  1019df60  0,3,4,5,6,1,2,7

@@ -39,8 +39,6 @@
 101c6b60  open  regalloc: the original loads g_10027f28 with a plain mov after pushing the alignment and swaps edx/ecx around the calls; the build loads it as a dword out of a zeroed base and keeps the pointer in edi across both calls
 101c6bb0  open  other: the original copies the name with strcpy_s into getmem memory and computes an 8-byte-aligned symbol size from a4; the build passes the name directly to newnametabwithname
 101c6d00  open  other: the original calls strncmp through the import thunk (needs // build: ltcg) which the plain build does not; and it uses xor/inc for the success return instead of neg/sbb/neg
-101c6d80  open  frame: the original sets up a full ebp frame with [ebp-4] for the end argument and keeps the source list in ebx/esi; the build uses a leaner prologue with edi holding the end and cannot reproduce the register shuffle
-101c6df0  open  -
 101c6ea0  open  other: needs the object-argument walk
 101c7010  open  other: the call sequence needs the exact LTCG-dropped arguments of MakeCall and Copy
 101c70e0  open  other: needs the alloca symbol walk
@@ -58,15 +56,12 @@
 101c82d0  open  other: needs the alloca instrumentation walk
 101c85d0  open  -
 101c8690  open  regalloc: the original uses ecx as the return-value pointer throughout and reads the tuple from edx, folding the result stores into the shared epilogue; the build swaps the arguments (ecx=tuple, edx=result) and emits separate returns
-101c86e0  open  86% other: block layout differs (compiler merges the two zero-return blocks)
-101c8740  open  other: original has a larger branch structure with two separate zero-exit blocks
 101c87a0  open  other: the original follows the tuple's def chain through FindDefSym and checks symbol flags at +0x34/+0x3f/+0x35; the build uses a simpler IsBetween loop
 101c8a20  open  other: CeilDiv's divisor is already in EDX in the original, saving `push 8; pop edx`
 101c8a80  open  other: the call sequence needs the exact LTCG-dropped arguments of MakeCall and Copy
 101c8b50  open  -
 101c8c10  open  other: needs the intrinsic replacement walk
 101c8e30  open  regalloc: the original keeps the flags word in edx across the call to HasEmptyBody and joins the common return; the build spills it to a callee-saved register and duplicates the return
-101c8e80  open  -
 101c8f30  open  other: the original inlines a two-byte-at-a-time strcmp with cmp/test-bl branches and keeps name in edi without a stack frame; the build calls strcmp and needs an ebp frame holding the name pointer
 101c8ff0  open  other: the original reverses the list, walks it calling SSGetBESym/ChangeSymbolAlignment/allotemp/InsertGuardAfter, and restores stack alignment from TLS; the build just sums the +0x28 field of each symbol
 101c90b0  open  other: needs the alloca uncolour walk

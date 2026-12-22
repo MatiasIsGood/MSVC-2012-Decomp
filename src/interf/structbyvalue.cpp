@@ -2,7 +2,7 @@
 #include "internal.h"
 
 struct CheckC { char pad[4]; int field_4; };
-struct CheckR { char pad[0x43]; unsigned char flag : 1; unsigned char : 7; };
+struct CheckR { char pad[0x43]; unsigned char flags; };
 struct CheckP {
     char pad[4];
     CheckR *field_4;
@@ -24,10 +24,10 @@ struct CheckF18 {
 };
 struct CheckSym { char pad[0x18]; CheckF18 *field_18; };
 
-// @ 0x100d0700 open regalloc: the original walks the chain in ecx/edx and keeps a separate return-1 block (xor eax,eax; inc eax; ret); this build walks it in eax/ecx and folds the final flag test into the return value. The conditions and offsets are otherwise identical.
+// @ 0x100d0700 forced 0,1,2,3,7,8,4,5,6
 int __fastcall ItfArgIsStructurePassedByValue(Tuple *t)
 {
-    if (!((1 << t->kind) & 6))
+    if (!((1u << t->kind) & 6))
         return 0;
     CheckF18 *f = ((CheckSym *)t->sym)->field_18;
     if (!f || f->opcode != 0x50d)
@@ -36,9 +36,7 @@ int __fastcall ItfArgIsStructurePassedByValue(Tuple *t)
     if (n->byte_c != 3)
         return 0;
     CheckP *p = n->field_24->field_c;
-    if (!p->field_c->field_4)
-        return 0;
-    if (!p->field_4->flag)
-        return 0;
-    return 1;
+    if (p->field_c->field_4 && (p->field_4->flags & 1))
+        return 1;
+    return 0;
 }

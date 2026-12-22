@@ -54,18 +54,6 @@ Tuple *Tuple::PrependDst(Tuple *t, Tuple *dst)
     return dst;
 }
 
-// @ 0x10142010 open 81% frame: missing ebp frame and local word; mask seed in ebx instead of edi
-Tuple *Tuple::PrependSrc(Tuple *t, Tuple *src)
-{
-    if (src->IsLeaf())
-        src = UseLeaf(src);
-    src->next = t->src;
-    t->src = src;
-    if (src->IsMemRef() && !(src->operandFlags & 0x8000))
-        AppendSrcMemRefRegs(t, src);
-    return src;
-}
-
 // Returning the mask by value (rather than a bool) keeps the full-width `and eax, 0xffe`
 // instead of letting the compiler narrow it to `test eax, 0xffe`.
 static __forceinline unsigned LeafKindMask(const Tuple *t)
@@ -74,6 +62,18 @@ static __forceinline unsigned LeafKindMask(const Tuple *t)
     if (!mask)
         return 0;
     return mask;
+}
+
+// @ 0x10142010 forced 0,1,2,5,3,4
+Tuple *Tuple::PrependSrc(Tuple *t, Tuple *src)
+{
+    if (LeafKindMask(src))
+        src = UseLeaf(src);
+    src->next = t->src;
+    t->src = src;
+    if (MemRefMask(src) && !(src->operandFlags & 0x8000))
+        AppendSrcMemRefRegs(t, src);
+    return src;
 }
 
 // @ 0x101aa6a0 forced 0,1,2,4,5/3

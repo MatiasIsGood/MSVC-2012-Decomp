@@ -94,29 +94,6 @@ void InterProceduralCrossPointer::CleanMarkedElements(tagFUNC *func)
     }
 }
 
-// @ 0x101cd0f0 open regalloc: the original saves esi in the prologue and keeps the result bool in dh, this build does neither
-bool InterProceduralCrossPointer::MarkArguments(tagFUNC *func, tagBV *bv)
-{
-    bool result = false;
-    unsigned index = 1;
-    Tuple *t = Tuple::FindNext((Tuple *)((IPOuter *)func->field_8)->field_0->field_1c, 0x17);
-    if (!t)
-        return false;
-    for (IPNode *n = (IPNode *)t->field_2c; n; n = n->field_4, ++index) {
-        unsigned bit = ((IPNode *)((IPNode *)n->field_24)->field_c)->field_38;
-        if (bit && SbvTestBit(bv, bit)) {
-            _WPAANALYSIS *wpa = SSGetWpaAnalysis((tagSYMBOL *)func->field_0);
-            if (!wpa) {
-                wpa = CreateWpaAnalysis();
-                SSSetWpaAnalysis((tagSYMBOL *)func->field_0, wpa);
-            }
-            SbvSetBit(wpa->gen, index);
-            result = true;
-        }
-    }
-    return result;
-}
-
 // @ 0x101cd190 open other: the 819-byte walk over tuple kinds and bit vectors is not reconstructed yet
 void InterProceduralCrossPointer::MarkBlocks(tagFUNC *, unsigned long)
 {

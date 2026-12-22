@@ -38,18 +38,26 @@ extern const unsigned long g_10002704[7];
 // r8, r9, r10, r11, r14, r15, r12, r13
 extern const unsigned long g_1000553c[8];
 
-static __forceinline int TestBit(tagBV *bv, unsigned long bit)
+static __forceinline SbvChunk *FindChunk(tagBV *bv, unsigned long bit)
 {
     unsigned long first = bit & ~63;
-    SbvChunk *chunk = bv->chunks;
-    while (chunk && chunk->firstBit < first)
-        chunk = chunk->next;
-    if (!chunk || chunk->firstBit != first)
-        return 0;
-    return (chunk->bits & BIT_masks[bit & 63]) != 0;
+    for (SbvChunk *chunk = bv->chunks; chunk; chunk = chunk->next) {
+        if (chunk->firstBit < first)
+            continue;
+        if (chunk->firstBit == first)
+            return chunk;
+        break;
+    }
+    return 0;
 }
 
-// @ 0x1009e500 open 75% regalloc: the branches agree with the original's. With the order in which the values get their registers forced (prio) and five registers, one difference is left before block order: in the fourth loop the original reloads `order` right at the store and again at the end, ours at the test before it and at the loop's bottom
+static __forceinline int TestBit(tagBV *bv, unsigned long bit)
+{
+    SbvChunk *chunk = FindChunk(bv, bit);
+    return chunk && (chunk->bits & BIT_masks[bit & 63]) != 0;
+}
+
+// @ 0x1009e500 open 80% regalloc: two return paths recovered, sparse chunk spills and the fourth loop's order reload still differ
 unsigned long *NColMdGetPrefRegOrder(tagSYM *sym)
 {
     unsigned long *order = tls_119c4;
@@ -97,17 +105,20 @@ unsigned long *NColMdGetPrefRegOrder(tagSYM *sym)
         if (RegAttrib[reg] & 1)
             order[n++] = subreg + reg;
     }
-    if (sym->antiPreferred) {
-        for (int i = 0; i < 7; ++i) {
-            unsigned long reg = g_10002704[i];
-            if (!sym->antiPreferred || TestBit(sym->antiPreferred, reg))
-                order[n++] = subreg + reg;
-        }
-        for (int i = 0; i < 8; ++i) {
-            unsigned long reg = g_1000553c[i];
-            if (!sym->antiPreferred || TestBit(sym->antiPreferred, reg))
-                order[n++] = subreg + reg;
-        }
+    // The no-exclusions path terminates its own list before the two fallback walks.
+    if (!sym->antiPreferred) {
+        order[15] = 0;
+        return order;
+    }
+    for (int i = 0; i < 7; ++i) {
+        unsigned long reg = g_10002704[i];
+        if (!sym->antiPreferred || TestBit(sym->antiPreferred, reg))
+            order[n++] = subreg + reg;
+    }
+    for (int i = 0; i < 8; ++i) {
+        unsigned long reg = g_1000553c[i];
+        if (!sym->antiPreferred || TestBit(sym->antiPreferred, reg))
+            order[n++] = subreg + reg;
     }
     order[15] = 0;
     return order;

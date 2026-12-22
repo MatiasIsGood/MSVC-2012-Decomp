@@ -1,17 +1,36 @@
 // Loop hoisting and block-splitting helpers.
-struct tagBV;
+struct tagBV { void *head; };
+struct tagCOMPONENT {
+    tagCOMPONENT *next, *parent;
+    unsigned long bit;
+};
 struct tagFUNC;
 struct tagBLOCK;
 struct tagLOOP;
 enum tagMEMPOOL { Permanent };
 struct RegInfo { unsigned long bit; };
 struct tagSYM {
-    char pad[0x14];
-    tagSYM *field_14;                    // 0x14
-    char pad_18[8];
-    unsigned long bit;                   // 0x20
-    char pad_24[0x14];
-    RegInfo *reg;                        // 0x38
+    char pad[4];
+    tagSYM *base;
+    unsigned char kind;
+    char pad_9[3];
+    tagSYM *root;
+    char pad_10[4];
+    union {
+        tagSYM *field_14;
+        tagSYM *assigned;
+        unsigned mask;
+    };
+    tagSYM *nextList;
+    char pad_1c[4];
+    unsigned long bit;
+    tagBV *components;
+    char pad_28[4];
+    tagBLOCK *first, *last;
+    char pad_34[4];
+    RegInfo *reg;
+    char pad_3c[0xc];
+    unsigned order;
 };
 class Tuple {
 public:
@@ -19,8 +38,12 @@ public:
     Tuple *next;
     unsigned opcode;
     unsigned char kind, flags;
-    char pad_e[0x16];
-    tagSYM *sym, *reg;                   // 0x24, 0x28
+    char pad_e[0xa];
+    Tuple *prev;
+    unsigned operandFlags;
+    char pad_20[4];
+    union { tagSYM *sym; tagBV *clobbers; };
+    union { tagSYM *reg; tagBV *split; };
     int field_2c;                        // 0x2c
     Tuple *src, *dst;
     static Tuple *Copy(Tuple *, tagMEMPOOL);
@@ -31,13 +54,19 @@ struct tagARC {
     tagBLOCK *from, *to;
 };
 struct tagBLOCK {
-    char pad[8];
+    tagBLOCK *next;
+    char pad_4[4];
     tagARC *pred, *succ;
-    char pad_10[0xc];
+    char pad_10[8];
+    unsigned flags;
     Tuple *first, *last;
-    char pad_24[0x1c];
-    tagBV *bv40, *bv44, *bv48, *bv4c;
-    char pad_50[0x5c];
+    unsigned liveIn, liveOut;
+    char pad_2c[8];
+    unsigned kill;
+    union { tagCOMPONENT *in; unsigned field_38; };
+    union { tagCOMPONENT *out; unsigned field_3c; };
+    tagBV *bv40, *bv44, *bv48, *bv4c, *ranges;
+    char pad_54[0x58];
     tagLOOP *loop;                       // 0xac
     char pad_b0[0xe];
     unsigned short field_be;             // 0xbe
@@ -73,7 +102,7 @@ static __forceinline bool HasCopy(tagBLOCK *block, tagSYM *sym, tagSYM *reg)
     return false;
 }
 
-// @ 0x101b9090 open 100% schedule: exit-head spill precedes the cursor copy and the insertion scan tests at the bottom
+// @ 0x101b9090 forced 0,1,2,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,11,20,21,22,23,24,25,26,27,28,29,30,31,35,32,33,34,36,37,38,39,40,41,42,43; copyprop L11#5 off; copyprop L12#2 off; reg _src edx
 int __fastcall HoistOutOfLoop(tagLOOP *loop, Tuple *t, tagSYM *sym, tagFUNC *func)
 {
     tagSYM *reg = t->src->reg;
@@ -119,14 +148,256 @@ int __fastcall HoistOutOfLoop(tagLOOP *loop, Tuple *t, tagSYM *sym, tagFUNC *fun
     return 1;
 }
 
-// @ 0x101baab0 open other: recomputes live ranges from def/use chains with conditional branches on symbol types; source shape not yet found
-void __fastcall NewLiveRanges(tagSYM *sym)
+tagCOMPONENT *GetNewComponent();
+void MakeComponentsEquivalent(tagCOMPONENT *, tagCOMPONENT *);
+tagSYM *GrgNewGlobreg(tagSYM *);
+void SbvFreeList(tagBV *);
+struct ColorThreadState {
+    char pad[0xca14];
+    tagCOMPONENT *components;
+};
+__declspec(thread) ColorThreadState tls_0;
+
+static __forceinline tagCOMPONENT *JoinSuccessors(tagBLOCK *b, tagCOMPONENT *out)
 {
-    (void)sym;
+    for (tagARC *arc = b->succ; arc; arc = arc->nextSucc) {
+        tagCOMPONENT *other = arc->to->in;
+        if (other) {
+            if (out) {
+                if (out != other)
+                    MakeComponentsEquivalent(out, other);
+            } else {
+                out = other;
+            }
+        }
+    }
+    return out;
 }
 
-// @ 0x101b6cd0 open other: single-block splitting with recursive descent through instruction lists; source shape not yet found
-int __fastcall BlockSplitsOne(tagSYM *sym, tagBLOCK *block, tagBV *bv, int a, tagBV *b)
+static __forceinline tagCOMPONENT *NewComponent(tagCOMPONENT *&list)
 {
-    (void)sym; (void)block; (void)bv; (void)a; (void)b; return 0;
+    tagCOMPONENT *c = GetNewComponent();
+    c->next = list;
+    list = c;
+    return c;
+}
+
+// @ 0x101baab0 exact
+void __fastcall NewLiveRanges(tagSYM *sym)
+{
+    for (; sym; sym = sym->nextList) {
+        unsigned mask = sym->mask;
+        if (!mask)
+            break;
+        tagCOMPONENT *list = 0;
+        for (tagBLOCK *b = sym->first; ; b = b->next) {
+            if (!(b->flags & 1))
+                continue;
+            // Initializing these before the masks keeps liveOut in edx.
+            tagCOMPONENT *in = 0, *out = 0;
+            unsigned liveIn = b->liveIn & mask;
+            unsigned liveOut = b->liveOut & mask;
+
+            if (liveIn) {
+                for (tagARC *arc = b->pred; arc; arc = arc->nextPred) {
+                    tagCOMPONENT *other = arc->from->out;
+                    if (other) {
+                        if (in) {
+                            if (in != other)
+                                MakeComponentsEquivalent(in, other);
+                        } else {
+                            in = other;
+                            b->in = in;
+                        }
+                    }
+                }
+                if (liveOut && !(b->kill & mask)) {
+                    out = JoinSuccessors(b, in);
+                    if (out)
+                        in = out;
+                    else {
+                        // The same component spans both sides of the block.
+                        out = in = GetNewComponent();
+                        in->next = list;
+                        list = in;
+                    }
+                    b->in = in;
+                } else if (!in) {
+                    in = GetNewComponent();
+                    in->next = list;
+                    list = in;
+                    b->in = in;
+                }
+            }
+            if (liveOut && (!liveIn || (b->kill & mask))) {
+                out = JoinSuccessors(b, out);
+                if (!out)
+                    out = NewComponent(list);
+            }
+            b->out = out;
+            if (b == sym->last)
+                break;
+        }
+
+        SbvFreeList(sym->components);
+        if (!list)
+            continue;
+        for (tagCOMPONENT *c = list; c; c = c->next) {
+            if (!c->parent) {
+                tagSYM *reg = GrgNewGlobreg(sym->base);
+                reg->order = sym->order;
+                c->bit = reg->bit;
+                reg->nextList = sym;
+                SbvSetBit(sym->components, reg->bit);
+            }
+        }
+
+        // Give equivalent pieces the root's bit, then recycle the whole chain.
+        tagCOMPONENT *tail = list;
+        for (;;) {
+            tagCOMPONENT *root = tail->parent;
+            if (root) {
+                while (root->parent)
+                    root = root->parent;
+                tail->bit = root->bit;
+            }
+            if (!tail->next)
+                break;
+            tail = tail->next;
+        }
+        tail->next = tls_0.components;
+        tls_0.components = list;
+
+        for (tagBLOCK *b = sym->first; ; b = b->next) {
+            if (b->in) {
+                SbvSetBit(b->bv48, b->in->bit);
+                SbvSetBit(b->ranges, b->in->bit);
+                b->in = 0;
+            }
+            if (b->out) {
+                SbvSetBit(b->bv4c, b->out->bit);
+                SbvSetBit(b->ranges, b->out->bit);
+                b->out = 0;
+            }
+            if (b == sym->last)
+                break;
+        }
+    }
+}
+
+void SbvFree(tagBV *);
+void SbvCopy(tagBV *, tagBV *);
+void SbvMinus(tagBV *, tagBV *);
+void SbvClrBit(tagBV *, unsigned long);
+Tuple *ColMakeSplitPointOne(Tuple *, unsigned long);
+
+enum { LastUse = 0x4000, SplitChanged = 0x40000 };
+
+// @ 0x101b6cd0 open 92% regalloc: the compiler keeps the result in edi instead of a fifth local and merges repeated symbol-kind loads
+int __fastcall BlockSplitsOne(tagSYM *sym, tagBLOCK *block, tagBV *bv, int pass, tagBV *all)
+{
+    tagBV *live = SbvCreateFrom(block->bv40);
+    tagBV *avail = SbvCreateFrom(bv);
+    int result = 0;
+    Tuple *t;
+    for (t = block->first; t != block->last; t = t->next) {
+        if (!(t->flags & 1)) {
+            if (t->kind == 0x1b && SbvTestBit(t->split, sym->bit)) {
+                if (!pass) {
+                    SbvFree(live);
+                    SbvFree(avail);
+                    return 0;
+                }
+                SbvFreeList(avail);
+            }
+            continue;
+        }
+        if (t->opcode != 0x519) {
+            for (Tuple *src = t->src; src; src = src->next) {
+                if (src->kind == 1 && src->reg == sym) {
+                    if (!avail->head) {
+                        SbvCopy(avail, all);
+                        SbvMinus(avail, live);
+                        ColMakeSplitPointOne(t->prev, sym->bit);
+                        block->flags |= SplitChanged;
+                        if (!pass) {
+                            SbvFree(live);
+                            SbvFree(avail);
+                            return 0;
+                        }
+                    } else {
+                        SbvCopy(bv, avail);
+                    }
+                }
+            }
+        }
+        for (Tuple *src = t->src; src; src = src->next) {
+            if (src->kind != 1)
+                continue;
+            tagSYM *reg = src->reg;
+            if (reg->kind == 2) {
+                if (reg->assigned && (src->operandFlags & LastUse) && !(src->operandFlags & 0x200))
+                    SbvClrBit(live, reg->assigned->bit);
+            } else if (reg->kind == 1) {
+                if (src->sym->kind == 3) {
+                    if ((src->operandFlags & LastUse) && !(src->operandFlags & 0x200))
+                        SbvClrBit(live, reg->root->bit);
+                } else {
+                    SbvClrBit(avail, reg->root->bit);
+                }
+            }
+        }
+        for (Tuple *dst = t->dst; dst; dst = dst->next) {
+            if (dst->kind == 1) {
+                tagSYM *reg = dst->reg;
+                if (reg->kind == 2) {
+                    if (reg->assigned) {
+                        SbvClrBit(avail, reg->assigned->bit);
+                        SbvSetBit(live, dst->reg->assigned->bit);
+                    }
+                } else if (reg->kind == 1) {
+                    SbvClrBit(avail, reg->root->bit);
+                    if (dst->sym->kind == 3)
+                        SbvSetBit(live, dst->reg->root->bit);
+                }
+            } else if (dst->kind == 0xa) {
+                SbvMinus(avail, dst->clobbers);
+            }
+        }
+        // A partial definition ends the destination scan. A complete one
+        // ends the first pass after resetting the available registers.
+        if (t->opcode != 0x518) {
+            Tuple *dst;
+            for (dst = t->dst; dst; dst = dst->next) {
+                if (dst->kind == 1 && dst->reg == sym) {
+                    if (dst->operandFlags & 15)
+                        break;
+                    SbvCopy(avail, all);
+                    SbvMinus(avail, live);
+                    if (!pass)
+                        break;
+                }
+            }
+            if (dst && !pass && !(dst->operandFlags & 15))
+                break;
+        }
+    }
+    if (t == block->last) {
+        if (!pass)
+            block->field_3c = block->field_38;
+        if (!avail->head) {
+            if (t->prev->kind == 0x1b)
+                SbvSetBit(t->prev->split, sym->bit);
+            else
+                ColMakeSplitPointOne(t->prev, sym->bit);
+            block->flags |= SplitChanged;
+            result = 0;
+        } else {
+            SbvCopy(bv, avail);
+            result = 1;
+        }
+    }
+    SbvFree(live);
+    SbvFree(avail);
+    return result;
 }

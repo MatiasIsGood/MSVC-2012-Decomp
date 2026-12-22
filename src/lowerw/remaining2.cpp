@@ -22,7 +22,6 @@ extern "C" void *__fastcall MakeTmpVar(void *);
 extern "C" void __fastcall MakeUnary(int, void *, void *, void *);
 extern "C" void __fastcall MakeIntConst(int, void *, void *, void *);
 extern "C" void __fastcall FgBuildFlowGraphMinimal(tagFUNC *);
-extern "C" void __fastcall BitSetInit(void *, int);
 extern "C" tagSYMBOL *__fastcall newsym(int);
 extern "C" int __fastcall newkey();
 extern "C" void __fastcall SSSetKey(tagSYMBOL *, int);
@@ -46,10 +45,11 @@ extern "C" Tuple *g_103f9db8[], *g_103f9e60[];
 enum STATETYPE { ST_NONE = 0, ST_BYREF = 1, ST_BAD = 2 };
 
 struct tagSYM {
-    char field_0[4];
-    void *field_4;
-    char field_8[0x18];
-    unsigned flags_20;
+    char field_0[0xc];
+    tagSYM *base, *nextEquiv;
+    char field_14[0xc];
+    unsigned long index;
+    long size, offset;
 };
 
 struct tagSYMBOL {
@@ -60,7 +60,8 @@ struct tagSYMBOL {
 };
 
 struct tagBV {
-    unsigned bits[8];
+    void *head;
+    unsigned char pool;
 };
 
 // Tuple fields accessed by WvmLoCorrectCBranch.
@@ -72,16 +73,6 @@ struct CBranchTuple {
     char pad2[0x34];
     unsigned short cond;    // +0x44
 };
-
-// @ 0x101f3f90 open frame: the original uses two EBP locals and calls WvmGetTypeSigSrc
-void __fastcall WvmReplaceIntrinsic(Tuple *t, Tuple *sym)
-{
-    tagCORSIG *sig = WvmGetTypeSigSrc(t);
-    if (!sig)
-        return;
-    Tuple *replacement = WvmMakeInstr(0x6a5, sym, 0);
-    ReplaceSrc(t, t->src, replacement);
-}
 
 // @ 0x101f3270 open frame: the original uses TLS and several globals to look up a function descriptor symbol
 tagSYMBOL *__fastcall WvmLoGetFuncDescrSym(tagSYMBOL *sym, unsigned char flag)
@@ -215,9 +206,192 @@ void __fastcall WvmLoQuestion(tagFUNC *func, Tuple *t)
     WvmLoStatement(func, t);
 }
 
-// @ 0x101f2390 open frame: the original is a large liveness pass over a basic-vector (tagBV)
-void __fastcall WvmCanonLiveness(tagFUNC *func, tagBV *bv)
+enum tagMEMPOOL { LivenessPool = 9 };
+tagBV *BvAllocPbv(tagMEMPOOL);
+unsigned char SbvTestBit(tagBV *, unsigned long);
+void SbvSetBit(tagBV *, unsigned long);
+void SbvClrBit(tagBV *, unsigned long);
+void SbvOr(tagBV *, tagBV *);
+void SbvMinus(tagBV *, tagBV *);
+void SbvCopy(tagBV *, tagBV *);
+unsigned char SbvCmp(tagBV *, tagBV *);
+void SbvFreeList(tagBV *);
+void SbvFree(tagBV *);
+
+struct LiveOperand {
+    void *vtable;
+    LiveOperand *next;
+    int opcode;
+    unsigned char kind;
+    char field_d[0xf];
+    unsigned flags;
+    int field_20;
+    tagSYM *sym;
+
+    // Returning the mask keeps the original AND after the shift (docs/codegen.md).
+    unsigned symbolKind() const
+    {
+        unsigned mask = (1u << kind) & 6;
+        if (!mask)
+            return 0;
+        return mask;
+    }
+};
+
+struct LiveTuple {
+    char field_0[0xd];
+    unsigned char flags;
+    char field_e[0xa];
+    LiveTuple *prev;
+    char field_1c[0x14];
+    LiveOperand *src, *dst;
+};
+
+struct LiveArc {
+    LiveArc *next;
+    int field_4, field_8;
+    tagBLOCK *target;
+};
+
+struct tagBLOCK {
+    tagBLOCK *next;
+    char field_4[8];
+    LiveArc *successors;
+    char field_10[0xc];
+    LiveTuple *begin, *end;
+    tagBV *gen, *kill, *liveIn, *liveOut;
+};
+
+struct LiveGraph { tagBLOCK *first; };
+struct tagFUNC {
+    int field_0, field_4;
+    LiveGraph *graph;
+};
+
+static __forceinline tagBV *newLiveSet()
 {
-    (void)func;
-    BitSetInit(bv, 0x54b);
+    tagBV *set = BvAllocPbv(LivenessPool);
+    set->pool = LivenessPool;
+    return set;
+}
+
+static __forceinline bool covers(tagSYM *sym, tagSYM *part)
+{
+    long start = part->offset;
+    return sym->offset <= start && sym->size + sym->offset >= part->size + start;
+}
+
+static __forceinline bool overlaps(tagSYM *sym, tagSYM *part)
+{
+    return sym == part || (sym->offset < part->size + part->offset && part->offset < sym->size + sym->offset);
+}
+
+// A definition kills only wholly covered aliases. A use reads every overlapping alias.
+static __forceinline void collectLocal(tagBLOCK *b, tagBV *tracked)
+{
+    tagBV *gen = b->gen = newLiveSet();
+    tagBV *kill = b->kill = newLiveSet();
+    b->liveIn = newLiveSet();
+    b->liveOut = newLiveSet();
+    for (LiveTuple *t = b->end->prev; t != b->begin; t = t->prev) {
+        if (!(t->flags & 1))
+            continue;
+        for (LiveOperand *dst = t->dst; dst; dst = dst->next) {
+            if (!dst->symbolKind())
+                continue;
+            tagSYM *sym = dst->sym;
+            if (!SbvTestBit(tracked, sym->base->index))
+                continue;
+            for (tagSYM *s = sym->base; s; s = s->nextEquiv) {
+                if (covers(dst->sym, s)) {
+                    SbvClrBit(gen, s->index);
+                    SbvSetBit(kill, s->index);
+                }
+            }
+        }
+        for (LiveOperand *src = t->src; src; src = src->next) {
+            if (!src->symbolKind() || !(src->flags & 0x4000))
+                continue;
+            tagSYM *sym = src->sym;
+            if (!SbvTestBit(tracked, sym->base->index))
+                continue;
+            for (tagSYM *s = sym->base; s; s = s->nextEquiv)
+                if (overlaps(s, src->sym))
+                    SbvSetBit(gen, s->index);
+        }
+    }
+    SbvCopy(b->liveIn, gen);
+}
+
+static __forceinline void updateUses(tagBLOCK *b, tagBV *live, tagBV *tracked)
+{
+    SbvCopy(live, b->liveOut);
+    for (LiveTuple *t = b->end->prev; t != b->begin; t = t->prev) {
+        if (!(t->flags & 1))
+            continue;
+        for (LiveOperand *dst = t->dst; dst; dst = dst->next) {
+            if (!dst->symbolKind())
+                continue;
+            tagSYM *sym = dst->sym;
+            if (!SbvTestBit(tracked, sym->base->index))
+                continue;
+            for (tagSYM *s = sym->base; s; s = s->nextEquiv)
+                if (covers(dst->sym, s))
+                    SbvClrBit(live, s->index);
+        }
+        for (LiveOperand *src = t->src; src; src = src->next) {
+            if (!src->symbolKind())
+                continue;
+            unsigned flags = src->flags;
+            if (!(flags & 0x4000) || !SbvTestBit(tracked, src->sym->base->index))
+                continue;
+            if (SbvTestBit(live, src->sym->index)) {
+                src->flags = flags & ~0x4000;
+                continue;
+            }
+            for (tagSYM *s = src->sym->base; s; s = s->nextEquiv)
+                if (overlaps(src->sym, s))
+                    SbvSetBit(live, s->index);
+        }
+    }
+}
+
+// @ 0x101f2390 open 98% frame: 0x20 local bytes instead of 0x24 and different offset reuse in the overlapping symbol checks
+void __fastcall WvmCanonLiveness(tagFUNC *func, tagBV *tracked)
+{
+    tagBV *live = newLiveSet();
+    tagBLOCK *b;
+    for (b = func->graph->first; b; b = b->next)
+        collectLocal(b, tracked);
+
+    int changed;
+    do {
+        changed = 0;
+        for (b = func->graph->first; b; b = b->next) {
+            SbvFreeList(live);
+            for (LiveArc *arc = b->successors; arc; arc = arc->next)
+                SbvOr(live, arc->target->liveIn);
+            if (!SbvCmp(live, b->liveOut)) {
+                SbvCopy(b->liveOut, live);
+                SbvMinus(live, b->kill);
+                SbvOr(live, b->gen);
+                SbvCopy(b->liveIn, live);
+                changed = 1;
+            }
+        }
+    } while (changed);
+
+    for (b = func->graph->first; b; b = b->next)
+        updateUses(b, live, tracked);
+    SbvFree(live);
+    for (b = func->graph->first; b; b = b->next) {
+        SbvFree(b->gen);
+        SbvFree(b->kill);
+        SbvFree(b->liveIn);
+        SbvFree(b->liveOut);
+        b->gen = 0;
+        b->kill = 0;
+        b->liveIn = 0;
+        b->liveOut = 0;
+    }
 }

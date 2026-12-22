@@ -8,3 +8,4 @@ schedmd/units.cpp  ?SchmdBlockTailForPreSched@@YIPAVTuple@@PAV1@0@Z  10253a70
 schedmd/dag.cpp  ?SchmdDagThroughput@@YIHPAUtagDAGNODE@@@Z  10253be0
 schedmd/units.cpp  ?SchmdFuncUnitAvailable@@YIHH@Z  10253ca0
 schedmd/portcallbacks.cpp  ?SchmdPortCallbacks@@YIHPAVTuple@@@Z  10253cd0
+schedmd/throughputcallbacks.cpp  ?SchmdThroughputCallbacks@@YIHPAVTuple@@@Z  10253dc0

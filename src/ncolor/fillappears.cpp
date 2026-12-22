@@ -1,51 +1,51 @@
-// Filling in which tups of the ranges appear in the tuple list.
-#include "fleet/tuple_s003.h"
-
-extern "C" int __tls_index;
-extern __declspec(thread) int tls_dd08;
-extern __declspec(thread) unsigned tls_f674[1];
-
+// Weight appearances in sorted ranges, keeping the list cursor between ranges.
+struct tagNCOLRANGE {
+    unsigned begin, end;
+    unsigned firstAppear, lastAppear;
+    unsigned weight;
+    int stopsInside;
+};
 struct tagNCOLTUPNUMLIST {
-    tagNCOLTUPNUMLIST *next;                            // 0
-    unsigned num;                                       // 4
+    tagNCOLTUPNUMLIST *next;
+    unsigned position;
 };
-struct Entry {
-    unsigned low;                                       // 0
-    unsigned high;                                      // 4
-    unsigned start;                                     // 8
-    unsigned end;                                       // c
-    unsigned count;                                     // 10
-    char pad[8];                                        // 14
-};
-struct tagNCOLRANGE { Entry entries[1]; };
 
-// @ 0x100c8980 open regalloc: the original keeps the running entry pointer in edx just past the low/high bounds (using [edx-8] and [edx-4]), the list in edi and the accumulated count in ecx, with three stack locals; this compiler spills the list and uses an extra local, and lays the cold "num below low" block out inline.
+extern __declspec(thread) int tls_dd08;
+extern __declspec(thread) unsigned *tls_f674;
+
+// @ 0x100c8980 forced 0,1,2,3,4,12,13,14,5,6,7,8,10,11,9
 unsigned __fastcall NColFillInRangesAppears(tagNCOLTUPNUMLIST *list, tagNCOLRANGE *ranges, int n)
 {
-    unsigned total = 0;
-    if (n <= 0)
-        return 0;
-    for (int i = 0; i < n; i++) {
-        Entry *e = &ranges->entries[i];
-        e->start = 0;
-        e->end = 0;
-        e->count = 0;
-        tagNCOLTUPNUMLIST *p = list;
-        while (p) {
-            unsigned num = p->num;
-            if (num < e->low)
-                break;
-            if (num > e->high)
-                break;
-            if (!e->count) {
-                e->start = num;
-                unsigned add = tls_dd08 ? (1u << tls_f674[num]) : 1;
-                e->count += add;
-                e->end = num;
-                total += add;
+    int weighted = tls_dd08;
+    unsigned total = 0, weight = 0;
+    if (n > 0) {
+        do {
+            ranges->firstAppear = 0;
+            ranges->lastAppear = 0;
+            ranges->weight = 0;
+            for (; list; list = list->next) {
+                unsigned pos = list->position;
+                if (pos < ranges->begin)
+                    continue;
+                if (pos > ranges->end)
+                    break;
+                if (!ranges->firstAppear) {
+                    weight = 0;
+                    ranges->firstAppear = pos;
+                }
+                if (weighted) {
+                    unsigned add = 1u << tls_f674[pos];
+                    total += add;
+                    weight += add;
+                } else {
+                    ++total;
+                    ++weight;
+                }
+                ranges->weight = weight;
+                ranges->lastAppear = pos;
             }
-            p = p->next;
-        }
+            ++ranges;
+        } while (--n);
     }
     return total;
 }

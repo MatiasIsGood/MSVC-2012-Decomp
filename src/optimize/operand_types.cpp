@@ -68,11 +68,21 @@ Tuple *OptPopParenConvert(Tuple *paren)
     return convert;
 }
 
-// @ 0x101aecf0 open 88% frame: omits the ebp frame and both spare words, tests the destination kind in al
+// As in src/tuple/cmpinstrs.cpp: the mask kept in a local and returned by value makes the compiler emit the
+// full-width `and eax, 6` instead of narrowing the test to `test al, 6`.
+static __forceinline int TmpRegKindMask(Tuple *t)
+{
+    int mask = (1 << t->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x101aecf0 forced 0,1,2,4,5,10,6,8,9,11,7,3; frame align pad; spill _dst$1
 void OptRenameTmpRegs(Tuple *expr)
 {
     Tuple *dst = expr->dst;
-    if (((1u << dst->kind) & 6) && dst->sym->definition) {
+    if (TmpRegKindMask(dst) && dst->sym->definition) {
         Tuple *tmp = Tuple::MakeTmpReg(dst->type);
         Tuple::ReplaceDst(expr, expr->dst, tmp);
         tagSYM *sym = tmp->sym;

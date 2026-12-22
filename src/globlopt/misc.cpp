@@ -30,20 +30,7 @@ public:
     static Tuple *__fastcall FindDstSym(Tuple *t, tagSYM *sym);
 };
 
-unsigned char __fastcall GoptIsOnList(tagGOPTLIST *list, Tuple *node);
-tagGOPTLIST *__fastcall GoptListPush(tagGOPTLIST *list, void *item);
-extern __declspec(thread) tagGOPTLIST *tls_ddc8;
 
-// @ 0x10160be0 open schedule: the original keeps the node in edx across the call to GoptIsOnList and places the zero-return block in the cold area
-unsigned char __fastcall LoptAddDeleteList(Tuple *t)
-{
-    tagGOPTLIST *list = tls_ddc8;
-    if (!GoptIsOnList(list, t)) {
-        tls_ddc8 = GoptListPush(list, t);
-        return 1;
-    }
-    return 0;
-}
 
 void __fastcall GoptSimpleConstantFoldBlock(tagBLOCK *blk, tagFUNC *fn);
 void __fastcall GoptRehashLexicalBlock(tagBLOCK *blk, unsigned char a, unsigned char b);
@@ -51,7 +38,7 @@ void __fastcall GoptOptimizeBlock(tagBLOCK *blk, tagFUNC *fn);
 extern __declspec(thread) unsigned char tls_de58;
 extern __declspec(thread) unsigned char tls_de60;
 
-// @ 0x1015bb20 open schedule: the original pushes both stack arguments early and reserves a stack slot at the prologue
+// @ 0x1015bb20 forced frame align pad; conv ?GoptRehashLexicalBlock@@YIXPAUtagBLOCK@@EE@Z dead=1,2
 void __fastcall LoptOptimizeLandingPadPhase2(tagLOOP *loop, tagFUNC *fn)
 {
     tagBLOCK *blk = loop->block;
@@ -110,14 +97,16 @@ struct LengthenedLink { LengthenedLink *next; Tuple *tuple; };
 struct LengthenedSym { char pad_0[0x60]; LengthenedLink *defs; };
 
 // A symbol is lengthened when its 0x514 (conversion) definition makes the value wider than its source.
-// @ 0x101a9ce0 open 75% other: pass 10 rule C: a search over the symbol's definition list for the 0x514 tuple
+// @ 0x101a9ce0 forced 0~,5,7,8,1,2,4~,3,6
 unsigned char __fastcall LoptIsLengthened(Tuple *t)
 {
     LengthenedSym *sym = (LengthenedSym *)t->field_24;
     for (LengthenedLink *l = sym->defs; l; l = l->next) {
         Tuple *def = l->tuple;
-        if (def->opcode == 0x514)
-            return (def->dst->type & 0xfff) > (def->src->type & 0xfff);
+        if (def->opcode == 0x514) {
+            if ((def->dst->type & 0xfff) > (def->src->type & 0xfff))
+                return 1;
+        }
     }
     return 0;
 }

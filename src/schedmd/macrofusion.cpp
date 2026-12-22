@@ -48,7 +48,7 @@ static __forceinline bool IsFloatOrDoubleConst(Tuple *op)
     return t == 7 || t == 8;
 }
 
-// @ 0x100e5a30 open 78% layout: whole body; profile places the rare operand/condition checks cold and keeps separate cmp/jae range tests instead of lea/cmp folding
+// @ 0x100e5a30 open 86% regalloc: the atom and opcode stay in ecx instead of edx. The high condition ranges return directly rather than sharing the original return block.
 int __fastcall SchmdShouldDelayForMacroFusion(tagDAGNODE *node)
 {
     MacroFusionTls8 *tls = &tls_8;
@@ -78,8 +78,13 @@ int __fastcall SchmdShouldDelayForMacroFusion(tagDAGNODE *node)
     case 0x29e:
         if (src1->kind != 1)
             return 0;
-        if (src2->kind == 2 && src2->kind != 1 && IsFloatOrDoubleConst(src2))
-            return 0;
+        if (src2->kind == 1)
+            break;
+        if (src2->kind == 2) {
+            unsigned char kind = ((MacroFusionSym *)src2->sym)->kind;
+            if (kind == 8 || kind == 7)
+                return 0;
+        }
         break;
     case 0x32:
     case 0x2a4:
@@ -103,14 +108,14 @@ int __fastcall SchmdShouldDelayForMacroFusion(tagDAGNODE *node)
     switch (op) {
     case 10:
     case 0x2a4:
-        if (cond >= 0xb && cond <= 0x10)
-            return 1;
+        if (cond >= 0xb)
+            return cond <= 0x10;
         // fall through
     case 3:
     case 0x32:
     case 0x29e:
-        if (cond >= 7 && cond <= 0xa)
-            return 1;
+        if (cond >= 7)
+            return cond <= 0xa;
         // fall through
     case 0x75:
     case 0xf7:

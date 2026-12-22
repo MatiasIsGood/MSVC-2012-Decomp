@@ -1,41 +1,46 @@
-class Tuple;
+class TupleType {
+public:
+    unsigned bits;
+    TupleType(const TupleType &other) : bits(other.bits) {}
+};
+class Tuple {
+public:
+    char pad[0x10];
+    TupleType type;
+    char field_14[0x1c];
+    Tuple *src, *dst;
+};
+struct tagSYM { TupleType type; };
 struct ptrInfo {
-    int field_0, field_4;
-    int field_10;
-    int field_20;
-    int pad[3];
-    int field_30;
-    int field_34;
+    char pad[0x20];
+    tagSYM *sym;
 };
-extern void *g_103fa598;
-
-struct DPCCodeEmitter {
-    int pad[0xd8 / 4];
-    int field_d8;
+extern TupleType g_103fa598;
+class DPCCodeEmitter {
+    char pad[0xd8];
+    unsigned limit;
 protected:
-    template <int N> void __thiscall GenReadWrite(int, unsigned, const ptrInfo &, Tuple *);
-    int __thiscall UseDwordType(int);
-    void __thiscall GenWriteDword(void *, int, void *, int);
-    void __thiscall GenWriteDouble(Tuple *, int, int, int);
-    void __thiscall GenWriteMultibyte(Tuple *, int, int);
+    template<int N> void GenReadWrite(int, unsigned, const ptrInfo &, Tuple *);
+    static int UseDwordType(Tuple *);
+    void GenWriteDword(Tuple *, Tuple *, TupleType);
+    void GenWriteDouble(Tuple *, Tuple *, const char *, unsigned);
+    void GenWriteMultibyte(Tuple *, Tuple *);
 };
 
-// @ 0x10227f50 open regalloc: original keeps this in edi and caches pointers in ebx/esi; this build uses different registers.
-template <int N>
-void __thiscall DPCCodeEmitter::GenReadWrite(int a, unsigned size, const ptrInfo &p, Tuple *t)
+// @ 0x10227f50 forced frame align pad
+template<int N>
+void DPCCodeEmitter::GenReadWrite(int useOffset, unsigned id, const ptrInfo &p, Tuple *t)
 {
-    int base = ((int *)t)[0x34 / 4];
-    Tuple *src = (Tuple *)((int *)t)[0x30 / 4];
-    int mask = *(int *)((char *)base + 0x30);
-    if (UseDwordType(mask)) {
-        void *val = size <= (unsigned)field_d8 ? g_103fa598 : *(void **)((char *)((int *)&p)[0x20 / 4]);
-        GenWriteDword(val, (int)src, (void *)mask, (int)p.field_0);
-        return;
-    }
-    if (*(int *)((char *)src + 0x10) == 0x5008)
-        GenWriteDouble(src, 0, 0, (int)base);
+    Tuple *offset = t->dst->src;
+    Tuple *src = t->src;
+    if (UseDwordType(src)) {
+        const TupleType &type = id <= limit ? g_103fa598 : p.sym->type;
+        Tuple *address = useOffset ? offset : 0;
+        GenWriteDword(address, src, type);
+    } else if (src->type.bits == 0x5008)
+        GenWriteDouble(offset, src, 0, 0);
     else
-        GenWriteMultibyte(src, (int)base, (int)p.field_0);
+        GenWriteMultibyte(offset, src);
 }
 
-template void __thiscall DPCCodeEmitter::GenReadWrite<0>(int, unsigned, const ptrInfo &, Tuple *);
+template void DPCCodeEmitter::GenReadWrite<0>(int, unsigned, const ptrInfo &, Tuple *);

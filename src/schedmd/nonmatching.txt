@@ -1,17 +1,10 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100e46d0  open  other: with two plain search loops it comes to 232 bytes; jumping from both searches into one shared match block (a jump statement the rules bar) gave the same instructions as the original (layout only): the original loads the producer atom before the thread-local read, ends the opcode chain with a shared jne into the match block, and moves the flags-register check after the match code
-100e47b0  open  55% other: the original repeats the opcode bound check with the limit kept in eax, loads the OpInfo table through base+8+0x11cac, and saves the TLS base in edi; this compiler folds the limit and loads the table directly. The five-way mask search itself matches apart from the loop counter's register.
-100e51c0  open  other: the original compares the two condition-code fields against tls_113f4+0x89e4 before touching the second argument, and walks both operand chains of the next tuple with the cursor in esi and the cc value in ebx; this source shares the walk in a helper and keeps the tuple in ecx, so the branches and registers of the search differ.
-100e5950  open  other: the original's late block at 0x100e59c4 picks the related node and writes the out parameter; the compiler here folds the availability test differently and cannot keep the distance result in the same registers, so the fallback paths do not come out byte-exact.
-100e5a30  open  78% layout: whole body; profile places the rare operand/condition checks cold and keeps separate cmp/jae range tests instead of lea/cmp folding
-100e5d80  open  other: the original walks both operand chains inline and computes the final index with a neg/sbb/and shift from the two memory flags; this source expresses both walks as one helper, so the register assignment and the branch shape of the tail differ.
-100e5f70  layout  -
-100e6460  layout  -
-100e6520  open  layout: the original's rare opcode cases live in a cold area reached through a jump table; this source keeps every case in one switch, so the block placement cannot match without forcing the layout.
-100e6fc0  open  layout: the original's rare rejection cases sit in a cold block after the main loop; this source keeps them inline, so the block placement cannot match without forcing the layout.
-100e7070  open  regalloc: same logic; the original keeps the list cursor in esi, b in ebx and out in edi, re-reads the thread block per use and hoists the flags register before the second loop; ours picks ecx/esi/ebx differently
-101889a0  open  other: the original's opcode decision tree is a hand-shaped comparison chain; a switch compiles to a different chain, and some of its ranges (near 0x2a7 and 0x4e8) are shared with later code that the listing cuts off.
-10191ec0  open  regalloc: the original keeps the thread block in ecx throughout and the loop index in esi, with the source table indexed by idx*5+i as a dword-strided array; ours spills the thread pointer into ebx/esi/edi and strength-reduces the index to idx*20, and merges the three small table lookups differently.
-10196210  open  layout: the body walks the first list for a tuple whose opcode is not 0x595 (at most 30 steps), unlinks it and inserts it after the saved tuple, then does the same for the 0x597 tail and the recorded tuple array; the original's cold assert and rare blocks are placed away from the hot path, which source alone cannot reproduce.
-10253ab0  open  regalloc: the original keeps the opcode in edi and the port in esi, and reaches the table with an explicit add eax,8 before [eax+0x11cac]; ours swaps those two registers and lets the linker fold the 8 into the TLS relocation. The callback path also shares the original's epilogue rather than being a tail call.
-10253dc0  open  97% regalloc: whole body (682B, tier 3); every case matches except ax/cx swap in 0x69/0x6f mask, eax/ecx swap in 0x200/0x203 constant-1 checks, and three branch/epilogue merges
+100e4a70  open  95% layout: the original moves the Atom switch into the cold piece. This build keeps it inline and uses a separate load before masking the operand size.
+100e5a30  open  86% regalloc: the atom and opcode stay in ecx instead of edx. The high condition ranges return directly rather than sharing the original return block.
+100e5fa0  open  93% regalloc: the original keeps the edge in ecx while loading the two nodes. This build copies it to edx and keeps the address replacement paths inline.
+100e6520  open  89% layout: the 0x163 type test uses eax instead of ecx, and the 0x151 and shift cases stay inline instead of in the cold piece
+100e67b0  open  88% regalloc: the original keeps edge in esi and the consumer tuple in edi. This build swaps them and reserves 0x18 bytes of locals instead of 0x14.
+100e6fc0  open  97% layout: the kind-2 test stays in the hot loop and compares the destination kind against al instead of the immediate 2 at 0x102df803
+10192790  open  92% regalloc: the original keeps func in ebx and pro in ecx across Unlink. This build saves func on the stack and keeps pro in ebx.
+10196210  open  90% regalloc: the TLS base stays in edi instead of esi and the prologue count differs across Tuple::Unlink
+10253ab0  open  86% schedule: the row multiply precedes the decoder-base add in five lookups. The DAG makes the add wait on the multiply.

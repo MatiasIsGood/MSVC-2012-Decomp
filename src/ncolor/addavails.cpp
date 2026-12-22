@@ -1,57 +1,61 @@
-// Adding a value's availability to a physical register's list.
-#include "recon_common.h"
-
-struct AvailsHead {
-    AvailsHead *next;
-    int field_4;
-    unsigned start;                                 // 0x8
-    unsigned end;                                   // 0xc
-    char pad[0x10];
-    unsigned field_20;
-    unsigned field_24;
-    unsigned field_28;
-};
-struct AvailNode {
-    void *field_0;
-    void *field_4;
-    unsigned start;                                 // 0x8
-    unsigned end;                                   // 0xc
+// Detach the range following the one at first and redirect the affected block entries.
+enum { NUM_REGS = 0x16c };
+struct tagSYM {
+    char pad_0[0xc];
+    tagSYM *widest, *next;
+    char pad_14[0xc];
+    unsigned number;
+    int size, offset;
+    char pad_2c[0x38];
 };
 
-AvailNode *NColFindFirstOverlappingAvailRegion(tagSYM *, unsigned, unsigned);
-
-// @ 0x100c7470 open other: the reload of the per-physical-register table and the overlap test decide the loop shape; the range record's fields are not fully known
-tagNCOLPHYSREGAVAILS *NColAddToAvails(unsigned reg, unsigned a2, tagSYM *sym, tagNCOLPHYSREGAVAILS *avails)
+// The list already restricts both symbols to the same register family.
+static __forceinline bool overlaps(tagSYM *a, tagSYM *b)
 {
-    AvailsHead *list = (AvailsHead *)sym;
-    if (!list || list == (AvailsHead *)avails)
-        return avails;
-    if (list->field_24 + list->field_28 >= avails->field_8 &&
-        avails->field_8 >= list->field_24 + list->field_28)
-        return avails;
-    AvailNode *node = NColFindFirstOverlappingAvailRegion((tagSYM *)avails, a2, a2);
-    AvailNode *joined = node;
-    joined->start = list->start;
-    joined->end = list->end;
-    void *old = joined->field_0;
-    AvailNode *n = (AvailNode *)getmem(8, 8);
-    n->field_4 = (void *)joined;
-    n->field_0 = old;
-    n->start = (unsigned)list;
-    n->end = a2;
-    // Replace the old node in the per-physical-register table, then advance.
-    unsigned slot = list->field_20;
-    unsigned limit = (unsigned)tls_f690;
-    unsigned i = 1;
-    while (i < limit) {
-        unsigned idx = i * 0x16c + slot;
-        void *table = tls_f64c ? *((void **)tls_f64c + idx) : 0;
-        if (table == old) {
-            *((void **)tls_f64c + idx) = joined;
-            i++;
-            break;
+    return a == b || (a->offset < b->offset + b->size && b->offset < a->offset + a->size);
+}
+
+struct tagNCOLTUPRGN {
+    tagNCOLTUPRGN *next, *prev;
+    unsigned start, end;
+};
+extern __declspec(thread) unsigned *tls_f650;
+extern __declspec(thread) tagNCOLTUPRGN **tls_f65c;
+char *getmem(unsigned, unsigned);
+extern __declspec(thread) unsigned tls_f690;
+struct tagNCOLPHYSREGAVAILS {
+    tagNCOLPHYSREGAVAILS *next;
+    tagNCOLTUPRGN *range;
+    tagSYM *reg;
+};
+tagNCOLTUPRGN *NColFindFirstOverlappingAvailRegion(tagSYM *, unsigned, unsigned);
+
+// @ 0x100c7470 exact
+tagNCOLPHYSREGAVAILS *NColAddToAvails(unsigned first, unsigned last, tagSYM *reg,
+                                     tagNCOLPHYSREGAVAILS *avails)
+{
+    tagSYM *alias = reg->widest;
+    for (; alias; alias = alias->next) {
+        if (!overlaps(alias, reg))
+            continue;
+        tagNCOLTUPRGN *prev = NColFindFirstOverlappingAvailRegion(alias, first, first);
+        tagNCOLTUPRGN *r = prev->next;
+        prev->end = r->end;
+        r->start = first;
+        r->end = last;
+        prev->next = r->next;
+        r->next->prev = prev;
+        tagNCOLPHYSREGAVAILS *item = (tagNCOLPHYSREGAVAILS *)getmem(8, sizeof(tagNCOLPHYSREGAVAILS));
+        item->range = r;
+        item->next = avails;
+        item->reg = alias;
+        unsigned index = alias->number;
+        for (unsigned b = tls_f650[last] + 1; b < tls_f690; ++b) {
+            if (tls_f65c[b * NUM_REGS + index] != r)
+                break;
+            tls_f65c[b * NUM_REGS + index] = prev;
         }
-        i++;
+        avails = item;
     }
-    return (tagNCOLPHYSREGAVAILS *)n->field_0;
+    return avails;
 }

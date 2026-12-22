@@ -45,7 +45,7 @@ void __fastcall SkipCodeGenForNonCPUFunc(tagSYMBOL *sym)
     WvmInitFuncFlags(tls_dd24);
     tagFUNC *fn = RdrReadProc(tls_dd24);
     if (tls_123f4)
-        return;
+        return; // tls_123f4 set: nothing is emitted (meaning of the flag not known).
     if (!fn)
         assert(L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\p2dpc.cpp", 0x2f6e);
     tls_dccc = fn;

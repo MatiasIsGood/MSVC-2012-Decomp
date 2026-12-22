@@ -2,32 +2,25 @@
 #include "internal.h"
 
 extern __declspec(thread) int tls_index;
-struct SymNode { SymNode *field_0; tagSYM *sym; };
+struct SymNode { SymNode *next; tagSYM *sym; };
 extern __declspec(thread) SymNode *tls_ecb8;
 
 int ItfSymsPartialInterf(tagSYM *a, tagSYM *b);
 int ItfIsMemberOfPas(tagSYM *sym, unsigned pas);
 int ItfCSETypeIsKilled(tagSYM *sym, unsigned type);
 
-// @ 0x100e4f90 open other: needs the compiler's register choices around the symbol chains and the two interface tests
+// @ 0x100e4f90 forced 0,12,1,11,2,3,4,10,13,5,6,7,9,8~
 void __fastcall ItfCSEClearSymValueInfo(tagSYM *sym, Tuple *tuple, unsigned type)
 {
-    SymNode *node = tls_ecb8;
-    if (!node)
-        return;
-    tagSYM *s = node->sym;
-    if (s->byte_8 == 3)
-        node = (SymNode *)node->field_0;
-    else if (s->field_38) {
-        if (sym && ItfSymsPartialInterf(sym, s))
-            return;
-    }
-    if (tuple) {
-        if (ItfIsMemberOfPas(s, *(unsigned *)((char *)tuple + 0x28))) {
-            if (!type)
-                s->field_38 = 0;
-            else if (ItfCSETypeIsKilled(s, type))
-                return;
-        }
+    for (SymNode *node = tls_ecb8; node; node = node->next) {
+        tagSYM *s = node->sym;
+        if (s->byte_8 == 3 || !s->field_38)
+            continue;
+        if (sym && !ItfSymsPartialInterf(sym, s))
+            continue;
+        if (tuple && !ItfIsMemberOfPas(s, (unsigned)tuple->field_28))
+            continue;
+        if (!type || ItfCSETypeIsKilled(s, type))
+            s->field_38 = 0;
     }
 }

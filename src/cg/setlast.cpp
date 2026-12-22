@@ -77,34 +77,32 @@ void CallGraph::EdgeIterator::SetLast()
 
 // Steps over the edges that lead to no node of the graph (a virtual edge: the callee is a symbol id): the
 // iterator then stands on the first real edge, or takes the range of edges that stands in for the symbol.
-// @ 0x101383a0 open 93% layout: the original keeps the second loop and the two blocks that take a range of
-// edges in the cold section; this build has them all in one piece, so the order cannot be proven
+// @ 0x101383a0 layout
+// pointer in esi and the node in eax, as in the original; only the profiled block order differs now
 void CallGraph::EdgeIterator::Advance()
 {
     unsigned char f = flags;
     if (f & 1) {
         while (first) {
-            tagCALLGRAPHEDGE *edge = first;
-            if (!(edge->callee->field_b3 & 8))
+            if (!(first->callee->field_b3 & 8))
                 return;
-            if (edge->callee->list_10) {
+            if (first->callee->list_10) {
                 flags = f | 0x10;
-                last = edge->callee->list_10;
+                last = first->callee->list_10;
                 return;
             }
-            first = edge->callerNext;
+            first = first->callerNext;
         }
     } else {
         while (first) {
-            tagCALLGRAPHEDGE *edge = first;
-            if (!(edge->caller->field_b3 & 8))
+            if (!(first->caller->field_b3 & 8))
                 return;
-            if (edge->caller->list_c) {
+            if (first->caller->list_c) {
                 flags = f | 0x10;
-                last = edge->caller->list_c;
+                last = first->caller->list_c;
                 return;
             }
-            first = edge->calleeNext;
+            first = first->calleeNext;
         }
     }
 }

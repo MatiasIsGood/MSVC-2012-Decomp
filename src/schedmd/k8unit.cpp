@@ -1,5 +1,4 @@
-// Pick a functional unit for a DAG node on the K8: the node's preferred unit when it is free, otherwise a
-// related node whose distance from the current point is small enough.
+// K8 unit selection. Reject a busy unit or an instruction that cannot share the cycle.
 #include "tuple.h"
 
 struct tagDAGNODE {
@@ -9,34 +8,33 @@ struct tagDAGNODE {
     unsigned short func_unit;       // 0x3e
 };
 
-extern int tls_index;
-extern __declspec(thread) short tls_11c00[0x4f5 * 6];
+struct FuncUnit {
+    short limit;
+    short field_2;
+    int field_4;
+    int avail;
+};
+
+extern __declspec(thread) FuncUnit tls_11c00[];
 extern __declspec(thread) int tls_11c4c;
 extern __declspec(thread) int tls_11444;
 extern __declspec(thread) int tls_1144c;
 extern __declspec(thread) int tls_11c50;
 
-int SchmdTupRequiresSeparaterResource(Tuple *t, int which, int scanSrc);
+int SchmdTupRequiresSeparaterResource(Tuple *t);
 
-// @ 0x100e5950 open other: the original's late block at 0x100e59c4 picks the related node and writes the out parameter; the compiler here folds the availability test differently and cannot keep the distance result in the same registers, so the fallback paths do not come out byte-exact.
-short __fastcall SchmdGetK8FuncUnit(tagDAGNODE *node, tagDAGNODE **other, int bias)
+// @ 0x100e5950 forced 0,3,4,2,5,6,7,8,1; counts entry=1000 fill; speed off
+short __fastcall SchmdGetK8FuncUnit(tagDAGNODE *node, tagDAGNODE **, int bias)
 {
-    short unit = node->func_unit;
-    short *p = &tls_11c00[unit * 6];
-    if (*(int *)(p + 4) >= p[0]) {
-        if (SchmdTupRequiresSeparaterResource(node->atom, 1, 1)) {
-            int count = tls_11c4c;
-            if (count) {
-                int distance = (tls_11444 - count + bias) / 4;
-                if (distance % 4 != 2) {
-                    int span = tls_1144c - tls_11c50;
-                    if ((unsigned)span < 100) {
-                        *other = node;
-                        return (short)-1;
-                    }
-                }
-            }
-        }
+    unsigned short unit = node->func_unit;
+    const FuncUnit &resource = tls_11c00[unit];
+    if (resource.avail >= resource.limit)
+        return -1;
+    if (SchmdTupRequiresSeparaterResource(node->atom)) {
+        int count = tls_11c4c;
+        if (count && (tls_11444 - count + bias) % 4 != 2 &&
+            (unsigned)(tls_1144c - tls_11c50) < 100)
+            return -1;
     }
     return unit;
 }

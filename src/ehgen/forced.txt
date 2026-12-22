@@ -1,3 +1,4 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 ehgen/update_state.cpp  ?EhgUpdateEhState@@YIPAVTuple@@HHPAU_eh_info@@PAV1@@Z  100b9ca0  frame align on
 ehgen/create_new_value.cpp  ?create_new_value@InitEHDataSeg@@SIPAUtagSYMBOL@@XZ  101adf80  frame align pad
+ehgen/unwind.cpp  ?EhgMdMakeLocalUnwindArg@@YIPAVTuple@@HPAV1@0@Z  10251040  frame align pad

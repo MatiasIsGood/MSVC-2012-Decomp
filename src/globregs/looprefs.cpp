@@ -18,82 +18,98 @@ struct tagBV {
     char pad_5[0x2b];
 };
 
+unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit);
+extern __declspec(thread) tagLOOP *tls_df24;
+
+struct SymInfo {
+    unsigned long bit;
+};
+struct Sym {
+    char pad_0[8];
+    unsigned char kind;
+    char pad_9[0x2f];
+    SymInfo *info;
+};
 struct Tup {
-    void *vtable;                               // 0
-    Tup *next;                                  // 4
-    int opcode;                                 // 8
-    unsigned char kind;                         // 0xc
-    unsigned char flags;                        // 0xd
-    char pad_e[0xe];
-    Tup *field_1c;                              // 0x1c
-    Tup *field_20;                              // 0x20
-    void *field_24;                             // 0x24
-    Tup *field_28;                              // 0x28
-    void *field_2c;                             // 0x2c
-    Tup *src;                                   // 0x30
-    Tup *dst;                                   // 0x34
-    void *field_38;                             // 0x38
-    char pad_3c[0xc];
-    tagBV *field_48;                            // 0x48
+    void *vtable;
+    Tup *next;
+    int opcode;
+    unsigned char kind;
+    unsigned char flags;
+    char pad_e[0x16];
+    Sym *sym;
+    Sym *other;
+    char pad_2c[4];
+    Tup *src;
+    Tup *dst;
 };
-
-struct LoopTail {
-    Tup *block;                                 // 0
-    LoopTail *next;                             // 4
-};
-
-struct LoopRegs {
+struct LoopBlock {
     char pad_0[0x1c];
-    Tup *first;                                 // 0x1c
-    Tup *end;                                   // 0x20
-    char pad_24[0x24];
-    tagBV *field_48;                            // 0x48
+    Tup *first;
+    Tup *end;
+    char pad_24[0x10];
+    tagBV *field_34;
+    char pad_38[0x10];
+    tagBV *field_48;
+    tagBV *field_4c;
 };
-
+struct LoopTail {
+    LoopBlock *block;
+    LoopTail *next;
+};
 struct tagLOOP {
-    tagLOOP *next;                              // 0
-    tagLOOP *inner;                             // 4
+    tagLOOP *next;
+    tagLOOP *inner;
     char pad_8[0xc];
-    LoopRegs *regs;                             // 0x14
-    void *field_18;
-    LoopTail *tails;                            // 0x24
-    char pad_28[0xc];
-    tagBV *field_38;                            // 0x38
+    LoopBlock *last;
+    LoopBlock *first;
+    char pad_1c[8];
+    LoopTail *tails;
+    char pad_28[8];
+    tagLOOP *pending;
+    char pad_34[4];
+    tagBV *referred;
     char pad_3c[0x10];
-    unsigned char byte_4c;                      // 0x4c
+    unsigned char flags;
 };
 
-// @ 0x1016ae80 open regalloc: the statements and calls follow the original, but the original keeps the loop in esi and a bit vector in ebx; ours chooses different callee-saved registers and an extra stack local
+// @ 0x1016ae80 open 83% frame: aligned frame, common-vector spill and cold tuple checks
 void __fastcall InitLoopRefdSyms(tagLOOP *loop, unsigned long bvnum)
 {
     tagBV *common = BvAllocPbv(MEMPOOL_9);
     common->field_4 = 9;
-    while (loop) {
+    for (; loop; loop = loop->next) {
         tagBV *bv = BvAllocPbv(MEMPOOL_9);
         bv->field_4 = 9;
-        loop->field_38 = bv;
+        loop->referred = bv;
         SbvSetAll(bv, bvnum);
-        if (!(loop->byte_4c & 1) && !LoopSharesExits(loop) && !LoopTailsBadFlow(loop)) {
-            SbvCopy(common, loop->regs->field_48);
+        if (!(loop->flags & 1) && !LoopSharesExits(loop) && !LoopTailsBadFlow(loop)) {
+            SbvCopy(common, loop->last->field_48);
             for (LoopTail *tail = loop->tails; tail; tail = tail->next)
-                SbvAnd(common, tail->block->field_48);
+                SbvAnd(common, tail->block->field_4c);
             SbvMinus(bv, common);
-        }
-        for (Tup *it = loop->regs->first; it != loop->regs->end; it = it->next) {
-            if (it->flags & 1) {
-                Tup *dst = it->dst;
-                if (dst && dst->kind == 6 && dst->opcode == 0x4fe) {
-                    Tup *reg = dst->src->field_28;
-                    if (reg && reg->field_24 && ((Tup *)reg->field_24)->kind == 2) {
-                        Tup *ref = (Tup *)((Tup *)reg->field_24)->field_38;
-                        if (ref && ref->next)
-                            SbvAnd(common, (tagBV *)ref->next->field_48);
+
+            LoopBlock *last = loop->last;
+            if (last != loop->first) {
+                Tup *end = last->end;
+                Tup *it;
+                for (it = last->first; it != last->end; it = it->next) {
+                    if ((it->flags & 1) && it->dst && it->dst->kind == 6 && it->dst->opcode == 0x4fe) {
+                        Tup *src = it->dst->src;
+                        if (src->other && src->other->kind == 2) {
+                            unsigned long bit = src->sym->info->bit;
+                            if (SbvTestBit(last->field_34, bit) && SbvTestBit(last->field_48, bit))
+                                break;
+                        }
                     }
+                }
+                if (it != end) {
+                    loop->pending = tls_df24;
+                    tls_df24 = loop;
                 }
             }
         }
         InitLoopRefdSyms(loop->inner, bvnum);
-        loop = loop->next;
     }
     SbvFree(common);
 }

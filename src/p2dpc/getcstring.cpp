@@ -1,20 +1,21 @@
 // build: /GS /EHs-c-
-#include "pool.h"
+#include "fleet/p2dpc_s016.h"
 #include <sstream>
 
-typedef std::basic_stringstream<char, std::char_traits<char>, UTCPoolAllocator<8, char> > PoolStringStream8;
+// The pool string's cleanup is out of line in the original (0x101018d0).
+template <> __declspec(noinline) void std::basic_string<char, std::char_traits<char>,
+    UTCPoolAllocator<8, char> >::_Tidy(bool, unsigned);
 
-class DPCCodeEmitter {
-public:
-    class TextBuffer {
-    public:
-        PoolStringStream8 streamObj;
-        const char *__thiscall GetCString();
-    };
+struct RealTextBuffer {
+    char pad[0x18];
+    std::basic_stringbuf<char, std::char_traits<char>, UTCPoolAllocator<8, char> > buf;
 };
 
-// @ 0x10233c70 forced inline ??1?$basic_string@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@QAE@XZ#1/?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@QAEX_NI@Z#1 no
-const char *__thiscall DPCCodeEmitter::TextBuffer::GetCString()
+// @ 0x10233c70 exact
+const char *DPCCodeEmitter::TextBuffer::GetCString()
 {
-    return streamObj.str().c_str();
+    RealTextBuffer *self = (RealTextBuffer *)this;
+    // The original destroys the temporary string before returning its pointer.
+    const auto value = self->buf.str();
+    return value.c_str();
 }

@@ -86,18 +86,6 @@ public:
 enum tagMEMPOOL { MEMPOOL_4 = 4 };                 // the pool the copies of the debug strings come from
 char *__fastcall pstrdup(const char *text, tagMEMPOOL pool);
 
-// The offset of the string, or ~0u when it is not in the map.
-// @ 0x1018d0d0 open 92% frame: the original builds the end() iterator in the dead home of its parameter ([ebp + 8]);
-// this build gives it a slot of its own (one more push ecx)
-unsigned StringOffsetMap::Lookup(const char *text) const
-{
-    unsigned offset = ~0u;
-    StringOffsets::const_iterator it = offsets.lower_bound(text);
-    if (it != offsets.end())
-        offset = it->second;
-    return offset;
-}
-
 // Put the string in the map with its offset. The map keeps a copy of the string of its own.
 // @ 0x1018d400 forced frame align pad
 void StringOffsetMap::Insert(const char *text, unsigned offset)

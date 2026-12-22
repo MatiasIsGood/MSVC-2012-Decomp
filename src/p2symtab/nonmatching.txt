@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10116fe0  open  89% regalloc: hash in edx instead of eax and TLS offset folded into the bucket load
 101173a0  open  100% regalloc: saves sym in edi instead of keeping ecx across MdmParamAlignment and SSGetBESym
-10120180  layout  -
 1012d3b0  open  63% frame: missing a local word and the lookup result stays in eax instead of ecx
 101978d0  open  67% other: c2 folds the second kind test and uses an immediate instead of keeping 1 in EDI.
 101ab7b0  open  regalloc: the build reuses zero in ebx across MdmDataAlignment instead of clearing ecx after the call

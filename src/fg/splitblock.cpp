@@ -1,68 +1,121 @@
 // Splitting a basic block at a tuple.
-#include "flowblocks.h"
+#include <string.h>
 
-extern void *__fastcall Tuple__operator_new(unsigned size, int pool);
-extern void *__fastcall getmem(unsigned size, unsigned count);
-extern tagBLOCK *__fastcall GrAddNode(void *graph);
-extern void __fastcall PogoFgSplitBlock(tagBLOCK *a, tagBLOCK *b, Tuple *t);
-extern __declspec(thread) unsigned long tls_index;
-extern const void *BlockTupleVtable;
-extern void *memset(void *, int, unsigned);
+enum tagMEMPOOL { Heap = 0 };
+struct tagBLOCK;
 
-// @ 0x101068b0 open other: the build merges the two node-allocation paths and the cold Pogo hook is reached directly; the original keeps [ebp-8]/[ebp-4] and two separate allocation blocks
-tagBLOCK *__fastcall FgSplitBlock(tagFUNC *func, tagBLOCK *block, Tuple *at)
+class Tuple {
+    virtual int virtual_function_to_aid_debuggability();
+    static void *operator new(unsigned, tagMEMPOOL);
+public:
+    Tuple *next;
+    int opcode;
+    unsigned char kind;
+    char field_d[11];
+    Tuple *prev;
+    int field_1c;
+    unsigned short line;
+    char field_22[6];
+    tagBLOCK *block;
+    char field_2c[8];
+
+    Tuple(unsigned char k) : kind(k) {}
+    static Tuple *MakeBlock();
+};
+
+class BlockTuple : public Tuple {
+    virtual int virtual_function_to_aid_debuggability();
+public:
+    BlockTuple() : Tuple(0x19) {}
+};
+
+__forceinline Tuple *Tuple::MakeBlock()
 {
-    Tuple *marker = (Tuple *)Tuple__operator_new(0x34, 0);
-    if (!marker)
-        return nullptr;
-
-    marker->kind = 0x19;
-    marker->vtable = (void *)&BlockTupleVtable;
-    marker->field_22 = 0;
+    Tuple *marker = new (Heap) BlockTuple;
+    marker->line = 0;
     marker->opcode = 0x591;
-    void *after = *(void **)((char *)at + 0x18);
-    *(void **)((char *)marker + 0x18) = after;
-    *(void **)((char *)at + 0x18) = marker;
-    *(void **)((char *)marker + 4) = at;
-    *(void **)((char *)after + 4) = marker;
+    return marker;
+}
 
-    void *graph = *(void **)((char *)func + 8);
-    Tuple *listHead = *(Tuple **)((char *)block + 0x20);
-    Tuple *first = *(Tuple **)block;
+struct tagGRAPHNODE;
+struct tagBLOCK {
+    tagBLOCK *next;
+    tagBLOCK *prev;
+    char field_8[0x14];
+    Tuple *marker;
+    Tuple *last;
+    char field_24[0x94];
+    int number;
+    unsigned char profiled;
+    char field_bd;
+    short field_be;
+    short field_c0;
+};
 
-    tagBLOCK *split = nullptr;
-    if (!first) {
-        split = GrAddNode(graph);
-    } else if (*(tagBLOCK **)((char *)graph + 0x1c)) {
-        split = (tagBLOCK *)getmem(*(unsigned *)((char *)graph + 0x14), *(unsigned *)((char *)graph + 0x10));
-        *(Tuple **)split = first;
-        *(Tuple **)((char *)split + 4) = first->next;
-        if (first->next)
-            *(void **)(first->next) = split;
+struct tagGRAPH {
+    tagBLOCK *first;
+    char field_4[12];
+    unsigned pool;
+    unsigned nodeSize;
+    int field_18;
+    tagBLOCK *freeNodes;
+};
+
+struct tagFUNC {
+    char field_0[8];
+    tagGRAPH *graph;
+};
+
+extern __declspec(thread) int tls_1073c;
+char *getmem(unsigned, unsigned);
+tagGRAPHNODE *GrAddNode(tagGRAPH *);
+void PogoFgSplitBlock(tagBLOCK *, tagBLOCK *, Tuple *);
+
+// @ 0x101068b0 forced 0,1,3,4,6,7,8,10,12,13,14,16,19,5,15,11,2,9/17,18; frame align pad
+tagBLOCK *FgSplitBlock(tagFUNC *func, tagBLOCK *block, Tuple *at)
+{
+    Tuple *marker = Tuple::MakeBlock();
+    marker->prev = at->prev;
+    at->prev = marker;
+    marker->next = at;
+    marker->prev->next = marker;
+
+    Tuple *end = block->last;
+    tagGRAPH *graph = func->graph;
+    tagBLOCK *next = block->next;
+    tagBLOCK *split;
+    if (next) {
+        split = graph->freeNodes;
+        if (split) {
+            graph->freeNodes = split->next;
+            memset(split, 0, graph->nodeSize);
+        } else {
+            split = (tagBLOCK *)getmem(graph->pool, graph->nodeSize);
+        }
+
+        split->next = next;
+        split->prev = next->prev;
+        if (split->prev)
+            split->prev->next = split;
+        else
+            graph->first = split;
+        next->prev = split;
     } else {
-        split = (tagBLOCK *)getmem(*(unsigned *)((char *)graph + 0x14), *(unsigned *)((char *)graph + 0x10));
-        memset(split, 0, *(unsigned *)((char *)graph + 0x14));
-        *(Tuple **)split = first;
-        *(Tuple **)((char *)graph + 0x1c) = first;
+        split = (tagBLOCK *)GrAddNode(graph);
     }
-
-    *(Tuple **)((char *)split + 0x20) = listHead;
-    *(int *)((char *)split + 0x1c) = (int)marker;
-    *(int *)((char *)split + 0xb8) = -1;
-    *(short *)((char *)split + 0xbe) = 0;
-    *(short *)((char *)split + 0xc0) = -1;
-    *(void **)((char *)marker + 0x28) = split;
-
-    if (*(Tuple **)((char *)split + 4))
-        *(void **)(*(Tuple **)((char *)split + 4) + 0x20) = marker;
-
-    short f = *(short *)((char *)block + 0xbe);
-    *(short *)((char *)split + 0xbe) = f;
-    f = *(short *)((char *)block + 0xc0);
-    *(short *)((char *)split + 0xc0) = f;
-
-    extern __declspec(thread) int tls_1073c;
-    if (at->kind != 0x1a && tls_1073c == 2 && *(char *)((char *)block + 0xbc) != 0)
-        PogoFgSplitBlock(block, split, at);
+    split->last = end;
+    split->marker = marker;
+    split->number = -1;
+    split->field_be = 0;
+    split->field_c0 = -1;
+    marker->block = split;
+    if (split->prev)
+        split->prev->last = marker;
+    split->field_be = block->field_be;
+    split->field_c0 = block->field_c0;
+    if (at->kind == 0x1a)
+        at->block = split;
+    if (tls_1073c == 2 && block->profiled)
+        PogoFgSplitBlock(split, block, at);
     return split;
 }

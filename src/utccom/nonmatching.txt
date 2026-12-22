@@ -5,13 +5,13 @@
 100f5b70  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d26fc
 100f5e30  open  88% other: SEH table filter at 0x102d2615 has no public counterpart
 100f6f00  open  87% other: SEH table cannot pair the local filter with the cold filter at 0x102d2528
-100f7350  open  81% other: the SEH scope table has no public counterpart: the original's handler is sub_102d25b2, a function
+100f7350  open  87% other: the SEH scope table has no public counterpart: the original's handler is sub_102d25b2, a function
 100f73b0  open  86% other: SEH table cannot pair the local filter with the cold filter at 0x102d1ed0
-100f7460  open  82% other: the SEH scope table has no public counterpart: the original's handler is sub_102d2591, a function
+100f7460  open  88% other: the SEH scope table has no public counterpart: the original's handler is sub_102d2591, a function
 100f74a0  open  83% other: SEH table cannot pair the local filter with the cold filter at 0x102d217c
 100f81b0  open  81% other: the SEH scope table has no public counterpart: the original's handler is sub_102d25d3, a function
-101173f0  open  75% other: SEH filter at 0x102d26db is unpaired and the subtype branches share different output stores
-1011af90  open  78% frame: the original stores a lock pointer and held flag; a scoped guard prevents Find from inlining, and the SEH filter at 0x102d2815 is unpaired
+101173f0  open  81% other: SEH filter at 0x102d26db is unpaired and the subtype branches share different output stores
+1011af90  open  87% other: the guard's unwind filter at 0x102d2815 is unpaired, and the named scope table and cold ExitPass branch layout cannot be reproduced
 1011e200  open  81% other: the SEH scope table has no public counterpart: the original's handler is sub_102d2570, a function
 1011e380  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d1eaf
 10187cc0  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d2699

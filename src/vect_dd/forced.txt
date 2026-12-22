@@ -27,6 +27,7 @@ vect_dd/graph.cpp  ?DD_DiscoverLoopSCCs@DataDependence@@CIXHPAVTuple@@PAH1QAPAUt
 vect_dd/loops.cpp  ?DD_PushStmtIntoContainingSCC@DataDependence@@CIXPAUtagBLOCK@@PAUtagDD_SCC@@@Z  10191350  0,2,1; shrinkwrap off
 vect_dd/coefficient_nodes.cpp  ?DD_GetCoefficientNodeDoubleIV@DataDependence@@CIPAUCoefficient@@PAVTuple@@0PAU2@PAHPAPAUSubscript@@@Z  101a0fb0  0,2,5,6,3,4/1; frame align pad; conv ?DD_CreateNPushCoeff@DataDependence@@CIPAUCoefficient@@PAUSubscript@@PAVTuple@@@Z dead=1
 vect_dd/array_stride.cpp  ?DD_PossiblyConvertPointerToArray@DataDependence@@CIXPAVTuple@@0PAUtagBLOCK@@01@Z  101a0ff0  0,1,2,11,3,4,10,5,6,7,8,13,12,14,15,9; reg mem edi; reg def ebx; reg header ecx; reg phi esi; prio stride last; reg t191 eax; speed off
+vect_dd/strides.cpp  ?DD_StrictSecondaryStrideFromPhi@DataDependence@@CIPAVTuple@@PAV2@@Z  101a1090  0,12,1,2,3,4,5,6,7,10,8,9,11,13,14
 vect_dd/coefficient_nodes.cpp  ?DD_GetCoefficientNode@DataDependence@@CIPAUCoefficient@@PAVTuple@@0PAU2@PAHPAPAUSubscript@@@Z  101a1150  0,2,4,7,8,9,5,6,3/1; frame align pad; conv ?DD_CreateNPushCoeff@DataDependence@@CIPAUCoefficient@@PAUSubscript@@PAVTuple@@@Z dead=1
 vect_dd/loops.cpp  ?DD_CreateNPushCoeff@DataDependence@@CIPAUCoefficient@@PAUSubscript@@PAVTuple@@@Z  101a11a0  0,2,1; frame align pad
 vect_dd/subscriptnotcanonical.cpp  ?DD_SubscriptNotCanonical@DataDependence@@CI_NPAUSubscript@@@Z  101a4520  0,1,8,9,10,11,13,14,2,3,4,5,6,7,12

@@ -1,7 +1,10 @@
 // IEEE semantics of a call.
 #include "fleet/tuple_s045.h"
 
-extern int g_103e5f30;              // CGnodes
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+struct tagCALLGRAPHNODE;
+extern AccessControlled<tagCALLGRAPHNODE *, ValidateNoWorkerWrite> CGnodes;
 extern __declspec(thread) int tls_dd00;
 
 #pragma pack(push, 1)
@@ -23,17 +26,16 @@ struct tagSYMBOL {
 };
 #pragma pack(pop)
 
-// @ 0x101e7350 open other: two codegen choices differ -- the original uses `lea ecx,[ecx+0x50]` to reach the BottomUpInformation member while this compiler uses `add ecx,0x50`, and it emits two separate return blocks (`xor eax,eax; ret` and `xor eax,eax; inc eax; ret`) while this compiler merges them into `sete cl; mov eax,ecx`. No /O or ltcg setting changed either.
+// @ 0x101e7350 exact
 int __fastcall Tuple::CallHasIEEE(Tuple *t)
 {
-    if (g_103e5f30 == 0 || tls_dd00 != 0)
-        return 1;
-    tagSYMBOL *sym = Tuple::GetCallFeSym(t);
-    if (!sym || sym->field_34 != 4)
-        return 1;
-    if (!(sym->field_3b & 0x8000))
-        return 1;
-    if (sym->field_58->bui.get_hasNoIEEE())
-        return 0;
+    if (CGnodes.value && !tls_dd00) {
+        tagSYMBOL *sym = Tuple::GetCallFeSym(t);
+        if (sym && sym->field_34 == 4 && (sym->field_3b & 0x8000)) {
+            CallGraphNodeData *node = sym->field_58;
+            if (node->bui.get_hasNoIEEE())
+                return 0;
+        }
+    }
     return 1;
 }

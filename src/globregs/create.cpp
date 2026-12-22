@@ -1,107 +1,146 @@
+// build: ltcg
 // Creating the global registers: rebuild the per-symbol data and the lists of new globals.
+#include <stddef.h>
+
+struct tagBV {
+    void *head;                                 // 0x00
+    signed char pool;                           // 0x04
+};
+
 struct tagSYM;
-struct tagBV;
 
-struct tagTHREADSTATE {
-    char pad_0[0xdf00];
-    void *regSets[0x32];                        // 0xdf00: a bit vector per register class
-    char pad_e098[0xe098 - 0xdf64];
-    void *regList[0x32];                        // 0xe098: the list of globals by register
-    char pad_e198[0x1073c - 0xe198];
-    int field_1073c;                            // 0x1073c
-    char pad_10740[0x11534 - 0x10740];
-    void *field_11534;                          // 0x11534
-};
-extern __declspec(thread) int tls_index;
-extern __declspec(thread) tagTHREADSTATE tls_0;
-
-extern int RegClass[];
-void __fastcall ColRemoveGlobregFromHashTable(void *sym);
-void __fastcall SbvClrBit(tagBV *bv, unsigned long bit);
-tagSYM *__fastcall GrgNewGlobreg(tagSYM *sym, tagSYM *dummy);
-unsigned __fastcall SbvNext(tagBV *bv);
-void __fastcall SbvFreeList(tagBV *bv);
-
-struct GlobregInfo {
-    char pad_0[0x38];
-    void *sym;                                  // 0x38
-};
-
-struct SymInfo {
-    char pad_0[8];
-    int kind;                                   // 0x08
-    void *field_c;                              // 0x0c
-    char pad_10[4];
-    int field_14;                               // 0x14
-    char pad_18[8];
-    void *field_20;                             // 0x20
-};
-
-struct Sym {
-    char pad_0[4];
-    Sym *next;                                  // 0x04
-    SymInfo *info;                              // 0x08
-};
-
-struct GlobregRecord {
+struct SymGrInfo {
     char pad_0[0xc];
-    void *next;                                 // 0x0c
-    char pad_10[0x28];
-    tagSYM *sym;                                // 0x38
+    tagSYM *globreg;                            // 0x0c
+    int field_10;
+    int field_14;                               // 0x14
 };
 
-struct GlobregList {
+struct LifetimeNode {
+    LifetimeNode *next;                         // 0x00
+    tagBV *bv;                                  // 0x04
+};
+
+struct SymCandInfo {
+    char pad_0[0xc];
+    LifetimeNode *lifetimes;                    // 0x0c
+};
+
+struct tagSYM {
     void *field_0;
-    void *field_4;                              // the end of the array
-    GlobregRecord *first;                       // 0x10
+    unsigned *typePtr;                          // 0x04
+    unsigned char kind;                         // 0x08
+    char pad_9[0x17];
+    unsigned long bit;                          // 0x20
+    char pad_24[0x14];
+    void *info;                                 // 0x38
+    char pad_3c[0x28];                          // sizeof(tagSYM) == 0x64
 };
 
-// @ 0x100e18c0 open regalloc: the original walks the register arrays in eax and keeps the current symbol in ebx, spilling the table cursor; this build uses esi for the cursor and reloads the symbol
+struct ImmedHashNode {
+    ImmedHashNode *next;                        // 0x00
+    tagSYM *sym;                                // 0x04
+};
+
+struct SymChunk {
+    SymChunk *next;                             // 0x00
+    tagSYM *end;                                // 0x04
+    int field_8;
+    // tagSYM entries follow at +0x0c
+};
+
+struct SymTable {
+    char pad_0[0x10];
+    SymChunk *head;                             // 0x10
+};
+
+struct CreateThreadState {
+    char pad_8[0x5c8 - 8];
+    tagBV *bvFreeLists[16];                     // 0x5c8
+    char pad_608[0xdf00 - 0x608];
+    tagBV *regSets[8];                          // 0xdf00
+    char pad_df20[0xdfa0 - 0xdf20];
+    ImmedHashNode *immedHash[64];               // 0xdfa0 .. 0xe09c (offset 0xdf98 in tls_8)
+    char pad_e0a0[0x1073c - 0xe0a0];
+    int pogoMode;                               // 0x1073c
+    char pad_10740[0x11534 - 0x10740];
+    SymTable *symTable;                         // 0x11534
+};
+
+struct FullThreadBlock {
+    char pad_0[8];
+    CreateThreadState state;
+};
+__declspec(thread) FullThreadBlock tls_block;
+
+extern const int RegClass[];
+void __fastcall ColRemoveGlobregFromHashTable(tagSYM *sym, int flag);
+void __fastcall SbvClrBit(tagBV *bv, unsigned long bit);
+tagSYM *__fastcall GrgNewGlobreg(tagSYM *sym);
+unsigned long __fastcall SbvNext(tagBV *bv);
+
+// Stand-in for bitvect.obj's SbvFreeList (0x100d7150): under /LTCG c2 sees that it preserves ecx (bv) while
+// clobbering eax and edx.
+extern volatile int g_sbv_eax;
+extern volatile int g_sbv_edx;
+__declspec(noinline) void __fastcall SbvFreeList(tagBV *bv)
+{
+    if (bv->head) {
+        g_sbv_edx = g_sbv_eax / g_sbv_edx;
+        bv->head = 0;
+    }
+}
+
+static __forceinline void BvFreePbvInline(tagBV *bv)
+{
+    if (bv) {
+        SbvFreeList(bv);
+        int pool = bv->pool;
+        bv->head = tls_block.state.bvFreeLists[pool];
+        tls_block.state.bvFreeLists[pool] = bv;
+    }
+}
+
+// @ 0x100e18c0 forced 0,1,8,9,2,4,5,6,7,25,26,27,10,24,11,23,12,13,14,15,16,17,18,19,20,21,22/3
 void __fastcall CreateGlobregs(tagSYM **result)
 {
-    tagTHREADSTATE *ts = &tls_0;
-
-    // Discard the old global registers, one per register array entry.
-    for (int i = 0xdf98; i < 0xe098; i += 8) {
-        Sym *sym = *(Sym **)((char *)ts + i + 8);
-        while (sym) {
-            if (ts->field_1073c != 2 || *(unsigned char *)((char *)sym + 8) == 0xd) {
-                SymInfo *info = *(SymInfo **)((char *)sym + 4);
-                if (info->field_14 < 1) {
-                    void *reg = info->field_c;
-                    int index = (*(int **)reg)[0] >> 12 & 0x1f;
-                    ColRemoveGlobregFromHashTable(reg);
-                    SbvClrBit((tagBV *)((char *)ts + RegClass[index] * 4 + 0xdf00),
-                              *(unsigned long *)((char *)reg + 0x20));
-                    sym = sym->next;
-                    continue;
-                }
+    char *state = (char *)&tls_block.state;
+    for (unsigned off = offsetof(CreateThreadState, immedHash);
+         off < offsetof(CreateThreadState, immedHash) + sizeof(tls_block.state.immedHash);
+         off += sizeof(ImmedHashNode *)) {
+        for (ImmedHashNode *node = *(ImmedHashNode **)(state + off); node; node = node->next) {
+            tagSYM *sym = node->sym;
+            if (tls_block.state.pogoMode == 2 && sym->kind != 0xd)
+                continue;
+            SymGrInfo *grInfo = (SymGrInfo *)sym->info;
+            if (grInfo->field_14 < 1) {
+                tagSYM *glob = grInfo->globreg;
+                int cls = RegClass[(*glob->typePtr >> 12) & 0x1f];
+                grInfo->globreg = 0;
+                ColRemoveGlobregFromHashTable(glob, 0);
+                SbvClrBit(tls_block.state.regSets[cls], glob->bit);
             }
-            sym = sym->next;
         }
     }
 
-    GlobregList *list = (GlobregList *)ts->field_11534;
-    GlobregRecord *rec = list->first;
-    while (rec) {
-        GlobregRecord *end = (GlobregRecord *)((char *)rec + 0x64);
-        while (rec != end) {
-            tagSYM *sym = rec->sym;
-            if (sym && *(void **)((char *)sym + 0xc)) {
-                tagSYM *glob = GrgNewGlobreg(sym, *(tagSYM **)((char *)ts + 0xdf34));
-                tagBV *bv = *(tagBV **)((char *)((GlobregInfo *)sym + 1) + 4);
-                unsigned bit = SbvNext(bv);
-                while (bit != (unsigned)-1) {
+    for (SymChunk *chunk = tls_block.state.symTable->head; chunk; chunk = chunk->next) {
+        for (tagSYM *sym = (tagSYM *)((char *)chunk + 0xc); sym < chunk->end; sym = (tagSYM *)((char *)sym + 0x64)) {
+            if (sym->kind == 0x10)
+                continue;
+            SymCandInfo *cand = (SymCandInfo *)sym->info;
+            if (!cand)
+                continue;
+            for (LifetimeNode *life = cand->lifetimes; life; life = life->next) {
+                tagSYM *glob = GrgNewGlobreg(sym);
+                for (unsigned long bit = SbvNext(life->bv); bit != (unsigned long)-1; bit = SbvNext(0))
                     result[bit] = glob;
-                    bit = SbvNext(bv);
-                }
-                void *head = *(void **)((char *)bv + 4);
-                if (head) {
-                    SbvFreeList((tagBV *)head);
-                }
+                BvFreePbvInline(life->bv);
             }
-            rec = (GlobregRecord *)((char *)rec + 0x64);
         }
-        break;
     }
+}
+
+__declspec(noinline) int CreateGlobregsTailSep(int x)
+{
+    return x + 1;
 }

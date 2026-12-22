@@ -1,5 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101029b0  open  94% layout: c2 duplicates the literal test at the loop backedge and shares the first two kind masks.
+101029b0  open  96% layout: with counts entry=1000 bi@1.0=0:0:0 bi@29.0=0:0:0 bi@61.0=0:0:0 fill, speed off and headmerge L8#1 off the loops stay top-tested and every instruction of the entry and of the first two masks stands as in the original; what is left: under that profile c2 folds the null test of at on the path that found the destination and sends the label exit straight to the return, where the original shares one block with a redundant `test edx, edx`; the plain build rotates the loops, copies the literal test to the back edge and pads the frame
 101ebe70  open  other: emits 4701/4703 with a BV and a symbol table, not byte-exact
 101ebf70  open  other: recursive use search with nesting depth, not byte-exact
 101ec340  open  other: finds multiple uses of a symbol, not byte-exact
@@ -7,4 +7,3 @@
 101ec6b0  open  other: fixes up return and jump labels, not byte-exact
 101ec810  open  other: injects a return of 0, not byte-exact
 101eca20  open  regalloc: the original keeps the constant 1 in edx and bits in ecx; this compiler uses eax for both
-101ecb80  open  91% frame: the compiler sinks push esi/edi and puts the TupleType argument in a dead arg slot

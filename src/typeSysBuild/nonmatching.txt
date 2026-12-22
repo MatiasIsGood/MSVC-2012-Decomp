@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10134bd0  open  88% frame: lower_bound uses its own return slot instead of sharing the comparison iterator at -4
+10134bd0  open  90% regalloc: map in esi instead of edi; key/mod reloaded from the frame; loop-condition block duplicated
 101350a0  open  89% frame: AddEllipsisParameter dead=0 and layout 0,1,2,11,3,6,7,9,10,12,13,14,4,5,8 leave only the ebp frame and spare word; frame align pad also moves the esi save to entry
 10135110  open  85% regalloc: LTCG with AddEllipsisParameter visible spills this as expected but loses the L2Symtab end relocation
 1013b180  open  97% regalloc: builder in esi instead of edi and the iterator save is delayed past the null check
 101b3f10  open  86% frame: layout 0,2,3,4/1 and frame align pad recover the locals but not the argument order (age at +8, signature at +0xc) or the separate cold return
-101b3fa0  open  other: the build turns the memcmp result into a boolean with neg/sbb/inc rather than test/sete

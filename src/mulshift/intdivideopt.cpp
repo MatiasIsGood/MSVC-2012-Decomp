@@ -18,11 +18,11 @@ inline int Abs(int v)
 }
 
 // The rewrite needs a divisor that is not zero and not a power of two.
-// @ 0x101583c0 open 72% schedule: the original's two negations are cold blocks after the returns, reached by js with the common case falling through, and its zero test is a signed jle; no force of this build places them so
+// @ 0x101583c0 open 82% schedule: two separate zero tests keep the divisor pointer in ecx and reach the shared xor/inc/ret like the original; its two negations are still cold blocks after the returns (js, common case falling through) and its zero test is a signed jle, which this build inlines and booleanises; forcing counts on the branch sites gives the cold negs but not the exact bytes
 int __fastcall MsIntDivideOptimization(Tuple *t)
 {
     Tuple *d = t->src->next;
-    if ((d->low | d->high) == 0)
+    if (d->low == 0 && d->high == 0)
         return 0;
     int v = d->low;
     if (Abs(v) == 0)

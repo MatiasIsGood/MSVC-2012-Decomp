@@ -96,7 +96,7 @@ public:
     void OptimizeLifetimes(tagFUNC *);
 };
 
-// @ 0x1004e8f0 open frame: the tree constructor takes the address of an empty allocator; the original only reserves its argument slot
+// @ 0x1004e8f0 forced conv ??0?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@$$CBHPAURefLifetimeInfo@@@std@@V?$UTCPoolAllocator@$07U?$pair@HPAURefLifetimeInfo@@@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$07U?$pair@HPAURefLifetimeInfo@@@std@@@@@Z dead=1
 RefCounting::RefCounting() : field_8(false), lifetimeCount(0), field_10(false)
 {
 }

@@ -1,57 +1,56 @@
-// Using a tail node of the fg DAG: consume its edge chain.
+// Remove incoming edges and append newly exposed tails to the ready list.
 struct tagDAGNODE;
+struct tagGRAPH;
 struct tagFGDAGGRAPH {
-    char pad[8];
-    tagDAGNODE *field_8;        // +8
-    tagDAGNODE *field_c;        // +0xc
+    char pad_0[8];
+    tagDAGNODE *first;
+    tagDAGNODE *last;
 };
-struct tagGRAPH {};
-struct tagGRAPHEDGE;
+struct tagGRAPHEDGE {
+    int field_0;
+    tagGRAPHEDGE *next;
+    tagDAGNODE *from;
+    tagDAGNODE *to;
+};
 struct tagDAGNODE {
-    char pad0[4];
-    tagDAGNODE *field_4;        // +4
-    tagDAGNODE *field_8;        // +8
-    tagDAGNODE *field_c;        // +0xc
-    tagDAGNODE *field_10;       // +0x10
-    tagDAGNODE *field_14;       // +0x14
-    char pad18[4];
-    int field_1c;               // +0x1c
-    char pad20[4];
-    unsigned short field_24;    // +0x24
-    unsigned short field_26;    // +0x26
+    char pad_0[8];
+    tagGRAPHEDGE *edges;
+    char pad_c[4];
+    tagDAGNODE *next;
+    tagDAGNODE *prev;
+    char pad_18[4];
+    class Tuple *atom;
+    char pad_20[4];
+    unsigned short incoming;
+    unsigned short outgoing;
 };
-
 void __fastcall GrDeleteEdge(tagGRAPH *, tagGRAPHEDGE *);
-void __fastcall FgDagUseTailNode(tagFGDAGGRAPH *, tagDAGNODE *);
 
-// @ 0x100b7150 open regalloc: the full body is here; the build clears eax for the zero tested against a->field_26/field_1c where the original clears ecx, so the rest of the instructions match but the bytes do not
+// @ 0x100b7150 forced 0,1,2,3,5,6,8,9,10,11,7,4
 void __fastcall FgDagUseTailNode(tagFGDAGGRAPH *graph, tagDAGNODE *node)
 {
-    tagDAGNODE *t = node->field_8;
-    if (!t)
-        return;
-    do {
-        tagDAGNODE *a = t->field_8;
-        tagDAGNODE *b = t->field_4;
-        tagDAGNODE *s = t->field_c;
-        a->field_26 += 0xffff;
-        t->field_c->field_24 += 0xffff;
-        GrDeleteEdge((tagGRAPH *)graph, (tagGRAPHEDGE *)t);
-        int zero = 0;
-        tagDAGNODE *null = 0;
-        if (a->field_26 == zero) {
-            if (a->field_1c == zero) {
-                FgDagUseTailNode(graph, a);
-            } else if (graph->field_8 == null) {
-                a->field_14 = null;
-                graph->field_8 = a;
-                a->field_10 = null;
-                graph->field_c = a;
+    tagGRAPHEDGE *edge = node->edges;
+    while (edge) {
+        tagDAGNODE *from = edge->from;
+        tagGRAPHEDGE *next = edge->next;
+        --from->outgoing;
+        --edge->to->incoming;
+        GrDeleteEdge((tagGRAPH *)graph, edge);
+        if (!from->outgoing) {
+            if (!from->atom) {
+                FgDagUseTailNode(graph, from);
             } else {
-                graph->field_c->field_10 = a;
-                a->field_14 = graph->field_c;
+                if (!graph->first) {
+                    from->prev = 0;
+                    graph->first = from;
+                } else {
+                    graph->last->next = from;
+                    from->prev = graph->last;
+                }
+                from->next = 0;
+                graph->last = from;
             }
         }
-        t = b;
-    } while (t);
+        edge = next;
+    }
 }

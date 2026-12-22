@@ -1,37 +1,26 @@
 // Scratch integer-register allocation for peephole rewrites.
-class TupleType { public: unsigned bits; };
+#include "tuple.h"
 
-class Tuple {
-public:
-    void *vtable;                   // 0x00
-    Tuple *next;                    // 0x04
-    unsigned opcode;                // 0x08
-    unsigned char kind;             // 0x0c
-    char pad[0x17];                 // 0x0d..0x23
-    void *field_24;                 // 0x24
-    void *field_28;                 // 0x28
-    static Tuple *__fastcall MakePhysReg(unsigned long, TupleType);
-    static void __fastcall Free(Tuple *);
+struct tagSYM {
+    char pad_0[0x64];
 };
-
 struct ThreadState {
-    char pad[0x113f4];
-    void *state;
+    char pad_8[0x113f4 - 8];
+    tagSYM *physical;
 };
-
-extern __declspec(thread) ThreadState tls_0;
+extern __declspec(thread) ThreadState tls_8;
 extern TupleType g_103fa2dc;
 
 int __fastcall PpSsaOperandTupleIsLive(Tuple *, Tuple *);
 
-// @ 0x100e7220 open regalloc: the original keeps the argument in ebx, the new tuple in esi and the probe offset in edi, and stores MakePhysReg's TupleType through a pushed scratch slot
+// @ 0x100e7220 forced 0,1,2,3,5,4
 Tuple *__fastcall PpSsaAllocateTmpIntReg(Tuple *t)
 {
     Tuple *r = Tuple::MakePhysReg(1, g_103fa2dc);
-    for (unsigned off = 0x64; off <= 0x640; off += 0x64) {
-        void *p = (char *)tls_0.state + off;
-        r->field_24 = p;
-        r->field_28 = p;
+    for (unsigned i = 1; i <= 16; ++i) {
+        tagSYM *p = &tls_8.physical[i];
+        r->sym = p;
+        r->reg = p;
         if (!PpSsaOperandTupleIsLive(t, r))
             return r;
     }

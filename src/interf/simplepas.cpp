@@ -4,29 +4,30 @@
 extern __declspec(thread) int tls_index;
 extern __declspec(thread) unsigned tls_ec48;
 struct PasWord { unsigned lo, hi; };
+struct tagPAS { tagPAS *next; tagSYM *sym; };
 extern __declspec(thread) PasWord *tls_ec1c;
-extern __declspec(thread) tagSYM **tls_ebf4;
-extern __declspec(thread) void **tls_ebf0;
+extern __declspec(thread) tagBV **tls_ebf4;
+extern __declspec(thread) tagPAS **tls_ebf0;
 
-unsigned ItfIsAggregatePasIndex(unsigned pas);
-unsigned FbvCount(void *bv);
+int __fastcall ItfIsAggregatePasIndex(unsigned pas);
+unsigned long FbvCount(tagBV *bv);
 
-// @ 0x10179f00 open other: register and cold-block choices around the aggregate and leaf tests
-tagSYM *__fastcall ItfSimplePasIndex(unsigned index)
+// @ 0x10179f00 forced 0,1,2,3,4,5,6,8,9,7
+tagSYM *__fastcall ItfSimplePasIndex(unsigned pas)
 {
-    if (index < tls_ec48)
-        return 0;
-    unsigned slot = (index - tls_ec48) * 2;
-    unsigned pas = tls_ec1c[slot].lo;
+    // The remap path reads the PAS limit again for the subtraction.
+    if (pas >= *(volatile unsigned *)&tls_ec48)
+        pas = tls_ec1c[(pas - tls_ec48) * 2].lo;
     if (ItfIsAggregatePasIndex(pas))
         return 0;
-    if (!tls_ebf4[pas])
+    tagBV *bv = tls_ebf4[pas];
+    if (!bv)
         return 0;
-    void *obj = tls_ebf0[pas];
-    if (!obj || *(int *)obj != 0)
+    tagPAS *entry = tls_ebf0[pas];
+    if (!entry || entry->next)
         return 0;
-    tagSYM *leaf = *(tagSYM **)((char *)obj + 4);
+    tagSYM *leaf = entry->sym;
     if (leaf->byte_8 != 0xc)
-        return FbvCount(0) == 1 ? leaf : 0;
+        return FbvCount(bv) == 1 ? leaf : 0;
     return 0;
 }

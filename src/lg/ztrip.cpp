@@ -141,7 +141,13 @@ static __forceinline int IsUncondBranch(Tuple *t)
     if (t->field_3c != 0 || t->opcode == 0x54d)
         return 0;
     unsigned op = t->opcode;
-    return op <= 0x5bb || op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af;
+    if (op <= 0x5bb)
+        return 1;
+    if (op >= 0x71d)
+        return 1;
+    if (op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af)
+        return 1;
+    return 0;
 }
 
 static __forceinline Tuple *BranchLabel(Tuple *branch)
@@ -153,7 +159,7 @@ static __forceinline Tuple *BranchLabel(Tuple *branch)
 // the tail (inverted, back to the head) and leave the original above the loop as the zero-trip guard. With
 // instrumentation (profile flag 1) the test is only probed; with a profile (2) a branch whose recorded status is
 // live keeps its place.
-// @ 0x100496c0 open 91% other: written from the disassembly, every call and test in the original's order; 1537 bytes against the original's 1225 plus 475 in its cold area, so prove_layout cannot place it yet (the profile-only paths are inline here)
+// @ 0x100496c0 open 94% other: written from the disassembly, every call and test in the original's order; spelling IsUncondBranch as separate early-return range checks (op <= 0x5bb, op >= 0x71d, then the four exceptions) stops c2 merging the two bounds into one lea/cmp 0x160 range and lifts 91% to 94%; 1547 bytes against the original's 1225 plus 475 in its cold area, so prove_layout cannot place it yet (the profile-only paths are inline here)
 int __fastcall LgZtripTest1(tagLOOP *loop, tagFUNC *func)
 {
     if (!loop)

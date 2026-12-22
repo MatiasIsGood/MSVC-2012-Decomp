@@ -54,12 +54,16 @@ T *HeapAllocate(A &&a, B &&b)
 template ThreadPool::Thread *HeapAllocate<ThreadPool::Thread, ThreadPool *const, unsigned &>(
     ThreadPool *const &&, unsigned &);
 
-// @ 0x100f2960 open frame: the build uses a 12-byte frame and a separate temporary for push_back; the original reserves 16 bytes and reuses the argument slot
+// @ 0x100f2960 forced 0,6,1,2,3,4,5; frame align pad
 void ThreadPool::SetThreadCount(unsigned requested)
 {
     if (requested <= count)
         return;
-    for (unsigned i = count; i < requested; ++i)
-        threads.push_back(HeapAllocate<Thread>(this, i));
+    unsigned idx = count;
+    for (unsigned i = count; i < requested; ) {
+        Thread *t = HeapAllocate<Thread>(this, idx);
+        threads.push_back(t + 0);
+        idx = ++i;
+    }
     count = requested;
 }

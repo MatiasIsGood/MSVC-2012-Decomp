@@ -121,6 +121,35 @@ shows it.
   does not call the function a layout one and `prove_layout.py` will not start on it. Give it the order instead,
   `--force 'layout:0,1,3,2' --record`: the forced build is byte-exact and that is what the marker says.
 
+* A kind test that the original does as `shl eax, cl / and eax, 6 / je` and ours as `test al, 6`: the compiler turns the
+  `and` into a `test` when the mask is all the expression gives. An inline helper that keeps the mask in a local and
+  returns it by value keeps the `and` (`int mask = (1 << kind) & 6; if (!mask) return 0; return mask;`); a helper with a
+  single `return`, or the expression in place, does not. `Tuple::CmpInstrsRename` (0x101e73a0, where this was found),
+  `OptRenameTmpRegs` (0x101aecf0), `Tuple::AppendMemRefReg` (0x10141b20, both masks), `Tuple::UnlinkDst` (0x100b8ab0) and
+  `Tuple::UnlinkSrc` (0x100b8590; in both the leaf test only, their memref test is a `test` in the original and stays
+  one). Measured: in c2.dll 540 such tests after a `shl` keep the `and` and 376 are a `test`, with the same instructions
+  around them, so read the original for each test. The helper does one more thing: a function that had no frame gets the
+  `ebp` frame with one unused word that such originals often have (`push ebp / mov ebp, esp / push ecx`, `leave`), the
+  mask being a variable now. `SduTreeRoot` (0x10061010) and `LoMdHasDstInPos` (0x1019cbe0) had no frame before it. So
+  when an original has that frame and a kind test with an `and`, write the test this way first.
+
+* Two kind masks where the original shifts twice from one seed (`mov eax, edx / shl eax, cl / and eax, 0xffe`, then
+  `shl edx, cl / test dl, 0x60`) and ours shifts once (`shl edx, cl / mov eax, edx`): the source is right; every shape
+  of the two tests merges the shifts, and forcing proves that the merge is one CSE decision. `--force 'flowlog:'` lists
+  the `cse` sites; turn them off one at a time until the build is a layout one (`cse L5#6 off; cse L5#5 off` in
+  `Tuple::InsertAfterLeaf`, 0x1004cd20; `cse L12#4 off; cse L12#5 off` in `Tuple::UnlinkDst`, 0x100b8ab0, and
+  `Tuple::UnlinkSrc`, 0x100b8590): the first gives the second shift, the second the seed's register.
+
+* `while (list) { ...; list = list->next; }`: step by reloading (`list = list->next`), not through the local that the
+  body tested (`next = list->next; ...; list = next`). With the local the compiler knows the new `list` is not null
+  and drops the test at the loop bottom (a `jmp` back); the original keeps `test / jne` there
+  (`Tuple::GetListTailBeforeAuxiliaries`, 0x10178980; `HshMarkFreeSyms`, 0x101852b0).
+
+* One field compared with two constants, each time in memory (`cmp dword ptr [ecx+8], 0x50d / jne`, later
+  `cmp dword ptr [ecx+8], 0x524`): two `if` statements. Written `if (f == 0x50d || f == 0x524)` the field is loaded
+  into a register once and compared twice from there (`MscDestructorForSym`, 0x10193300). `PogoInlineBadRmdrBlock`
+  (0x1020f770) and `Tuple::FindAnAdjacentLabel` (0x101e7490) are exact with this shape.
+
 ## Names and types
 
 The check compares mangled names, so a callee declared with other types is a different function.
@@ -154,11 +183,16 @@ The check compares mangled names, so a callee declared with other types is a dif
   gives the `movzx / or`, `pool = 9` the byte store, `tls_5c8[bv->pool]` the `movsx` in the free
   (`LgoEvaluateZero`).
 * The same register number compared four times in memory (`cmp dword ptr [eax+0x20], 0x70`, then `0x7f`, `0x90`,
-  `0x15f`) where ours loads it once (`mov eax, [eax+0x20] / cmp eax, 0x70 ...`): not a source difference. The
-  temporary that holds the member was not given a register, and c2 reads the member again at each use. Forcing
-  `spill:tN` on that temporary gives the original's four compares (`LgoEvaluateZero`, 41 places). A `volatile` member
-  gives the same bytes, but the original is not volatile: in its hot blocks the profile has put the `<= 0x7f` test
-  before the `>= 0x70` one, which a compiler may not do with volatile reads.
+  `0x15f`) where ours loads it once (`mov eax, [eax+0x20] / cmp eax, 0x70 ...`): the register allocator puts a load back
+  into its uses when that costs no more than a register, and the cost depends on size or speed.
+  - Built for size (the default here), write the test as two `__forceinline` helpers that take the register symbol (or a
+    `const unsigned &` to the number), one per range: `IsXmmReg(x->sym) || IsWideReg(x->sym)`. One `&&` / `||`
+    expression, or helpers that take the number by value, load it once (`LgoMakeFullRegMov`, 0x101a7da0).
+    `LgoEvaluateUpperBits` (0x1021e6e0), which has no cold part, has the four compares in the original too.
+  - Built for speed (`/O2`, or `speed` forced) the same source loads it once. There, forcing `spill:tN` on the temporary
+    gives the four compares (`LgoEvaluateZero`, 41 places). A `volatile` member gives them too, but the original is not
+    volatile: in its hot blocks the profile has put the `<= 0x7f` test before the `>= 0x70` one, which a compiler may
+    not do with volatile reads.
 
 ## The frame
 

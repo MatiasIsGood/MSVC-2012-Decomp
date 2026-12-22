@@ -1,31 +1,31 @@
 // Whether the label at the head of a block has a fall-through predecessor.
 #include "tuple.h"
 
-int __fastcall HasBranchLabel(Tuple *);
-
-// @ 0x1017d6d0 open layout: 60 bytes of the original are in a cold piece; the branch-opcode tests are rearranged there
-unsigned char __fastcall FgLabelHasFallThrough(Tuple *label)
-{
-    Tuple *p = Tuple::FindPrevLabelOrInstr(label);
-    if (!p)
-        return 0;
-    unsigned char kind = p->kind;
-    if (kind == 0xf)
-        return 1;
-    if (kind != 0x11 || p->field_3c != 0)
-        return 0;
-    unsigned op = p->opcode;
-    if (op == 0x54d)
-        return 0;
-    if (op > 0x5bb && op < 0x71d && op != 0x627 && op != 0x63f
-        && op != 0x6ae && op != 0x6af)
-        return 0;
-    if (p->flags & 8)
-        return 1;
-    if (!HasBranchLabel(p))
-        return 1;
 #pragma pack(push, 1)
-    struct BranchInfo { char pad[0x37]; Tuple *target; };
+struct BranchInfo { char pad[0x37]; Tuple *target; };
 #pragma pack(pop)
-    return ((BranchInfo *)p->src->sym)->target != label;
+
+static __forceinline bool IsBranchOpcode(unsigned op)
+{
+    return op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af;
+}
+
+// @ 0x1017d6d0 forced 0,1,3,4,5,6,12,13,14,2,16,15/7,8,9,10,11
+unsigned char FgLabelHasFallThrough(Tuple *label)
+{
+    Tuple *prev = Tuple::FindPrevLabelOrInstr(label);
+    if (prev) {
+        if (prev->kind == 0xf)
+            return 0;
+        if (prev->kind == 0x11 && !prev->field_3c) {
+            unsigned op = prev->opcode;
+            if (op != 0x54d && (op <= 0x5bb || IsBranchOpcode(op))) {
+                if ((prev->flags & 8) || !Tuple::HasBranchLabel(prev))
+                    return 0;
+                if (((BranchInfo *)prev->src->sym)->target != label)
+                    return 0;
+            }
+        }
+    }
+    return 1;
 }

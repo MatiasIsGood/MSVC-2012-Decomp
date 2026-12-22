@@ -1,7 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100fb190  open  71% frame: no spare stack word and the file mapping path reloads the embedded map address
 1018e7b0  open  82% regalloc: ebx holds the lookup result instead of the resolved mask; sign test replaces test ebx, edx
 101b14e0  open  100% regalloc: after forcing block order the null checks use opposite registers and test the stored signature first
-101d7160  open  regalloc: cs2 goes in ecx (hoisted above the store of cs) and the native-branch temporaries use eax; the original swaps those choices.
 101d73f0  open  other: the switch over TypeInfo uses a jump table whose cases and the text of the ~30 format strings in read-only data are needed; the outline below is the part that is known from the disassembly.
 101d78a0  open  regalloc: the deltas and reloaded module pointer are assigned to different registers and stack slots; cl 17 spills one less local than the original.

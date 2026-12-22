@@ -12,13 +12,18 @@ unsigned CleanSsaBaseSet(unsigned set)
     return set;
 }
 
-// @ 0x100804f0 open type: the build masks cl rather than ecx before the byte comparison; casting the tag also narrows the load
+// @ 0x100804f0 exact
 Tuple *PpSsaFindDef(Tuple *use, Tuple **definition)
 {
     Tuple *def = use->udLink;
     *definition = def;
-    if (def && (def->field_14 & 3) == 2)
-        return def->udLink;
+    if (def) {
+        // The tag is read as a value: the assume keeps the full-width `and ecx, 3` before the byte compare.
+        int tag = def->field_14 & 3;
+        __assume(tag <= 3);
+        if ((unsigned char)tag == 2)
+            return def->udLink;
+    }
     return 0;
 }
 

@@ -79,7 +79,7 @@ struct tagTUPSTACK {
     Tuple *head, *tail;
 };
 
-// @ 0x101aca50 open 86% type: cold intrinsic comparison uses a memory operand rather than zero-extending the number into eax
+// @ 0x101aca50 forced 0,2,6,7,8,10,11,1,9/3,4,5
 tagTUPSTACK *RdrRevArgs(tagTUPSTACK *args)
 {
     tagTUPSTACK *rest = args->next;
@@ -89,7 +89,10 @@ tagTUPSTACK *RdrRevArgs(tagTUPSTACK *args)
     tagTUPSTACK *reversed = 0;
     if (CurrentState()->module->flags & 2) {
         Tuple *intrinsic = Tuple::FindPrev(args->tail, 0x12);
-        if (intrinsic && intrinsic->intrinNum == 0x220) {
+        unsigned short id = 0;
+        if (intrinsic)
+            id = intrinsic->intrinNum;
+        if (id == 0x220) {
             first = args;
             args = rest;
         }

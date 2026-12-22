@@ -126,7 +126,7 @@ bool DataDependence::DD_BuildLoopCarriedGraph(tagFUNC *func)
     return true;
 }
 
-// @ 0x1015f5b0 open 80% schedule: clears the reference count before setting the graph flag and reuses al to clear the flag on failure
+// @ 0x1015f5b0 open 82% schedule: clears the reference count before setting the graph flag; the failure block sits before the epilogue, with an extra jump, instead of after it
 bool DataDependence::DD_BuildGraph(tagFUNC *func)
 {
     tls_f5d5 = true;
@@ -136,9 +136,8 @@ bool DataDependence::DD_BuildGraph(tagFUNC *func)
     for (tagBLOCK *b = func->graph->last; b; b = b->prev)
         DD_ParseStmt(b);
     VNF_WalkLoopsHelper(func, func->loops, DD_ConvertPointersToArrays);
-    if (!DD_BuildLoopCarriedGraph(func)) {
-        tls_f5d5 = false;
-        return false;
-    }
-    return true;
+    if (DD_BuildLoopCarriedGraph(func))
+        return true;
+    tls_f5d5 = false;
+    return false;
 }

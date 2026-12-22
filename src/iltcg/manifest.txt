@@ -1,2 +1,3 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 iltcg/refptr.cpp  ?Release@?$RefPtr@VSection@objf@@@@AAEXXZ  100fdab0
+iltcg/section_names.cpp  ?IltcgProcessSection@@YIXAAV?$RefPtr@VSection@objf@@@@PAUtagOBJMAPLIST@@PAE@Z  100ff1d0  /EHs-c-

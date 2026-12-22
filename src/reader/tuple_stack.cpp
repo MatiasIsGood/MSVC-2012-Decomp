@@ -98,7 +98,7 @@ struct ComparisonFlags {
     unsigned condition : 4;
 };
 
-// @ 0x10194c90 open 100% regalloc: forcing the stack reload to edx also puts the tail in edx instead of eax
+// @ 0x10194c90 forced 0,1,2,3,7,10,11,9,4,5,8,6; reg _slots edx
 void RdrCompareOps(tagTUPSTACK **stack, p1opcodes_e op)
 {
     // The address passed to RdrBinaryOp is the upper word of an eight-byte frame.

@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101035a0  open  86% frame: no EBP frame even with padding; hasEntry becomes a single test instead of shift and mask.
 1010e740  open  87% regalloc: c2 keeps the shifted mask in EDI across both tests instead of spilling the kind and shifting again.
 101ecbf0  open  -
 101ecce0  open  -

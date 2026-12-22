@@ -3,6 +3,7 @@ fg/insertpragmas.cpp  ?FgInsertPragmas@@YIXPAUtagFUNC@@@Z  100979b0
 fg/queries.cpp  ?FgHasBackArc@@YIEPAUtagBLOCK@@@Z  100c6d10  /Ob1
 fg/arccount.cpp  ?FgOutArcCount@@YIHPAUtagBLOCK@@@Z  10106a60
 fg/arccount.cpp  ?FgInArcCount@@YIHPAUtagBLOCK@@@Z  10106aa0
+fg/scope_switch.cpp  ?FgGetScopeGotoArc@@YIPAUtagARC@@PAVTuple@@@Z  101aba30  ltcg /Ob1
 fg/queries.cpp  ?FgFindBlock@@YIPAUtagBLOCK@@H@Z  101ad430  /Ob1
 fg/queries.cpp  ?FgFindBlockInGraph@@YIPAUtagBLOCK@@PAUtagFLOWGRAPH@@H@Z  101ad460  /Ob1
 fg/init.cpp  ?FgInitialize@@YIPAUtagFLOWGRAPH@@H@Z  101ae3e0

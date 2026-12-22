@@ -57,7 +57,7 @@ Tuple *__fastcall OmpFindNextInstr(Tuple *t)
 
 // OmpDoBarrier (0x101d7cc0) is in doordered_ltcg.cpp.
 
-// @ 0x101d7b20 open 87% schedule: the original pre-pushes the outer call's stack arguments around the inner call
+// @ 0x101d7b20 forced frame align on
 void __fastcall OmpAddIntConstArg(Tuple *t, TupleType type, __int64 value)
 {
     Tuple *tmp = Tuple::MakeTmpUnary(0x50d, type, Tuple::MakeIntConst(type, value), Tuple::InsertBefore, t);

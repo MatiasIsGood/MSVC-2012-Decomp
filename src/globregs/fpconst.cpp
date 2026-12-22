@@ -1,91 +1,83 @@
-// Replace floating point constant loads with integer constants where possible (globregs.obj).
-struct tagBV;
-struct Tup;
-struct tagFUNC;
-struct tagSYM;
-struct tagYMMVALTYPE { char opaque; };
+// build: /GS /Oy
+// Rebuild a floating-point constant load as an integer move, folding a matching use.
+#include "tuple.h"
 
-int __fastcall MscIsFloatOrVectorConstant(Tup *t, tagYMMVALTYPE *out);
-Tup *__fastcall FindUse(Tup *t, Tup **use);
-Tup *__fastcall MakeIntConst(long long value, Tup *before);
-Tup *__fastcall MakeUnary(int opcode, Tup *arg, void *a, Tup *before);
-tagSYM *__fastcall SymMakeEquiv(tagSYM *sym, Tup *t);
-void __fastcall Remove(Tup *t);
-
-struct Tup {
-    void *vtable;                               // 0
-    Tup *next;                                  // 4
-    int opcode;                                 // 8
-    unsigned char kind;                         // 0xc
-    unsigned char flags;                        // 0xd
-    char pad_e[0xe];
-    Tup *field_1c;
-    Tup *field_20;
-    void *field_24;
-    Tup *field_28;
-    void *field_2c;
-    Tup *src;                                   // 0x30
-    Tup *field_30;                              // 0x30
-    Tup *dst;                                   // 0x34
-    char pad_38[0x10];
-    void *field_48;
+union tagYMMVALTYPE {
+    unsigned words[8];
+    double lanes[4];
 };
-
-struct TupList {
-    Tup *first;                                 // 0
-    Tup *end;                                   // 4
+struct tagSYM {
+    char pad_0[0x18];
+    Tuple *definition;
 };
-
-struct FnBlocks {
-    TupList *list;                              // 0
-    void *field_4;                              // 4
+struct tagBLOCK {
+    char pad_0[0x1c];
+    Tuple *first;
+    Tuple *end;
 };
-
+struct BlockList {
+    tagBLOCK *first;
+    tagBLOCK *last;
+};
 struct tagFUNC {
     char pad_0[8];
-    FnBlocks *blocks;                           // 8
+    BlockList *blocks;
 };
 
-struct tagSYM {
-    char pad_0[0xc];
-    unsigned char kind;                         // 0xc
-    char pad_d[0x17];
-    void *field_24;                             // 0x24
-    Tup *field_30;
-    Tup *field_34;
+struct PerThread {
+    char pad_8[0xdd20];
+    int field_dd28;
 };
+struct ThreadBlock {
+    char pad_0[8];
+    PerThread state;
+};
+extern __declspec(thread) ThreadBlock tls_0;
+extern TupleType g_103e7938;
+int __fastcall MscIsFloatOrVectorConstant(Tuple *src, tagYMMVALTYPE *value);
+tagSYM *__fastcall SymMakeEquiv(tagSYM *sym, TupleType type, unsigned long size, long offset);
 
-// @ 0x1016ad10 open regalloc: same traversal and calls, but the original keeps the tuple cursor in esi and the end marker in ebx with a security cookie frame; ours uses a different frame and registers
+// The small getter keeps the second kind check after the per-thread gate.
+static __forceinline unsigned char Kind(Tuple *t)
+{
+    return t->kind;
+}
+
+// @ 0x1016ad10 open 84% frame: 0x38 vs 0x34 aligned frame, next cursor spilled and use target check kept inline
 void __fastcall GrgAvoidFpConstantLoads(tagFUNC *fn)
 {
-    Tup *end = (Tup *)fn->blocks->field_4;
-    Tup *it = fn->blocks->list->first;
-    tagYMMVALTYPE value;
-    while (it != end) {
-        Tup *next = it->next;
-        Tup *use = 0;
-        if (it->opcode == 0x159) {
-            if (MscIsFloatOrVectorConstant((Tup *)it->field_30, &value)) {
-                Tup *dst = it->dst;
-                if (dst && dst->kind == 1) {
-                    if (((tagSYM *)dst)->field_24 && ((Tup *)((tagSYM *)dst)->field_24)->opcode) {
-                        Tup *found = FindUse(it, &use);
-                        if (found && found->opcode == 0x159) {
-                            Tup *c = MakeIntConst(0, it);
-                            Tup *unary = MakeUnary(0x13b, it, (void *)1, c);
-                            tagSYM *eq = SymMakeEquiv(0, unary);
-                            ((tagSYM *)unary->dst)->field_24 = eq;
-                            ((tagSYM *)unary->dst)->field_30 = (Tup *)0x103e7938;
-                            Remove(it);
-                            if (!use)
-                                next = unary->next;
-                            else
-                                Remove(use);
-                        }
-                    }
-                }
-            }
+    Tuple *end = fn->blocks->last->end;
+    Tuple *next;
+    for (Tuple *t = fn->blocks->first->first->next; t != end; t = next) {
+        next = t->next;
+        Tuple *use = 0;
+        __declspec(align(8)) tagYMMVALTYPE value;
+        if (t->opcode != 0x159 || !MscIsFloatOrVectorConstant(t->src, &value))
+            continue;
+
+        Tuple *target;
+        if (Kind(t->dst) == KIND_REG) {
+            PerThread *tls = &tls_0.state;
+            if (!tls->field_dd28 || !((1u << (Kind(t->dst) & 31)) & 6) || !t->dst->sym->definition)
+                continue;
+            use = Tuple::FindUse(t, &target);
+            if (!use || use->opcode != 0x159 || Kind(use->dst) == KIND_REG)
+                continue;
         }
-        it = next;
+        Tuple *constant = Tuple::MakeIntConst(g_103e7938, value.words[0]);
+        if (use)
+            target = use;
+        else
+            target = t;
+        Tuple *move = Tuple::MakeUnary(0x13b, g_103e7938, target->dst, constant,
+                                       Tuple::InsertBefore, target);
+        if (Kind(move->dst) == 2)
+            move->dst->sym = SymMakeEquiv(move->dst->sym, g_103e7938, 0, 0);
+        move->dst->type = g_103e7938;
+        move->line = target->line;
+        Tuple::Remove(t, 0);
+        if (use)
+            Tuple::Remove(use, 0);
+        next = move->next;
     }
 }

@@ -3,27 +3,29 @@
 
 int ItfPartialInterf(Tuple *t, Tuple *other);
 
-// @ 0x101595f0 open other: needs the compiler's register choices around the two operand walks
+// @ 0x101595f0 open 98% regalloc: the save of edi and the loop exit test are placed differently
 void __fastcall ItfWithOperandInRange(Tuple *first, Tuple *last, Tuple *other,
-                                      unsigned char *foundSrc, unsigned char *foundDst)
+                                      unsigned char *foundDst, unsigned char *foundSrc)
 {
     Tuple *stop = last->next;
     unsigned char src = 0, dst = 0;
     Tuple *t = first;
     while (t != stop) {
         if (t->flags & TUPLE_IS_INSTR) {
-            if (!src) {
-                for (Tuple *s = t->src; s; s = s->next) {
-                    if (ItfPartialInterf(s, other)) {
-                        src = 1;
+            if (!dst) {
+                for (Tuple *def = t->dst; def; def = def->next) {
+                    if (ItfPartialInterf(def, other)) {
+                        dst = 1;
                         break;
                     }
                 }
             }
-            if (!dst) {
-                for (Tuple *d = t->dst; d; d = d->next) {
-                    if (ItfPartialInterf(d, other)) {
-                        dst = 1;
+            else if (src)
+                break;
+            if (!src) {
+                for (Tuple *use = t->src; use; use = use->next) {
+                    if (ItfPartialInterf(use, other)) {
+                        src = 1;
                         break;
                     }
                 }
@@ -31,6 +33,6 @@ void __fastcall ItfWithOperandInRange(Tuple *first, Tuple *last, Tuple *other,
         }
         t = t->next;
     }
-    *foundSrc = src;
     *foundDst = dst;
+    *foundSrc = src;
 }

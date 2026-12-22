@@ -4,7 +4,6 @@ struct TupleType { unsigned value; };
 
 extern const unsigned long RegAttrib[];
 extern __declspec(thread) int tls_index;
-extern __declspec(thread) void *tls_dccc;
 extern __declspec(thread) void *tls_113f4;
 extern __declspec(thread) void *tls_114cc;
 
@@ -74,51 +73,6 @@ bool __fastcall IsDeadStoreableOperation(Tuple *t)
     default:
         return false;
     }
-}
-
-struct DefUseChain { char pad[4]; void *next; };
-struct DefUseHead { char pad[8]; DefUseChain *head; };
-struct DefUseInner { char pad[0x20]; DefUseChain *field_20; };
-struct DefUseLink { char pad[4]; DefUseInner *field_4; };
-
-extern __declspec(thread) char tls_8[];
-
-// Reached through the address of the thread's state, which the assumption keeps in a register of its own
-// (docs/codegen.md, "Thread-local state").
-static __forceinline decltype(tls_dccc) &State_dccc()
-{
-    char *state = tls_8;
-    __assume(state != 0);
-    return *(decltype(tls_dccc) *)(state + 0xdcc4);
-}
-
-// Walk the chain of nested tuples until the limit computed from the current
-// function's SSA state.
-// @ 0x100e5300 open 93% other: the loop limit comes from a chain of TLS structures whose exact types are not known
-int __fastcall PpSsaOperandTupleIsLive(Tuple *t, Tuple *other)
-{
-    DefUseHead *root = (DefUseHead *)State_dccc();
-    DefUseChain *chain = root->head;
-    DefUseLink *link = (DefUseLink *)((char *)chain + 4);
-    Tuple *limit = (Tuple *)((DefUseInner *)link->field_4)->field_20->next;
-    Tuple *p = t->next;
-    int steps = 0;
-    while (p != limit) {
-        if (p->kind == 0x19)
-            return 0;
-        if (p->flags & 1) {
-            for (Tuple *q = p->src; q; q = q->next)
-                if (ItfPartialInterf(q, other))
-                    return 0;
-            for (Tuple *q = p->dst; q; q = q->next)
-                if (ItfTotalInterf(q, other))
-                    return 1;
-        }
-        if (++steps > 0x1e)
-            return 0;
-        p = p->next;
-    }
-    return 0;
 }
 
 // @ 0x1019e180 open frame: the build keeps the physical register in eax where the original uses edi, and saves the output argument in a different slot

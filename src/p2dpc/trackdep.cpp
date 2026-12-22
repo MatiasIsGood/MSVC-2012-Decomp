@@ -42,7 +42,7 @@ __declspec(noinline) int __thiscall PointsToAnalysis::TrackMultiDep(tagSYM *a, t
     return changed;
 }
 
-// @ 0x102371c0 open 98% layout: with the order 0,1,2,3,4,7,8,9,10,5,6 forced only the prologue push of ebx differs (this build delays it into block 7, codegen.md Open)
+// @ 0x102371c0 open 98% layout: shrinkwrap off and 0,1,2,3,4,7,8,9,5,6 recover the ebx save and block order; the original also tests edx on the nonaggregate path before loading the bit index.
 int __thiscall PointsToAnalysis::TrackDep(tagSYM *a, tagSYM *b)
 {
     int result = 0;

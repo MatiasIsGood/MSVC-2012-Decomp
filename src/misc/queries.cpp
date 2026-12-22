@@ -65,17 +65,16 @@ unsigned char MscAvoidGlobalRefetching(Tuple *t)
 
 #pragma pack(push, 4)
 struct tagINTR_INFO {
-    unsigned field_0;
     unsigned __int64 flags;
-    char field_c[12];
+    char field_8[16];
 };
 #pragma pack(pop)
 extern const tagINTR_INFO Intrin_attrs[];
 
-// @ 0x10139c30 open regalloc: the high half of the 64-bit mask is folded into or ecx,0 instead of xor eax,eax and or eax,ecx
+// @ 0x10139c30 forced 0,1,3,4,2
 int MscWantToCSEIntrin(Tuple *t)
 {
-    if (t->intrinNum != 0xba4 && !(Intrin_attrs[t->intrinNum].flags & 1))
+    if (t->intrinNum == 0xba4 || !(Intrin_attrs[t->intrinNum].flags & 0x100000000ULL))
         return 1;
     return !Tuple::CallReferenceTooBigPasIndex(t);
 }

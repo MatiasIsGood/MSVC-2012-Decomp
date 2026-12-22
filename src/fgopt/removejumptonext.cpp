@@ -1,78 +1,84 @@
+// build: ltcg
 // Removing a jump whose target is the next instruction.
-class Tuple;
-struct T30 { char pad[0x24]; char field_24[0x40]; };
-struct T2c { char pad[0x3f]; int field_3f; };
-class Tuple {
-public:
-    char pad0[4];
-    Tuple *next;                // +4
-    int opcode;                 // +8
-    unsigned char kind;         // +0xc
-    unsigned char flags;        // +0xd
-    char pad_e[0x1e];
-    T2c *field_2c;              // +0x2c
-    T30 *field_30;              // +0x30
-    char pad34[8];
-    int field_3c;               // +0x3c
-    static void __fastcall Remove(Tuple *);
+#include "tuple.h"
+
+#pragma pack(push, 1)
+struct JumpLabel {
+    char field_0[0x37];
+    Tuple *target;
+    char field_3b[4];
+    int field_3f;
 };
-extern __declspec(thread) int tls_1073c;
+#pragma pack(pop)
+
+struct JumpState {
+    char field_0[0x1073c];
+    int profile;
+};
+__declspec(thread) JumpState tls_0;
 void __fastcall FgRemoveBranch(Tuple *);
 void __fastcall PogoTupCondToUncondBranch(Tuple *, int);
-extern void *g_1001d518;
 
-static bool IsBranchOpcode(unsigned op)
+// The linker can discard Remove's unused second argument with the body visible.
+__declspec(noinline) void Tuple::Remove(Tuple *t, int)
 {
-    if (op == 0x54d)
-        return false;
-    if (op <= 0x5bb)
-        return true;
-    return op < 0x71d && op != 0x627 && op != 0x63f && op != 0x6ae && op != 0x6af;
+    t->prev->next = t->next;
+    t->next->prev = t->prev;
+    Free(t);
 }
 
-// @ 0x100b33f0 open other: the full body is here; the PGO block order and the two cold cleanup chains have not been reproduced byte-exactly
-int __fastcall FgRemoveJumpToNextInstr(Tuple *t, Tuple **out)
+static __forceinline bool profileBranch(Tuple *jump)
 {
-    if (t->flags & 8)
+    if (jump->condSetterList)
+        return true;
+    unsigned op = jump->opcode;
+    return op == 0x54d ||
+        (op > 0x5bb && op < 0x71d && op != 0x627 && op != 0x63f && op != 0x6ae && op != 0x6af);
+}
+
+// @ 0x100b33f0 open 90% layout: profile predicate and cleanup stay inline, and the frame is four bytes smaller
+int __fastcall FgRemoveJumpToNextInstr(Tuple *jump, Tuple **out)
+{
+    int crossedLabel = 0;
+    int cleanup = 0;
+    if (jump->flags & 8)
         return 0;
-    Tuple *s = t->next;
-    if (!s)
-        return 0;
-    bool changed = false;
-    while (s) {
-        if (s->opcode == 0x54e || s->opcode == 0x54c) {
-            changed = true;
-        } else if (s->flags & 1) {
+
+    Tuple *first = jump->next;
+    for (Tuple *t = first; t; t = t->next) {
+        if (!crossedLabel && (t->opcode == 0x54e || t->opcode == 0x54c))
+            cleanup = 1;
+        else if (t->flags & TUPLE_IS_INSTR)
             return 0;
-        } else {
-            unsigned char k = s->kind;
-            if (k == 0x16) {
-                if (*(Tuple **)((char *)s->field_30 + 0x24 + 0x37) == s) {
-                    if (tls_1073c != 0) {
-                        FgRemoveBranch(t);
-                        return changed ? 1 : 0;
-                    }
-                    FgRemoveBranch(t);
-                    return 1;
+
+        if (t->kind == 0x16) {
+            if (t->opcode == 0x59f)
+                return 0;
+        }
+        if (t->kind != KIND_LABEL)
+            continue;
+        if (t != ((JumpLabel *)jump->src->sym)->target) {
+            if (((JumpLabel *)t->field_2c)->field_3f)
+                crossedLabel = 1;
+            continue;
+        }
+
+        if (tls_0.profile && profileBranch(jump))
+            PogoTupCondToUncondBranch(jump, 0);
+        FgRemoveBranch(jump);
+        if (cleanup) {
+            // Removal unlinks the current tuple. Save its successor before the call.
+            for (Tuple *p = first; p != t; ) {
+                Tuple *next = p->next;
+                if (p->opcode == 0x54e || p->opcode == 0x54c) {
+                    if (out && *out == p)
+                        *out = (*out)->next;
+                    Tuple::Remove(p, 0);
                 }
-            }
-            if (k == 0x1a) {
-                if (s->opcode == 0x59f)
-                    return 0;
+                p = next;
             }
         }
-        if (t->field_3c == 0 && t->opcode != 0x54d && IsBranchOpcode((unsigned)t->opcode)) {
-            PogoTupCondToUncondBranch(t, 0);
-        }
-        Tuple *p = *out;
-        if (p == s) {
-            *out = s->next;
-            Tuple::Remove(s);
-        }
-        Tuple *prev = s;
-        s = s->next;
-        if (prev == s)
-            return changed ? 1 : 0;
+        return 1;
     }
-    return changed ? 1 : 0;
+    return 0;
 }

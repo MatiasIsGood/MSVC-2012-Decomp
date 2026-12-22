@@ -142,32 +142,6 @@ tagPOGOCOUNTBUCKET *__fastcall PogoFgGetCountBucket(
     return slot;
 }
 
-// Merge one block into another, removing the arc between them.
-// @ 0x1020d520 open
-// schedule: the original hoists the count load before the branch and reloads after the calls.
-void __fastcall PogoFgMergeBlockInternal(tagFUNC *func, tagBLOCK *to, tagBLOCK *from, int flag)
-{
-    tagGRAPHEDGE *edge = GrFindEdge((tagGRAPHNODE *)to, (tagGRAPHNODE *)from);
-    if (edge)
-        GrDeleteEdge((tagGRAPH *)func->graph, edge);
-    int count = from->count;
-    if (!flag) {
-        to->count = count;
-        from->count = 0;
-        count = to->count;
-    } else {
-        tagBLOCK *cur = (tagBLOCK *)count;
-        for (; cur; cur = (tagBLOCK *)cur->next)
-            *(tagBLOCK **)&cur->field_8 = to;
-        to->last = from->last;
-    }
-    Tuple::Unlink((Tuple *)from->first);
-    Tuple::Free((Tuple *)from->first);
-    if (from->bv)
-        BvFreePbv(from->bv);
-    GrDeleteNode((tagGRAPH *)func->graph, (tagGRAPHNODE *)from);
-}
-
 // Split a 64-bit-count block, copying the count to the new block.
 // @ 0x1020d180 exact
 tagBLOCK *__fastcall PogoFgI64SplitBlock(tagFUNC *func, tagBLOCK *block, Tuple *tuple)

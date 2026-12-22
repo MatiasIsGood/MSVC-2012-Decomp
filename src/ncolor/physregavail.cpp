@@ -72,27 +72,35 @@ struct Function {
 };
 enum { NUM_REGS = 364 };
 
-extern __declspec(thread) Function *tls_dccc;
-extern __declspec(thread) int tls_dcf4;
-extern __declspec(thread) unsigned *tls_f650;       // the number of the block a tuple is in
-extern __declspec(thread) Tuple **tls_f654;         // the tuple at a position
-// The same table, reached through the address of the thread's state, which the assumption keeps in a register of its own
-// (docs/codegen.md, "Thread-local state").
 struct AllocatorState {
-    char pad_0[0xf64c];
-    Tuple **tuples;                                 // 0xf654 of the thread's block
+    char pad_8[0xdccc - 8];
+    Function *function;
+    char pad_dcd0[0x24];
+    int field_dcf4;
+    char pad_dcf8[0xf650 - 0xdcf8];
+    unsigned *blockOf;                            // 0xf650
+    Tuple **tuples;
+    char pad_f658[4];
+    tagNCOLTUPRGN **avail;                        // one free-range link per block and register
+    char pad_f660[0x30];
+    unsigned blockCount;
+    char pad_f694[0xc];
+    tagNCOLTUPRGN **windows;                      // ranges preferred by other candidates
+    char pad_f6a4[0x113f4 - 0xf6a4];
+    tagSYM *physregs;
 };
-extern __declspec(thread) AllocatorState tls_8;
+struct ThreadBlock {
+    char pad_0[8];
+    AllocatorState state;
+};
+extern __declspec(thread) ThreadBlock tls_0;
+// The availability test uses the tuple table through the state pointer.
 static __forceinline Tuple *TupleAt(unsigned position)
 {
-    AllocatorState *state = &tls_8;
+    AllocatorState *state = &tls_0.state;
     __assume(state != 0);
     return state->tuples[position];
 }
-extern __declspec(thread) tagNCOLTUPRGN **tls_f65c; // for each block and register, the free range to start at
-extern __declspec(thread) unsigned tls_f690;        // the number of blocks
-extern __declspec(thread) tagNCOLTUPRGN **tls_f6a0; // for each register, the windows others would like it in
-extern __declspec(thread) tagSYM *tls_113f4;        // the physical registers
 
 tagBV *NColMdGetInitialRegisters(TupleType);
 void NColMdAddToPreferences(Tuple *, Tuple *, tagBV *);
@@ -110,15 +118,15 @@ int NColPhysregInOprList(Tuple *, unsigned, tagSYM *);
 int NColIsNoLoadDef(tagNCOLLIFETIME *, unsigned);
 tagSYM *MscGetCorrespondingXMMRegister(tagSYM *, int);
 
-static __forceinline int Overlap(tagSYM *a, tagSYM *b)
+static __forceinline int ExtentsOverlap(tagSYM *a, tagSYM *b)
 {
-    return a == b || (a->widest == b->widest && a->offset < b->size + b->offset && b->offset < a->size + a->offset);
+    return a == b || (a->offset < b->size + b->offset && b->offset < a->size + a->offset);
 }
 
 // r13 holds the aligned frame in a funclet, so it is not free there in any of its widths.
 static __forceinline void TrimUseable(tagBV *useable, Tuple *t)
 {
-    Function *f = tls_dccc;
+    Function *f = tls_0.state.function;
     if (f->field_84 == f->field_80)
         return;
     if (!(f->flags & 0x80000)) {
@@ -126,16 +134,16 @@ static __forceinline void TrimUseable(tagBV *useable, Tuple *t)
         if (kind != 5 && kind != 6 && kind != 7 && kind != 8)
             return;
     }
-    SbvClrBit(useable, tls_113f4[14].index);
-    SbvClrBit(useable, tls_113f4[30].index);
-    SbvClrBit(useable, tls_113f4[46].index);
-    SbvClrBit(useable, tls_113f4[62].index);
+    SbvClrBit(useable, tls_0.state.physregs[14].index);
+    SbvClrBit(useable, tls_0.state.physregs[30].index);
+    SbvClrBit(useable, tls_0.state.physregs[46].index);
+    SbvClrBit(useable, tls_0.state.physregs[62].index);
 }
 void NColMdTrimUseableRegisters(tagBV *, Tuple *, Tuple *);
 
 // The registers of the candidate's class that every definition and use of the region allows, and a list of those it
 // would best get, so that a copy at its ends goes away. *conflict: the position that leaves no register.
-// @ 0x10068d50 open 90% regalloc: the whole body; the first loop of the original reads the tuple table through the state pointer; registers and block order are the profile's
+// @ 0x10068d50 open 93% regalloc: definition loop now holds the state pointer, but the candidate set and both repeated-operand walks still spill differently
 tagBV *NColDeterminePhysregUseable(tagNCOLREGION *region, tagSYM *sym, tagSYM **preferred, unsigned *conflict)
 {
     tagSYM *prefs = 0;
@@ -144,7 +152,7 @@ tagBV *NColDeterminePhysregUseable(tagNCOLREGION *region, tagSYM *sym, tagSYM **
     Tuple *opr;
     for (tagNCOLTUPNUMLIST *def = region->defs; def; def = def->next) {
         unsigned position = def->position;
-        Tuple *t = tls_f654[position];
+        Tuple *t = TupleAt(position);
         if (position == last) {
             // The same instruction again: its next operand for the candidate.
             do
@@ -165,18 +173,19 @@ tagBV *NColDeterminePhysregUseable(tagNCOLREGION *region, tagSYM *sym, tagSYM **
     last = 0;
     for (tagNCOLTUPNUMLIST *use = region->uses; use; use = use->next) {
         unsigned position = use->position;
-        Tuple *t = tls_f654[position];
+        Tuple *t = tls_0.state.tuples[position];
         if (position == last) {
             do
                 opr = opr->next;
             while (opr->kind != KIND_REG || opr->sym->widest != sym);
         } else {
             for (opr = t->src; opr; opr = opr->next)
-                if (((1 << opr->kind) & 6) && Overlap(opr->sym, sym))
+                if (((1u << (opr->kind & 31)) & 6) &&
+                    (opr->sym == sym || (opr->sym->widest == sym->widest && ExtentsOverlap(opr->sym, sym))))
                     break;
         }
         if (opr->ud_link) {
-            Tuple *user = tls_f654[(unsigned)opr->ud_link];
+            Tuple *user = tls_0.state.tuples[(unsigned)opr->ud_link];
             NColMdTrimUseableRegisters(useable, user, opr);
             if (!useable->head) {
                 *conflict = position;
@@ -195,13 +204,13 @@ tagBV *NColDeterminePhysregUseable(tagNCOLREGION *region, tagSYM *sym, tagSYM **
     }
 
     if (last) {
-        Tuple *t = tls_f654[last];
+        Tuple *t = tls_0.state.tuples[last];
         int copy = NColMdIsCopyInstr(t);
         if (copy || (t->opcode == 0x114 && (t->src->opcode == 0x4fe || t->src->opcode == 0x501)))
             prefs = NColAddToPreferences(t->dst, last, useable, 0, !copy);
     }
     for (tagNCOLTUPNUMLIST *def = region->defs; def; def = def->next) {
-        Tuple *t = tls_f654[def->position];
+        Tuple *t = tls_0.state.tuples[def->position];
         if (NColMdIsCopyInstr(t)) {
             prefs = NColAddToPreferences(t->src, def->position, useable, prefs, 0);
         } else {
@@ -272,8 +281,11 @@ static __forceinline int Covered(tagNCOLTUPRGN *range, tagNCOLTUPRGN *avail, tag
         }
         for (; avail->start <= end; avail = avail->next) {
             unsigned from = avail->start;
+            // Two tests, not one ||: the lower bound is checked before avail->end is loaded.
+            if (start < from)
+                return 0;
             unsigned to = avail->end;
-            if (start < from || end > to)
+            if (end > to)
                 return 0;
             if (start == from && life && !CanUseAtStart(from, reg, life))
                 return 0;
@@ -286,7 +298,7 @@ static __forceinline int Covered(tagNCOLTUPRGN *range, tagNCOLTUPRGN *avail, tag
     return 1;
 }
 
-// @ 0x1018f620 open 91% frame: every instruction but two jumps of the block order; the original has one stack slot more (0x14 against 0x10)
+// @ 0x1018f620 forced 0,27,28,30,31,1,2,3,4,5,25,7,8,9,10,11,12,13,15,16,23,26,6,17,18,19,20,21,22,14,29,24; frame align pad
 int NColDetermineCovered(tagNCOLTUPRGN *range, tagNCOLTUPRGN *avail, tagNCOLLIFETIME *life, tagSYM *reg)
 {
     return Covered(range, avail, life, reg);
@@ -295,12 +307,12 @@ int NColDetermineCovered(tagNCOLTUPRGN *range, tagNCOLTUPRGN *avail, tagNCOLLIFE
 // The first free range of a register that overlaps [first, last].
 static __forceinline tagNCOLTUPRGN *FirstOverlapping(tagSYM *reg, unsigned first, unsigned last)
 {
-    unsigned block = tls_f650[first];
+    unsigned block = tls_0.state.blockOf[first];
     unsigned row = block * NUM_REGS + reg->index;
-    tagNCOLTUPRGN *avail = tls_f65c[row];
-    for (++block; block < tls_f690; ++block) {
+    tagNCOLTUPRGN *avail = tls_0.state.avail[row];
+    for (++block; block < tls_0.state.blockCount; ++block) {
         row += NUM_REGS;
-        tagNCOLTUPRGN *later = tls_f65c[row];
+        tagNCOLTUPRGN *later = tls_0.state.avail[row];
         if (later && first <= later->end) {
             if (first > (later->end + avail->start) / 2) {
                 // Nearer from behind.
@@ -328,7 +340,7 @@ static __forceinline int CalleeSaves(tagSYM *reg)
 
 // The register for a region that spans [first, last]: a preferred one when it is free, else the first free one in the
 // order of its class; one that came free only just before goes behind the others.
-// @ 0x10069570 open 92% regalloc: the whole body; the original reloads the block table and the number of blocks in each turn of the search for the first free range, and its frame is 4 bytes larger
+// @ 0x10069570 open 94% regalloc: first-overlap search hoists the table and block count, and the stack frame is four bytes smaller
 tagSYM *NColDeterminePhysregAvail(tagNCOLLIFETIME *life, tagNCOLREGION *region, tagBV *useable, unsigned first,
                                   unsigned last, tagSYM *preferred, int *covered, int *pieces)
 {
@@ -376,7 +388,7 @@ tagSYM *NColDeterminePhysregAvail(tagNCOLLIFETIME *life, tagNCOLREGION *region, 
             continue;
         if (number == tried || number == triedToo)
             continue;
-        tagSYM *reg = &tls_113f4[number];
+        tagSYM *reg = &tls_0.state.physregs[number];
         tagNCOLTUPRGN *avail = FirstOverlapping(reg, first, last);
         if (!avail || !Covered(ranges, avail, life, reg))
             continue;
@@ -386,11 +398,11 @@ tagSYM *NColDeterminePhysregAvail(tagNCOLLIFETIME *life, tagNCOLREGION *region, 
                 lastChoice = reg;
             continue;
         }
-        if (tls_dcf4 && !FWvmSafe && reg->widest != life->window) {
+        if (tls_0.state.field_dcf4 && !FWvmSafe && reg->widest != life->window) {
             unsigned start = ranges->start;
             unsigned end = ranges->end;
             tagNCOLTUPRGN *window;
-            for (window = tls_f6a0[reg->widest->index]; window; window = window->next) {
+            for (window = tls_0.state.windows[reg->widest->index]; window; window = window->next) {
                 if (window->start > end) {
                     window = 0;
                     break;

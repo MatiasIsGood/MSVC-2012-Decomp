@@ -1,3 +1,4 @@
+// build: ltcg
 // Whether a candidate's value can be computed again where it is needed, instead of being kept in memory.
 #include "tuple.h"
 
@@ -44,8 +45,13 @@ static __forceinline int IsConstant(unsigned char kind)
     return bit;                                     // two statements: `and eax, 0x18` in the caller, not `test al, 0x18`
 }
 
-extern __declspec(thread) tagNCOLLIFETIME *tls_f640; // one per candidate
-extern __declspec(thread) Tuple **tls_f654;         // the tuple at a position
+struct AllocatorTls {
+    char pad_0[0xf640];
+    tagNCOLLIFETIME *candidates;                    // 0xf640: one per candidate
+    char pad_f644[0x10];
+    Tuple **tuples;                                 // 0xf654: the tuple at a position
+};
+__declspec(thread) AllocatorTls tls;
 
 unsigned char MscAvoidGlobalRefetching(Tuple *);
 int NColSDSULife(tagNCOLLIFETIME *);
@@ -55,7 +61,7 @@ int NColMemOprModifiedInLife(Tuple *, tagNCOLLIFETIME *, tagSYM *);
 // `position` is the definition to repeat; 0 means any of them, and then they all have to be the same instruction with
 // one constant operand. The instruction may define nothing else and have no side effect. What it reads must not change
 // while the candidate lives: registers are other candidates, at most one operand is in memory.
-// @ 0x1009ae10 open 92% frame: the original reserves 8 bytes more that nothing uses; it reloads the thread's block before the test at the end of the first loop, ours on the way back to the top (with a replayed profile that keeps the loop unrotated c2 does the first); else block order only
+// @ 0x1009ae10 open 95% frame: the original reserves 8 bytes more that nothing uses; it reloads the thread's block before the test at the end of the first loop, ours on the way back to the top (with a replayed profile that keeps the loop unrotated c2 does the first); else block order only
 int NColCanRecalc(tagNCOLLIFETIME *life, unsigned position)
 {
     Tuple *def;
@@ -63,18 +69,22 @@ int NColCanRecalc(tagNCOLLIFETIME *life, unsigned position)
     if (position == 0) {
         other = life->defs;
         position = other->position;
-        def = tls_f654[position];
-        for (other = other->next; other; other = other->next) {
+        def = tls.tuples[position];
+        other = other->next;
+        if (other) {
             Tuple *src = def->src;
             if (!src || src->next)
                 return 0;
             if (!IsConstant(src->kind))
                 return 0;
-            if (Tuple::CmpInstrs(def, tls_f654[other->position]))
-                return 0;
+            do {
+                if (Tuple::CmpInstrs(def, tls.tuples[other->position]))
+                    return 0;
+                other = other->next;
+            } while (other);
         }
     } else {
-        def = tls_f654[position];
+        def = tls.tuples[position];
     }
     if (def->dst->next)
         return 0;
@@ -89,7 +99,7 @@ int NColCanRecalc(tagNCOLLIFETIME *life, unsigned position)
         case KIND_REG: {
             if (src->reg)
                 return 0;
-            tagNCOLLIFETIME *candidate = &tls_f640[src->sym->home->candidate];
+            tagNCOLLIFETIME *candidate = &tls.candidates[src->sym->home->candidate];
             for (tagNCOLREGION *region = candidate->regions; region; region = region->next)
                 for (tagNCOLLOAD *load = region->loads; load; load = load->next)
                     if (load->position == position && (load->flags & LOAD_FLAG_4))

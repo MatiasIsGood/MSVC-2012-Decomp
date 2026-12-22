@@ -163,21 +163,25 @@ void ReachingName::ReachingNameAnalyzer::ComputeReachingNamingDefs()
     SbvFree(tmp);
 }
 
-// @ 0x101e1140 open frame: the original reserves two dummy push ecx slots and rotates the outer block loop with a jmp to the bottom plus an extra cmp esi,edi check after allocation; this build uses sub esp,0xc and falls through, 26 bytes shorter
+// The formal parameter list is attached to the entry block only.
+// @ 0x101e1140 exact
 void ReachingName::ReachingNameAnalyzer::ComputeGenKill()
 {
+    // Reading the head in both initializers lets c2 share the load
+    // while keeping the first block distinct from the loop cursor.
     tagBLOCK *first = field_24->blocks->head;
-    tagBLOCK *block = first;
+    tagBLOCK *block = field_24->blocks->head;
     while (block) {
-        block->bv_2c = BvAllocPbv((tagMEMPOOL)9);
-        block->bv_2c->pool_kind = 9;
-        block->bv_34 = BvAllocPbv((tagMEMPOOL)9);
-        block->bv_34->pool_kind = 9;
-        Tuple *start = Tuple::FindNext(block->tuples, 0x17);
-        Tuple *p = (Tuple *)start->field_2c;
-        while (p) {
-            RecordOneGenKill(block, start, p);
-            p = p->next;
+        tagBV *gen = BvAllocPbv((tagMEMPOOL)9);
+        gen->pool_kind = 9;
+        block->bv_2c = gen;
+        tagBV *kill = BvAllocPbv((tagMEMPOOL)9);
+        kill->pool_kind = 9;
+        block->bv_34 = kill;
+        if (block == first) {
+            Tuple *start = Tuple::FindNext(field_24->blocks->head->tuples, 0x17);
+            for (Tuple *p = (Tuple *)start->field_2c; p; p = p->next)
+                RecordOneGenKill(block, start, p);
         }
         for (Tuple *t = block->tuples->next; t != block->tuples_end; t = t->next) {
             if (t->flags & TUPLE_IS_INSTR) {
@@ -244,110 +248,164 @@ unsigned ReachingName::ReachingNameAnalyzer::EnumerateOneDefinition(Tuple *t, un
     return result ? (count + result) : count;
 }
 
-// @ 0x101e14f0 open other: the original has three kind-specific branches (register, PAS iterator, 0xa thread-local table) with a shared tail; this build folds them into one loop and uses ordinary locals
-void ReachingName::ReachingNameAnalyzer::GetGenKillSet(tagBV *a, tagBV *b, Tuple *t)
+// A local view of symbol fields used by the definition walk. The
+// chain and eligibility fields follow the slot at +0x40 here.
+struct DefinitionSymbol {
+    char field_0[0xc];
+    DefinitionSymbol *base;
+    char field_10[0x10];
+    unsigned reg;
+    int width;
+    char field_28[0x10];
+    tagBV *definitions;
+    tagBV *aliases;
+    int field_40;
+    DefinitionSymbol *chain;
+    int eligible;
+};
+
+struct DefinitionRegister {
+    char field_0[0xc];
+    DefinitionSymbol *base;
+    char field_10[0x54];
+};
+extern __declspec(thread) DefinitionRegister *tls_113f4;
+// These two walks call the unsigned-int overload in the public symbols.
+tagPAS *__fastcall ItfGetPas(unsigned);
+
+// @ 0x101e14f0 open 89% regalloc: the PAS walk spills the kill vector and the register test shares the normalized symbol load
+void ReachingName::ReachingNameAnalyzer::GetGenKillSet(tagBV *gen, tagBV *kill, Tuple *t)
 {
-    unsigned long idx = (unsigned long)(size_t)t->prev;
+    unsigned long index = (unsigned long)t->prev;
+    int n = 0;
     unsigned char kind = t->kind;
-
     if (kind == KIND_REG) {
-        SymFieldC *base = (SymFieldC *)(size_t)t->field_28;
-        if (base && base->field_20 >= 0xffffff7a && base->def_bv)
-            SbvOr(a, base->def_bv);
-        tagSYM *sym = OptDbg::CDbgInfoGenerator::GetNormalizedSym(t);
-        if (!sym)
-            return;
-        unsigned line = t->line & 0xfff;
-        tagBV *bv = line < (unsigned)(size_t)sym->field_24 ? sym->def_bv
-                                          : ((tagSYM *)(size_t)t->field_24)->def_bv;
+        DefinitionSymbol *reg = (DefinitionSymbol *)t->field_28;
+        tagBV *bv = reg->base->definitions;
+        if (reg->reg - 0x86 <= 9)
+            bv = 0;
         if (bv)
-            SbvOr(a, bv);
-        return;
-    }
-
-    if (kind == 0xa) {
-        tagSBVNEXTPOS pos;
-        unsigned long def = SbvNextEx((tagBV *)(size_t)t->field_24, &pos);
-        while (def != (unsigned long)-1) {
-            // The original indexes a thread-local table of 0x64-byte records here.
-            tagSYM *sym = (tagSYM *)(size_t)(def * 0x64);
-            if (sym && sym->def_bv)
-                SbvOr(a, sym->def_bv);
-            def = SbvNextEx(0, &pos);
+            SbvOr(kill, bv);
+        DefinitionSymbol *sym = (DefinitionSymbol *)OptDbg::CDbgInfoGenerator::GetNormalizedSym(t);
+        if (sym) {
+            int width = (unsigned short)t->type.bits & 0xfff;
+            SbvOr(kill, width >= sym->width ? sym->definitions :
+                  ((DefinitionSymbol *)t->field_24)->definitions);
+            n = 1;
         }
-        if (idx >= 2) {
-            for (; idx; --idx) {
-                SbvClrBit(a, idx);
-                SbvSetBit(b, idx);
+    } else if (kind == 0xa) {
+        tagSBVNEXTPOS pos;
+        unsigned long key = SbvNextEx((tagBV *)t->field_24, &pos);
+        while (key != ~0ul) {
+            tagBV *bv = tls_113f4[key].base->definitions;
+            if (bv)
+                SbvOr(kill, bv);
+            key = SbvNextEx(0, &pos);
+        }
+    } else if (kind == 6 || kind == KIND_PAS) {
+        tagPAS *pas = ItfGetPas((unsigned)(kind == 6 ? t->field_28 : t->field_24));
+        TagPasNode *outer = 0;
+        TagPasNode *node = (TagPasNode *)pas;
+        while (node) {
+            tagSYM *sym = node->sym;
+            if (sym->field_8 == 0xc) {
+                outer = node;
+                node = (TagPasNode *)sym->def_bv;
+                if (!node) {
+                    node = outer->next;
+                    continue;
+                }
+                sym = node->sym;
+            }
+            tagSYM *norm = OptDbg::CDbgInfoGenerator::GetNormalizedSym(sym);
+            if (norm && ((DefinitionSymbol *)norm)->eligible) {
+                DefinitionSymbol *def = (DefinitionSymbol *)norm;
+                if (def->definitions)
+                    SbvOr(kill, def->definitions);
+                if (def->chain)
+                    def = def->chain;
+                if (def->aliases)
+                    SbvOr(kill, def->aliases);
+                ++n;
+            }
+            node = node->next;
+            if (!node && outer) {
+                node = outer->next;
+                outer = 0;
             }
         }
-        return;
-    }
-
-    if (kind == 6 || kind == KIND_PAS) {
-        tagPAS *pas = ItfGetPas((unsigned long)(kind == 6 ? t->field_28 : t->field_24));
-        for (TagPasNode *node = (TagPasNode *)pas; node; node = node->next) {
-            tagSYM *norm = OptDbg::CDbgInfoGenerator::GetNormalizedSym(node->sym);
-            if (!norm || norm->field_48 == 0)
-                continue;
-            if (norm->def_bv)
-                SbvOr(a, norm->def_bv);
-            tagSYM *chain = norm->field_44;
-            if (chain && chain->field_3c)
-                SbvOr(a, chain->field_3c);
-            ++idx;
+    } else {
+        DefinitionSymbol *sym = (DefinitionSymbol *)t->field_24;
+        DefinitionSymbol *base = sym->base;
+        tagBV *defs = base->definitions ? base->definitions : sym->definitions;
+        if (defs)
+            SbvOr(kill, defs);
+        if (base->chain)
+            base = base->chain;
+        if (base->aliases) {
+            SbvOr(kill, base->aliases);
+            n = 1;
         }
-        return;
     }
-
-    tagSYM *sym = (tagSYM *)(size_t)((SymInfo28 *)(size_t)t->field_24)->field_c;
-    if (sym && sym->def_bv)
-        SbvOr(a, sym->def_bv);
-    tagSYM *chain = sym ? sym->field_44 : 0;
-    if (chain && chain->field_3c)
-        SbvOr(a, chain->field_3c);
+    if (index >= 2) {
+        while (n > 0) {
+            SbvClrBit(kill, index);
+            SbvSetBit(gen, index++);
+            --n;
+        }
+    }
 }
 
-// @ 0x101e1a40 open other: the original rotates the PAS walk with a saved outer node and keeps two stack slots; this build uses ordinary loops and a different register allocation
+// @ 0x101e1a40 open 97% frame: shrink wrapping delays the ebx and edi saves and the GetGenKillSet call reloads this
 void ReachingName::ReachingNameAnalyzer::RecordOneGenKill(tagBLOCK *block, Tuple *a, Tuple *b)
 {
     unsigned idx = (unsigned)(size_t)b->prev;   // +0x18 doubles as the definition index
-    if (idx) {
-        tagBV *gen = BvAllocPbv((tagMEMPOOL)9);
-        gen->pool_kind = 9;
+    if (!idx)
+        return;
+    {
         tagBV *kill = BvAllocPbv((tagMEMPOOL)9);
         kill->pool_kind = 9;
-        GetGenKillSet(kill, gen, b);
-        SbvMinus(block->bv_2c, gen);
-        SbvOr(block->bv_34, gen);
-        SbvOr(block->bv_2c, kill);
-        SbvFree(gen);
+        tagBV *gen = BvAllocPbv((tagMEMPOOL)9);
+        gen->pool_kind = 9;
+        GetGenKillSet(gen, kill, b);
+        SbvMinus(block->bv_2c, kill);
+        SbvOr(block->bv_34, kill);
+        SbvOr(block->bv_2c, gen);
         SbvFree(kill);
+        SbvFree(gen);
     }
     if (idx < 2)
         return;
     unsigned char kind = b->kind;
     if (kind != 6 && kind != KIND_PAS) {
-        tagSYM *sym = OptDbg::CDbgInfoGenerator::GetNormalizedSym(b);
-        RecordOneGen(a, b, sym, idx);
+        RecordOneGen(a, b, OptDbg::CDbgInfoGenerator::GetNormalizedSym(b), idx);
         return;
     }
-    tagPAS *pas = ItfGetPas((unsigned long)(kind == 6 ? b->field_28 : b->field_24));
+    tagPAS *pas = ItfGetPas((unsigned)(kind == 6 ? b->field_28 : b->field_24));
     TagPasNode *outer = 0;
-    for (TagPasNode *node = (TagPasNode *)pas; node; ) {
+    TagPasNode *node = (TagPasNode *)pas;
+    while (node) {
         tagSYM *sym = node->sym;
         if (sym->field_8 == 0xc) {
             outer = node;
             node = (TagPasNode *)sym->def_bv;
-            if (!node)
+            if (!node) {
                 node = outer->next;
-            continue;
+                continue;
+            }
+            sym = node->sym;
         }
         tagSYM *norm = OptDbg::CDbgInfoGenerator::GetNormalizedSym(sym);
-        if (norm && norm->field_48 != 0)
+        if (norm && ((DefinitionSymbol *)norm)->eligible) {
             RecordOneGen(a, b, norm, idx);
-        ++idx;
+            ++idx;
+        }
         node = node->next;
+        if (!node && outer) {
+            TagPasNode *resume = outer;
+            outer = 0;
+            node = resume->next;
+        }
     }
 }
 
@@ -402,46 +460,6 @@ void ReachingName::ReachingNameAnalyzer::RecordOneGen(Tuple *a, Tuple *b, tagSYM
         if (a->dst->kind == 1 && a->src->kind == 2 && a->src->field_24 == (int)sym)
             defs[idx].field_d = 1;
     }
-}
-
-// @ 0x101e16c0 open frame: original reserves 12 bytes of locals with sub esp,0xc and sets changed=0 after loading field_24; this build uses two push ecx and sets it earlier, plus reloads ecx for the first SbvCopy
-void ReachingName::ReachingNameAnalyzer::GetMustOwnership()
-{
-    tagBLOCK *block = field_24->blocks->head;
-    while (block) {
-        block->bv_30 = MustOwnershipGenSet(block->bv_2c);
-        block->bv_48 = MustOwnershipGenSet(block->bv_38);
-        block->bv_4c = MustOwnershipGenSet(block->bv_3c);
-        block->bv_34 = MustOwnershipGenSet(block->bv_34);
-        block = block->next;
-    }
-    tagBV *tmp;
-    int changed;
-    tagFUNC *func;
-    do {
-        tmp = BvAllocPbv((tagMEMPOOL)9);
-        tmp->pool_kind = 9;
-        func = field_24;
-        changed = 0;
-        block = func->blocks->head;
-        if (block)
-            SbvFreeList(tmp);
-        while (block) {
-            ReachingEdge *edge = block->field_8;
-            if (edge) {
-                SbvCopy(tmp, edge->target->bv_4c);
-                for (edge = edge->next; edge; edge = edge->next)
-                    SbvAnd(tmp, edge->target->bv_4c);
-            }
-            if (!SbvCmp(tmp, block->bv_48)) {
-                SbvCopy(block->bv_48, tmp);
-                SbvUnionMinus(block->bv_4c, tmp, block->bv_34, block->bv_30);
-                changed = 1;
-            }
-            block = block->next;
-        }
-    } while (changed == 1);
-    SbvFree(tmp);
 }
 
 // @ 0x101e1470 forced frame align pad; conv ?EnumerateOneDefinition@ReachingNameAnalyzer@ReachingName@@AAEIPAVTuple@@I@Z dead=0

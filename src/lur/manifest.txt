@@ -20,4 +20,5 @@ lur/loops.cpp  ?LurIsExitBlock@@YIHPAUtagLOOP@@PAUtagBLOCK@@@Z  101d2e50
 lur/loops2_t110.cpp  ?LurLoopWithOneBackEdge@@YIHPAUtagLOOP@@@Z  101d2f30
 lur/multiexit.cpp  ?LurMultiExitSingleTarget@@YIPAUtagBLOCK@@PAUtagLOOP@@@Z  101d2f60
 lur/peel.cpp  ?LurPeelLoop@@YIXPAUtagFUNC@@PAUtagLOOP@@H@Z  101d3160
+lur/unrolldowhile.cpp  ?LurUnrollDoWhileLoop@@YIHPAUtagLOOP@@PAUtagFUNC@@@Z  101d3a20
 lur/stubs_t114.cpp  ?LurWorthMoving@@YIHPAVTuple@@@Z  101d4180

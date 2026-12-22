@@ -67,13 +67,10 @@ void StackPack::ColoringStackLocals(tagFUNC *func)
     ComputeLiveOnDef(func);
 }
 
-// @ 0x10091fb0 open regalloc: forcing layout 0,1,4,3,2 leaves the TLS base in ecx and the result in edx instead of the reverse
+// @ 0x10091fb0 forced 0,1,4,3,2
 int StackPack::NeedFreshStack()
 {
-    int needed = 0;
-    if (tls_dcdc || ((tls_850->flags & 0x78000000) && tls_b950))
-        needed = 1;
-    return needed;
+    return tls_dcdc || ((tls_850->flags & 0x78000000) && tls_b950);
 }
 
 // @ 0x101aa530 forced 0,3,4,1,5,7,2,6

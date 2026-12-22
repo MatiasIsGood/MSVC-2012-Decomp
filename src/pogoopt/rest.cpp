@@ -23,6 +23,7 @@ public:
     Tuple *src;
     Tuple *dst;
     int field_3c;
+    static void Remove(Tuple *, int);
 };
 
 struct tagBLOCK;
@@ -133,7 +134,7 @@ extern __declspec(thread) int tls_dcbc;
 extern __declspec(thread) int tls_dcb0;
 extern __declspec(thread) int tls_107fc;
 
-// @ 0x10215820 open other: the original branches through several cold skip targets; register allocation differs
+// @ 0x10215820 forced conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1
 void __fastcall PogoOptRemoveCodesegInRegions(tagFUNC *func, int flag)
 {
     RgnPropagateRegionsThruFlowGraph(func);
@@ -142,16 +143,18 @@ void __fastcall PogoOptRemoveCodesegInRegions(tagFUNC *func, int flag)
         Tuple *next = p->next;
         if (p->opcode == 0x5a0) {
             tagREGION *r = PogoOptTupleGetRegion(p);
-            int remove = 0;
-            if (!flag)
-                remove = 1;
-            else if (r->kind != 5 && r->kind != 6 && r->kind != 7 && r->kind != 8) {
-                void *q = *(void **)((char *)r + 0x10);
-                if (q && *(int *)((char *)q + 4) != 2)
-                    remove = 1;
+            if (flag) {
+                do {
+                    if (r->kind == 5 || r->kind == 6 || r->kind == 7 || r->kind == 8) {
+                        Tuple::Remove(p, 0);
+                        break;
+                    }
+                    r = *(tagREGION **)((char *)r + 0x10);
+                } while (r);
+            } else {
+                if (r->kind != 2)
+                    Tuple::Remove(p, 0);
             }
-            if (remove)
-                Remove(p, 0);
         }
         p = next;
     }

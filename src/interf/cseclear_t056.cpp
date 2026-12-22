@@ -1,42 +1,42 @@
-// Clearing the CSE value table after a store or call changes what values mean.
+// Discard cached indirect values that may be invalidated by a store or call.
 #include "internal.h"
 
-extern __declspec(thread) int tls_index;
-extern __declspec(thread) struct CseEntry *tls_ecb4;
-extern __declspec(thread) unsigned tls_ecc4;
-
 struct CseEntry {
-    unsigned char kind;                // +0
+    unsigned char kind;
     char pad_1[3];
     int field_4;
-    Tuple *tuple;                      // +8
+    Tuple *tuple;
     int field_c;
 };
+extern __declspec(thread) CseEntry *tls_ecb4;
+extern __declspec(thread) unsigned tls_ecc4;
 
-void __fastcall ItfCSEClearSymValueInfo(tagSYM *sym, Tuple *t, unsigned kind);
-int __fastcall ItfIsMemberOfPas(tagSYM *sym, unsigned pas);
-int __fastcall ItfPartialInterf(Tuple *a, Tuple *b);
-unsigned char __fastcall ItfIndirPasIsPtr(unsigned pas);
-unsigned char __fastcall ItfIndirPasIsFP(unsigned pas);
+void ItfCSEClearSymValueInfo(tagSYM *, Tuple *, unsigned);
+int ItfIsMemberOfPas(tagSYM *, unsigned);
+int ItfPartialInterf(Tuple *, Tuple *);
+unsigned char ItfIndirPasIsPtr(unsigned);
+unsigned char ItfIndirPasIsFP(unsigned);
 
-// The body is semantically the original's. The register allocator keeps the TLS base in edi and reloads the table
-// into edx after each call, where the original spills the TLS base to [ebp-0xc] and keeps the table in edi. Hoisting the
-// table, using an element pointer, or dropping the local pointer all changed the shape but not that decision.
-// @ 0x100e4ed0 open regalloc: the original keeps the CSE table in edi and spills the TLS base, this build does the reverse
+// @ 0x100e4ed0 forced 0,1,2,13,14,15,3,4,5,6,7,8,10,12,9~,11~; reg value eax; reg t247 eax
 void __fastcall ItfCSEClearInfo(tagSYM *sym, Tuple *t, unsigned kind)
 {
     ItfCSEClearSymValueInfo(sym, t, kind);
-    for (unsigned i = 1; i < tls_ecc4; i++) {
-        if (tls_ecb4[i].kind == 6) {
-            if (sym && !ItfIsMemberOfPas(sym, (unsigned)tls_ecb4[i].tuple->field_28))
+    for (unsigned i = 1; i < tls_ecc4; ++i) {
+        CseEntry *table = tls_ecb4;
+        if (table[i].kind == 6) {
+            Tuple *value = table[i].tuple;
+            if (sym) {
+                if (!ItfIsMemberOfPas(sym, value->field_28))
+                    continue;
+                value = table[i].tuple;
+            }
+            if (t && !ItfPartialInterf(t, value))
                 continue;
-            if (t && !ItfPartialInterf(t, tls_ecb4[i].tuple))
+            if (ItfIndirPasIsPtr(table[i].tuple->field_28) && kind == 2)
                 continue;
-            if (ItfIndirPasIsPtr((unsigned)tls_ecb4[i].tuple->field_28) && kind == 2)
+            if (ItfIndirPasIsFP(table[i].tuple->field_28) && kind == 1)
                 continue;
-            if (ItfIndirPasIsFP((unsigned)tls_ecb4[i].tuple->field_28) && kind == 1)
-                continue;
-            tls_ecb4[i].kind = 0;
+            table[i].kind = 0;
         }
     }
 }

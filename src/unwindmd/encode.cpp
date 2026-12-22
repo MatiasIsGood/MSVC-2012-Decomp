@@ -1,6 +1,12 @@
 #include "unwind.h"
 
-// @ 0x10192730 open 89% regalloc: the loop uses a source displacement relative to out instead of advancing ebx independently
+struct UnwindOpCodes {
+    int slots;
+    unsigned short ops[4];
+    UnwindOpCodes *next;
+};
+
+// @ 0x10192730 forced 0,1,6,2,3,4,5,7,8,9; frame align pad
 void UWFlattenUnwindOps(tagWRAPRGN *region)
 {
     unsigned slots = region->slots;
@@ -9,11 +15,9 @@ void UWFlattenUnwindOps(tagWRAPRGN *region)
         return;
     unsigned short *out = (unsigned short *)getmem(0, size);
     region->flatCodes = out;
-    for (tagUWLIST *code = region->codes; code; code = code->next) {
-        // The offset and operation form the first slot, followed by operands.
-        unsigned short *src = (unsigned short *)&code->offset;
+    for (UnwindOpCodes *code = (UnwindOpCodes *)region->codes; code; code = code->next) {
         for (int i = 0; i < code->slots; ++i)
-            *out++ = *src++;
+            *out++ = code->ops[i];
     }
     if (region->slots & 1)
         *out = 0;

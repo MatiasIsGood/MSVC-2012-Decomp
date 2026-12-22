@@ -20,18 +20,22 @@ tagIMMEDHASH *__fastcall GrgAddToImmedHashTable(tagSYM *sym, unsigned int index)
     return node;
 }
 
+// The flags at +0x3b are read as an unaligned dword.
+class Tuple;
+#pragma pack(push, 1)
 struct HashSym {
     char pad_0[0x20];
     unsigned int field_20;                          // 0x20
     char pad_24[8];
-    HashSym *field_2c;                              // 0x2c
+    Tuple *field_2c;                                // 0x2c
     char pad_30[4];
     unsigned char byte_34;                          // 0x34
     char pad_35[6];
-    unsigned short bits_3b;                         // 0x3b
-    char pad_3d[0x23];
+    unsigned int bits_3b;                           // 0x3b
+    char pad_3f[0x21];
     unsigned short word_60;                         // 0x60
 };
+#pragma pack(pop)
 class Tuple {
 public:
     void *vtable;                                   // 0x0
@@ -42,41 +46,34 @@ public:
     HashSym *sym;                                   // 0x24
     unsigned int field_28;                          // 0x28
 };
+// The null input path loads from absolute 0x20. Its reachability is unknown.
 extern unsigned int g_20;
 
-// @ 0x10188db0 open other: the original starts with a kind-1 sym->field_2c chain before its frame, tests an unaligned dword at sym+0x3b and reads a word at sym+0x60; this build puts the chain inside the loop, aligns that field to 0x3c and lands the word at 0x62, so the branch layout and several offsets differ
+// @ 0x10188db0 open 81% frame: missing stack slot, different placement of kind-1 substitution and masked return
 unsigned __fastcall GrgImmedTupleHash(Tuple *t, tagSYM *)
 {
-    Tuple *u = t;
-    if (!u)
-        return 0;
     unsigned int v;
-    for (;;) {
-        unsigned char kind = u->kind;
+    if (t) {
+        unsigned char kind = t->kind;
         if (kind == 1) {
-            HashSym *s = u->sym;
-            if (s->field_2c) {
-                u = (Tuple *)s->field_2c;
-                continue;
-            }
+            Tuple *ref = t->sym->field_2c;
+            if (ref)
+                t = ref;
+        }
+        // Kinds 3 and 1 load the same field via distinct branches.
+        kind = t->kind;
+        if (kind == 7)
+            v = t->field_28;
+        else if (kind == 3)
+            v = t->sym->field_20;
+        else if (kind == 1)
+            v = t->sym->field_20;
+        else if (t->sym->byte_34 == 4 && (t->sym->bits_3b & 0x8000))
+            v = t->sym->word_60;
+        else
             v = 0;
-            break;
-        }
-        if (kind == 7) {
-            v = u->field_28;
-            break;
-        }
-        HashSym *s = u->sym;
-        if (kind == 3) {
-            v = s->field_20;
-            break;
-        }
-        if (s->byte_34 == 4 && (s->bits_3b & 0x8000)) {
-            v = s->word_60;
-            break;
-        }
+    } else {
         v = g_20;
-        break;
     }
     return v & 0x3f;
 }

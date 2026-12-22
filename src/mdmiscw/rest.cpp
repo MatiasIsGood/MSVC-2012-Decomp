@@ -129,24 +129,6 @@ extern __declspec(thread) RpState tls_8;
 void WvmRPComputeLocalLiveness(tagFUNC *f, void *buf);
 unsigned char WvmRPComputeHighWaterMarks(tagFUNC *f, void *buf, RpCallback cb, unsigned char n);
 
-// @ 0x101f6db0 open frame: the original has no frame pointer and pushes the last call argument from ecx
-unsigned char WvmComputeRegisterPressure(tagFUNC *func, RpCallback cb, unsigned char n, int m)
-{
-    (void)m;
-    RpState *state = &tls_8;
-    if (!state->flag_dcec)
-        return 0;
-    char *p = *(char **)((char *)func + 8);
-    char *end = *(char **)(p + 4);
-    char *start = *(char **)p;
-    unsigned count = (*(unsigned *)(end + 0xb8) - *(unsigned *)(start + 0xb8) + 1) * 0x1c;
-    void *buf = getmem(0x1d, count);
-    WvmRPComputeLocalLiveness(func, buf);
-    unsigned char result = WvmRPComputeHighWaterMarks(func, buf, cb, n);
-    freemem((tagMEMPOOL)0x1d);
-    return result;
-}
-
 // The thread state consulted for native/IL interop capability.
 struct NativeTls {
     char field_0[0x12404];
@@ -177,21 +159,6 @@ int WvmGetUnsupportedNativeFromMSIL(tagFUNC *func)
     if (*(unsigned *)((char *)sym + 0x20) & 0x400000)
         flags |= 0x40000;
     return flags;
-}
-
-// @ 0x101f7aa0 open frame: the original reserves a stack slot for the MakeSym argument
-Tuple *WvmMdCreateParam(tagFUNC *func, const char *name, unsigned n)
-{
-    extern unsigned long g_103fa138;
-    tagSYMTAB *tab = *(tagSYMTAB **)((char *)func + 0x18);
-    tagSYMBOL *sym = newnametab(tab, 3, 0, 3, MEMPOOL_DEFAULT, 1, 0x100, 0);
-    SSSetKey(sym, newkey());
-    char *copy = pstrdup(name, (tagMEMPOOL)4);
-    *(char **)((char *)sym + 4) = copy;
-    *(unsigned *)((char *)sym + 0x1c) = 8;
-    tagSYM *var = SymMakeUserVar(sym);
-    *(unsigned *)((char *)*(void **)((char *)var + 4) + 0x18) = n;
-    return MakeSym(0x4fc, (unsigned long)var, (tagSYM *)g_103fa138);
 }
 
 // @ 0x101f7b20 open other: the original needs the exact SSR descriptor layout

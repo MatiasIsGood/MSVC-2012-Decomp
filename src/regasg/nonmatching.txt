@@ -1,8 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101e2a90  open  other: an 821-byte function with many interacting copies, compatibility tests and a
-101e2dd0  open  90% regalloc: sparse bit index in eax and early destination test
-101e3040  open  other: a 952-byte function that builds per-register bit vectors with SbvSetBit,
-101e3400  open  other: a 1489-byte function with stack realignment that builds the global
-101e3a70  open  regalloc: the original keeps sym, cls, count and the cursor in esi, ebx, edi and edx across the
-101e3b50  open  96% frame: padding, TLS base spill and retained pseudo across RegFindInDstList
+101e2a90  open  94% regalloc: the spill search keeps the best distance in a register and moves the assertion to the end
+101e3040  open  93% regalloc: the line update reuses the first load of t->line and the TLS base spills differently
+101e3400  open  88% frame: the original keeps the stack aligned while walking the two sparse sets
 101e3e40  open  other: a 598-byte function that rewrites a tuple sequence with MakeTmpVar, MakeReg,

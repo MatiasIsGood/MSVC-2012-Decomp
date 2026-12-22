@@ -1,35 +1,45 @@
 // Look for where a physical register is still needed.
 #include "regasg.h"
 
-// @ 0x101e3a70 open regalloc: the original keeps sym, cls, count and the cursor in esi, ebx, edi and edx across the
-// loop with no stack slots; the build spills them because the inner search has a second exit at the interval test
+struct RegState8 {
+    unsigned char pad[0x108f4 - 8];
+    tagSYM *regmap[0x160];
+};
+
+extern __declspec(thread) RegState8 tls_8;
+
+// @ 0x101e3a70 forced counts entry=0 fill bi@1.0=0:0:0; speed off
 int __fastcall RegFindPhysRegUse(Tuple *t, unsigned long reg, Tuple **out)
 {
-    REGSYM *sym = (REGSYM *)tls_0.regmap[reg];
-    int cls = sym->field_c;
     int count = 0;
+    RegState8 *state = &tls_8;
+    __assume(state != 0);
+    tagSYM *sym = state->regmap[reg];
+    int cls = sym->field_c;
     Tuple *p = t->next;
     while (p->kind != KIND_BLOCK) {
         ++count;
         if (p->flags & TUPLE_IS_INSTR) {
-            for (Tuple *u = *(Tuple **)((char *)p + 0x30); u; u = u->next) {
-                if (u->kind != KIND_REG)
-                    continue;
-                REGSYM *s = (REGSYM *)u->field_28;
-                if (s->field_c != cls || u == (Tuple *)sym)
-                    continue;
-                int send = s->field_28 + s->field_24;
-                int tend = sym->field_28 + sym->field_24;
-                if (sym->field_28 >= send || s->field_28 >= tend)
-                    cls = s->field_c;
-                else {
-                    cls = sym->field_c;
-                    break;
+            Tuple *u;
+            for (u = p->src; u; u = u->next) {
+                if (u->kind == KIND_REG) {
+                    tagSYM *s = u->reg;
+                    if (s->field_c == cls) {
+                        if (sym == s)
+                            break;
+                        if (sym->field_28 < s->field_28 + s->field_24 &&
+                            s->field_28 < sym->field_28 + sym->field_24)
+                            break;
+                    }
                 }
             }
+            if (u)
+                break;
         }
         p = p->next;
     }
+    if (p->kind == KIND_BLOCK)
+        ++count;
     *out = p;
-    return count + 1;
+    return count;
 }

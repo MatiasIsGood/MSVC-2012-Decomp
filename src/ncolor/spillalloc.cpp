@@ -1,54 +1,78 @@
-// Spilling a value that was given a physical register.
-#include "recon_common.h"
+// Fold away the regions assigned to this physical register. A veto ends the whole scan.
+#include "tuple.h"
+#include <string.h>
+#pragma intrinsic(memset)
 
-struct SpillLoad {
-    void *field_0;
-    unsigned field_4;
-    unsigned field_8;
-    void *field_c;
-    unsigned field_10;
-    unsigned field_14;
-    void *field_18;
-    unsigned field_1c;
-    void *field_20;
-    void *field_24;
+struct tagNCOLTUPNUMLIST {
+    tagNCOLTUPNUMLIST *next;
+    unsigned position;
 };
+struct tagNCOLLOAD {
+    char pad_0[0x14];
+    unsigned position;
+    unsigned defPosition;
+    unsigned char flags;
+};
+struct tagNCOLREGION {
+    tagNCOLREGION *next;
+    char pad_4[0x18];
+    tagSYM *reg;
+};
+struct tagNCOLLIFETIME {
+    int field_0;
+    tagSYM *sym;
+    tagNCOLREGION *regions;
+    char pad_c[8];
+    tagNCOLTUPNUMLIST *defs;
+    tagNCOLTUPNUMLIST *uses;
+    char pad_1c[8];
+    tagBV *field_24;
+    char pad_28[0x34];
+};
+struct State {
+    char pad_0[0xf640];
+    tagNCOLLIFETIME *candidates;
+    char pad_f644[0x10];
+    Tuple **tuples;
+    char pad_f658[0x60];
+    unsigned count;
+};
+extern __declspec(thread) State tls_0;
+tagSYM *MscGetCorrespondingXMMRegister(tagSYM *, int);
+int NColMdNoFoldBenefit(Tuple *, Tuple *, tagSYM *, unsigned char);
+int NColLoadCanBeRecalcd(tagNCOLLIFETIME *, tagNCOLLOAD *, unsigned);
+void NColFoldAwayRegion(tagNCOLREGION *, tagNCOLLIFETIME *, Tuple *);
 
-unsigned MscGetCorrespondingXMMRegister(unsigned, unsigned);
-int NColMdNoFoldBenefit(unsigned, unsigned, unsigned *);
-int NColLoadCanBeRecalcd(tagNCOLREGION *, unsigned *, unsigned *, unsigned *, void *);
-void NColFoldAwayRegion(tagNCOLREGION *, tagNCOLLIFETIME *, void *);
-
-// @ 0x100ca950 open other: the two scans over the candidate table and the recalculation test need their exact signatures before the register choices settle
+// @ 0x100ca950 open 94% regalloc: the compiler keeps the definition tuple in edx instead of ecx and saves esi later in the candidate loop
 void NColSpillAllocatedReg(tagSYM *sym)
 {
-    unsigned slots[16];
-    for (unsigned k = 0; k < 16; k++)
-        slots[k] = 0;
-    unsigned count = 1;
-    unsigned step = 0x5c;
-    NColCandidate *cand = tls_f640 + step / sizeof(NColCandidate);
-    while (count <= (unsigned)tls_f6b8) {
-        if (!cand->field_0) {
-            SpillLoad *load = (SpillLoad *)cand->field_8;
-            if (load && load->field_1c) {
-                if (MscGetCorrespondingXMMRegister(load->field_1c, 0) == (unsigned)sym) {
-                    unsigned reg = load->field_14;
-                    tagBV **bvTable = (tagBV **)((char *)tls_state + 0xf654);
-                    tagSYM *def = (tagSYM *)bvTable[reg];
-                    tagNCOLREGION *region = (tagNCOLREGION *)((char *)def + 0x30);
-                    if (!region || !NColMdNoFoldBenefit(region->field_8, reg, (unsigned *)slots)) {
-                        if (!region || !NColLoadCanBeRecalcd(region, (unsigned *)slots, &reg,
-                                                              (unsigned *)&load->field_20, load)) {
-                            NColFoldAwayRegion(region, (tagNCOLLIFETIME *)def, 0);
-                            load->field_1c = 0;
-                        }
-                    }
+    tagNCOLLOAD load;
+    memset(&load, 0, sizeof(load));
+    for (unsigned i = 1; i <= tls_0.count; ++i) {
+        tagNCOLLIFETIME *life = &tls_0.candidates[i];
+        if (life->field_24)
+            return;
+        for (tagNCOLREGION *r = life->regions; r; r = r->next) {
+            if (!r->reg || MscGetCorrespondingXMMRegister(r->reg, 0) != sym)
+                continue;
+            unsigned def = life->defs->position;
+            Tuple *instr = tls_0.tuples[def];
+            Tuple *src = instr->src;
+            while (src && src->kind != KIND_REG)
+                src = src->next;
+            tagSYM *candidate = life->sym;
+            for (tagNCOLTUPNUMLIST *use = life->uses; use; use = use->next) {
+                unsigned pos = use->position;
+                if (NColMdNoFoldBenefit(tls_0.tuples[pos], instr, candidate, 0) == 0x7fffffff)
+                    return;
+                if (src) {
+                    load.position = pos;
+                    if (!NColLoadCanBeRecalcd(life, &load, def))
+                        return;
                 }
             }
+            NColFoldAwayRegion(r, life, instr);
+            r->reg = 0;
         }
-        count++;
-        step += 0x5c;
-        cand = tls_f640 + step / sizeof(NColCandidate);
     }
 }

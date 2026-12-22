@@ -1,2 +1,3 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+pogomd/except_probe_loc_ltcg.cpp  ?PogoMdExceptProbeLoc@@YIPAVTuple@@PAV1@@Z  1021d980  counts entry=1000 fill
 pogomd/probe.cpp  ?PogoMdLegalize@@YIXPAVTuple@@@Z  1021df50  shrinkwrap off

@@ -18,7 +18,6 @@
 10084c10  open  schedule: the three allocations and the block walk are ordered differently in the original
 1008ea10  open  other: the recursive web walk and the two bit-vector tables are reconstructed, but the cold allocation path and the order of the bit tests differ
 1008edb0  open  other: the original drives the walk from a handle in func->field_8 with several shared block ends, the build uses an ordinary pointer walk
-1008ee20  open  89% other: registers right (t1 stays in ecx); left: this file's only calls of set_ssa_DefNo pass 0, so the link drops the constant argument (push ecx, the original push 0), and the loop test sits at the bottom (block order)
 1008f070  open  layout: the two cold paths are moved to the end of the function in the original
 1008f1a0  open  other: the original has a cold block for the associate-def call and hoists the TLS flag read; the build keeps both in the main path
 1008f200  open  layout: the phi-selection checks sit in a cold section in the original
@@ -38,15 +37,12 @@
 10169a70  open  other: the three rename-stack rollback walks are not yet reconstructed byte for byte
 1016f160  open  other: the aliased-end walk over a function's blocks, the RegAttrib test and the RemoveDst/Remove calls are reconstructed, but the two cold opcode tables do not match
 1017b750  open  schedule: the hash bucket and the tree compare of kind-7/8 constants are ordered differently here
-1017b7f0  open  88% schedule: the original walks the list twice with the TLS base kept in edi, the build reloads it between the walks
 1017b860  open  schedule: the two bit-vector tests and the loop back-edge are ordered differently
 1017bb50  open  layout: the insertion path is placed after the early-exit blocks; the build keeps it in line
 1017bc80  open  other: the two indirection tables and the per-block walk are reconstructed, but the SsaDetermineIndirBucket/SsaOptLookupIndir calls and the bit setting do not get the original's registers
 1017be00  open  other: tree comparison with the cold leaf-comparison path not yet reconstructed byte for byte
-1017c260  open  layout: the original's cold block ends in a conditional tail call, which the layout checker cannot pair
 1017c2b0  open  layout: rare blocks are moved into the cold area, this build keeps them in line
 10188670  open  layout: the cold register-set path is placed after the function in the original
-1018e2a0  open  schedule: the tls_11494 store is moved after the tls_114a8 read
 1019b490  open  other: the use list is addressed through a 0xc-byte record in the thread block
 101acf80  open  frame: the original spills all four arguments to a frame with push ebp, the build keeps two in registers
 101ad000  open  other: forward rewrite/store not yet matched

@@ -19,22 +19,17 @@ public:
     Tuple *src;                                         // 0x30
 };
 
-// @ 0x10196680 open  other: the compiler here merges the second mask test and CSEs the s->sym load; the original keeps both
-unsigned char GoptSingleUseCopyPropOptimizeExprOk(Tuple *t, tagSYM *sym)
+// @ 0x10196680 forced 0,2,10,11,3,4,5,6,12,14,15,7,8,9,13,1
+unsigned char __fastcall GoptSingleUseCopyPropOptimizeExprOk(Tuple *t, tagSYM *sym)
 {
     if (t->field_24 != 0)
         return 0;
     for (Tuple *s = t->src; s; s = s->next) {
-        int mask = (1 << s->kind) & 6;
-        if (mask != 0) {
-            tagSYM *s2 = s->sym;
-            if (s2->field_18) {
-                if (!GoptSingleUseCopyPropOptimizeExprOk((Tuple *)s2->field_18, sym))
-                    return 0;
-                continue;
-            }
-            if (s2 != sym)
+        if ((1 << s->kind) & 6 && s->sym->field_18) {
+            if (!GoptSingleUseCopyPropOptimizeExprOk((Tuple *)s->sym->field_18, sym))
                 return 0;
+        } else if ((1 << s->kind) & 6 && s->sym != sym) {
+            return 0;
         }
     }
     return 1;

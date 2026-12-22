@@ -4,14 +4,14 @@ class Tuple;
 
 int __fastcall InlParamBasedLeafHelper(Tuple *a, Tuple *b, tagSYM **symOut, int *out);
 
-// @ 0x100845d0 open schedule: the original places the `*symOut` test block after the shared epilogue, re-zeroes esi there and jmp-s back; this build falls through with mov eax,esi before pop edi
+// @ 0x100845d0 forced 0,3,1,2
 int __fastcall InlParamBasedSrc(Tuple *a, Tuple *b, tagSYM **symOut, int *out)
 {
     int result = 0;
     *symOut = (tagSYM *)result;
-    if (!InlParamBasedLeafHelper(a, b, symOut, out))
-        return result;
-    if (*symOut)
-        result = 1;
+    if (InlParamBasedLeafHelper(a, b, symOut, out)) {
+        if (*symOut)
+            result = 1;
+    }
     return result;
 }

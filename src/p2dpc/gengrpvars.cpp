@@ -1,31 +1,52 @@
-struct tagSYM { int pad[4]; int field_c; int pad2; unsigned char type; int pad3[0x3c / 4]; int field_50; };
-extern __declspec(thread) int *tls_11534;
-int __fastcall sub_102348a0(tagSYM *);
-bool __fastcall IsDPDebugInfoGenerationEnabled();
-void __fastcall AddGroupSharedVarMapping(int, tagSYM *, int);
-
-struct DPCCodeEmitter {
-    void *vtable;
+struct SymInfo {
+    unsigned field_0;
+    unsigned char *name;
+};
+struct tagSYM {
+    unsigned type;
+    SymInfo *info;
+    unsigned char kind;
+    tagSYM *base;
+    char pad[0x54];
+};
+struct SymChunk {
+    SymChunk *next;
+    tagSYM *end;
+    unsigned field_8;
+    tagSYM symbols[1];
+};
+struct SymTable {
+    char pad[0x10];
+    SymChunk *head;
+};
+extern __declspec(thread) SymTable *tls_11534;
+extern "C" int sub_102348a0(tagSYM *);
+int IsDPDebugInfoGenerationEnabled();
+class GroupSharedSymMap {
+public:
+    void AddGroupSharedVarMapping(unsigned char *, tagSYM *);
+};
+class DPCCodeEmitter {
+    virtual void slot0();
+    virtual void GenGroupVarStorageClass();
     char pad[0xfc];
-    void *field_100;
+    GroupSharedSymMap *mapping;
 protected:
-    void __thiscall GenDeclFromBaseSym(tagSYM *);
-    void __thiscall GenGroupVarsDecl();
+    void GenDeclFromBaseSym(tagSYM *);
+    void GenGroupVarsDecl();
 };
 
-// @ 0x102303e0 open regalloc: original keeps this in ebx and walks a TLS list; this build uses different registers.
-void __thiscall DPCCodeEmitter::GenGroupVarsDecl()
+// @ 0x102303e0 forced 0,3,5,8,9,10,11,6,4,7,1,2; frame align on; counts entry=1000 fill; speed off
+void DPCCodeEmitter::GenGroupVarsDecl()
 {
-    struct Node { Node *next; int count; int pad; tagSYM *items; };
-    Node *list = (Node *)*(int *)((char *)*(int *)tls_11534 + 0x10);
-    for (Node *n = list; n; n = n->next) {
-        for (tagSYM *s = (tagSYM *)((char *)n->items + 0xc); (char *)s < (char *)n->items + n->count; s = (tagSYM *)((char *)s + 0x64)) {
-            if (s->type == 0x10 || s == (tagSYM *)s->field_c || !sub_102348a0(s))
+    for (SymChunk *n = tls_11534->head; n; n = n->next) {
+        for (tagSYM *s = n->symbols; s < n->end; ++s) {
+            if (s->kind == 0x10 || s != s->base || !sub_102348a0(s))
                 continue;
-            ((void (__thiscall *)(DPCCodeEmitter *))(*(void ***)this)[1])(this);
+            GenGroupVarStorageClass();
             GenDeclFromBaseSym(s);
             if (IsDPDebugInfoGenerationEnabled())
-                AddGroupSharedVarMapping(*(int *)field_100, s, *(int *)((char *)s + 8));
+                mapping->AddGroupSharedVarMapping(s->info->name, s);
         }
     }
 }

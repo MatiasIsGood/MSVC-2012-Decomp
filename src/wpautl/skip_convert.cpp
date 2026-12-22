@@ -15,17 +15,18 @@ public:
     Tuple *src, *dst;
 };
 
-// @ 0x1012dec0 open 94% regalloc: the destination pointer spills instead of the two type words; forcing src to ebx only fixes the initial loads.
+// @ 0x1012dec0 open 98% regalloc: c2 spills both pointers instead of the two type words
 int WpaRangeCanSkipConvert(Tuple *instr)
 {
-    Tuple *dst = instr->dst, *src = instr->src;
+    Tuple *src = instr->src, *dst = instr->dst;
     if (dst->type.size < src->type.size)
         return 0;
-    TupleType result = dst->type, input = src->type;
-    if ((result.BaseType() == 5) ^ (input.BaseType() == 5))
+    unsigned input = src->type.bits, result = dst->type.bits;
+    unsigned ibase = (input >> 12) & 31, rbase = (result >> 12) & 31;
+    if ((ibase == 5) ^ (rbase == 5))
         return 0;
-    if (((1u << result.BaseType()) & 0x1e) && ((1u << input.BaseType()) & 0x1e) &&
-        dst->type.size == src->type.size && result.bits != input.bits)
+    if (((1u << ibase) & 0x1e) && ((1u << rbase) & 0x1e) &&
+        dst->type.size == src->type.size && result != input)
         return 0;
     return 1;
 }

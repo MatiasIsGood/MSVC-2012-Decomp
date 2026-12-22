@@ -1,25 +1,42 @@
-// Whether a tuple is a pseudo condition-code definition that can be folded into its consumer.
+// Look for a flags use or redefinition between the two instructions.
 #include "tuple.h"
+#include "sym.h"
 
-extern int tls_index;
-extern __declspec(thread) int tls_113f4;
+// Each flags comparison reloads the register table.
+extern __declspec(thread) unsigned char *volatile tls_113f4;   // register-symbol table
 
-// @ 0x100e51c0 open other: the original compares the two condition-code fields against tls_113f4+0x89e4 before touching the second argument, and walks both operand chains of the next tuple with the cursor in esi and the cc value in ebx; this source shares the walk in a helper and keeps the tuple in ecx, so the branches and registers of the search differ.
+static __forceinline tagSYM *FlagsRegister()
+{
+    return (tagSYM *)(tls_113f4 + 0x89e4);
+}
+
+// @ 0x100e51c0 forced 0,20,21,1,2,3,4,5,6,7,11,8,9,10,12,16,13,14,15,17,18,19
 int __fastcall SchmdPseudoCCDef(Tuple *t, Tuple *next, Tuple *other)
 {
-    int cc = tls_113f4 + 0x89e4;
-    if (t->field_24 != cc || t->field_28 != cc)
+    if (t->reg != FlagsRegister() || t->sym != FlagsRegister())
         return 0;
+
     Tuple *p = next->next;
-    if (!p || p == other->next || !(p->flags & 1) || p->kind == 0x11)
+    if (!p)
         return 0;
-    for (Tuple *e = p->src; e; e = e->next) {
-        if (e->kind == 1 && e->field_28 == cc)
+    Tuple *end = other->next;
+    do {
+        if (p == end)
             return 0;
-    }
-    for (Tuple *e = p->dst; e; e = e->next) {
-        if (e->kind == 1 && e->field_28 == cc)
+        if (!(p->flags & TUPLE_IS_INSTR) || p->kind == 0x11)
             return 0;
-    }
-    return 1;
+        for (Tuple *e = p->src; e; e = e->next) {
+            if (e->kind == KIND_REG) {
+                tagSYM *reg = e->reg;
+                if (reg->field_c == FlagsRegister())
+                    return 0;
+            }
+        }
+        for (Tuple *e = p->dst; e; e = e->next) {
+            if (e->kind == KIND_REG && e->reg->field_c == FlagsRegister())
+                return 1;
+        }
+        p = p->next;
+    } while (p);
+    return 0;
 }

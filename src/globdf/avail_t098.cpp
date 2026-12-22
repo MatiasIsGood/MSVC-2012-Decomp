@@ -20,7 +20,7 @@ struct BlockExt {
 };
 struct Head { char pad_0[4]; Tuple *first; };
 
-// @ 0x10057f40 open 94% schedule: counts entry=1000 bi@5.0=0:0:0 fill and speed off match the scan and registers; the TLS index loads late and field_44 loads before field_4c
+// Superseded by src/globdf/avail_genkill.cpp (open 97%).
 void __fastcall GdfCalcGenKillForAvail(tagBLOCK *block)
 {
     BlockExt *b = (BlockExt *)block;

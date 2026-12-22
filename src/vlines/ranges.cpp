@@ -63,7 +63,7 @@ static __forceinline decltype(tls_1154c) &State_1154c()
     return *(decltype(tls_1154c) *)(state + 0x11544);
 }
 
-// @ 0x10196b30 open 88% frame: delays saving esi and edi until after testing the module flags
+// @ 0x10196b30 forced 0,7,8,1,2,5,3,4,6; prio _func first; reg _func esi
 bool LinSetInlineeLineNumber(tagFUNC *func, tagCANDIDATES *candidate, unsigned long line)
 {
     if (!(func->symbol->module->flags & 0x1000) || !State_1154c())

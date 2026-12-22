@@ -9,7 +9,7 @@ struct tagBLOCK {
 
 tagBLOCK *__fastcall FgFindBackArcDest(tagBLOCK *block);
 
-// @ 0x1018a190 open other: the original rotates the nested searches into cold blocks and compares nesting depths through a shared best block; this body performs the same two searches and keeps the deepest back-arc destination
+// Superseded by src/globdf/loopstart.cpp (open 90%).
 tagBLOCK *GdfFindStartOfLoop(tagBLOCK *start)
 {
     tagBLOCK *best = FgFindBackArcDest(start);

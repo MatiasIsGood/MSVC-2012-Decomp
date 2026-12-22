@@ -1,70 +1,86 @@
-// Folding away a region and reinserting its uses.
-#include "recon_common.h"
-#include "fleet/tuple_s003.h"
+// build: ltcg
+// After folding a definition into each use, reinsert the definition's source registers.
+#include "tuple.h"
 
-struct FoldTuple {
-    char pad[0x30];
-    void *field_30;
+struct tagSYM {
+    char pad_0[0xc];
+    tagSYM *root;
+    char pad_10[0x28];
+    unsigned lifetime;
+    char pad_3c[4];
+    unsigned references;
 };
-struct FoldSym {
-    char pad[0x30];
-    void *field_30;
+struct tagNCOLTUPNUMLIST {
+    tagNCOLTUPNUMLIST *next;
+    unsigned position;
 };
-struct InsertState {
-    char pad[0x3c];
-    unsigned field_3c;
+struct tagNCOLREGION {
+    char pad_0[0x18];
+    tagNCOLTUPNUMLIST *uses;
+    char pad_1c[0x1c];
+    unsigned flags;
 };
-struct UseRec {
-    UseRec *next;
-    void *field_4;
-    void *def;
+struct tagNCOLLIFETIME {
+    int field_0;
+    tagSYM *sym;
+    char pad_8[0x10];
+    tagNCOLTUPNUMLIST *uses, *appearances;
+    char pad_20[0x2c];
+    unsigned flags;
+    char pad_50[0xc];
 };
+struct AllocatorTls {
+    char pad_0[0xf640];
+    tagNCOLLIFETIME *lifetimes;
+    char pad_f644[0x10];
+    Tuple **instructions;
+};
+__declspec(thread) AllocatorTls tls_0;
 
 Tuple *NColFindAppearOnList(Tuple *, tagSYM *);
 void NColMdFoldDef(Tuple *, Tuple *, Tuple *);
-void NColRemoveFromTupList(tagNCOLTUPNUMLIST **, unsigned);
-void NColInsertUse(Tuple *, Tuple *);
+void NColInsertUse(tagNCOLLIFETIME *, unsigned);
 
-// @ 0x1009aa20 open other: the two tuple-list removals and the use reinsertion need the exact order and the insert-use signature before the register choices settle
-void NColFoldAwayRegion(tagNCOLREGION *region, tagNCOLLIFETIME *life, Tuple *tup)
+// As in walks.cpp. LTCG can retain the position across the first removal.
+__declspec(noinline) void NColRemoveFromTupList(tagNCOLTUPNUMLIST **head, unsigned pos)
 {
-    region->field_0 |= 1;
-    life->field_4c |= 1;
-    FoldTuple *last = (FoldTuple *)((char *)tup + 0x30);
-    FoldTuple *first = last;
-    unsigned defPos = 0;
-    while (last) {
-        if (last->field_30 && *(unsigned char *)last->field_30 == 2) {
-            defPos = *(unsigned *)((char *)last->field_30 + 0x24);
+    tagNCOLTUPNUMLIST *p;
+    while ((p = *head) && p->position != pos)
+        head = &p->next;
+    *head = (*head)->next;
+}
+
+// @ 0x1009aa20 open 94% frame: padding and block order leave a different first source loop and call setup
+void NColFoldAwayRegion(tagNCOLREGION *region, tagNCOLLIFETIME *life, Tuple *def)
+{
+    region->flags |= 1;
+    tagSYM *sym = life->sym;
+    life->flags |= 1;
+
+    Tuple *first = def->src;
+    tagSYM *mem = 0;
+    for (Tuple *src = first; src; src = src->next) {
+        if (src->kind == 2) {
+            mem = src->sym->root;
             break;
         }
-        last = (FoldTuple *)((FoldTuple *)last)->field_30;
     }
-    while (first) {
-        if (first->field_30 && *(unsigned char *)first->field_30 == 1)
-            break;
-        first = (FoldTuple *)((FoldTuple *)first)->field_30;
-    }
-    UseRec *use = (UseRec *)region->field_8;
-    if (use && use->def) {
-        tagBV **bvTable = (tagBV **)((char *)tls_state + 0xf654);
-        tagSYM *sym = (tagSYM *)bvTable[(unsigned)(unsigned long)((FoldSym *)use->field_4)->field_30];
-        Tuple *appear = NColFindAppearOnList(tup, sym);
-        NColMdFoldDef((Tuple *)use->def, appear, tup);
-        NColRemoveFromTupList((tagNCOLTUPNUMLIST **)((char *)life + 0x18), (unsigned)region);
-        NColRemoveFromTupList((tagNCOLTUPNUMLIST **)((char *)life + 0x1c), (unsigned)region);
-        if (!defPos) {
-            for (Tuple *u = (Tuple *)use->def; u; u = u->src) {
-                if (u->kind == 1) {
-                    InsertState *st = (InsertState *)((char *)tls_state + 0xf640);
-                    NColInsertUse(u, (Tuple *)st->field_3c);
-                }
-            }
-        } else {
-            InsertState *st = (InsertState *)((char *)tls_state + 0xf640);
-            st->field_3c++;
+    while (first && first->kind != KIND_REG)
+        first = first->next;
+
+    for (tagNCOLTUPNUMLIST *use = region->uses; use; use = use->next) {
+        unsigned pos = use->position;
+        Tuple *t = tls_0.instructions[pos];
+        Tuple *appear = NColFindAppearOnList(t->src, sym);
+        NColMdFoldDef(t, appear, def);
+        NColRemoveFromTupList(&life->uses, pos);
+        NColRemoveFromTupList(&life->appearances, pos);
+        if (mem)
+            ++mem->references;
+        for (Tuple *src = first; src; src = src->next) {
+            if (src->kind == KIND_REG)
+                NColInsertUse(&tls_0.lifetimes[src->sym->root->lifetime], pos);
         }
     }
-    if (!use)
-        region->field_8 = 0;
+    region->uses = 0;
 }

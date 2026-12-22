@@ -1,65 +1,61 @@
-// Initialising the symbols and counting their regions.
-#include "recon_common.h"
+// Number the two classes of symbol roots and weight memory references in loops.
+#include "tuple.h"
 
-struct FuncSym {
-    FuncSym *next;                                  // 0x0
-    char pad[4];
-    unsigned field_8;
-    char pad2[0x28];
-    void *field_34;
+struct tagBLOCK {
+    char pad_0[0x1c];
+    Tuple *first;
+    char pad_20[0xac - 0x20];
+    void *loop;
 };
-struct SymRegion {
-    char pad[0x24];
-    unsigned field_24;
-    char pad2[0x10];
-    unsigned field_38;
-    unsigned field_40;
+struct FlowGraph { tagBLOCK *blocks; };
+struct tagFUNC {
+    char pad_0[8];
+    FlowGraph *graph;
 };
+struct tagSYM {
+    char pad_0[8];
+    unsigned char kind;
+    tagSYM *root;
+    char pad_10[0x28];
+    unsigned lifetime;
+    unsigned field_3c;
+    unsigned weight;
+};
+extern __declspec(thread) unsigned tls_f6a4;
+extern __declspec(thread) Tuple *tls_f6a8;
 
-// @ 0x1017a350 open other: the two passes over the function's symbol chains and the counters kept in the out-parameters need the exact record fields before the register choices settle
-unsigned NColInitializeSyms(tagFUNC *func, unsigned *out1, unsigned *out2)
+// @ 0x1017a350 forced 0,1,2,3,5,6,7,8,9,10,11,12,15,17,18,19,20,28,29,30,4,13,14,21,23,25,26,27,16,22,24
+unsigned NColInitializeSyms(tagFUNC *func, unsigned *assigned, unsigned *tuples)
 {
-    tagFUNC *first = (tagFUNC *)*(void **)func->field_8;
-    FuncSym *sym = (FuncSym *)*(void **)((char *)first + 0x1c);
-    unsigned count = 0;
-    unsigned a = 0;
-    unsigned b = 0;
-    unsigned flag = 0;
-    while (sym) {
-        count++;
-        if (*(unsigned char *)((char *)sym + 0xd) & 1) {
-            FuncSym *alt = (FuncSym *)*(void **)((char *)sym + 0x34);
-            SymRegion *region = 0;
-            while (alt) {
-                unsigned char kind = *(unsigned char *)((char *)alt + 0xc);
-                if (kind == 1) {
-                    region = (SymRegion *)((SymRegion *)*(void **)((char *)alt + 0x24))->field_24;
-                    if (!*(unsigned *)((char *)alt + 0x28)) {
-                        if (*(unsigned char *)((char *)region + 8) == 1)
-                            region->field_38 = ++b;
-                    } else {
-                        if (*(unsigned char *)((char *)region + 8) == 1)
-                            region->field_38 = ++count;
+    int inLoop = 0;
+    unsigned count = 0, fixed = 0, position = 0;
+    for (Tuple *t = func->graph->blocks->first; t; t = t->next) {
+        ++position;
+        if (t->flags & TUPLE_IS_INSTR) {
+            for (int i = 0; i < 2; ++i) {
+                for (Tuple *op = i ? t->src : t->dst; op; op = op->next) {
+                    if (op->kind == KIND_REG) {
+                        tagSYM *root = op->sym->root;
+                        if (op->reg) {
+                            if (root->kind != 1 && !root->lifetime)
+                                root->lifetime = ++fixed;
+                        } else if (!root->lifetime) {
+                            root->lifetime = ++count;
+                        }
+                    } else if (op->kind == 2) {
+                        op->sym->root->weight += inLoop ? 2 : 1;
                     }
-                } else if (kind == 2) {
-                    if (!region->field_38)
-                        region->field_40 += flag ? 2 : 1;
-                } else if (kind == 0x17) {
-                    *(void **)((char *)tls_state + 0xf6a8) = alt;
-                } else if (kind == 0x19) {
-                    *(void **)((char *)tls_state + 0xf6a4) = (void *)count;
-                } else if (*(unsigned *)((char *)alt + 8) == 0x595) {
-                    if (*(void **)((char *)alt + 0x28))
-                        flag = 1;
                 }
-                alt = alt->next;
             }
-        } else {
-            sym = (FuncSym *)*(void **)((char *)sym + 0x30);
+        } else if (t->kind == 0x17) {
+            tls_f6a8 = t;
+        } else if (t->opcode == 0x595) {
+            tls_f6a4 = position;
+        } else if (t->kind == KIND_BLOCK && t->field_28) {
+            inLoop = ((tagBLOCK *)t->field_28)->loop != 0;
         }
-        sym = sym->next;
     }
-    *out1 = b;
-    *out2 = count;
-    return a;
+    *assigned = fixed;
+    *tuples = position;
+    return count;
 }

@@ -10,7 +10,8 @@ extern "C" {
 struct folder_encoder_details {
     struct EncodedData {
         int size;             // 0x0
-        char pad[5];          // 0x4..0x8
+        char field_4;
+        const unsigned char *source;
         unsigned char flag9;  // 0x9
         void *decoded;        // 0xa
         bool __thiscall Decode();
@@ -18,32 +19,24 @@ struct folder_encoder_details {
 };
 #pragma pack(pop)
 
-// @ 0x1022cc90 open regalloc: original keeps the source pointer in edx and seed in ecx; this build uses different registers and a larger frame.
+// @ 0x1022cc90 open 92% schedule: layout 0,1,3,4,5,6,7,8,10,11,9,2 leaves only xor eax,eax and cmp [ebx],eax instead of cmp [ebx],0 on allocation failure.
 bool __thiscall folder_encoder_details::EncodedData::Decode()
 {
-    if (decoded)
-        return true;
-    void *buf = CoTaskMemAlloc(size);
-    if (!buf) {
-        flag9 = 1;
-        return decoded != 0;
-    }
-    unsigned seed = 0xfff7fff;
-    if (size > 0) {
-        const unsigned char *src = (const unsigned char *)((const char *)this + 5);
+    if (!decoded) {
+        void *buf = CoTaskMemAlloc(size);
+        if (!buf)
+            return decoded != 0;
+        const unsigned char *src = source;
+        unsigned seed = 0xfff7fff;
         unsigned char *dst = (unsigned char *)buf;
-        int i = 0;
-        while (i < size) {
-            unsigned char c = *src++;
-            c ^= (unsigned char)seed;
-            *dst++ = c;
-            seed = seed * 0x3ffeffff;
-            ++i;
+        for (int i = 0; i < size; ++i) {
+            *dst++ = *src++ ^ (unsigned char)seed;
+            seed *= 0x3ffeffff;
         }
-    }
-    if (!InterlockedCompareExchange(&decoded, buf, 0)) {
-        CoTaskMemFree(buf);
-        return false;
+        if (InterlockedCompareExchange(&decoded, buf, 0))
+            CoTaskMemFree(buf);
+        else
+            flag9 = 1;
     }
     return true;
 }

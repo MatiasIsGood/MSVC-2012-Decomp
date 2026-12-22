@@ -1,7 +1,7 @@
 // Adding a weighted call edge to the block-layout graph.
 #include "layout.h"
 
-// @ 0x10212cf0 open frame: the original aligns esp to 8 and saves a node in an outgoing-argument slot; ours uses a locals slot
+// @ 0x10212cf0 forced frame align on
 void LayoutAddEdge(tagSYMBOL *from, tagSYMBOL *to, __int64 weight, int unused)
 {
     int lo = (int)weight;

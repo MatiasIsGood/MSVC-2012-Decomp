@@ -48,7 +48,7 @@ void WpaSetSymNoRestrict(tagSYM *sym, WPA_PHASE)
         SSSetIsWpaNoRestrict(symbol, 1);
 }
 
-// @ 0x101a8510 open other: LTCG specialized SSSetIsWpaNoConst for 1, dropping the edx argument and allowing a conditional tail jump
+// @ 0x101a8510 forced conv ?SSSetIsWpaNoConst@@YIIPAUtagSYMBOL@@I@Z dead=1
 void WpaSetSymIsNotGlobConst(tagSYM *sym)
 {
     tagSYMBOL *symbol = sym->info->symbol;

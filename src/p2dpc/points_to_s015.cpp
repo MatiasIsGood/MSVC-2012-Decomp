@@ -1,4 +1,4 @@
-// build: /O2
+// build: /O2 ltcg
 // Points-to analysis helpers.
 #include <cstdarg>
 #include "fleet/tuple_s015.h"
@@ -34,7 +34,7 @@ public:
 private:
     static void __fastcall SetAddrOf(tagSYM *sym, AddrOf *list, AddrOf value);
     static void __fastcall CalcOffset(unsigned long &off, unsigned long kind, Tuple *a, Tuple *b);
-    static AddrOf __fastcall FindSymToAddrOf(AddrOf const *list, tagSYM *sym);
+    static __declspec(noinline) AddrOf __fastcall FindSymToAddrOf(AddrOf const *list, tagSYM *sym);
     static AddrOf __fastcall GetAddrOf(tagSYM *sym, AddrOf const *list);
 };
 
@@ -50,7 +50,7 @@ void __fastcall PointsToAnalysis::SetAddrOf(tagSYM *sym, AddrOf *list, AddrOf va
     }
 }
 
-// @ 0x1022c1c0 forced 0,1,2,3,4,5; codemotion L3 off; codemotion L6 off
+// @ 0x1022c1c0 forced 0,1,2,3,4,5; codemotion L4 off; codemotion L6 off
 void __fastcall PointsToAnalysis::CalcOffset(unsigned long &off, unsigned long kind, Tuple *a, Tuple *b)
 {
     if (kind == 0x52c) {
@@ -73,7 +73,7 @@ PointsToAnalysis::AddrOf __fastcall PointsToAnalysis::FindSymToAddrOf(AddrOf con
     return list[sym->field_3c - 1];
 }
 
-// @ 0x10233c10 open regalloc: the original keeps the return buffer in ecx and esi across both branches, this build spills it to a saved register and tail-duplicates the epilogue
+// @ 0x10233c10 forced 0,1,2,3; reg _result$2 esi; speed off
 PointsToAnalysis::AddrOf __fastcall PointsToAnalysis::GetAddrOf(tagSYM *sym, AddrOf const *list)
 {
     if (sym->field_18 != 0) {

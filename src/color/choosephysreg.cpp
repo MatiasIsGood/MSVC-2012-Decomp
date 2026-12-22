@@ -36,14 +36,15 @@ static __forceinline tagDEFLIST *LastUseCopies()
 
 static __forceinline unsigned long *RegOrderOf(int cls)
 {
-    CContext *ctx = &tlsContext;
-    return ctx->regOrder[cls] ? ctx->regOrder[cls] : 0;
+    unsigned long **p = &tlsContext.regOrder[cls];
+    __assume(p != 0);
+    return *p;
 }
 
 // The cost of a register is what the neighbours lose: how often each of them wants it, and 100 times the benefit of a
 // neighbour that can have no other. What sym itself wants counts against the cost. The cheapest register wins, the
 // first in the order of preference among equals.
-// @ 0x101b7110 open 96% other: whole body, every branch goes where the original's does; our selection loop steps i * 4 itself (`add ebx, 4`, no i left), the original keeps i in memory and computes `inc eax / mov ebx, eax / shl ebx, 2`; the rest of the differences are registers and slots that follow
+// @ 0x101b7110 forced prio _d#1 first; reg _d#1 edi; swap 170; swap 171
 void __fastcall ChoosePhysReg(tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV *neighbours)
 {
     int cost[353] = { 0 };
@@ -79,7 +80,7 @@ void __fastcall ChoosePhysReg(tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV *neighbou
         cost[p->reg->regno] -= p->count;
 
     unsigned long best = 0;
-    int bestCost = 0;
+    int bestCost;
     int i = 0;
     if (RegOrderOf(cls)[i]) do {
         if (SbvTestBit(sym->available, RegOrderOf(cls)[i]) &&

@@ -33,7 +33,6 @@ extern __declspec(thread) int tls_1073c;
 extern __declspec(thread) char *tls_113f4;
 extern __declspec(thread) tagBV *tls_119dc;
 
-int __fastcall PogoIsLocalUnwind(Tuple *t);
 tagPROBEINFO *__fastcall PogoSetBranchInfo(Tuple *t, POGOBRANCHTYPE type, unsigned count);
 tagBV *__fastcall BvAllocPbv(tagMEMPOOL pool);
 void __fastcall SbvSetBit(tagBV *bv, unsigned long bit);
@@ -58,12 +57,6 @@ int __fastcall PogoMdIntrinIsCall(unsigned short op)
     int opcode = op;
     return opcode == 0xd8 || opcode == 0xdb || opcode == 0x11e || opcode == 0x12b
         || (opcode > 0x150 && opcode <= 0x152);
-}
-
-// @ 0x1021d980 open other: the original keeps the argument in ecx across the call to PogoIsLocalUnwind (whole-program knowledge): with that callee's body in a `// build: ltcg` file ecx is kept, and what is left is that this build returns t->prev through the shared `mov eax, ecx` (c2force: `headmerge L2#1`, declined); with a profile replayed (c2force `counts entry=1000 fill`, not a line the project counts) the build is byte-exact
-Tuple *__fastcall PogoMdExceptProbeLoc(Tuple *t)
-{
-    return PogoIsLocalUnwind(t) ? t->prev : t;
 }
 
 // @ 0x1021d900 exact
@@ -148,10 +141,17 @@ int __fastcall PogoMdTupIsProbe(Tuple *t)
     return Tuple::FindSrcRegInterf(t, (tagSYM *)(tls_113f4 + 0x514)) != 0;
 }
 
-// @ 0x1021d960 open other: the original writes back the stack argument with `sub [ebp+8], 0` before testing it.
+// @ 0x1021d960 exact
 Tuple *__fastcall PogoMdCallProbeLoc(Tuple *before, Tuple *after, POGOCALLPROBETYPES kind)
 {
-    return kind ? before : after;
+    switch (kind) {
+    case PogoCallBefore:
+        return after;
+    case PogoCallAfter:
+        return before;
+    default:
+        __assume(0);
+    }
 }
 
 // @ 0x1021df20 exact

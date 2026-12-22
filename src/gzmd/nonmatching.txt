@@ -1,2 +1,0 @@
-# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10251080  open  schedule: the original puts the first digit's add after the string copy and the zero stores in edx

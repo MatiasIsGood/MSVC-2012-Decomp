@@ -27,18 +27,3 @@ int WvmIsBaseClassInitialization(tagCILMETASCOPE *scope, unsigned a, unsigned b,
     }
     return 0;
 }
-
-// @ 0x101f79b0 open layout: the original jumps to a shared exit, the compiler duplicates the tail
-int WvmIsKnownPublicMember(tagCILMETASCOPE *scope, unsigned a, unsigned b)
-{
-    char *out;
-    char *name = IMetaGetName(scope, b, &out);
-    if (memcmp(out, g_1003b368, 14) == 0) {
-        if (memcmp(name, g_1003b378, 7) == 0)
-            return 1;
-    } else if (memcmp(name, g_1003b380, 8) == 0 ||
-               memcmp(name, g_1003b388, 9) == 0 ||
-               memcmp(name, g_1003a94c, 6) == 0)
-        return 1;
-    return memcmp(out, g_1003b394, 15) == 0;
-}

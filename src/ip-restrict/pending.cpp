@@ -51,14 +51,15 @@ void AddPendingGlobalSideEffect(tagCALLGRAPHNODE *node, GlobalSideEffectNode *ef
     node->pending->effects->push_back(effect);
 }
 
-// @ 0x101372a0 open frame: after layout 0,2,1 only the edge slot differs; forcing it to +8 conflicts with source
+// @ 0x101372a0 forced 0,2,1; frame align pad
 void AddRestrictToRestrictDependencyEdge(tagCALLGRAPHNODE *node, RestrictnessNode *dependent,
                                         RestrictnessNode *source)
 {
     if (!node->pending->edges)
         node->pending->edges = Allocate<45, Edges>();
-    RestrictToRestrictDependencyEdge *edge = Allocate<45, RestrictToRestrictDependencyEdge>(dependent, source);
-    node->pending->edges->push_back(edge);
+    // Reuses the dead parameter slot [ebp+8] for the temporary passed to push_back, matching the original.
+    source = (RestrictnessNode *)Allocate<45, RestrictToRestrictDependencyEdge>(dependent, source);
+    node->pending->edges->push_back((RestrictToRestrictDependencyEdge *&)source);
 }
 
 // @ 0x10136c50 forced 0,3,4,1,2

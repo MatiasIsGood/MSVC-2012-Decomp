@@ -9,7 +9,7 @@ tagSYM *__fastcall RegAssign(Tuple *, Tuple *);
 tagSYM *__fastcall RegGetSubReg(tagSYM *, int, int);
 void __fastcall RegFixConflict(Tuple *, unsigned long);
 
-// @ 0x101e2dd0 open 90% regalloc: sparse bit index in eax and early destination test
+// @ 0x101e2dd0 forced 0,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,1,24; counts entry=0 fill bi@1.0=0:0:0; speed off; cse L26#7 off; prio t first; reg t ebx; reg u esi; reg cls ecx
 void __fastcall RegAssignDsts(Tuple *t)
 {
     for (Tuple *u = t->dst; u; u = u->next) {
@@ -29,16 +29,14 @@ void __fastcall RegAssignDsts(Tuple *t)
                 tagSYM *assigned = RegFindAssignedReg(sym);
                 if (assigned == (tagSYM *)tls_0.temp)
                     assigned = RegAssign(u, t);
-                int size = (unsigned short)u->type.bits & 0xfff;
-                u->reg = RegGetSubReg(assigned, size * 8, u->sym->field_28 * 8);
+                u->reg = RegGetSubReg(assigned, ((unsigned short)u->type.bits & 0xfff) * 8, u->sym->field_28 * 8);
             }
         } else if (u->kind == 0xa) {
             tagSBVNEXTPOS pos;
             tagBV *bv = (tagBV *)u->field_24;
             for (unsigned long reg = SbvNextEx(bv, &pos); reg != -1UL; reg = SbvNextEx(0, &pos)) {
                 if (reg < 0x160) {
-                    tagSYM *held = tls_0.regmap[reg];
-                    if (held && held->field_8 != 1)
+                    if (tls_0.regmap[reg] && tls_0.regmap[reg]->field_8 != 1)
                         RegFixConflict(t, reg);
                 }
             }

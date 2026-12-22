@@ -316,26 +316,13 @@ struct SEGCHAIN {
     void *p30;                      // 30
 };
 
-// @ 0x10214030 open other: the original has an ebp frame and a conditional tail, the build is frameless and branchless
-tagSYMBOL *__fastcall PogoOptCodesegIntrinsicSegName(Tuple *t)
+// The mask in a local, returned by value, keeps the full-width `and eax, 0x1e` of the original (docs/codegen.md).
+static __forceinline int pogoLeafKindMask(unsigned kind)
 {
-    SEGCHAIN *src = (SEGCHAIN *)t->src;
-    if (!src || !((1u << src->kind) & 0x1e))
+    int mask = (1u << kind) & 0x1e;
+    if (!mask)
         return 0;
-    SEGCHAIN *a = (SEGCHAIN *)src->p24;
-    SEGCHAIN *b = (SEGCHAIN *)a->p18;
-    if (!b)
-        return 0;
-    SEGCHAIN *c = (SEGCHAIN *)b->p30;
-    if (!c || !((1u << c->kind) & 0x1e))
-        return 0;
-    SEGCHAIN *d = (SEGCHAIN *)c->p24;
-    tagSYMBOL *seg = (tagSYMBOL *)d->p4;
-    if (!seg)
-        return 0;
-    if (!PogoOptExtractSegName(seg, 0))
-        return 0;
-    return seg;
+    return mask;
 }
 
 // @ 0x10213f60 exact
@@ -351,21 +338,6 @@ void __fastcall PogoOptCanonFlowGraph(tagFUNC *func)
     }
     if (changed)
         FgNumberBlocksHelper(func->graph, func->symbol, 1);
-}
-
-// @ 0x10214220 open regalloc: the original keeps the 0x5a0 opcode in edx and preserves ecx, the build uses ebx and preserves ebx
-int __fastcall PogoOptExtendCodesegAfterTuple(Tuple *t)
-{
-    const int op = 0x5a0;
-    Tuple *p = t;
-    while ((p = Tuple::FindPrevPragmaEBB(p)) != 0 && p->opcode != op) { }
-    if (!p || !t->next || t->next->opcode == op)
-        return 0;
-    Tuple *n = Tuple::MakePragma(op);
-    n->field_28 = p->field_28;
-    n->line = p->line;
-    Tuple::InsertAfter(t, n);
-    return 1;
 }
 
 // @ 0x10213950 exact

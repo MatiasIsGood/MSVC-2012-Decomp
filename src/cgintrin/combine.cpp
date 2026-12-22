@@ -45,7 +45,7 @@ int CgiMMReplicateConstantArg(Tuple *instr, Tuple *call, TupleType type, Tuple *
     return 0;
 }
 
-// @ 0x10150ac0 open 91% inline: the unpack path still passes count instead of reserving an unused argument word, sharing setup with insert
+// @ 0x10150ac0 forced 0,1,7,2,4,6/3,5; conv ?CgiMMCombineArgsUsingUnpack@@YIXPAVTuple@@0HQAPAV1@@Z dead=2; reg call edi; frame align pad
 void CgiMMCombineArgs(Tuple *instr, Tuple *call, int count, Tuple **const args)
 {
     if (CgiHasConstantArgSet(instr, count, args)) {

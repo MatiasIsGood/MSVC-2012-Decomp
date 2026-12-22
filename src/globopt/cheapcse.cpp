@@ -45,50 +45,52 @@ struct tagSYM {
 unsigned char __fastcall GCAddIsInteriorPointer(Tuple *);
 extern __declspec(thread) int tls_123f4;
 
-// @ 0x10111310 open schedule: the original pushes ebx before esi, tests 0x514 ahead of the interior-pointer call, and puts the 0x51c and TLS paths in a cold piece; ours places those blocks differently
+// @ 0x10111310 forced 0,1,2,4,24,25,27,5,14,20,21,22,23,19,3,6,7,8,9,10,11,12,13/15,16,17,18,26
 void __fastcall GoptCheckTooCheapCse(Tuple *t)
 {
     unsigned opcode = t->opcode;
     if (opcode == 0x510 || t->cseState == 0x12)
         return;
     if (opcode == 0x517) {
-        t->src->sym->field_18->cseState = 3;
+        t->cseState = 3;
         return;
     }
     if (opcode == 0x514) {
-    unsigned base = (t->type.bits >> 12) & 0x1f;
-    unsigned one = 1u << base;
-    Tuple *src = t->src;
-    if (base == 5) {
-        if (((src->type.bits >> 12) & 0x1f) == 5 &&
-            (unsigned short)t->type.bits >= (unsigned short)src->type.bits) {
-            Tuple *dst = t->dst;
-            t->cseState = 3;
-            if (((one << (unsigned)dst->kind) & 6) && dst->sym->field_18) {
-                Tuple *use;
-                Tuple *u = Tuple::FindUse(t, &use);
-                if (u && u->opcode == 0x50d) {
-                    u = Tuple::FindUse(u, &use);
-                    if (u && u->opcode == 0x545)
-                        t->cseState = 0;
+        if ((t->type.bits & 0x1f000) == 0x5000) {
+            Tuple *src = t->src;
+            if ((src->type.bits & 0x1f000) == 0x5000 &&
+                ((unsigned short)t->type.bits & 0xfff) >= ((unsigned short)src->type.bits & 0xfff)) {
+                Tuple *dst = t->dst;
+                t->cseState = 3;
+                if (((1 << dst->kind) & 6) && dst->sym->field_18) {
+                    Tuple *use;
+                    Tuple *u = Tuple::FindUse(t, &use);
+                    if (u && u->opcode == 0x50d) {
+                        u = Tuple::FindUse(u, &use);
+                        if (u->opcode == 0x545)
+                            t->cseState = 0;
+                    }
                 }
             }
         }
+        if (tls_123f4) {
+            if (((1 << ((t->type.bits >> 12) & 0x1f)) & 0x1e) &&
+                ((unsigned short)t->type.bits & 0xfff) == 4) {
+                Tuple *src = t->src;
+                if (((1 << ((src->type.bits >> 12) & 0x1f)) & 0x1e) &&
+                    ((unsigned short)src->type.bits & 0xfff) < 4)
+                    t->cseState = 3;
+            }
+            return;
+        }
+        Tuple *src = t->src;
+        if (src->kind == 2 && src->sym->field_4 &&
+            (src->sym->field_4->flags_20 & 0x1000000))
+            t->cseState = 3;
         return;
-    }
-    if (tls_123f4) {
-        if ((one & 0x1e) && (unsigned short)t->type.bits == 4 &&
-            ((1u << ((src->type.bits >> 12) & 0x1f)) & 0x1e) &&
-            (unsigned short)src->type.bits < 4)
-            t->src->sym->field_18->cseState = 3;
-        return;
-    }
-    if (src->kind == 2 && src->sym->field_4 &&
-        (src->sym->field_4->flags_20 & 0x1000000))
-        t->cseState = 3;
     }
     if (GCAddIsInteriorPointer(t)) {
-        t->src->sym->field_18->cseState = 3;
+        t->cseState = 3;
         return;
     }
     if (opcode == 0x51c)

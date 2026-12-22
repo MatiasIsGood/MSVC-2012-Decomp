@@ -36,11 +36,14 @@ tagSSRTREE *WpaGet_SS_EEIPKILLEDSAFEGLOBS(tagSYMBOL *sym)
     return 0;
 }
 
-// @ 0x10181570 open other: the compiler uses add ecx,0x50 instead of lea ecx,[ecx+0x50] for the summary
+// @ 0x10181570 exact
 int WpaGet_SS_EEIPSAFEGLOBALNOTKILLED(tagSYMBOL *sym)
 {
-    if (CGnodes.value && !tls_dd00 && sym && (sym->attributes & 0x8000))
-        return sym->entry->info.get_ipSafeGlobalNotKilled();
+    if (CGnodes.value && !tls_dd00 && sym && (sym->attributes & 0x8000)) {
+        // Holding the entry in a local before the member call keeps `lea ecx, [ecx + 0x50]` instead of `add ecx, 0x50`.
+        tagCALLGRAPHNODE *entry = sym->entry;
+        return entry->info.get_ipSafeGlobalNotKilled();
+    }
     return 0;
 }
 

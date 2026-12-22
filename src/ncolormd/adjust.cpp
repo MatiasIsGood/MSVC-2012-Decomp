@@ -16,7 +16,7 @@ extern __declspec(thread) FuncState *tls_dccc;
 // lists: the six lists of NColPrioritizeCandidates; 2 holds integers and pointers that live in one block, 3 those that
 // live in several. The best value of list 3 goes to the front of list 2 when its priority is more than 16 times the best
 // one there. Nothing moves when the function has no loop.
-// @ 0x10185150 open 84% regalloc: whole body. With c2force cse L15 off (the priority read again, not shared), the original's block order, reg lists#1 eax, beforeFound#1 eax and beforeFound#2 edi it has the original's 165 bytes; left is which registers hold before (edx there) and the later pieces of beforeFound, and the order of two stores
+// @ 0x10185150 forced 0,19,1,2,6,3,5,4,7,8,9,10,12,13,14,15,16,18,11,17; cse L18 off; reg lists#1 eax; reg beforeFound#1 eax; reg beforeFound#3 eax; order 0 11 < 10
 void __fastcall NColMdAdjustPriority(tagNCOLLIFETIME **lists, unsigned maxDepth)
 {
     int best = 1;
@@ -29,14 +29,19 @@ void __fastcall NColMdAdjustPriority(tagNCOLLIFETIME **lists, unsigned maxDepth)
         if (life->priority > best)
             best = life->priority;
     best <<= 4;
+    life = lists[3];
+    if (!life)
+        return;
     tagNCOLLIFETIME *before = 0;
-    for (life = lists[3]; life; before = life, life = life->next) {
+    do {
         if (!(((unsigned char *)life->sym)[9] & 2) && life->priority > best) {
             best = life->priority;
-            beforeFound = before;
             found = life;
+            beforeFound = before;
         }
-    }
+        before = life;
+        life = life->next;
+    } while (life);
     if (found) {
         if (beforeFound)
             beforeFound->next = found->next;

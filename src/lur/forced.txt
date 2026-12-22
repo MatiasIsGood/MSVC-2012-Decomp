@@ -1,10 +1,12 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+lur/invariantdst.cpp  ?LurInvariantDst@@YIHPAUtagLOOP@@PAVTuple@@@Z  1004a570  0,4,1,5,6,13,7,8,9,15,16,17,18,19,20,2,3,10,11,21,14/12; counts entry=1000 bi@61.0=0:0:0 fill; speed off; shrinkwrap off
 lur/small.cpp  ?LurIsInstrInLoop@@YIHPAUtagLOOP@@PAVTuple@@@Z  1004ab30  0,2,3,1
 lur/ivhash.cpp  ?LurSetIvHashVisited@@YIXH@Z  1004b0f0  0,1,5,6,2,3,4
 lur/modified.cpp  ?LurTupInModifiedList@@YIHPAUtagTUPLIST@@PAVTuple@@H@Z  1004b150  0,6,7,1,2,3,5,4,8,9,10
 lur/visited_func.cpp  ?LurClearVisited@@YIXPAUtagFUNC@@@Z  10086780  0,1,3,4,5,6,2
 lur/small.cpp  ?LurMultipleExits@@YIHPAUtagLOOP@@@Z  10087150  0,3,4,1,2,6,7,5
 lur/blockmove.cpp  ?LurBlockMoveInit@@YIXPAUtagLOOP@@@Z  10087290  0,5,6,1,2,4,3
+lur/secondaryiv.cpp  ?LurSecondaryIvPositions@@YIXPAUtagLOOP@@@Z  10088800  0,1,2,4,5,6,3
 lur/secondaryivs.cpp  ?LurObtainSecondaryIvs@@YIXPAUtagLOOP@@@Z  10088b20  0,13,1,12,2,3,4,5,6,8,9,10,11,7,14
 lur/stillinloop.cpp  ?LurStillInLoop@@YIHPAUtagLOOP@@PAVTuple@@@Z  10089aa0  0,1,3,2,4,5,6,7,8
 lur/constiv.cpp  ?LurObtainConstIvInc@@YI_JPAVTuple@@PAPAV1@@Z  10089d40  0,2,3,1,4,5
@@ -19,15 +21,19 @@ lur/unrenamable.cpp  ?LurIsUnrenamableIV@@YIHPAVTuple@@PAUtagLOOP@@@Z  1008b300 
 lur/islineariv.cpp  ?LurIsLinearIv@@YIHPAUtagLOOP@@PAUtagSYM@@PA_J@Z  1008b350  0,2,3,5,6,8,11,12,13,14,1,4,7,9,10; reg sym esi; reg loop edx; reg lur edi; reg e edx; reg stride edx; order 5 2 < 1
 lur/findrename.cpp  ?LurFindInIvRenameHash@@YIPAUtagSYM@@PAU1@W4SR_Action@@@Z  1008f5d0  0,5,6,1,2,7,9,8,3,4
 lur/invariantleaf.cpp  ?LurInvariantLeaf@@YIHPAUtagLOOP@@PAVTuple@@1H@Z  100dcea0  0,1,6,7,8,9,10,2,3,4,5,11,12,14,13,15; shrinkwrap off
+lur/unrollloop_t023.cpp  ?LurUnrollLoop@@YIHPAUtagFUNC@@PAUtagLOOP@@@Z  1015b780  0,1,2,3,4,5,6,7,8,18,20,22,16,17,14,19,21,10,11,9/12,13,15; prio loop first
 lur/reduction.cpp  ?LurUnrollReduction@@YIXPAUtagFUNC@@PAUtagLOOP@@@Z  1016ff90  0,2,3,1
 lur/uppercheck.cpp  ?LurGenUpperCheck@@YIPAVTuple@@PAPAV1@PAV1@_JH@Z  10172840  frame align pad
 lur/peel_t114.cpp  ?LurPeelBody@@YIPAVTuple@@PAUtagLOOP@@PAV1@PAPAV1@1H@Z  10172c20  0,1,3/2; shrinkwrap off; reg t142 ecx
+lur/unrolldo.cpp  ?LurUnrollDoLoop@@YIHPAUtagLOOP@@PAUtagLUR@@PAUtagFUNC@@@Z  10172c90  0,1,5,7,8,9,10,20,11,12,14,16,17,18,6,19,2,3,4,13/15; frame align pad
 lur/canremove.cpp  ?LurCanRemoveEntireLoop@@YIHPAUtagLOOP@@@Z  10172da0  0,5,6,7,1,2,3,4,9,11,8,10; frame align pad
 lur/stride_t113.cpp  ?LurLinearStrideOverhead@@YIHPAVTuple@@PAUtagLOOP@@@Z  10172e00  0,1,2,6,7,9,3,4,5,8
+lur/divisable.cpp  ?LurDivisableFixedTrip@@YIHPAUtagLOOP@@H@Z  10172e60  copyprop L4#1 off; copyprop L4#5 off
 lur/small.cpp  ?LurTieDupToOriginal@@YIXPAVTuple@@0@Z  101730c0  0,4,1,2,3,5
 lur/copy.cpp  ?LurDeriveBottomOfCopy@@YIPAVTuple@@PAV1@@Z  10173130  0,2,1,3
 lur/exitlabel.cpp  ?LurDeriveExitLabel@@YIPAVTuple@@PAUtagLOOP@@@Z  10173140  0,6,7,8,9,10,1,5,2,3,4
 lur/worth.cpp  ?LurWorthGeneratingRemLoop@@YIHPAUtagLOOP@@@Z  10173230  0,1,3,4,5,2
+lur/blockmoves.cpp  ?LurGenerateBlockMoves@@YIHPAUtagLOOP@@@Z  10178380  0,1,4,6,2,3,5; reg t170 eax; frame align pad
 lur/initunroll.cpp  ?LurInitUnroll@@YIXPAUtagFUNC@@@Z  10178f40  0,2,1
 lur/interf_t111.cpp  ?LurIntermediateLoopInterfInfo@@YIXPAUtagLOOP@@@Z  101790b0  0,1,2,3,6,7,4,5~
 lur/visited_loop.cpp  ?LurClearVisited@@YIXPAUtagLOOP@@@Z  10191d30  0,1,3,4,5,6,2
@@ -37,6 +43,7 @@ lur/insert.cpp  ?LurInsertTreeForSrc@@YIXPAVTuple@@0@Z  1019c620  0,1,3,4,2
 lur/unroll_t110.cpp  ?LurCompletelyUnroll@@YIHPAUtagLOOP@@_J@Z  101a0370  0,1,2,3,4,5,7,6
 lur/classifywhile.cpp  ?LurClassifyWhile@@YIHPAUtagLOOP@@_J11@Z  101a50b0  0,1,3,2
 lur/sdumove.cpp  ?LurSduMoveTreeBefore@@YIXPAVTuple@@0PAUtagBLOCK@@@Z  101aa3a0  0,1,2,4,5,6,3
+lur/renamereductions.cpp  ?LurRenameReductions@@YIPAVTuple@@PAUtagLOOP@@PAV1@H@Z  101ac130  shrinkwrap off
 lur/consttype.cpp  ?LurMakeConstWithType@@YIPAVTuple@@PAV1@VTupleType@@@Z  101aef50  0,1,3,2
 lur/reduction_t111.cpp  ?LurPushReduction@@YIXPAVTuple@@00PAUtagLOOP@@@Z  101b09d0  0,2,1; shrinkwrap off; reg lur ebx; reg a edi; reg b esi
 lur/newblock.cpp  ?LurNewBlock@@YIPAUtagBLOCK@@PAUtagFUNC@@PAU1@1@Z  101b2e80  frame align pad
@@ -44,4 +51,7 @@ lur/loops3.cpp  ?LurContainedInLoop@@YIHPAUtagLOOP@@PAVTuple@@@Z  101d2030  0,1,
 lur/blocks.cpp  ?LurDeriveBlock@@YIPAUtagBLOCK@@PAVTuple@@@Z  101d20f0  0,2,1,3
 lur/loops2.cpp  ?LurExitLabel@@YIPAVTuple@@PAUtagBLOCK@@@Z  101d2530  frame align pad
 lur/loops3.cpp  ?LurInvariantDef@@YIHPAUtagLOOP@@PAVTuple@@@Z  101d2d10  0,1,8,9,2,4,5,6,3,7
+lur/preprocessdowhile.cpp  ?LurPreProcessDoWhile@@YIXPAUtagLOOP@@PAUtagBLOCK@@@Z  101d3220  frame align pad
 lur/simple.cpp  ?LurRenameBackEdgeTest@@YIXPAUtagLOOP@@PAVTuple@@1@Z  101d3370  frame align pad
+lur/doloop.cpp  ?LurTransformDoLoopWithOneIfIteration@@YIHPAUtagLOOP@@@Z  101d3580  reg src ecx; reg t998 esi; reg t1001 eax
+lur/unroll.cpp  ?LurUnrollWhileLoop@@YIXPAUtagLOOP@@PAUtagLUR@@PAUtagFUNC@@@Z  101d3b10  spill t808; csplit condition; slot backEdge -36; slot condition -40

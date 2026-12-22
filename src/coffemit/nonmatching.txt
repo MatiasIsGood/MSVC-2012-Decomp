@@ -2,9 +2,7 @@
 100f69f0  open  regalloc: the original accumulates the offset in eax and adds the object start directly from memory
 100f7390  open  type: the build zero-extends the bool before pushing it; the original pushes eax directly after setne al
 101b6640  open  frame: the original has a /GS cookie and an alloca probe frame
-101b66b0  open  regalloc: the compiler takes the length base from esi, the original from edx
 101b6700  open  other: fwrite and a global pool account; not byte-exact yet
 101b67b0  open  other: closes or reopens the temporary file for every Ifile; not byte-exact yet
 101b68a0  open  other: two linked-list walks with a shared offset; not byte-exact yet
 101b6930  open  other: walks the data buffer and patches each segment; not byte-exact yet
-101b6a10  open  regalloc: the original reuses ecx and edx across the CoffUpdateChecksum call

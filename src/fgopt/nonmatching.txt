@@ -1,32 +1,30 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100484a0  open  other: instruction sequence and register allocation differ
 10048620  open  other: the full body is here; the two arc-rewiring paths and the profiled cold region have not been reproduced byte-exactly
-10048c20  open  other: instruction sequence and register allocation differ throughout
+10048c20  open  93% layout: the kind switch and the cold segment cleanup are placed differently
 10049500  open  layout: the rare blocks are in the cold area (160 of 208 bytes), not inline
 10049530  open  other: too few instructions; source structure and register allocation differ
-100b33f0  open  other: the full body is here; the PGO block order and the two cold cleanup chains have not been reproduced byte-exactly
+100b33f0  open  90% layout: profile predicate and cleanup stay inline, and the frame is four bytes smaller
 100b34b0  open  other: the full body is here; the profiled loop rotation and the order in which the two field_30/field_24/field_37 chains are loaded have not been reproduced byte-exactly
 100b3550  open  other: the full body is here; the large profiled cleanup region and the stack layout of FgDoLateFlowOptsOnce's arguments have not been reproduced byte-exactly
 100b3fc0  open  other: the full body is here, but the PGO loop shape and the separate opcode comparisons have not been reproduced byte-exactly
-100b4030  open  other: instruction sequence and register allocation differ throughout
-100b4140  open  other: instruction sequence and register allocation differ
+100b4030  open  94% layout: the return, option and segment checks split differently into cold code
+100b4140  open  94% layout: the extended opcode tests occupy a separate cold range
 100b4240  open  schedule: complete body; profile-chosen block order and register choices are not proved
 100b4400  open  other: too few instructions; source structure and register allocation differ
 100b4bb0  open  layout: profiled function with a cold area; whole body present, choices unproven
 100b4d10  open  93% regalloc: whole body, all but one jmp of the original's instructions. Left: ours pushes ebx and edi
 100b4e10  open  91% other: whole body; the walk, the size rule and the merge as the original. Left: the size
 100b6d60  open  other: full 782-byte body present (a state machine); the compiler's register allocation
-100b7150  open  regalloc: the full body is here; the build clears eax for the zero tested against a->field_26/field_1c where the original clears ecx, so the rest of the instructions match but the bytes do not
-100b8c60  open  other: the full body is here, but the profiled loop and the shared return blocks have not been reconstructed byte-exactly
 10166c10  open  other: too many instructions; source structure and register allocation differ
 10167260  open  other: the original shares bases in callee-saved registers and has no null checks at these points; source structure differs
 10177ff0  open  other: full 788-byte body present (a state machine); instruction selection, register
-10185d70  open  schedule: prologue register choices and Opcode_dope reloads differ
+10184900  open  91% frame: the original has an extra stack slot and separates register and SSA cleanup
+10185d70  open  86% schedule: opcode masks share a load and the compiler folds the repeated test
 10189450  open  other: loop structure and register allocation differ
 10197990  open  87% regalloc: whole body; with 7 registers forced (hops edx, p edi, t esi, t338 esi, t339 ecx, t342 ecx,
 1019d8f0  open  other: the full decision tree and the cold merge chain are present, but the 1016-byte profiled region with its many helpers has not been reproduced byte-exactly
 101a8480  open  regalloc: the full body and both cold paths are here, but the build keeps the third tuple argument in edi and the first DAG tuple in esi where the original keeps the argument on the stack and uses edi for the tuple
 101c2440  open  other: not attempted; 222-byte function with seven helpers
 101c2520  open  other: not attempted; 602-byte function with many branches
-101c2780  open  other: the build merges the two similar search loops into one
 101c27c0  open  other: not attempted; 203-byte function with four pointer arguments

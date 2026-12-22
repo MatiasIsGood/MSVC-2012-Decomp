@@ -1,102 +1,116 @@
-// Tracking an operand that is already on the list: merge its reaching definitions (interf.obj).
-#include "internal.h"
+// Merge tracked definitions and points-at information for an operand.
+// Preserve the flag only through the supported expression opcodes.
+#include "tuple.h"
+
+struct tagBV {
+    tagBV *nextFree;
+    signed char pool;
+};
+
+struct tagSYM {
+    unsigned field_0;
+    tagSYMBOL *fe;
+    unsigned char kind;
+    unsigned char flags;
+    char pad_a[2];
+    tagSYM *base;
+    char pad_10[8];
+    Tuple *def;
+};
+
+struct tagINTR_INFO {
+    unsigned __int64 flags;
+    char pad_8[16];
+};
+extern const tagINTR_INFO Intrin_attrs[];
 
 struct tagPAS;
 struct DEFINFO {
-    char pad_0[8];
-    tagBV *field_8;
+    int field_0;
+    tagPAS *pas;
+    tagBV *defs;
 };
-struct TrackingDefInfo {
-    char pad_0[0xc];
-    unsigned char kind;
-    char pad_d[0x37];
-    unsigned short intrinNum;      // +0x48
-};
-struct IntrinsicRecord {
-    int attrs;
-};
-extern IntrinsicRecord Intrin_attrs[];
-extern void *g_102e767c[];
+enum tagMEMPOOL { DefPool = 9 };
 extern __declspec(thread) tagBV *tls_5c8[];
+tagBV *BvAllocPbv(tagMEMPOOL);
+tagBV *SymReachingDefs(tagSYM *, tagBV *);
+void SbvOr(tagBV *, tagBV *);
+void SbvFreeList(tagBV *);
+tagSYM *ItfCheckForMBarg(Tuple *);
+tagPAS *AddToPas(tagPAS *, tagSYM *, int);
 
-tagBV *__fastcall BvAllocPbv(unsigned n);
-tagBV *__fastcall SymReachingDefs(tagSYM *sym, tagBV *bv);
-void __fastcall SbvOr(tagBV *dst, tagBV *src);
-void __fastcall SbvFreeList(tagBV *bv);
-int __fastcall ItfCheckForMBarg(tagSYM *sym);
-tagPAS *__fastcall AddToPas(tagPAS *pas, tagSYM *sym, int flag);
-
-// The intrinsic and multi-byte-argument tests have cold blocks in the original.  The shared free-and-return tail is
-// reached from every branch; keeping it shared here only changes where the blocks stand.
-// @ 0x100d07a0 open layout: the MBarg test and the first-recursion block are cold in the original
-int __fastcall ProcessOprBeingTrackedAux(Tuple *t, tagBV *bv, DEFINFO *info, int flag, int *out)
+// @ 0x100d07a0 open 89% layout: shared recursive paths and the special intrinsic branch have different placement
+int ProcessOprBeingTrackedAux(Tuple *t, tagBV *bv, DEFINFO *info, int flag, int *out)
 {
     int result = 0;
-    if (((*(unsigned char *)((char *)t + 0x1c)) & 0x80) != 0)
-        return result;
-
-    unsigned char kind = t->kind;
-    if (kind == 5) {
-        Tuple *dst = (Tuple *)((char *)t + 0x30);
-        tagSYM *sym = (tagSYM *)((char *)dst + 0x30);
-        if (ItfCheckForMBarg(sym) && info) {
-            info->field_8 = (tagBV *)AddToPas((tagPAS *)info->field_8, sym, 8);
+    for (;;) {
+        if (t->operandFlags & 0x80)
+            return 0;
+        if (t->kind == 5)
+            t = t->src;
+        unsigned char kind = t->kind;
+        if (!kind)
+            return 0;
+        if (kind > 2) {
+            if (kind == 3) {
+                info->pas = AddToPas(info->pas, t->sym->base, 8);
+                if (!flag)
+                    *out = 0;
+                return 0;
+            }
+            return kind == 6;
         }
-        return result;
-    }
-    if (kind == 0)
-        return result;
-    if (kind > 2) {
-        if (kind == 3)
-            return ProcessOprBeingTrackedAux((Tuple *)((char *)t + 0x30), bv, info, flag, out);
-        if (kind != 6 && kind != 0xa)
-            return result;
-        t = (Tuple *)((char *)t + 0x30);
-        // fall through to the deref walk below
-    } else {
-        unsigned mask = (1u << kind) & 6;
-        if (!mask)
-            return result;
-    }
-
-    tagSYM *sym = t->sym;
-    if (*(int *)((char *)sym + 0x18) != 0) {
-        Tuple *inner = (Tuple *)((char *)sym + 0x18);
-        unsigned op = *(unsigned *)((char *)inner + 8);
-        if (op == 0x53d)
-            return result;
-        unsigned char ik = *(unsigned char *)((char *)inner + 0xc);
-        if (ik == 0xe)
-            return result;
-        if (ik != 0x12)
-            flag = (op >= 0x514 && op != 0x52c) ? flag : 0;
-        for (Tuple *p = (Tuple *)((char *)inner + 0x30); p; p = (Tuple *)((char *)p + 4)) {
-            if (ProcessOprBeingTrackedAux(p, bv, info, flag, out))
+        if (((1u << kind) & 6) && t->sym->def) {
+            Tuple *def = t->sym->def;
+            if (def->opcode == 0x53d)
+                return 0;
+            if (def->kind == 0xe)
                 return 1;
+            if (def->kind == 0x12) {
+                unsigned __int64 attrs = Intrin_attrs[def->intrinNum].flags;
+                if (attrs & 0x10000) {
+                    t = def->src;
+                    flag = 0;
+                    continue;
+                }
+                if (attrs & 0x20000) {
+                    t = def->src->next;
+                    flag = 0;
+                    continue;
+                }
+                if (def->intrinNum == 0xdf) {
+                    tagSYM *arg = ItfCheckForMBarg(def);
+                    if (arg) {
+                        info->pas = AddToPas(info->pas, arg, 8);
+                        return 0;
+                    }
+                }
+                return 1;
+            }
+            if (def->opcode != 0x52c && def->opcode != 0x514)
+                flag = 0;
+            for (Tuple *src = def->src; src; src = src->next)
+                if (ProcessOprBeingTrackedAux(src, bv, info, flag, out))
+                    result = 1;
+            return result;
         }
-        if (ik == 0x12)
-            return ProcessOprBeingTrackedAux((Tuple *)((char *)inner + 0x30), bv, info, flag, out);
-        return result;
+        break;
     }
-
-    sym = t->sym;
-    if (!(((unsigned char *)sym)[9] & 8))
-        return result;
-
+    tagSYM *sym = t->sym;
+    if (!(sym->flags & 8))
+        return 1;
     tagBV *defs = SymReachingDefs(sym, bv);
-    if (info && !info->field_8) {
-        info->field_8 = BvAllocPbv(9);
-        ((unsigned char *)info->field_8)[4] = 9;
+    if (!info->defs) {
+        tagBV *set = BvAllocPbv(DefPool);
+        set->pool = DefPool;
+        info->defs = set;
     }
-    if (info)
-        SbvOr(info->field_8, defs);
+    SbvOr(info->defs, defs);
     if (defs) {
         SbvFreeList(defs);
-        int bucket = (signed char)((unsigned char *)defs)[4];
-        *(tagBV **)defs = tls_5c8[bucket];
+        int bucket = defs->pool;
+        defs->nextFree = tls_5c8[bucket];
         tls_5c8[bucket] = defs;
     }
-    if (!flag && out)
-        *out = result;
-    return result;
+    return 0;
 }
