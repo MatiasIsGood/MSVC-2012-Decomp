@@ -63,18 +63,17 @@ tagWVMUNDOINFO *WvmUndoGetUndoInfo(tagSYM *list, Tuple *t)
     return 0;
 }
 
-// @ 0x101f7a50 open regalloc: the original keeps abits in ecx and bbits in eax; compiler swaps them
+// @ 0x101f7a50 forced prio _bbits first; prio _a 1; reg _a esi
 int WvmIsMBSpecialOverlap(tagSYM *a, tagSYM *b)
 {
-    if (a == b)
-        return 0;
-    unsigned abits = *(unsigned *)a;
-    unsigned bbits = *(unsigned *)b;
-    unsigned akind = (abits >> 12) & 0x1f;
-    if (!(akind == 6 || akind == 7 ||
-          ((bbits >> 12) & 0x1f) == 6 || ((bbits >> 12) & 0x1f) == 7))
-        return 0;
-    if (((abits ^ bbits) & 0xfff) != 0)
-        return 0;
-    return *(unsigned *)((char *)a + 0x28) == *(unsigned *)((char *)b + 0x28);
+    if (a != b) {
+        unsigned abits = *(unsigned *)a;
+        unsigned bbits = *(unsigned *)b;
+        if ((((abits >> 12) & 0x1f) == 6 || ((abits >> 12) & 0x1f) == 7 ||
+             ((bbits >> 12) & 0x1f) == 6 || ((bbits >> 12) & 0x1f) == 7) &&
+            (abits & 0xfff) == (bbits & 0xfff) &&
+            *(unsigned *)((char *)a + 0x28) == *(unsigned *)((char *)b + 0x28))
+            return 1;
+    }
+    return 0;
 }

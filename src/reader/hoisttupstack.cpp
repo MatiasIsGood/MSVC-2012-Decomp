@@ -17,11 +17,12 @@ struct tagTUPSTACK {
 
 tagTUPSTACK *__fastcall RdrNewTupStack();
 
-// @ 0x10177bd0 open 92% regalloc: whole body; compiler caches zero in ebx (push/pop ebx) instead of immediate 0 with a dead push/pop ecx frame slot
+// @ 0x10177bd0 forced frame align pad; copyprop L4#7 off; reg t152 ecx
 void __fastcall RdrHoistTupStack(tagTUPSTACK *stack)
 {
     tagTUPSTACK **pp = &stack->parent;
-    for (tagTUPSTACK *node = *pp; node; node = *pp)
+    tagTUPSTACK *node;
+    while ((node = *pp) != 0)
         pp = &node->next;
     *pp = RdrNewTupStack();
     Tuple::InsertListAfter((*pp)->head, stack->head->next, 0);

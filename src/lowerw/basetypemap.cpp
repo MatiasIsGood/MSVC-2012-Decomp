@@ -1,0 +1,29 @@
+// BaseTypeMap table constructor in lowerw.obj.
+// build: ltcg /Ob1
+enum LoCvtOp { LO_CVT_NONE = 0 };
+
+template <class T> class BaseTypeMap {
+public:
+    T map[7];
+    __declspec(noinline) BaseTypeMap(T a1, T a2, T a3, T a4, T a5, T a6, T a7);
+};
+
+// @ 0x101f2340 exact
+template <class T>
+BaseTypeMap<T>::BaseTypeMap(T a1, T a2, T a3, T a4, T a5, T a6, T a7)
+{
+    map[0] = a1;
+    map[1] = a2;
+    map[2] = a3;
+    map[3] = a4;
+    map[4] = a5;
+    map[5] = a6;
+    map[6] = a7;
+}
+
+extern const BaseTypeMap<LoCvtOp> g_103f9f08, g_103f9f48, g_103f9f88, g_103f9fc8,
+                                  g_103fa008, g_103fa048, g_103fa088;
+
+extern "C" BaseTypeMap<const BaseTypeMap<LoCvtOp> *> g_103fa0c8(
+    &g_103f9f08, &g_103f9f48, &g_103f9f88, &g_103f9fc8,
+    &g_103fa008, &g_103fa048, &g_103fa088);

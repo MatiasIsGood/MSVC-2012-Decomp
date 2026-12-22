@@ -15,17 +15,21 @@ struct SzoOpnd {
     unsigned char byte_8;
 };
 
-// @ 0x101e4be0 open frame: a volatile local reproduces the frame but adds a read; without it there is no frame
+static __forceinline int SzoIsRegOrInd(Tuple *t)
+{
+    int mask = (1 << t->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x101e4be0 forced headmerge L2#1 off; shrinkwrap off
 int __fastcall SzoWantInt64Switch(casenode_st *node, Tuple *t)
 {
-    volatile int frame;
-    (void)frame;
     if (t->opcode != 0x510)
         return 0;
     Tuple *dst = t->dst;
-    int mask = 1 << dst->kind;
-    mask &= 6;
-    if (!mask)
+    if (!SzoIsRegOrInd(dst))
         return 0;
     if (((SzoOpnd *)dst->field_24)->byte_8 != 3)
         return 0;
@@ -33,17 +37,12 @@ int __fastcall SzoWantInt64Switch(casenode_st *node, Tuple *t)
         return 0;
 
     unsigned count = 0;
-    casenode_st *cur = node;
-    if (!cur)
-        return 0;
-    while (cur) {
-        if (cur->flags & 1)
-            break;
-        if (cur->value1 < cur->value2)
-            count += 2;
-        else
-            break;
-        cur = cur->next;
+    for (casenode_st *cur = node; cur; cur = cur->next) {
+        if (!(cur->flags & 1)) {
+            if (cur->value1 < cur->value2)
+                count++;
+            count++;
+        }
     }
     if (count < 4)
         return 0;

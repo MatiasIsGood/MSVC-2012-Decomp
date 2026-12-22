@@ -1,25 +1,20 @@
 // build: /GS /EHs-c-
-#include "fleet/p2dpc_s016.h"
+#include "pool.h"
 #include <sstream>
 
-typedef std::basic_string<char, std::char_traits<char>, UTCPoolAllocator<7, char> > Str;
+typedef std::basic_stringstream<char, std::char_traits<char>, UTCPoolAllocator<8, char> > PoolStringStream8;
 
-extern "C++" void __cdecl TidyStr(Str *s, bool a, bool b);  // ?_Tidy@?$basic_string@...QAEX_NI@Z
-
-struct RealTextBuffer {
-    char pad[0x18];
-    std::basic_stringbuf<char, std::char_traits<char>, UTCPoolAllocator<7, char> > buf;
+class DPCCodeEmitter {
+public:
+    class TextBuffer {
+    public:
+        PoolStringStream8 streamObj;
+        const char *__thiscall GetCString();
+    };
 };
 
-// @ 0x10233c70 open regalloc: the build uses a different stack frame and spills; the original keeps the string at ebp-0x1c
-const char *DPCCodeEmitter::TextBuffer::GetCString()
+// @ 0x10233c70 forced inline ??1?$basic_string@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@QAE@XZ#1/?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@QAEX_NI@Z#1 no
+const char *__thiscall DPCCodeEmitter::TextBuffer::GetCString()
 {
-    RealTextBuffer *self = (RealTextBuffer *)this;
-    Str s = self->buf.str();
-    const char *result = s.data();
-    if (s.size() < 0x10) {
-        TidyStr(&s, 1, 0);
-        result = s.data();
-    }
-    return result;
+    return streamObj.str().c_str();
 }

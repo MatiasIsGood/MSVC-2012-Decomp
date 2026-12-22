@@ -20,15 +20,17 @@ protected:
     void GenMemResourceStoreStart(Tuple *t, unsigned int off, int isTagged);
 };
 
-// @ 0x10231510 open 81% regalloc: whole body; with reg:_this$1=edi every instruction after the first block matches; original computes &text into ecx before the second Append and only caches esi at resourceName
+// @ 0x10231510 exact
 void DPCCodeEmitter::GenMemResourceStoreStart(Tuple *t, unsigned int off, int isTagged)
 {
     if (t) {
-        if (useBufferCall)
+        if (useBufferCall) {
             text.Append<char *>((char *)"STORE_TO_BUFFER");
-        else
+            text.Append<char *>((char *)"(");
+        } else {
             text.Append<char *>((char *)"STORE_WITH_SUBSCRIPT_OP");
-        text.Append<char *>((char *)"(");
+            text.Append<char *>((char *)"(");
+        }
     }
     text.Append<char *>(resourceName);
     if (isTagged)
@@ -39,6 +41,6 @@ void DPCCodeEmitter::GenMemResourceStoreStart(Tuple *t, unsigned int off, int is
         text.Append<char *>((char *)", ");
     } else {
         text.Append<char *>((char *)"=");
+        text.Append<char *>((char *)"(");
     }
-    text.Append<char *>((char *)"(");
 }

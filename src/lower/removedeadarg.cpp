@@ -14,9 +14,9 @@ public:
     static void __fastcall Remove(Tuple *t, int flag);
 };
 
-extern __declspec(thread) volatile int tls_b918;
+extern __declspec(thread) int tls_b918;
 
-// @ 0x101a0ad0 open regalloc: the original holds the symbol chain in ecx without folding the last load into the compare and shares the epilogue with a jmp; this build uses eax and folds the load
+// @ 0x101a0ad0 forced 0,1,5,2,3,4; cse L7#6 off; reg t141 ecx; reg t142 ecx; reg t143 ecx
 bool __fastcall LoRemoveArgIfDead(Tuple *t)
 {
     if (tls_b918 == 0)
