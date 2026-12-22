@@ -9,6 +9,7 @@
 100c0550  open  layout: profiled; the rebuild of the register/op tuples and the rare copy path were moved cold.
 10142750  open  schedule: the original walks the two bit vectors and the destination list in one interleaved loop with the allocations in the cold area; this build keeps the three walks separate
 10144830  open  schedule: the original runs the destination pass before the source pass and shares one insert-a-copy tail; this build duplicates that tail and orders the two loops differently
+101449e0  open  80% regalloc: the original keeps the source's kind in bl from a push ebx that follows the test of
 10144c70  open  other: the pass ordering, the per-operand lowering state machine and its cold block placement all differ; every pass and cold path is invoked
 10145d10  open  other: the operand-kind switch, its cold blocks and the stack-passed constructor calls differ; this is a full translation of every case
 10146d30  open  other: 506 of the 786 bytes are in the cold area and build a long chain of indirect loads; this source covers the same paths but the argument setup and the register plan differ throughout
