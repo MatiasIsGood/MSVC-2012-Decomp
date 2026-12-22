@@ -1,9 +1,13 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 bgi/misc.cpp  ??B?$AccessControlledBase@U_tag_NSYMLIST@@VValidateNoWorkerWrite@@@@QBE?BU_tag_NSYMLIST@@XZ  101c3ab0
+bgi/call_analysis.cpp  ?AnalyzeCall@@YIXPAUtagFUNC@@PAVTuple@@@Z  101c3b40  ltcg
 bgi/globals.cpp  ?AnalyzeGlobal@@YIXPAUtagSYMBOL@@@Z  101c3c10
+bgi/insertguard_ltcg.cpp  ?BGIAllocateUnsafeLocal@@YIXPAUtagSYMBOL@@@Z  101c4010  ltcg
 bgi/blk_intrinsic.cpp  ?BLKIntrinsicIsSafe@@YIHPAUtagFUNC@@PAVTuple@@@Z  101c4f60
+bgi/color_s029.cpp  ?CFGInsertChecks@@YIHPAUtagFUNC@@@Z  101c5810  ltcg
 bgi/globals.cpp  ?CeilDiv@@YIIII@Z  101c5c30
 bgi/globals.cpp  ?ChangeSymDef@@YIXPAUtagSYM@@PAVTuple@@@Z  101c5c40
+bgi/change_to_address.cpp  ?ChangeToAddress@@YIXPAVTuple@@@Z  101c5cf0  ltcg
 bgi/analysis.cpp  ?CollectCatchObjects@@YIXPAUtagSYMBOL@@@Z  101c5f00
 bgi/lists.cpp  ?CollectUnsafeGlobal@@YIXPAUtagSYMBOL@@@Z  101c5f40  ltcg
 bgi/predicates.cpp  ?ColorMemoryFunctionName@@YIPBDHW4PadType@@@Z  101c63f0
@@ -31,5 +35,7 @@ bgi/analysis.cpp  ?SetProtected@@YIXU_tag_NSYMLIST@@@Z  101c8d40
 bgi/stubs.cpp  ?SetStackAlignment@@YIXPAUtagFUNC@@@Z  101c8d80
 bgi/color_global.cpp  ?ShouldColorGlobal@@YIHPAUtagSYMBOL@@@Z  101c8db0
 bgi/analysis.cpp  ?ShouldInsertGuard@@YIHPAUtagSYMBOL@@@Z  101c8df0
+bgi/instrument_s029.cpp  ?ShouldNotInstrument@@YIHPAUtagFUNC@@@Z  101c8e30  ltcg
 bgi/string_hash.cpp  ?StringHashPut@@YIXPAU_tag_StringHashTable@@PBDPAX@Z  101c8f90
+bgi/wrap_call.cpp  ?WrapFunctionCall@@YIXPAUtagFUNC@@PAVTuple@@1PAD@Z  101c9780
 bgi/write_check.cpp  ?WriteCheckFailFunctionName@@YIPBD_K@Z  101c97f0

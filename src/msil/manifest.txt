@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+msil/intrinsic.cpp  ?MSILArglist@@YIPAVTuple@@PAV1@0@Z  101fa090  ltcg
 msil/rva.cpp  ?MSILBranch@@YIXPAVTuple@@0IPAUtagLABELOFFSETLIST@@@Z  101fa400
 msil/helpers.cpp  ?MSILCkfinite@@YIPAVTuple@@PAV1@0@Z  101fc1a0  ltcg
 msil/rva.cpp  ?MSILCopyStack@@YIPAVTuple@@PAV1@@Z  101fc760
@@ -25,6 +26,9 @@ msil/misc_s025.cpp  ?MSILGetSegType@@YIHPAURVAMapStruct@@@Z  101fda80  ltcg
 msil/helpers.cpp  ?MSILGetTargetLabel@@YIPAVTuple@@PAUtagLABELOFFSETLIST@@I@Z  101fdad0  ltcg
 msil/helpers.cpp  ?MSILJmpI@@YIPAVTuple@@PAV1@0@Z  101fe5f0  ltcg
 msil/helpers.cpp  ?MSILLoadElemA@@YIPAVTuple@@PAV1@00@Z  101fe8d0  ltcg
+msil/intrinsic.cpp  ?MSILLoadLen@@YIPAVTuple@@PAV1@0@Z  101feae0  ltcg
+msil/intrinsic.cpp  ?MSILLoadNull@@YIPAVTuple@@PAV1@@Z  101feb60  ltcg
+msil/lower.cpp  ?MSILLower@@YIXPAUtagFUNC@@@Z  101ff0c0  ltcg
 msil/misc_s025.cpp  ?MSILLoweredLoadStoreAddr@@YIPAVTuple@@KPAV1@0@Z  101ff3b0  ltcg
 msil/helpers.cpp  ?MSILReadAnnPhi@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  101ffa20  ltcg
 msil/helpers.cpp  ?MSILReadArgNum@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  101ffa50  ltcg
@@ -34,11 +38,14 @@ msil/read.cpp  ?MSILReadI4@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  101ffae0
 msil/read.cpp  ?MSILReadI8@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  101ffb30
 msil/helpers.cpp  ?MSILReadLocNum@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  101ffb80  ltcg
 msil/helpers.cpp  ?MSILReadLocNum_S@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  101ffba0  ltcg
+msil/readtoken.cpp  ?MSILReadRVA@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  10200460
+msil/readtoken.cpp  ?MSILReadToken@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  10200550
 msil/read.cpp  ?MSILReadU1@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  102005b0
 msil/read.cpp  ?MSILReadU2@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  10200600
 msil/read.cpp  ?MSILReadU4@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  10200650
 msil/section.cpp  ?MSILRvaToSection@@YIHPAU_IMAGE_SECTION_HEADER@@PAU_IMAGE_NT_HEADERS64@@PAXKPAPAU1@@Z  10200960
 msil/helpers.cpp  ?MSILSetCorMethodType@@YIXPAVTuple@@H@Z  102009e0  ltcg
-msil/intrinsic.cpp  ?MSILSizeof@@YIPAVTuple@@PAV1@00@Z  10200ac0
+msil/intrinsic.cpp  ?MSILSizeof@@YIPAVTuple@@PAV1@00@Z  10200ac0  ltcg
+msil/switch.cpp  ?MSILSwitch@@YIPAVTuple@@PAV1@00PAUtagFUNC@@IPAUtagLABELOFFSETLIST@@@Z  10201190  ltcg
 msil/unary.cpp  ?MSILUnaryOp@@YIPAVTuple@@PAV1@K0HH@Z  10201240
 msil/helpers.cpp  ?MSIL_itoa_Hex@@YIHQADE@Z  102014d0  ltcg

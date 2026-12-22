@@ -112,24 +112,6 @@ Tuple *__fastcall MSILReturn(Tuple *t, Tuple *where, tagFUNC *func)
     return r;
 }
 
-// @ 0x101ff0c0 open
-// other: original checks a flag at [func+0xe4] and walks a tuple chain to insert a return.
-void __fastcall MSILLower(tagFUNC *func)
-{
-    if (!func->first)
-        return;
-    Tuple *t = (Tuple *)func->first;
-    Tuple *end = (Tuple *)func->last;
-    while (t != end) {
-        Tuple *next = (Tuple *)t->next;
-        if (t->opcode == 0x574) {
-            Tuple::MakeReturn(0x6ac, g_103fa180.type, t, t, Tuple::InsertBefore, t);
-            Tuple::Remove(t, 0);
-        }
-        t = next;
-    }
-}
-
 // @ 0x10200850 open
 // other: original walks a tuple chain removing and moving EH markers with specific locals.
 void __fastcall MSILReorderEh(tagFUNC *func)
