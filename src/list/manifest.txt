@@ -10,6 +10,7 @@ list/library_containers.cpp  ??$swap@D$0BA@@std@@YIXAAY0BA@D0@Z  101ce140
 list/library_containers_ltcg.cpp  ??0?$set@PAVLISTER_BUFFER@@UListBufferSorter@1@V?$UTCPoolAllocator@$07PAVLISTER_BUFFER@@@@@std@@QAE@$$QAV01@@Z  101ce220  ltcg
 list/list.cpp  ??0LISTER_BUFFER@@QAE@PAUtagSYMBOL@@@Z  101ce240
 list/list.cpp  ??RListBufferSorter@LISTER_BUFFER@@QBE_NPAV1@0@Z  101ce3b0
+list/library_containers_pair.cpp  ??_G?$pair@QAUtagMOD@@V?$set@PAVLISTER_BUFFER@@UListBufferSorter@1@V?$UTCPoolAllocator@$07PAVLISTER_BUFFER@@@@@std@@@std@@QAEPAXI@Z  101ce3d0  ltcg
 list/dtor.cpp  ??_GLISTER_BUFFER@@QAEPAXI@Z  101ce3f0
 list/methods.cpp  ?Append@LISTER_BUFFER@@QAEHPAD@Z  101ce410
 list/liaddlinenum_101ce470.cpp  ?LiAddLineNum@@YIXK@Z  101ce470
