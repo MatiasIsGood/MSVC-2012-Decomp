@@ -57,4 +57,6 @@
 // @ 0x10229020 exact
 // @ 0x102293d0 exact
 // @ 0x102392a0 exact
+// @ 0x10237d10 exact
+// @ 0x1022aa00 exact
 template class std::basic_regex<char, std::regex_traits<char> >;
