@@ -34,27 +34,27 @@ extern const TupleType g_103e7370, g_103e736c, g_103e7368;
 int MscIsTupCopy(Tuple *, int);
 unsigned char MscAvoidGlobalRefetching(Tuple *);
 
-static __forceinline bool copyType(const TupleType &type)
+static __forceinline bool copyType(Tuple *t)
 {
-    if (TupleType::EquivType(type, g_103e7370) ||
-        TupleType::EquivType(type, g_103e736c) ||
-        TupleType::EquivType(type, g_103e7368))
+    if (TupleType::EquivType(t->type, g_103e7370) ||
+        TupleType::EquivType(t->type, g_103e736c) ||
+        TupleType::EquivType(t->type, g_103e7368))
         return true;
     // Tuple sizes are compared as 16-bit quantities for all three base types.
-    unsigned kind = type.BaseType();
-    return (kind == 12 && (unsigned short)(type.bits & 0xfff) <= 16) ||
-           (kind == 13 && (unsigned short)(type.bits & 0xfff) <= 16) ||
-           (kind == 14 && (unsigned short)(type.bits & 0xfff) <= 16);
+    unsigned kind = t->type.BaseType();
+    return (kind == 12 && (unsigned short)(t->type.bits & 0xfff) <= 16) ||
+           (kind == 13 && (unsigned short)(t->type.bits & 0xfff) <= 16) ||
+           (kind == 14 && (unsigned short)(t->type.bits & 0xfff) <= 16);
 }
 
-// @ 0x1017aa90 open 91% regalloc: the 0xfff mask still takes an intermediate register with shrinkwrap off and the unused MscIsTupCopy argument dropped
+// @ 0x1017aa90 forced 0,1,2,3,4,39,40,41,12,62,63,5,6,7,8,9,10,11~,43,44,45,46,47,48,49,51,52,53,54,55,56,57,58,59,60,61,42,37,38~,50~,13,14,15,16,19,20,22,23,24,25,26,27,30,31,33,34,35,36/17,18,21,28,29,32; frame align pad; conv ?MscIsTupCopy@@YIHPAVTuple@@H@Z dead=1
 int NColDdsMatchCommonPattern(Tuple *a, Tuple *b)
 {
     if (!b)
         return 0;
     switch ((unsigned)b->opcode) {
     case 0x151: case 0x33c:
-        if (!copyType(b->src->type) || !copyType(b->dst->type))
+        if (!copyType(b->src) || !copyType(b->dst))
             return 0;
         // fall through
     case 0x154: case 0x159: case 0x33e: case 0x342:
@@ -62,8 +62,11 @@ int NColDdsMatchCommonPattern(Tuple *a, Tuple *b)
             return 0;
         // fall through
     case 0x13b: case 0x13c: case 0x13d: case 0x142: case 0x143:
-    case 0x15e: case 0x15f: case 0x326: case 0x327: case 0x32a:
-    case 0x32b: case 0x344: case 0x345:
+    case 0x15e: case 0x15f: case 0x326: case 0x327: case 0x344: case 0x345:
+        break;
+    case 0x32a:                                     // these two apart: the original compares with each, not a range
+        break;
+    case 0x32b:
         break;
     default:
         return 0;
@@ -152,7 +155,7 @@ static __forceinline bool considerPair(Tuple *prev, Tuple *t)
     return true;
 }
 
-// @ 0x1017a870 open 93% regalloc: after ordering the blocks and putting x in edx the sentinel address is still cached and the second destination kind test is folded
+// @ 0x1017a870 open 93% regalloc: with x in edx two things differ: the original loads the kind again for the second kind test, and at the end of the list it keeps the thread's base in memory and adds the offset again at each loop test
 void NColDdsDetermineCandidatePairs(tagFUNC *func)
 {
     Tuple *prev = 0;

@@ -66,7 +66,7 @@ void Builder::TypeSymbolsInPrivateTable()
     }
 }
 
-// @ 0x10135110 open 85% regalloc: LTCG with AddEllipsisParameter visible spills this as expected but loses the L2Symtab end relocation
+// @ 0x10135110 forced 0,1,11,2,3,4,5,7,8,10,12,13,6,9; conv ?AddEllipsisParameter@Builder@TypeSystem@@QAEXPAUtagSYMBOL@@PAUtagRICHTYPE@@@Z dead=0
 void Builder::TypeAllGlobalSymbols()
 {
     for (int i = 0; i < 0x4000; ++i) {

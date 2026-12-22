@@ -50,7 +50,7 @@ __declspec(noinline) void NColRemoveFromTupList(tagNCOLTUPNUMLIST **head, unsign
     *head = (*head)->next;
 }
 
-// @ 0x1009aa20 open 94% frame: padding and block order leave a different first source loop and call setup
+// @ 0x1009aa20 forced 0,1,2,22,3,4,5,20,21,6,7,8,9,11,17,18,19,12,13,14,15,16,10; frame align pad; speed off; counts entry=1000 fill bi@1.0=0:0:0
 void NColFoldAwayRegion(tagNCOLREGION *region, tagNCOLLIFETIME *life, Tuple *def)
 {
     region->flags |= 1;
@@ -71,8 +71,7 @@ void NColFoldAwayRegion(tagNCOLREGION *region, tagNCOLLIFETIME *life, Tuple *def
     for (tagNCOLTUPNUMLIST *use = region->uses; use; use = use->next) {
         unsigned pos = use->position;
         Tuple *t = tls_0.instructions[pos];
-        Tuple *appear = NColFindAppearOnList(t->src, sym);
-        NColMdFoldDef(t, appear, def);
+        NColMdFoldDef(t, NColFindAppearOnList(t->src, sym), def);
         NColRemoveFromTupList(&life->uses, pos);
         NColRemoveFromTupList(&life->appearances, pos);
         if (mem)

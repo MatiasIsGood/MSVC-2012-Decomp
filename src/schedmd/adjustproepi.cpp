@@ -55,7 +55,7 @@ static __forceinline bool frameSymbol(Tuple *operand, tagFUNC *func)
     return sym->symbol && sym->symbol == func->field_68;
 }
 
-// @ 0x10192790 open 92% regalloc: the original keeps func in ebx and pro in ecx across Unlink. This build saves func on the stack and keeps pro in ebx.
+// @ 0x10192790 open 92% regalloc: the original keeps func in ebx and pro in ecx across Unlink, which needs Unlink's body in a whole-program file; there, with epi forced to esi, p to edx and k600 spilled, the original still repeats loads of count and operand->next and keeps epi's destination in ecx, not edx. The repeated loads of the register table and of the symbol come from volatile members here
 void SchmdAdjustProEpi(tagFUNC *func)
 {
     if (tls_0.skip == 1 || (tls_0.current->flags_5c & 1))

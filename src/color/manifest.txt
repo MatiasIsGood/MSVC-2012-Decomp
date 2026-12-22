@@ -4,6 +4,7 @@ color/globregs.cpp  ?AddPref@@YIXPAUtagSYM@@0@Z  101b6a50
 color/misc.cpp  ?BetterToDefer@@YIHPAUtagSYM@@@Z  101b6aa0
 color/misc.cpp  ?BlockIsPred@@YIHPAUtagBLOCK@@0@Z  101b6ab0
 color/blocksplits.cpp  ?BlockSplits@@YIXPAUtagBLOCK@@PAUtagSYM@@PAUtagBV@@@Z  101b6ad0
+color/pseudoreg.cpp  ?CanColorPseudoreg@@YIHPAVTuple@@PAUtagSYM@@1@Z  101b6f70  ltcg
 color/liveranges.cpp  ?CanRecalc@@YIHPAVTuple@@@Z  101b70b0
 color/pools.cpp  ?ColFreeDefLists@@YIXPAUtagDEFLIST@@@Z  101b7430
 color/misc.cpp  ?ColGetInstrBlock@@YIPAUtagBLOCK@@PAVTuple@@@Z  101b74a0
@@ -14,8 +15,10 @@ color/advanced.cpp  ?ColMakeSplitPointOne@@YIPAVTuple@@PAV1@K@Z  101b75d0
 color/lists.cpp  ?ColOprIsPhysreg@@YIHPAVTuple@@PAUtagSYM@@@Z  101b7610
 color/advanced.cpp  ?ComponentKilled@@YIHPAUtagSYM@@PAVTuple@@10@Z  101b7fb0
 color/liveness.cpp  ?ComputeNewLiveness@@YIXPAUtagCOBLOCKLIST@@0H@Z  101b80e0
+color/deadbits.cpp  ?CorrectDeadBits@@YIXPAUtagFUNC@@W4GLOBREGLASS_ENUM@@@Z  101b82a0  ltcg
 color/blocks.cpp  ?CreateBlockBvs@@YIXPAUtagFUNC@@@Z  101b85b0
 color/ordering.cpp  ?FlagAsNotReallyLastUseEasy@@YIXPAUtagSYM@@PAVTuple@@@Z  101b8840
+color/advanced.cpp  ?FlagAsNotReallyLastUseHard@@YIXPAUtagSYM@@PAVTuple@@@Z  101b8890
 color/blocks.cpp  ?ForceSingleBlockLives@@YIXPAUtagSYM@@@Z  101b8f30
 color/pools.cpp  ?FreeGlobList@@YIXPAUtagGLOBLIST@@@Z  101b8f70
 color/pools.cpp  ?GetGlobListNode@@YIPAUtagGLOBLIST@@XZ  101b8fa0

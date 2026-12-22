@@ -1,10 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10053a80  open  94% regalloc: TLS base computed before SbvNext, iterator and common bit have different spill sites
 10057000  open  90% regalloc: the 0x3c frame agrees, but the entry block starts in ebx instead of edi. The build peels the first SbvTestBit in the group search and keeps cold set operations inline.
 100cc340  open  83% regalloc: the best member spills to the frame across the type checks
 100cd7a0  open  88% frame: padding, and the opcode and operand scans have different spills. With frame align pad the first difference shifts from +3 to +8
 100cdf60  open  91% frame: 0x24 vs 0x28 locals, inline global-register path and transfer target reload
-100ce260  open  94% regalloc: the original CSEs op->sym after testing op->kind == 1 and drops Tuple::Remove's dead second argument under /LTCG; this build loads op->sym ahead of the kind check to avoid an airlock enterload and swaps esi/edi without LTCG dead-arg convention
+100ce260  open  94% schedule: with the dead second argument of Tuple::Remove dropped (conv) and instr forced into edi, op->sym is still read before the first kind test, which the original does after it, and the second kind test over dst compares cl with itself instead of with 1
 100d1e80  open  91% layout: destinations 6 and 11 duplicate the alias walk, and the frame is four bytes smaller
 100e01d0  open  92% layout: rejection loop duplicated and cold FP marking inline, type index spilled
 100e1f70  open  88% regalloc: spilling globregs restores the entry loop jump but changes the slot for position. The six sparse-vector releases also need a different block order

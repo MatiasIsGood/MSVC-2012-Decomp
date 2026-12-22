@@ -206,25 +206,55 @@ void __fastcall SpillObvious(tagFUNC *func, GLOBREGLASS_ENUM cls, tagBV *bv, tag
     }
 }
 
-// @ 0x101b8890 open other: hard last-use flagging not reconstructed.
+// A block as FlagAsNotReallyLastUseHard walks it.
+struct LiveBlock {
+    LiveBlock *next;                                    // 0x00
+    char pad_4[0x18];
+    Tuple *first;                                       // 0x1c
+    Tuple *last;                                        // 0x20
+    char pad_24[0x28];
+    tagBV *liveOut;                                     // 0x4c  global registers live at the end
+    tagBV *touched;                                     // 0x50  global registers live anywhere in the block
+};
+
+// Walks the blocks of the live range in order, and each block backwards. A last use of `sym` or of the copy's destination is not really the
+// last one where the other of the two is still live.
+// @ 0x101b8890 exact
 void __fastcall FlagAsNotReallyLastUseHard(tagSYM *sym, Tuple *t)
 {
-    tagSYM *end = t->dst->sym;
-    tagSYM *p = sym->symList;
-    int a = SbvTestBit(*(tagBV **)((char *)p + 0x50), sym->globalRegno);
-    int b = SbvTestBit(*(tagBV **)((char *)p + 0x4c), sym->globalRegno);
-    int c = SbvTestBit(*(tagBV **)((char *)p + 0x4c), end->globalRegno);
-    (void)c;
-    while (p != sym->symListEnd) {
-        if (p->interf && (*(int *)p->interf & 1)) {
-            Tuple *q = *(Tuple **)((char *)p->interf + 4);
-            if (q && q->kind == 1 && (q->flags2 & 0x4000)) {
-                if (q->sym == sym) a = 0;
-                if (q->sym == end) b = 1;
-                if (a && b) q->flags2 |= 0x200;
+    tagSYM *other = t->dst->sym;
+    for (LiveBlock *block = (LiveBlock *)sym->symList;; block = block->next) {
+        if (!SbvTestBit(block->touched, sym->globalRegno))
+            continue;
+        int symLive = SbvTestBit(block->liveOut, sym->globalRegno);
+        int otherLive = SbvTestBit(block->liveOut, other->globalRegno);
+        for (Tuple *p = block->last; p != block->first; p = p->prev) {
+            if (p->flags & 1) {
+                for (Tuple *d = p->dst; d; d = d->next) {
+                    if (d->kind == 1) {
+                        if (d->sym == sym)
+                            symLive = 0;
+                        else if (d->sym == other)
+                            otherLive = 0;
+                    }
+                }
+                for (Tuple *u = p->src; u; u = u->next) {
+                    if (u->kind == 1 && (u->flags2 & 0x4000)) {
+                        if (u->sym == sym) {
+                            symLive = 1;
+                            if (otherLive)
+                                u->flags2 |= 0x200;
+                        } else if (u->sym == other) {
+                            otherLive = 1;
+                            if (symLive)
+                                u->flags2 |= 0x200;
+                        }
+                    }
+                }
             }
         }
-        p = p->nextList;
+        if (block == (LiveBlock *)sym->symListEnd)
+            break;
     }
 }
 
