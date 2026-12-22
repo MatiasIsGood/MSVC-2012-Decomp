@@ -1,10 +1,7 @@
 // build: ltcg /Ob1
 // Building the interference graph for the old allocator.
+#include <string.h>
 #include "tuple.h"
-#include "accessors.h"
-
-CHECKED_READ(kind)
-CHECKED_READ(dst)
 
 enum tagMEMPOOL { Temp = 9 };
 enum { RegCount = 0x160, LastUse = 0x4000 };
@@ -27,7 +24,8 @@ struct tagFBVNEXTPOS {
 
 struct tagSYM {
     char pad_0[8];
-    unsigned char kind, flags;
+    unsigned char kind;
+    signed char flags;                  // signed: 0x80 is then not kept as a constant that wants a register
     char pad_a[2];
     tagSYM *base, *nextAlias;
     char pad_14[4];
@@ -60,12 +58,13 @@ struct RegState {
     unsigned currentLine;
     char pad_dcb4[8];
     unsigned relativeLine;
-    char pad_dcc0[0x10e74 - 0xdcc0];
+    char pad_dcc0[0x108f4 - 0xdcc0];
+    tagSYM *regmap[RegCount];
     tagBV *conflicts[RegCount];
     tagSYM *physical;
 };
 __declspec(thread) RegState tls_0;
-extern unsigned RegAttrib[];
+extern const unsigned long RegAttrib[];
 
 tagBV *BvAllocPbv(tagMEMPOOL);
 void BvFreePbv(tagBV *);
@@ -113,11 +112,45 @@ __declspec(noinline) int MscIsTupCopy(Tuple *t, int)
     }
 }
 
+// From regasg/reset.cpp. It stands here because it passes the address of a part of the thread's block: with that, a store
+// into the block may change what a pointer points to, and t->line is read again after it, as in the original.
+void __fastcall RegResetRegMap(Tuple *t)
+{
+    for (Tuple *u = (Tuple *)t->field_28; u; u = u->next) {
+        memset(tls_0.regmap, 0, sizeof(tls_0.regmap));
+        tagSBVNEXTPOS pos;
+        for (unsigned long r = SbvNextEx(*(tagBV **)((char *)u + 0x40), &pos); r != ~0UL; r = SbvNextEx(0, &pos))
+            tls_0.regmap[r] = &tls_0.physical[r];
+        break;
+    }
+}
+
+// The members of a tuple are read through these three. The original's reads are not shared the way reads of plain members
+// are: `t->dst->reg` is loaded again for its second use, and t->line is loaded before the thread's block is found. An
+// assertion in the accessor (`__assume` in a release build) gives both.
+static __forceinline unsigned short lineOf(Tuple *t)
+{
+    __assume(t->flags & TUPLE_IS_INSTR);
+    return t->line;
+}
+
+static __forceinline tagSYM *regOf(Tuple *opr)
+{
+    __assume(opr->kind == KIND_REG);
+    return opr->reg;
+}
+
+static __forceinline TupleType &typeOf(Tuple *opr)
+{
+    __assume(opr->kind != KIND_BLOCK);
+    return opr->type;
+}
+
 static __forceinline void setLine(tagFUNC *func, Tuple *t)
 {
-    tls_0.relativeLine = t->line;
-    if (t->line)
-        tls_0.currentLine = func->baseLine + t->line;
+    tls_0.relativeLine = lineOf(t);
+    if (lineOf(t))
+        tls_0.currentLine = func->baseLine + lineOf(t);
 }
 
 static __forceinline bool tracked(tagSYM *s)
@@ -125,10 +158,14 @@ static __forceinline bool tracked(tagSYM *s)
     return s->kind == 3 && s->field_18;
 }
 
-static __forceinline bool excluded(unsigned long reg)
+static __forceinline unsigned excluded(unsigned long reg)
 {
-    return (RegAttrib[reg] & 2) != 0;
+    return RegAttrib[reg] & 2;
 }
+
+// The kind read through a function of its own: that keeps it in al (`mov al, [opr+0xc] / cmp al, 1`), as in the original.
+static __forceinline unsigned char kindOf(Tuple *opr) { return opr->kind; }
+static __forceinline bool isReg(Tuple *opr) { return kindOf(opr) == KIND_REG; }
 
 static __forceinline void addConflicts(unsigned long reg, tagBV *live)
 {
@@ -139,10 +176,10 @@ static __forceinline void addConflicts(unsigned long reg, tagBV *live)
 static __forceinline void byteOperand(Tuple *operand)
 {
     if (((unsigned short)operand->type.bits & 0xfff) == 1) {
-        SbvSetBit(tls_0.conflicts[7], operand->reg->number);
-        SbvSetBit(tls_0.conflicts[8], operand->reg->number);
-        SbvSetBit(tls_0.conflicts[6], operand->reg->number);
-        operand->reg->flags |= 0x80;
+        SbvSetBit(tls_0.conflicts[7], regOf(operand)->number);
+        SbvSetBit(tls_0.conflicts[8], regOf(operand)->number);
+        SbvSetBit(tls_0.conflicts[6], regOf(operand)->number);
+        regOf(operand)->flags |= 0x80;
     }
 }
 
@@ -154,7 +191,7 @@ static __forceinline void byteSymbol(tagSYM *s)
     s->flags |= 0x80;
 }
 
-// @ 0x101e3040 open 96% regalloc: the line update reuses the first load of t->line and the TLS base spills differently
+// @ 0x101e3040 forced frame align pad
 void __fastcall RegBuildConflict(tagFUNC *func)
 {
     tagBV *physical = FbvCreate(Temp, RegCount);
@@ -166,10 +203,10 @@ void __fastcall RegBuildConflict(tagFUNC *func)
         setLine(func, t);
 
         for (Tuple *u = t->src; u; u = u->next) {
-            if (Read_kind(u) != KIND_REG || !tracked(u->sym))
+            if (!isReg(u) || !tracked(u->sym))
                 continue;
-            tagSYM *sym = u->reg;
-            if (Read_kind(sym) == 1) {
+            tagSYM *sym = regOf(u);
+            if (sym->kind == 1) {
                 unsigned long reg = sym->base->number;
                 if (reg < RegCount) {
                     FbvClrBit(physical, reg);
@@ -178,20 +215,20 @@ void __fastcall RegBuildConflict(tagFUNC *func)
             } else {
                 if (!RegFindInDstList(sym, t)) {
                     SbvClrBit(live, sym->number);
-                    if (MscIsTupCopy(t, 0) && Read_kind(Read_dst(t)) == KIND_REG &&
-                        Read_dst(t)->reg->kind == 1 && !(u->operandFlags & 0x80) &&
-                        !excluded(Read_dst(t)->reg->base->base->number))
-                        sym->preferred = Read_dst(t)->reg->base;
+                    if (MscIsTupCopy(t, 0) && isReg(t->dst) &&
+                        regOf(t->dst)->kind == 1 && !(u->operandFlags & 0x80) &&
+                        !excluded(regOf(t->dst)->base->base->number))
+                        sym->preferred = regOf(t->dst)->base;
                 }
                 byteOperand(u);
             }
         }
 
-        for (Tuple *d = Read_dst(t); d; d = d->next) {
-            if (Read_kind(d) == KIND_REG) {
+        for (Tuple *d = t->dst; d; d = d->next) {
+            if (d->kind == KIND_REG) {
                 if (tracked(d->sym)) {
-                    tagSYM *sym = d->reg;
-                    if (Read_kind(sym) == 1) {
+                    tagSYM *sym = regOf(d);
+                    if (sym->kind == 1) {
                         unsigned long reg = sym->base->number;
                         if (!excluded(reg)) {
                             FbvSetBit(physical, reg);
@@ -202,8 +239,8 @@ void __fastcall RegBuildConflict(tagFUNC *func)
                         if (!SbvTestBit(live, n)) {
                             SbvSetBit(live, n);
                             if (MscIsTupCopy(t, 0) && t->src->kind == KIND_REG &&
-                                t->src->reg->kind == 1 && !excluded(t->src->reg->base->base->number))
-                                sym->preferred = t->src->reg->base;
+                                regOf(t->src)->kind == 1 && !excluded(regOf(t->src)->base->base->number))
+                                sym->preferred = regOf(t->src)->base;
                             else
                                 sym->preferred = 0;
                         }
@@ -213,11 +250,11 @@ void __fastcall RegBuildConflict(tagFUNC *func)
                         byteOperand(d);
                     }
                 } else if (d->sym->kind == 1) {
-                    unsigned long reg = d->reg->base->number;
+                    unsigned long reg = regOf(d)->base->number;
                     if (!excluded(reg))
                         addConflicts(reg, live);
                 }
-            } else if (Read_kind(d) == 10) {
+            } else if (d->kind == 10) {
                 tagSBVNEXTPOS pos;
                 for (unsigned long r = SbvNextEx((tagBV *)d->field_24, &pos); r != ~0UL; r = SbvNextEx(0, &pos))
                     if (!excluded(r))
@@ -240,7 +277,7 @@ static __forceinline void usePhysical(Tuple *u, unsigned long r, tagBV *physical
     }
 }
 
-// @ 0x101e3400 open 88% frame: the original keeps the stack aligned while walking the two sparse sets
+// @ 0x101e3400 open 90% frame: the stack is kept 8-aligned; with that forced, base and index of two addresses are exchanged and one edge reloads its registers elsewhere
 void __fastcall RegBuildGlobalConflict(tagFUNC *func)
 {
     tagBV *physical = BvAllocPbv(Temp);
@@ -259,7 +296,7 @@ void __fastcall RegBuildGlobalConflict(tagFUNC *func)
             for (Tuple *d = t->dst; d; d = d->next) {
                 if (d->kind == KIND_REG) {
                     if (tracked(d->sym)) {
-                        tagSYM *sym = d->reg;
+                        tagSYM *sym = regOf(d);
                         if (sym->kind == 1) {
                             sym->base->field_3c = 0x1000000;
                             if (!RegFindInSrcList(sym, t)) {
@@ -274,21 +311,21 @@ void __fastcall RegBuildGlobalConflict(tagFUNC *func)
                                 byteSymbol(sym);
                             if (!RegFindInSrcList(sym, t)) {
                                 SbvClrBit(live, sym->number);
-                                if (MscIsTupCopy(t, 0) && t->src->kind == KIND_REG &&
-                                    t->src->reg->kind == 1 && t->src->type.IsCompatibleWith(d->type) &&
-                                    !excluded(t->src->reg->base->base->number))
-                                    sym->preferred = t->src->reg->base;
+                                if (MscIsTupCopy(t, 0) && isReg(t->src) &&
+                                    regOf(t->src)->kind == 1 && typeOf(t->src).IsCompatibleWith(d->type) &&
+                                    !excluded(regOf(t->src)->base->base->number))
+                                    sym->preferred = regOf(t->src)->base;
                             }
                         }
                     } else if (d->sym->kind == 1) {
-                        unsigned long r = d->reg->base->number;
+                        unsigned long r = regOf(d)->base->number;
                         if (!excluded(r)) {
                             addConflicts(r, live);
-                            d->reg->base->field_3c = 0x1000000;
+                            regOf(d)->base->field_3c = 0x1000000;
                         }
                         // Kill only aliases fully covered by this write, unless the instruction also reads it.
                         if (!Tuple::FindSrcRegInterf(t, &tls_0.physical[r])) {
-                            tagSYM *reg = d->reg;
+                            tagSYM *reg = regOf(d);
                             for (tagSYM *alias = reg->base; alias; alias = alias->nextAlias) {
                                 if (reg->offset <= alias->offset &&
                                     reg->size + reg->offset >= alias->size + alias->offset)
@@ -296,7 +333,7 @@ void __fastcall RegBuildGlobalConflict(tagFUNC *func)
                             }
                         }
                     } else if (d->type.BaseType() != 5) {
-                        unsigned long r = d->reg->base->number;
+                        unsigned long r = regOf(d)->base->number;
                         SbvClrBit(physical, r);
                         tls_0.physical[r].flags |= 0x10;
                     }
@@ -316,7 +353,7 @@ void __fastcall RegBuildGlobalConflict(tagFUNC *func)
                 if (u->kind != KIND_REG)
                     continue;
                 if (tracked(u->sym)) {
-                    tagSYM *sym = u->reg;
+                    tagSYM *sym = regOf(u);
                     if (sym->kind == 1) {
                         unsigned long r = sym->base->number;
                         if (excluded(r))
@@ -337,20 +374,22 @@ void __fastcall RegBuildGlobalConflict(tagFUNC *func)
                             for (unsigned long r = SbvNextEx(physical, &pos); r != ~0UL; r = SbvNextEx(0, &pos))
                                 SbvSetBit(tls_0.conflicts[r], n);
                         }
-                        if (MscIsTupCopy(t, 0) && t->dst->kind == KIND_REG &&
-                            t->dst->reg->kind == 1 && !(u->operandFlags & 0x80) &&
-                            t->dst->type.IsCompatibleWith(u->type) && !excluded(t->dst->reg->base->base->number))
-                            sym->preferred = t->dst->reg->base;
+                        if (MscIsTupCopy(t, 0) && isReg(t->dst) &&
+                            regOf(t->dst)->kind == 1 && !(u->operandFlags & 0x80) &&
+                            typeOf(t->dst).IsCompatibleWith(u->type) && !excluded(regOf(t->dst)->base->base->number))
+                            sym->preferred = regOf(t->dst)->base;
                         else
                             sym->preferred = 0;
                     }
-                } else if (u->sym->kind == 1) {
-                    unsigned long r = u->reg->number;
+                } else if (u->sym->kind != 1) {
+                    if (u->type.BaseType() != 5) {
+                        unsigned long r = regOf(u)->base->number;
+                        usePhysical(u, r, physical, live);
+                    }
+                } else {
+                    unsigned long r = regOf(u)->number;
                     if (!excluded(r))
                         SbvSetBit(physical, r);
-                } else if (u->type.BaseType() != 5) {
-                    unsigned long r = u->reg->base->number;
-                    usePhysical(u, r, physical, live);
                 }
             }
         }

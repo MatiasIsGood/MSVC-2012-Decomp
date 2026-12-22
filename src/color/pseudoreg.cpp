@@ -1,8 +1,5 @@
 // build: ltcg
 // Coloring a short-lived pseudo-register directly into a free physical register.
-#include "accessors.h"
-
-CHECKED_READ(kind)
 
 struct tagBV;
 struct tagSYM;
@@ -50,7 +47,32 @@ public:
     Tuple *dst;                         // 0x34
 };
 
-unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit);
+typedef unsigned __int64 BitWord;
+extern const BitWord BIT_masks[];
+
+#pragma pack(push, 4)
+struct tagSBV {
+    unsigned long firstBit;             // 0x00
+    BitWord bits;                       // 0x04
+    tagSBV *next;                       // 0x0c
+};
+#pragma pack(pop)
+
+struct tagBV {
+    tagSBV *head;                       // 0x00
+};
+
+// As in bitvect/sets.cpp: the link sees that the test writes no memory.
+__declspec(noinline) unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit)
+{
+    tagSBV *node = bv->head;
+    unsigned long first = bit & ~63;
+    while (node && node->firstBit < first)
+        node = node->next;
+    if (!node || node->firstBit != first)
+        return 0;
+    return (node->bits & BIT_masks[bit & 63]) != 0;
+}
 tagSYM *__fastcall RegGetSubReg(tagSYM *sym, int size, int offset);
 
 __declspec(noinline) Tuple *__fastcall RegFindInDstList(tagSYM *sym, Tuple *t)
@@ -71,39 +93,47 @@ __declspec(noinline) Tuple *__fastcall RegFindInSrcList(tagSYM *sym, Tuple *t)
     return 0;
 }
 
-// @ 0x101b6f70 open 97% regalloc: constant 0xfff hoisted into edi over the definition chain walk
+// The kind read through a function, and the register through one with an assert on the kind, as in deadbits.cpp.
+static __forceinline unsigned char KindOf(Tuple *opr) { return opr->kind; }
+static __forceinline tagSYM *RegOf(Tuple *opr)
+{
+    __assume(opr->kind == 1);
+    return opr->reg;
+}
+
+// @ 0x101b6f70 exact
 int __fastcall CanColorPseudoreg(Tuple *t, tagSYM *sym, tagSYM *phys)
 {
     if (RegFindInDstList(sym, t))
         return 0;
 
-    Tuple *use = t->src;
-    Tuple *def;
     Tuple *opr;
-    for (tagSYM *var = use->sym; (opr = RegFindInSrcList(sym, def = var->def)) != 0; var = opr->sym) {
+    Tuple *def = t->src->sym->def;
+    while ((opr = RegFindInSrcList(sym, def)) != 0) {
         if (opr->type.size != def->type.size)
             return 0;
+        def = opr->sym->def;
     }
 
     for (Tuple *p = def->next; p != t; p = p->next) {
         if (p->flags & 1) {
-            for (Tuple *s = p->src; s; s = s->next) {
-                if (Read_kind(s) == 1 && s->reg->base == phys)
+            for (opr = p->src; opr; opr = opr->next) {
+                if (KindOf(opr) == 1 && RegOf(opr)->base == phys)
                     return 0;
             }
-            for (Tuple *d = p->dst; d; d = d->next) {
-                if (Read_kind(d) == 1) {
-                    if (d->reg->base == phys)
+            for (opr = p->dst; opr; opr = opr->next) {
+                if (KindOf(opr) == 1) {
+                    if (RegOf(opr)->base == phys)
                         return 0;
-                } else if (Read_kind(d) == 0xa) {
-                    if (SbvTestBit(d->killed, phys->bit))
+                } else if (KindOf(opr) == 0xa) {
+                    if (SbvTestBit(opr->killed, phys->bit))
                         return 0;
                 }
             }
         }
     }
 
-    for (opr = use; opr; opr = RegFindInSrcList(sym, def)) {
+    for (opr = t->src; opr; opr = RegFindInSrcList(sym, def)) {
         tagSYM *var = opr->sym;
         opr->reg = RegGetSubReg(phys, opr->type.size * 8, var->offset * 8);
         def = var->def;

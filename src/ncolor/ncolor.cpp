@@ -223,18 +223,3 @@ void NColor(tagFUNC *func)
     freemem(MP_15);
     LgFreeReachInfoGraph(func->reach);
 }
-
-// walks.cpp's body (0x100c7ee0). Some function has to follow NColor, one that it does not refer to:
-// tools/lib/linked.py ends a linked function where the next one starts, and would take NColor's cold piece for a part of
-// the main one.
-tagNCOLTUPNUMLIST *NColReverseTupNumList(tagNCOLTUPNUMLIST *list)
-{
-    tagNCOLTUPNUMLIST *prev = 0;
-    while (list) {
-        tagNCOLTUPNUMLIST *next = list->next;
-        list->next = prev;
-        prev = list;
-        list = next;
-    }
-    return prev;
-}

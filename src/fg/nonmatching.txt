@@ -4,7 +4,7 @@
 10048d50  open  91% regalloc: the tuple and result compete with the TLS index for registers across both searches
 10049be0  open  79% regalloc: stack slots for the saved profile data and the TLS base differ
 1006ebd0  open  inline: the original inlines a variable-size memcpy as rep movsd and profile-places its cold blocks; this build emits a memcpy call and keeps source order
-1006f750  open  other: the build drops the dead stack arguments passed around BvAllocPbv
+1006f750  open  82% frame: only push ecx and pop ecx around BvAllocPbv are missing; the callee has no stack parameter, and neither frame align pad nor on gives them
 100839d0  open  87% layout: rare lookup and linear search blocks are separated
 10085e60  open  other: the build folds the two bit-vector creation paths into one and iterates the block chain with a bottom test; the original's [ebp-0xc]/[ebp-4] worklist and the FbvAnd cold path are present
 100b2b10  open  70% layout: the original places the flag-setting and NB-ref blocks after the loop; the build emits them in path order
@@ -15,7 +15,7 @@
 101094f0  open  92% layout: vector allocation and fill loops have different placement
 101096a0  open  89% regalloc: pointer spills across the two-predecessor intersection
 101099a0  open  other: the build merges the arc allocation into one helper and decodes the opcode dispatch with a jump table in a different order; the original keeps [ebp-8]/[ebp-4] state and has two distinct cold FgAddArc allocation paths
-1010b950  open  88% layout: 0,1,2,3,4,5,7/6 splits the overflow path; its 16 bytes at 0x1029b982 are assigned to FgNumberBlocksDFO
+1010b950  open  88% layout: 0,1,2,3,4,5,7/6 gives the original's bytes, but the 16 of the overflow path at 0x1029b982, which both functions jump to, are listed for FgNumberBlocksDFO alone
 1011b380  open  91% regalloc: esi saved after empty graph check and reused as TLS base instead of edx
 1016bfb0  open  layout: most of the opcode tests live in the original's cold blocks; the build keeps them in the main line
 10178800  open  95% layout: backward scans and the separate source and destination chains

@@ -7,7 +7,7 @@ struct tagSYM {
 };
 extern __declspec(thread) int tls_123f4, tls_dce0;
 
-// @ 0x10113340 open 87% regalloc: forcing the TLS base to edx removes the reload of ecx for QuerySideEffectHelper; the original copies kind from al to cl for the dispatch
+// @ 0x10113340 forced 0,5,6,11,12,17,18,7,8,9,10,13,15,16,4,14~,1,2,3; copyprop L5#10 off; copyprop L5#4 off
 unsigned char MscUnsafeQuestionArmLeaf(Tuple *t)
 {
     if (tls_123f4 && ((t->flags & 0x80) || t->type.BaseType() == 6 || t->type.BaseType() == 7))

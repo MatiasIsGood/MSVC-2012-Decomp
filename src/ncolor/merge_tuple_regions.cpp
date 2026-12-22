@@ -41,7 +41,7 @@ static __forceinline tagNCOLTUPRGN *copyRange(unsigned start, unsigned end)
     return copy;
 }
 
-// @ 0x10187210 open 96% layout: c2 moves the destination test above the loop and repeats it at the back edge even after block ordering
+// @ 0x10187210 forced 0,1,2,3,9,19,20,29,30,31,32,5,6,14,15,16,39,12,13,10,11,23,34,25,7,8,22,43,44,33,17,18,40,41,42,47,35,36,37,45,21,26,27,28,46,4,24,38~; shrinkwrap off; speed off; counts entry=1000 fill bi@5.1=0:2
 void NColMergeTupleRegions(tagNCOLTUPRGN **head, tagNCOLTUPRGN *src, int copy)
 {
     while (src) {

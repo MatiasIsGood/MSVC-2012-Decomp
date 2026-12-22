@@ -24,9 +24,7 @@
 100e49e0  open  89% regalloc: the original's interval check ends with cmp/jl to the shared return-0 block and a separate xor/inc/jmp for true; this build merges the final result with setge, and spills where differently
 10103220  open  92% layout: slot recycling and default PAS assignment
 1012d2d0  open  90% regalloc: saved lock and symbol, traversal order and cold recursive union
-101595f0  open  98% regalloc: the save of edi and the loop exit test are placed differently
 101722e0  open  91% frame: loop level, instruction and value cursors spill across the PAS updates
-10172440  open  93% regalloc: the compiler keeps the tuple in ebp and orders the callee-saved saves before the TLS load; the original keeps the tuple in ebx, loads fs:[0x2c] first and reads the PAS base straight from the TLS block (esi=TLS block via [eax+esi*4]) with no frame pointer. The remaining gap is register allocation / instruction ordering, not source logic: the TLS model now matches (fs:[0x2c] + plain-global tls_index + single block base at 0xec1c/0xec48).
 101724a0  open  other: needs the compiler's register choices for the bounds and the cold return block
 10180d60  open  84% layout: existing-value and capacity branches, definition-set spills
 10189880  open  91% layout: tag eligibility tests and recursion over the definition vector branch differently

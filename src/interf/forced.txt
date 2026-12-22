@@ -35,10 +35,12 @@ interf/dummydef.cpp  ?ItfGetDummyDefNo@@YIIPAUtagSYM@@@Z  1010e650  0,1,2,5,3,4;
 interf/parsefield.cpp  ?ItfManagedParseObjectField@@YIHPAVTuple@@PAH1PAPAUtagMOD@@@Z  1013c400  0,1,3,4,5,6,8,2,7; order 4 3 < 2
 interf/a2_offset.cpp  ?ItfInterferenceOffset@@YIHPAVTuple@@0PAJ@Z  10155470  0,2,3,4,6,5,1
 interf/pasoffset.cpp  ?ItfPasInterferenceOffset@@YIHIIHHPAJ@Z  101554d0  0,1,8,2,3,4,6,7,5
+interf/operandrange.cpp  ?ItfWithOperandInRange@@YIXPAVTuple@@00PAE1@Z  101595f0  0,1,2,3,4,5,6,16,17,8,9,10,11,12,13,14,15,18,7,19; counts entry=1000 bi@1.0=0:0:0 fill; speed off
 interf/asmalias.cpp  ?SymSetAddrTaken@@YIXPAUtagSYM@@@Z  1015d690  0,4,1,2,3
 interf/a2_userange.cpp  ?ItfUseOrDefInRange@@YIPAVTuple@@PAV1@00@Z  10160b40  0,11,12,1,2,5,3,4,6,9,10,14,15,7,8,13
 interf/definrange.cpp  ?ItfDefInRange@@YIPAVTuple@@PAV1@00@Z  1016c3c0  0,7,8,1,2,3,4,5,6,10,11,9
 interf/useinrange.cpp  ?ItfUseInRange@@YIPAVTuple@@PAV1@00@Z  1016da30  0,7,8,1,2,5,3,4,6,10,11,9
+interf/itfupdatepasindex.cpp  ?ItfUpdatePasIndex@@YIXPAVTuple@@I@Z  10172440  order 1 13 < 8
 interf/newvaluepas.cpp  ?ItfNewValuePas@@YIII@Z  10172510  reg _pas$2 ecx; reg t222 esi
 interf/simplepas.cpp  ?ItfSimplePasIndex@@YIPAUtagSYM@@I@Z  10179f00  0,1,2,3,4,5,6,8,9,7
 interf/changepasbase.cpp  ?ItfChangePasSymEquivBase@@YIXPAUtagSYM@@0@Z  10180440  0,28,1,2,6,7,8,12,9,11,3,5,13,17,14,16,18,24,25,26,27,19,23,20,22,4,10,15,21; shrinkwrap off

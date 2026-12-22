@@ -1,45 +1,41 @@
-// Global data-flow: kill the bit vectors for symbols that may alias this one.
-struct tagSYM { char pad_0[0xc]; void *field_c; };
+// Global data-flow: kill the expressions that are kept for the pas index of a symbol.
+#include "symtab.h"
 
-struct SymRef {
-    char pad_0[4];
-    void *field_4;
-    char pad_8[0x20];
-    unsigned field_28;
-};
-struct AliasEntry {
-    AliasEntry *next;
-    void *key;
+struct tagSYM {
+    int field_0;
+    tagSYMBOL *symbol;                          // +4, the front end's symbol
     char pad_8[4];
-    int symIndex;
+    tagSYM *base;                               // +0xc
 };
 
 struct tagBV;
-void __fastcall SbvOr(tagBV *, tagBV *);
-void __fastcall SbvMinus(tagBV *, tagBV *);
+void SbvOr(tagBV *, tagBV *);
+void SbvMinus(tagBV *, tagBV *);
 
-extern __declspec(thread) unsigned char tls_0[0xdf00];
-#define DD64 (*(tagBV **)(tls_0 + 0xdd64))
-#define DD68 (*(tagBV **)(tls_0 + 0xdd68))
-#define DD6C (*(tagBV **)(tls_0 + 0xdd6c))
-#define HASH(i) (*(AliasEntry **)(tls_0 + 0x858 + (i) * 4))
-#define SYMTABLE (*(void ***)(tls_0 + 0xe294))
+extern __declspec(thread) FESYMMAP tls_858;
+extern __declspec(thread) tagBV **tls_e294;     // by pas index
+// The sets of the block at hand (available.cpp).
+struct AvailSets {
+    tagBV *gen;
+    tagBV *kill;
+    tagBV *field_8;
+};
+extern __declspec(thread) AvailSets tls_dd64;
 
-// @ 0x1018f8a0 open regalloc: the original keeps the key in edx and the hash bucket in eax, pushes ecx in the prologue, and calls (not jumps to) SbvMinus before the epilogue; this build swaps the two registers and tail-calls
-void __fastcall GdfKillAliasesSym(tagSYM *sym)
+// The body of SSGetPASIndex (src/p2symtab-accessors/attributes.cpp), inlined here: 0 for a symbol without an entry.
+static __forceinline unsigned PasIndexOf(tagSYMBOL *sym)
 {
-    void *key = ((SymRef *)sym->field_c)->field_4;
-    unsigned hash = ((SymRef *)key)->field_28 & 0x3ff;
-    AliasEntry *e = HASH(hash);
-    while (e) {
-        if (e->key == key)
-            break;
-        e = e->next;
-    }
-    if (!e)
-        return;
-    void *bv = SYMTABLE[e->symIndex];
-    SbvOr(DD6C, (tagBV *)bv);
-    SbvOr(DD68, (tagBV *)bv);
-    SbvMinus(DD64, (tagBV *)bv);
+    FESYMMAP::MapEntry *entry = tls_858.buckets[sym->hash & 0x3ff];
+    while (entry && entry->sym != sym)
+        entry = entry->next;
+    return entry ? entry->pasIndex : 0;
+}
+
+// @ 0x1018f8a0 forced 0,1,3,4,6,2/5; frame align pad
+void GdfKillAliasesSym(tagSYM *sym)
+{
+    tagBV *bv = tls_e294[PasIndexOf(sym->base->symbol)];
+    SbvOr(tls_dd64.field_8, bv);
+    SbvOr(tls_dd64.kill, bv);
+    SbvMinus(tls_dd64.gen, bv);
 }

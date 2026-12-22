@@ -111,9 +111,3 @@ void __fastcall ComputeNewLiveness(tagCOBLOCKLIST *first, tagCOBLOCKLIST *last, 
         }
     }
 }
-
-// @ 0x101b8620 open other: builds gen/kill sets by walking instructions and propagating globalreg masks; source shape not yet found
-int __fastcall CreateGenAndKill(tagCOBLOCKLIST *block, tagBV *bv)
-{
-    (void)block; (void)bv; return 0;
-}

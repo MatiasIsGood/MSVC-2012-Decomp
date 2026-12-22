@@ -1,4 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101e2a90  open  94% regalloc: the spill search keeps the best distance in a register and moves the assertion to the end
-101e3040  open  96% regalloc: the line update reuses the first load of t->line and the TLS base spills differently
-101e3400  open  88% frame: the original keeps the stack aligned while walking the two sparse sets
+101e2a90  open  96% regalloc: in the spill search the order pointer and the choice exchange eax and ecx; n is reloaded later, and the assertion is moved to the end
+101e3400  open  90% frame: the stack is kept 8-aligned; with that forced, base and index of two addresses are exchanged and one edge reloads its registers elsewhere
