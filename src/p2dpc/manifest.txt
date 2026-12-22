@@ -34,6 +34,7 @@ p2dpc/library_regex.cpp  ??1locale@std@@QAE@XZ  1022a560
 p2dpc/library_regex.cpp  ??8?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QBE_NABV01@@Z  1022a7f0
 p2dpc/library_regex.cpp  ??9?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QBE_NABV01@@Z  1022a810
 p2dpc/library_regex.cpp  ??B?$_Vb_reference@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QBE_NXZ  1022a930
+p2dpc/library_regex.cpp  ??R?$_Cmp_icase@V?$regex_traits@D@std@@@std@@QAE_NDD@Z  1022a9a0
 p2dpc/strings.cpp  ??RCompareUTFStrings@@QAE_NPBE0@Z  1022a9e0  ltcg
 p2dpc/helper.cpp  ?AddGroupSharedVarMapping@GroupSharedSymMap@@QAEXPAEPAUtagSYM@@@Z  1022ac80
 p2dpc/com.cpp  ?AddRef@IntrinsicsIncludeHandler@@UAGKXZ  1022acb0  /O2
@@ -98,6 +99,7 @@ p2dpc/stringbuf_getstate.cpp  ?_Getstate@?$basic_stringbuf@DU?$char_traits@D@std
 p2dpc/library_regex.cpp  ?_Grow_to@?$vector@KV?$allocator@K@std@@@std@@IBEII@Z  102399f0
 p2dpc/library_regex.cpp  ?_HexDigits@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXH@Z  10239a80
 p2dpc/library_regex.cpp  ?_Inc@?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QAEXXZ  10239b40
+p2dpc/library_regex.cpp  ?_Insert@?$_Buf@D@std@@QAEXD@Z  10239c10
 p2dpc/library_regex.cpp  ?_Link_node@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@AAEPAV_Node_base@2@PAV32@@Z  10239fc0
 p2dpc/library_regex.cpp  ?_OctalDigits@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_NXZ  1023a490
 p2dpc/library_regex.cpp  ?_Reset@?$basic_regex@DV?$regex_traits@D@std@@@std@@AAEXPAV_Root_node@2@@Z  1023a6d0
