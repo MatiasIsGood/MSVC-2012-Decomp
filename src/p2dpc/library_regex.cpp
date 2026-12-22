@@ -3,6 +3,10 @@
 
 // @ 0x10237eb0 exact
 // @ 0x1023a6d0 exact
+// @ 0x1023b070 exact
+// @ 0x1023a970 exact
+// @ 0x1023a490 exact
+// @ 0x102397f0 exact
 // @ 0x1023b390 exact
 // @ 0x1023b410 exact
 // @ 0x10239300 exact
