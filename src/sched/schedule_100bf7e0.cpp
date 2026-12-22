@@ -317,4 +317,3 @@ void __fastcall Schedule(tagFUNC *func, int flag)
     SchmdRestoreProEpi(func);
     freemem(MEMPOOL_SCHED);
 }
-
