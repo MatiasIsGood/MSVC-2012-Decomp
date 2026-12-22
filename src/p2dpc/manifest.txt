@@ -127,8 +127,10 @@ p2dpc/library_regex.cpp  ?_Link_node@?$_Builder@PBDDV?$regex_traits@D@std@@@std@
 p2dpc/library_regex.cpp  ?_Make_iter@?$vector@_NV?$allocator@_N@std@@@std@@QAE?AV?$_Vb_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@2@V?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@2@@Z  1023a000
 p2dpc/library_regex.cpp  ?_Next@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  1023a460
 p2dpc/library_regex.cpp  ?_OctalDigits@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_NXZ  1023a490
+p2dpc/library_regex.cpp  ?_Quantifier@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  1023a4b0
 p2dpc/library_regex.cpp  ?_Reset@?$basic_regex@DV?$regex_traits@D@std@@@std@@AAEXPAV_Root_node@2@@Z  1023a6d0
 p2dpc/library_regex.cpp  ?_Tidy@?$basic_regex@DV?$regex_traits@D@std@@@std@@AAEXXZ  1023a970
+p2dpc/library_regex.cpp  ?_Trans@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  1023aa90
 p2dpc/library_vector.cpp  ?_Xlen@?$vector@_NV?$allocator@_N@std@@@std@@QBEXXZ  1023acc0
 p2dpc/library_regex.cpp  ?do_compare@?$collate@D@std@@MBEHPBD000@Z  1023b030
 p2dpc/library_regex.cpp  ?do_hash@?$collate@D@std@@MBEJPBD0@Z  1023b070
