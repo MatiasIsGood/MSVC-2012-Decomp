@@ -2,6 +2,9 @@
 ReachingName/state.cpp  ?AnalyzeNamingDefAndCollectDefRanges@ReachingNameAnalyzer@ReachingName@@QAEXXZ  101e0e50  frame align pad
 ReachingName/state.cpp  ?CollectAliasedSymDefs@ReachingNameAnalyzer@ReachingName@@AAEXPAUtagSYM@@I@Z  101e0e90  frame align pad
 ReachingName/state.cpp  ?ComputeReachingNamingDefs@ReachingNameAnalyzer@ReachingName@@IAEXXZ  101e1200  frame align pad
+ReachingName/state.cpp  ?EnumerateOneDefinition@ReachingNameAnalyzer@ReachingName@@AAEIPAVTuple@@I@Z  101e12d0  conv ?CollectAliasedSymDefs@ReachingNameAnalyzer@ReachingName@@AAEXPAUtagSYM@@I@Z dead=0; reg _t$1 edi
 ReachingName/state.cpp  ?EnumerateRegisterAndNamedDefinitions@ReachingNameAnalyzer@ReachingName@@AAEIXZ  101e1470  frame align pad; conv ?EnumerateOneDefinition@ReachingNameAnalyzer@ReachingName@@AAEIPAVTuple@@I@Z dead=0
 ReachingName/getmustownership.cpp  ?GetMustOwnership@ReachingNameAnalyzer@ReachingName@@AAEXXZ  101e16c0  frame align pad
+ReachingName/state.cpp  ?NamingStateGen@ReachingNameAnalyzer@ReachingName@@AAEXPAUtagBV@@PAVTuple@@I0@Z  101e1820  frame align pad
 ReachingName/state.cpp  ?RecordOneGen@ReachingNameAnalyzer@ReachingName@@IAEXPAVTuple@@0PAUtagSYM@@I@Z  101e19e0  swap 20; swap 22; swap 28
+ReachingName/state.cpp  ?RecordOneGenKill@ReachingNameAnalyzer@ReachingName@@IAEXPAUtagBLOCK@@PAVTuple@@1@Z  101e1a40  frame align pad; conv ?GetGenKillSet@ReachingNameAnalyzer@ReachingName@@IAEXPAUtagBV@@0PAVTuple@@@Z dead=0

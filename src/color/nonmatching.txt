@@ -2,20 +2,14 @@
 10197a70  layout  -
 101b6ad0  open  other: two bit-vector set differences feed a block walk with several symbol-type conditional branches and split-point creation; source shape not yet found
 101b6cd0  open  92% regalloc: the compiler keeps the result in edi instead of a fifth local and merges repeated symbol-kind loads
-101b6f70  open  92% regalloc: constant 0xfff hoisted into edi over the definition chain walk
 101b7640  open  other: builds a chain of split globalregs with per-instruction gen/kill recomputation and liveness updates; source shape not yet found
 101b7860  open  93% regalloc: sym stays in edi across the split walk. The original reloads it from the frame and drops arguments 2 and 4 of ReplaceDstVolatile
-101b82a0  open  other: corrects dead bits by walking defs and clearing masks across the function; source shape not yet found
-101b8620  open  other: builds gen/kill sets by walking instructions and propagating globalreg masks; source shape not yet found
-101b8890  open  other: hard last-use flagging not reconstructed.
 101b8990  open  other: flags split appearances across a function's blocks with nested bit-vector walks; source shape not yet found
 101b8c80  open  other: two symbol walks and a scan of a thread-local table of 0x400 entries, with assert paths and conditional clearing of copy properties; source shape not yet found
-101b9240  open  95% frame: 0x40 instead of 0x44, with different spills for uses and definitions
-101b9970  open  92% frame: 0x24 instead of 0x1c, with extra spills during the adjacent group searches
-101b9d50  open  94% regalloc: symbol in esi instead of ebx, and the split-exit check keeps the previous tuple in ecx
-101ba150  open  94% regalloc: the destination walk and pressure counters occupy different slots in the same 0x48 frame
-101baf40  open  91% regalloc: the original keeps the block in edi and next in ebx. This build holds the block in ebx and combines the removal calls.
-101bb100  open  other: rewrites split global registers through a block list with complex per-instruction updates; source shape not yet found
-101bb700  open  95% regalloc: whole body. The bit set (seen) is reloaded into ecx before the backward loop tests its block again in the original, so the two copies of that test merge and the loop ends in a jump to the top; ours reloads it after the test. pickedInstr = 0 goes through eax there and is stored straight to the stack here. 1,300 spellings tried (loop forms, shared operand variable, inline predicates); the inline helper with two returns is worth 23 instructions
-101bc640  open  92% regalloc: the definition list moves to ecx instead of edi and the frame is 24 bytes instead of 28
-101bc990  open  96% frame: the compiler eliminates the saved appearance mask and uses 40 bytes instead of 48
+101b9970  open  98% regalloc: total takes ebx ahead of regs in the second loop (allocation priorities 193 and 187), so regs is reloaded; the first half is as the original
+101b9d50  open  98% regalloc: after a split exit the original still tests the pending list, which here is known to be empty; pending = 0 is stored directly there and through eax here
+101ba150  open  95% regalloc: the source walk has the operand in esi and its register in ebx, the reverse of the original, and pseudos instead of uses in edx
+101bb100  open  97% regalloc: the original keeps the list node (ecx) and the saved next one (eax) apart; here they share eax, and the block is reloaded into eax at the head of the instruction loop, which swaps two stack slots
+101bb700  open  95% regalloc: the bit set is coloured before the picked operand and gets its esi; the first return stands at the end, not in the loop
+101bc640  open  94% regalloc: the pseudo gets ebx, where the original has the copy and keeps the pseudo on the stack
+101bc990  open  99% regalloc: the block pointer is read through eax and ecx, not edx, and the walk back to the start of a block tests its kind at the bottom
