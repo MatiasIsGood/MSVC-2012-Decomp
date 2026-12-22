@@ -1758,7 +1758,7 @@ va,size,cold,trained,object,older,names
 100efc60,234,102c7f72:83,y,lowerw.obj,2005 2008,?WvmTypeTmps@@YIXPAUtagFUNC@@@Z
 100efd50,57,,y,lowerw.obj,2005 2008,?WvmClearVisitedSym@@YIXPAUtagFUNC@@@Z
 100efd90,205,102c80d6:35,y,mdmiscw.obj,2005 2008,?WvmCalculateStackLevels@@YIXPAUtagFUNC@@@Z
-100efe60,68,,y,mdmiscw.obj,2005 2008,?WvmGetMaxStackLevel@@YIHPAVTuple@@HH@Z
+100efe60,68,102c843a:41,y,mdmiscw.obj,2005 2008,?WvmGetMaxStackLevel@@YIHPAVTuple@@HH@Z
 100efeb0,704,102c8463:334,y,mdmiscw.obj,2005 2008,?WvmGetMaxStackLevelRecurse@@YIHPAVTuple@@H@Z
 100f0170,189,102c85cb:29,y,mdmiscw.obj,2005 2008,?WvmGetStackLevelAfterInstruction@@YIHPAVTuple@@H@Z
 100f0230,222,,y,mdmiscw.obj,2005 2008,?WvmVarSigEnd@@YIXXZ
@@ -1871,7 +1871,7 @@ va,size,cold,trained,object,older,names
 100f3490,95,,y,emit.obj,2005 2008,?build_Text_seg@@YIXXZ
 100f34f0,63,1029a9e7:181,y,emit.obj,2005 2008,?build_deadtext_segm@@YIPAUtagSYMBOL@@PAU1@@Z
 100f3530,71,1029aa9c:186,y,emit.obj,2005 2008,?build_septext_segm@@YIPAUtagSYMBOL@@PAU1@@Z
-100f3580,165,,y,main.obj,2005 2008,?MainEnd@@YIXXZ
+100f3580,165,102a91f2:32,y,main.obj,2005 2008,?MainEnd@@YIXXZ
 100f3630,162,,y,emit.obj,2005 2008,?obj_end@@YIXXZ
 100f36e0,383,,y,misc.obj,2005 2008,?MscFltInit@@YIXXZ
 100f3860,75,102d1dfb:7,y,fmath.obj,2005 2008,__FMadd
@@ -1921,23 +1921,23 @@ va,size,cold,trained,object,older,names
 100f54a0,23,,y,p2symtab.obj,,?SetIsBottomUpSafe@FESYMMAP@@QAEXPAUtagSYMBOL@@H@Z
 100f54c0,876,102ab79a:604,y,misc.obj,2008,?MscMergeFuncInterf@@YIXPAUtagSYMBOL@@0@Z
 100f5830,74,,y,coffemit.obj,,?CoffProcessSections@@YIXXZ
-100f5880,140,,y,utccom.obj,2005 2008,?RgRelocs@XObjectContrib@CObjectContrib@@UAGJPAPAUILinkDataRO@@@Z
+100f5880,140,102d25f4:33,y,utccom.obj,2005 2008,?RgRelocs@XObjectContrib@CObjectContrib@@UAGJPAPAUILinkDataRO@@@Z
 100f5910,40,102a77ac:6,y,ltcg.obj,,?LtcgGetContribRelocs@@YIXPAX0@Z
-100f5940,74,,y,utccom.obj,2005 2008,?PbContents@XObjectContrib@CObjectContrib@@UAGJPAEKPAK@Z
+100f5940,74,102d24e6:33,y,utccom.obj,2005 2008,?PbContents@XObjectContrib@CObjectContrib@@UAGJPAEKPAK@Z
 100f5990,32,,y,coffemit.obj,,?CoffCopySectionContent@@YIHPAXPADI@Z
-100f59b0,140,,y,utccom.obj,2005 2008,?SzName@XPublicSym@CPublicSym@@UAGJPAPAUILinkDataRO@@@Z
+100f59b0,140,102d274e:33,y,utccom.obj,2005 2008,?SzName@XPublicSym@CPublicSym@@UAGJPAPAUILinkDataRO@@@Z
 100f5a40,99,,y,utccom.obj,2005 2008,?PbContentsRO@XObjectContrib@CObjectContrib@@UAGJPAPAUILinkDataRO@@@Z
 100f5ab0,99,,y,utccom.obj,2005 2008,?SzSectionName@XObjectContrib@CObjectContrib@@UAGJPAPAUILinkDataRO@@@Z
 100f5b20,30,,y,ltcg.obj,,?LtcgGetContribSectionName@@YIXPAX0@Z
 100f5b40,33,,y,utccom.obj,,??2CLinkData@@SIPAXI@Z
-100f5b70,46,,y,utccom.obj,2005 2008,?SzName@XCOFFSymRO@CCOFFSym@@UAGJPAPAUILinkDataRO@@@Z
+100f5b70,46,102d26fc:33,y,utccom.obj,2005 2008,?SzName@XCOFFSymRO@CCOFFSym@@UAGJPAPAUILinkDataRO@@@Z
 100f5ba0,205,102d271d:49,y,utccom.obj,2005 2008,?SzName@XCOFFSymRW@CCOFFSym@@UAGJPAPAUILinkDataRO@@@Z
 100f5c70,83,102d1fc8:43,y,utccom.obj,2005 2008,?ExternalQueryInterface@CLinkData@@QAEHPBU_GUID@@PAPAX@Z
 100f5cd0,172,102986a0:28,y,coffemit.obj,2005 2008,?CoffGetSymName@@YIHPAXPAPAD@Z
 100f5d80,65,,y,coffemit.obj,,?FindCore@?$BTree@$09UtagCOFF_PHYSSECT@@@@AAEPAPAUtagCOFF_PHYSSECT@@I@Z ?FindCore@?$BTree@$09UtagSTRINGTABLEITEM@@@@AAEPAPAUtagSTRINGTABLEITEM@@I@Z
 100f5dd0,48,,y,ltcg.obj,2005 2008,?LtcgGetContribContentsRW@@YIXPAX0@Z
 100f5e00,38,,y,coffemit.obj,,?Walk@?$BTree@$09UtagCOFF_VIRTSECT@@@@QAEXP6IXPAUtagCOFF_VIRTSECT@@@Z@Z
-100f5e30,70,,y,utccom.obj,2005 2008,?RgRelocsEx@XObjectContrib@CObjectContrib@@UAGJPAEK@Z
+100f5e30,70,102d2615:33,y,utccom.obj,2005 2008,?RgRelocsEx@XObjectContrib@CObjectContrib@@UAGJPAEK@Z
 100f5e80,854,102987fd:89,y,coffemit.obj,2005 2008,?CoffTerm@@YIXXZ
 100f61e0,60,,y,coffemit.obj,2005 2008,?CoffCloseAllSections@@YIXXZ
 100f6220,277,,y,coffemit.obj,,?Foreach@?$BTree@$09UtagCOFF_PHYSSECT@@@@QAEPAUtagCOFF_PHYSSECT@@_N@Z ?Foreach@?$BTree@$09UtagCOFF_VIRTSECT@@@@QAEPAUtagCOFF_VIRTSECT@@_N@Z
@@ -1965,7 +1965,7 @@ va,size,cold,trained,object,older,names
 100f6e50,41,,y,coffemit.obj,,??$MscListNew@UBNodeStack@?$BTree@$09UtagCOFF_SYM@@@@@@YIPAUBNodeStack@?$BTree@$09UtagCOFF_SYM@@@@HPAPAU01@@Z ??$MscListNew@UBNodeStack@?$BTree@$09UtagSTRINGTABLEITEM@@@@@@YIPAUBNodeStack@?$BTree@$09UtagSTRINGTABLEITEM@@@@HPAPAU01@@Z
 100f6e80,34,,y,coff.obj,2005 2008,?coff_gettime@@YIKXZ
 100f6eb0,75,102d1e09:7,y,fmath.obj,2005 2008,__FMsub
-100f6f00,140,,y,utccom.obj,2005 2008,?PbDirectives@XObjFile2@CC2@@UAGJPAPAUILinkDataRO@@@Z
+100f6f00,140,102d2528:33,y,utccom.obj,2005 2008,?PbDirectives@XObjFile2@CC2@@UAGJPAPAUILinkDataRO@@@Z
 100f6f90,161,102d276f:67,y,utccom.obj,2005 2008,?SzNameDefaultSym@XPublicSym@CPublicSym@@UAGJPAPAUILinkDataRO@@@Z
 100f7040,50,,y,ltcg.obj,2005 2008,?LtcgGetSymDefaultName@@YIXPAUtagSYMBOL@@PAX@Z
 100f7080,52,,y,optimize.obj,2005 2008,?OptDoubleConstMakeSingle@@YIHPAVTuple@@@Z
@@ -1979,13 +1979,13 @@ va,size,cold,trained,object,older,names
 100f7240,34,,y,coffemit.obj,,?CoffAddString@@YIKPADH@Z
 100f7270,94,,y,coffemit.obj,2005 2008,?CoffAllocSTI@@YIPAUtagSTRINGTABLEITEM@@PAK@Z
 100f72d0,122,102c3315:46,y,error.obj,2005 2008,?our_ltoa@@YIHJPADHH@Z
-100f7350,62,,y,utccom.obj,2005 2008,?Reset@XEnumContrib@CCOFF@@UAGJXZ
+100f7350,62,102d25b2:33,y,utccom.obj,2005 2008,?Reset@XEnumContrib@CCOFF@@UAGJXZ
 100f7390,18,,y,coffemit.obj,,?CoffGetNextSection@@YIPAXH@Z
-100f73b0,82,,y,utccom.obj,2005 2008,?EnumContrib@XCOFFObj@CC2@@UAGJPAPAUIEnumContrib@@@Z
+100f73b0,82,102d1ed0:33,y,utccom.obj,2005 2008,?EnumContrib@XCOFFObj@CC2@@UAGJPAPAUIEnumContrib@@@Z
 100f7410,40,,y,utccom.obj,2005 2008,?EnumCOFFSymRO@XCOFFSymTabRO@CCOFF@@UAGJPAPAUIEnumCOFFSymRO@@@Z
 100f7440,24,,y,utccom.obj,2005 2008,?QueryInterface@XCOFFSymTabRO@CCOFF@@UAGJABU_GUID@@PAPAX@Z
-100f7460,64,,y,utccom.obj,2005 2008,?Reset@XEnumCOFFSymRO@CCOFF@@UAGJXZ ?Reset@XEnumCOFFSymRW@CCOFF@@UAGJXZ
-100f74a0,73,,y,utccom.obj,2005 2008,?GetSymbolTableRO@XCOFFObj@CC2@@UAGJPAPAUICOFFSymTabRO@@@Z
+100f7460,64,102d2591:33,y,utccom.obj,2005 2008,?Reset@XEnumCOFFSymRO@CCOFF@@UAGJXZ ?Reset@XEnumCOFFSymRW@CCOFF@@UAGJXZ
+100f74a0,73,102d217c:33,y,utccom.obj,2005 2008,?GetSymbolTableRO@XCOFFObj@CC2@@UAGJPAPAUICOFFSymTabRO@@@Z
 100f74f0,80,102d1f1c:43,y,utccom.obj,2005 2008,?ExternalQueryInterface@CCOFF@@QAEHPBU_GUID@@PAPAX@Z
 100f7540,72,102a77d3:7,y,ltcg.obj,2005 2008,?LtcgGetNextCOFFSym@@YIPAXHPAK@Z
 100f7590,370,102d1e73:60,y,utccom.obj,,?CodeGenCore@XObjHandler6@CC2@@UAGJHPAPAGPAUILinkDataRO@@PAPAU3@2@Z
@@ -2017,7 +2017,7 @@ va,size,cold,trained,object,older,names
 100f8130,36,,y,ltcg.obj,,??0Builder@TypeSystem@@QAE@XZ
 100f8160,24,,y,utccom.obj,2005 2008,?QueryInterface@XObjHandler6@CC2@@UAGJABU_GUID@@PAPAX@Z
 100f8180,40,,y,utccom.obj,2005 2008,?EnumPublics@XObjFile2@CC2@@UAGJPAPAUIEnumPublics@@_K@Z
-100f81b0,65,,y,utccom.obj,2005 2008,?Reset@XEnumPublics@CC2@@UAGJXZ
+100f81b0,65,102d25d3:33,y,utccom.obj,2005 2008,?Reset@XEnumPublics@CC2@@UAGJXZ
 100f8200,24,,y,utccom.obj,2005 2008,?QueryInterface@XObjFile2@CC2@@UAGJABU_GUID@@PAPAX@Z
 100f8220,84,102d1ef1:43,y,utccom.obj,2005 2008,?ExternalQueryInterface@CC2@@QAEHPBU_GUID@@PAPAX@Z
 100f8280,188,,y,dll.obj,2005 2008,?DllGetObjHandler@@YGJPBU_GUID@@0PAPAX@Z
@@ -2031,7 +2031,7 @@ va,size,cold,trained,object,older,names
 100f84c0,58,,y,wpautl.obj,,??$insert@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@@std@@@std@@@std@@@?$_Tree@V?$_Tmap_traits@PAUtagMOD@@VWARNING_TABLE@@U?$less@PAUtagMOD@@@std@@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagMOD@@VWARNING_TABLE@@@std@@@@$0A@@std@@@std@@QAEXV?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@@std@@@std@@@1@0@Z
 100f8500,32,,y,wpautl.obj,,?insert@?$_Tree@V?$_Tmap_traits@PAUtagMOD@@VWARNING_TABLE@@U?$less@PAUtagMOD@@@std@@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagMOD@@VWARNING_TABLE@@@std@@@@$0A@@std@@@std@@QAE?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@@std@@@std@@@2@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@@std@@@std@@@2@ABU?$pair@QAUtagMOD@@VWARNING_TABLE@@@2@@Z
 100f8520,213,102c2888:108,y,wpautl.obj,,??$_Insert_at@ABU?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@U_Nil@2@@?$_Tree@V?$_Tmap_traits@PAUtagMOD@@VWARNING_TABLE@@U?$less@PAUtagMOD@@@std@@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagMOD@@VWARNING_TABLE@@@std@@@@$0A@@std@@@std@@IAE?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@@std@@@std@@@1@_NPAU?$_Tree_node@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@PAX@1@ABU?$pair@QAUtagMOD@@VWARNING_TABLE@@@1@U_Nil@1@@Z
-100f8600,34,,y,main.obj,2005 2008,?MainCont@@YIXXZ
+100f8600,34,102a9194:32,y,main.obj,2005 2008,?MainCont@@YIXXZ
 100f8630,96,,y,list.obj,2005 2008,?LiInit@@YIXXZ
 100f8690,675,102c1cec:153,y,warn.obj,2005 2008,?WrnUnreachable@@YIXPAUtagFUNC@@@Z
 100f8940,38,,y,vlines.obj,,?TupGetFlatLineNumber@@YIKPAVTuple@@@Z
@@ -2046,12 +2046,12 @@ va,size,cold,trained,object,older,names
 100f8b50,25,,y,dbg.obj,,??0?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@V?$UTCPoolAllocator@$03U?$pair@PAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$03U?$pair@PAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@@@@Z
 100f8b70,25,,y,dbg.obj,,??0?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagMOD@@K@std@@V?$UTCPoolAllocator@$03U?$pair@PAUtagMOD@@K@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$03U?$pair@PAUtagMOD@@K@std@@@@@Z
 100f8b90,44,,y,dbg.obj,,?_Buyheadnode@?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagMOD@@K@std@@V?$UTCPoolAllocator@$03U?$pair@PAUtagMOD@@K@std@@@@@std@@@std@@QAEPAU?$_Tree_node@U?$pair@QAUtagMOD@@K@std@@PAX@2@XZ
-100f8bc0,88,,y,dll.obj,2005 2008,_InvokeCompilerPassW@16
-100f8c20,161,,y,dll.obj,2005 2008,?DoStartupInits@@YIHXZ
+100f8bc0,88,1029a464:63,y,dll.obj,2005 2008,_InvokeCompilerPassW@16
+100f8c20,161,1029a44c:24,y,dll.obj,2005 2008,?DoStartupInits@@YIHXZ
 100f8cd0,28,102c351d:267,y,getflags.obj,2005 2008,?unconcat@@YIXPAG@Z
 100f8cf0,49,1029a3da:7,y,dbg.obj,,@DbgInitIdScopeManager@4
 100f8d30,63,,y,main.obj,,?context_main@@YIHHPAPAG@Z
-100f8d70,293,,y,main.obj,2005 2008,?MainInit@@YIXHPAPAG@Z
+100f8d70,293,102a9232:32,y,main.obj,2005 2008,?MainInit@@YIXHPAPAG@Z
 100f8ea0,2139,102ac80b:572,y,misc.obj,2005 2008,?MscProcessSwitches@@YIXXZ
 100f9700,34,,y,main.obj,,?nextword@@YAPAGXZ
 100f9730,172,102c342c:30,y,getflags.obj,2005 2008,?crack_cmd@@YIHPBUcmdtab@@PAGP6APAGXZH@Z
@@ -2061,7 +2061,7 @@ va,size,cold,trained,object,older,names
 100f99a0,72,102ad15e:72,y,misc.obj,,?SetArchSupport@ArchExtensionSupport@@QAEXW4tagCPUIDENUM@@I@Z
 100f99f0,48,,y,error.obj,,?SetDiagnosticMutex@@YAXPAG@Z
 100f9a20,47,,y,main.obj,,?InitializeMainThread@@YIXXZ
-100f9a50,76,,y,main.obj,2005 2008,?MainFinal@@YIXXZ
+100f9a50,76,102a9212:32,y,main.obj,2005 2008,?MainFinal@@YIXXZ
 100f9aa0,605,102c1452:17,y,warn.obj,2005 2008,?EmitUninitWarnings@@YIXPAUtagFUNC@@PAUtagBV@@KH@Z
 100f9d00,464,102c14be:103,y,warn.obj,2005 2008,?WalkBlockAndEmit4700@@YIXPAUtagFUNC@@PAUtagBLOCK@@PAUtagBV@@2H@Z
 100f9ed0,253,,y,warn.obj,2005 2008,?False4700@@YIHPAUtagFUNC@@PAUtagBLOCK@@K@Z
@@ -2121,7 +2121,7 @@ va,size,cold,trained,object,older,names
 100fb460,34,,y,memallo.obj,,??$ForEachAllocator@V<lambda_37e09a82e5576e7dadd302889fe8f668>@@@MEMALLO@@SI?AV<lambda_37e09a82e5576e7dadd302889fe8f668>@@V1@@Z
 100fb490,27,,y,memallo.obj,,??$_For_each@PAPAUMEMALLO@@V<lambda_37e09a82e5576e7dadd302889fe8f668>@@@std@@YIXPAPAUMEMALLO@@0AAV<lambda_37e09a82e5576e7dadd302889fe8f668>@@@Z
 100fb4b0,99,,y,memallo.obj,2005 2008,?realfreeallpools@@YIXPAUMEMALLO@@@Z
-100fb520,59,,y,dll.obj,,?DoAtExitFuncs@@YIHXZ
+100fb520,59,1029a43e:14,y,dll.obj,,?DoAtExitFuncs@@YIHXZ
 100fb560,28,,y,main.obj,,?CheckAndSet@InterlockedBoolean@@QAE_NXZ
 100fb580,66,,y,main.obj,,?destroy_locks@@YIXXZ
 100fb5d0,13,,y,main.obj,,??$HeapDelete@Vrwlock@@@@YIXPAVrwlock@@@Z
@@ -2563,7 +2563,7 @@ va,size,cold,trained,object,older,names
 10117330,101,,y,mod.obj,2005 2008,?ModPatchSegmentName@@YIXPAUtagSYMBOL@@@Z
 101173a0,37,102b0822:68,y,p2symtab.obj,2005 2008,?SsrAlignParam@@YIXPAUtagSYMBOL@@@Z
 101173d0,28,102dd354:25,y,mdmisc.obj,,?MdmParamAlignment@@YIKPAUtagSYMBOL@@@Z
-101173f0,162,,y,utccom.obj,2005 2008,?SymType@XPublicSym@CPublicSym@@UAGJPAW4__MIDL___MIDL_itf_objint_0000_0000_0001@@@Z
+101173f0,162,102d26db:33,y,utccom.obj,2005 2008,?SymType@XPublicSym@CPublicSym@@UAGJPAW4__MIDL___MIDL_itf_objint_0000_0000_0001@@@Z
 101174a0,33,,y,ltcg.obj,2005 2008,?LtcgGetSymType@@YIXPAUtagSYMBOL@@PAH1@Z
 101174d0,150,102d24b4:50,y,utccom.obj,2005 2008,?Next@XEnumPublics@CC2@@UAGJKPAPAUIPublicSym@@PAK@Z
 10117570,141,,y,ltcg.obj,2005 2008,?LtcgGetDirectives@@YIXPAX0@Z
@@ -2649,7 +2649,7 @@ va,size,cold,trained,object,older,names
 1011ae80,126,,y,coffemit.obj,,?CoffGetDataBuffer@@YIPAUDATABUF@@PAUtagSYMBOL@@H@Z
 1011af00,92,10298690:16,y,coffemit.obj,2005 2008,?CoffGetOffset@@YIKJ@Z
 1011af60,47,,y,coffemit.obj,2005 2008,?Find@?$BTree@$09UtagCOFF_VIRTSECT@@@@QAEPAUtagCOFF_VIRTSECT@@I@Z
-1011af90,121,,y,utccom.obj,2005 2008,?TkFile@XObjectContrib@CObjectContrib@@UAGJPA_K@Z
+1011af90,121,102d2815:33,y,utccom.obj,2005 2008,?TkFile@XObjectContrib@CObjectContrib@@UAGJPA_K@Z
 1011b010,32,,y,coffemit.obj,,?CoffGetSymToken@@YI_KPAX@Z
 1011b030,48,,y,rwlock.obj,,?AcquireShared@rwlock@@QAEXXZ
 1011b060,65,,y,coffemit.obj,,?FindCore@?$BTree@$09UtagCOFF_SYM@@@@AAEPAPAUtagCOFF_SYM@@I@Z ?FindCore@?$BTree@$09UtagCOFF_VIRTSECT@@@@AAEPAPAUtagCOFF_VIRTSECT@@I@Z
@@ -2694,10 +2694,10 @@ va,size,cold,trained,object,older,names
 1011dcc0,1071,10298b13:511,y,coffemit.obj,2005 2008,?SymbolWrite@@YIXPAUtagCOFF_SYM@@@Z
 1011e0f0,110,,y,coffemit.obj,2005 2008,?CoffGetSectionAuxSym@@YIJPAT_IMAGE_AUX_SYMBOL_EX@@PAUtagCOFF_SYM@@@Z
 1011e160,155,102b14b8:54,y,p2symtab.obj,2005 2008,?put_init@@YIPAUinitil@@PAU1@PAUtagSYMBOL@@@Z
-1011e200,65,,y,utccom.obj,2005 2008,?Reset@XEnumAuxSym@CCOFFSym@@UAGJXZ
+1011e200,65,102d2570:33,y,utccom.obj,2005 2008,?Reset@XEnumAuxSym@CCOFFSym@@UAGJXZ
 1011e250,207,102a77b2:33,y,ltcg.obj,2005 2008,?LtcgGetNextCOFFAuxSym@@YIPAXK@Z
 1011e320,83,102d1f47:43,y,utccom.obj,2005 2008,?ExternalQueryInterface@CCOFFAuxSym@@QAEHPBU_GUID@@PAPAX@Z
-1011e380,46,,y,utccom.obj,2005 2008,?EnumAuxSym@XCOFFSymRO@CCOFFSym@@UAGJPAPAUIEnumAuxSym@@@Z
+1011e380,46,102d1eaf:33,y,utccom.obj,2005 2008,?EnumAuxSym@XCOFFSymRO@CCOFFSym@@UAGJPAPAUIEnumAuxSym@@@Z
 1011e3b0,40,,y,utccom.obj,2005 2008,?EnumAuxSym@XCOFFSymRW@CCOFFSym@@UAGJPAPAUIEnumAuxSym@@@Z
 1011e3e0,24,,y,utccom.obj,2005 2008,?QueryInterface@XCOFFSymRW@CCOFFSym@@UAGJABU_GUID@@PAPAX@Z
 1011e400,225,10297c50:85,y,coff.obj,,?FixFarOffset48@DATABUF@@QAEXKPAUtagSYMBOL@@@Z
@@ -4352,8 +4352,8 @@ va,size,cold,trained,object,older,names
 10187bb0,51,,y,emit.obj,2005 2008,?add_comment@@YIXHPAD@Z
 10187bf0,38,102c3778:16,y,ioin.obj,2005 2008,?zsread@@YIXPAUtagILMAP@@PADH@Z
 10187c20,157,102ad235:18,y,misc.obj,2005 2008,?default_lib@@YIPADXZ
-10187cc0,46,,y,utccom.obj,2005 2008,?StorageClass@XCOFFSymRO@CCOFFSym@@UAGJPAE@Z
-10187cf0,87,,y,utccom.obj,2005 2008,?StorageClass@XCOFFSymRW@CCOFFSym@@UAGJPAE@Z
+10187cc0,46,102d2699:33,y,utccom.obj,2005 2008,?StorageClass@XCOFFSymRO@CCOFFSym@@UAGJPAE@Z
+10187cf0,87,102d26ba:33,y,utccom.obj,2005 2008,?StorageClass@XCOFFSymRW@CCOFFSym@@UAGJPAE@Z
 10187d50,105,,y,globopt.obj,2005 2008,?GoptInitFunc@@YIXPAUtagFUNC@@@Z
 10187dc0,157,,y,globdf.obj,2005 2008,?GdfInitFunc@@YIXPAUtagFUNC@@@Z
 10187e60,25,,y,loop.obj,2005 2008,?LpPushOntoBlockStack@@YIXPAPAUtagBLOCKSTACK@@PAUtagBLOCK@@@Z
@@ -4373,8 +4373,8 @@ va,size,cold,trained,object,older,names
 101884a0,365,,y,stackpack.obj,2005 2008,?QSortColors@StackPack@@IAEXHHH@Z
 10188610,84,,y,rgn.obj,,?RgnCxxEhOptConstraints@@YIXPAUtagFUNC@@@Z
 10188670,211,102ba98e:26,y,ssa_alias.obj,2005 2008,?SsaOptKillWithCall@@YIXPAVTuple@@PAUtagBLOCK@@W4SSACLASS@@@Z
-10188750,46,,y,utccom.obj,2005 2008,?ISection@XCOFFSymRO@CCOFFSym@@UAGJPAH@Z
-10188780,89,,y,utccom.obj,2005 2008,?ISection@XCOFFSymRW@CCOFFSym@@UAGJPAH@Z
+10188750,46,102d2255:33,y,utccom.obj,2005 2008,?ISection@XCOFFSymRO@CCOFFSym@@UAGJPAH@Z
+10188780,89,102d2276:33,y,utccom.obj,2005 2008,?ISection@XCOFFSymRW@CCOFFSym@@UAGJPAH@Z
 101887e0,294,,y,globlopt.obj,2005 2008,?LoptInitFunc@@YIXPAUtagFUNC@@@Z
 10188910,129,102d3a80:18,y,sched.obj,2005 2008,?SchBlockTail@@YIPAVTuple@@PAV1@@Z
 101889a0,282,,y,schedmd.obj,,?SchmdTupEndsSchBlock@@YIPAVTuple@@PAV1@@Z
@@ -4402,24 +4402,24 @@ va,size,cold,trained,object,older,names
 10189aa0,137,,y,factor.obj,2005 2008,?FactHashAdd@@YIXPAVTuple@@@Z
 10189b30,440,102ac799:114,y,misc.obj,2005 2008,?MscProcessPragstat@@YIXPAUtagFUNC@@@Z
 10189cf0,182,102c88ae:159,y,mdmiscw.obj,2005 2008,?WvmMdInitEntry@@YIXXZ
-10189db0,46,,y,utccom.obj,2005 2008,?TkFile@XCOFFSymRO@CCOFFSym@@UAGJPA_K@Z
-10189de0,100,,y,utccom.obj,2005 2008,?TkFile@XCOFFSymRW@CCOFFSym@@UAGJPA_K@Z
+10189db0,46,102d27d3:33,y,utccom.obj,2005 2008,?TkFile@XCOFFSymRO@CCOFFSym@@UAGJPA_K@Z
+10189de0,100,102d27f4:33,y,utccom.obj,2005 2008,?TkFile@XCOFFSymRW@CCOFFSym@@UAGJPA_K@Z
 10189e50,711,102d0204:24,y,ncolor.obj,,?NColDetermineStores@@YIXPAUtagNCOLLIFETIME@@@Z
 1018a120,29,,y,ncolor.obj,,?NColAddingLoopBodyToCluster@@YIHPAUtagBLOCK@@I@Z
 1018a140,71,,y,ncolor.obj,,?NColAppearsInLoop@@YIHPAUtagBLOCK@@@Z
 1018a190,82,,y,globdf.obj,2005 2008,?GdfFindStartOfLoop@@YIPAUtagBLOCK@@PAU1@@Z
 1018a1f0,55,,y,fg.obj,2005 2008,?FgFindBackArcDest@@YIPAUtagBLOCK@@PAU1@@Z
-1018a230,46,,y,utccom.obj,2005 2008,?Value@XCOFFSymRO@CCOFFSym@@UAGJPAK@Z
-1018a260,92,,y,utccom.obj,2005 2008,?Value@XCOFFSymRW@CCOFFSym@@UAGJPAK@Z
+1018a230,46,102d2878:33,y,utccom.obj,2005 2008,?Value@XCOFFSymRO@CCOFFSym@@UAGJPAK@Z
+1018a260,92,102d2899:33,y,utccom.obj,2005 2008,?Value@XCOFFSymRW@CCOFFSym@@UAGJPAK@Z
 1018a2c0,89,,y,utccom.obj,2005 2008,?Release@XObjectContrib@CObjectContrib@@UAGKXZ
 1018a320,111,,y,utccom.obj,2005 2008,?Release@XLinkDataRO@CLinkData@@UAGKXZ
 1018a390,212,,y,sym.obj,2005 2008,?SymNewEquiv@@YIPAUtagSYM@@PAU1@VTupleType@@KJ@Z
-1018a470,46,,y,utccom.obj,2005 2008,?CAuxSym@XCOFFSymRO@CCOFFSym@@UAGJPAE@Z
-1018a4a0,70,,y,utccom.obj,2005 2008,?CAuxSym@XCOFFSymRW@CCOFFSym@@UAGJPAE@Z
+1018a470,46,102d1e10:33,y,utccom.obj,2005 2008,?CAuxSym@XCOFFSymRO@CCOFFSym@@UAGJPAE@Z
+1018a4a0,70,102d1e31:33,y,utccom.obj,2005 2008,?CAuxSym@XCOFFSymRW@CCOFFSym@@UAGJPAE@Z
 1018a4f0,31,1029863d:35,y,coffemit.obj,,?CoffGetAuxSymCount@@YIHPAX@Z
 1018a510,52,,y,ncolor.obj,,?NColRemovePlaceholders@@YIXPAUtagFUNC@@@Z
-1018a550,46,,y,utccom.obj,2005 2008,?Type@XCOFFSymRO@CCOFFSym@@UAGJPAG@Z
-1018a580,82,,y,utccom.obj,2005 2008,?Type@XCOFFSymRW@CCOFFSym@@UAGJPAG@Z
+1018a550,46,102d2836:33,y,utccom.obj,2005 2008,?Type@XCOFFSymRO@CCOFFSym@@UAGJPAG@Z
+1018a580,82,102d2857:33,y,utccom.obj,2005 2008,?Type@XCOFFSymRW@CCOFFSym@@UAGJPAG@Z
 1018a5e0,85,102d2563:13,y,utccom.obj,2005 2008,?Release@XCOFFSymRW@CCOFFSym@@UAGKXZ
 1018a640,72,,y,wpautl.obj,2005 2008,?WpaRemoveNoiseTuples@@YIXPAUtagFUNC@@@Z
 1018a690,479,,y,ssa_core.obj,,?SsaPruneAliasedPhis@@YIXPAUtagFUNC@@@Z
@@ -4576,8 +4576,8 @@ va,size,cold,trained,object,older,names
 1018f3c0,68,,y,misc.obj,2008,?MscHoistIntrinTuple@@YIHPAVTuple@@@Z
 1018f410,147,102dce12:27,y,mdmisc.obj,,?MdmHoistIntrinsicCalls@@YIHG@Z
 1018f4b0,22,,y,fmath.obj,2005 2008,__FMexact_match
-1018f4d0,46,,y,utccom.obj,2005 2008,?ISym@XCOFFSymRO@CCOFFSym@@UAGJPAK@Z
-1018f500,65,,y,utccom.obj,2005 2008,?ISym@XCOFFSymRW@CCOFFSym@@UAGJPAK@Z
+1018f4d0,46,102d2297:33,y,utccom.obj,2005 2008,?ISym@XCOFFSymRO@CCOFFSym@@UAGJPAK@Z
+1018f500,65,102d22b8:33,y,utccom.obj,2005 2008,?ISym@XCOFFSymRW@CCOFFSym@@UAGJPAK@Z
 1018f550,65,,y,typeSysBuild.obj,,?_Reserve@?$vector@UMergedTR@TypeSystem@@V?$UTCPoolAllocator@$0CF@UMergedTR@TypeSystem@@@@@std@@IAEXI@Z
 1018f5a0,83,,y,typeSysBuild.obj,,?_Reallocate@?$vector@UMergedTR@TypeSystem@@V?$UTCPoolAllocator@$0CF@UMergedTR@TypeSystem@@@@@std@@IAEXI@Z
 1018f600,31,,y,factor.obj,2005 2008,?FactHashInit@@YIXXZ
@@ -4673,7 +4673,7 @@ va,size,cold,trained,object,older,names
 10193ae0,30,,y,globlopt.obj,,?LoptScratchPartialClear@@YIXPAVTuple@@@Z
 10193b00,206,102a3a78:31,y,inline.obj,2005 2008,?CanAvoidTempCopy@@YIHPAVTuple@@0@Z
 10193bd0,50,,y,interf.obj,2005 2008,?IsUsedUnaliasedGlobal@@YIHPAUtagSYMBOL@@@Z
-10193c10,90,,y,utccom.obj,2005 2008,?SetValue@XCOFFSymRW@CCOFFSym@@UAGJK@Z
+10193c10,90,102d2678:33,y,utccom.obj,2005 2008,?SetValue@XCOFFSymRW@CCOFFSym@@UAGJK@Z
 10193c70,131,,y,finlower.obj,,?LoFinalCleanupFunclet@@YIXPAUtagFUNC@@@Z
 10193d00,135,102b89fe:33,y,rgn.obj,,?RgnMakeScopedName@@YIPADPBD0H@Z
 10193d90,597,102c3250:197,y,error.obj,2005 2008,?message@@YAXHHPAGHPAD@Z
@@ -4715,7 +4715,7 @@ va,size,cold,trained,object,older,names
 10194c20,49,,y,refcounting.obj,,?NumberInstrsPerBlock@RefCountingOpt@@AAE_NPAUtagFUNC@@@Z
 10194c60,42,,y,tuple.obj,,?NumberTuplesInRange@Tuple@@SIHPAV1@0@Z
 10194c90,100,,y,reader.obj,2005 2008,?RdrCompareOps@@YIXPAPAUtagTUPSTACK@@W4p1opcodes_e@@@Z
-10194d00,80,,y,utccom.obj,2005 2008,?SetISection@XCOFFSymRW@CCOFFSym@@UAGJH@Z
+10194d00,80,102d2657:33,y,utccom.obj,2005 2008,?SetISection@XCOFFSymRW@CCOFFSym@@UAGJH@Z
 10194d50,108,,y,globdf.obj,2005 2008,?GdfKillExpr@@YIXPAUtagSYM@@0@Z
 10194dc0,81,,y,globdf.obj,,?GdfKillExprList@@YIXPAUtagSYM@@@Z
 10194e20,41,,y,globlopt.obj,,?LoptClearHoistableConverts@@YIXPAUtagLOOP@@@Z
@@ -4739,7 +4739,7 @@ va,size,cold,trained,object,older,names
 10195f40,229,10297adf:87,y,cg.obj,2005 2008,?CgRemoveUnreachable@@YIXXZ
 10196030,51,,y,cg.obj,2005 2008,?CgPropagateReferenced@@YIHPAUtagCALLGRAPHNODE@@@Z
 10196070,322,,y,peeps.obj,,?PpBitOp@@YIXPAVTuple@@K@Z
-101961c0,71,,y,utccom.obj,2005 2008,?CheckSum@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAK@Z
+101961c0,71,102d1e52:33,y,utccom.obj,2005 2008,?CheckSum@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAK@Z
 10196210,316,102dfdbd:37,y,schedmd.obj,2005 2008,?SchmdRestoreProEpi@@YIXPAUtagFUNC@@@Z
 10196350,114,102a5800:30,y,inline.obj,2005 2008,?WarnForFailedInline@@YIXPAUtagSYMBOL@@PAVTuple@@@Z
 101963d0,105,,y,inline.obj,2005 2008,?InlCreateWarning@@YIXIHPAUtagSYMBOL@@@Z
@@ -4805,7 +4805,7 @@ va,size,cold,trained,object,older,names
 10197ff0,18,,y,utccom.obj,2005 2008,?Release@XEnumCOFFSymRO@CCOFF@@UAGKXZ
 10198010,18,,y,utccom.obj,2005 2008,?Release@XCOFFSymTabRO@CCOFF@@UAGKXZ
 10198030,34,,y,utccom.obj,,?ExternalRelease@CCOFF@@QAEKXZ
-10198060,71,,y,utccom.obj,2005 2008,?SelType@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAE@Z
+10198060,71,102d2636:33,y,utccom.obj,2005 2008,?SelType@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAE@Z
 101980b0,673,102a508c:29,y,inline.obj,2005 2008,?InlineeIsTooBig@@YIHPAUtagFUNC@@PAVTuple@@1@Z
 10198360,87,,y,lg.obj,2005 2008,?LgMarkNRFLoopBody@@YIXPAUtagLOOP@@PAUtagBLOCK@@11@Z
 101983c0,41,,y,factor.obj,2005 2008,?FactIsCandidate@@YIHPAVTuple@@KK@Z
@@ -4844,14 +4844,14 @@ va,size,cold,trained,object,older,names
 101994b0,113,,y,lglobopt.obj,,?LgoGetDstHighDead@@YIIPAVTuple@@@Z
 10199530,433,102cb553:95,y,lglobmd.obj,,?LmdComputeSrcHighDead@@YIIPAVTuple@@0@Z
 101996f0,136,,y,lglobmd.obj,,?LmdDeadExtendToMoveWorthIt@@YIHPAVTuple@@@Z
-10199780,71,,y,utccom.obj,2005 2008,?FComdat@XPublicSym@CPublicSym@@UAGJPAHPAE@Z
+10199780,71,102d2074:33,y,utccom.obj,2005 2008,?FComdat@XPublicSym@CPublicSym@@UAGJPAHPAE@Z
 101997d0,58,,y,ltcg.obj,,?LtcgGetSymComdat@@YIXPAUtagSYMBOL@@PAHPAE@Z
 10199810,224,102ddc40:23,y,peeps.obj,,?PpCommutativePeep@@YIXPAVTuple@@@Z
 101998f0,111,,y,peeps.obj,,?PpIsStoreDstSameAsSrc2@@YIHPAVTuple@@@Z
 10199960,697,1029b24f:39,y,factor.obj,2005 2008,?FactIsConstFactor@@YIHPAVTuple@@00K@Z
 10199c20,50,,y,globdf.obj,2005 2008,?GdfZeroGenKillForAvail@@YIXXZ
 10199c60,65,,y,vect_opcode.obj,,??0VectorOpcodeTable@@QAE@XZ
-10199cb0,68,,y,utccom.obj,2005 2008,?VirtualAddress@XObjectContrib@CObjectContrib@@UAGJPAK@Z
+10199cb0,68,102d28ba:33,y,utccom.obj,2005 2008,?VirtualAddress@XObjectContrib@CObjectContrib@@UAGJPAK@Z
 10199d00,113,,y,wpabu.obj,2005 2008,?WpaBUMarkCallerPrecision@@YIXPAUtagCALLGRAPHNODE@@H@Z
 10199d80,217,,y,interf.obj,2005 2008,?ItfCSERewriteInterf@@YIXXZ
 10199e60,45,,y,interf.obj,,?ItfPureNewValuePas@@YIIII@Z
@@ -4875,7 +4875,7 @@ va,size,cold,trained,object,older,names
 1019a890,555,102ccc8b:18,y,ssapeepscommon.obj,,?PpSsaShl@@YIHPAVTuple@@PAPAV1@@Z
 1019aac0,103,,y,ssapeepscommon.obj,,?PpSsaUseInRange@@YIPAVTuple@@PAV1@00@Z
 1019ab30,97,,y,ssapeepscommon.obj,,?PpSsaIndir1Overlaps2@@YIHPAVTuple@@0@Z
-1019aba0,68,,y,utccom.obj,2005 2008,?ISection@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAH@Z
+1019aba0,68,102d2234:33,y,utccom.obj,2005 2008,?ISection@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAH@Z
 1019abf0,161,,y,interf.obj,2005 2008,?ItfIsOnlyStackSymPas@@YIHI@Z
 1019aca0,48,102ba3a6:11,y,ssa_alias.obj,,?SsaLoptRenameLval@@YIXPAVTuple@@0PAUtagBLOCK@@H@Z
 1019acd0,66,,y,ltcg.obj,,?LtcgStartFunction@@YIXPAUtagSYMBOL@@@Z
@@ -4893,7 +4893,7 @@ va,size,cold,trained,object,older,names
 1019b240,31,,y,p2symtab.obj,,?SetIsVisited@FESYMMAP@@QAEXPAUtagSYMBOL@@H@Z
 1019b260,16,,y,globopt.obj,,?_Max@?$_Tree_val@U?$_Tree_simple_types@K@std@@@std@@SIPAU?$_Tree_node@KPAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@PAUtagLOCBLK@@@std@@@std@@SIPAU?$_Tree_node@PAUtagLOCBLK@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@PAVLISTER_BUFFER@@@std@@@std@@SIPAU?$_Tree_node@PAVLISTER_BUFFER@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBII@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@$$CBII@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIJ@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@$$CBIJ@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagMOD@@K@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QAUtagMOD@@K@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QBEPAUtagSYM@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QBEPAUtagSYM@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIPAUtagBV@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@$$CBIPAUtagBV@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIUptrInfo@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@$$CBIUptrInfo@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QBEULocalSymInfo@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QBEULocalSymInfo@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QBEPBUDATASYMHLSL@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QBEPBUDATASYMHLSL@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@UBytecodeRange@DebugInfoClasses@@@std@@@std@@SIPAU?$_Tree_node@UBytecodeRange@DebugInfoClasses@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBU_GUID@@PAUtagMOD@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@$$CBU_GUID@@PAUtagMOD@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBHPAURefLifetimeInfo@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@$$CBHPAURefLifetimeInfo@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYM@@PAUtagSYMBOL@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QAUtagSYM@@PAUtagSYMBOL@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYMBOL@@PAUtagSYM@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QAUtagSYMBOL@@PAUtagSYM@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAVTuple@@PAUHLSLCodeSegLoc@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QAVTuple@@PAUHLSLCodeSegLoc@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYMBOL@@U?$pair@KK@std@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QAUtagSYMBOL@@U?$pair@KK@std@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBU?$pair@K_J@std@@PAVTuple@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@$$CBU?$pair@K_J@std@@PAVTuple@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBU?$pair@PAUtagMOD@@K@std@@K@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@$$CBU?$pair@PAUtagMOD@@K@std@@K@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBHU?$pair@PAVTuple@@PAV1@@std@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@$$CBHU?$pair@PAVTuple@@PAV1@@std@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@PAUtagCALLGRAPHNODE@@PAUtagSYMBOL@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@PAUtagCALLGRAPHNODE@@PAUtagSYMBOL@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagDDSortedReferences@@PAUCoefficient@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QAUtagDDSortedReferences@@PAUCoefficient@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagDDSortedReferences@@U?$pair@HH@std@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QAUtagDDSortedReferences@@U?$pair@HH@std@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@UTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@@std@@@std@@SIPAU?$_Tree_node@UTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBKPAVRestrictnessNode@InterProceduralRestrictAnalysis@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@$$CBKPAVRestrictnessNode@InterProceduralRestrictAnalysis@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAVTuple@@V?$vector@PAVTuple@@V?$UTCPoolAllocator@$07PAVTuple@@@@@std@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QAVTuple@@V?$vector@PAVTuple@@V?$UTCPoolAllocator@$07PAVTuple@@@@@std@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAU_iobuf@@V?$basic_stringstream@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$0DA@G@@@std@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QAU_iobuf@@V?$basic_stringstream@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$0DA@G@@@std@@@std@@PAX@2@PAU32@@Z ?_Max@?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagMOD@@V?$set@PAVLISTER_BUFFER@@UListBufferSorter@1@V?$UTCPoolAllocator@$07PAVLISTER_BUFFER@@@@@std@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@QAUtagMOD@@V?$set@PAVLISTER_BUFFER@@UListBufferSorter@1@V?$UTCPoolAllocator@$07PAVLISTER_BUFFER@@@@@std@@@std@@PAX@2@PAU32@@Z
 1019b270,84,102dbdb9:10,y,lower.obj,,?LoMul@@YIPAVTuple@@PAV1@@Z
-1019b2d0,69,,y,utccom.obj,2005 2008,?ISym@XPublicSym@CPublicSym@@UAGJPA_K@Z
+1019b2d0,69,102d22d9:33,y,utccom.obj,2005 2008,?ISym@XPublicSym@CPublicSym@@UAGJPA_K@Z
 1019b320,358,,y,ssapeepscommon.obj,,?PpSsaExtendByteToWord@@YIHPAVTuple@@PAPAV1@@Z
 1019b490,131,,y,ssa_alias.obj,2005 2008,?SsaAddUse@@YIXIPAPAVTuple@@PAV1@@Z
 1019b520,83,,y,ssa_alias.obj,,?SsaRemoveUse@@YIXIPAPAVTuple@@@Z
@@ -5338,7 +5338,7 @@ va,size,cold,trained,object,older,names
 101aa670,33,,y,sizeopt.obj,,?SzoFindHighZero@@YIHPAUtagSYM@@I@Z
 101aa6a0,70,102be915:14,y,tuple.obj,,?InsertBeforeSrc@Tuple@@SIPAV1@PAV1@00@Z
 101aa6f0,15,,y,threadpool.obj,,?ThreadMain@Thread@ThreadPool@@SGIPAX@Z
-101aa700,57,,y,threadpool.obj,,?Main@Thread@ThreadPool@@QAEIXZ
+101aa700,57,102bde47:65,y,threadpool.obj,,?Main@Thread@ThreadPool@@QAEIXZ
 101aa740,10,,y,threadpool.obj,2005 2008,?Close@Thread@ThreadPool@@SIXPAU12@@Z
 101aa750,30,,y,globopt.obj,2005 2008,?GoptGetCondCode@@YIEPAVTuple@@@Z
 101aa770,102,,y,ptinl.obj,2005 2008,?PtInlMarkInlinedCallees@@YIXPAUtagFUNC@@@Z
@@ -5425,8 +5425,8 @@ va,size,cold,trained,object,older,names
 101ad240,16,102b6652:70,y,reader.obj,,?RdrIsVolatileAssignToken@@YIHPAVTuple@@@Z
 101ad250,146,102c85e8:568,y,mdmiscw.obj,2005 2008,?WvmGetUnsupportedIntrinsicFromMSIL@@YIHPAVTuple@@@Z
 101ad2f0,35,,y,typeSysBuild.obj,,??$WalkDependenciesOfVirtualBaseClassLeaf@UlfVBClass@@VTIMappingVisitor@TypeSystem@@@TypeSystem@@YIXPAUlfVBClass@@AAVTIMappingVisitor@0@@Z
-101ad320,71,,y,utccom.obj,2005 2008,?MiscTotalSize@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAK@Z
-101ad370,70,,y,utccom.obj,2005 2008,?TagIndex@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAK@Z
+101ad320,71,102d2325:33,y,utccom.obj,2005 2008,?MiscTotalSize@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAK@Z
+101ad370,70,102d27b2:33,y,utccom.obj,2005 2008,?TagIndex@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAK@Z
 101ad3c0,23,,y,globregs.obj,,?AddSymToList@@YIPAUtagSYM@@PAU1@0@Z
 101ad3e0,24,,y,ip-restrict.obj,,?GetParameterRestrictnessNode@InterProceduralRestrictAnalysis@@YIPAVRestrictnessNode@1@PAUtagSYMBOL@@H@Z
 101ad400,44,,y,ip-restrict.obj,,??$Allocate@$0CN@VParameterRestrictnessNode@InterProceduralRestrictAnalysis@@AAPAUtagSYMBOL@@AAH@@YIPAVParameterRestrictnessNode@InterProceduralRestrictAnalysis@@AAPAUtagSYMBOL@@AAH@Z
@@ -5629,7 +5629,7 @@ va,size,cold,trained,object,older,names
 101b2470,37,,y,ip-restrict.obj,,??$Allocate@$0CN@VGlobalSideEffectNode@InterProceduralRestrictAnalysis@@AAPAUtagSYMBOL@@AAPAU3@@@YIPAVGlobalSideEffectNode@InterProceduralRestrictAnalysis@@AAPAUtagSYMBOL@@0@Z
 101b24a0,42,,y,emit.obj,2005 2008,?Reset@V7DebugSSectionWriter@DebugInfoClasses@@QAEXPAUtagSYMBOL@@@Z
 101b24d0,132,,y,mdmiscw.obj,2005 2008,?WvmMdMakeUnmanagedThunkNativeEntry@@YIXPAUtagSYMBOL@@@Z
-101b2560,140,,y,utccom.obj,2005 2008,?PbContentsRW@XObjectContrib@CObjectContrib@@UAGJPAPAUILinkDataRW@@@Z
+101b2560,140,102d2507:33,y,utccom.obj,2005 2008,?PbContentsRW@XObjectContrib@CObjectContrib@@UAGJPAPAUILinkDataRW@@@Z
 101b25f0,98,,y,imeta.obj,2005 2008,?IMetaCloseImportedScopes@@YIXXZ
 101b2660,26,,y,fgopt.obj,,?FgDagRemoveDep@@YIXPAUtagFGDAGGRAPH@@PAUtagDAGEDGE@@@Z
 101b2680,40,,y,utccom.obj,2005 2008,?EnumCOFFSymRW@XCOFFSymTabRW@CCOFF@@UAGJPAPAUIEnumCOFFSymRW@@@Z
@@ -10269,59 +10269,10 @@ va,size,cold,trained,object,older,names
 10297870,11,,n,globals-persistent.obj,,
 10297880,11,,n,p2dpc.obj,,
 10297fe4,52,,n,coff.obj,,
-1029a43e,14,,n,dll.obj,,
-1029a44c,24,,n,dll.obj,,
-1029a464,63,,n,dll.obj,,
-102a9194,32,,n,main.obj,,
-102a91f2,32,,n,main.obj,,
-102a9212,32,,n,main.obj,,
-102a9232,32,,n,main.obj,,
 102ae028,286,,n,mulshift.obj,,
 102ae72e,42,,n,optimize.obj,,
 102b3f13,90,,n,reader.obj,,
-102bde47,65,,n,threadpool.obj,,
 102be097,25,,n,tuple.obj,,
 102bee65,418,,n,tuple.obj,,
 102c66f4,12,,n,lowerw.obj,,
-102c843a,41,,n,mdmiscw.obj,,
 102cd2dd,13,,n,ssapeepscommon.obj,,
-102d1e10,33,,n,utccom.obj,,
-102d1e31,33,,n,utccom.obj,,
-102d1e52,33,,n,utccom.obj,,
-102d1eaf,33,,n,utccom.obj,,
-102d1ed0,33,,n,utccom.obj,,
-102d2074,33,,n,utccom.obj,,
-102d217c,33,,n,utccom.obj,,
-102d2234,33,,n,utccom.obj,,
-102d2255,33,,n,utccom.obj,,
-102d2276,33,,n,utccom.obj,,
-102d2297,33,,n,utccom.obj,,
-102d22b8,33,,n,utccom.obj,,
-102d22d9,33,,n,utccom.obj,,
-102d2325,33,,n,utccom.obj,,
-102d24e6,33,,n,utccom.obj,,
-102d2507,33,,n,utccom.obj,,
-102d2528,33,,n,utccom.obj,,
-102d2570,33,,n,utccom.obj,,
-102d2591,33,,n,utccom.obj,,
-102d25b2,33,,n,utccom.obj,,
-102d25d3,33,,n,utccom.obj,,
-102d25f4,33,,n,utccom.obj,,
-102d2615,33,,n,utccom.obj,,
-102d2636,33,,n,utccom.obj,,
-102d2657,33,,n,utccom.obj,,
-102d2678,33,,n,utccom.obj,,
-102d2699,33,,n,utccom.obj,,
-102d26ba,33,,n,utccom.obj,,
-102d26db,33,,n,utccom.obj,,
-102d26fc,33,,n,utccom.obj,,
-102d274e,33,,n,utccom.obj,,
-102d27b2,33,,n,utccom.obj,,
-102d27d3,33,,n,utccom.obj,,
-102d27f4,33,,n,utccom.obj,,
-102d2815,33,,n,utccom.obj,,
-102d2836,33,,n,utccom.obj,,
-102d2857,33,,n,utccom.obj,,
-102d2878,33,,n,utccom.obj,,
-102d2899,33,,n,utccom.obj,,
-102d28ba,33,,n,utccom.obj,,
