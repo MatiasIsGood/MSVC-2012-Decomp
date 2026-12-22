@@ -75,5 +75,7 @@ p2dpc/sprintf.cpp  ?SprintfToTmpBuffer@DPCCodeEmitter@@IAAXPBDZZ  10237100
 p2dpc/trackdep.cpp  ?TrackDep@PointsToAnalysis@@AAEHPAUtagSYM@@0@Z  102371c0  ltcg
 p2dpc/tupletype.cpp  ?UseDwordType@DPCCodeEmitter@@KIHPAVTuple@@@Z  10237920
 p2dpc/bytecode.cpp  ?WriteHLSLByteCode@@YIXPAUtagFUNC@@@Z  10237c30
+p2dpc/library_regex.cpp  ?_Add_coll@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEXPBD0H@Z  10237eb0
 p2dpc/stringbuf_getstate.cpp  ?_Getstate@?$basic_stringbuf@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@AAEHH@Z  10239990
+p2dpc/library_regex.cpp  ?_Reset@?$basic_regex@DV?$regex_traits@D@std@@@std@@AAEXPAV_Root_node@2@@Z  1023a6d0
 p2dpc/library_vector.cpp  ?_Xlen@?$vector@_NV?$allocator@_N@std@@@std@@QBEXXZ  1023acc0

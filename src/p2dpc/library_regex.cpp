@@ -1,0 +1,6 @@
+// Library template members from p2dpc.obj.
+#include <regex>
+
+// @ 0x10237eb0 exact
+// @ 0x1023a6d0 exact
+template class std::basic_regex<char, std::regex_traits<char> >;
