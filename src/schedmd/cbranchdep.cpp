@@ -23,7 +23,7 @@ struct tagDAGNODE {
     unsigned char flags_40;         // 0x40
 };
 
-// @ 0x100e6fc0 open 97% layout: the kind-2 test stays in the hot loop and compares the destination kind against al instead of the immediate 2 at 0x102df803
+// @ 0x100e6fc0 forced 0,1,2,3,5,6,7,8,9,10,11,19,18,20,21,22,12,13,17~,4/14,15,16
 void __fastcall SchmdFindCBranchDep(tagDAGNODE *, tagDAGNODE *second)
 {
     tagDAGNODE *branch = second->link;

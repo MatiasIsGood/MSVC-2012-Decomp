@@ -61,23 +61,28 @@ void CallGraph::EdgeIterator::increment()
 }
 
 // For an iterator that stands on an edge: marks it (flag 8) as the last of its range when stepping on from
-// it leaves the range, as long as the range has an end.
-// @ 0x10138300 open 90% frame: the original reserves 0x14 bytes of frame for the 13-byte copy, this build 0x10;
-// it also keeps the test of the second edge and the marking in blocks of their own, at the end
+// it leaves the range.
+// The local is 4 bytes larger than the 13-byte copy put into it (its slot is [ebp-0x14], where a plain EdgeIterator gets
+// [ebp-0x10]). What the original has after the copy is not known: nothing reads or writes it.
+// @ 0x10138300 forced 0,2,4,1,3
 void CallGraph::EdgeIterator::SetLast()
 {
     flags &= ~8;
     if (first == 0 && last == 0)
         return;
-    EdgeIterator next = *this;
-    next.increment();
-    if (next.IsNull() && last != 0)
+    struct {
+        EdgeIterator edge;
+        int field_d;
+    } next;
+    next.edge = *this;
+    next.edge.increment();
+    if (next.edge.IsNull())
         flags |= 8;
 }
 
 // Steps over the edges that lead to no node of the graph (a virtual edge: the callee is a symbol id): the
 // iterator then stands on the first real edge, or takes the range of edges that stands in for the symbol.
-// @ 0x101383a0 layout
+// @ 0x101383a0 forced 0,1,2,14,7,8,3,4,5/6,9,10,11,12,13
 // pointer in esi and the node in eax, as in the original; only the profiled block order differs now
 void CallGraph::EdgeIterator::Advance()
 {

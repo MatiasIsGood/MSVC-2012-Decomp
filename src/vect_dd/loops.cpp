@@ -122,7 +122,7 @@ bool DataDependence::DD_LoopNotCanonical(Tuple *loop)
     return false;
 }
 
-// @ 0x100edbd0 open 93% schedule: layout 0,2,5,6,1,3,4 with mask in edx and bits in eax still materializes 3 before the branches instead of popping it on each path.
+// @ 0x100edbd0 forced 0,2,5,6,1,4,3; reg _mask$1 edx
 void DataDependence::DD_SetSepDirection(int distance, DVLIST *list, int level)
 {
     unsigned *directions = list->directions;
@@ -134,7 +134,7 @@ void DataDependence::DD_SetSepDirection(int distance, DVLIST *list, int level)
         mask = 3u << (2 * level);
         bits = 2u << (2 * level);
     } else {
-        bits = mask = 3u << (2 * level);
+        mask = bits = 3u << (2 * level);
     }
     *directions = (*directions & ~mask) | bits;
 }

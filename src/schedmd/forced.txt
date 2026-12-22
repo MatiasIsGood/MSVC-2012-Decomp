@@ -11,6 +11,7 @@ schedmd/dynpriority_100e5be0.cpp  ?SchmdComputeDynamicPriority@@YIXPAUtagDAGNODE
 schedmd/dagdecoder.cpp  ?SchmdDagDecoder@@YIHPAUtagDAGNODE@@@Z  100e5d80  0,1,2,3,5,10,11,6,7,8,9,13,14,19,15,16,17,18,20,21,23,24,26,12,22,4,25
 schedmd/fold.cpp  ?SchmdHasFoldableAGI@@YIPAUtagDAGEDGE@@PAUtagDAGNODE@@0@Z  100e5f70  0,6,1,5,7,8,2,3,4~; speed off
 schedmd/prolog.cpp  ?SchmdUpdateProLogList@@YIXPAVTuple@@0@Z  100e6460  0,13/1,2,12,3,4,5,6,7,8,9,10,11
+schedmd/cbranchdep.cpp  ?SchmdFindCBranchDep@@YIXPAUtagDAGNODE@@0@Z  100e6fc0  0,1,2,3,5,6,7,8,9,10,11,19,18,20,21,22,12,13,17~,4/14,15,16
 schedmd/agi.cpp  ?SchmdFindAGI@@YIPAVTuple@@PAV1@0PAPAUtagSYM@@@Z  100e7070  0,1,2,3,4,7,8,21,22,9,10,11,12,13,14,16,17,18,20,15~,19~,5,6; copyprop L21#1 off
 schedmd/indir.cpp  ?SchmdFindIndir@@YIPAVTuple@@PAV1@PAUtagSYM@@@Z  100e7160  0,1,5,10,2,3,11,12,6,15,7,16,17,4,9,13,14~,18,8; counts entry=1000 bi@1.0=0:0:0 bi@13.0=0:0:0 fill; speed off
 schedmd/blockend.cpp  ?SchmdTupEndsSchBlock@@YIPAVTuple@@PAV1@@Z  101889a0  0,1,2,3,4,5,6,7,8,9,10,11,38,39,40,42,43,12,13,14,15,16,17,18,19,20,41,21,29,35,36,37,22,23,24,25,26,27,28,30,31,32,33,34

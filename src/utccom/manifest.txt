@@ -64,6 +64,7 @@ utccom/handlers.cpp  ?CodeGen@XObjHandler6@CC2@@UAGJHPAPAGPAUILinkDataRO@@PAPAU3
 utccom/compexcept.cpp  ?ComExceptFilter@@YIHKPAU_EXCEPTION_POINTERS@@@Z  10224380
 utccom/linkerror_accessors.cpp  ?DwInfo@XLinkError2@CLinkError@@UAGJPAK@Z  102243e0
 utccom/linkerror.cpp  ?ExternalRelease@CLinkError@@QAEKXZ  102244a0
+utccom/seh.cpp  ?FCOMSymbol@XCOFFSymRW@CCOFFSym@@UAGJPAH@Z  10224520  /GS
 utccom/accessors.cpp  ?FNative@XObjFile2@CC2@@UAGJPAH@Z  10224540
 utccom/accessors.cpp  ?ISection@XObjectContrib@CObjectContrib@@UAGJPAK@Z  10224620
 utccom/handlers.cpp  ?LoadPchObject@XObjHandler6@CC2@@UAGJPAGKK@Z  10224680

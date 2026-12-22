@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+globdf/avail_genkill.cpp  ?GdfCalcGenKillForAvail@@YIXPAUtagBLOCK@@@Z  10057f40  0,4,1,2,3,5; order 2 2 < 5 < 3 < 6 < 4
 globdf/available.cpp  ?GdfAvailableExpressions@@YIXPAUtagBLOCK@@0@Z  10057fc0  0,1,2,6,10,11,12,16,17,18,13,14,15,19,20,21,23,41,22~,24,25,7,8,31,32,34,40,33~,35,9,3,4,26,27,28,29,30,5,39,36,37,38; reg t513 edx; reg t509 edx; counts entry=1000 fill; speed off; frame align pad
 globdf/markregionconst.cpp  ?GdfMarkRegionConstants@@YIXPAUtagFUNC@@@Z  100861a0  frame align pad
 globdf/avail_t097.cpp  ?GdfCalcUserSyms@@YIPAUtagBV@@W4tagMEMPOOL@@@Z  10086230  frame align pad

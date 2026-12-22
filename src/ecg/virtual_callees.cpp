@@ -12,7 +12,7 @@ void ECGAddTemporaryVirtualCallee(tagCALLGRAPHNODE *caller, tagCALLGRAPHNODE *ca
     caller->sites[site - caller->firstSite].temporary = item;
 }
 
-// @ 0x1019f360 open 97% frame: layout 0,5,1,2,3,4 still saves edi only on the allocation path and schedules the site loads earlier
+// @ 0x1019f360 forced 0,4,1,2,3; order 2 2<1; order 2 9<8; order 2 16<15; shrinkwrap off
 void ECGAllocateVirtualCalleeMap(tagFUNC *func)
 {
     tagCALLGRAPHNODE *node = func->symbol->node;

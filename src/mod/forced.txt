@@ -23,6 +23,7 @@ mod/external_filename.cpp  ?ModEnumerateOneExternalFilename@@YIKPAUtagPDBFILELIS
 mod/new_definition.cpp  ?ModKeepNewDef@@YIHPAUtagSYMBOL@@0@Z  10196480  0,2,3,4,7,8,10,14,15,1,11,12,13~,5~,9,6
 mod/new_definition.cpp  ?NewMap@tagSSRMAP@@SIPAU1@PAUtagSYMBOL@@K@Z  101ab490  conv ??$MscListNew@UtagSSRMAP@@@@YIPAUtagSSRMAP@@HPAPAU0@@Z dead=0
 mod/symbol_walks.cpp  ?ModProcessNotReadyList@@YIXXZ  101af0a0  0,5/1,2,3,4; reg sym ecx; reg next edx
+mod/pch_match.cpp  ?ModPchMatches@@YIHPAGPADPAUtagPCHFILELIST@@@Z  101b14e0  0,1,2,3,4,5,7,8,9,10,11,13,6,12
 mod/pch_data.cpp  ?ModMapPch@@YIPAUtagILMAP@@PAUtagPCHFILELIST@@@Z  101b1550  0,3,4/1,2
 mod/references.cpp  ?ModFreePendingNativeSymsReplacedByManaged@@YIXXZ  101b36d0  0,2,3,1
 mod/corsig.cpp  ?ModAddCorSigToMod@@YIXPAUtagSYMBOL@@PAUtagCORSIG@@1PAUtagMOD@@@Z  101d7160  reg t191 eax; reg t192 ecx; reg t193 ecx; reg t194 ecx

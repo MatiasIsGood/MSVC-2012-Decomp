@@ -28,6 +28,7 @@ optdbg/growable.cpp  ?Grow@?$GrowableBuffer@V?$PooledMemoryAllocator@$07@CPPColl
 optdbg/ranges.cpp  ?ProgramKindPriority@ReachingNameRange@OptDbg@@QBEHXZ  101dcdc0
 optdbg/repair.cpp  ?RepairIsParam@CDbgInfoGenerator@OptDbg@@IAEXXZ  101dcdf0
 optdbg/sort.cpp  ?Sort@?$SortedArray@UReachingNameRange@OptDbg@@$0EA@V?$PooledMemoryAllocator@$07@CPPCollectionClasses@@@CPPCollectionClasses@@QAEXXZ  101dceb0
+optdbg/mangle_probe.cpp  ?UnpackUdtMember@@YIXAAUDEFRANGESYMREGISTERREL@@I@Z  101dcf00
 optdbg/emitter.cpp  ?VisitingSegmentStart@BinaryAnnotationEmitter@OptDbg@@QAEXKPAUtagSYMBOL@@K@Z  101dcf30
 optdbg/emitter.cpp  ?VisitingStart@BinaryAnnotationEmitter@OptDbg@@QAEXXZ  101dcf70
 optdbg/dbentry.cpp  ?db_entry@DebugSOptimizedCodeSymbols@DebugInfoClasses@@QAEXPAUtagFUNC@@@Z  101dd490

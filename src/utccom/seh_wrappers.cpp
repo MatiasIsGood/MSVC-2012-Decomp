@@ -1,5 +1,5 @@
 // SEH-wrapped COM methods of utccom.  These are thin wrappers that call through another
-// interface inside __try and return E_FAIL when ComExceptFilter reports an exception.
+// interface inside __try and return E_ABORT when ComExceptFilter reports an exception.
 // build: /GS
 #include <excpt.h>
 
@@ -89,10 +89,13 @@ struct XCOFFObj {
 };
 }
 
-// @ 0x10224460 open other: SEH scope table has no public counterpart; filter funclet is g_10224470
+// The end of the original's __try body is never reached: no code leaves it, and the filter follows at once. What the
+// source had there (an assertion, perhaps) is not known; __assume(0) gives the same bytes.
+// @ 0x10224460 open 92% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table
 long CCOFF::XCOFFSymTabRW::EmitCOFFSymbolTable(unsigned char *, unsigned long)
 {
     __try {
+        __assume(0);
     }
     __except (ComExceptFilter(GetExceptionCode(), GetExceptionInformation()))
     {
@@ -100,7 +103,7 @@ long CCOFF::XCOFFSymTabRW::EmitCOFFSymbolTable(unsigned char *, unsigned long)
     }
 }
 
-// @ 0x10224410 open 95% other: same SEH scope-table mismatch
+// @ 0x10224410 open 95% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table
 long CCOFF::XCOFFSymTabRO::EmitCOFFSymbolTable(unsigned char *buffer, unsigned long size)
 {
     __try {
@@ -113,10 +116,13 @@ long CCOFF::XCOFFSymTabRO::EmitCOFFSymbolTable(unsigned char *buffer, unsigned l
     }
 }
 
-// @ 0x10224640 open other: same SEH scope-table mismatch; COMDAT-folded with CLineNo/CRelocs/ImgAuxSym
+// The end of the original's __try body is never reached: no code leaves it, and the filter follows at once. What the
+// source had there (an assertion, perhaps) is not known; __assume(0) gives the same bytes.
+// @ 0x10224640 open 92% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table; folded with CLineNo, CRelocs and ImgAuxSym
 long CCOFFAuxSym::XCOFFAuxSym::Length(unsigned long *)
 {
     __try {
+        __assume(0);
     }
     __except (ComExceptFilter(GetExceptionCode(), GetExceptionInformation()))
     {
@@ -135,7 +141,7 @@ long CCOFFSym::XCOFFSymRO::FCOMSymbol(int *)
     }
 }
 
-// @ 0x10224560 open 95% other: the method body is byte-exact, delegating to ISymTabWriter's slot-5 method; only the SEH scope table differs (local funclet $LN5 vs the original's named g_1022458b)
+// @ 0x10224560 open 95% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table
 long CCOFF::XCOFFSymTabRO::ISYMNextCOFFSymRO(ICOFFSymRO *sym, unsigned long *pindex)
 {
     __try {
@@ -159,7 +165,7 @@ long CCOFF::XCOFFSymTabRW::ISYMNextCOFFSymRW(ICOFFSymRW *, unsigned long *)
     }
 }
 
-// @ 0x10224bd0 open 95% other: same SEH scope-table mismatch
+// @ 0x10224bd0 open 95% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table
 long CCOFFSym::XCOFFSymRO::SzFile(ILinkDataRO **name)
 {
     __try {

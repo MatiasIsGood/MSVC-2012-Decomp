@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10057f40  open  97%
 1009b9d0  open  other: the original's cold blocks (cleared SDSU flags and the tuple-wide CSE scan) are placed far away; this body performs the same flag clearing, intrinsic CSE marking and final helper call
 1009ba10  open  other: the two SbvNextEx passes and the base/delta comparisons are steered by the profile, which puts several comparison arms in cold blocks; the ordinary build keeps them together
 100d6bc0  open  other: 828-byte build against the original's 1423 in the hot piece; the original inlines its bit-vector walking, reserves sub esp,0x34 with thirteen stack slots and keeps the region base in ebx, so every register and scheduling choice differs.

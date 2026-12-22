@@ -20,7 +20,8 @@ static __forceinline int constArgKindMask(Tuple *t)
     return mask;
 }
 
-// @ 0x10150d30 open 98% layout: with counts entry=1000 bi@13.0=0:0:0 bi@33.0=0:0:0 bi@45.0=0:0:0 fill and speed off it is layout (the loops stay top-tested as in the profiled original), but no order proves it: c2 puts the second loop's blocks into two or three dead-code pieces where the original has one cold piece, and keeps a lone jmp to the return; the plain build rotates the loops and keeps 0x510 in edi. The second `return 0` is needed: written as one `if (kind == KIND_REG) { ... }` c2 saves ebx and edi before the kind test
+// @ 0x10150d30 forced 0,1,2,3,4,5,6,7,16,17,9,21,22,23,24,10,11,12,8/13,14,15,19,20,18; counts entry=1000 bi@13.0=0:0:0 bi@33.0=0:0:0 bi@45.0=0:0:0 fill; speed off
+// The second `return 0` is needed: written as one `if (kind == KIND_REG) { ... }` c2 saves ebx and edi before the test.
 Tuple *CgiGetConstArg(Tuple *instr, Tuple *arg)
 {
     if (constArgKindMask(arg))
