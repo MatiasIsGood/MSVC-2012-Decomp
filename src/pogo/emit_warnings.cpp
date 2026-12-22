@@ -1,0 +1,31 @@
+// Emits the once-per-compilation warning when Pogo has been disabled completely.
+class ValidateNoWorkerWrite {};
+template <class T, class V> class AccessControlled {
+public:
+    T value;
+};
+
+extern AccessControlled<int, ValidateNoWorkerWrite> PogoDisableCompletely;
+extern AccessControlled<int, ValidateNoWorkerWrite> PogoDisableCompletelyAlreadyWarned;
+extern AccessControlled<unsigned short *, ValidateNoWorkerWrite> PogoPGDName;
+
+extern "C" long __cdecl _InterlockedOr(volatile long *, long);
+#pragma intrinsic(_InterlockedOr)
+int __fastcall WillEmitWarning(unsigned int, int);
+void __cdecl warning(unsigned int, int, ...);
+extern __declspec(thread) wchar_t *tls_dcc4;
+
+// @ 0x100f8100 forced 0,5/1,2,3,4
+void __fastcall PogoEmitWarnings()
+{
+    if (!PogoDisableCompletely.value)
+        return;
+    if (!WillEmitWarning(1, 0x3c1))
+        return;
+    if (_InterlockedOr((volatile long *)&PogoDisableCompletelyAlreadyWarned.value, 1) != 0)
+        return;
+    wchar_t *saved = tls_dcc4;
+    tls_dcc4 = (wchar_t *)PogoPGDName.value;
+    warning(1, 0x3c1, PogoPGDName.value);
+    tls_dcc4 = saved;
+}
