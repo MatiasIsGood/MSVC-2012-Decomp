@@ -3,15 +3,17 @@
 
 int ItfPartialInterf(Tuple *t, Tuple *other);
 
-// @ 0x101595f0 open 98% regalloc: the save of edi and the loop exit test are placed differently
+// @ 0x101595f0 forced 0,1,2,3,4,5,6,16,17,8,9,10,11,12,13,14,15,18,7,19; counts entry=1000 bi@1.0=0:0:0 fill; speed off
 void __fastcall ItfWithOperandInRange(Tuple *first, Tuple *last, Tuple *other,
                                       unsigned char *foundDst, unsigned char *foundSrc)
 {
-    Tuple *stop = last->next;
     unsigned char src = 0, dst = 0;
+    Tuple *stop = last->next;
     Tuple *t = first;
     while (t != stop) {
         if (t->flags & TUPLE_IS_INSTR) {
+            if (dst && src)
+                break;
             if (!dst) {
                 for (Tuple *def = t->dst; def; def = def->next) {
                     if (ItfPartialInterf(def, other)) {
@@ -20,8 +22,6 @@ void __fastcall ItfWithOperandInRange(Tuple *first, Tuple *last, Tuple *other,
                     }
                 }
             }
-            else if (src)
-                break;
             if (!src) {
                 for (Tuple *use = t->src; use; use = use->next) {
                     if (ItfPartialInterf(use, other)) {

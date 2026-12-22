@@ -20,15 +20,12 @@ struct tagSYM {
     SymInfo *info;
 };
 
+// The compiler's per-thread state; it starts 8 bytes into the thread's block.
 struct ThreadState {
-    char pad_8[0xdf94];
-    tagSYM **symbols;                          // 0xdf9c
+    char pad_0[0xdf94];
+    tagSYM **symbols;                           // +0xdf94, by lifetime bit
 };
-struct ThreadBlock {
-    char pad_0[8];
-    ThreadState state;
-};
-extern __declspec(thread) ThreadBlock tls_block;
+extern __declspec(thread) ThreadState tls_8;
 
 unsigned long __fastcall SbvNext(tagBV *bv);
 unsigned long __fastcall SbvFirstBitCommon(tagBV *a, tagBV *b);
@@ -37,12 +34,13 @@ char *__fastcall getmem(unsigned int size, unsigned int count);
 enum tagMEMPOOL { MEMPOOL_9 = 9 };
 tagBV *__fastcall BvAllocPbv(tagMEMPOOL pool);
 
-// @ 0x10053a80 open 94% regalloc: TLS base computed before SbvNext, iterator and common bit have different spill sites
+// @ 0x10053a80 forced 0,1,2,3,4,5,6,10,11,13,14,7,8,12,9
 tagSYM *__fastcall SetUpSyms(tagSYM *sym, tagBV *bv, tagBV *bv2, int *out)
 {
     int cur = *out;
-    ThreadState *state = &tls_block.state;
     for (unsigned long i = SbvNext(bv); i != ~0ul; i = SbvNext(0)) {
+        ThreadState *state = &tls_8;
+        __assume(state != 0);                   // keeps the state's address apart from the member's offset
         tagSYM *s = state->symbols[i];
         s->previous = sym;
         if (sym)
