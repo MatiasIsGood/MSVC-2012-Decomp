@@ -117,13 +117,3 @@ Tuple *__fastcall MSILGenConstM1(tagCILMETASCOPE *scope, unsigned char **a, unsi
         return Tuple::MakeIntConst(*(TupleType *)&g_103fa184, -1);
     return 0;
 }
-
-// @ 0x101feb60 open 90% other: the original reads a thread-local through add eax,8 and passes TupleType through a push/mov stack slot
-Tuple *__fastcall MSILLoadNull(Tuple *t)
-{
-    TlsBlock *state = (TlsBlock *)(tls_0 + 8);
-    Tuple *r = Tuple::MakeIntConst(*(TupleType *)&state->nullValue, 0);
-    r->set_isGcPtrRef(1);
-    r->prev = t;
-    return r;
-}
