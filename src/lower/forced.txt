@@ -10,3 +10,4 @@ lower/nancmp.cpp  ?LoCorrectRelativeCCForNanCompare@@YIEEPAVTuple@@_N@Z  1018636
 lower/canreplacereg.cpp  ?LoMdCanReplaceRegWithReg@@YIHPAVTuple@@0@Z  1018f850  0,1,2,3,4,5,7,6,8,9
 lower/riscify.cpp  ?LoRiscifyIndir@@YIXPAVTuple@@00@Z  10196ab0  0,1,4,8,2,3,5,6/7
 lower/gsshadow.cpp  ?LoRecordGSShadowFormalParams@@YIXPAUtagFUNC@@@Z  10199010  counts entry=1000 bi@5.0=0:0:0 fill; speed off
+lower/hasdstpos.cpp  ?LoMdHasDstInPos@@YIXHPAVTuple@@PAUtagSYM@@@Z  1019cbe0  0,1,2,3,7,9,11,12,13,14,8,10,4,6,5; frame align pad
