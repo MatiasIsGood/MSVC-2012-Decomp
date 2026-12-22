@@ -85,6 +85,7 @@ p2dpc/library_regex.cpp  ?_Expect@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE
 p2dpc/stringbuf_getstate.cpp  ?_Getstate@?$basic_stringbuf@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@AAEHH@Z  10239990
 p2dpc/library_regex.cpp  ?_Grow_to@?$vector@KV?$allocator@K@std@@@std@@IBEII@Z  102399f0
 p2dpc/library_regex.cpp  ?_HexDigits@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXH@Z  10239a80
+p2dpc/library_regex.cpp  ?_Inc@?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QAEXXZ  10239b40
 p2dpc/library_regex.cpp  ?_Link_node@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@AAEPAV_Node_base@2@PAV32@@Z  10239fc0
 p2dpc/library_regex.cpp  ?_OctalDigits@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_NXZ  1023a490
 p2dpc/library_regex.cpp  ?_Reset@?$basic_regex@DV?$regex_traits@D@std@@@std@@AAEXPAV_Root_node@2@@Z  1023a6d0
@@ -93,3 +94,4 @@ p2dpc/library_vector.cpp  ?_Xlen@?$vector@_NV?$allocator@_N@std@@@std@@QBEXXZ  1
 p2dpc/library_regex.cpp  ?do_hash@?$collate@D@std@@MBEJPBD0@Z  1023b070
 p2dpc/library_regex.cpp  ?flags@?$basic_regex@DV?$regex_traits@D@std@@@std@@QBE?AW4syntax_option_type@regex_constants@2@XZ  1023b390
 p2dpc/library_regex.cpp  ?mark_count@?$basic_regex@DV?$regex_traits@D@std@@@std@@QBEIXZ  1023b410
+p2dpc/library_regex.cpp  ?value@?$regex_traits@D@std@@QBEHDH@Z  1023c640
