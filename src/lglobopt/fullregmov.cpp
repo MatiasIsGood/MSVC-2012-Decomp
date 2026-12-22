@@ -40,24 +40,28 @@ extern TupleType g_103fa2b8;
 tagSYM *__fastcall MscGetCorrespondingXMMRegister(tagSYM *, int);
 unsigned long __fastcall MapOpcode(unsigned long);
 
-// Two helpers that take the register symbol give the original's four compares in memory (docs/codegen.md).
-static __forceinline bool IsXmmReg(tagSYM *s) { return s->field_20 >= 0x70 && s->field_20 <= 0x7f; }
-static __forceinline bool IsWideReg(tagSYM *s) { return s->field_20 >= 0x90 && s->field_20 <= 0x15f; }
-#define IS_XMM(x) ((x)->kind == 1 && (IsXmmReg((x)->sym) || IsWideReg((x)->sym)))
+// Accessors with an __assume, as an assertion becomes in a release build: they keep the reads apart, as the original has them
+// (docs/codegen.md).
+static __forceinline Tuple *NextOf(Tuple *t) { __assume(t != 0); return t->next; }
+static __forceinline tagSYM *SymOf(Tuple *t) { __assume(t != 0); return t->sym; }
+// Returns the kind it tested.
+static __forceinline int IsReg(Tuple *t) { __assume(t != 0); unsigned char kind = t->kind; if (kind != 1) return 0; return kind; }
+#define REGNO(x) (SymOf(x)->field_20)
+#define IS_XMM(x) (IsReg(x) && ((REGNO(x) >= 0x70 && REGNO(x) <= 0x7f) || (REGNO(x) >= 0x90 && REGNO(x) <= 0x15f)))
 
-// @ 0x101a7da0 open 85% layout: the profile put the opcode chain and the test of the second source in the cold area, where the original reads t->src->next and its symbol again before each of the four compares; Remove is called with ecx only there
+// @ 0x101a7da0 forced 0,6,14,16,15/1,2,3,4,5,7,8,9,10,11,12,13; reg t380 eax; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1
 void __fastcall LgoMakeFullRegMov(Tuple *t)
 {
     switch (t->opcode) {
     case 0x154: case 0x159: case 0x33e: case 0x342:
-        if (t->src->next && IS_XMM(t->src->next))      // the old value of the parts that were not written
-            Tuple::RemoveSrc(t, t->src->next);
+        if (NextOf(t->src) && IS_XMM(NextOf(t->src)))      // the old value of the parts that were not written
+            Tuple::RemoveSrc(t, NextOf(t->src));
         break;
-    case 0x33f:
-        Tuple::RemoveSrc(t, t->src->next);
+    case 0x33f:                                        // as default, but the original tests for it
+        Tuple::RemoveSrc(t, t->src);
         break;
     default:
-        Tuple::RemoveSrc(t, t->src->next);
+        Tuple::RemoveSrc(t, t->src);
         break;
     }
 
