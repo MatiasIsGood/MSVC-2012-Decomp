@@ -60,6 +60,8 @@ class Names:
             # contents: up to the next symbol of the same section
             ends = [s.value for s in obj.symbols.values() if s.section == sym.section and s.value > start and s.cls in (2, 3, 6)]
             n = (min(ends) if ends else len(raw)) - start
+            if sym.name.startswith("__sehtable$") and n > 16:
+                n -= (n - 16) % 12                   # four numbers and records of three; what is left over is padding
             if addend < 0 or addend > n:
                 return "offset %d lies outside %s" % (addend, sym.name)
             lo = target - addend
@@ -114,13 +116,13 @@ class Mine:
     def local(self, t, sym, addend):
         """Offset inside this function (its cold section counted after it) when the reference is to one of its own
         labels, else None."""
-        if sym.section == self.same.section and sym.section > 0:
-            off = sym.value - self.same.value + addend
-            return off if 0 <= off < len(self.b) else None
-        for sec, first, base, n in getattr(self.c, "pieces", [])[1:]:
-            if sym.section == sec:
-                off = base + sym.value - first + addend
-                return off if base <= off < base + n else None
+        if sym is self.same:                   # linked.py counts the cold piece after the main one, also in its jumps
+            return addend if 0 <= addend < len(self.b) else None
+        whole = [(self.same.section, self.same.value, 0, len(self.b))]
+        for sec, first, base, n in getattr(self.c, "pieces", whole) if sym.section > 0 else ():
+            off = base + sym.value - first + addend
+            if sym.section == sec and base <= off < base + n:      # a linked build has both pieces in one section
+                return off
         return None
 
 
