@@ -97,6 +97,7 @@ p2dpc/bytecode.cpp  ?WriteHLSLByteCode@@YIXPAUtagFUNC@@@Z  10237c30
 p2dpc/library_regex.cpp  ?_Add_coll@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEXPBD0H@Z  10237eb0
 p2dpc/library_regex.cpp  ?_Dec@?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QAEXXZ  10238eb0
 p2dpc/library_regex.cpp  ?_DecimalDigits@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_NXZ  10238ed0
+p2dpc/library_regex.cpp  ?_Destroy_node@std@@YIXPAV_Node_base@1@0@Z  10238ef0
 p2dpc/library_regex.cpp  ?_Do_ffnx@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_ND@Z  10239300
 p2dpc/library_regex.cpp  ?_Do_noncapture_group@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  102393f0
 p2dpc/library_regex.cpp  ?_Expand@?$_Buf@D@std@@AAEXH@Z  102397c0
@@ -109,6 +110,7 @@ p2dpc/library_regex.cpp  ?_Inc@?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@
 p2dpc/library_regex.cpp  ?_Insert@?$_Buf@D@std@@QAEXD@Z  10239c10
 p2dpc/library_regex.cpp  ?_Is_esc@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@ABE_NXZ  10239ef0
 p2dpc/library_regex.cpp  ?_Link_node@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@AAEPAV_Node_base@2@PAV32@@Z  10239fc0
+p2dpc/library_regex.cpp  ?_Make_iter@?$vector@_NV?$allocator@_N@std@@@std@@QAE?AV?$_Vb_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@2@V?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@2@@Z  1023a000
 p2dpc/library_regex.cpp  ?_Next@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  1023a460
 p2dpc/library_regex.cpp  ?_OctalDigits@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_NXZ  1023a490
 p2dpc/library_regex.cpp  ?_Reset@?$basic_regex@DV?$regex_traits@D@std@@@std@@AAEXPAV_Root_node@2@@Z  1023a6d0
