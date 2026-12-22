@@ -21,6 +21,7 @@ p2dpc/library_regex.cpp  ??$insert@PAD@?$vector@DV?$allocator@D@std@@@std@@QAE?A
 p2dpc/points_to_s015.cpp  ??$sprintf_s@$0EA@@@YAHAAY0EA@DPBDZZ  10229470  ltcg /O2
 p2dpc/library_regex.cpp  ??0?$_Regex_traits@D@std@@QAE@XZ  102298a0
 p2dpc/library_regex.cpp  ??0?$_Sequence@D@std@@QAE@I@Z  102298c0
+p2dpc/library_regex.cpp  ??0?$vector@IV?$allocator@_N@std@@@std@@QAE@IABIABV?$allocator@_N@1@@Z  10229d70
 p2dpc/points_to_s015.cpp  ??0AddrOf@PointsToAnalysis@@QAE@XZ  10229e20  ltcg /O2
 p2dpc/cfinfo.cpp  ??0CFInfo@DPCCodeEmitter@@QAE@XZ  10229e30  /O2
 p2dpc/pta_ctor.cpp  ??0PointsToAnalysis@@QAE@PAUtagFUNC@@@Z  1022a040
@@ -106,6 +107,7 @@ p2dpc/library_regex.cpp  ?_Inc@?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@
 p2dpc/library_regex.cpp  ?_Insert@?$_Buf@D@std@@QAEXD@Z  10239c10
 p2dpc/library_regex.cpp  ?_Is_esc@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@ABE_NXZ  10239ef0
 p2dpc/library_regex.cpp  ?_Link_node@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@AAEPAV_Node_base@2@PAV32@@Z  10239fc0
+p2dpc/library_regex.cpp  ?_Next@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  1023a460
 p2dpc/library_regex.cpp  ?_OctalDigits@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_NXZ  1023a490
 p2dpc/library_regex.cpp  ?_Reset@?$basic_regex@DV?$regex_traits@D@std@@@std@@AAEXPAV_Root_node@2@@Z  1023a6d0
 p2dpc/library_regex.cpp  ?_Tidy@?$basic_regex@DV?$regex_traits@D@std@@@std@@AAEXXZ  1023a970
