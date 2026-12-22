@@ -54,16 +54,22 @@ extern const unsigned long RegAttrib[];
 Tuple *__fastcall LurFindInIvHash(Tuple *t, tagBLOCK *block, int action, SR_Action sr);
 int __fastcall LurIsInstrInLoop(tagLOOP *loop, Tuple *t);
 
-// @ 0x1004a240 open 89%
+// @ 0x1004a240 open 92% frame: the original saves ebx and esi after the early tests on the type, so that its
+// first returns pop edi alone; this build saves them at the entry. A profile that keeps those returns unlikely
+// delays the save of ebx but moves the loop's parameter into esi and the flag into immediates. The rest is the
+// original's: the flag (1) in edi and the count in ebx, the size read as 16 bits through no local (a local makes
+// c2 mask in 32 bits), and the tag of the definition through an assume. Before LurFindInIvHash the original
+// stores the induction variable first and sets the arguments after.
 int __fastcall LurIsWideningComparison(tagLOOP *loop, Tuple *t)
 {
     unsigned base = (t->type.bits >> 12) & 0x1f;
     if (!((1 << base) & 0x1e) || base != 1)
         return 0;
-    if ((t->type.bits & 0xfff) != 4)
+    // The size is read as 16 bits, as the original does.
+    if ((*(unsigned short *)&t->type.bits & 0xfff) != 4)
         return 0;
     int count = 0;
-    bool widened = true;
+    int widened = 1;
     for (Tuple *s = t->src; s; s = s->next) {
         if (s->kind == 7)
             continue;
@@ -76,7 +82,9 @@ int __fastcall LurIsWideningComparison(tagLOOP *loop, Tuple *t)
             return 0;
         if ((s->sym->field_0 & 0x1f000) != 0x1000)
             return 0;
-        if ((def->field_14 & 3) == 1)
+        unsigned tag = def->field_14 & 3;
+        __assume(tag <= 3);
+        if ((unsigned char)tag == 1)
             continue;
         Tuple *iv = def->udLink;       // +0x18 of the definition: its induction variable
         if (!LurFindInIvHash(iv, loop->field_10, 0, SR_None) && LurIsInstrInLoop(loop, iv))
@@ -85,6 +93,6 @@ int __fastcall LurIsWideningComparison(tagLOOP *loop, Tuple *t)
             count++;
     }
     if (!count)
-        widened = false;
+        widened = 0;
     return widened;
 }
