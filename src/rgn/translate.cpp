@@ -3,17 +3,14 @@
 tagREGION *RgnFindContainingKind(tagREGION *, REGIONKIND);
 void RgnAddOpOnErrorBefore(Tuple *, tagREGION *);
 
-// @ 0x101b4210 forced 0,1,4,2,5,6,3
+// @ 0x101b4210 open 90% regalloc: the build shifts the flag in eax and folds its mask into the xor update instead of masking edx first
 void RgnTranslateExcept(tagREGION *region)
 {
-    tagREGION *owner = region->parent;
-    region->owner = owner;
-    volatile unsigned *flags = (volatile unsigned *)((char *)region + 0x30);
-    unsigned d = (*(unsigned char *)((char *)region->info + 0x50) >> 1) & 1;
-    *flags ^= ((*flags ^ d) & 1);
+    region->owner = region->parent;
+    region->exceptFlag = region->info->exceptFlag;
     if (!region->partner) {
         tagREGION *filter = 0;
-        for (tagREGIONLIST *p = owner->children; p; p = p->next) {
+        for (tagREGIONLIST *p = region->owner->children; p; p = p->next) {
             filter = p->region;
             if (filter->kind == RK_FILTER)
                 break;

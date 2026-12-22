@@ -63,17 +63,26 @@ tagWVMUNDOINFO *WvmUndoGetUndoInfo(tagSYM *list, Tuple *t)
     return 0;
 }
 
-// @ 0x101f7a50 forced prio _bbits first; prio _a 1; reg _a esi
+// What this function reads of a tagSYM.
+struct OverlapSym {
+    TupleType type;
+    char field_4[0x24];
+    int offset;                 // 0x28: where it lies in the frame
+};
+// Bits 0 to 11 of a type are its size in bytes.
+static __forceinline bool IsMultiByte(TupleType type)
+{
+    return type.BaseType() == 6 || type.BaseType() == 7;
+}
+
+// @ 0x101f7a50 exact
 int WvmIsMBSpecialOverlap(tagSYM *a, tagSYM *b)
 {
-    if (a != b) {
-        unsigned abits = *(unsigned *)a;
-        unsigned bbits = *(unsigned *)b;
-        if ((((abits >> 12) & 0x1f) == 6 || ((abits >> 12) & 0x1f) == 7 ||
-             ((bbits >> 12) & 0x1f) == 6 || ((bbits >> 12) & 0x1f) == 7) &&
-            (abits & 0xfff) == (bbits & 0xfff) &&
-            *(unsigned *)((char *)a + 0x28) == *(unsigned *)((char *)b + 0x28))
-            return 1;
-    }
+    const OverlapSym *x = (const OverlapSym *)a, *y = (const OverlapSym *)b;
+    if (x == y)
+        return 0;
+    TupleType xt = x->type, yt = y->type;
+    if ((IsMultiByte(xt) || IsMultiByte(yt)) && (xt.bits & 0xfff) == (yt.bits & 0xfff) && x->offset == y->offset)
+        return 1;
     return 0;
 }

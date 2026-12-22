@@ -1,10 +1,14 @@
 // Spilling a value from a register into memory.
 #include "regasg.h"
 
+enum { OP_REG = 0x4fb };                                // the opcode of a register operand
+enum { SYM_PHYSREG = 1, SYM_VARIABLE = 3 };
+
 unsigned long __fastcall LoMoveOpcode(TupleType type);
 tagSYM *__fastcall RegGetSubReg(tagSYM *sym, int size, int offset);
 tagSYM *__fastcall SymMakeEquiv(tagSYM *sym, TupleType type, unsigned long size, long offset);
 
+// Tuple kinds 17 and 19, which a reload does not go behind.
 static __forceinline int IsSkipKind(Tuple *t)
 {
     int m = (1 << t->kind) & 0xa0000;
@@ -13,8 +17,11 @@ static __forceinline int IsSkipKind(Tuple *t)
     return m;
 }
 
+// `reg` is needed for something else at `t`: store its value in a temporary in front of `t` and load it again at `where`,
+// the instruction that wants it back or the label of a block (then the load goes to the end of the block before it).
+// `def`: the last definition of the register in front of `t`; `use`: the operand of `where` that reads the same variable.
 // @ 0x101e3e40 forced 0,1,2,3,4,5,6,7,8,9,10,11,12,17,18,19,13,14,15,16,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35; frame align pad; reg _reg$1#1 ebx; reg t627#1 ebx; reg t629#1 ecx; reg _phys$1#1 ecx; reg _phys$1#2 ecx; reg t614 eax
-void __fastcall RegSpill(unsigned long reg, Tuple *t, Tuple *block)
+void __fastcall RegSpill(unsigned long reg, Tuple *t, Tuple *where)
 {
     tagSYM *phys = (tagSYM *)&tls_0.temp[reg];
     Tuple *def = 0;
@@ -32,9 +39,9 @@ void __fastcall RegSpill(unsigned long reg, Tuple *t, Tuple *block)
     TupleType type;
     Tuple *tmp;
     do {
-        if (def && def->sym->field_8 == 3 && def->sym->field_18) {
-            if (block->kind != KIND_BLOCK)
-                use = Tuple::FindSrcSym(block, def->sym);
+        if (def && def->sym->field_8 == SYM_VARIABLE && def->sym->field_18) {
+            if (where->kind != KIND_BLOCK)
+                use = Tuple::FindSrcSym(where, def->sym);
             else
                 use = 0;
             if (use) {
@@ -50,18 +57,18 @@ void __fastcall RegSpill(unsigned long reg, Tuple *t, Tuple *block)
         }
         type = *(TupleType *)phys;
         tmp = Tuple::MakeTmpVar(type);
-        def = use = Tuple::MakeReg(0x4fb, type, def ? def->sym : tmp->sym, phys);
+        def = use = Tuple::MakeReg(OP_REG, type, def ? def->sym : tmp->sym, phys);
     } while (0);
 
     Tuple *spill = Tuple::MakeUnary(LoMoveOpcode(type), type, tmp, def, Tuple::InsertBefore, t);
-    if (use->reg->field_8 != 1) {
+    if (use->reg->field_8 != SYM_PHYSREG) {
         Tuple *src = spill->src;
         src->reg = RegGetSubReg((tagSYM *)&tls_0.temp[reg], ((unsigned short)src->type.bits & 0xfff) * 8, 0);
     }
 
     Tuple *reload;
-    if (use->sym->field_8 == 3 && use->sym->field_18) {
-        reload = Tuple::MakeTmpUnary(LoMoveOpcode(type), type, tmp, Tuple::InsertBefore, block);
+    if (use->sym->field_8 == SYM_VARIABLE && use->sym->field_18) {
+        reload = Tuple::MakeTmpUnary(LoMoveOpcode(type), type, tmp, Tuple::InsertBefore, where);
         reload->dst->reg = tls_0.regmap[reg];
         if (use->sym != def->sym) {
             unsigned short size = (unsigned short)use->type.bits & 0xfff;
@@ -71,13 +78,13 @@ void __fastcall RegSpill(unsigned long reg, Tuple *t, Tuple *block)
             use->sym = reload->dst->sym;
         }
     } else {
-        if (block->kind == KIND_BLOCK) {
-            while (!(block->flags & TUPLE_IS_INSTR) || IsSkipKind(block))
-                block = block->prev;
+        if (where->kind == KIND_BLOCK) {
+            while (!(where->flags & TUPLE_IS_INSTR) || IsSkipKind(where))
+                where = where->prev;
         } else {
-            block = block->prev;
+            where = where->prev;
         }
-        reload = Tuple::MakeUnary(LoMoveOpcode(type), type, use, tmp, Tuple::InsertAfter, block);
+        reload = Tuple::MakeUnary(LoMoveOpcode(type), type, use, tmp, Tuple::InsertAfter, where);
     }
-    reload->line = block->line;
+    reload->line = where->line;
 }

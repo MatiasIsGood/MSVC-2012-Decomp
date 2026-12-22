@@ -1,6 +1,7 @@
-// BaseTypeMap table constructor in lowerw.obj.
+// The table of conversion operations by source and destination base type, in lowerw.obj. Only one object of this type is
+// made, so the whole-program link builds its address and arguments into the constructor.
 // build: ltcg /Ob1
-enum LoCvtOp { LO_CVT_NONE = 0 };
+enum LoCvtOp {};
 
 template <class T> class BaseTypeMap {
 public:
@@ -21,6 +22,7 @@ BaseTypeMap<T>::BaseTypeMap(T a1, T a2, T a3, T a4, T a5, T a6, T a7)
     map[6] = a7;
 }
 
+// One map for each source type, 0 to 6; WvmLoConvert (0x101b0520) looks up the destination type in it.
 extern const BaseTypeMap<LoCvtOp> g_103f9f08, g_103f9f48, g_103f9f88, g_103f9fc8,
                                   g_103fa008, g_103fa048, g_103fa088;
 

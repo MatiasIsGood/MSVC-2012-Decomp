@@ -160,19 +160,23 @@ int SbvIsSubset(tagBV *a, tagBV *b)
     return 1;
 }
 
-// @ 0x1009e8f0 forced 0,1,5,6,10,11,3,4,8,7,2,9; counts entry=1000 bi@1.0=0:0:0 fill; speed off
-void SbvClrBit(tagBV *bv, unsigned long bit)
+// SbvGetNode (0x100d3950, operations.cpp), inlined: the node that holds the bit, or 0.
+static __forceinline tagSBV *GetNode(tagBV *bv, unsigned long bit)
 {
     unsigned long first = bit & ~63UL;
-    tagSBV *node = bv->head;
-    while (node && node->firstBit < first)
-        node = node->next;
-    if (node) {
-        if (node->firstBit != first)
-            return;
-    } else {
-        node = 0;
-    }
+    for (tagSBV *node = bv->head; node; node = node->next)
+        if (node->firstBit >= first) {
+            if (node->firstBit != first)
+                return 0;
+            return node;
+        }
+    return 0;
+}
+
+// @ 0x1009e8f0 forced 0,1,2,9,3,6,7,4,8,5,10; counts entry=1000 bi@1.0=0:0:0 fill; speed off
+void SbvClrBit(tagBV *bv, unsigned long bit)
+{
+    tagSBV *node = GetNode(bv, bit);
     if (node) {
         node->bits &= BIT_clear_masks[bit & 63];
         if (!node->bits)
@@ -180,23 +184,11 @@ void SbvClrBit(tagBV *bv, unsigned long bit)
     }
 }
 
-// @ 0x100d3900 forced 0,1,5,6,12,13,3,4,9,10,11,8,7,2; counts entry=1000 bi@1.0=0:0:0 fill; speed off
+// @ 0x100d3900 forced 0,3,4,1,2,5,6,8,10,11,12,13,9,7
 unsigned char SbvTestBit(tagBV *bv, unsigned long bit)
 {
-    unsigned long first = bit & ~63UL;
-    tagSBV *node = bv->head;
-    unsigned char result = 0;
-    while (node && node->firstBit < first)
-        node = node->next;
-    if (node) {
-        if (node->firstBit != first)
-            return 0;
-    } else {
-        node = 0;
-    }
+    tagSBV *node = GetNode(bv, bit);
     if (!node)
         return 0;
-    if (node->bits & BIT_masks[bit & 63])
-        result = 1;
-    return result;
+    return (node->bits & BIT_masks[bit & 63]) != 0;
 }

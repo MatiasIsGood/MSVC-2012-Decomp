@@ -27,8 +27,6 @@ extern "C" int __fastcall QuerySideEffectHelper(Tuple *, int);
 void __fastcall WvmLowerSrcToTmp(Tuple *, Tuple *);
 extern "C" Tuple *__fastcall WvmMakeInstr(int, void *, void *);
 
-// These are objects whose addresses (not contents) fill the table.
-extern "C" char g_103f9f08, g_103f9f48, g_103f9f88, g_103f9fc8, g_103fa008, g_103fa048, g_103fa088;
 extern "C" int g_103fa10c;
 extern "C" unsigned char g_100056d5[], g_10005545[];
 extern "C" void *g_103f99c4;
@@ -49,8 +47,6 @@ struct FlowNode {
     void *field_20;
 };
 
-// 0x101f2340 BaseTypeMap::BaseTypeMap moved to src/lowerw/basetypemap.cpp.
-
 // @ 0x101f3b50 exact
 void __fastcall WvmLowerSrcsToTmps(Tuple *t)
 {
@@ -62,7 +58,7 @@ void __fastcall WvmLowerSrcsToTmps(Tuple *t)
     case 0x515:
     case 0x516:
     case 0x517:
-    case 0x51d:
+    case 0x51d:                                     // operations with one source
         WvmLowerSrcToTmp(t, t->src);
         break;
     case 0x52c:
@@ -81,7 +77,7 @@ void __fastcall WvmLowerSrcsToTmps(Tuple *t)
     case 0x541:
     case 0x542:
     case 0x543:
-    case 0x544:
+    case 0x544:                                     // with two
         WvmLowerSrcToTmp(t, t->src);
         WvmLowerSrcToTmp(t, t->src->next);
         break;

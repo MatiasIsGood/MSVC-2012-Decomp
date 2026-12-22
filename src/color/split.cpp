@@ -10,9 +10,17 @@ struct tagBV {
 
 class TupleType {
 public:
-    unsigned bits;                                      // 0x00
+    unsigned bits;                                      // 0x00  size in bits 0..11, base type in 12..16
     unsigned BaseType() const { return (bits >> 12) & 0x1f; }
-    static unsigned char __fastcall EquivType(const TupleType &a, const TupleType &b);
+    static bool __fastcall EquivType(const TupleType &a, const TupleType &b);
+};
+
+enum { OPND_REG = 1, TUPLE_SPLIT = 0x1b };
+enum { SYM_GLOBREG = 2 };
+enum { BLOCK_SPLIT = 1, BLOCK_SPLIT_CHANGED = 0x40000 };
+enum GlobregFlags {
+    GLOBREG_SPLIT = 2,
+    GLOBREG_NO_FOLD = 4                                 // while the cheap definitions are looked for
 };
 
 extern const TupleType g_103e7370, g_103e736c, g_103e7368;
@@ -147,8 +155,10 @@ void __fastcall NewLiveRanges(tagSYM *list);
 void __fastcall FlagSplitAppears(tagFUNC *func, tagCOBLOCKLIST *first);
 void __fastcall RewriteSplitGlobregs(tagFUNC *func, tagCOBLOCKLIST *first, tagBV *globregs);
 void __fastcall ColRemoveGlobregFromHashTable(tagSYM *sym, int flag);
-Tuple *__fastcall RegFindInSrcList(tagSYM *sym, Tuple *t);
 
+// What the two functions call, as it is elsewhere in the program (tuple/list_edits.cpp, regasg/lists.cpp). The link sees
+// what these read and write: Remove ignores its second argument, FindPrevInstrBB keeps ecx, and the searches and tests
+// change nothing in memory.
 __declspec(noinline) void __fastcall Tuple::Remove(Tuple *t, int)
 {
     t->prev->next = t->next;
@@ -165,6 +175,19 @@ __declspec(noinline) Tuple *__fastcall Tuple::FindPrevInstrBB(Tuple *t)
             return 0;
     }
     return 0;
+}
+
+__declspec(noinline) Tuple *__fastcall RegFindInSrcList(tagSYM *reg, Tuple *t)
+{
+    for (Tuple *u = t->src; u; u = u->next)
+        if (u->kind == OPND_REG && u->reg == reg)
+            return u;
+    return 0;
+}
+
+__declspec(noinline) bool __fastcall TupleType::EquivType(const TupleType &a, const TupleType &b)
+{
+    return a.bits == b.bits;
 }
 
 static bool CopyOperandType(const TupleType &type)
@@ -185,6 +208,7 @@ __declspec(noinline) int __fastcall MscIsTupCopy(Tuple *t, int)
     case 0x151: case 0x33c:
         if (!CopyOperandType(t->src->type) || !CopyOperandType(t->dst->type))
             return 0;
+        // fall through
     case 0x154: case 0x159: case 0x33e: case 0x342:
         return (t->type.bits & 0xfff) < 16;
     default:
@@ -192,49 +216,55 @@ __declspec(noinline) int __fastcall MscIsTupCopy(Tuple *t, int)
     }
 }
 
+// The accessors check what they are given with an assertion, which a release build compiles as __assume (blocksplits.cpp).
 static __forceinline bool IsReg(Tuple *op)
 {
-    unsigned char k = op->kind;
-    return k == 1 || k == 1;
+    unsigned char kind = op->kind;
+    __assume(kind < 32);
+    return kind == OPND_REG;
 }
 
-static __forceinline tagSYM *PhysOf(tagSYM *sym)
+static __forceinline tagSYM *RegOf(Tuple *op)
 {
-    tagSYM **f = &sym->phys;
-    return *f ? *f : 0;
+    __assume(op->kind == OPND_REG);
+    return op->reg;
 }
 
-static __forceinline Tuple *DefOf(tagSYM *sym)
+static __forceinline int IsRegOrMem(Tuple *op)
 {
-    Tuple **f = &sym->def;
-    return *f ? *f : 0;
+    int mask = (1 << op->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
 }
 
-static __forceinline Tuple *CopyTupleOf(tagSYM *sym)
+static __forceinline tagSYM *SymOf(Tuple *op)
 {
-    Tuple **f = &sym->copyTuple;
-    return *f ? *f : 0;
+    __assume(IsRegOrMem(op));
+    return op->sym;
 }
 
-static __forceinline int FavorSpeed()
+static __forceinline CContext *Context()
 {
-    CContext *ctx = &tls_0.context;
-    __assume(ctx != 0);
-    return ctx->favorSpeed;
+    CContext *context = &tls_0.context;
+    __assume(context != 0);
+    return context;
 }
 
+// The live ranges of the global registers in `split` are computed again, 32 at a time (a bit of the words in each block
+// for each), and every connected piece of them gets a number of its own.
 // @ 0x101b7640 forced reg _next$1 ecx
 void __fastcall ColProcessSplitGlobregs(tagFUNC *func, tagBV *split, int cls)
 {
     tagSYM *head = ColGetGlobreg(SbvNext(split));
-    head->flags &= ~2;
+    head->flags &= ~GLOBREG_SPLIT;
     head->phys = 0;
     head->nextList = 0;
     tagSYM *tail = head;
     for (unsigned long r = SbvNext(0); r != (unsigned long)-1; r = SbvNext(0)) {
         tagSYM *sym = ColGetGlobreg(r);
         sym->phys = 0;
-        sym->flags &= ~2;
+        sym->flags &= ~GLOBREG_SPLIT;
         sym->nextList = 0;
         tail->nextList = sym;
         tail = sym;
@@ -255,20 +285,20 @@ void __fastcall ColProcessSplitGlobregs(tagFUNC *func, tagBV *split, int cls)
                 last->next = node;
                 last = node;
             }
-            b->flags &= ~0x40000U;
+            b->flags &= ~BLOCK_SPLIT_CHANGED;
             SbvMinus(b->liveIn, split);
             SbvMinus(b->liveOut, split);
             node->physIn = b->physIn;
             node->physOut = b->physOut;
-            b->flags |= 1;
+            b->flags |= BLOCK_SPLIT;
         } else {
-            b->flags &= ~1U;
-            if (b->flags & 0x40000) {
-                b->flags &= ~0x40000U;
+            b->flags &= ~BLOCK_SPLIT;
+            if (b->flags & BLOCK_SPLIT_CHANGED) {
+                b->flags &= ~BLOCK_SPLIT_CHANGED;
                 Tuple *next;
                 for (Tuple *t = b->first; t != b->last; t = next) {
                     next = t->next;
-                    if (t->kind == 0x1b) {
+                    if (t->kind == TUPLE_SPLIT) {
                         SbvFree(t->splitSet);
                         t->splitSet = 0;
                         Tuple::Remove(t, 0);
@@ -283,7 +313,7 @@ void __fastcall ColProcessSplitGlobregs(tagFUNC *func, tagBV *split, int cls)
     for (;;) {
         unsigned long mask = 1;
         for (; cur; cur = cur->nextList) {
-            cur->flags |= 2;
+            cur->flags |= GLOBREG_SPLIT;
             cur->bitMask = mask;
             mask += mask;
             if (!mask)
@@ -300,7 +330,7 @@ void __fastcall ColProcessSplitGlobregs(tagFUNC *func, tagBV *split, int cls)
 
         for (; batch != cur; batch = batch->nextList) {
             batch->bitMask = 0;
-            batch->flags &= ~2;
+            batch->flags &= ~GLOBREG_SPLIT;
         }
     }
 
@@ -309,12 +339,12 @@ void __fastcall ColProcessSplitGlobregs(tagFUNC *func, tagBV *split, int cls)
         b->physIn = p->physIn;
         b->physOut = p->physOut;
         SbvMinus(b->touched, split);
-        b->flags &= ~1U;
+        b->flags &= ~BLOCK_SPLIT;
     }
 
     SbvFree(split);
     for (tagSYM *s = head; s; s = s->nextList)
-        s->flags |= 2;
+        s->flags |= GLOBREG_SPLIT;
 
     RewriteSplitGlobregs(func, first, tls_0.context.globregsOfClass[cls]);
 
@@ -325,24 +355,9 @@ void __fastcall ColProcessSplitGlobregs(tagFUNC *func, tagBV *split, int cls)
     } while (head);
 }
 
-static __forceinline int IsSymRef(Tuple *op)
-{
-    int isRef = (1 << op->kind) & 6;
-    if (!isRef)
-        return 0;
-    return isRef;
-}
-
-static __forceinline void SetFlag4(tagSYM *reg)
-{
-    unsigned char f = reg->flags | 4;
-    if (f)
-        reg->flags = f;
-    else
-        reg->flags = f;
-}
-
-// @ 0x101b8c80 open
+// Which values are so cheap to compute that they are computed again at each use: those with one definition, or with
+// several that are the same. The other cases end in an internal error; the 2012 back end does not use this allocator.
+// @ 0x101b8c80 forced 0,1,2,3,4,5,6,7,34,35,9,10,11,12,13,14,15,16,17,8,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,42,43,44,45,46,47,48,52,53,36,37,38,39,41,40,49,50,51,54,55,56,57
 void __fastcall FoldTooCheapDefs(tagFUNC *func, tagBV *)
 {
     for (Tuple *t = (*func->blocks)->first; t; t = t->next) {
@@ -352,51 +367,45 @@ void __fastcall FoldTooCheapDefs(tagFUNC *func, tagBV *)
             if (!IsReg(u))
                 continue;
             tagSYM *reg = u->reg;
-            if (reg->kind != 2 || (reg->flags & 4))
+            if (reg->kind != SYM_GLOBREG || (reg->flags & GLOBREG_NO_FOLD))
                 continue;
             if (u->flags2 & 0x80) {
                 if (reg->def)
                     assert(g_1001b2f0, 0x1fb);
-                reg->flags |= 4;
-            } else if (MscIsTupCopy(t, 0) && IsReg(t->dst) && !t->dst->next && !t->src->next &&
-                       reg->def && FavorSpeed() && RegFindInSrcList(t->dst->reg, reg->def)) {
+                reg->flags |= GLOBREG_NO_FOLD;
+            } else if (MscIsTupCopy(t, 0) && IsReg(t->dst) && !t->dst->next && !t->src->next && reg->def &&
+                       Context()->favorSpeed && RegFindInSrcList(t->dst->reg, reg->def)) {
                 reg->copyTuple = t;
             } else {
-                SetFlag4(reg);
+                reg->flags |= GLOBREG_NO_FOLD;
             }
         }
         for (Tuple *u = t->dst; u; u = u->next) {
-            if (!IsReg(u))
+            if (!IsReg(u) || RegOf(u)->kind != SYM_GLOBREG)
                 continue;
-            tagSYM *reg = u->reg;
-            if (reg->kind != 2)
-                continue;
-            if (!reg->def) {
+            if (!RegOf(u)->def) {
                 Tuple *prev = Tuple::FindPrevInstrBB(t);
-                if (!MscIsTupCopy(t, 0) ||
-                    !IsSymRef(t->src) ||
-                    !CopyTupleOf(t->src->sym) ||
-                    CopyTupleOf(t->src->sym) != prev) {
-                    u->reg->def = t;
-                }
+                if (!MscIsTupCopy(t, 0) || !IsRegOrMem(t->src) || !SymOf(t->src)->copyTuple ||
+                    SymOf(t->src)->copyTuple != prev)
+                    RegOf(u)->def = t;
                 assert(g_1001b2f0, 0x1f2);
-            } else if (!(reg->flags & 4)) {
-                if (DefOf(reg)->opcode != t->opcode || Tuple::CmpInstrs(DefOf(reg), t))
-                    u->reg->flags |= 4;
             }
+            if (!(RegOf(u)->flags & GLOBREG_NO_FOLD) &&
+                (RegOf(u)->def->opcode != t->opcode || Tuple::CmpInstrs(RegOf(u)->def, t)))
+                RegOf(u)->flags |= GLOBREG_NO_FOLD;
         }
     }
 
     for (int i = 0; i < 0x400; i++) {
-        for (tagSYM *s = tls_0.context.globregs[i]; s; ) {
-            tagSYM *next = s->classNext;
-            if (!(s->flags & 4) && s->copyTuple) {
-                tagBLOCK *b = s->lastBlock;
-                if (SbvTestBit(b->liveOut, s->regno))
-                    s->copyTuple = b->last;
+        tagSYM *next;
+        for (tagSYM *s = tls_0.context.globregs[i]; s; s = next) {
+            next = s->classNext;
+            if (!(s->flags & GLOBREG_NO_FOLD) && s->copyTuple) {
+                tagBLOCK *block = s->lastBlock;
+                if (SbvTestBit(block->liveOut, s->regno))
+                    s->copyTuple = block->last;
                 assert(g_1001b2f0, 0x203);
             }
-            s = next;
         }
     }
 
@@ -404,7 +413,7 @@ void __fastcall FoldTooCheapDefs(tagFUNC *func, tagBV *)
         for (tagSYM *s = tls_0.context.globregs[i]; s; s = s->classNext) {
             s->copyTuple = 0;
             s->def = 0;
-            s->flags &= ~4;
+            s->flags &= ~GLOBREG_NO_FOLD;
         }
     }
 }

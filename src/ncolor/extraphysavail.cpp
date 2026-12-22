@@ -20,7 +20,7 @@ struct tagNCOLTUPNUMLIST {
 
 struct tagNCOLTUPRGN {
     tagNCOLTUPRGN *next;                            // 0x0
-    int field_4;
+    int field_4;                                    // 0x4
     unsigned start;                                 // 0x8
     unsigned end;                                   // 0xc
 };
@@ -43,6 +43,7 @@ tagNCOLTUPRGN *NColFindFirstOverlappingAvailRegion(tagSYM *, unsigned, unsigned)
 int NColCanMakeAvail(unsigned, unsigned, tagSYM *);
 tagNCOLPHYSREGAVAILS *NColAddToAvails(unsigned, unsigned, tagSYM *, tagNCOLPHYSREGAVAILS *);
 
+// ncolormd.obj's NColMdIsCopyInstr (0x10069170, copy.cpp), which the original has inlined.
 static __forceinline int IsCopyInstr(Tuple *t)
 {
     switch ((unsigned)t->opcode) {

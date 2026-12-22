@@ -1,47 +1,25 @@
 // Return-instruction lowering in lowerw.obj.
-// build: ltcg
 class TupleType {
 public:
     unsigned bits;
-    TupleType() {}
     TupleType(const TupleType &other) : bits(other.bits) {}
 };
-
 class Tuple {
 public:
-    typedef void (__fastcall *InsertFn)(Tuple *, Tuple *);
+    typedef void (__fastcall *Insert)(Tuple *, Tuple *);
     static void InsertBefore(Tuple *, Tuple *);
-    static void InsertAfter(Tuple *, Tuple *);
-    static Tuple *MakeReturn(unsigned long, TupleType, Tuple *, Tuple *, InsertFn, Tuple *);
+    static Tuple *MakeReturn(unsigned long, TupleType, Tuple *, Tuple *, Insert, Tuple *);
 };
-
-extern volatile int g_ret_sink;
-__declspec(noinline) Tuple *Tuple::MakeReturn(unsigned long op, TupleType type, Tuple *, Tuple *src,
-                                              InsertFn insert, Tuple *where)
-{
-    g_ret_sink = (int)(op + type.bits + (unsigned)src + (unsigned)where);
-    if (insert)
-        insert(where, src);
-    return src;
-}
-
-// Keep src and insert non-constant across callers in the linked unit.
-Tuple *WvmMakeReturnOtherCaller(unsigned long op, TupleType type, Tuple *src, Tuple *where)
-{
-    return Tuple::MakeReturn(op, type, 0, src, Tuple::InsertAfter, where);
-}
-
-struct LowerTlsBlock {
-    char pad[8];
-    char body[0x12430];
-    Tuple *tail;
+struct LowerTls {
+    char field_8[0x12430];
+    Tuple *tail;                // the instruction new ones are inserted before
 };
-__declspec(thread) LowerTlsBlock lower_tls;
+extern __declspec(thread) LowerTls tls_8;
 
-// @ 0x10181960 exact
+// @ 0x10181960 forced conv ?MakeReturn@Tuple@@SIPAV1@KVTupleType@@PAV1@1P6IX11@Z1@Z dead=2
 void __fastcall WvmMakeReturn(unsigned long opcode, TupleType type)
 {
-    char *state = lower_tls.body;
-    __assume(state != 0);
-    Tuple::MakeReturn(opcode, type, 0, 0, Tuple::InsertBefore, *(Tuple **)(state + 0x12430));
+    LowerTls *state = &tls_8;
+    __assume(state != 0); // Materialize the state pointer at TLS offset 8.
+    Tuple::MakeReturn(opcode, type, 0, 0, Tuple::InsertBefore, state->tail);
 }

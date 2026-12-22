@@ -1,32 +1,35 @@
-// Prints associated source lines for a given line number.
-// Whole-program link preserves ecx across LiGetPrevLine.
+// Prints the source lines that belong to a line of the listing.
 // build: ltcg
-
-// The standalone LTCG link places this part of the thread block at +0x30.
-struct ListAssocTls {
-    char pad_30[0x987c - 0x30];
-    void *lineHead;             // 0x987c
-    void *lineCur;              // 0x9880
+struct SourceLine {
+    unsigned long line;
+    SourceLine *next;
 };
-extern __declspec(thread) ListAssocTls tls_30;
+struct ThreadState {
+    char field_0[0x987c];
+    SourceLine *firstLine;      // the listed lines in ascending order
+    SourceLine *curLine;        // where the last lookup stopped
+};
+__declspec(thread) ThreadState tls_0;
 
-unsigned long __fastcall LiGetPrevLine(unsigned long line);
-void __fastcall LiPrintRangeSrcLines(unsigned long first, unsigned long last);
+void LiPrintRangeSrcLines(unsigned long, unsigned long);
 
-extern unsigned long g_prev_line_ret;
-extern volatile unsigned long g_prev_line_cmp;
-
-__declspec(noinline) unsigned long __fastcall LiGetPrevLine(unsigned long line)
+// The listed line before `line`: 0x101ce850, still open in prevline.cpp. This does the same as the original with other
+// instructions. What the caller below needs from it is that it leaves ecx alone, as the original does; the restart
+// written with ?: does here, with an if it does not.
+__declspec(noinline) unsigned long LiGetPrevLine(unsigned long line)
 {
-    if (g_prev_line_cmp == line)
-        return g_prev_line_ret - 1;
-    return g_prev_line_ret;
+    if (tls_0.firstLine->line == line)
+        return tls_0.firstLine->line - 1;
+    // Start over when the last stop does not lie before the line.
+    tls_0.curLine = tls_0.curLine->line >= line ? tls_0.firstLine : tls_0.curLine;
+    while (tls_0.curLine->next->line < line)
+        tls_0.curLine = tls_0.curLine->next;
+    return tls_0.curLine->line;
 }
 
 // @ 0x101ceee0 forced frame align pad
-void __fastcall LiPrintAssocSrcLines(unsigned long line)
+void LiPrintAssocSrcLines(unsigned long line)
 {
-    if (!tls_30.lineCur) return;
-    if (!tls_30.lineHead) return;
-    LiPrintRangeSrcLines(LiGetPrevLine(line) + 1, line);
+    if (tls_0.curLine && tls_0.firstLine)
+        LiPrintRangeSrcLines(LiGetPrevLine(line) + 1, line);
 }

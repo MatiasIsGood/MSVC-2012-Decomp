@@ -14,12 +14,19 @@ void CgiMMIntrinFMA3Reorder(Tuple *instr)
     MscMoveFMA3Src3(instr, 0);
 }
 
-// @ 0x10248d80 forced reg t esi
+// An integer constant (kind 7).
+struct IntConstTuple {
+    char field_0[0x28];
+    __int64 value;
+};
+
+// Adding the constant 1 is passed on as an increment, without an amount.
+// @ 0x10248d80 forced reg amount esi
 Tuple *CgiAddGS(Tuple *instr, Tuple **args)
 {
-    Tuple *t = args[1];
-    Tuple *val = (t->kind == 7 && t->field_28 == 1 && t->field_2c == 0) ? 0 : t;
-    return CgiIncAddGS(instr, args[0], val, t->type);
+    Tuple *amount = args[1];
+    Tuple *add = amount->kind == 7 && ((IntConstTuple *)amount)->value == 1 ? 0 : amount;
+    return CgiIncAddGS(instr, args[0], add, amount->type);
 }
 
 // @ 0x1024a2e0 exact

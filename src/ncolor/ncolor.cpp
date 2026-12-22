@@ -6,6 +6,11 @@ struct tagFLOWGRAPH;
 struct tagNCOLLIFETIME;
 struct tagBLOCK;
 
+struct tagNCOLTUPNUMLIST {
+    tagNCOLTUPNUMLIST *next;                        // 0x0
+    unsigned position;                              // 0x4
+};
+
 struct tagFUNC {
     char field_0[8];
     tagFLOWGRAPH *reach;                            // 0x8
@@ -51,7 +56,7 @@ struct ThreadState {
     char pad_0[0xda24];
     unsigned field_da24;                            // 0xda24
     char pad_da28[0xdcbc - 0xda28];
-    unsigned field_dcbc;                            // 0xdcbc
+    unsigned line;                                  // 0xdcbc
     char pad_dcc0[0xdcf4 - 0xdcc0];
     int optimizing;                                 // 0xdcf4
     char pad_dcf8[0xdd08 - 0xdcf8];
@@ -93,7 +98,6 @@ struct ThreadState {
     unsigned field_1196c;                           // 0x1196c
 };
 __declspec(thread) ThreadState tls_0;
-extern SymBlock *g_symBlocks;
 
 char *getmem(unsigned pool, unsigned size);
 void freemem(tagMEMPOOL pool);
@@ -121,14 +125,23 @@ void NColAdjustTransferSpills(tagFUNC *);
 void NColRemovePlaceholders(tagFUNC *);
 void NColDetectDuplicateSpills(tagFUNC *);
 
-// Stand-in for zerosym.cpp's NColZeroSymScratch: the original uses eax and ecx only, so the whole-program link keeps
-// zero in edx across the call.
+// The body of zerosym.cpp (0x10179100, built for speed there too), so that the link knows that it leaves edx alone:
+// NColor keeps its zero there over the call.
+#pragma optimize("t", on)
 __declspec(noinline) void NColZeroSymScratch(void)
 {
-    for (SymBlock *b = g_symBlocks; b; b = b->next)
-        for (Symbol *s = b->symbols; (char *)s < b->end; s = (Symbol *)((char *)s + sizeof(Symbol)))
+    for (SymBlock *b = tls_0.symTable->blocks; b; b = b->next) {
+        for (Symbol *s = b->symbols; (char *)s < b->end; s = (Symbol *)((char *)s + sizeof(Symbol))) {
+            if (s->kind == 0x10)
+                continue;
             s->field_38 = 0;
+            s->field_3c = 0;
+            s->field_40 = 0;
+            s->field_44 = 0;
+        }
+    }
 }
+#pragma optimize("", on)
 
 // @ 0x10066390 forced 0,5,6,11,14,15,19,20,21,22,24,27,16,17,18,12,13,25,26/1,2,3,4,7,8,9,10,23; shrinkwrap off
 void NColor(tagFUNC *func)
@@ -193,7 +206,7 @@ void NColor(tagFUNC *func)
         NColProcessCandidate(*p);
 
     NColPostspill();
-    tls_0.field_dcbc = 0;
+    tls_0.line = 0;
     NColInsertPhysregSpills(func);
 
     for (tagNCOLLIFETIME **p = ordered; *p; ++p)
@@ -211,9 +224,17 @@ void NColor(tagFUNC *func)
     LgFreeReachInfoGraph(func->reach);
 }
 
-// Follows NColor in .text so that NColor's hot piece ends before .text$zy in the single-file LTCG link.
-void NColSeparateColdSection(SymBlock *b)
+// walks.cpp's body (0x100c7ee0). Some function has to follow NColor, one that it does not refer to:
+// tools/lib/linked.py ends a linked function where the next one starts, and would take NColor's cold piece for a part of
+// the main one.
+tagNCOLTUPNUMLIST *NColReverseTupNumList(tagNCOLTUPNUMLIST *list)
 {
-    if (b)
-        b->end = 0;
+    tagNCOLTUPNUMLIST *prev = 0;
+    while (list) {
+        tagNCOLTUPNUMLIST *next = list->next;
+        list->next = prev;
+        prev = list;
+        list = next;
+    }
+    return prev;
 }

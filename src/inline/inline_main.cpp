@@ -89,7 +89,7 @@ struct tagINL_WARNING;
 struct ThreadState {
     char pad_0[0xdcb8];
     int field_dcb8;                                 // 0xdcb8
-    int field_dcbc;                                 // 0xdcbc
+    unsigned line;                                  // 0xdcbc
     char pad_dcc0[0xdcf4 - 0xdcc0];
     int optimizing;                                 // 0xdcf4
     char pad_dcf8[0xdd30 - 0xdcf8];
@@ -200,6 +200,6 @@ void Inline(tagFUNC *func)
         }
     }
 
-    tls_0.field_dcbc = 0;
+    tls_0.line = 0;
     tls_0.field_108c0 = 0;
 }

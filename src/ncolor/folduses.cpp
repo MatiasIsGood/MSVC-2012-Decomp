@@ -4,16 +4,16 @@
 #pragma intrinsic(memset)
 #include "tuple.h"
 
-struct SymHome {
-    char pad_0[0x38];
-    unsigned candidate;                             // 0x38
-    int field_3c;
-    unsigned field_40;                              // 0x40
-};
-
 struct tagSYM {
     char pad_0[0xc];
-    SymHome *home;                                  // 0xc
+    tagSYM *root;                                   // 0xc: the symbol whose storage this one is a part of
+    char pad_10[0x14];
+    int size;                                       // 0x24
+    int offset;                                     // 0x28
+    char pad_2c[0xc];
+    unsigned candidate;                             // 0x38: index of its lifetime
+    int field_3c;
+    unsigned references;                            // 0x40
 };
 
 struct tagBV {
@@ -74,7 +74,7 @@ __declspec(thread) ThreadState tls_0;
 static __forceinline Tuple *TupleAt(unsigned position)
 {
     AllocatorState *state = &tls_0.state8;
-    __assume(state != 0);
+    __assume(state != 0);                           // keeps the original's `add eax, 8`
     return state->tuples[position];
 }
 
@@ -88,17 +88,21 @@ unsigned NColUniqueReachingDef(tagNCOLLIFETIME *, tagNCOLLOAD *, unsigned *);
 int NColMdNoFoldBenefit(Tuple *, Tuple *, tagSYM *, unsigned char);
 int NColLoadCanBeRecalcd(tagNCOLLIFETIME *, tagNCOLLOAD *, unsigned);
 void NColFoldAppearOnList(Tuple *, Tuple *, tagSYM *, Tuple *);
-void NColRemoveFromTupList(tagNCOLTUPNUMLIST **, unsigned);
 void NColUpdateRegionFirstAppear(tagNCOLREGION *, unsigned);
 void NColInsertUse(tagNCOLLIFETIME *, unsigned);
 
-// Stand-ins for callees whose bodies leave edx (sym / pos) untouched across the call under /LTCG.
+// The bodies of tuple/finddstsym.cpp (0x10069360) and walks.cpp (0x1009adf0): the link sees that neither writes edx,
+// and NColTryFoldUses keeps the symbol, then the position, there over the calls.
 __declspec(noinline) Tuple *Tuple::FindDstSym(Tuple *t, tagSYM *sym)
 {
-    for (Tuple *d = t->dst; d; d = d->next)
-        if (d->kind == KIND_REG && d->sym == sym)
-            return d;
-    return 0;
+    Tuple *leaf;
+    for (leaf = t->dst; leaf; leaf = leaf->next)
+        if ((1 << leaf->kind) & 6) {
+            tagSYM *s = leaf->sym;
+            if (s->root == sym->root && (s == sym || (s->offset < sym->size + sym->offset && sym->offset < s->size + s->offset)))
+                break;
+        }
+    return leaf;
 }
 
 __declspec(noinline) void NColRemoveFromTupList(tagNCOLTUPNUMLIST **pptnl, unsigned num)
@@ -163,10 +167,10 @@ int __fastcall NColTryFoldUses(tagNCOLREGION *region, tagNCOLLIFETIME *life)
 
         for (Tuple *src = defTuple->src; src; src = src->next) {
             unsigned char kind = src->kind;
-            if (kind == 1)
-                NColInsertUse(&tls_0.state8.candidates[src->sym->home->candidate], pos);
+            if (kind == KIND_REG)
+                NColInsertUse(&tls_0.state8.candidates[src->sym->root->candidate], pos);
             else if (kind == 2)
-                ++src->sym->home->field_40;
+                ++src->sym->root->references;
         }
     }
 

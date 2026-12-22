@@ -54,21 +54,22 @@ void FESYMMAP::SetIsLocalWpaNoConst(tagSYMBOL *sym, int set)
 }
 
 // @ 0x101e07e0 forced reg t174 ecx
-int FESYMMAP::TransferEntry(tagSYMBOL *sym, unsigned long flags)
+int FESYMMAP::TransferEntry(tagSYMBOL *sym, unsigned long hash)
 {
-    unsigned oldh = sym->hash & 0x3ff;
-    unsigned newh = flags & 0x3ff;
-    bool moved = oldh != newh;
-    int result = 0;
-    MapEntry *entry = GetEntry(sym, false, moved);
+    unsigned from = sym->hash & 0x3ff;
+    unsigned to = hash & 0x3ff;
+    bool moves = from != to;
+    int found = 0;
+    // GetEntry unlinks the entry from its bucket when the last argument is true.
+    MapEntry *entry = GetEntry(sym, false, moves);
     if (entry) {
-        if (moved) {
-            entry->next = buckets[newh];
-            buckets[newh] = entry;
+        if (moves) {
+            entry->next = buckets[to];
+            buckets[to] = entry;
         }
-        result = 1;
+        found = 1;
     }
-    return result;
+    return found;
 }
 
 // @ 0x101e0830 exact
