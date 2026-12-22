@@ -27,7 +27,7 @@ extern "C" int __cdecl OurAtExit(ExitFunction fn)
     __assume(0);
 }
 
-// @ 0x100fb520 open 76% other: the SEH filter is emitted inline rather than at sub_1029a43e and the callback uses a memory call
+// @ 0x100fb520 forced 0,1,2,6,7/3,4,5
 int DoAtExitFuncs()
 {
     int failed = 0;
