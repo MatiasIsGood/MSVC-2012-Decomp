@@ -3,6 +3,7 @@ color/tupletype.cpp  ??0TupleType@@QAE@ABV0@@Z  101b6a40
 color/globregs.cpp  ?AddPref@@YIXPAUtagSYM@@0@Z  101b6a50
 color/misc.cpp  ?BetterToDefer@@YIHPAUtagSYM@@@Z  101b6aa0
 color/misc.cpp  ?BlockIsPred@@YIHPAUtagBLOCK@@0@Z  101b6ab0
+color/blocksplits.cpp  ?BlockSplits@@YIXPAUtagBLOCK@@PAUtagSYM@@PAUtagBV@@@Z  101b6ad0
 color/liveranges.cpp  ?CanRecalc@@YIHPAVTuple@@@Z  101b70b0
 color/pools.cpp  ?ColFreeDefLists@@YIXPAUtagDEFLIST@@@Z  101b7430
 color/misc.cpp  ?ColGetInstrBlock@@YIPAUtagBLOCK@@PAVTuple@@@Z  101b74a0

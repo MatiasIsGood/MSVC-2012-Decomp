@@ -20,6 +20,7 @@ cgintrin/combine.cpp  ?CgiMMReplicateConstantArg@@YIHPAVTuple@@0VTupleType@@0@Z 
 cgintrin/packing.cpp  ?CgiInsertInstrAvailableForPacking@@YIHH@Z  101b3760  0,1,2,3,5,13,14,15,4,17,6,7,16/8,9,10,11,12; speed off
 cgintrin/packing.cpp  ?CgiRequireScalarStoresForPacking@@YIHH@Z  101b40e0  0,1,5,6/2,3,4; speed off
 cgintrin/barriers.cpp  ?CgiReadWriteBarrier@@YIPAVTuple@@PAV1@@Z  101b4470  0,3,4/1,2; frame align pad
+cgintrin/simple.cpp  ?CgiAddGS@@YIPAVTuple@@PAV1@PAPAV1@@Z  10248d80  reg amount esi
 cgintrin/slwpcb.cpp  ?CgiExpandSLWPCB@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024a040  reg _result$1 ebx
 cgintrin/geteflags.cpp  ?CgiGetEflags@@YIPAVTuple@@PAV1@@Z  1024a9f0  reg _fn$1 ecx
 cgintrin/simple.cpp  ?CgiMMIntrinFMA3Reorder@@YIXPAVTuple@@@Z  1024c3b0  frame align pad

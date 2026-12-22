@@ -8,11 +8,13 @@ lowerw/sig.cpp  ?WvmSigIsET@@YIHPAUtagCORSIG@@W4CorElementType@@@Z  101b0ee0
 lowerw/label.cpp  ?WvmLoMoveOpcode@@YIXPAUtagFUNC@@PAVTuple@@@Z  101b1680
 lowerw/fdescr.cpp  ?WvmFuncDescrType@@YIGXZ  101b1e40
 lowerw/compare.cpp  ?WvmLoCompare@@YIXPAUtagFUNC@@PAVTuple@@@Z  101b1e60
+lowerw/basetypemap.cpp  ??0?$BaseTypeMap@PBV?$BaseTypeMap@W4LoCvtOp@@@@@@QAE@PBV?$BaseTypeMap@W4LoCvtOp@@@@000000@Z  101f2340  ltcg /Ob1
 lowerw/corsig_next.cpp  ?WvmCorsigGetNextElement@@YIPAEPAE@Z  101f2bd0  ltcg /Ob1
 lowerw/remaining2_t123.cpp  ?WvmCorsigsAreSame@@YIHPAUtagCORSIG@@0@Z  101f2c10
 lowerw/wvm.cpp  ?WvmGetNativeIntSig@@YIPAUtagCORSIG@@H@Z  101f3100
 lowerw/cbranch.cpp  ?WvmLoCorrectCBranch@@YIXPAVTuple@@@Z  101f3220
 lowerw/ovconvert.cpp  ?WvmLoOvConvert@@YIXPAVTuple@@@Z  101f33f0  ltcg
 lowerw/vaIntrin.cpp  ?WvmLoVaIntrinConvertName@@YIPAUtagSYMBOL@@PAU1@@Z  101f39c0
+lowerw/remaining.cpp  ?WvmLowerSrcsToTmps@@YIXPAVTuple@@@Z  101f3b50
 lowerw/switch.cpp  ?WvmLowerSwitches@@YIXPAUtagFUNC@@@Z  101f3bd0
 lowerw/smallmb.cpp  ?WvmTypeIsSmallMbEquivBase@@YIEVTupleType@@PAUtagSYM@@@Z  101f4280

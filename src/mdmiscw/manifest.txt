@@ -9,6 +9,7 @@ mdmiscw/hash.cpp  ?WvmHashLookupToken@@YIPAUtagSYMBOL@@K@Z  101f7810
 mdmiscw/hash.cpp  ?WvmHashStoreToken@@YIXKPAUtagSYMBOL@@@Z  101f7850
 mdmiscw/loops.cpp  ?WvmHideAddressOfHandleTypes@@YIXPAVTuple@@@Z  101f78e0
 mdmiscw/wvmisknownpublicmember.cpp  ?WvmIsKnownPublicMember@@YIHPAUtagCILMETASCOPE@@II@Z  101f79b0  /Oi
+mdmiscw/lifetimes.cpp  ?WvmIsMBSpecialOverlap@@YIHPAUtagSYM@@0@Z  101f7a50
 mdmiscw/overlay.cpp  ?WvmOverlayLocals@@YIPAUtagWVMOVERLAY@@PAUtagFUNC@@PAUtagSYM@@@Z  101f7df0
 mdmiscw/args.cpp  ?WvmParamIsDirectSubstCandidate@@YIHPAUtagSYMBOL@@H@Z  101f7f30
 mdmiscw/wvm.cpp  ?WvmRPComputeLocalLiveness@@YIXPAUtagFUNC@@PAUtagBLK_REGPRES_DATA@@@Z  101f80a0

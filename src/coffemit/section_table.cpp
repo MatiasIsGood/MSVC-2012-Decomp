@@ -32,14 +32,14 @@ long CoffCreateSection(char *name, unsigned long flags, int)
     return index;
 }
 
-// @ 0x100f69f0 open regalloc: the original accumulates the offset in eax and adds the object start directly from memory
+// @ 0x100f69f0 exact
 void CoffSetSectionTableSize(unsigned short)
 {
     if (!g_103e6fc4) {
-        g_103e6fc4 = g_103e6fe0->limit;
+        long start = g_103e6fc0;
         unsigned headerSize = ECoff.value ? 56 : 20;
-        long offset = headerSize + 40 * g_103e6fc4;
-        if (fseek(g_103e6fa8, g_103e6fc0 + offset, SEEK_SET))
+        g_103e6fc4 = g_103e6fe0->limit;
+        if (fseek(g_103e6fa8, 40 * g_103e6fc4 + headerSize + start, SEEK_SET))
             fatal(0x25, "");
     }
 }

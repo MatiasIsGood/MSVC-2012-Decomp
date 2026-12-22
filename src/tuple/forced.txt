@@ -147,6 +147,7 @@ tuple/branch_nodes.cpp  ?CopyCondSetterList@Tuple@@SIPAV1@PAV1@@Z  1019dcd0  0,2
 tuple/label_flow.cpp  ?RemoveNBRefLabel@Tuple@@SIXPAV1@@Z  1019f0f0  0,1,2,5,3/4
 tuple/def_lookup.cpp  ?FindDefSym@Tuple@@SIPAV1@PAV1@PAUtagSYM@@PAPAV1@@Z  1019f830  0,1,2,3,4,5,9,6,8,10,7
 tuple/backward_search.cpp  ?FindPrevLineOffset@Tuple@@SIKPAV1@@Z  101a21f0  0,1,2,4,5,14,13,6,7,8,9,11,12,15,16,10,3
+tuple/replacesrcvolatile.cpp  ?ReplaceSrcVolatile@Tuple@@SIPAV1@PAV1@0H0H@Z  101a24d0  0,1,2,5,3,4
 tuple/addvolatilepas.cpp  ?AddVolatilePAS@Tuple@@SIXPAV1@HP6IPAV1@0I@Z@Z  101a2530  0,2,3,1
 tuple/navigation.cpp  ?FindPrevInstrEBB@Tuple@@SIPAV1@PAV1@@Z  101a4440  0,4,1,2,6,3,5
 tuple/cmpival.cpp  ?CmpIval@Tuple@@SIHPAV1@_J@Z  101a4970  0,1,2,9,4,5,6,8,7,3
@@ -159,3 +160,4 @@ tuple/ranges.cpp  ?FindNextLoweredInstr@Tuple@@SIPAV1@PAV1@@Z  101b2d90  0,4,5,1
 tuple/operands.cpp  ?QueryDefsLeaf@Tuple@@SIEPAV1@0@Z  101b3df0  0,3,4,1,5,2,6,7
 tuple/append.cpp  ?AppendTmpregDst@Tuple@@SIXPAV1@0@Z  101e7320  frame align pad
 tuple/makers.cpp  ?MakeTextConst@Tuple@@SIPAV1@PAD@Z  101e77b0  frame align pad
+tuple/intrinsic_makers.cpp  ?MakeTmpIntrinsic@Tuple@@SIPAV1@GVTupleType@@PAV1@11P6IX11@Z1@Z  101e7800  frame align pad

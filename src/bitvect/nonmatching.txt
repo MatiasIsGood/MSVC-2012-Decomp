@@ -3,7 +3,6 @@
 10055410  open  82% schedule: the two old halves spill before the mask loads and the epilogue uses two stack words
 10055a30  open  82% regalloc: the indexed TLS address spills and the fast return shares the epilogue
 10084510  open  91% schedule: index reset follows both word stores; the low half is loaded before its zero test.
-100d3900  open  regalloc: the original keeps bit in edi and uses edx for both a missing node and the boolean result
 100d62c0  open  77% regalloc: pool base and end pointer lifetimes differ across getmem and the trailing unlink loop
 100d6470  open  87% regalloc: different registers for the insertion link and the three inlined node allocations
 100d68b0  open  88% regalloc: block order and TLS addressing differ across the node and suffix release paths
