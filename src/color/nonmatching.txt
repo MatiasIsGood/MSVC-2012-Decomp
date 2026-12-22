@@ -1,15 +1,12 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10197a70  layout  -
-101b6ad0  open  other: two bit-vector set differences feed a block walk with several symbol-type conditional branches and split-point creation; source shape not yet found
 101b6cd0  open  92% regalloc: the compiler keeps the result in edi instead of a fifth local and merges repeated symbol-kind loads
 101b6f70  open  92% regalloc: constant 0xfff hoisted into edi over the definition chain walk
-101b7640  open  other: builds a chain of split globalregs with per-instruction gen/kill recomputation and liveness updates; source shape not yet found
 101b7860  open  93% regalloc: sym stays in edi across the split walk. The original reloads it from the frame and drops arguments 2 and 4 of ReplaceDstVolatile
 101b82a0  open  other: corrects dead bits by walking defs and clearing masks across the function; source shape not yet found
 101b8620  open  other: builds gen/kill sets by walking instructions and propagating globalreg masks; source shape not yet found
 101b8890  open  other: hard last-use flagging not reconstructed.
-101b8990  open  other: flags split appearances across a function's blocks with nested bit-vector walks; source shape not yet found
-101b8c80  open  other: two symbol walks and a scan of a thread-local table of 0x400 entries, with assert paths and conditional clearing of copy properties; source shape not yet found
+101b8990  open  94% regalloc: the instructions agree, but t and the operand have each other's register and live and ended each other's slot; with those forced, one reload of block and the store of t stand elsewhere, and the block order
 101b9240  open  95% frame: 0x40 instead of 0x44, with different spills for uses and definitions
 101b9970  open  92% frame: 0x24 instead of 0x1c, with extra spills during the adjacent group searches
 101b9d50  open  94% regalloc: symbol in esi instead of ebx, and the split-exit check keeps the previous tuple in ecx

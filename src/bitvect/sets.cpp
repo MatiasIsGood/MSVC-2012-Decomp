@@ -160,31 +160,23 @@ int SbvIsSubset(tagBV *a, tagBV *b)
     return 1;
 }
 
-// Inlined SbvGetNode from operations.cpp.
-static __forceinline tagSBV *FindChunk(tagBV *bv, unsigned long bit)
+// SbvGetNode (0x100d3950, operations.cpp), inlined: the node that holds the bit, or 0.
+static __forceinline tagSBV *GetNode(tagBV *bv, unsigned long bit)
 {
     unsigned long first = bit & ~63UL;
-    tagSBV *node = bv->head;
-    while (node && node->firstBit < first)
-        node = node->next;
-    if (node && node->firstBit != first)
-        return 0;
-    return node;
+    for (tagSBV *node = bv->head; node; node = node->next)
+        if (node->firstBit >= first) {
+            if (node->firstBit != first)
+                return 0;
+            return node;
+        }
+    return 0;
 }
 
-// @ 0x1009e8f0 forced 0,1,5,6,10,11,3,4,8,7,2,9; counts entry=1000 bi@1.0=0:0:0 fill; speed off
+// @ 0x1009e8f0 forced 0,1,2,9,3,6,7,4,8,5,10; counts entry=1000 bi@1.0=0:0:0 fill; speed off
 void SbvClrBit(tagBV *bv, unsigned long bit)
 {
-    unsigned long first = bit & ~63UL;
-    tagSBV *node = bv->head;
-    while (node && node->firstBit < first)
-        node = node->next;
-    if (node) {
-        if (node->firstBit != first)
-            return;
-    } else {
-        node = 0;
-    }
+    tagSBV *node = GetNode(bv, bit);
     if (node) {
         node->bits &= BIT_clear_masks[bit & 63];
         if (!node->bits)
@@ -192,10 +184,10 @@ void SbvClrBit(tagBV *bv, unsigned long bit)
     }
 }
 
-// @ 0x100d3900 open regalloc: the original keeps bit in edi and uses edx for both a missing node and the boolean result
+// @ 0x100d3900 forced 0,3,4,1,2,5,6,8,10,11,12,13,9,7
 unsigned char SbvTestBit(tagBV *bv, unsigned long bit)
 {
-    tagSBV *node = FindChunk(bv, bit);
+    tagSBV *node = GetNode(bv, bit);
     if (!node)
         return 0;
     return (node->bits & BIT_masks[bit & 63]) != 0;

@@ -154,14 +154,15 @@ Tuple *Tuple::MakeTmpIntrinsic(unsigned short n, TupleType type, Tuple *a, Tuple
     return MakeTmpIntrinsic(0x553, type, a, b, 0, 0, n, InsertBefore, where);
 }
 
-// The three-source caller (0x101e7800) keeps c live in the general builder.
+// The three-source overload. It keeps c live in the general builder.
+// @ 0x101e7800 forced frame align pad
 Tuple *Tuple::MakeTmpIntrinsic(unsigned short n, TupleType type, Tuple *a, Tuple *b, Tuple *c, Insert, Tuple *where)
 {
     return MakeTmpIntrinsic(0x553, type, a, b, c, 0, n, InsertBefore, where);
 }
 
 // Keep the other call shapes visible to the whole-program link. LoMBAssign
-// (0x10046289) supplies all four sources, and the TLS read inserts after.
+// (0x10045f80) supplies all four sources, and the TLS read inserts after.
 Tuple *MakeBlockAssignmentIntrinsic(TupleType type, Tuple *dest, Tuple *a, Tuple *b, Tuple *c,
                                     Tuple *d, Tuple *where)
 {

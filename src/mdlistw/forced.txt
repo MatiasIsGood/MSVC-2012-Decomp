@@ -1,3 +1,4 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 mdlistw/undname.cpp  ?LiMdWvmUndnameComment@@YIEPAUtagSYMBOL@@E@Z  101f4300  frame align pad
+mdlistw/types.cpp  ?WvmMdGetType2@@YIPADVTupleType@@J@Z  101f4810  shrinkwrap off
 mdlistw/public.cpp  ?WvmMdPrintPublicEntry@@YIXPAUtagSYMBOL@@@Z  101f5a90  frame align pad

@@ -6,6 +6,8 @@ __declspec(dllimport) long __stdcall RegQueryValueExW(unsigned, const unsigned s
 __declspec(dllimport) long __stdcall RegCloseKey(unsigned);
 }
 
+const unsigned HKEY_CURRENT_USER = 0x80000001, KEY_READ = 0x20019, REG_DWORD = 4;
+
 extern int g_103fba44;                  // the error-reporting mode switch
 extern unsigned short g_1003d3c0[];     // the registry key for the opt-in
 extern unsigned short g_1003d418[];     // the opt-in value name
@@ -26,20 +28,21 @@ bool __fastcall ErrorReportingDisabled()
     }
 }
 
-// @ 0x10223ba0 open schedule: the original materialises the DWORD size and saves edi at different points in the block
+// Windows Vista and later report by themselves; before it, a value in the user's registry has to say so.
+// @ 0x10223ba0 exact
 bool __fastcall ErrorReportingCheckOptIn()
 {
     unsigned char major = (unsigned char)GetVersion();
     if (major >= 6)
         return true;
-    unsigned size = 4;
-    unsigned hkey;
-    if (RegOpenKeyExW(0x80000001, g_1003d3c0, 0, 0x20019, &hkey) != 0)
-        return false;
-    unsigned type, value;
-    long r = RegQueryValueExW(hkey, g_1003d418, 0, &type, (unsigned char *)&value, &size);
-    RegCloseKey(hkey);
-    if (r != 0 || type != 4 || size != 4)
-        return false;
-    return value == 1;
+    unsigned key;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, g_1003d3c0, 0, KEY_READ, &key) == 0) {
+        unsigned size = 4;
+        unsigned type, value;
+        long error = RegQueryValueExW(key, g_1003d418, 0, &type, (unsigned char *)&value, &size);
+        RegCloseKey(key);
+        if (error == 0 && type == REG_DWORD && size == 4)
+            return value == 1;
+    }
+    return false;
 }
