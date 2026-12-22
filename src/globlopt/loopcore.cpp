@@ -2,6 +2,9 @@
 // variables in place. The offsets and the order of calls are read off the
 // disassembly of 17.00.61030.
 #include "loptint.h"
+#include "accessors.h"
+
+CHECKED_READ(field_1c)
 
 // @ 0x1015bed0 open schedule: same calls and bit vectors; the compiled build rotates the two SbvNextEx loops differently and orders the trailing Free/CalcTerm/ScratchTerm blocks unlike the original
 void LoptTerm(tagLOOP *)
@@ -44,7 +47,7 @@ void LoptTerm(tagLOOP *)
     tls_dde0 = 0;
 }
 
-// @ 0x1015edb0 open schedule: the build hoists the GoptOptimizeBlock call and merges the two inner overload tests; the original keeps a redundant loop-boundary comparison on each path
+// @ 0x1015edb0 open 82% schedule: the build hoists the GoptOptimizeBlock call and merges the two inner overload tests; the original keeps a redundant loop-boundary comparison on each path
 void LoptEliminateInductionVariables(tagLOOP *loop, tagFUNC *func)
 {
     if (*(int *)tls_dd8c == 0) {
@@ -60,7 +63,7 @@ void LoptEliminateInductionVariables(tagLOOP *loop, tagFUNC *func)
     while (block && block != last->field_0) {
         GoptOptimizeBlock(block);
         Tuple *end = block->field_20;
-        Tuple *t = block->field_1c ? block->field_1c->next : 0;
+        Tuple *t = Read_field_1c(block) ? Read_field_1c(block)->next : 0;
         while (t && t != end) {
             unsigned long op = (unsigned long)t->opcode - 0x52d;
             if (op <= 1) {

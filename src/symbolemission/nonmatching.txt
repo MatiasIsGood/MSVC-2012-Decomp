@@ -1,4 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10064930  open  97% frame: esi and edi are saved after the empty-list test, and the back edge repeats the entry spill
 100f4340  open  65% schedule: layout 0,2,3,4,1 leaves register saves after the BGI branch and the module reload before the id store
-10121a10  open  62% frame: LiListSymbols becomes a tail jump without the ebp frame; the second flag uses a memory test rather than a shift and mask
+10121a10  open  80% frame: LiListSymbols becomes a tail jump without the ebp frame; the second flag uses a memory test rather than a shift and mask

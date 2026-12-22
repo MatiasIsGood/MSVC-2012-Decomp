@@ -28,7 +28,7 @@ static __forceinline bool InLoop(tagHOTZONE *zone, tagBLOCK *b)
     return StartsLoop(zone->first) && zone->first->loop == b->loop;
 }
 
-// @ 0x101a0470 open 97% regalloc: the parent walk uses eax instead of esi. The original moves its parent step and loop exit to the cold tail
+// @ 0x101a0470 forced 0,1,2,4,6,7,8,10,11,12,13,14,3,5,9; reg t270 edx; reg t271 edx
 tagHOTZONE *NColLeaveLoopZone(tagHOTZONE *zone, tagBLOCK *block)
 {
     tagHOTZONE *outer = zone;

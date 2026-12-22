@@ -1,5 +1,8 @@
 // Add the read and write effects of restricted pointers at a call.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(call)
 
 struct tagSSRTREE;
 class BottomUpInformation {
@@ -58,7 +61,7 @@ int WpaTupIsNoAliasCall(Tuple *);
 int SsrTreeFindSymInTree(tagSSRTREE *, tagSYMBOL *);
 unsigned IndirPasAux(tagSYM *, tagBV *, unsigned, tagBLOCK *, int *);
 
-// @ 0x100cf330 open 84% regalloc: the two read/write decisions and the PAS index share different registers
+// @ 0x100cf330 open 87% regalloc: the two read/write decisions and the PAS index share different registers
 void ItfAddRestrictUserVarDerefSideEffect(Tuple *call, tagBV *bv, unsigned arg, tagBLOCK *block)
 {
     int writes = 1, reads = 1;
@@ -73,11 +76,11 @@ void ItfAddRestrictUserVarDerefSideEffect(Tuple *call, tagBV *bv, unsigned arg, 
 
     if (CGnodes.value && !tls_0.field_dd00 && callee && callee != tls_0.current &&
         callee->kind == 4 && (callee->flags & 0x8000)) {
-        if (callee->call->info.get_ipNoUnknownRefs())
-            globals = callee->call->info.get_ipRefdGlobs();
-        if (callee->call->info.get_ipNoGlobalStateMods())
+        if (Read_call(callee)->info.get_ipNoUnknownRefs())
+            globals = Read_call(callee)->info.get_ipRefdGlobs();
+        if (Read_call(callee)->info.get_ipNoGlobalStateMods())
             writes = 0;
-        if (callee->call->info.get_ipNoGlobalStateRefs())
+        if (Read_call(callee)->info.get_ipNoGlobalStateRefs())
             reads = 0;
     } else if (WpaTupIsNoAliasCall(call)) {
         return;

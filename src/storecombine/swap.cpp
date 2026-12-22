@@ -1,4 +1,9 @@
 // storecombine.obj: swapping a store's src2 with its src1's definition.
+#include "accessors.h"
+
+CHECKED_READ(kind)
+CHECKED_READ(byte8)
+CHECKED_READ(type)
 
 extern const long long Opcode_dope[];                  // ?Opcode_dope@@3QB_JB
 extern const unsigned char RegAttrib[];                // ?RegAttrib@@3QBKB
@@ -53,7 +58,7 @@ int MscIsMisAligned(Tuple *t, int);
 unsigned LoMoveOpcode(TupleType);
 unsigned MapOpcode(unsigned);
 
-// @ 0x10220330 open regalloc: the original keeps ebx=1 across the early checks and reserves a 0x14-byte frame; the build materialises the 1 at the mask test and reserves 0x10
+// @ 0x10220330 open 86% regalloc: the original keeps ebx=1 across the early checks and reserves a 0x14-byte frame; the build materialises the 1 at the mask test and reserves 0x10
 int PpSsaCanSwapSrc2WithSrc1Def(Tuple *t, int perform)
 {
     Tuple *src1;
@@ -70,14 +75,14 @@ int PpSsaCanSwapSrc2WithSrc1Def(Tuple *t, int perform)
     src1 = t->src;
     src2 = src1->next;
     info = src1->info;
-    kind = src1->kind;
-    if (kind != one || !info || info->byte8 != one)
+    kind = Read_kind(src1);
+    if (kind != one || !info || Read_byte8(info) != one)
         return 0;
 
-    if (!((one << src1->kind) & 6)) {
-        if (!((one << src1->kind) & 0x60))
+    if (!((one << Read_kind(src1)) & 6)) {
+        if (!((one << Read_kind(src1)) & 0x60))
             return 0;
-        if (kind != one || !info || info->byte8 != one)
+        if (kind != one || !info || Read_byte8(info) != one)
             return 0;
     }
     if (RegAttrib[info->reg * 4] & 4)
@@ -114,16 +119,16 @@ int PpSsaCanSwapSrc2WithSrc1Def(Tuple *t, int perform)
     SsaAddAllUses(t);
 
     Tuple *moved = def->src;
-    if (moved->kind == one && moved->info && moved->info->byte8 == one)
+    if (Read_kind(moved) == one && moved->info && moved->info->byte8 == one)
         return 1;
 
-    unsigned short low = (unsigned short)moved->type.bits;
+    unsigned short low = (unsigned short)Read_type(moved).bits;
     unsigned newop;
     if ((low & 0xfff) >= 0x10) {
         int mis = MscIsMisAligned(moved, low & 0xfff);
         newop = (mis ? 0x22 : 0) + 0x13d;
     } else {
-        newop = LoMoveOpcode(moved->type);
+        newop = LoMoveOpcode(Read_type(moved));
     }
     def->opcode = MapOpcode(newop);
     return 1;

@@ -1,4 +1,8 @@
 // build: ltcg /Ob1
+#include "accessors.h"
+
+CHECKED_READ(high)
+
 struct s_realt {
     double value;
     short field_8, precision;
@@ -53,13 +57,13 @@ unsigned char WpaEqualCondition(tagWPARANGEDESC *range, Tuple *low, Tuple *high,
     return 0;
 }
 
-// @ 0x1019cf70 open 86% inline: the specialized comparison drops the mask argument and ends the flag check with sete.
+// @ 0x1019cf70 open 88% inline: the specialized comparison drops the mask argument and ends the flag check with sete.
 unsigned char WpaEqualConditionConst(tagWPARANGEDESC *range, tagWPACONSTINFO low, tagWPACONSTINFO high, unsigned char flags)
 {
     if (range->low.kind == 1)
-        return range->low.integer == low.integer && range->high.integer == high.integer && range->flags == flags;
+        return range->low.integer == low.integer && Read_high(range).integer == high.integer && range->flags == flags;
     if (range->low.kind == 2) {
-        if (!_FMcompare(1, range->low.real, low.real) || !_FMcompare(1, range->high.real, high.real))
+        if (!_FMcompare(1, range->low.real, low.real) || !_FMcompare(1, Read_high(range).real, high.real))
             return 0;
         return range->flags == flags;
     }

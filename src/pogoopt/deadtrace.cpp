@@ -2,6 +2,10 @@
 // Deciding whether a dead trace goes to the cold section (pogoopt.obj). The whole-program build is what lets the
 // calls to csize leave ecx as it is: csize reads only the tuple.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(kind)
+CHECKED_READ(flags)
 
 struct tagBLOCK;
 
@@ -117,7 +121,7 @@ __declspec(noinline) int Tuple::HasBranchLabel(Tuple *t)
 // branches into it save by staying short (3 for a jmp, 4 for a jcc, within 128 bytes; 4 for a case of a table
 // switch), minus 5 when the live block before it falls into it. Separated when that is over 10 bytes, or when
 // nothing live refers to it; a trace holding a switch is always separated.
-// @ 0x10215e90 open 96% other: 46 lines differ, all from the constant 0: the original keeps no zero in a register (`and [ebp-0x14], 0`, `xor ebx, ebx`, `cmp [x+0x3c], 0`, `movzx / test ax, ax` on the offsets), this build gets two zero candidates from NColor (edx from the entry, edi in the label loop), and the registers and the return-tail loop's rotation follow. No c2force line reaches a 17.00 constant candidate (`spill imm0` is not reached, `spill` of the temps and `speed` change nothing, prio does not help) and constregs has no 17.00 x86 events. Writing nextBlock as if / else, the walk with `continue`, the label test through t->src and five spellings of the case-offset test change nothing
+// @ 0x10215e90 open 98% other: 46 lines differ, all from the constant 0: the original keeps no zero in a register (`and [ebp-0x14], 0`, `xor ebx, ebx`, `cmp [x+0x3c], 0`, `movzx / test ax, ax` on the offsets), this build gets two zero candidates from NColor (edx from the entry, edi in the label loop), and the registers and the return-tail loop's rotation follow. No c2force line reaches a 17.00 constant candidate (`spill imm0` is not reached, `spill` of the temps and `speed` change nothing, prio does not help) and constregs has no 17.00 x86 events. Writing nextBlock as if / else, the walk with `continue`, the label test through t->src and five spellings of the case-offset test change nothing
 __declspec(noinline) int __fastcall PogoOptShouldSeparateDeadTrace(tagFUNC *func, tagTRACE *trace, unsigned deadStart)
 {
     int sawLiveRef = 0;
@@ -127,11 +131,11 @@ __declspec(noinline) int __fastcall PogoOptShouldSeparateDeadTrace(tagFUNC *func
         tagBLOCK *nextBlock = n->next ? n->next->block : 0;
         Tuple *t = b->first->next;
         while (t != b->last) {
-            unsigned char k = t->kind;
+            unsigned char k = Read_kind(t);
             if (k == TK_LABEL) {
                 for (LABELREF *r = (LABELREF *)t->src; r; r = r->next) {
                     Tuple *br = r->branch;
-                    if (br->kind == TK_BRANCH) {
+                    if (Read_kind(br) == TK_BRANCH) {
                         unsigned short off = SepOffset(br);
                         if (off) {
                             int d = (int)(deadStart - off);
@@ -144,7 +148,7 @@ __declspec(noinline) int __fastcall PogoOptShouldSeparateDeadTrace(tagFUNC *func
                                 total -= 4;
                             sawLiveRef = 1;
                         }
-                    } else if (br->kind == TK_CASE) {
+                    } else if (Read_kind(br) == TK_CASE) {
                         Tuple *sw = (Tuple *)br->block;
                         if (SepOffset(sw)) {
                             if (sw->field_50 & 1)
@@ -153,10 +157,10 @@ __declspec(noinline) int __fastcall PogoOptShouldSeparateDeadTrace(tagFUNC *func
                         }
                     }
                 }
-            } else if (t->flags & 1) {
+            } else if (Read_flags(t) & 1) {
                 if (k == TK_SWITCH)
                     return 1;
-                if (k == TK_BRANCH && !(t->flags & 8) && Tuple::HasBranchLabel(t)) {
+                if (k == TK_BRANCH && !(Read_flags(t) & 8) && Tuple::HasBranchLabel(t)) {
                     Tuple *target = ((LABELSYM *)t->src->sym)->label;
                     int sz;
                     if (SepOffset(target)) {
@@ -167,22 +171,22 @@ __declspec(noinline) int __fastcall PogoOptShouldSeparateDeadTrace(tagFUNC *func
                             sz = d < 0x80 ? 2 : 5;
                         else
                             sz = d < 0x80 ? 2 : 6;
-                        if (t->kind == TK_BRANCH && IsUncondBranch(t)) {
+                        if (Read_kind(t) == TK_BRANCH && IsUncondBranch(t)) {
                             int run = 0;
                             Tuple *p = target;
                             for (;;) {
                                 p = p->next;
-                                if (p->kind == TK_BLOCK)
+                                if (Read_kind(p) == TK_BLOCK)
                                     break;
-                                if (p->kind != TK_PRAGMA) {
-                                    if (!(p->flags & 1))
+                                if (Read_kind(p) != TK_PRAGMA) {
+                                    if (!(Read_flags(p) & 1))
                                         break;
                                     run += csize(func, p);
-                                    if (p->kind == TK_RETURN)
+                                    if (Read_kind(p) == TK_RETURN)
                                         break;
                                 }
                             }
-                            if (p->kind == TK_RETURN)
+                            if (Read_kind(p) == TK_RETURN)
                                 sz = run;
                         }
                         total += sz;
@@ -204,7 +208,7 @@ __declspec(noinline) int __fastcall PogoOptShouldSeparateDeadTrace(tagFUNC *func
     tagBLOCK *first = trace->blocks->block;
     if (first->prev->count != 0) {
         Tuple *p = Tuple::FindPrevInstr(first->first);
-        if (!(p->flags & 1) || Tuple::HasFallThrough(p))
+        if (!(Read_flags(p) & 1) || Tuple::HasFallThrough(p))
             total -= 5;
     }
     return total > 10;

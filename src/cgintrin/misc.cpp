@@ -1,5 +1,8 @@
 // More intrinsic expansions: control-register access, segment limits, and masks.
 #include "fleet/decls_s032.h"
+#include "accessors.h"
+
+CHECKED_READ(field_22)
 
 extern unsigned g_103fa5bc, g_103fa5d8, g_103fa5dc, g_103fa5e4;
 extern __declspec(thread) int tls_dcf4;
@@ -53,10 +56,10 @@ Tuple *CgiSegmentLimit(Tuple *instr, Tuple **args)
     return t;
 }
 
-// @ 0x102499e0 open other: the compiler computes the constant with sete/and instead of sbb/neg
+// @ 0x102499e0 open 71% other: the compiler computes the constant with sete/and instead of sbb/neg
 Tuple *CgiDebugBreak(Tuple *instr)
 {
-    int x = (instr->field_22 == 0x21f) ? 0 : -1;
+    int x = (Read_field_22(instr) == 0x21f) ? 0 : -1;
     x = ((x & 0x29) + 3);
     Tuple *c = MakeIntConst(*(TupleType *)&g_103fa5c4, x);
     Tuple *t = MakeUnaryNoDst(0xfa, *(TupleType *)&g_103fa5c4, c, InsertBefore, instr);
@@ -64,10 +67,10 @@ Tuple *CgiDebugBreak(Tuple *instr)
     return t;
 }
 
-// @ 0x1024e2f0 open other: the compiler computes the register number with sbb/neg instead of a branch
+// @ 0x1024e2f0 open 70% other: the compiler computes the register number with sbb/neg instead of a branch
 Tuple *CgiReadFSGSBase(Tuple *instr)
 {
-    int reg = (instr->field_22 < 0x919) ? 0x470 : 0x46f;
+    int reg = (Read_field_22(instr) < 0x919) ? 0x470 : 0x46f;
     Tuple *old = instr->dst;
     if (old == 0)
         return instr->next;

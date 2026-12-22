@@ -19,7 +19,7 @@ extern __declspec(thread) State tls_0;
 tagSYM *MscGetCorrespondingXMMRegister(tagSYM *, int);
 void NColSpillAllocatedReg(tagSYM *);
 
-// @ 0x1006cfa0 open 79% frame: the original aligns esp and pushes ecx, and uses esi for the symbol offset and edi for the cost offset
+// @ 0x1006cfa0 forced 0,1,10,11,2,3,4,5,6,8,9,7; frame align on; reg _limit$1 ecx; reg t244 edi
 void NColPostspill()
 {
     for (unsigned i = 1; i < 364; ++i) {

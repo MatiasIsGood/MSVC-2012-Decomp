@@ -1,4 +1,8 @@
 // Lowers _BitScanForward / _BitScanReverse intrinsics into UTC tuples.
+#include "accessors.h"
+
+CHECKED_READ(sym)
+
 struct tagSYM;
 
 class TupleType {
@@ -49,7 +53,7 @@ extern __declspec(thread) char *tls_113f4;
 extern __declspec(thread) int tls_dcf4;
 extern int FWvmSafe;
 
-// @ 0x10249400 open 82% regalloc: whole body (648B vs 635B); every call, flag, offset, and SymExtractOpcode lookup matches; only ebx/esi/edi register choices and TLS add edx,8 struct offset differ
+// @ 0x10249400 open 86% regalloc: whole body (648B vs 635B); every call, flag, offset, and SymExtractOpcode lookup matches; only ebx/esi/edi register choices and TLS add edx,8 struct offset differ
 Tuple *__fastcall CgiBitScan(Tuple *instr, TupleType type, unsigned long op, Tuple **args)
 {
     int hasDst = (instr->dst && instr->dst->kind != 0xb) ? 1 : 0;
@@ -58,7 +62,7 @@ Tuple *__fastcall CgiBitScan(Tuple *instr, TupleType type, unsigned long op, Tup
     Tuple *cc;
     if (hasDst) {
         cc = Tuple::MakeTmpReg(g_103fa608);
-        cc->sym->value = res;
+        Read_sym(cc)->value = res;
         cc->reg = (tagSYM *)(tls_113f4 + 0x89e4);
         Tuple::AppendDst(res, cc);
     }
@@ -72,7 +76,7 @@ Tuple *__fastcall CgiBitScan(Tuple *instr, TupleType type, unsigned long op, Tup
             0x13b,
             ty,
             Tuple::MakeSym(SymExtractOpcode[sym->kind_8], ty, s1),
-            Tuple::MakeReg(0x4fb, ty, SymMakeEquiv(tmp->sym, ty, ty.bits & 0xfff, 0), 0),
+            Tuple::MakeReg(0x4fb, ty, SymMakeEquiv(Read_sym(tmp), ty, ty.bits & 0xfff, 0), 0),
             InsertBefore,
             instr);
     } else {
@@ -83,7 +87,7 @@ Tuple *__fastcall CgiBitScan(Tuple *instr, TupleType type, unsigned long op, Tup
             0x13b,
             g_103fa5e4,
             Tuple::MakeIndir(0x4fe, g_103fa5e4, 0, 0, addr, 0, pas, 0xff),
-            Tuple::MakeReg(0x4fb, g_103fa5e4, SymMakeEquiv(tmp->sym, g_103fa5e4, 4, 0), 0),
+            Tuple::MakeReg(0x4fb, g_103fa5e4, SymMakeEquiv(Read_sym(tmp), g_103fa5e4, 4, 0), 0),
             InsertBefore,
             instr);
     }

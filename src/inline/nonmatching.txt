@@ -4,10 +4,10 @@
 10084790  open  layout: whole body present; the build keeps the candidate list in different registers and orders the two TLS tests differently
 10094e80  open  schedule: the frame, shifts and bit tests match; the original interleaves the two BaseType computations and keeps the low-bit compare out of line with a different mask idiom
 10095a00  open  layout: profiled cold blocks and the base-block scan do not match byte-exactly
-100b8a10  open  regalloc: the original keeps the tree root in esi and the walk cursor in ebx; the build swaps them
+100b8a10  open  88% regalloc: the original keeps the tree root in esi and the walk cursor in ebx; the build swaps them
 100b8d10  open  regalloc: whole body present; the build recomputes the src list head where the original keeps it in a spilled slot
 100b99e0  open  87% regalloc: the original keeps the instruction in esi, each leaf in edx and the leaf that
-100ba640  open  layout: the profiled cold blocks reorder the flag propagation tail and the frame differs
+100ba640  open  97% layout: the profiled cold blocks reorder the flag propagation tail and the frame differs
 100baf10  open  layout: the original walks the actual arguments and the source list together, with the rare
 100bb0d0  open  regalloc: whole body present; the build holds the walkers in esi/edi in the opposite order
 100bb710  open  layout: the profiled rare blocks are moved to the cold area; the reference walk and kind tests do not match byte-exactly
@@ -17,18 +17,18 @@
 100fa420  open  layout: whole body present; the warning path is in the original's cold area
 10100f60  open  other: the recursive scope walk and the comparison helper do not match byte-exactly
 10109450  open  regalloc: the original keeps the tuple in esi and the node in edi; the build swaps them
-10109c00  open  76% layout: the profile put the pogo loop (not rotated) and the result-compare part in the cold piece and inlined WpaWpaParamIsConst at the other site (inline forces); here the loop stays hot and rotated, so sav is spilled (frame 0x42c with the forces); the original's nargs % 2 is a signed division by a 2 kept in a stack slot, which no /O or speed setting gives
+10109c00  open  78% layout: the profile put the pogo loop (not rotated) and the result-compare part in the cold piece and inlined WpaWpaParamIsConst at the other site (inline forces); here the loop stays hot and rotated, so sav is spilled (frame 0x42c with the forces); the original's nargs % 2 is a signed division by a 2 kept in a stack slot, which no /O or speed setting gives
 1010af20  open  regalloc: the original keeps the node in ecx and the TLS base in edx; the build swaps them
 1010bc30  open  layout: 301 bytes of rare blocks were moved away; the decision chain does not match byte-exactly
 101369b0  open  regalloc: whole body present; the build evaluates the 64-bit thresholds in a different order
 1018e810  open  layout: the profiled cold blocks and the TLS current-scope swap do not match byte-exactly
-10192070  open  90% regalloc: c2 keeps the callee, the argument and the loop tuple in other registers and slots (same frame); the profile block order and cold piece are not reproduced
+10192070  open  94% regalloc: c2 keeps the callee, the argument and the loop tuple in other registers and slots (same frame); the profile block order and cold piece are not reproduced
 10192620  open  other: the tree-kill tests and the early-out flag checks do not match byte-exactly
 10193b00  open  layout: whole body present; the TLS-dependent compare and the tree-walk fallback live in cold blocks
 10196350  open  78% regalloc: with padding and sym in EDI the flag test still uses EDX instead of EAX.
-10197c30  open  regalloc: the original keeps the call tuple in esi, the forwarded tuple in ebx and the input in
-10197df0  open  layout: whole body present; the range-overlap and source-list probes live in the original's cold area
-101a2de0  open  layout: whole body present; the profiled cold blocks that build the two children are placed away from the main loop
+10197c30  open  81% regalloc: the original keeps the call tuple in esi, the forwarded tuple in ebx and the input in
+10197df0  open  65% layout: whole body present; the range-overlap and source-list probes live in the original's cold area
+101a2de0  open  58% layout: whole body present; the profiled cold blocks that build the two children are placed away from the main loop
 101a9bf0  open  regalloc: the original keeps s in edx across the call and moves m to esi; this build saves both in esi/edi, and also computes the field_394 test as a boolean expression
 101c9b50  open  regalloc: the build keeps the import list in esi and the depth flag in edi; the original does the reverse
 101c9c90  open  other: not attempted; 282-byte function with many helpers

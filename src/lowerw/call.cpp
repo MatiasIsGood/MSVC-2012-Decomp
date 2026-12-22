@@ -1,5 +1,8 @@
 // Lowering of a call tuple. Every branch of the original has a path here.
 #include "fleet/lowerw_s007.h"
+#include "accessors.h"
+
+CHECKED_READ(kind)
 
 struct tagFUNC {
     void *sym;
@@ -51,7 +54,7 @@ extern "C" int tls_index;
 
 static ExtTuple *ext(Tuple *t) { return (ExtTuple *)t; }
 
-// @ 0x100eb2a0 open frame: the original homes ECX and several locals in an EBP frame and passes a four-word argument
+// @ 0x100eb2a0 open 52% frame: the original homes ECX and several locals in an EBP frame and passes a four-word argument
 // block to WvmMakeCall; plain source builds the block in a different register order.
 void __fastcall WvmLoCall(tagFUNC *func, Tuple *t)
 {
@@ -64,10 +67,10 @@ void __fastcall WvmLoCall(tagFUNC *func, Tuple *t)
     int byref = 0;
     ExtTuple *argv = 0;
 
-    if (src->kind == 4) {
+    if (Read_kind(src) == 4) {
         ExtTuple *sym = (ExtTuple *)src->field_24;
         ExtTuple *desc = sym ? (ExtTuple *)sym->prev : 0;
-        if (desc && (int)desc->kind >= 0 && (int)desc->kind <= 5) {
+        if (desc && (int)Read_kind(desc) >= 0 && (int)Read_kind(desc) <= 5) {
             byref = 1;
             if (!(x->field_41 & 8))
                 opcode = 0x61b + ((x->field_41 & 4) ? 2 : 0);
@@ -80,10 +83,10 @@ void __fastcall WvmLoCall(tagFUNC *func, Tuple *t)
         }
     }
 
-    if (src->kind == 4) {
+    if (Read_kind(src) == 4) {
         ExtTuple *sym = (ExtTuple *)src->field_24;
         ExtTuple *desc = sym ? (ExtTuple *)sym->prev : 0;
-        if (desc && (int)desc->kind >= 0 && (int)desc->kind <= 5) {
+        if (desc && (int)Read_kind(desc) >= 0 && (int)Read_kind(desc) <= 5) {
             argv = (ExtTuple *)x->field_3c;
             if (!argv) {
                 argv = (ExtTuple *)getmem(0, 0x10);
@@ -97,7 +100,7 @@ void __fastcall WvmLoCall(tagFUNC *func, Tuple *t)
     ExtTuple *arg = (ExtTuple *)(unsigned)src->field_24;
     if (arg && arg->prev) {
         ExtTuple *use = (ExtTuple *)arg->prev;
-        if (use->kind == 0x12 && use->field_48 == 0x553) {
+        if (Read_kind(use) == 0x12 && use->field_48 == 0x553) {
             // cold: a CIL call leaf forces an indirect call through the descriptor symbol
             void *sym = SymMakeUserVar((void *)src->field_24);
             void *args[1];

@@ -1,6 +1,10 @@
 // build: /O2
 // Availability relative to the first requested tuple. Both endpoints are included.
 #include <string.h>
+#include "accessors.h"
+
+CHECKED_READ(next)
+
 #pragma intrinsic(memset)
 
 struct tagSYM;
@@ -35,7 +39,7 @@ static __forceinline void setRange(tagBV *bv, unsigned first, unsigned last)
     }
 }
 
-// @ 0x100c8ef0 open 88% regalloc: the original keeps the range in edi and its start in ecx. The build uses esi for the range and saves edi after the null check.
+// @ 0x100c8ef0 open 90% regalloc: the original keeps the range in edi and its start in ecx. The build uses esi for the range and saves edi after the null check.
 void NColGetPhysregAvail(tagBV *avail, tagSYM *reg, unsigned first, unsigned last)
 {
     FbvZeroAll(avail);
@@ -50,6 +54,6 @@ void NColGetPhysregAvail(tagBV *avail, tagSYM *reg, unsigned first, unsigned las
             unsigned hi = last < r->end ? last : r->end;
             setRange(avail, lo - first, hi - first);
         }
-        r = r->next;
+        r = Read_next(r);
     } while (r);
 }

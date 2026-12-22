@@ -1,5 +1,8 @@
 // Replacing a call's result by the expression it forwards.
 #include "inlcommon.h"
+#include "accessors.h"
+
+CHECKED_READ(type)
 
 extern unsigned __fastcall iltype(TupleType t);
 extern tagSYMBOL *__fastcall newname(unsigned t, unsigned n);
@@ -7,7 +10,7 @@ extern Tuple *__fastcall MakeUserVar(tagSYMBOL *s);
 extern TupleType Flqnan;
 void __fastcall InsertAfter(Tuple *where, Tuple *t);
 
-// @ 0x10197c30 open regalloc: the original keeps the call tuple in esi, the forwarded tuple in ebx and the input in
+// @ 0x10197c30 open 81% regalloc: the original keeps the call tuple in esi, the forwarded tuple in ebx and the input in
 // edi; the build assigns those to esi, edi and ebx. The substitute/cold block placement differs as well.
 tagSYM *__fastcall UseCallDst(Tuple *a, Tuple **out, Tuple *c, tagTUPLELIST **marks)
 {
@@ -25,7 +28,7 @@ tagSYM *__fastcall UseCallDst(Tuple *a, Tuple **out, Tuple *c, tagTUPLELIST **ma
     Tuple *q = found->dst;
     if (q->kind != 2)
         return 0;
-    if (!TupleType::EquivType(dst->type, found->type))
+    if (!TupleType::EquivType(Read_type(dst), Read_type(found)))
         return 0;
     tagSYM *qs = (tagSYM *)q->field_24;
     unsigned char k = *(unsigned char *)((char *)qs + 8);

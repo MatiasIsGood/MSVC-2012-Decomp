@@ -1,5 +1,10 @@
 // Trying to replace a multi-byte copy propagation by an equivalent-symbol store.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(kind)
+CHECKED_READ(flags)
+CHECKED_READ(field_28)
 
 struct tagBV;
 struct tagSYM {
@@ -20,7 +25,7 @@ Tuple *__fastcall UnlinkDst(Tuple *t, Tuple *dst);
 void __fastcall ReplaceDstMemOpt(Tuple *t, Tuple *dst, Tuple *value);
 void __fastcall Remove(Tuple *t);
 
-// @ 0x101b41a0 open other: a 415-byte profile-driven function with two BV liveness passes and a cold area; not reduced to source
+// @ 0x101b41a0 open 59% other: a 415-byte profile-driven function with two BV liveness passes and a cold area; not reduced to source
 int __fastcall WvmTryMBCopyProp(Tuple *t, tagBV *bv, int flag)
 {
     (void)flag;
@@ -31,14 +36,14 @@ int __fastcall WvmTryMBCopyProp(Tuple *t, tagBV *bv, int flag)
         return 0;
     Tuple *src = t->src;
     Tuple *dst = t->dst;
-    if (src->kind != 2 || dst->kind != 2)
+    if (Read_kind(src) != 2 || Read_kind(dst) != 2)
         return 0;
     Tuple *prev = (Tuple *)t->prev;
     tagSYM *dstSym = (tagSYM *)dst->sym;
-    if (!(prev->flags & 1))
+    if (!(Read_flags(prev) & 1))
         return 0;
     Tuple *other = prev->dst;
-    if (!other || other->kind != 2)
+    if (!other || Read_kind(other) != 2)
         return 0;
     tagSYM *otherSym = (tagSYM *)other->sym;
     if (((otherSym->field_c && ((unsigned)otherSym >> 12) & 0x1f) == 6))
@@ -48,7 +53,7 @@ int __fastcall WvmTryMBCopyProp(Tuple *t, tagBV *bv, int flag)
     if (otherSym->field_24 != dstSym->field_24 || dstSym->field_24 != ((tagSYM *)src->sym)->field_24)
         return 0;
     if (otherSym->field_c != ((tagSYM *)src->sym)->field_c ||
-        otherSym->field_28 != ((tagSYM *)src->sym)->field_28)
+        Read_field_28(otherSym) != ((tagSYM *)src->sym)->field_28)
         return 0;
     if ((t->block && *(int *)((char *)t->block + 0x1c) & 0x100))
         return 0;

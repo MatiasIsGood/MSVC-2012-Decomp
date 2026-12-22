@@ -7,7 +7,7 @@
 100d6470  open  87% regalloc: different registers for the insertion link and the three inlined node allocations
 100d68b0  open  88% regalloc: block order and TLS addressing differ across the node and suffix release paths
 100d8c80  open  82% regalloc: edx holds the cursor, but esi is saved at entry and eax accumulates the bit index
-100e28f0  open  83% regalloc: the initial head loads into ecx before the TLS base, with different continuation block order
+100e28f0  open  85% regalloc: the initial head loads into ecx before the TLS base, with different continuation block order
 10139870  open  91% regalloc: spill and reload of the list link around the changed-word comparison
 1016ba90  open  73% regalloc: allocation spills and the final word insertion have different block placement
 10179f80  open  100% regalloc: the word pointer starts in eax rather than ecx and the partial counts use different registers.

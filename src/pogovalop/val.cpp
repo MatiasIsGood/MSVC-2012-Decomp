@@ -1,5 +1,8 @@
 // Pogo value probes: walking tuple lists and copying switch data.
 #include "fleet/pogovalop_s059.h"
+#include "accessors.h"
+
+CHECKED_READ(count32)
 
 void __fastcall PogoValCopySwitch(Tuple *a, Tuple *b);
 
@@ -31,18 +34,18 @@ tagPROBEINFO2 *__fastcall PogoAnnotateValueOpFromPool(tagPROBEINFO2 *info, Tuple
                                                       __int64 a, unsigned b, int c);
 void __fastcall PogoValReadValueCountsEx(tagPROBEINFO2 **results);
 
-// @ 0x1021d5f0 open other: the original realigns esp to 8 bytes and uses a stack buffer for the result array; the build uses a leaf-style prologue
+// @ 0x1021d5f0 open 73% other: the original realigns esp to 8 bytes and uses a stack buffer for the result array; the build uses a leaf-style prologue
 int __fastcall PogoValReadValueCounts(tagFUNC *func)
 {
     (void)func;
     tagPGDState *pgd = tls_107c0;
     pgd->count32 = pgd->count28;
-    if (pgd->count32 != tls_10814->field_e) {
+    if (Read_count32(pgd) != tls_10814->field_e) {
         if (!PogoIncrementalAllowed)
             return 0;
         fatal(0x133, PogoPGDName);
     }
-    tagPROBEINFO2 **results = (tagPROBEINFO2 **)getmem(8, (unsigned)pgd->count32 * 4);
+    tagPROBEINFO2 **results = (tagPROBEINFO2 **)getmem(8, (unsigned)Read_count32(pgd) * 4);
     tagPOGOVALUEPROBE *probe = tls_107f0;
     unsigned idx = 0;
     while (probe) {

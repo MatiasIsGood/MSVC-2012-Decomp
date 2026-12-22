@@ -1,12 +1,15 @@
 // The remaining cgintrin expansions.
 #include "fleet/decls_s032.h"
+#include "accessors.h"
+
+CHECKED_READ(field_22)
 
 extern unsigned g_103fa5bc, g_103fa5d8, g_103fa5dc, g_103fa5e4;
 
-// @ 0x1024ff40 open regalloc: the original computes the opcode with a branch and keeps the register in edi
+// @ 0x1024ff40 open 62% regalloc: the original computes the opcode with a branch and keeps the register in edi
 Tuple *CgiWriteFSGSBase(Tuple *instr, Tuple **args)
 {
-    int reg = (instr->field_22 > 0x91d) ? 0x473 : 0x472;
+    int reg = (Read_field_22(instr) > 0x91d) ? 0x473 : 0x472;
     Tuple *p = MakePhysReg((reg == 0x473) ? 0x4a : 0x49, *(TupleType *)&g_103fa5c8);
     return MakeUnary(reg, *(TupleType *)&g_103fa5c8, args[0], p, InsertBefore, instr);
 }

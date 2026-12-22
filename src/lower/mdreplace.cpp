@@ -1,5 +1,9 @@
 // Lowering: replace one machine operand, inserting conversion instructions as needed.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(opcode)
+CHECKED_READ(field_3c)
 
 extern __declspec(thread) unsigned char tls_0[];
 extern TupleType g_103fa7b8;
@@ -40,7 +44,7 @@ struct LowerSym {
 
 static inline LowerSym *symof(Tuple *t) { return t ? (LowerSym *)t->sym : 0; }
 
-// @ 0x10145d10 open other: the operand-kind switch, its cold blocks and the stack-passed constructor calls differ; this is a full translation of every case
+// @ 0x10145d10 open 67% other: the operand-kind switch, its cold blocks and the stack-passed constructor calls differ; this is a full translation of every case
 Tuple *LoMdReplaceOperand(Tuple *t, Tuple *op,
                           Tuple *(__fastcall *replace)(Tuple *, Tuple *, Tuple *))
 {
@@ -52,13 +56,13 @@ Tuple *LoMdReplaceOperand(Tuple *t, Tuple *op,
             if (*(int *)((char *)tls_0 + 0x394) & 0x10000000) {
                 // profiler-only path: leave the operand alone
             }
-            if (t->opcode == 0x13d) {
+            if (Read_opcode(t) == 0x13d) {
                 unsigned typeBits = op->type.bits & 0xfff;
                 *(unsigned *)((char *)&result + 0) = 0; // keep result addressable
                 if (typeBits != 8) {
                     if ((unsigned char)t->kind != 0x11)
                         return result;
-                    if (t->opcode == 0x13b)
+                    if (Read_opcode(t) == 0x13b)
                         return result;
                     Tuple *tmp = LoMakeTmpVarReg(g_103fa7b8);
                     TupleType ty = t->type;
@@ -70,12 +74,12 @@ Tuple *LoMdReplaceOperand(Tuple *t, Tuple *op,
                         return result;
                     if (op->field_2c < -1 && op->field_28 < 0x80000000u)
                         return result;
-                    if (t->opcode == 0x13b && symof((Tuple *)t->dst) &&
+                    if (Read_opcode(t) == 0x13b && symof((Tuple *)t->dst) &&
                         (unsigned char)((Tuple *)t->dst)->kind == 1)
                         return result;
                     result = LoMdLoadOprToReg(t);
                 }
-            } else if (t->opcode == 0x13c) {
+            } else if (Read_opcode(t) == 0x13c) {
                 if (s->field_24 && (long)s->field_24 >= 0x10)
                     return result;
             }
@@ -90,7 +94,7 @@ Tuple *LoMdReplaceOperand(Tuple *t, Tuple *op,
                     result = replace(t, op, 0);
             }
         }
-        unsigned char b = (unsigned char)op->field_3c;
+        unsigned char b = (unsigned char)Read_field_3c(op);
         int cnt = 1 << (unsigned char)(b - 1);
         allshl(cnt, 0);
         if ((unsigned)(cnt) >= typeBits)
@@ -107,7 +111,7 @@ Tuple *LoMdReplaceOperand(Tuple *t, Tuple *op,
             !(*(int *)((char *)s->field_24 + 0x20) & 0x1000)) {
             unsigned typeBits = op->type.bits & 0xfff;
             if (typeBits == 8) {
-                if (t->opcode == 0x4fc && t->opcode != 0x114) {
+                if (Read_opcode(t) == 0x4fc && Read_opcode(t) != 0x114) {
                     Tuple *tmp = LoMakeTmpVarReg(g_103fa7b8);
                     Tuple *u = MakeUnary(0x114, t->type, op, 0, &InsertBefore, t);
                     result = ReplaceSrc(t, u, t);
@@ -117,7 +121,7 @@ Tuple *LoMdReplaceOperand(Tuple *t, Tuple *op,
         break;
     }
     case 6: {
-        if (t->opcode != 0x13b) {
+        if (Read_opcode(t) != 0x13b) {
             Tuple *tmp = LoMakeTmpVarReg(g_103fa7b8);
             Tuple *u = MakeUnary(0x13b, g_103fa7c0, op, 0, &InsertBefore, t);
             result = ReplaceSrc(t, u, t);
@@ -125,7 +129,7 @@ Tuple *LoMdReplaceOperand(Tuple *t, Tuple *op,
         break;
     }
     case 7: {
-        if (t->opcode <= 0x15f)
+        if (Read_opcode(t) <= 0x15f)
             return result;
         tagSYM *sym = MscFloatConst(op, true);
         Tuple *m = MakeSym(0x4fd, op->type, sym);
@@ -141,14 +145,14 @@ Tuple *LoMdReplaceOperand(Tuple *t, Tuple *op,
         tagSYM *reg = SymMakeEquiv((tagSYM *)op->sym, equiv, op->type, 0, 0);
         Tuple *mk = MakeReg(0x4fb, op->type, reg, 0);
         result = ReplaceSrc(t, mk, t);
-        if (t->opcode == 0x114)
+        if (Read_opcode(t) == 0x114)
             result = ReplaceSrc(t, mk, t);
         break;
     }
     default:
         break;
     }
-    unsigned long mapped = MapOpcode(t->opcode);
+    unsigned long mapped = MapOpcode(Read_opcode(t));
     (void)mapped;
     return result;
 }

@@ -1,5 +1,8 @@
 // Recognise a leaf that sign-extends the low 8 bits of its value.
 #include "fleet/tuple_s012.h"
+#include "accessors.h"
+
+CHECKED_READ(field_28)
 
 struct Sym {
     char filler[0x24];
@@ -10,7 +13,7 @@ struct Sym {
 extern void __stdcall Init(int, int, void *);
 extern __int64 __stdcall FixIval(int, int);
 
-// @ 0x10142ae0 open regalloc: the original keeps the value in ebx and caches field_2c in the temporary
+// @ 0x10142ae0 open 90% regalloc: the original keeps the value in ebx and caches field_2c in the temporary
 int __fastcall SzoLeafHiSignExtensionOfLo8(Tuple *t)
 {
     unsigned char kind = t->kind;
@@ -22,10 +25,10 @@ int __fastcall SzoLeafHiSignExtensionOfLo8(Tuple *t)
     }
     if (kind != 7)
         return 0;
-    int v = (signed char)t->field_28;
+    int v = (signed char)Read_field_28(t);
     unsigned short bits = (unsigned short)t->type.bits & 0xfff;
     int slot;
     Init(1, bits, &slot);
-    __int64 fixed = FixIval(t->field_28, t->field_2c);
+    __int64 fixed = FixIval(Read_field_28(t), t->field_2c);
     return (__int64)v == fixed;
 }

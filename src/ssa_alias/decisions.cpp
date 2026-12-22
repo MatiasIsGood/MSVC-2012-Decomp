@@ -1,7 +1,12 @@
 // SSA decision passes: renaming, web marking and tree comparison.
 #include "decls.h"
+#include "accessors.h"
 
-// @ 0x10169a70 open other: the three rename-stack rollback walks are not yet reconstructed byte for byte
+CHECKED_READ(kind)
+
+CHECKED_READ(field_24)
+
+// @ 0x10169a70 open 74% other: the three rename-stack rollback walks are not yet reconstructed byte for byte
 void __fastcall SsaOptEnd(tagBLOCK *block, int a2, int a3, SSACLASS cls)
 {
     tagBV *bv;
@@ -25,19 +30,19 @@ void __fastcall SsaOptEnd(tagBLOCK *block, int a2, int a3, SSACLASS cls)
                 if (obj->field_4 == (int)block) {
                     t = obj->field_8;
                     if (t) {
-                        if (t->kind == 1) {
+                        if (Read_kind(t) == 1) {
                             Tuple *r = (Tuple *)t->field_28;
-                            if (!r || r->kind != 1 ||
-                                (int)((tagSYM *)t->field_24)->field_20 !=
+                            if (!r || Read_kind(r) != 1 ||
+                                (int)((tagSYM *)Read_field_24(t))->field_20 !=
                                     ((tagSYM *)block)->field_20 + 0x89e4) {
                                 obj->state = 3;
                                 SsaInsertVirtualDominanceFrontier(obj, block, 2);
                             }
                         } else {
-                            mask = 1u << t->kind;
-                            if ((mask & 6) == 0 || !((Tuple *)t->field_24)->prev ||
-                                !((Tuple *)((Tuple *)t->field_24)->prev)->field_18) {
-                                cl = t->kind;
+                            mask = 1u << Read_kind(t);
+                            if ((mask & 6) == 0 || !((Tuple *)Read_field_24(t))->prev ||
+                                !((Tuple *)((Tuple *)Read_field_24(t))->prev)->field_18) {
+                                cl = Read_kind(t);
                                 if (cl == 6 || (cl == 1 && ((Tuple *)t->field_28) &&
                                                 ((Tuple *)t->field_28)->kind == 1)) {
                                     obj->state = 3;
@@ -82,27 +87,27 @@ void __fastcall SsaOptEnd(tagBLOCK *block, int a2, int a3, SSACLASS cls)
         obj = tls_11464[idx];
         if (obj && (t = obj->field_8) != 0 && (t->field_14 & 3) != 1 &&
             obj->field_4 == (int)block) {
-            if (t->kind == 1) {
+            if (Read_kind(t) == 1) {
                 Tuple *r = (Tuple *)t->field_28;
-                if (!r || r->kind != 1 ||
-                    (int)((tagSYM *)t->field_24)->field_20 !=
+                if (!r || Read_kind(r) != 1 ||
+                    (int)((tagSYM *)Read_field_24(t))->field_20 !=
                         ((tagSYM *)block)->field_20 + 0x89e4) {
                     SsaInsertVirtualDominanceFrontier(obj, block, 1);
                     obj->state = 3;
                 }
             } else {
-                mask = 1u << t->kind;
-                if ((mask & 6) != 0 && ((Tuple *)t->field_24) &&
-                    ((Tuple *)((Tuple *)t->field_24)->prev)->field_18 &&
-                    t->kind == 1 && ((Tuple *)t->field_28) &&
+                mask = 1u << Read_kind(t);
+                if ((mask & 6) != 0 && ((Tuple *)Read_field_24(t)) &&
+                    ((Tuple *)((Tuple *)Read_field_24(t))->prev)->field_18 &&
+                    Read_kind(t) == 1 && ((Tuple *)t->field_28) &&
                     ((Tuple *)t->field_28)->kind == 1) {
                     // already handled below
                 }
-                cl = t->kind;
+                cl = Read_kind(t);
                 mask = 1u << cl;
                 if ((mask & 6) == 0 ||
-                    !((Tuple *)t->field_24)->prev ||
-                    !((Tuple *)((Tuple *)t->field_24)->prev)->field_18 ||
+                    !((Tuple *)Read_field_24(t))->prev ||
+                    !((Tuple *)((Tuple *)Read_field_24(t))->prev)->field_18 ||
                     cl != 1 || !((Tuple *)t->field_28) ||
                     ((Tuple *)t->field_28)->kind == 1) {
                     obj->state = 3;
@@ -288,13 +293,13 @@ int __fastcall SsaCmpTupleTrees(Tuple *a, Tuple *b)
     return 1;
 }
 
-// @ 0x1005e290 open other: associative-definition check with its alias and range tests not yet reconstructed byte for byte
+// @ 0x1005e290 open 61% other: associative-definition check with its alias and range tests not yet reconstructed byte for byte
 tagOPTRENAME *__fastcall SsaOptCheckAssociateDef(tagOPTRENAME *def, Tuple *t,
                                                   Tuple *t2, tagBLOCK *block, int kind)
 {
     if (t->kind == 2) {
         Tuple *s = (Tuple *)t->field_28;
-        if (s && s->kind == 2 && GrgIsDummyGlobreg((tagSYM *)s->field_24))
+        if (s && s->kind == 2 && GrgIsDummyGlobreg((tagSYM *)Read_field_24(s)))
             return def;
         return 0;
     }
@@ -302,7 +307,7 @@ tagOPTRENAME *__fastcall SsaOptCheckAssociateDef(tagOPTRENAME *def, Tuple *t,
         return 0;
     Tuple *r = (Tuple *)t->field_28;
     if (!r || r->kind == 2) {
-        if (r && GrgIsDummyGlobreg((tagSYM *)r->field_24))
+        if (r && GrgIsDummyGlobreg((tagSYM *)Read_field_24(r)))
             return def;
         return 0;
     }
@@ -312,18 +317,18 @@ tagOPTRENAME *__fastcall SsaOptCheckAssociateDef(tagOPTRENAME *def, Tuple *t,
     Tuple *s2 = (Tuple *)s->field_28;
     if (!s2)
         return 0;
-    if (s2->kind == 2 && GrgIsDummyGlobreg((tagSYM *)s2->field_24))
+    if (s2->kind == 2 && GrgIsDummyGlobreg((tagSYM *)Read_field_24(s2)))
         return def;
 
     Tuple *q = (Tuple *)s2->field_28;
     int hi = q->field_28;
-    int lo = q->field_24 + hi;
-    tagSYM *sym = (tagSYM *)q->field_24;
+    int lo = Read_field_24(q) + hi;
+    tagSYM *sym = (tagSYM *)Read_field_24(q);
     if (sym->field_20 != (unsigned)hi)
         return 0;
     int rhi = r->field_28;
-    int rlo = r->field_24 + rhi;
-    tagSYM *rsym = (tagSYM *)r->field_24;
+    int rlo = Read_field_24(r) + rhi;
+    tagSYM *rsym = (tagSYM *)Read_field_24(r);
     if (rsym->field_20 != (unsigned)rhi)
         return 0;
     if (hi > rhi || lo < rlo)
@@ -345,7 +350,7 @@ tagOPTRENAME *__fastcall SsaOptCheckAssociateDef(tagOPTRENAME *def, Tuple *t,
         return def;
 
     if (q->field_20 <= 0x20) {
-        if (s2->kind != 1 || ((tagSYM *)s2->field_24)->field_20 != (unsigned)(q->field_24 + hi))
+        if (s2->kind != 1 || ((tagSYM *)Read_field_24(s2))->field_20 != (unsigned)(Read_field_24(q) + hi))
             return 0;
         if ((s2->type.bits & 0xfff) < 4 && base != 5 && base < 12)
             return 0;

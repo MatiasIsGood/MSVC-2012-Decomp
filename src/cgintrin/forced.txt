@@ -14,6 +14,7 @@ cgintrin/blkmovtocall.cpp  ?CgiBlkMovToCallLegal@@YIHPAVTuple@@QAPAV1@@Z  101554
 cgintrin/memory_sources.cpp  ?CgiBlockIntrinToCallRemoveExtraSources@@YIXPAVTuple@@@Z  10155890  0,1,2,5,6,7,8,9,10,4,3; shrinkwrap off; reg t ebx; reg next edi
 cgintrin/memory_cost.cpp  ?CgiGcpuMemsetUnrollWorthIt@@YIHPAVTuple@@QAPAV1@H_KH@Z  101ae970  0,1,11,12,2,3,5,6,7,8,10,9,4
 cgintrin/memory_loop.cpp  ?CgiGcpuBlkInitOrMovToLoopWorthIt@@YIHPAVTuple@@QAPAV1@H_KHH@Z  101af000  0,1,7,8,2,4,6,5,3~
+cgintrin/memory_loop.cpp  ?CgiGcpuBlkInitOrMovToCallWorthIt@@YIHPAVTuple@@QAPAV1@HH@Z  101af070  0,1,8,2,7/3,4,5,6
 cgintrin/copycost.cpp  ?CgiGcpuMemcpyToLoopWorthIt@@YIHPAVTuple@@QAPAV1@H_KHH@Z  101af0e0  0,1,3,2
 cgintrin/memory_cost.cpp  ?CgiGcpuMemcpyUnrollWorthIt@@YIHPAVTuple@@QAPAV1@H_KH@Z  101af150  0,1,11,12,2,3,5,6,7,8,10,9/4
 cgintrin/combine.cpp  ?CgiMMReplicateConstantArg@@YIHPAVTuple@@0VTupleType@@0@Z  101afac0  0,1,3,2; frame align pad; reg call ebx; reg constant edx; reg t170 eax; reg t172 eax; speed off

@@ -28,20 +28,20 @@
 100e8cb0  open  other: reconstructed body is ~380 bytes shorter than the original; the retyping rewrite sequence differs
 10126750  open  frame: the original builds the bit-vector update through two 64-bit masks and keeps a rotated counter in ebx; the build does not reproduce that register layout
 1013f570  open  regalloc: the original halves the two sets and compares their FixIval results in ebx/esi; the build uses a different register plan
-1016a200  open  regalloc: the original uses a 33-by-count nested copy loop and a conflict sentinel in edx; the build does not reproduce its register allocation
+1016a200  open  71% regalloc: the original uses a 33-by-count nested copy loop and a conflict sentinel in edx; the build does not reproduce its register allocation
 10185610  open  other: reconstructed body is ~166 bytes shorter than the original, with a different prologue and rewrite sequence
 10185a00  open  frame: the build delays saving ebx and edi until after the operand checks and duplicates the false return; the isolated LTCG link also relocates tls_114cc
 10185ab0  open  regalloc: the original calls MscIsTupCopy without an edx setup (dead second argument), while the build materialises 0 in edx; the profile also places the copy branch after the false return
 10185b60  open  other: the walk over the backward propagation chain and the two rare blocks at 0x102cb6ad and 0x102cb718 are not reproduced exactly.
 1019a890  open  other: the immediate-range tests, interference checks and rewrite sequence are not reproduced
-1019af00  open  other: the opcode forms, 64-bit constant comparison and rewrite sequence are not reproduced
+1019af00  open  71% other: the opcode forms, 64-bit constant comparison and rewrite sequence are not reproduced
 1019b320  open  regalloc: the original keeps def-use indices in ebx/esi and rotates them through the stack slots; the build uses a different register plan
 1019c060  open  layout: the original keeps the opcode dispatch and the value-range checks in a cold piece; the build leaves them in the hot path
 1019dfa0  open  layout: the original keeps the def-use list walk and the MapOpcode rewrite in cold blocks; the build leaves them inline
 1019e180  open  frame: the build keeps the physical register in eax where the original uses edi, and saves the output argument in a different slot
 1019e230  open  other: the definition-use walk, opcode-table branches and the two FindDstRegInterf/MakeEa rewrites are not reproduced
 1019f400  open  layout: the original sends the opcode and use-list checks to a cold piece; the build keeps them in the main chain
-101aa830  open  regalloc: the original spills t and keeps first/second/def2 in ebx/edi/esi and splits the opcode checks into a second block; the build keeps t in ebx and merges them
+101aa830  open  92% regalloc: the original spills t and keeps first/second/def2 in ebx/edi/esi and splits the opcode checks into a second block; the build keeps t in ebx and merges them
 101adda0  open  layout: the cold blocks are placed in the profile's order; the opcode decision tree and the Init call's stack temporary are not reproduced byte-for-byte
 101b0a50  open  other: the broadcast/width tests and the vector rewrite are not reproduced byte for byte
 101b1cf0  open  other: the profile-split definition walk and the exception rewrite are not reproduced byte for byte

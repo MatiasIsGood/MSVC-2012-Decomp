@@ -1,7 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 102015f0  open  other: not yet reconstructed byte-exact; the decision tree still differs
 10201a60  open  other: the original computes func+0x50 with the 6-byte add ecx,0x50; the build emits lea ecx,[ecx+0x50]
-10201b30  open  84% regalloc: the whole body. Ours reads tls_index once before the loop and keeps it in ebx, so the
+10201b30  open  91% regalloc: the whole body. Ours reads tls_index once before the loop and keeps it in ebx, so the
 10201cf0  open  other: needs the catch-return tuple shape; not reconstructed
 10201dc0  open  other: not yet reconstructed byte-exact; the per-tuple walk still differs
 10202320  open  other: needs tagPROBEINFO and the 64-bit ratio computation; not reconstructed
@@ -29,7 +29,7 @@
 102044b0  open  other: needs tagARC struct and arc probe enums; not reconstructed
 102045f0  open  other: needs tagPROBEINFO call-info pool; not reconstructed
 10204690  open  other: not yet reconstructed byte-exact; the tuple insertion still differs
-102049b0  open  regalloc: instructions match but the compiler keeps t in ecx and lays the blocks out differently
+102049b0  open  86% regalloc: instructions match but the compiler keeps t in ecx and lays the blocks out differently
 10204c60  open  other: not yet reconstructed
 10204d30  open  other: not yet reconstructed
 10204dd0  open  other: not yet reconstructed byte-exact; the lowering walk still differs

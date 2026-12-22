@@ -1,5 +1,8 @@
 // PGO inlining analysis (continued).
 #include "fleet/pogoinline_s056.h"
+#include "accessors.h"
+
+CHECKED_READ(next0)
 
 // The successor list hanging off a block: the block pointer is at +8.
 struct tagSuccEdge {
@@ -8,7 +11,7 @@ struct tagSuccEdge {
     tagBLOCK *block;                                // +8
 };
 
-// @ 0x10211050 open    regalloc: /O1 spills bv to a stack frame and keeps the block in ebx, the original uses edi and no frame
+// @ 0x10211050 open 86% regalloc: /O1 spills bv to a stack frame and keeps the block in ebx, the original uses edi and no frame
 void __fastcall PogoInlinePruneArcsFromShape(tagBLOCK *b, tagBV *bv)
 {
     tagBV *v = bv;
@@ -19,7 +22,7 @@ void __fastcall PogoInlinePruneArcsFromShape(tagBLOCK *b, tagBV *bv)
             void *p2 = *(void **)((char *)p1 + 8);
             int bit = *(int *)((char *)p2 + 8)
                     + (int)*(unsigned char *)((char *)p2 + 0x14) * 2;
-            bit += (blk->next0 == b);
+            bit += (Read_next0(blk) == b);
             SbvClrBit(v, bit);
         }
     }
