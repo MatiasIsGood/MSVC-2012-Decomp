@@ -56,7 +56,11 @@ class Code:
         # (section, its first byte, offset in self.bytes, length): the function, then its cold section (.text$zy:
         # the blocks a profile, or c2force's `layout` after a `/`, sends away), appended where the code jumps to it
         self.pieces = [(sym.section, sym.value, 0, len(self.bytes))]
-        for i in sorted({s.section for _t, s in self.rel.values() if s.section > 0 and s.section != sym.section
+        used = [s for _t, s in self.rel.values()]
+        # a __try's filter and handler are reached through its scope table only
+        used += [obj.symbols[k] for s in used if s.section > 0 and s.name.startswith("__sehtable$")
+                 for _o, k, _t in obj.sections[s.section][2]]
+        for i in sorted({s.section for s in used if s.section > 0 and s.section != sym.section
                          and obj.sections[s.section][0] == ".text$zy"}):
             _n, raw2, rel2, _c = obj.sections[i]
             base = len(self.bytes)

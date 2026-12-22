@@ -9,15 +9,35 @@ llvm-pdbutil. NAMES.txt lists the function names of an older c2.dll, one per lin
 
 Sizes are the linker's own (section contributions). The profile-guided build moved the rarely run blocks of about
 2,000 functions into one area at the end of .text. Each such piece is a contribution without a name; it is given to
-the function that jumps into it (column `cold`, address:size).
+the function that jumps into it (column `cold`, address:size), or whose scope table names it: the filter and handler
+of a __try.
 """
-import argparse, bisect, collections, csv, os, re, shutil, subprocess, sys
+import argparse, bisect, collections, csv, os, re, shutil, struct, subprocess, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 import target
 from target import BASE, DLL, base_name
 
 COLD_START = 0x10255E60          # first contribution after the last named function
+
+
+def handlers(mem, va, size):
+    """The filters and handlers in the scope table of a function that starts with `push n; push table; call
+    __SEH_prolog4`: four numbers (the first -2, the second 0), then records of (enclosing level, filter, handler)."""
+    code, word = mem[va - BASE:va - BASE + size], lambda a: struct.unpack_from("<I", mem, a - BASE)[0]
+    m = re.match(rb"(?:\x6a.|\x68....)\x68(....)\xe8", code, re.S)
+    if not m:
+        return []
+    t, out, i = struct.unpack("<I", m.group(1))[0], [], 0
+    if not BASE <= t < BASE + len(mem) - 16 or word(t) != 0xFFFFFFFE or word(t + 4) != 0:
+        return []
+    while word(t + 16 + 12 * i) == 0xFFFFFFFE or word(t + 16 + 12 * i) < i:
+        record = [word(t + 20 + 12 * i), word(t + 24 + 12 * i)]
+        if not BASE <= record[1] < BASE + len(mem):     # the next table starts here
+            break
+        out += record
+        i += 1
+    return out
 
 
 def main():
@@ -69,12 +89,15 @@ def main():
         for i in md.disasm(mem[va - BASE:va - BASE + size], va):
             if i.mnemonic[0] == "j" and i.op_str.startswith("0x") and int(i.op_str, 16) >= COLD_START:
                 used[pieces[bisect.bisect_right(pieces, int(i.op_str, 16)) - 1]].add(va)
+        for h in handlers(mem, va, size):
+            if h >= COLD_START:
+                used[pieces[bisect.bisect_right(pieces, h) - 1]].add(va)
     cold = collections.defaultdict(list)
     for p, owners in used.items():
         for o in owners:                               # a shared piece belongs to each; count it once (the first)
             if o == min(owners):
                 cold[o].append("%08x:%d" % (p, contrib[p][0]))
-    rest = [p for p in pieces if p not in used]        # exception handlers, static initialisers: functions of their own
+    rest = [p for p in pieces if p not in used]        # static initialisers and the like: functions of their own
     for p in rest:
         funcs[p] = [contrib[p][0], contrib[p][1], []]
     trained_end = max(cold)
