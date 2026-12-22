@@ -32,7 +32,7 @@ static __forceinline int hasDefinition(Tuple *leaf)
     return leaf->ud_link != 0;
 }
 
-// @ 0x1007ead0 open 92% schedule: the original shifts the seed three times for its three kind masks where this build shares shifts; the kind-1 branch of hasDefinition is in line where the original moves it to the cold area, and the blocks are in another order
+// @ 0x1007ead0 forced 0,1,5,11,12,23,13,14,2,3,4,17,9,10,6,15,16,8,7,18,19/20,21,22; speed off; counts entry=1000 fill L3#1=99/1
 int PpSsaIsMemLeaf(Tuple *leaf, long *offset)
 {
     unsigned char kind = leaf->kind;
