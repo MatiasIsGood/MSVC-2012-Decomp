@@ -15,4 +15,5 @@ typeSysInterface/field_closure.cpp  ?FieldTypeClosureImplementation@TypeSystem@@
 typeSysInterface/ptrptrvoid.cpp  ?IsPointerToPointerToVoid@TypeSystem@@YIHPAUtagRICHTYPE@@@Z  101a0e90  0,1,2,4,5,7,8,3,6
 typeSysInterface/ptrvoid.cpp  ?IsPointerToVoid@TypeSystem@@YIHPAUtagRICHTYPE@@@Z  101a0ec0  0,2,3,9,10,4,5,6,7,8,1
 typeSysInterface/types.cpp  ?TypeHasVftable@TypeSystem@@YIEPAUtagRICHTYPE@@@Z  101ac3b0  0,2,3,1
+typeSysInterface/dump_types.cpp  ?DumpTypesToFile@TypeSystem@@YIXXZ  101b3930  0,5/1,2,3,4
 typeSysInterface/types.cpp  ?AnnotateIfTypeIsKnownOpen@TypeSystem@@YIEI@Z  101e70f0  0,2,3,1; frame align pad

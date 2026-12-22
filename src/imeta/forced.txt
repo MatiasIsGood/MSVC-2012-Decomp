@@ -24,6 +24,7 @@ imeta/holders.cpp  ?Lock@ZeroInitGlobalSpinLock@Util@LegacyActivationShim@@CIXAA
 imeta/activation_libraries.cpp  ?IMetaLoadALink@@YIXXZ  1013dd20  0,3,6,8,1,5,4,2,7; shrinkwrap off
 imeta/activation_libraries.cpp  ?LoadLibraryShim@LegacyActivationShim@@YIJPBG0PAXPAPAUHINSTANCE__@@@Z  1013dd90  0,1,2,3,5/4
 imeta/holders.cpp  ?Release@?$Holder@PAUICLRRuntimeInfo@@$1??$DoNothingHelper@PAUICLRRuntimeInfo@@@Util@LegacyActivationShim@@YIXAAPAU1@@Z$1??$ReleaseHelper@PAUICLRRuntimeInfo@@@23@YIX0@Z@Util@LegacyActivationShim@@QAEXXZ  1013de00  0,4/1,2,3
+imeta/shim.cpp  ?ClrCoCreateInstance@LegacyActivationShim@@YIJABU_GUID@@PAUIUnknown@@K0PAPAX@Z  1013df20  0,2,3,4/1
 imeta/holders.cpp  ?HasNewActivationAPIs@Util@LegacyActivationShim@@YI_NXZ  1013df60  0,2,1
 imeta/holders.cpp  ?Assign@?$ZeroInitGlobalHolder@PAURuntimeInfo@Util@LegacyActivationShim@@$1??$DoNothingHelper@PAURuntimeInfo@Util@LegacyActivationShim@@@23@YIXAAPAU123@@Z$1??$ReleaseHelper@PAURuntimeInfo@Util@LegacyActivationShim@@@23@YIX0@Z@Util@LegacyActivationShim@@QAEXABQAURuntimeInfo@23@@Z  1013e2c0  0,2/1
 imeta/holders.cpp  ?Release@?$Holder@PAUICLRMetaHost@@$1??$DoNothingHelper@PAUICLRMetaHost@@@Util@LegacyActivationShim@@YIXAAPAU1@@Z$1??$ReleaseHelper@PAUICLRMetaHost@@@23@YIX0@Z@Util@LegacyActivationShim@@QAEXXZ  1013e3e0  0,1,3,4,2
