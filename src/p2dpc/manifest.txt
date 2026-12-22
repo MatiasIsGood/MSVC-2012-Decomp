@@ -27,6 +27,7 @@ p2dpc/library_regex.cpp  ??0_Node_endif@std@@QAE@XZ  1022a200
 p2dpc/library_regex.cpp  ??0locale@std@@QAE@ABV01@@Z  1022a310
 p2dpc/library_regex.cpp  ??1_Node_assert@std@@UAE@XZ  1022a4e0
 p2dpc/library_regex.cpp  ??1locale@std@@QAE@XZ  1022a560
+p2dpc/library_regex.cpp  ??8?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QBE_NABV01@@Z  1022a7f0
 p2dpc/strings.cpp  ??RCompareUTFStrings@@QAE_NPBE0@Z  1022a9e0  ltcg
 p2dpc/helper.cpp  ?AddGroupSharedVarMapping@GroupSharedSymMap@@QAEXPAEPAUtagSYM@@@Z  1022ac80
 p2dpc/com.cpp  ?AddRef@IntrinsicsIncludeHandler@@UAGKXZ  1022acb0  /O2
@@ -83,6 +84,7 @@ p2dpc/trackdep.cpp  ?TrackDep@PointsToAnalysis@@AAEHPAUtagSYM@@0@Z  102371c0  lt
 p2dpc/tupletype.cpp  ?UseDwordType@DPCCodeEmitter@@KIHPAVTuple@@@Z  10237920
 p2dpc/bytecode.cpp  ?WriteHLSLByteCode@@YIXPAUtagFUNC@@@Z  10237c30
 p2dpc/library_regex.cpp  ?_Add_coll@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEXPBD0H@Z  10237eb0
+p2dpc/library_regex.cpp  ?_Dec@?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QAEXXZ  10238eb0
 p2dpc/library_regex.cpp  ?_DecimalDigits@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_NXZ  10238ed0
 p2dpc/library_regex.cpp  ?_Do_ffnx@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_ND@Z  10239300
 p2dpc/library_regex.cpp  ?_Expect@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXW4_Meta_type@2@W4error_type@regex_constants@2@@Z  102397f0
