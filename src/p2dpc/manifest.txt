@@ -19,6 +19,7 @@ p2dpc/noop0.cpp  ??$GenNoOp@$03@DPCCodeEmitter@@IAEHIABUptrInfo@@PAVTuple@@IW4BA
 p2dpc/sizecheck.cpp  ??$GenSizeCheck@$03@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  102281b0  ltcg
 p2dpc/library_regex.cpp  ??$_Fill_n@PAIII@std@@YIPAIPAIIABI@Z  10228690
 p2dpc/library_regex.cpp  ??$_Insert@PBD@?$_Buf@D@std@@QAEXPBD0@Z  102287e0
+p2dpc/library_regex.cpp  ??$_Same@PBDPBDU?$_Cmp_icase@V?$_Regex_traits@D@std@@@std@@@std@@YI_NPBD000U?$_Cmp_icase@V?$_Regex_traits@D@std@@@0@@Z  10229020
 p2dpc/library_regex.cpp  ??$insert@PAD@?$vector@DV?$allocator@D@std@@@std@@QAE?AV?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@D@std@@@std@@@1@V?$_Vector_const_iterator@V?$_Vector_val@U?$_Simple_types@D@std@@@std@@@1@PAD1@Z  102292b0
 p2dpc/points_to_s015.cpp  ??$sprintf_s@$0EA@@@YAHAAY0EA@DPBDZZ  10229470  ltcg /O2
 p2dpc/library_regex.cpp  ??0?$_Regex_traits@D@std@@QAE@XZ  102298a0
@@ -33,6 +34,7 @@ p2dpc/library_regex.cpp  ??0_Node_capture@std@@QAE@I@Z  1022a180
 p2dpc/library_regex.cpp  ??0_Node_end_rep@std@@QAE@XZ  1022a1e0
 p2dpc/library_regex.cpp  ??0_Node_endif@std@@QAE@XZ  1022a200
 p2dpc/library_regex.cpp  ??0_Node_if@std@@QAE@PAV_Node_base@1@@Z  1022a220
+p2dpc/library_regex.cpp  ??0_Node_rep@std@@QAE@_NHHPAV_Node_end_rep@1@H@Z  1022a250
 p2dpc/library_regex.cpp  ??0_Root_node@std@@QAE@XZ  1022a2a0
 p2dpc/library_regex.cpp  ??0locale@std@@QAE@ABV01@@Z  1022a310
 p2dpc/library_regex.cpp  ??1_Node_assert@std@@UAE@XZ  1022a4e0
