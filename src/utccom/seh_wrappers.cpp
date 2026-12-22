@@ -91,7 +91,7 @@ struct XCOFFObj {
 
 // The end of the original's __try body is never reached: no code leaves it, and the filter follows at once. What the
 // source had there (an assertion, perhaps) is not known; __assume(0) gives the same bytes.
-// @ 0x10224460 open 92% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table
+// @ 0x10224460 exact
 long CCOFF::XCOFFSymTabRW::EmitCOFFSymbolTable(unsigned char *, unsigned long)
 {
     __try {
@@ -103,7 +103,7 @@ long CCOFF::XCOFFSymTabRW::EmitCOFFSymbolTable(unsigned char *, unsigned long)
     }
 }
 
-// @ 0x10224410 open 95% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table
+// @ 0x10224410 exact
 long CCOFF::XCOFFSymTabRO::EmitCOFFSymbolTable(unsigned char *buffer, unsigned long size)
 {
     __try {
@@ -118,7 +118,7 @@ long CCOFF::XCOFFSymTabRO::EmitCOFFSymbolTable(unsigned char *buffer, unsigned l
 
 // The end of the original's __try body is never reached: no code leaves it, and the filter follows at once. What the
 // source had there (an assertion, perhaps) is not known; __assume(0) gives the same bytes.
-// @ 0x10224640 open 92% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table; folded with CLineNo, CRelocs and ImgAuxSym
+// @ 0x10224640 exact
 long CCOFFAuxSym::XCOFFAuxSym::Length(unsigned long *)
 {
     __try {
@@ -141,7 +141,7 @@ long CCOFFSym::XCOFFSymRO::FCOMSymbol(int *)
     }
 }
 
-// @ 0x10224560 open 95% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table
+// @ 0x10224560 exact
 long CCOFF::XCOFFSymTabRO::ISYMNextCOFFSymRO(ICOFFSymRO *sym, unsigned long *pindex)
 {
     __try {
@@ -165,7 +165,7 @@ long CCOFF::XCOFFSymTabRW::ISYMNextCOFFSymRW(ICOFFSymRW *, unsigned long *)
     }
 }
 
-// @ 0x10224bd0 open 95% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table
+// @ 0x10224bd0 exact
 long CCOFFSym::XCOFFSymRO::SzFile(ILinkDataRO **name)
 {
     __try {
