@@ -1,4 +1,3 @@
-// build: ltcg
 // Whether a candidate's value can be computed again where it is needed, instead of being kept in memory.
 #include "tuple.h"
 
@@ -40,9 +39,10 @@ static __forceinline int IsConstant(unsigned char kind)
 {
     if (kind == KIND_7)
         return 1;
-    unsigned bit = 1u << kind;
-    bit &= 1u << KIND_3 | 1u << KIND_4;
-    return bit;                                     // two statements: `and eax, 0x18` in the caller, not `test al, 0x18`
+    int mask = (1 << kind) & (1 << KIND_3 | 1 << KIND_4);
+    if (!mask)                                      // the mask in a local: `and eax, 0x18` in the caller, not `test`
+        return 0;
+    return mask;
 }
 
 struct AllocatorTls {
@@ -51,7 +51,7 @@ struct AllocatorTls {
     char pad_f644[0x10];
     Tuple **tuples;                                 // 0xf654: the tuple at a position
 };
-__declspec(thread) AllocatorTls tls;
+extern __declspec(thread) AllocatorTls tls_0;
 
 unsigned char MscAvoidGlobalRefetching(Tuple *);
 int NColSDSULife(tagNCOLLIFETIME *);
@@ -61,7 +61,7 @@ int NColMemOprModifiedInLife(Tuple *, tagNCOLLIFETIME *, tagSYM *);
 // `position` is the definition to repeat; 0 means any of them, and then they all have to be the same instruction with
 // one constant operand. The instruction may define nothing else and have no side effect. What it reads must not change
 // while the candidate lives: registers are other candidates, at most one operand is in memory.
-// @ 0x1009ae10 open 95% frame: the original reserves 8 bytes more that nothing uses; it reloads the thread's block before the test at the end of the first loop, ours on the way back to the top (with a replayed profile that keeps the loop unrotated c2 does the first); else block order only
+// @ 0x1009ae10 forced 0,10,11,12,14,16,17,18,19,20,21,22,24,25,26,27,28,35,36,37,38,39,40,9,41,42,1,2,3,4,5,6,7,8,29,33,34,23,30,32,15~,31~/13; frame align pad
 int NColCanRecalc(tagNCOLLIFETIME *life, unsigned position)
 {
     Tuple *def;
@@ -69,7 +69,7 @@ int NColCanRecalc(tagNCOLLIFETIME *life, unsigned position)
     if (position == 0) {
         other = life->defs;
         position = other->position;
-        def = tls.tuples[position];
+        def = tls_0.tuples[position];
         other = other->next;
         if (other) {
             Tuple *src = def->src;
@@ -77,14 +77,12 @@ int NColCanRecalc(tagNCOLLIFETIME *life, unsigned position)
                 return 0;
             if (!IsConstant(src->kind))
                 return 0;
-            do {
-                if (Tuple::CmpInstrs(def, tls.tuples[other->position]))
+            for (; other; other = other->next)
+                if (Tuple::CmpInstrs(def, tls_0.tuples[other->position]))
                     return 0;
-                other = other->next;
-            } while (other);
         }
     } else {
-        def = tls.tuples[position];
+        def = tls_0.tuples[position];
     }
     if (def->dst->next)
         return 0;
@@ -99,7 +97,7 @@ int NColCanRecalc(tagNCOLLIFETIME *life, unsigned position)
         case KIND_REG: {
             if (src->reg)
                 return 0;
-            tagNCOLLIFETIME *candidate = &tls.candidates[src->sym->home->candidate];
+            tagNCOLLIFETIME *candidate = &tls_0.candidates[src->sym->home->candidate];
             for (tagNCOLREGION *region = candidate->regions; region; region = region->next)
                 for (tagNCOLLOAD *load = region->loads; load; load = load->next)
                     if (load->position == position && (load->flags & LOAD_FLAG_4))
