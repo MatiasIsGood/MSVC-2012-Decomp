@@ -41,17 +41,12 @@
 101ad370  open  89% other: SEH table filter at 0x102d27b2 has no public counterpart
 101b2560  open  87% other: SEH table cannot pair the local filter with the cold filter at 0x102d2507
 10224230  open  other: same SEH scope-table mismatch
-10224410  open  95% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table
-10224460  open  92% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table
 102244d0  open  other: same SEH scope-table mismatch
-10224560  open  95% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table
 102245b0  open  other: same SEH scope-table mismatch
-10224640  open  92% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table; folded with CLineNo, CRelocs and ImgAuxSym
 102246d0  open  other: same SEH scope-table mismatch
 10224740  open  other: same SEH scope-table mismatch
 10224aa0  open  schedule: compiler hoists the out pointer into edi and materialises the vtable addresses into eax; original uses direct relocations
 10224b10  open  other: same SEH scope-table mismatch
-10224bd0  open  95% other: all bytes are the original's; the check cannot place the filter and handler labels in the scope table
 10224c20  open  schedule: same allocation prologue mismatch as RgLineNo
 10224c90  open  other: same SEH scope-table mismatch
 10224d40  open  other: same SEH scope-table mismatch
