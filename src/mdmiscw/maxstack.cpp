@@ -23,7 +23,7 @@ static __forceinline decltype(tls_12850) &State_12850()
 }
 
 // The search itself is wrapped: an exception on the way ends it. The second parameter is not read.
-// @ 0x100efe60 open 66% other: the filter and the handler are cold functions without names in the original, funclets of this function here; it also reserves 0x14 bytes of frame where this one reserves 8
+// @ 0x100efe60 open 55% other: the filter and the handler are cold functions without names in the original, funclets of this function here; it also reserves 0x14 bytes of frame where this one reserves 8
 int WvmGetMaxStackLevel(Tuple *t, int, int start)
 {
     State_12850() = start;

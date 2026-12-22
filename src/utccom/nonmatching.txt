@@ -2,20 +2,9 @@
 100f5880  open  87% other: SEH table cannot pair the local filter with the cold filter at 0x102d25f4
 100f5940  open  85% other: unnamed SEH filter at 0x102d24e6; size passed where LTCG pushes ecx
 100f59b0  open  87% other: SEH table cannot pair the local filter with the cold filter at 0x102d274e
-100f5b70  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d26fc
 100f6f00  open  87% other: SEH table cannot pair the local filter with the cold filter at 0x102d2528
 101173f0  open  81% other: SEH filter at 0x102d26db is unpaired and the subtype branches share different output stores
 1011af90  open  87% other: the guard's unwind filter at 0x102d2815 is unpaired, and the named scope table and cold ExitPass branch layout cannot be reproduced
-1011e380  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d1eaf
-10187cc0  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d2699
-10188750  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d2255
-10189db0  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d27d3
-1018a230  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d2878
-1018a470  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d1e10
-1018a550  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d2836
-1018f4d0  open  layout: the SEH table points to a local filter rather than the cold filter at 0x102d2297
-10199cb0  open  88% other: the filter and the handler are cold functions without names in the original; here they are funclets of this function, and the state is stored before this is read
-1019aba0  open  88% other: as VirtualAddress above
 101a9600  open  92% schedule: layout 0,1,2,4,5,3 with shrinkwrap off, t175 in esi and speed off leaves inc ecx and pop esi swapped; hold 0 13 < 12 is refused because 13 depends on 12
 101b2560  open  87% other: SEH table cannot pair the local filter with the cold filter at 0x102d2507
 10224230  open  other: same SEH scope-table mismatch
