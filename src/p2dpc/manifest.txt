@@ -49,6 +49,9 @@ p2dpc/library_regex.cpp  ??B?$_Vb_reference@U?$_Wrap_alloc@V?$allocator@I@std@@@
 p2dpc/library_regex.cpp  ??R?$_Cmp_icase@V?$regex_traits@D@std@@@std@@QAE_NDD@Z  1022a9a0
 p2dpc/strings.cpp  ??RCompareUTFStrings@@QAE_NPBE0@Z  1022a9e0  ltcg
 p2dpc/library_regex.cpp  ??Y?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QAEAAV01@H@Z  1022aa00
+p2dpc/library_sstream.cpp  ??_D?$basic_stringstream@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@QAEXXZ  1022aa50  ltcg
+p2dpc/library_sstream.cpp  ??_E?$basic_stringstream@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@$4PPPPPPPM@A@AEPAXI@Z  1022aa84  ltcg
+p2dpc/library_sstream.cpp  ??_E?$basic_stringstream@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@$4PPPPPPPM@A@AEPAXI@Z  1022aa8c  ltcg
 p2dpc/helper.cpp  ?AddGroupSharedVarMapping@GroupSharedSymMap@@QAEXPAEPAUtagSYM@@@Z  1022ac80
 p2dpc/com.cpp  ?AddRef@IntrinsicsIncludeHandler@@UAGKXZ  1022acb0  /O2
 p2dpc/adjacent.cpp  ?AreCodeSegsAdjacent@HLSLCodeSegLoc@@SI_NAAU1@ABU1@@Z  1022c110
@@ -127,8 +130,11 @@ p2dpc/library_regex.cpp  ?_Link_node@?$_Builder@PBDDV?$regex_traits@D@std@@@std@
 p2dpc/library_regex.cpp  ?_Make_iter@?$vector@_NV?$allocator@_N@std@@@std@@QAE?AV?$_Vb_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@2@V?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@2@@Z  1023a000
 p2dpc/library_regex.cpp  ?_Next@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  1023a460
 p2dpc/library_regex.cpp  ?_OctalDigits@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_NXZ  1023a490
+p2dpc/library_regex.cpp  ?_Quantifier@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  1023a4b0
 p2dpc/library_regex.cpp  ?_Reset@?$basic_regex@DV?$regex_traits@D@std@@@std@@AAEXPAV_Root_node@2@@Z  1023a6d0
 p2dpc/library_regex.cpp  ?_Tidy@?$basic_regex@DV?$regex_traits@D@std@@@std@@AAEXXZ  1023a970
+p2dpc/library_sstream.cpp  ?_Tidy@?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAEX_NI@Z  1023a990  ltcg
+p2dpc/library_regex.cpp  ?_Trans@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  1023aa90
 p2dpc/library_vector.cpp  ?_Xlen@?$vector@_NV?$allocator@_N@std@@@std@@QBEXXZ  1023acc0
 p2dpc/library_regex.cpp  ?do_compare@?$collate@D@std@@MBEHPBD000@Z  1023b030
 p2dpc/library_regex.cpp  ?do_hash@?$collate@D@std@@MBEJPBD0@Z  1023b070
