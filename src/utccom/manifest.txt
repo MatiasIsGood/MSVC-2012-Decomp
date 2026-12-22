@@ -23,6 +23,7 @@ utccom/com_interfaces.cpp  ??2CCOFFSym@@SIPAXI@Z  1011e560
 utccom/report_link.cpp  ?UtcCOMReportWarning@@YIX_KPAG@Z  10194460  ltcg /Ob1 /EHs-c-
 utccom/com_interfaces.cpp  ?Release@XEnumExternalFilenames@CEnumExternalFilenames@@UAGKXZ  10194670
 utccom/com_interfaces.cpp  ?Release@XEnumExternalFilenames2@CEnumExternalFilenames@@UAGKXZ  10194690
+utccom/deleting_destructors.cpp  ??_GCEnumExternalFilenames@@QAEPAXI@Z  101946e0  ltcg
 utccom/com_interfaces.cpp  ??3CEnumExternalFilenames@@SIXPAX@Z  10194700
 utccom/com_interfaces.cpp  ?QueryInterface@XEnumExternalFilenames@CEnumExternalFilenames@@UAGJABU_GUID@@PAPAX@Z  10194740
 utccom/com_interfaces.cpp  ??2CEnumExternalFilenames@@SIPAXI@Z  10194a30
@@ -45,6 +46,7 @@ utccom/com_interfaces.cpp  ?UtcCOMGetCilObjHeaderSize@@YIKPAD@Z  101a96d0
 utccom/com_interfaces.cpp  ?AddRef@XObjHandler6@CC2@@UAGKXZ  101ae280
 utccom/com_interfaces.cpp  ?Release@XLinkDataRW@CLinkData@@UAGKXZ  101b1f10
 utccom/release.cpp  ?ExternalRelease@CLinkData@@QAEKXZ  101b1f30  ltcg /Ob0
+utccom/deleting_destructors.cpp  ??_GCLinkData@@QAEPAXI@Z  101b1f60  ltcg
 utccom/com_interfaces.cpp  ??3CLinkData@@SIXPAX@Z  101b1f80
 utccom/com_interfaces.cpp  ??1CLinkData@@QAE@XZ  101b1fc0
 utccom/com_interfaces.cpp  ?EnumCOFFSymRW@XCOFFSymTabRW@CCOFF@@UAGJPAPAUIEnumCOFFSymRW@@@Z  101b2680
