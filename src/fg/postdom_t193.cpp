@@ -30,7 +30,7 @@ void __fastcall FbvSetBit(tagBV *, unsigned long);
 void __fastcall FbvSetAll(tagBV *, unsigned long);
 void __fastcall FgCorrectPostDominators2(tagFUNC *);
 
-// @ 0x1006f750 open other: the build drops the dead stack arguments passed around BvAllocPbv
+// @ 0x1006f750 open 82% frame: only push ecx and pop ecx around BvAllocPbv are missing; the callee has no stack parameter, and neither frame align pad nor on gives them
 void __fastcall FgFindPostDominators2(tagFUNC *func)
 {
     tagBLOCK *block = func->graph->first;
