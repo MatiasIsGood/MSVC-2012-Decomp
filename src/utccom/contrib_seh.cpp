@@ -5,7 +5,7 @@
 struct _EXCEPTION_POINTERS;
 int ComExceptFilter(unsigned long, _EXCEPTION_POINTERS *);
 extern int g_10304a2c;              // AbortInProgress
-void ExitPass(int);
+extern "C" void __fastcall ExitPass(unsigned long);
 
 struct CObjectContrib {
     struct XObjectContrib {
@@ -21,11 +21,12 @@ struct XCOFFAuxSym {
 
 // Each interface is embedded at offset 8 of its object, after a pointer back to it; both stop the compiler when a
 // cancel is in progress.
-// @ 0x10199cb0 open 88% other: the filter and the handler are cold functions without names in the original; here they are funclets of this function, and the state is stored before this is read
+// @ 0x10199cb0 forced 0,2,6,1/3,4,5
 long __stdcall CObjectContrib::XObjectContrib::VirtualAddress(unsigned long *out)
 {
+    char *self = (char *)this - 8;
     __try {
-        char *owner = *(char **)((char *)this - 8);
+        char *owner = *(char **)self;
         *out = *(unsigned long *)(owner + 0x14);
         if (g_10304a2c)
             ExitPass(0x80);
@@ -37,11 +38,12 @@ long __stdcall CObjectContrib::XObjectContrib::VirtualAddress(unsigned long *out
     }
 }
 
-// @ 0x1019aba0 open 88% other: as VirtualAddress above
+// @ 0x1019aba0 forced 0,2,6,1/3,4,5
 long __stdcall CCOFFAuxSym::XCOFFAuxSym::ISection(int *out)
 {
+    char *self = (char *)this - 8;
     __try {
-        char *owner = *(char **)((char *)this - 8);
+        char *owner = *(char **)self;
         *out = *(int *)(owner + 4);
         if (g_10304a2c)
             ExitPass(0x80);
