@@ -5,6 +5,7 @@ utccom/com_interfaces.cpp  ?Release@XEnumPublics@CC2@@UAGKXZ  100f2040
 utccom/com_interfaces.cpp  ?Release@XCOFFObj@CC2@@UAGKXZ  100f2060
 utccom/com_interfaces.cpp  ??3CCOFF@@SIXPAX@Z  100f20d0
 utccom/freerecycled.cpp  ?FreeAllRecycledObjects@@YIXXZ  100f2110
+utccom/cc2_dtor.cpp  ??1CC2@@QAE@XZ  100f2270
 utccom/com_interfaces.cpp  ??2CLinkData@@SIPAXI@Z  100f5b40
 utccom/com_interfaces.cpp  ?AllocBuffer@CLinkData@@QAEPAXH@Z  100f65f0
 utccom/com_interfaces.cpp  ?EnumCOFFSymRO@XCOFFSymTabRO@CCOFF@@UAGJPAPAUIEnumCOFFSymRO@@@Z  100f7410
