@@ -3,7 +3,7 @@
 100cc340  open  83% regalloc: the best member spills to the frame across the type checks
 100cd7a0  open  88% frame: padding, and the opcode and operand scans have different spills. With frame align pad the first difference shifts from +3 to +8
 100cdf60  open  91% frame: 0x24 vs 0x28 locals, inline global-register path and transfer target reload
-100ce260  open  94% schedule: with the dead second argument of Tuple::Remove dropped (conv) and instr forced into edi, op->sym is still read before the first kind test, which the original does after it; the original also tests the kind twice and shares that one read
+100ce260  open  94% schedule: with the dead second argument of Tuple::Remove dropped (conv) and instr forced into edi, op->sym is still read before the first kind test, which the original does after it, and the second kind test over dst compares cl with itself instead of with 1
 100d1e80  open  91% layout: destinations 6 and 11 duplicate the alias walk, and the frame is four bytes smaller
 100e01d0  open  92% layout: rejection loop duplicated and cold FP marking inline, type index spilled
 100e1f70  open  88% regalloc: spilling globregs restores the entry loop jump but changes the slot for position. The six sparse-vector releases also need a different block order

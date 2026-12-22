@@ -5,6 +5,6 @@
 100e6520  open  89% layout: the 0x163 type test uses eax instead of ecx, and the 0x151 and shift cases stay inline instead of in the cold piece
 100e67b0  open  88% regalloc: the original keeps edge in esi and the consumer tuple in edi. This build swaps them and reserves 0x18 bytes of locals instead of 0x14.
 100e6fc0  open  97% layout: the kind-2 test stays in the hot loop and compares the destination kind against al instead of the immediate 2 at 0x102df803
-10192790  open  92% regalloc: the original keeps func in ebx and pro in ecx across Unlink, which needs Unlink's body in a whole-program file; there, with epi forced to esi, p to edx and k600 spilled, the rest is loads of count and operand->next that the original repeats
+10192790  open  92% regalloc: the original keeps func in ebx and pro in ecx across Unlink, which needs Unlink's body in a whole-program file; there, with epi forced to esi, p to edx and k600 spilled, the original still repeats loads of count and operand->next and keeps epi's destination in ecx, not edx. The repeated loads of the register table and of the symbol come from volatile members here
 10196210  open  90% regalloc: the TLS base stays in edi instead of esi and the prologue count differs across Tuple::Unlink
 10253ab0  open  86% schedule: the row multiply precedes the decoder-base add in five lookups. The DAG makes the add wait on the multiply.
