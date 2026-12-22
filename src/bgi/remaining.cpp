@@ -1,38 +1,9 @@
 // Remaining buffer-overflow instrumentation helpers.
 #include "fleet/bgi_s029.h"
 
-// @ 0x101c9780 open frame: the original stores the line at tls+0xdcbc and tls+0xdcb0 with 4-byte-displaced TLS accesses; the build uses tls_dcb0[0] and tls_dcb0[3] with shorter offsets, giving a one-byte difference in the TLS access encoding
-void __fastcall WrapFunctionCall(tagFUNC *fn, Tuple *t, Tuple *src, char *name)
-{
-    (&tls_dcb0)[3] = t->line;
-    if (t->line) {
-        tls_dcb0 = t->line + *(int *)((char *)fn + 0x48);
-    }
-    const char *wname = _GetWrapperName(name, (const char *)g_100167e0);
-    tagSYMBOL *wrapper = GetWrapper(wname);
-    Tuple *code = MakeCodeAddr(0x505, wrapper);
-    ReplaceSrc(t, src, code);
-}
+// WrapFunctionCall (0x101c9780) is in bgi/wrap_call.cpp.
 
-// @ 0x101c6ae0 open
-tagSYMBOL *__fastcall CreateGuardSymbol(tagFUNC *fn, char *name, unsigned int a3, int a4)
-{
-    tagSYMBOL *sym = newnametabwithname(name, (struct tagSYMTAB *)*(void **)((char *)fn + 0x18), 0, 1, 0, (enum tagMEMPOOL)0, 0, 0, 1, 6, 0);
-    SSSetPASIndex(sym, 1);
-    tagSYMBOL *u = sym;
-    SymMakeUserVar(u);
-    *(unsigned char *)((char *)u + 0xa) |= 4;
-    unsigned x = a3 >> 1;
-    unsigned char cl = 0;
-    if (x) { cl = 1; x >>= 1; if (!x) cl++; }
-    *(unsigned char *)((char *)u + 0x30) = cl;
-    unsigned y = a3 >> 1;
-    unsigned bl = 0;
-    if (y) { bl = 1; y >>= 1; if (!y) bl++; }
-    unsigned char al = sym->b40 & 0xf | (bl << 4);
-    sym->b40 = al;
-    return sym;
-}
+// CreateGuardSymbol (0x101c6ae0) is in bgi/guard.cpp.
 
 // @ 0x101c40e0 open
 void __fastcall BGIGlobalAnalysis()

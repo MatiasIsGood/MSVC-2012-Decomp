@@ -1,23 +1,35 @@
+// build: ltcg
 // Adding a tuple to the loop optimiser's delete list, once.
-// @ 0x10160be0 open 95% schedule: the original keeps the node in edx across the call to GoptIsOnList and places the zero-return block in the cold area
-
-struct tagGOPTLIST;
 class Tuple;
 
-extern int tls_index;
-extern "C" unsigned long __readfsdword(unsigned long offset);
+struct tagGOPTLIST {
+    tagGOPTLIST *next;                      // 0
+    Tuple *node;                            // 4
+};
 
-unsigned char __fastcall GoptIsOnList(tagGOPTLIST *list, Tuple *node);
+// In this standalone LTCG link the thread state starts at +0x10.
+struct LoptTls {
+    char pad_10[0xddc8 - 0x10];
+    tagGOPTLIST *deleteList;                // 0xddc8, the tuples to delete
+};
+extern __declspec(thread) LoptTls tls_10;
+
 tagGOPTLIST *__fastcall GoptListPush(tagGOPTLIST *list, void *item);
 
+// Its body stands in globopt/cse.cpp. It is here because the linked caller keeps the tuple in edx over the call.
+__declspec(noinline) unsigned char __fastcall GoptIsOnList(tagGOPTLIST *list, Tuple *node)
+{
+    for (; list; list = list->next)
+        if (list->node == node)
+            return 1;
+    return 0;
+}
+
+// @ 0x10160be0 forced 0,2,3,1
 unsigned char __fastcall LoptAddDeleteList(Tuple *t)
 {
-    tagGOPTLIST *block = ((tagGOPTLIST **)__readfsdword(0x2c))[tls_index];
-    tagGOPTLIST *list = *(tagGOPTLIST **)((char *)block + 0xddc8);
-    unsigned char on = GoptIsOnList(list, t);
-    if (!on) {
-        *(tagGOPTLIST **)((char *)block + 0xddc8) = GoptListPush(list, t);
-        return 1;
-    }
-    return 0;
+    if (GoptIsOnList(tls_10.deleteList, t))
+        return 0;
+    tls_10.deleteList = GoptListPush(tls_10.deleteList, t);
+    return 1;
 }

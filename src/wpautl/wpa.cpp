@@ -28,16 +28,17 @@ void *__fastcall get_ipNotGlobalParamsBv(tagSYMBOL *);
 int __fastcall SbvTestBit(void *, unsigned long);
 int __fastcall WpaNormalizeRange(tagWPARANGEDESC *, tagWPARANGEDESC *);
 
-// @ 0x101ed650 open other: the compiler does not zero the bool argument to FgBuildFlowGraphMinimal as the original does
-void __fastcall sub_101ed650(tagFUNC *func)
+// Run the flow-graph part of the warning pass for its effect on the function, without the warnings. Forced: the
+// whole-program link knows that FgBuildFlowGraphMinimal does not read its second argument.
+// @ 0x101ed650 forced conv ?FgBuildFlowGraphMinimal@@YIXPAUtagFUNC@@_N@Z dead=1
+void __fastcall WpaSimulateWrnEmitWarnings(tagFUNC *func)
 {
     FgFreeExistingGraph(func);
-    FgBuildFlowGraphMinimal(func, 0);
-    if (FgNumberBlocksHelper(func->graph, func->func_symbol, 0) && tls_dc50 < 0x7d00) {
+    FgBuildFlowGraphMinimal(func, false);
+    if (FgNumberBlocksHelper(func->graph, func->func_symbol, 0) && tls_dc50 < 0x7d00)
         WrnPrepareFlowGraph(func);
-        FgFreeExistingGraph(func);
-        WrnRemoveWarnPragmas(func);
-    }
+    FgFreeExistingGraph(func);
+    WrnRemoveWarnPragmas(func);
 }
 
 // Whether a call is a W^X / restrict-qualified call.
