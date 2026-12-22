@@ -4,7 +4,6 @@
 101ce8b0  open  -
 101cea50  open  70% other: whole body; original uses push 8/pop ecx/cdq/idiv for signed % 8 where stock /O1 emits mask-and-sign-fix
 101cec80  open  -
-101ceee0  open  frame: the compiler needs push esi to keep line across LiGetPrevLine, and uses fs:[0] instead of fs:[2Ch]
 101cef70  open  -
 101cf160  open  -
 101cf2a0  open  -

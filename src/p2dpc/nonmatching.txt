@@ -1,6 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10226a00  open  regalloc: frame 0x30 vs 0x34; otherwise identical structure.
-10226ad0  open  regalloc: stack alignment and slot offsets differ; logic matches.
 10226be0  open  other: needs the memory-op helper calls and exact operand order
 10226e90  open  other: needs the memory-op helper calls and exact operand order
 10227120  open  other: needs the memory-op helper calls and exact operand order
@@ -28,7 +26,6 @@
 1022f540  open  other: iterates every symbol and calls the declaration helpers
 10230460  open  other: opcode switch with string globals; exact method table not rebuilt
 102306f0  open  other: needs GenInterlockedMethodForInterface and the operand helpers
-10230c40  open  92% regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
 10230f40  open  other: needs the math-memory prolog helper calls and opcode tests
 10231240  open  84% regalloc: frame align on, reg offset ebx and reg wide ecx leave the scalar store clearing ebx early and reloading the offset from the stack for the mask.
 10231730  open  other: large opcode switch with many helper calls
