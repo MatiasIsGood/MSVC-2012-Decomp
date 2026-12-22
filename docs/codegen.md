@@ -182,17 +182,19 @@ The check compares mangled names, so a callee declared with other types is a dif
   `mov byte ptr [eax+4], 9`: the second word is two bit-fields, `int pool : 8; unsigned size : 24;`. `size = 0x40`
   gives the `movzx / or`, `pool = 9` the byte store, `tls_5c8[bv->pool]` the `movsx` in the free
   (`LgoEvaluateZero`).
-* The same register number compared four times in memory (`cmp dword ptr [eax+0x20], 0x70`, then `0x7f`, `0x90`,
-  `0x15f`) where ours loads it once (`mov eax, [eax+0x20] / cmp eax, 0x70 ...`): the register allocator puts a load back
-  into its uses when that costs no more than a register, and the cost depends on size or speed.
-  - Built for size (the default here), write the test as two `__forceinline` helpers that take the register symbol (or a
-    `const unsigned &` to the number), one per range: `IsXmmReg(x->sym) || IsWideReg(x->sym)`. One `&&` / `||`
-    expression, or helpers that take the number by value, load it once (`LgoMakeFullRegMov`, 0x101a7da0).
-    `LgoEvaluateUpperBits` (0x1021e6e0), which has no cold part, has the four compares in the original too.
-  - Built for speed (`/O2`, or `speed` forced) the same source loads it once. There, forcing `spill:tN` on the temporary
-    gives the four compares (`LgoEvaluateZero`, 41 places). A `volatile` member gives them too, but the original is not
-    volatile: in its hot blocks the profile has put the `<= 0x7f` test before the `>= 0x70` one, which a compiler may
-    not do with volatile reads.
+* The same field compared several times in memory (`cmp dword ptr [eax+0x20], 0x70`, then `0x7f`, `0x90`, `0x15f`), or a
+  whole chain such as `t->src->next->sym` loaded again for every test, where ours loads it once: read the fields through
+  small accessors with an `__assume`, `static __forceinline tagSYM *SymOf(Tuple *t) { __assume(t != 0); return t->sym; }`,
+  and call the accessor at every use. An assertion that becomes `__assume` in a release build has this form; that c2's
+  own source had such accessors is only inferred.
+  - With it `LgoMakeFullRegMov` (0x101a7da0) went from 85% to a forced match, and `LgoEvaluateZero` (0x1006d150) from 87%
+    to 91%: its 46 tests for an XMM register have the original's compares, at `/O1` and `/O2`, with no line forced for
+    them.
+  - Why: `GoptSingleUseCopyProp` folds the inlined accessors' results into their uses, after which equal reads are
+    merged. An `__assume` makes it keep the results before it, so the reads hang on different variables and stay apart
+    (c2scope, `docs/c2/loadcse.md` section 9: changing the opcode it tests for merged them again).
+  - `volatile` gives the reads too, but in `LgoEvaluateZero`'s hot blocks the profile has put the `<= 0x7f` test before
+    the `>= 0x70` one, which a compiler may not do with volatile reads.
 
 ## The frame
 

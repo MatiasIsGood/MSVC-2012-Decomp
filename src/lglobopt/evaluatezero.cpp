@@ -142,9 +142,12 @@ extern "C" unsigned char _BitScanForward(unsigned long *, unsigned long);
         if ((unsigned)pos.bits) { shift_ = 0; half_ = (unsigned)pos.bits; } else { shift_ = 0x20; half_ = (unsigned)(pos.bits >> 32); } \
         if (_BitScanForward(&index_, half_)) { r = pos.node->base + (index_ + shift_); pos.bits &= BIT_clear_masks[r & 0x3f]; } } }
 
+// The __assume, as an assertion becomes in a release build, keeps the four reads of the number apart (docs/codegen.md).
+static __forceinline tagSYM *SymOf(Tuple *t) { __assume(t != 0); return t->sym; }
+#define REGNO(x) (SymOf(x)->field_20)
 // An operand that is one of the XMM or YMM registers.
-#define IS_XMM(x) ((x)->kind == 1 && (((x)->sym->field_20 >= 0x70 && (x)->sym->field_20 <= 0x7f) || \
-                                      ((x)->sym->field_20 >= 0x90 && (x)->sym->field_20 <= 0x15f)))
+#define IS_XMM(x) ((x)->kind == 1 && ((REGNO(x) >= 0x70 && REGNO(x) <= 0x7f) || \
+                                      (REGNO(x) >= 0x90 && REGNO(x) <= 0x15f)))
 // Its number among the XMM registers.
 #define XMM_INDEX(s) (MscGetCorrespondingXMMRegister((s), 0)->field_c->field_20 - tls_113f4[0x90].field_c->field_20)
 
@@ -169,7 +172,7 @@ extern "C" unsigned char _BitScanForward(unsigned long *, unsigned long);
     NARROW_DST(dst, g_103fa2c0); \
     if (s1zero) TO_XOR();
 
-// @ 0x1006d150 open 87% frame: the whole body, 3,336 instructions against the original's 3,353, first difference at +3. The original has the double-aligned frame (and esp,-8, locals from esp), which no option or source of one compile gives a function without 8-byte floating locals: the whole link's call graph hints it. Forced in c2 (c2force frame:align=on) the prologue is the original's up to the frame size, 0x64 against 0x5c. The rest is the profile's: with a guessed one replayed (counts) and 67 spills, 56 registers and the frame forced, the code splits into hot and cold parts as the original does (5,320 and 7,770 bytes against 5,468 and 7,459) and the 42 switch cases differ in 112 instructions with registers and stack slots left out, 468 with them; the lines are in docs/forced/1006d150.txt. Left: more register picks, block order, and where D + 1..3 is kept or computed again. The flag test and the type test before KILL4 are two branches, each with its own copy. Remove is called with ecx only and get_opcode keeps ecx and edx: the whole link's too.
+// @ 0x1006d150 open 91% frame: the whole body, 3,336 instructions against the original's 3,353, first difference at +3. The original has the double-aligned frame (and esp,-8, locals from esp), which no option or source of one compile gives a function without 8-byte floating locals: the whole link's call graph hints it. Forced in c2 (c2force frame:align=on) the prologue is the original's up to the frame size, 0x64 against 0x5c. The rest is the profile's: with a guessed one replayed (counts) and the frame forced, the code splits into hot and cold parts as the original does and the 42 switch cases differ in 158 instructions with registers and stack slots left out, 714 with them (554 with 56 registers forced); the lines are in docs/forced/1006d150.txt. Left: more register picks, block order, and where D + 1..3 is kept or computed again. The flag test and the type test before KILL4 are two branches, each with its own copy. Remove is called with ecx only and get_opcode keeps ecx and edx: the whole link's too.
 void __fastcall LgoEvaluateZero(tagBLOCK *blk, tagBlkInfo *info, tagBV *in)
 {
     NEWFBV(gen)
