@@ -29,6 +29,7 @@ class Names:
     """Decides whether what the object refers to is what the original has at an address."""
     def __init__(self, image, own=None):
         self.im, self.own, self.notes = image, own or {}, []
+        self.label = None         # says whether a label of the function compared is the original's address: set by exact, layout
 
     def where(self, name):
         a = address_in_name(name)
@@ -51,6 +52,9 @@ class Names:
         if sym.section > 0:
             name, raw, rel, flags = obj.sections[sym.section]
             if flags & 0x20:
+                own = self.label(sym, addend, target) if depth and self.label else None
+                if own is not None:              # a scope table names the filter and handler inside its function
+                    return own or None
                 return "%s is a function of yours that has no counterpart: the original calls %s" % (sym.name, self.at(target))
             start = sym.value
             # contents: up to the next symbol of the same section
@@ -174,6 +178,11 @@ def exact(image, f, code, own=None):
 
     def va(off):
         return next(a + off - s for s, a, n in spans if s <= off < s + n)
+
+    def label(sym, addend, target):
+        loc = m.local(DIR32, sym, addend)
+        return None if loc is None else "" if va(loc) == target else "%s is at %08x, the original refers to %08x" % (sym.name, va(loc), target)
+    names.label = label
     size = len(o)
     out, b = [], bytearray(b)
     theirs = {s + x - a for s, a, n in spans for x in image.relocs(a, n)}
@@ -232,7 +241,7 @@ def _skip(side, a):
             a += i[1]
         elif i[2][0] in (0xE9, 0xEB) and not side.rels(a, i[1]) and side.inside(int(i[4], 16)):
             a = int(i[4], 16)
-        elif i[2][0] == 0xE9 and isinstance(side, Mine) and side.rels(a, 5):
+        elif i[2][0] == 0xE9 and isinstance(side, Mine) and 1 in side.rels(a, 5):
             t, sym = side.rels(a, 5)[1]
             loc = side.local(t, sym, struct.unpack("<i", i[2][1:5])[0])
             if loc is None:
@@ -275,6 +284,14 @@ def layout(image, f, code, own=None, limit=20000):
     names = Names(image, own)
     m, t = Mine(code, names), Theirs(image, f)
     todo, done = [(m.start, t.start)], set()
+
+    def label(sym, addend, target):
+        loc = m.local(DIR32, sym, addend)
+        if loc is None or not t.inside(target):
+            return None
+        todo.append((loc, target))          # what the table names is walked like any other code
+        return ""
+    names.label = label
     while todo:
         a, b = todo.pop()
         a, b = _skip(m, a), _skip(t, b)
