@@ -167,6 +167,8 @@ public:
     static int IsCmov(Tuple *t);
     static unsigned char IsOpcodeAssertion(unsigned long opcode);
     static unsigned char QuerySideEffect(Tuple *t);
+    static int QueryCallSideEffect(Tuple *call);
+    static Tuple *FindMemRef(Tuple *t, Tuple *use, Tuple **found);
     static unsigned char QuerySideEffectHelper(Tuple *t, unsigned char);
     static Tuple *FindDef(Tuple *t, Tuple *leaf, Tuple **out);
     static Tuple *FindDefSym(Tuple *t, tagSYM *sym, Tuple **out);
