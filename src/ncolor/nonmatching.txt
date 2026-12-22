@@ -44,7 +44,6 @@
 100ca950  open  94% regalloc: the compiler keeps the definition tuple in edx instead of ecx and saves esi later in the candidate loop
 100cab20  open  92% regalloc: position is stored on the stack where the original reads use->position again, and sym is not copied to edi for the second loop; block order
 100cabf0  open  91% regalloc: the original keeps the lifetime in edi and region in esi. This build uses ebx and edi, and keeps the single-load test in the hot path.
-100caee0  open  93% layout: the instructions are the original's; its profile moves blocks and a cold area, and at 0x2a4 it tests je before ja (the hotter jump of a pair goes first)
 100d7220  open  89% frame: 232 bytes and two saved registers versus 228 and three, with physical-register transitions still in the hot piece
 100dd150  open  94% regalloc: memory is in ebx from the start in the original; get_kind is known to keep ecx there, so t->dst is not read again; block order
 10108100  open  91% regalloc: even with frame alignment and block order the head and previous range share edi instead of separate registers
