@@ -25,7 +25,12 @@ class Image:
             self._bounds.append((lo, lo + n, i))
         self.tls = next((lo for lo, _hi, i in self._bounds if self.sections[i][0] == ".tls"), None)
         self.names = {}
-        for m in re.finditer(r"^ [0-9a-f]{4}:[0-9a-f]{8} {7}(\S+) +([0-9a-f]{8}) (f?)", open(mapfile, encoding="latin1").read(), re.M):
+        text = open(mapfile, encoding="latin1").read()
+        # where each part of a section starts (`0002:000000cf 00000044H .text$zy CODE`): cold code stands in parts of its
+        # own, behind the last function of .text with nothing between them
+        self.parts = sorted(self._bounds[int(n, 16) - 1][0] + int(o, 16) for n, o in re.findall(
+            r"^ ([0-9a-f]{4}):([0-9a-f]{8}) [0-9a-f]{8}H \S+ +\S+", text, re.M) if 0 < int(n, 16) <= len(self._bounds))
+        for m in re.finditer(r"^ [0-9a-f]{4}:[0-9a-f]{8} {7}(\S+) +([0-9a-f]{8}) (f?)", text, re.M):
             va = int(m.group(2), 16)
             if va >= self.base + 0x1000:
                 self.names.setdefault(va, (m.group(1), m.group(3) == "f"))
@@ -90,6 +95,9 @@ class Code:
         w = im._where(va)
         if end <= va or end > w[1]:
             end = w[1]
+        i = bisect.bisect_right(im.parts, va)
+        if i < len(im.parts):
+            end = min(end, im.parts[i])
         raw = im.mem[va - im.base:end - im.base].rstrip(b"\xcc")
         b, rel = bytearray(raw), {}
         for r in im.rel[bisect.bisect_left(im.rel, va):bisect.bisect_left(im.rel, va + len(raw))]:
