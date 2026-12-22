@@ -11,9 +11,11 @@ struct casenode_st {
     unsigned char flags;                            // 0x44
 };
 
+enum { SYM_AUTO = 3 };                              // tagSYM::kind of a variable or temporary
+
 struct tagSYM {
     int field_0, field_4;
-    unsigned char storage;                          // 0x8: 3 for a physical register
+    unsigned char kind;                             // 0x8
 };
 
 // The mask leaves the helper by value, which keeps the original's `and` (docs/codegen.md).
@@ -33,7 +35,7 @@ int __fastcall SzoWantInt64Switch(casenode_st *node, Tuple *t)
     Tuple *dst = t->dst;
     if (!IsSymbolOperand(dst))
         return 0;
-    if (dst->sym->storage != 3)
+    if (dst->sym->kind != SYM_AUTO)
         return 0;
     if ((unsigned short)(t->type.bits & 0xfff) != 8)
         return 0;

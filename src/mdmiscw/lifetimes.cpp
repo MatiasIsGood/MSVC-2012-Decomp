@@ -67,9 +67,8 @@ tagWVMUNDOINFO *WvmUndoGetUndoInfo(tagSYM *list, Tuple *t)
 struct OverlapSym {
     TupleType type;
     char field_4[0x24];
-    int offset;                 // 0x28: where it lies in the frame
+    int offset;                 // 0x28: its offset in the storage it shares with its equivalents
 };
-// Bits 0 to 11 of a type are its size in bytes.
 static __forceinline bool IsMultiByte(TupleType type)
 {
     return type.BaseType() == 6 || type.BaseType() == 7;

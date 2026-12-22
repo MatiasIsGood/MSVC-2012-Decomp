@@ -1,8 +1,5 @@
 // build: ltcg
 // Splitting and folding of global registers in the old register allocator.
-enum GLOBREGLASS_ENUM { GLOBREGLASS_I = 0, GLOBREGLASS_F = 1 };
-enum tagMEMPOOL { MEMPOOL_COLOR = 8, MEMPOOL_COLOR_BV = 9, MEMPOOL_15 = 15 };
-
 struct tagBV {
     void *head;                                         // 0x00
     unsigned char pool;                                 // 0x04
@@ -156,7 +153,8 @@ void __fastcall FlagSplitAppears(tagFUNC *func, tagCOBLOCKLIST *first);
 void __fastcall RewriteSplitGlobregs(tagFUNC *func, tagCOBLOCKLIST *first, tagBV *globregs);
 void __fastcall ColRemoveGlobregFromHashTable(tagSYM *sym, int flag);
 
-// What the two functions call, as it is elsewhere in the program (tuple/list_edits.cpp, regasg/lists.cpp). The link sees
+// What the two functions call, as it is elsewhere in the program (tuple/list_edits.cpp, tuple/navigation.cpp,
+// regasg/lists.cpp, fgopt/equivtype.cpp; MscIsTupCopy, 0x10067fe0, is finished nowhere yet and is read off the original). The link sees
 // what these read and write: Remove ignores its second argument, FindPrevInstrBB keeps ecx, and the searches and tests
 // change nothing in memory.
 __declspec(noinline) void __fastcall Tuple::Remove(Tuple *t, int)
@@ -355,8 +353,9 @@ void __fastcall ColProcessSplitGlobregs(tagFUNC *func, tagBV *split, int cls)
     } while (head);
 }
 
-// Which values are so cheap to compute that they are computed again at each use: those with one definition, or with
-// several that are the same. The other cases end in an internal error; the 2012 back end does not use this allocator.
+// Meant to find the values that are cheap enough to compute again at each use. In this DLL it cannot finish on real input:
+// the first definition of a global register ends in an internal error (0x1f2), as two other cases do (0x1fb, 0x203). The
+// 2012 back end does not use this allocator.
 // @ 0x101b8c80 forced 0,1,2,3,4,5,6,7,34,35,9,10,11,12,13,14,15,16,17,8,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,42,43,44,45,46,47,48,52,53,36,37,38,39,41,40,49,50,51,54,55,56,57
 void __fastcall FoldTooCheapDefs(tagFUNC *func, tagBV *)
 {

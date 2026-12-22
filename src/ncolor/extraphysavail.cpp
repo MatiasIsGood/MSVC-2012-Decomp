@@ -3,9 +3,11 @@
 
 struct tagNCOLPHYSREGAVAILS;
 
+enum { SYM_AUTO = 3 };                              // tagSYM::kind of a variable or temporary
+
 struct tagSYM {
     char pad_0[8];
-    unsigned char storage;                          // 0x8: 3 for a physical register
+    unsigned char kind;                             // 0x8
     char pad_9[3];
     tagSYM *widest;                                 // 0xc
     char pad_10[0x14];
@@ -86,7 +88,7 @@ tagNCOLPHYSREGAVAILS *NColIdentifyExtraPhysAvail(tagNCOLLIFETIME *life)
         if (dst->kind != KIND_REG)
             continue;
         tagSYM *reg = dst->reg;
-        if (!reg || dst->sym->storage != 3)
+        if (!reg || dst->sym->kind != SYM_AUTO)
             continue;
         tagNCOLTUPRGN *rgn = NColFindFirstOverlappingAvailRegion(reg, pos, pos);
         if (!rgn || rgn->end != pos)

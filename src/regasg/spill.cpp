@@ -23,6 +23,7 @@ static __forceinline int IsSkipKind(Tuple *t)
 // @ 0x101e3e40 forced 0,1,2,3,4,5,6,7,8,9,10,11,12,17,18,19,13,14,15,16,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35; frame align pad; reg _reg$1#1 ebx; reg t627#1 ebx; reg t629#1 ecx; reg _phys$1#1 ecx; reg _phys$1#2 ecx; reg t614 eax
 void __fastcall RegSpill(unsigned long reg, Tuple *t, Tuple *where)
 {
+    // `temp` is the table of the physical registers' symbols, 0x64 bytes each; the shared header types it otherwise.
     tagSYM *phys = (tagSYM *)&tls_0.temp[reg];
     Tuple *def = 0;
     for (Tuple *p = t->prev; p; p = p->prev) {
@@ -38,6 +39,7 @@ void __fastcall RegSpill(unsigned long reg, Tuple *t, Tuple *where)
     Tuple *use;
     TupleType type;
     Tuple *tmp;
+    // Left with `break` once the variable's own type will do. Written as if / else the forced lines no longer give the original.
     do {
         if (def && def->sym->field_8 == SYM_VARIABLE && def->sym->field_18) {
             if (where->kind != KIND_BLOCK)

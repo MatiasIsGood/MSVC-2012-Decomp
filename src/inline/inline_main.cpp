@@ -1,4 +1,4 @@
-// The main driver of the function inliner: strip placeholder pragmas when inlining is off, else compute
+// The main driver of the function inliner: remove the first placeholder pragma when inlining is off, else compute
 // the function's inline budget, run DoInline, update floating-point and PGO state, and clear symbol marks.
 #include "tuple.h"
 
@@ -171,7 +171,7 @@ void Inline(tagFUNC *func)
     long inlined = DoInline(func, 1, budget, 0, 100000000ULL);
 
     CallGraphNode *node = func->sym->node;
-    __assume(node != 0);
+    __assume(node != 0);                        // keeps the node's address apart from the member's offset
     node->bui.set_hasNoFloat(func->hasNoFloat);
 
     if (tls_0.pogoEdited) {

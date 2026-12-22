@@ -13,7 +13,7 @@ __declspec(thread) ThreadState tls_0;
 
 void LiPrintRangeSrcLines(unsigned long, unsigned long);
 
-// The listed line before `line`: 0x101ce850, still open in prevline.cpp. This does the same as the original with other
+// The listed line before `line` (0x101ce850, open in prevline.cpp). This does the same as the original with other
 // instructions. What the caller below needs from it is that it leaves ecx alone, as the original does; the restart
 // written with ?: does here, with an if it does not.
 __declspec(noinline) unsigned long LiGetPrevLine(unsigned long line)
