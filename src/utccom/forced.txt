@@ -1,10 +1,13 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 utccom/release.cpp  ?ExternalRelease@CC2@@QAEKXZ  100f2080  0,1,4,2,3
+utccom/link_requests.cpp  ?RgRelocs@XObjectContrib@CObjectContrib@@UAGJPAPAUILinkDataRO@@@Z  100f5880  0,1,3,5,7,11,2,4,6/8,9,10
+utccom/link_requests.cpp  ?SzName@XPublicSym@CPublicSym@@UAGJPAPAUILinkDataRO@@@Z  100f59b0  0,1,3,5,7,11,2,4,6/8,9,10
 utccom/link_factories.cpp  ?PbContentsRO@XObjectContrib@CObjectContrib@@UAGJPAPAUILinkDataRO@@@Z  100f5a40  0,1,3,5,6,2,4
 utccom/link_factories.cpp  ?SzSectionName@XObjectContrib@CObjectContrib@@UAGJPAPAUILinkDataRO@@@Z  100f5ab0  0,1,3,5,6,2,4
 utccom/symbol_ro.cpp  ?SzName@XCOFFSymRO@CCOFFSym@@UAGJPAPAUILinkDataRO@@@Z  100f5b70  0,4/1,2,3
 utccom/interface_queries.cpp  ?ExternalQueryInterface@CLinkData@@QAEHPBU_GUID@@PAPAX@Z  100f5c70  0,3,4,1,5,6,10,2/7,8,9
 utccom/coff_records.cpp  ?RgRelocsEx@XObjectContrib@CObjectContrib@@UAGJPAEK@Z  100f5e30  0,2,6,1/3,4,5
+utccom/link_requests.cpp  ?PbDirectives@XObjFile2@CC2@@UAGJPAPAUILinkDataRO@@@Z  100f6f00  0,1,3,5,7,11,2,4,6/8,9,10
 utccom/resets.cpp  ?Reset@XEnumContrib@CCOFF@@UAGJXZ  100f7350  0,2,6,1/3,4,5
 utccom/coff_symbol_rw.cpp  ?EnumContrib@XCOFFObj@CC2@@UAGJPAPAUIEnumContrib@@@Z  100f73b0  0,2,6,1/3,4,5
 utccom/resets.cpp  ?Reset@XEnumCOFFSymRO@CCOFF@@UAGJXZ  100f7460  0,2,6,1/3,4,5
@@ -62,6 +65,7 @@ utccom/object_dispatch.cpp  ?CodeGen3@XObjHandler6@CC2@@UAGJHPAPAGPAUILinkDataRO
 utccom/external_names.cpp  ?Next@XEnumExternalFilenames2@CEnumExternalFilenames@@UAGJKPAW4__MIDL___MIDL_itf_objint_0000_0000_0004@@PAPAGPAK@Z  101acdf0  0,2,10,11,12,3,4,6,7,8,9,1/5
 utccom/coff_records.cpp  ?MiscTotalSize@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAK@Z  101ad320  0,2,6,1/3,4,5
 utccom/coff_records.cpp  ?TagIndex@XCOFFAuxSym@CCOFFAuxSym@@UAGJPAK@Z  101ad370  0,2,6,1/3,4,5
+utccom/link_requests.cpp  ?PbContentsRW@XObjectContrib@CObjectContrib@@UAGJPAPAUILinkDataRW@@@Z  101b2560  0,1,3,5,7,11,2,4,6/8,9,10
 utccom/com_interfaces.cpp  ?CSymbols@XCOFFSymTabRO@CCOFF@@UAGJPAK@Z  101b2de0  reg t74 ecx
 utccom/com_interfaces.cpp  ?GetDataPointer@XLinkDataRW@CLinkData@@UAGJPAPAEPAH@Z  101b30d0  0,1,3,2
 utccom/linkerror2sz.cpp  ?Sz@XLinkError2@CLinkError@@UAGJPAPAG@Z  101b43e0  0,2,4,5,1,3
