@@ -35,3 +35,4 @@ wpautl/symbols.cpp  ?WpaSetSymIsNotGlobConst@@YIXPAUtagSYM@@@Z  101a8510  conv ?
 wpautl/alignment.cpp  ?WpaCodeGenParamHasKnownMemRefAlign@@YIHPAUtagFUNC@@PAUtagSYMBOL@@PAE@Z  101b2cd0  0,1,2,4,3
 wpautl/sets.cpp  ?WpaSymIsPosSymListMember@@YIHPAUtagPOSSYMLIST@@PAUtagSYM@@PAE@Z  101b2ef0  0,3,4,1,5,7,2,6
 wpautl/ctorinit.cpp  ?WpaIsCtorThisParam@@YIHPAUtagFUNC@@PAVTuple@@PAUtagSYM@@@Z  101ed2a0  0,2,3,4,1,5
+wpautl/wpa.cpp  ?WpaSimulateWrnEmitWarnings@@YIXPAUtagFUNC@@@Z  101ed650  conv ?FgBuildFlowGraphMinimal@@YIXPAUtagFUNC@@_N@Z dead=1

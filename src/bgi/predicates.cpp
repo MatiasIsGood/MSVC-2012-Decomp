@@ -17,18 +17,7 @@ int IsVaAList(Tuple *t, Tuple *t2)
     return 0;
 }
 
-// @ 0x101c5cf0 open regalloc: original caches t->field_1c in ESI and keeps t in ECX across calls
-void ChangeToAddress(Tuple *t)
-{
-    unsigned f = t->field_1c;
-    if (f & 0x100) {
-        if (!IsVolatileAddr(t)) {
-            t->field_1c = f & ~0x100u;
-            ChangeToAddress(t);
-        }
-    }
-    t->field_10 = (int)g_103e79a4;
-}
+// ChangeToAddress (0x101c5cf0) is in bgi/change_to_address.cpp: it needs the whole-program link.
 
 // @ 0x101c63f0 exact
 const char *ColorMemoryFunctionName(int len, PadType pad)

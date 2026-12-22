@@ -11,7 +11,7 @@ struct tagSYM {
 };
 unsigned char SbvTestBit(tagBV *, unsigned long);
 
-// @ 0x10180cf0 open 96% frame: layout 0,2,3,11,12,13,16,17,18,4,5,6,1/7,8,14,9,10,15 lacks one push ecx; padding moves the EBX/ESI saves too early.
+// @ 0x10180cf0 forced 0,2,3,11,12,13,16,17,18,4,5,6,1/7,8,14,9,10,15; spill t179
 tagSYM *PtInlGetEnclosingSym(tagBV *bits, tagSYM *sym)
 {
     if (SbvTestBit(bits, sym->number))

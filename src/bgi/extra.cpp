@@ -11,16 +11,5 @@ int IsVolatileAddr(Tuple *t)
     return 0;
 }
 
-// InsertGuardAfter (0x101c7430) is in bgi/insertguard_ltcg.cpp: it needs the whole-program link.
-
-// @ 0x101c4010 open other: register allocation (ESI vs EDI for sym and alignment)
-void BGIAllocateUnsafeLocal(tagSYMBOL *sym)
-{
-    tagSYM *info = SSGetBESym(sym);
-    int size = info->sym->field_24;
-    sym->flags |= 0x800;
-    int align = 1 << (sym->field_40 >> 4);
-    long t = allotemp(size, align);
-    sym->field_18 = (int)t;
-    InsertGuardAfter(sym, align);
-}
+// InsertGuardAfter (0x101c7430) and BGIAllocateUnsafeLocal (0x101c4010) are in bgi/insertguard_ltcg.cpp: they need the
+// whole-program link.

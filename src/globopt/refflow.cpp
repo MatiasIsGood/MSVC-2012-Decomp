@@ -1,3 +1,4 @@
+// build: ltcg
 // Whether an expression is used or defined along the flow path between two tuples.
 #include "tuple.h"
 
@@ -19,23 +20,27 @@ struct tagBLOCK {
 
 Tuple *__fastcall ItfUseOrDefInRange(Tuple *a, Tuple *b, Tuple *c);
 
-// @ 0x1015f550 open regalloc: the original keeps b in edx across FindBlock and shares one call site; ours moves it into ebx and duplicates the final call
+// Its body stands in tuple/instrblock.cpp. It is here because the linked caller keeps `b` in edx over the call.
+__declspec(noinline) tagBLOCK *Tuple::FindBlock(Tuple *t)
+{
+    do {
+        if (t->kind == KIND_BLOCK)
+            return (tagBLOCK *)t->field_28;
+        t = t->prev;
+    } while (t);
+    return 0;
+}
+
+// @ 0x1015f550 forced 0,5,6,1,2,3,4
 unsigned char __fastcall GoptReferencedInFlow(Tuple *a, Tuple *b, Tuple *c)
 {
-    tagBLOCK *ba = Tuple::FindBlock(a);
-    tagBLOCK *bb = Tuple::FindBlock(b);
-    Tuple *start = a;
-    Tuple *end = b;
-    if (ba != bb) {
-        tagBLOCK *blk = ba;
-        while (blk != bb) {
-            end = blk->last;
-            if (ItfUseOrDefInRange(start, end, c))
-                return 1;
-            blk = blk->outgoing->destination;
-            start = blk->marker;
-        }
-        end = b;
+    tagBLOCK *blk = Tuple::FindBlock(a);
+    tagBLOCK *last = Tuple::FindBlock(b);
+    while (blk != last) {
+        if (ItfUseOrDefInRange(a, blk->last, c))
+            return 1;
+        blk = blk->outgoing->destination;
+        a = blk->marker;
     }
-    return ItfUseOrDefInRange(start, end, c) != 0;
+    return ItfUseOrDefInRange(a, b, c) != 0;
 }

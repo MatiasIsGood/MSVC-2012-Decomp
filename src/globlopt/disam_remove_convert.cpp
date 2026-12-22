@@ -1,11 +1,38 @@
 // DisamRemoveConvert (globlopt.obj): a conversion between operands that are not of base type 5 whose source is
-// defined by another instruction of the list: when an instruction between the definition and the conversion uses the
-// converted symbol, the use is replaced by a copy of the definition's destination and the conversion is unlinked.
-#include "tuple.h"
+// defined by another instruction of the list: every later use of the converted symbol is replaced by a copy of the
+// definition's destination, and the conversion is unlinked. A conversion without such a source becomes a move.
+enum tagMEMPOOL { MP_HEAP = 0 };
+enum { TUPLE_IS_INSTR = 1 };
 
-struct ConvSym {
+class Tuple;
+
+struct tagSYM {
     char field_0[0x18];
-    int field_18;                   // the instruction that defines the symbol
+    Tuple *def;                             // +18 the instruction that defines the symbol
+};
+
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;                            // +04
+    int opcode;                             // +08
+    unsigned char kind;                     // +0c
+    unsigned char flags;                    // +0d
+    unsigned char field_e[2];
+    unsigned type;                          // +10 bits 12..16: the base type
+    int field_14;
+    Tuple *prev;                            // +18
+    int field_1c;
+    int field_20;
+    tagSYM *sym;                            // +24
+    int field_28;
+    int field_2c;
+    Tuple *src;                             // +30
+    Tuple *dst;                             // +34
+
+    static Tuple *Copy(Tuple *t, tagMEMPOOL pool);
+    static Tuple *ReplaceSrc(Tuple *t, Tuple *old, Tuple *leaf);
+    static void Unlink(Tuple *t);
 };
 
 unsigned long MapOpcode(unsigned long op);
@@ -19,43 +46,40 @@ static __forceinline int regKindMask(Tuple *operand)
     return mask;
 }
 
-// @ 0x1008b3c0 open 96% schedule: the next instruction and the next use are read before the conversion is unlinked, as in the
-// original; left: the build hoists the load of the definition's field_18 into the block that compares it (the original
-// compares in memory and loads in the block the branch reaches), saves ebx and edi after the first test, and places
-// the blocks of the two loops after the return; no counts line keeps the outer loop rotated and the inner ones as written
+#define BASE_TYPE(operand) (((operand)->type >> 12) & 0x1f)
+
+// @ 0x1008b3c0 forced 0,1,19,20,2,3,4,5,18,6,7,8,9,10,11,12,13,15,16,17,14; frame align pad; cse L17#5 off
 void DisamRemoveConvert(Tuple *list)
 {
-    Tuple *i = list;
-    while (i) {
-        // The next instruction is read first: the conversion is unlinked below, and the loop goes on from it.
-        Tuple *next = i->next;
-        if (i->opcode == 0x514) {
-            Tuple *dst = i->dst;
-            if (((dst->type.bits >> 12) & 0x1f) == 5)
+    Tuple *next;
+    for (Tuple *i = list; i; i = next) {
+        next = i->next;
+        if (i->opcode != 0x514)
+            continue;
+        Tuple *dst = i->dst;
+        if (BASE_TYPE(dst) == 5)
+            continue;
+        Tuple *src = i->src;
+        if (BASE_TYPE(src) == 5)
+            continue;
+        if (!regKindMask(src) || !src->sym->def) {
+            i->opcode = MapOpcode(0x510);
+            continue;
+        }
+        Tuple *def = src->sym->def;
+        if (!regKindMask(dst) || !dst->sym->def)
+            continue;
+        for (Tuple *j = i; j; j = j->next) {
+            if (!(j->flags & TUPLE_IS_INSTR))
                 continue;
-            Tuple *src = i->src;
-            if (((src->type.bits >> 12) & 0x1f) == 5)
-                continue;
-            if (!regKindMask(src) || !((ConvSym *)src->sym)->field_18) {
-                i->opcode = MapOpcode(0x510);
-                continue;
-            }
-            Tuple *def = (Tuple *)((ConvSym *)src->sym)->field_18;
-            if (!regKindMask(dst) || !((ConvSym *)dst->sym)->field_18)
-                continue;
-            for (Tuple *j = i; j && (j->flags & TUPLE_IS_INSTR); j = j->next) {
-                Tuple *s = j->src;
-                while (s) {
-                    // As above: the use may be unlinked by the replacement, so the next one is read first.
-                    Tuple *sNext = s->next;
-                    if (regKindMask(s) && ((ConvSym *)s->sym)->field_18 && s->sym == dst->sym) {
-                        Tuple::ReplaceSrc(j, s, Tuple::Copy(def->dst, 0));
-                        Tuple::Unlink(i);
-                    }
-                    s = sNext;
+            Tuple *nextUse;
+            for (Tuple *use = j->src; use; use = nextUse) {
+                nextUse = use->next;
+                if (regKindMask(use) && use->sym->def && use->sym == dst->sym) {
+                    Tuple::ReplaceSrc(j, use, Tuple::Copy(def->dst, MP_HEAP));
+                    Tuple::Unlink(i);
                 }
             }
         }
-        i = next;
     }
 }
