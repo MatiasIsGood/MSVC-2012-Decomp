@@ -33,7 +33,7 @@ tagSYM *NColMdGetSubreg(Tuple *, tagSYM *, tagSYM *);
 Tuple *NColFindFirstComponentUse(tagSYM *, unsigned);
 void NColMoveComponentDef(tagSYM *, Tuple *, Tuple *);
 
-// @ 0x100c6830 open 91% regalloc: the second argument to NColMdGetSubreg is dead in the original. Forcing that convention alone leaves differences in the reference walk
+// @ 0x100c6830 forced 0,1,2,3,5,6,7,8,9,10,11,14,15,4,12,13,16,17,19,22,18/20,21,23; conv ?NColMdGetSubreg@@YIPAUtagSYM@@PAVTuple@@PAU1@1@Z dead=1; speed off; reg _t$1#2 ecx; counts entry=1000 bi@21.0=0:0:0 bi@49.0=0:0:0 fill
 void NColRewriteComponentUses(Tuple *t, unsigned position)
 {
     for (Tuple *op = t->src; op; op = op->next) {
@@ -51,13 +51,17 @@ void NColRewriteComponentUses(Tuple *t, unsigned position)
                     NColMoveComponentDef(sym, NColFindFirstComponentUse(sym, position), tls_f654[position]);
                 } else {
                     Tuple *q = ref->where;
-                    if (q) {
-                        while (q->kind != KIND_BLOCK && q != t)
+                    // t becomes the place of a reference that has none yet or stands behind t in its block
+                    if (!q)
+                        ref->where = t;
+                    else
+                        while (q->kind != KIND_BLOCK) {
+                            if (q == t) {
+                                ref->where = t;
+                                break;
+                            }
                             q = q->prev;
-                        if (q->kind == KIND_BLOCK)
-                            continue;
-                    }
-                    ref->where = t;
+                        }
                 }
             }
         }

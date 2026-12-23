@@ -32,7 +32,7 @@ struct tagFUNC {
 };
 
 
-// @ 0x10178fe0 open 84% layout: with shrinkwrap off, conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1 and reg _b$1 ecx only the block order is left, but the aligned loops keep the order search from lining the blocks up
+// @ 0x10178fe0 forced 0,1,2,3,4,5,6,7,8,9,10,12,13,14,11; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; reg _b$1 ecx; shrinkwrap off
 void SsaColor(tagFUNC *func)
 {
     tls_114e4 = 0;
