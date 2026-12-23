@@ -13,6 +13,7 @@ mod/replaced_symbols.cpp  ?ModMarkSymKeyListAsReferenced@@YIXPAUtagSYMKEYLIST@@@
 mod/modmarkextentryreferenced.cpp  ?ModMarkExtEntryReferenced@@YIXPAUtagSYMBOL@@H@Z  10115e80  0,9,10,11,12,14,22,15,17,18,19,21,23,16,20/1,2,3,4,5,6,7,8,13; conv ?ModMarkSymAsReferenced@@YIHPAUtagSYMBOL@@H@Z dead=1; frame align on
 mod/update_call.cpp  ?ModUpdateSsrFromCall@@YIHPAUtagSYMBOL@@0@Z  10116260  0,1,2,3,4,5,6,20,21/7,8,9,10,11,12,13,14,15,16,17,18,19; prio sym first; reg sym ebx; reg other edi; reg original esi; shrinkwrap off
 mod/replaced_symbols.cpp  ?ModGetReplacedSymbol@@YIPAUtagSYMBOL@@PAU1@@Z  101162b0  0,4,5,2,6,17,18,7,8,9,10,11,12,13,14,16,20,21,1,19,3,15
+mod/modmarksymasreferenced.cpp  ?ModMarkSymAsReferenced@@YIHPAUtagSYMBOL@@H@Z  10116340  0,1,4,13,14,15,17,18,32,33,19,20,21,22,23,26,27,24,25,28,29,30,5,7,8,2,3,31,6/9,10,11,12,16; frame align on; reg t293 edi
 mod/modmarksubsidiariesasreferenced.cpp  ?ModMarkSubsidiariesAsReferenced@@YIXPAUtagSYMBOL@@@Z  10116460  0,22/1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21; conv ?ModMarkSymAsReferenced@@YIHPAUtagSYMBOL@@H@Z dead=1; frame align pad
 mod/symbol_walks.cpp  ?ModResetSsrList@@YIXXZ  101172c0  0,1,2,6,7,8,3,4,5
 mod/symbol_walks.cpp  ?ModPatchSegmentName@@YIXPAUtagSYMBOL@@@Z  10117330  0,1,2,3,4,5,6,7,8,9,11,12,14,15,13,10

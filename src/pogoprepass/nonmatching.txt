@@ -3,7 +3,6 @@
 10217710  open  -
 10217a30  open  -
 10217eb0  open  -
-10218450  open  -
 10218630  open  -
 102187d0  open  96% schedule: only the stack clean-up differs: the original pops after each memcpy, this build once after the second. Byte-exact with the call-graph flag 0x200000 set by hand (see LurUnroll, 0x100866b0)
 10218870  open  95% schedule: the stack is popped after each memcpy in the original, once after the second here; with the call-graph flag 0x200000 set by hand (see LurUnroll, 0x100866b0) that is right, and two reloads of from are left (from esi and eax, here once into ecx)

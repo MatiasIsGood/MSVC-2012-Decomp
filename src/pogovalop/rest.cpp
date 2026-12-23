@@ -3,24 +3,10 @@
 
 struct tagSYMBOL;
 
-// @ 0x1021cc90 open other: the original builds a case tree from profile data with several helper calls
-casenode_st *__fastcall PogoSwUseProfileInfo(tagPOGOVALUEPROBE *probe, Tuple *t)
-{
-    (void)probe; (void)t;
-    return 0;
-}
-
 // @ 0x1021be70 open other: the original prunes redundant value probes from a function
 void __fastcall PogoOptimizeValueProbes(tagFUNC *func)
 {
     (void)func;
-}
-
-// @ 0x1021c7b0 open frame: the original constructs a switch tuple from a case tree with an ebp frame
-Tuple *__fastcall PogoSwMakeSwitch(casenode_st *node, Tuple *a, Tuple *b)
-{
-    (void)node; (void)a; (void)b;
-    return 0;
 }
 
 // @ 0x1021d6f0 open frame: the original walks probe info arrays with an ebp frame and stack slots

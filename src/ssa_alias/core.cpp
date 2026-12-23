@@ -273,44 +273,6 @@ int __fastcall SsaMarkWeb(Tuple *t, tagBV *bv)
     return 1;
 }
 
-// @ 0x1017bc80 open other: the two indirection tables and the per-block walk are reconstructed, but the SsaDetermineIndirBucket/SsaOptLookupIndir calls and the bit setting do not get the original's registers
-void __fastcall SsaBuildIndirBvs(tagFUNC *func)
-{
-    int n = tls_0.field_dc50;
-    tls_0.indirBv = (void **)getmem(8, n * 4);
-    tls_0.indirBv2 = (void **)getmem(8, n * 4);
-    for (int i = 0; i < n; ++i) {
-        tagBV *a = BvAllocPbv(8);
-        *(unsigned char *)((char *)a + 4) = 8;
-        tls_0.indirBv[i] = a;
-        tagBV *b = BvAllocPbv(8);
-        *(unsigned char *)((char *)b + 4) = 8;
-        tls_0.indirBv2[i] = b;
-    }
-    for (Tuple *t = *(Tuple **)((char *)func + 8); t; t = t->next) {
-        if (*(int *)((char *)t->block + 0xb8) == -1)
-            continue;
-        for (Tuple *instr = *(Tuple **)((char *)t->block + 0x1c);
-             instr != *(Tuple **)((char *)t->block + 0x20); instr = instr->next) {
-            if (!(instr->flags & 1) || instr->opcode != 0x529)
-                continue;
-            int count = 0;
-            for (Tuple *src = (Tuple *)instr->field_24; src; src = src->next) {
-                ++count;
-                if (src->kind == 6)
-                    break;
-            }
-            SsaDetermineIndirBucket(instr);
-            int idx = SsaOptLookupIndir(instr);
-            if (idx == -1)
-                continue;
-            void *bv = (count == 1) ? tls_0.indirBv2[*(int *)((char *)t->block + 0xb8)]
-                                    : tls_0.indirBv[*(int *)((char *)t->block + 0xb8)];
-            SbvSetBit(bv, idx);
-        }
-    }
-}
-
 int __fastcall SsaDetermineRewrittenDef(Tuple *a, Tuple *b, Tuple **out1, Tuple **out2);
 
 void __fastcall SsaPostPass(tagFUNC *func, int arg1, int arg2);

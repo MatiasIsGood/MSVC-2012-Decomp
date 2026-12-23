@@ -2,7 +2,6 @@
 101d7c20  open  93% frame: with Remove's dead argument 1 only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 101d7cf0  open  other: copyin expression rewrite not yet reproduced
 101d7f10  open  other: critical-section helper sequence not yet reproduced
-101d7fc0  open  other: flush loop and TLS pogo flag not yet reproduced
 101d81b0  open  other: loop scheduling dispatch not yet reproduced
 101d8710  open  other: outline/parallel expression tree not yet reproduced
 101d8b30  open  96% frame: only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)

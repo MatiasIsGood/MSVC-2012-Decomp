@@ -8,6 +8,7 @@ rgnmd/rgnmdpadeh.cpp  ?RgnMdPadEh@@YIXPAUtagFUNC@@@Z  10118bf0  0,5,1,4,2,3,6,7,
 rgnmd/padding.cpp  ?RgnMdPadStateChange@@YIXPAVTuple@@@Z  10118d70  0,1,3,2; frame align pad
 rgnmd/unwind_labels.cpp  ?RgnMdFixUnwindLabels@@YIXPAUtagFUNC@@@Z  10119020  0,1,8,9,2/3,4,5,6,7; shrinkwrap off; prio end first; reg end ebx; reg t esi; reg next edi; reg t249 ecx; reg t241 eax; speed off
 rgnmd/rgnmdoptimize.cpp  ?RgnMdOptimize@@YIXPAUtagFUNC@@@Z  10187900  0,1,2,6,7,8,9,11,12,16,17,10~/3,4,5,13,15,14; frame align pad
+rgnmd/rgnmdcleanfunclets.cpp  ?RgnMdCleanFunclets@@YIXPAUtagFUNC@@@Z  101890e0  0,1,2,8,22,27,28,23,24,25,26,3,7,4,6,5,9,10,11,13,16,17,18,19,20,12,14,15/21; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; spill _first$1; frame align pad; reg s487 esi
 rgnmd/cpp_xdata.cpp  ?RgnMdEmitCppXdata@@YIXPAUtagFUNC@@PAPAPAUinitil@@@Z  1019a580  0,1,2,3,4,5,7,9,10,11,6,8; speed off
 rgnmd/counttries.cpp  ?RgnMdCountTries@@YIIPAUtagSTATETABLE@@@Z  1019dd80  0,1,2,3,5,6,7,4
 rgnmd/sortinverted.cpp  ?RgnMdTrySortInvertedNesting@@YAHPBX0@Z  101ae570  0,2,4,6,7,3,5,1

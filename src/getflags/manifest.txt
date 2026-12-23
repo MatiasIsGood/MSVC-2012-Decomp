@@ -1,2 +1,3 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 getflags/copyover.cpp  ?copyover@@YIPAPAGXZ  101edbc0
+getflags/tailsubstr.cpp  ?tailsubstr@@YIHPBG0H@Z  101edc80  /Zc:wchar_t-

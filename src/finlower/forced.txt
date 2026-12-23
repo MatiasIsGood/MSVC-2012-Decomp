@@ -7,5 +7,6 @@ finlower/allocate.cpp  ??$AllocateArray@$07PAVTuple@@@@YIPAPAVTuple@@I@Z  1016da
 finlower/more.cpp  ?ArgumentIsSameSlotParameter@@YIPAVTuple@@PAUtagFUNC@@PAV1@@Z  1016dad0  0,1,2,7,8,3,4,5,6,9,10,13,14,15,16,18,17,11,12~; shrinkwrap off
 finlower/cleanup.cpp  ?LoFinalCleanupFunclet@@YIXPAUtagFUNC@@@Z  10193c70  0,1,2,3,6,7,4,5,9,11,10,12,14,13,15,16,8; shrinkwrap off; reg _body$1 edx; reg s15 ecx; spill k0x29e
 finlower/more.cpp  ?LoFinalLEAtoMOV@@YIHPAVTuple@@@Z  101a3a80  0,15,16,1,2,3,4,9,10,11,12,13,8,14/5,6,7; frame align on; spill k0; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; reg t244 eax; reg t245 ecx
+finlower/trysignbittestpeep.cpp  ?TrySignBitTestPeep@@YIXPAVTuple@@@Z  101a3b10  0,1,2,3,18,4,11,12,5,13,14,15,17,16~,6,7,8,9,10; conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3; frame align on
 finlower/more.cpp  ?LoFinalAddSubToIncDecWithLiveCCIsOk@@YIHPAVTuple@@PAUtagSYM@@@Z  101a4dd0  0,1,2,3,4,5,6,7,11,13,8,9,10,12; reg _sym$1 ebx; reg _part$1 edx; reg _t$1 edi
 finlower/peeps.cpp  ?LfTryAnd0ToXorPeep@@YIHPAVTuple@@@Z  101a7ce0  0,2,3,1,5,4; reg src edx; reg t138 eax; reg t139 ecx

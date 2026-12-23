@@ -1,10 +1,8 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101de250  open  other: a 255-byte symbol copier with symlook/symmove; not reduced to source
 101de350  open  other: a 262-byte metadata builder using IMetaGetNewCorsigBuilder; not reduced to source
 101de750  open  other: a 1281-byte function with alloca, sprintf and security-cookie frame; not reduced to source
 101dec60  open  other: a 747-byte constructor of tagFUNC with TLS state; not reduced to source
 101defe0  open  frame: the original realigns the stack with 'and esp,0xfffffff8'; not reproduced
-101df240  open  other: a 423-byte procedure retriever with many TLS stores; not reduced to source
 101df620  open  other: a 1210-byte switch over Tuple opcode with many symbol-manipulation calls; not reduced to source
 101dfae0  open  other: a 189-byte debug-info splitter with linked-list manipulation; not reduced to source
 101dfba0  open  other: a 1171-byte shared-symbol splitter; not reduced to source

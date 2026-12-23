@@ -34,7 +34,6 @@
 101a6760  open  92% inline: counts entry=1000 bi@1.0=0:0:0 fill and speed off restore the bottom loop test but leave the TupleType copy out of line and drop the second null check.
 101a6810  open  95% regalloc: the original keeps the equivalent symbol in ebx and the third argument's value in the offset slot [ebp+0xc]; this build keeps type.bits in ebx, spills the equivalent symbol and reuses src->next in a register, and the profile-split cold piece is not reproduced
 101a9ad0  open  91% regalloc: the original keeps arg1/arg2/arg3 in stack slots (frame 0x1c, ours 0xc) and orders the cold blocks differently
-101abf60  open  94% frame: 4 bytes of stack padding (frame align pad) and the profile's cold block order
 101b0f70  open  55% layout: frame align pad and an unreachable default recover the dispatch; the recorded range omits the nine cold cases and the checker stops at the jump table holes
 101e2300  open  91% regalloc: this build keeps 0 in ebx, the original pushes it as a constant and reads the operands through edx
 101e23b0  open  100% regalloc: this build keeps last + size over the outer loop, the original adds them each time

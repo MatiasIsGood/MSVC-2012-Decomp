@@ -25,58 +25,6 @@ extern AccessControlled<int (__fastcall *)(void), ValidateNoWorkerWrite> pfn_Fre
 __declspec(noreturn) void __fastcall ilmap_error(unsigned short *msg, unsigned code);
 
 
-// @ 0x100fbb50 open 87% layout: the profile moved the retry loop and the error blocks to the cold area and the plain build keeps them inline, so the walk pairs the int3 after ilmap_error with the retry head; the instructions themselves match
-char *__fastcall FMapFile(unsigned short *name, unsigned int *pSize, unsigned int offset,
-                          unsigned int length)
-{
-    void *hFile;
-    void *hMap;
-    char *view;
-    unsigned long high;
-    unsigned long size;
-
-    hFile = CreateFileW(name, 0x80000000, 1, 0, 3, 0, 0);
-    if (hFile == (void *)-1)
-        ilmap_error(name, GetLastError());
-    size = GetFileSize(hFile, &high);
-    if (size == (unsigned long)-1) {
-        CloseHandle(hFile);
-        ilmap_error(name, GetLastError());
-    }
-    if (offset + length < size && length != 0)
-        size = length;
-    else
-        size -= offset;
-    if (pSize)
-        *pSize = size;
-    if (size == 0) {
-        CloseHandle(hFile);
-        return (char *)1;
-    }
-    hMap = CreateFileMappingW(hFile, 0, 2, 0, 0, 0);
-    if (!hMap) {
-        CloseHandle(hFile);
-        ilmap_error(name, GetLastError());
-    }
-    view = (char *)MapViewOfFile(hMap, 4, 0, offset, size);
-    while (!view) {
-        if (!pfn_FreeOneMappedFile.value || !pfn_FreeOneMappedFile.value())
-            break;
-        view = (char *)MapViewOfFile(hMap, 4, 0, offset, size);
-    }
-    CloseHandle(hFile);
-    CloseHandle(hMap);
-    if (!view) {
-        unsigned long err = GetLastError();
-        if (g_fRetryOnFileMapFailure.value && (err == 8 || err == 0xe)) {
-            g_fLowMemForFileMapping.value = 1;
-            return 0;
-        }
-        ilmap_error(name, err);
-    }
-    return view;
-}
-
 // ---- sym.obj: garbage-collecting the back-end symbol table ----
 
 struct tagSYMBOL;

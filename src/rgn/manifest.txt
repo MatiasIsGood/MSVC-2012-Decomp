@@ -12,6 +12,7 @@ rgn/rgn.cpp  ?RgnCreateAndPushCatch@@YIXHPAVTuple@@@Z  101a9160
 rgn/rgn.cpp  ?RgnPopTry@@YIXHPAVTuple@@@Z  101a9790
 rgn/rgn.cpp  ?RgnPopCatch@@YIXHPAVTuple@@@Z  101aa320
 rgn/rgn.cpp  ?RgnPopExcept@@YIXPAVTuple@@@Z  101b4440
+rgn/rgnbacktrackfrominstrforrgntup.cpp  ?RgnBacktrackFromInstrForRgnTup@@YIPAVTuple@@PAV1@@Z  101e40f0
 rgn/rgnbacktrackfromlabelforrgntup.cpp  ?RgnBacktrackFromLabelForRgnTup@@YIPAVTuple@@PAV1@@Z  101e4160
 rgn/rgndeadcatch.cpp  ?RgnDeadCatch@@YIXPAUtagREGION@@@Z  101e41f0
 rgn/rgn.cpp  ?RgnFindContainingFunclet@@YIPAUtagREGION@@PAU1@@Z  101e4270

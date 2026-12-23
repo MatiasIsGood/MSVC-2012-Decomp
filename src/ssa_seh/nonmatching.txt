@@ -1,4 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101e4d80  open  other: the handler search and BV collection are not byte-exact
-101e4fc0  open  other: walks all blocks and removes uses from the PAS index
 101e53f0  open  other: recursive use collection with a BV visited-set, not byte-exact

@@ -68,25 +68,3 @@ int WpaWpaParamHasKnownMemRefAlign(unsigned param, tagSYMBOL *sym, unsigned char
     }
     return 0;
 }
-
-// @ 0x101093b0 open 94% layout: registers are right; the original returns 0 from two places and saves esi after the early one (ftail L17#1 off gives the size, not the save)
-int WpaWpaParamIsConst(unsigned param, tagSYMBOL *sym, unsigned char *index)
-{
-    if (PogoMasterFlag.value == 1 || !WpaEntryIsTrackable(sym) || param == 0xff)
-        return 0;
-    tagCALLGRAPHNODE *entry = sym->entry;
-    unsigned char i = 0;
-    tagCONSTPARAMINFO *table = entry ? entry->constants : 0;
-    if (table) {
-        while (table[i].param != param && table[i].param)
-            ++i;
-        if (table[i].param == param) {
-            *index = i;
-            return 1;
-        } else {
-            return 0;
-        }
-    } else {
-        return 0;
-    }
-}

@@ -2,4 +2,3 @@
 10212280  open  other: large component-merge routine; several nested arc walks with register-pressure differences
 10212500  open  other: weight split over two __int64 divisions per arc; alldiv sequence differs with current source
 102128a0  open  regalloc: builds the initial component list; the original's loop lives in different registers
-102129d0  open  other: component placement loop with profile counters and affinity marks; source not recovered

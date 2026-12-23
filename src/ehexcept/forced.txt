@@ -4,6 +4,7 @@ ehexcept/states.cpp  ?ehlist_add@@YIPAU_eh_list@@PAU1@PAU_eh_info@@@Z  1007ce50 
 ehexcept/states.cpp  ?EhSetUnknownEhState@@YIXPAUtagFUNC@@@Z  10085070  0,4,1,2,3,5
 ehexcept/state_stack.cpp  ?EhPushInitialState@@YIXXZ  100850e0  0,2/1
 ehexcept/try_states.cpp  ?EhPushState@@YIXPAVTuple@@PAUtagBLOCK@@@Z  10085280  0,2,4,5,6,7,3,1
+ehexcept/ehstate_push.cpp  ?ehstate_push@@YIXPAU_eh_info@@@Z  10098370  counts entry=1000 fill; speed off
 ehexcept/states.cpp  ?EhSyncCheckDead@@YIHPAVTuple@@PAU_eh_info@@@Z  10098880  0,4,1,2,3
 ehexcept/synchronous.cpp  ?EhSynchronousCleanup@@YIXPAUtagFUNC@@@Z  100996c0  0,1,4,6,5,2,3~; frame align pad
 ehexcept/states.cpp  ?EhInitEhCodegen@@YIXPAUtagFUNC@@@Z  1009b2b0  0,2,1; frame align pad; reg t131 eax; spill t135; reg t134 ecx

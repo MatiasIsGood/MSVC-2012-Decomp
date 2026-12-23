@@ -15,9 +15,11 @@ warn/loop_filter.cpp  ?PropagateLoopFilter@@YIXPAUtagFUNC@@@Z  10105730  0,1,2,3
 warn/visited.cpp  ?WrnFixExitGotoArcs@@YIXPAUtagFUNC@@@Z  10108570  0,6/1,2,3,4,5; frame align pad
 warn/prepareflowgraph.cpp  ?WrnPrepareFlowGraph@@YIXPAUtagFUNC@@@Z  101085e0  0,2,1
 warn/uninit_genkill.cpp  ?WrnUninitGenKillIntrinsic@@YIHPAVTuple@@PAUtagBV@@1KPAPAUWRNSYMLIST@@@Z  1016a5b0  0,1,6,8,7/2,3,4,5; speed off
+warn/propagatesetsforwards.cpp  ?PropagateSetsForwards@@YIXPAUtagBLOCK@@H@Z  10188160  0,1,2,3,4,5,16,6,7,11,14,15,17,19,20,21,22,18,8,9,10,12,13
 warn/uninit_genkill.cpp  ?WrnUninitGenKillCatch@@YIXPAVTuple@@PAUtagBV@@1@Z  101aa430  0,1,2,3,6,7,8,9,10/4,5; speed off
 warn/visited.cpp  ?WrnFixWVMEhFlow@@YIXPAUtagFUNC@@@Z  101ab880  0,1,2,3,10,11,12,4,8,9/5,6,7
 warn/wvm_flow.cpp  ?WrnRemoveFalseWVMFlow@@YIXPAUtagFUNC@@PAVTuple@@@Z  101ab8d0  0,1,2,3,4,6,7,8,9,5
 warn/properties.cpp  ?set_ipRecursive@BottomUpInformation@@QAEX_N@Z  101af800  0,2,1
 warn/no_return.cpp  ?WrnNoReturn@@YIXPAUtagFUNC@@@Z  101b0b60  0,8/1,2,3,4,5,6,7; reg sym edx; speed off
 warn/symlist.cpp  ?WrnAddToSymList@@YIXPAPAUWRNSYMLIST@@PAUtagSYM@@@Z  101ec690  prio sym first
+warn/wrnfixupreturngotolabels.cpp  ?WrnFixUpReturnGotoLabels@@YIXPAUtagFUNC@@PAUtagBV@@PAVTuple@@@Z  101ec6b0  reg _exit$1 edi

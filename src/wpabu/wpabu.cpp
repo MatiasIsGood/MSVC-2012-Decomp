@@ -57,11 +57,6 @@ void __fastcall WpaBUMakeAsmConserv(Tuple *t, WPA_PHASE phase) {}
 // other: 535-byte restrict-parameter collector; needs the full call/restrict graph and SBV machinery.
 void __fastcall WpaBUCollectRestrictParams(Tuple *t) {}
 
-// @ 0x101ecbf0 open
-// other: large restrict-dependency walker over the call graph; not attempted.
-struct tagFUNC;
-void __fastcall WpaBUAddParameterRestrictnessDependencies(tagFUNC *func) {}
-
 // @ 0x101ecfe0 exact
 void __fastcall WpaBUSetCallerInitsCookie(tagCALLGRAPHNODE *node)
 {
