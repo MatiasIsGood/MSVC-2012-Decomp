@@ -186,11 +186,11 @@ int NColLoadCanBeRecalcd(tagNCOLLIFETIME *life, tagNCOLLOAD *load, unsigned def)
 }
 
 // The weight of a point: 1 << its loop depth.
-#define WEIGHT(position) (1u << (tls_0.depth[position] & 31))
+#define WEIGHT(position) (1u << tls_0.depth[position])
 
 // For each region of a spilled candidate with one definition: repeat the definition at every use instead of loading
 // the value, when every use can take it (NColLoadCanBeRecalcd) and the uses weigh no more than the loads they replace.
-// @ 0x100ca6f0 open 90% frame: ordinary build lacks the 8-byte alignment and cold noFold and size loops
+// @ 0x100ca6f0 forced 0,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,7,1,2,3,4,5,6,44,45,8,46,39,40,41,42,43/47,48,49,50,51,52,53,54,55,56; speed off; frame align on; counts entry=1600 fill L12#1=4800/1100 L14#1=1100/0 L17#1=1100/0 @23=1000 @24=100 L35#2=1200/0 @79=0 @80=1200 L41#1=1600/0 L44#1=1100/500 L56#1=0/400 L57#1=400/1 L30#1=3200/1600 L32#1=1500/1700 L32#2=100/1600 L35#1=0/100 L21#2=0/300 L23#1=100/0 L47#1=1100/0
 void NColFoldRecalcs(tagNCOLLIFETIME *life)
 {
     tagNCOLREGION *region = life->regions;
@@ -234,7 +234,8 @@ void NColFoldRecalcs(tagNCOLLIFETIME *life)
             unsigned position = use->position;
             if (noFold && SbvTestBit(noFold, position))
                 break;
-            if (NColMdNoFoldBenefit(tls_0.tuples[position], defTuple, sym, 0) == 0x7fffffff)
+            Tuple *user = tls_0.tuples[position];
+            if (NColMdNoFoldBenefit(user, defTuple, sym, 0) == 0x7fffffff)
                 break;
             load.position = position;
             if (!NColLoadCanBeRecalcd(life, &load, def))
@@ -244,21 +245,28 @@ void NColFoldRecalcs(tagNCOLLIFETIME *life)
             continue;
         // what the loads cost against what computing again at every use costs: by count when optimising for size,
         // weighted by loop depth for speed
-        unsigned loads = 0, uses = 0;
+        unsigned loads;
+        unsigned uses;
         if (tls_0.speed) {
             if (region->defs)
                 loads = WEIGHT(def);
-            else
+            else {
+                loads = 0;
                 for (tagNCOLLOAD *l = region->loads; l; l = l->next)
                     loads += WEIGHT(l->position);
+            }
+            uses = 0;
             for (use = region->uses; use; use = use->next)
                 uses += WEIGHT(use->position);
         } else {
             if (region->defs)
                 loads = 1;
-            else
+            else {
+                loads = 0;
                 for (tagNCOLLOAD *l = region->loads; l; l = l->next)
                     loads++;
+            }
+            uses = 0;
             for (use = region->uses; use; use = use->next)
                 uses++;
         }
