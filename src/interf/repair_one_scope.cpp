@@ -61,10 +61,11 @@ extern __declspec(thread) tagTUPLIST *tls_ece8;     // the scopes that have ende
 
 static __forceinline tagSYM *Lookup(tagSYMBOL *symbol)
 {
-    SymMapEntry *entry = tls_858[symbol->key & 0x3ff];
-    for (; entry; entry = entry->next)
-        if (entry->symbol == symbol)
-            break;
+    SymMapEntry **map = tls_858;
+    __assume(map != 0);
+    SymMapEntry *entry = map[symbol->key & 0x3ff];
+    while (entry && entry->symbol != symbol)
+        entry = entry->next;
     return entry ? entry->sym : 0;
 }
 
@@ -75,7 +76,7 @@ static __forceinline void SetScope(tagSYM *sym, Tuple *scope)
         base->scope = scope;
 }
 
-// @ 0x1017a100 open
+// @ 0x1017a100 open 85% regalloc: one reload is all that is left when frame align on, the block order, cse L6#4 and L6#5 off (both together, one alone does nothing), prev and op#1 in ecx, scope in ebx and the slots of outer and the thread base exchanged are forced: the original reloads edi (the thread base) at the end of both arms that used it for owner, this build once where they join
 Tuple *ItfRepairOneScope(Tuple *scope, Tuple *outer)
 {
     ScopeLocal *prev = 0;
@@ -84,7 +85,9 @@ Tuple *ItfRepairOneScope(Tuple *scope, Tuple *outer)
         if (Lookup(symbol)) {
             SymBase *base = Lookup(symbol)->base;
             Tuple *owner = base->scope;
-            if (owner) {
+            if (!owner) {
+                base->scope = scope;
+            } else {
                 // Another scope has it already: it moves there, or out of all of them when that one has ended.
                 if (ItfBlockHasBeenClosed(owner, tls_ece8)) {
                     base->scope = outer;
@@ -101,7 +104,6 @@ Tuple *ItfRepairOneScope(Tuple *scope, Tuple *outer)
                     scope->locals = next;
                 continue;
             }
-            base->scope = scope;
         }
         prev = local;
     }

@@ -5,6 +5,7 @@
 100561f0  open  87% layout: loop placement and cold paths in the inlined sparse copies
 100a49f0  open  80% layout: constant loads, negation and the reverse comparison have different fallthrough paths
 100b7e50  open  88% frame: local arrays and saved cursors are assigned different slots during sparse insertion
+100cc6d0  open  87% regalloc: end is kept on the stack and compared there in the original, this build reloads it into eax before the loop and after each Remove. The rest follows from forced lines: the block order, conv Remove dead=1, cse L15#4, L15#6 and L15#7 off (all three together), func, symbol and except in ebx, next in edi
 100cf330  open  87% regalloc: the two read/write decisions and the PAS index share different registers
 100d07a0  open  89% layout: shared recursive paths and the special intrinsic branch have different placement
 100d0ba0  open  89% layout: intrinsic source recursion and the restrict checks have different placement
@@ -25,6 +26,7 @@
 1012d2d0  open  90% regalloc: saved lock and symbol, traversal order and cold recursive union
 101722e0  open  91% frame: loop level, instruction and value cursors spill across the PAS updates
 101724a0  open  other: needs the compiler's register choices for the bounds and the cold return block
+1017a100  open  85% regalloc: one reload is all that is left when frame align on, the block order, cse L6#4 and L6#5 off (both together, one alone does nothing), prev and op#1 in ecx, scope in ebx and the slots of outer and the thread base exchanged are forced: the original reloads edi (the thread base) at the end of both arms that used it for owner, this build once where they join
 10180d60  open  84% layout: existing-value and capacity branches, definition-set spills
 10189880  open  91% layout: tag eligibility tests and recursion over the definition vector branch differently
 10191810  open  67% layout: the EH-scope and alternative-scope branches are cold blocks in the original

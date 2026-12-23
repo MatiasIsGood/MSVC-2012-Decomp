@@ -1,3 +1,4 @@
+// build: ltcg
 // Takes the scope markers out of a function. A local whose storage other locals share is marked as changed where its
 // scope begins (interf.obj).
 #include "accessors.h"
@@ -86,22 +87,49 @@ int StkIsScopeSensitiveLocal(tagSYM *sym);
 unsigned char SbvTestBit(tagBV *bv, unsigned long bit);
 
 extern const unsigned long SymExtractOpcode[];
-extern __declspec(thread) SymMapEntry *tls_858[0x400];
-extern __declspec(thread) int tls_dcb0;     // the line of the instruction at work
-extern __declspec(thread) int tls_dcbc;     // and that line within the function
-extern __declspec(thread) tagBV *tls_ebfc;
-extern __declspec(thread) int tls_123f4;    // set for a WVM function
+// The thread's block of the compiler's state.
+struct ThreadState {
+    unsigned char field_0[0x858];
+    SymMapEntry *symbols[0x400];    // 0x858
+    unsigned char field_1858[0xdcb0 - 0x1858];
+    unsigned line;                  // 0xdcb0: the line of the instruction at work
+    unsigned char field_dcb4[0xdcbc - 0xdcb4];
+    unsigned lineInFunction;        // 0xdcbc
+    unsigned char field_dcc0[0xebfc - 0xdcc0];
+    tagBV *field_ebfc;
+    unsigned char field_ec00[0x123f4 - 0xec00];
+    int wvm;                        // 0x123f4: set for a WVM function
+};
+extern __declspec(thread) ThreadState tls_0;
 
 static __forceinline tagSYM *Lookup(tagSYMBOL *symbol)
 {
-    SymMapEntry *entry = tls_858[symbol->key & 0x3ff];
-    for (; entry; entry = entry->next)
-        if (entry->symbol == symbol)
-            break;
+    SymMapEntry **map = tls_0.symbols;
+    __assume(map != 0);
+    SymMapEntry *entry = map[symbol->key & 0x3ff];
+    while (entry && entry->symbol != symbol)
+        entry = entry->next;
     return entry ? entry->sym : 0;
 }
 
-// @ 0x100cc6d0 open
+// The bodies of src/tuple/search.cpp: the caller relies on Prev keeping ecx and Next keeping edx.
+__declspec(noinline) Tuple *Tuple::FindPrevInstr(Tuple *t)
+{
+    for (t = t->prev; t; t = t->prev)
+        if (t->flags & 1)
+            return t;
+    return 0;
+}
+
+__declspec(noinline) Tuple *Tuple::FindNextInstr(Tuple *t)
+{
+    for (t = t->next; t; t = t->next)
+        if (t->flags & 1)
+            return t;
+    return 0;
+}
+
+// @ 0x100cc6d0 open 87% regalloc: end is kept on the stack and compared there in the original, this build reloads it into eax before the loop and after each Remove. The rest follows from forced lines: the block order, conv Remove dead=1, cse L15#4, L15#6 and L15#7 off (all three together), func, symbol and except in ebx, next in edi
 void ItfRemoveScopes(tagFUNC *func)
 {
     Tuple *end = func->code->last->last;
@@ -109,15 +137,15 @@ void ItfRemoveScopes(tagFUNC *func)
         next = t->next;
         if (t->kind != 0x16)
             continue;
-        tls_dcbc = t->line;
+        tls_0.lineInFunction = t->line;
         if (t->line)
-            tls_dcb0 = t->line + func->line;
+            tls_0.line = t->line + func->line;
         if (t->opcode == 0x598) {
-            if (t->prev->opcode != 0x592 && !tls_123f4) {
+            if (t->prev->opcode != 0x592 && !tls_0.wvm) {
                 for (ScopeLocal *local = t->locals; local; local = local->next) {
                     tagSYMBOL *symbol = local->symbol;
                     if (Lookup(symbol) && StkIsScopeSensitiveLocal(Lookup(symbol))
-                        && SbvTestBit(tls_ebfc, SSGetPASIndex(symbol))) {
+                        && SbvTestBit(tls_0.field_ebfc, SSGetPASIndex(symbol))) {
                         tagSYM *sym = SSGetBESym(local->symbol);
                         Tuple *except = Tuple::MakeExcept(0x577, sym->type);
                         except->exceptFlags |= 1;
@@ -143,5 +171,5 @@ void ItfRemoveScopes(tagFUNC *func)
             Tuple::Remove(t, 0);
         }
     }
-    tls_dcbc = 0;
+    tls_0.lineInFunction = 0;
 }
