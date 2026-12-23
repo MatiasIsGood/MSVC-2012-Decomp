@@ -6,7 +6,7 @@
 1004ac50  open  other: needs the exact opcode/kind tables and the profiled block order
 1004ad50  open  other: needs the TLS hash layout and the profiled block order
 1004ae50  open  86% layout: profile moves the constant-source block out of line and orders the append/tmp tails differently; this build also keeps the constant value in edi:esi (the original ebx:edi) and duplicates the shared SSA tail
-100866b0  open  92% schedule: with layout:0,5,7,6,8/1,2,3,4 only the cleanup after the two memset calls differs: this build merges it into one `add esp, 0x18`, the original has `add esp, 0xc` after each
+100866b0  open  92% schedule: with layout:0,5,7,6,8/1,2,3,4 only the cleanup after the two memset calls differs: this build merges it into one `add esp, 0x18`, the original has `add esp, 0xc` after each, as the original does after consecutive memsets elsewhere too (only Globregs, 0x1016a6e0, merges it); a profile, `speed on`, /O2, /Oi and other shapes of the two calls don't separate them
 100867d0  open  91% regalloc: the original keeps loop/lur/br/s0 in edi/esi/ebx/esi and re-reads head->end; ours spills lur and br (frame 0x14 vs 0xc) and hoists n=0 into ebx
 100869c0  open  other: needs the exact unroll-amount interface and the profiled block order
 10086ac0  open  other: the heuristic tree is reconstructed but its many
