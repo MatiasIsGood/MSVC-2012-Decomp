@@ -22,7 +22,7 @@ protected:
     void QSortColors(int, int, int);
 };
 
-// @ 0x101884a0 open 97% regalloc: partition index spills and array copies differ in the inner loop
+// @ 0x101884a0 forced 0,15,16,1,2,3,4,6,12,13,14,5~,10,11,7,8,9; frame align pad; prio _first$1 25; reg t303#2 edi
 void StackPack::QSortColors(int first, int last, int ascending)
 {
     while (first < last) {
@@ -32,7 +32,9 @@ void StackPack::QSortColors(int first, int last, int ascending)
             StackColor *pivot = &colors[first];
             StackColor *item = &colors[i];
             if (pivot->group == item->group) {
-                if (pivot->score * 1000 / pivot->size >= item->score * 1000 / item->size)
+                // Two tests in the original too: equal, then greater or equal.
+                if (pivot->score * 1000 / pivot->size == item->score * 1000 / item->size
+                    || pivot->score * 1000 / pivot->size >= item->score * 1000 / item->size)
                     continue;
             } else if (pivot->group < item->group) {
                 if (ascending)
