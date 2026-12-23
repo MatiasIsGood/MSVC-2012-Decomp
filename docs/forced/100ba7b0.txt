@@ -1,0 +1,9 @@
+# InlineInlinee (src/inline/inlinee.cpp): the guessed profile of the helpers it has in line, for its marker's `lines`.
+# The keys are the ones of the in-line copies. A side that never ran is what the original has in its cold piece.
+counts ?HasDefinition@@YIHPAVTuple@@@Z entry=1000 fill L195#1=1/99 L195#2=5/95
+counts ?NeedsConversion@@YIHABQAVTuple@@PAV1@ABVTupleType@@@Z entry=1000 fill L195#2=3/7 L196#1=1/0
+counts ?UpdateMarklist@@YIXPAPAUtagTUPLELIST@@PAVTuple@@1@Z entry=1000 fill L195#1=1/0
+counts ?LinkListAfter@Tuple@@SIXPAV1@0@Z entry=1000 fill bi@5.0=0:0:0 L199#1=1/9
+counts ?NeedsAlignment@@YIHIABVTupleType@@@Z entry=1000 fill L195#1=0/1 L196#1=0/1
+counts ?IsStruct@@YIHABVTupleType@@@Z entry=1000 fill L195#1=0/1
+counts ?NewPragma@Tuple@@SIPAV1@KPAV1@@Z entry=1000 fill L195#1=5/995

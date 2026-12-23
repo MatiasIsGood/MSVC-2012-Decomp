@@ -3,41 +3,58 @@ pogo/rest.cpp  ?PogoAddBranchStatus@@YIXPAUtagPOGOCALLSITE@@IIW4POGOBRANCHTYPE@@
 pogo/pogo.cpp  ?PogoAllocIDs@@YIHH@Z  10201560
 pogo/pogo.cpp  ?PogoAllocProbeInfoFromPool@@YIPAUtagPROBEINFO@@W4_pogo_probe_type@@H@Z  10201590
 pogo/pogo.cpp  ?PogoAllocValueIDs@@YIHH@Z  102015c0
+pogo/allow_inline.cpp  ?PogoAllowInline@@YIHPAUtagFUNC@@PAVTuple@@PAH2@Z  102015f0  ltcg
 pogo/zero_trip.cpp  ?PogoAllowZeroTripTest@@YIHPAVTuple@@@Z  102019c0  ltcg
+pogo/probe_place.cpp  ?PogoAlwaysInline@@YIHPAUtagSYMBOL@@@Z  10201a60
 pogo/pogo.cpp  ?PogoAnnotateBranch@@YIXPAVTuple@@_J1@Z  10201ae0
 pogo/pogo.cpp  ?PogoAnnotateBranchInfo@@YIXPAUtagPROBEINFO@@_J1@Z  10201b00
+pogo/annotate_branches.cpp  ?PogoAnnotateBranches@@YIXPAUtagFUNC@@@Z  10201b30
 pogo/module.cpp  ?PogoAnnotateCase@@YIXPAVTuple@@_J11@Z  10201ca0
+pogo/probe_info.cpp  ?PogoBiasedBranch@@YIHPAVTuple@@H@Z  10202470
 pogo/pogo.cpp  ?PogoBranchInverted@@YIHPAVTuple@@@Z  10202e10
 pogo/pogo.cpp  ?PogoBranchStatusIsLive@@YIHW4POGOBRANCHSTATUS@@@Z  10202e50
 pogo/pogo.cpp  ?PogoBranchStatusIsUncond@@YIHW4POGOBRANCHSTATUS@@@Z  10202e60
 pogo/pogo.cpp  ?PogoCollectStatistics@@YIHXZ  10203020
 pogo/rest.cpp  ?PogoCreateFinalOrder@@YIXPAPAUtagSYMLIST@@@Z  102035a0  /GS
 pogo/rest.cpp  ?PogoDatabaseInit@@YIXPAG@Z  102035f0  /GS
+pogo/probe_info.cpp  ?PogoDuplicateBranch@@YIXPAVTuple@@0H@Z  10203970
 pogo/pogo.cpp  ?PogoEarlyBailout@@YIXPAUtagFUNC@@@Z  10203ab0
 pogo/pogo.cpp  ?PogoFixCBranch@@YIXPAVTuple@@E@Z  10203cf0
 pogo/pogo.cpp  ?PogoFunctionDone@@YIXPAUtagFUNC@@@Z  10203e90
+pogo/function_init.cpp  ?PogoFunctionInit@@YIXPAUtagSYMBOL@@@Z  10203ec0
 pogo/geninternal.cpp  ?PogoGenInternalCall@@YIPAUtagSYMBOL@@PAVTuple@@PAU1@@Z  10204210
 pogo/pogo.cpp  ?PogoGetBranchStatus@@YI?AW4POGOBRANCHSTATUS@@PAUtagPROBEINFO@@@Z  10204330
 pogo/pogo.cpp  ?PogoGetCallCount@@YIHPAVTuple@@W4POGOCALLPROBETYPES@@PA_J@Z  10204360
 pogo/counts.cpp  ?PogoGetProfileCount@@YIHIPA_J@Z  102043e0
+pogo/probe_info.cpp  ?PogoHandleLateIntrinsicBranch@@YIXPAVTuple@@H@Z  10204420
+pogo/probe_place.cpp  ?PogoHandleTrivialCycle@@YIXPAUtagARC@@PAW4POGOARCPROBE_ENUM@@@Z  102044b0
 pogo/pogo.cpp  ?PogoIgnoreCallTuple@@YIHPAVTuple@@@Z  10204570
 pogo/rest.cpp  ?PogoInlineWarn@@YIXPAUtagFUNC@@PAVTuple@@PAD@Z  102045a0  /GS
+pogo/insert_rtc.cpp  ?PogoInsertPogoRTCallFromDllMain@@YIXPAUtagFUNC@@@Z  10204690
+pogo/intrin_from_count.cpp  ?PogoIntrinBranchFromCount@@YI_JPAVTuple@@0_J@Z  102049b0
 pogo/pogo.cpp  ?PogoIsCallProbe@@YIHI@Z  10204b40
 pogo/pogo.cpp  ?PogoIsLocalUnwind@@YIHPAVTuple@@@Z  10204b70
 pogo/pogo.cpp  ?PogoIsNormalInlinee@@YIHPAVTuple@@@Z  10204ba0
 pogo/pogo.cpp  ?PogoIsProbeableLoopBranch@@YIHPAVTuple@@@Z  10204bc0
 pogo/pogo.cpp  ?PogoIsScaledInlinee@@YIHPAUtagPROBEINFO@@PAUtagSYMBOL@@H@Z  10204be0
+pogo/probe_info.cpp  ?PogoLineNumber@@YIKPAUtagFUNC@@PAVTuple@@@Z  10204c60
 pogo/pogo.cpp  ?PogoLookupBranchInfo@@YIPAUtagPOGOBRANCHINFO@@PAUtagPROBEINFO@@@Z  10204cc0
 pogo/lookup.cpp  ?PogoLookupBranchInfoFromData@@YIPAUtagPOGOBRANCHINFO@@PAUtagPOGOCALLSITE@@IIW4POGOBRANCHTYPE@@@Z  10204ce0
 pogo/pogo.cpp  ?PogoLoptBlockMoveInit@@YIXPAVTuple@@0_JPAUtagLOOP@@@Z  10204da0
 pogo/tmpvar.cpp  ?PogoMakeProbeTmpVar@@YIPAVTuple@@VTupleType@@@Z  102054d0
 pogo/removes.cpp  ?PogoMightInline@@YIHPAUtagSYMBOL@@@Z  102055c0
 pogo/pogo.cpp  ?PogoNeedPathProfile@@YIHPAUtagFUNC@@@Z  10205700
+pogo/function_record.cpp  ?PogoOverridePragStat@@YIXPAUtagSYMBOL@@@Z  10205750  /GS
 pogo/probes.cpp  ?PogoPlaceMultiProbeAssignments@@YIXPAUtagLOOP@@PAVTuple@@11@Z  10205830
 pogo/pre_probe_zero_trip.cpp  ?PogoPreProbeZeroTripTest@@YIHPAUtagBLOCK@@@Z  10205cc0
 pogo/rest.cpp  ?PogoPrint@@YAHHPBDZZ  10205d70  /GS
+pogo/tuple_probes.cpp  ?PogoProbeCall@@YIXPAUtagBLOCK@@PAVTuple@@@Z  102060b0  ltcg
 pogo/pogo.cpp  ?PogoProbeFlavorEntry@@YI?AW4POGO_PROBE_FLAVORS@@PAUtagSYMBOL@@@Z  10206360
+pogo/probe_branches.cpp  ?PogoProbeIntrinsicLoop@@YIXPAUtagBLOCK@@0_JH@Z  10206840
+pogo/sort_arcs.cpp  ?PogoQuickSortArcs@@YIXPAPAPAUtagARC@@PAPAIJJ@Z  10206d30  /GS
+pogo/probe_info.cpp  ?PogoReadPBI@@YIXXZ  10206f10
 pogo/pogo.cpp  ?PogoRecordSegmentSize@@YIXPAUtagSYMBOL@@J@Z  10207110
+pogo/probe_info.cpp  ?PogoRemoveLoopBranchReferences@@YIXPAVTuple@@@Z  10207180
 pogo/pogo.cpp  ?PogoSetBranchCount@@YIXPAVTuple@@W4POGOARCTYPES@@_J@Z  10207270
 pogo/setcounts.cpp  ?PogoSetBranchInfoCount@@YIXPAUtagPROBEINFO@@W4POGOARCTYPES@@_J@Z  102072f0
 pogo/rest.cpp  ?PogoSetBranchProb@@YIXPAVTuple@@@Z  10207330  /GS
@@ -49,10 +66,14 @@ pogo/pogo.cpp  ?PogoSetLabelInfo@@YIPAUtagPROBELABELINFO@@PAVTuple@@_J@Z  102074
 pogo/pogo.cpp  ?PogoSetSwitchBranchInfo@@YIPAUtagPROBEINFO@@PAVTuple@@@Z  10207510
 pogo/pogo.cpp  ?PogoShouldAbortInline@@YIHPAUtagFUNC@@@Z  10207560
 pogo/pogo.cpp  ?PogoShouldNormalInline@@YIHPAUtagSYMBOL@@PAUtagPROBEINFO@@PAH@Z  10207590
+pogo/tuple_probes.cpp  ?PogoTupCopy@@YIXPAVTuple@@0H@Z  10207830  ltcg
 pogo/rest.cpp  ?PogoTupInvertCBranch@@YIXPAVTuple@@@Z  10207890  /GS
+pogo/tuple_probes.cpp  ?PogoTupNeedsValueProbe@@YIHPAVTuple@@@Z  102079e0  ltcg
 pogo/removes.cpp  ?PogoTupRemove@@YIXPAVTuple@@@Z  10207a40
 pogo/removecallandargs.cpp  ?PogoTupRemoveCallAndArgs@@YIXPAVTuple@@@Z  10207ce0  ltcg
+pogo/probe_place.cpp  ?PogoTupRemoveProbe@@YIXPAVTuple@@@Z  10207d20
 pogo/reversebranch.cpp  ?PogoTupReverseCBranch@@YIXPAVTuple@@@Z  10207d70
+pogo/function_record.cpp  ?PogoWriteFunctionInfo@@YIXPAUtagFUNC@@JH@Z  10207db0  /GS
 pogo/pogo.cpp  ?PogoWriteLog@@YAHPBDZZ  10207eb0
 pogo/branches.cpp  ?PogoZTripBranchIsDead@@YIHPAVTuple@@@Z  10207ee0  ltcg
 pogo/initializers.cpp  sub_10295e60  10295e60

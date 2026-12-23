@@ -6,7 +6,16 @@
 10227710  open  other: needs the memory-op helper calls and exact operand order
 102279f0  open  other: needs the memory-op helper calls and exact operand order
 10227e10  open  91% regalloc: ftail L8#1 off and ftail L11#1 off recover the shared branch, but the original keeps one in ecx for the mode test and the success path.
+10228540  open  77%
+102285b0  open  88% frame: 4-byte align pad; the original passes the empty tag in the first stack slot (its callee's ABI), which cl 17.00.61030 cannot produce while keeping the tag-last callee symbol
+102285e0  open  72% regalloc: the original's arguments sit 4 bytes higher (the whole-program link passes the hidden return pointer on the stack too and the tag in a register); our link inlines the iterator helpers into the loop
+10228c90  open  -
+102290c0  open  95%
+10229130  open  91% schedule: loop rotated (the != test duplicated) and the _First copy reloaded after the call; shrinkwrap off fixes only the prologue
+10229320  open  91% other: the _Buynode call went to the map<unsigned, unsigned> tree's node buy (identical body, one COMDAT kept by the original build); a single-file LTCG link keeps this tree's COMDAT, and MSVC 2012 rejects an explicit insert/_Buynode specialization (C2768)
+10229760  open  97%
 10229e90  open  other: constructor copies fields from tagFUNC; helper layout not reconstructed
+1022a640  open  95% other: original headers keep _Orphan_all imported (direct IAT call each time) and pass a dead allocator slot to _Uninit_copy; these headers CSE the IAT load into esi (early push esi) and merge the empty-branch store into the tail
 1022acc0  open  other: needs the array allocations and the AddressOfPhase1 calls
 1022afd0  open  other: needs the thread-local state and symbol-table walk
 1022b360  open  96% regalloc: set iterator homes and the dependency and tag walks differ
@@ -45,4 +54,18 @@
 10236d50  open  other: needs the ID3D10Blob reflection calls and string globals
 10237300  open  other: needs the thread-local symbol flags and their exact offsets
 10237ac0  open  92% frame: original aligns esp and spills the opcode above the saved registers
+102385e0  open  95% schedule: the _Node_back vptr store is ordered after the field stores (original: first)
+102389c0  open  100% other: redundant movzx eax,al after and al,1 before push eax
+10238fd0  open  94%
+10239c40  open  -
+10239f80  open  100% regalloc: the empty comparator base's address is kept in ebx across the less call; the original passes it in ecx without preserving it (c2 there knew the callee never reads the address)
 1023a570  open  89% other: _Uninit_move is kept out of line by an explicit noinline specialization, but the original headers had _Container_base0::_Orphan_all out of line (its imported call cannot come from these headers), the dead _Allocate hint is not dropped without whole-program inlining (extra xor edx), and the empty-allocator/null-tag argument slots differ
+1023a680  open  100% regalloc: extra mov ecx, esi before the _Xlen call (the original link dropped the unused this argument)
+1023ace0  open  100% layout: the original profiled build keeps the noreturn _Xlen call block inline without setting up ecx; without a profile FgCodeMotion moves it to the end and passes this
+1023ad80  open  98% other: erase's dead _Off argument is materialized as push 0 instead of a dead register, and the folded _Xran call is placed in a cold block with an inverted branch
+1023b330  open  97%
+1023b860  open  81% regalloc: c2 caches the __imp_?gptr address in ebx, the original keeps _Meta there (same wall as subq_1023b900)
+1023b9b0  open  94%
+1023bb70  open  95%
+1023c3d0  open  85%
+1023c470  open  81%

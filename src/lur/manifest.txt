@@ -5,7 +5,6 @@ lur/correspond.cpp  ?LurCorrespondingInstructionInBaseline@@YIPAVTuple@@PAV1@0@Z
 lur/freelist.cpp  ?LurFreeModifiedList@@YIXPAUtagLOOP@@@Z  1015b390
 lur/unrollnests.cpp  ?LurUnrollNests@@YIHPAUtagFUNC@@PAUtagLOOP@@@Z  1015b8c0
 lur/renaming.cpp  ?LurRenameResetReductionRenaming@@YIXXZ  1016ff60
-lur/targets.cpp  ?LurRemoveIvStride@@YIXPAUtagLOOP@@@Z  101731a0
 lur/interf.cpp  ?LurIntermediateInterfInfo@@YIXPAUtagLOOP@@@Z  10179090
 lur/tree.cpp  ?LurInsertTree@@YIXPAVTuple@@@Z  1019c600
 lur/negate.cpp  ?LurNegate@@YIPAVTuple@@PAV1@@Z  101ab710

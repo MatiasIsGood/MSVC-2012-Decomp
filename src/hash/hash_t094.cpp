@@ -63,6 +63,7 @@ void __fastcall SbvSetBit(tagBV *bv, unsigned bit);
 enum tagMEMPOOL { MEMPOOL_HASH = 13 };
 void __fastcall freemem(tagMEMPOOL pool);
 tagSYM *__fastcall HshEnterAssertion(unsigned long key, TupleType type, Tuple *a, Tuple *b);
+unsigned __fastcall HshGetKey(unsigned long key, TupleType type);
 tagSYM *__fastcall HshEnterLocal(unsigned long key, TupleType type);
 tagHASHENTRY *__fastcall HshFindEntry(unsigned int hash, unsigned long key, TupleType type);
 
@@ -101,15 +102,6 @@ unsigned char __fastcall HshDependsOn(Tuple *a, Tuple *b)
 
 unsigned __fastcall HshGetLeafVal(Tuple *t);
 
-// @ 0x100a57e0 open regalloc: the original keeps the running sum in edx, the index in esi and the TLS base in edi; this build keeps the sum in esi, uses edi as the index and needs ebx for the TLS base.
-unsigned __fastcall HshGetKey(unsigned long key, TupleType type)
-{
-    unsigned sum = key + (type.bits & 0xfff);
-    for (int i = 0; tls_e2b4[i]; ++i)
-        sum += HshGetLeafVal(tls_e2b4[i]);
-    return sum % 101;
-}
-
 void __cdecl HshMakeSrcList(unsigned count, ...);
 
 unsigned long __fastcall HshGetAssertionOpcode(unsigned char kind);
@@ -136,16 +128,6 @@ tagSYM *__fastcall HshLookUp(unsigned long key, TupleType type, Tuple *a, Tuple 
     if (!entry)
         return 0;
     return entry->sym;
-}
-
-// @ 0x101a0110 open frame: the original reserves a dword with push ecx/pop ecx; it also keeps t in edi and the TLS base in esi, and calls SbvSetBit instead of tail-jumping to it.
-void __fastcall HshMarkAsConvertedFromSDSU(Tuple *t)
-{
-    if (t->kind != 2)
-        assert(g_100168a0, 0xe8);
-    unsigned bit = t->sym->field_20;
-    if (SbvTestAndSetBit((tagBV *)tls_eac0, bit))
-        SbvSetBit((tagBV *)tls_eabc, bit);
 }
 
 // @ 0x10185270 forced frame align pad

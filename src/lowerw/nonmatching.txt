@@ -11,7 +11,6 @@
 100f0f80  open  regalloc: the original keeps the TLS block in ESI and homes ECX; plain source uses different registers
 100f1a50  open  layout: the opcode dispatch uses a jump table and most cases sit in the cold area;
 101819c0  open  layout: almost all of this function lives in the profile's cold area, with branches
-10181a50  open  83% layout: byte-exact with layout 0,1,2,4,3 but for the second xor eax, eax, which c2 drops because the test before it left eax zero
 101830b0  open  regalloc: the original keeps the flag in ESI and homes the by-value TupleType with
 101831a0  open  frame: the original homes a 4-byte local and aligns the stack; plain source has a different frame
 10183250  open  other: the original switches on t->opcode-0x52c through a 37-entry jump table; the cold cases pick their opcode from the type's high bits and report through a TLS bit vector

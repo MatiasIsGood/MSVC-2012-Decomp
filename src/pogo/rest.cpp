@@ -48,12 +48,6 @@ void __fastcall PogoAddBranchStatus(tagPOGOCALLSITE *site, unsigned a, unsigned 
     callsite->table[bucket] = node;
 }
 
-// @ 0x10202470 open other: not yet reconstructed
-int __fastcall PogoBiasedBranch(Tuple *t, int bias)
-{
-    return 0;
-}
-
 // @ 0x102035a0 exact
 void __fastcall PogoCreateFinalOrder(tagSYMLIST **out)
 {
@@ -86,33 +80,12 @@ void __fastcall PogoDatabaseInit(unsigned short *name)
     }
 }
 
-// @ 0x10203c80 open other: not yet reconstructed
-void __fastcall PogoEngageProbabilityMode(tagFUNC *func, int on)
-{
-}
-
 // @ 0x102045a0 exact
 void __fastcall PogoInlineWarn(tagFUNC *func, Tuple *t, char *name)
 {
     tagSYMBOL *sym = Tuple::GetCallFeSym(t);
     PogoPrint(0x7f, &g_1003c2bc[0], und_name_aux(sym, 0, 1));
     PogoPrint(0x7f, &g_1003c2e0[0], und_name_aux((tagSYMBOL *)func->field_0, 0, 1), name);
-}
-
-// @ 0x10204c60 open other: not yet reconstructed
-unsigned long __fastcall PogoLineNumber(tagFUNC *func, Tuple *t)
-{
-    return 0;
-}
-
-// @ 0x10204d30 open other: not yet reconstructed
-void __fastcall PogoLoopRecogDone(tagFUNC *func)
-{
-}
-
-// @ 0x10205c70 open other: not yet reconstructed
-void __fastcall PogoPreLower(tagFUNC *func)
-{
 }
 
 // @ 0x10205d70 exact
@@ -126,27 +99,6 @@ int __cdecl PogoPrint(int level, const char *fmt, ...)
     return result;
 }
 
-// @ 0x10206310 open other: not yet reconstructed
-void __fastcall PogoProbeExceptEntry(tagFUNC *func, Tuple *t)
-{
-}
-
-// @ 0x10206f10 open other: not yet reconstructed
-void __fastcall PogoReadPBI()
-{
-}
-
-// @ 0x10207090 open other: not yet reconstructed
-void __fastcall PogoRecordDynInstr(tagFUNC *func)
-{
-}
-
-// @ 0x102072a0 open other: not yet reconstructed
-tagPROBEINFO *__fastcall sub_102072a0(tagPROBEINFO *pi, Tuple *t, POGOBRANCHTYPE type, unsigned flag)
-{
-    return 0;
-}
-
 // @ 0x10207330 exact
 void __fastcall PogoSetBranchProb(Tuple *t)
 {
@@ -158,16 +110,6 @@ void __fastcall PogoSetBranchProb(Tuple *t)
         *(__int64 *)(probe + 0x30) = 0;
     else
         *(__int64 *)(probe + 0x30) = (taken * 100000000) / total;
-}
-
-// @ 0x10207180 open other: not yet reconstructed
-void __fastcall PogoRemoveLoopBranchReferences(Tuple *t)
-{
-}
-
-// @ 0x10207830 open other: not yet reconstructed
-void __fastcall PogoTupCopy(Tuple *a, Tuple *b, int flag)
-{
 }
 
 extern __declspec(thread) char tls_8[];
@@ -194,15 +136,4 @@ void __fastcall PogoTupInvertCBranch(Tuple *t)
     *( __int64 *)((char *)p + 0x20) = b;
     *( __int64 *)((char *)p + 0x28) = a;
     *( __int64 *)((char *)p + 0x30) = 100000000 - *( __int64 *)((char *)p + 0x30);
-}
-
-// @ 0x102079e0 open other: not yet reconstructed
-int __fastcall PogoTupNeedsValueProbe(Tuple *t)
-{
-    return 0;
-}
-
-// @ 0x10207d20 open other: not yet reconstructed
-void __fastcall PogoTupRemoveProbe(Tuple *t)
-{
 }

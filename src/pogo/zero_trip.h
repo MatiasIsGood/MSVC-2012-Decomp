@@ -63,7 +63,8 @@ public:
     Tuple *next;
     int opcode;                          // 8
     unsigned char kind;                  // 0xc
-    char pad_d[0xb];
+    unsigned char flags;                 // 0xd
+    char pad_e[0xa];
     Tuple *prev;                         // 0x18
     int field_1c;
     unsigned short line;                 // 0x20

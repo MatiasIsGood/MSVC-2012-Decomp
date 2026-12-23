@@ -4,7 +4,6 @@
 100e8380  open  layout: the original has a profile-split switch on the tuple kind and a 64-bit bounds check in the kind-7 case; the build's block placement and registers differ.
 10102030  open  layout: the original moves a 145-byte cold block away and uses a different register allocation and frame.
 1010e380  open  85% schedule: TLS loads are reversed and the two list insertions and sparse scans use different registers
-1010e7f0  open  93% layout: the profile's block order (case blocks, shared tails and the cold tls_123f4 exit) and registers
 1010ffa0  open  regalloc: the original computes the key in edx, the node in ecx and the mask words in esi/eax; the build keeps the symbol in edi and rotates the loop.
 10111530  open  regalloc: the original keeps the kind mask in edx, the sym in edx and the sparse-bit-vector node in ecx, with no ebx save; this build needs a seventh live value and spills tls_index into ebx
 10157b50  open  layout: the original moves the type-tag fixup and the existing-count scan into a cold piece; the build keeps them in line with a different loop rotation

@@ -156,7 +156,7 @@ void __fastcall MdPrintLocals()
     }
 }
 
-// @ 0x10251bf0 open regalloc: the original saves ebx/edi in the prologue and schedules the operand-count loads after MdPrintOpcode; ours saves them later or hoists the loads
+// @ 0x10251bf0 open 88% schedule: the call of MdPrintOpcode is missing because its body in this file is still an empty stub, which the compiler drops
 int __fastcall MdPrintInstr(Tuple *t, char *s)
 {
     LiSetColumn(8);
@@ -176,13 +176,11 @@ int __fastcall MdPrintInstr(Tuple *t, char *s)
     else
         op = op->next;
     MdPrintOperand(t, op, *(unsigned short *)&op->type & 0xfff);
-    if (--n == 0)
-        return 1;
-    do {
+    for (--n; --n;) {
         tls_0.field_98a0 += LiPrint((const char *)&g_10028578);
         op = op->next;
         MdPrintOperand(t, op, *(unsigned short *)&op->type & 0xfff);
-    } while (--n != 0);
+    }
     return 1;
 }
 

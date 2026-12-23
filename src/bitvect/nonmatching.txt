@@ -1,6 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10053d40  open  90% regalloc: the TLS word pointer stays live across the load and the mask index uses ecx
-10055410  open  82% schedule: the two old halves spill before the mask loads and the epilogue uses two stack words
 10055a30  open  82% regalloc: the indexed TLS address spills and the fast return shares the epilogue
 10084510  open  91% schedule: index reset follows both word stores; the low half is loaded before its zero test.
 100d62c0  open  77% regalloc: pool base and end pointer lifetimes differ across getmem and the trailing unlink loop

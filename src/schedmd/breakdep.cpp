@@ -1,5 +1,6 @@
 // Break a scheduling dependence by folding the other instruction into
 // the base, index, scale or displacement of a memory operand.
+#include "accessors.h"
 enum tagMEMPOOL : int;
 struct tagSYM;
 class Tuple {
@@ -9,19 +10,25 @@ public:
     unsigned long opcode;
     unsigned char kind, flags;
     char pad_e[0x1c - 0xe];
-    unsigned operandFlags;
+    union {
+        unsigned operandFlags;
+        struct { unsigned exponent : 4; };      // log2 of the index's scale
+    };
     int field_20;
     tagSYM *sym;
-    union { tagSYM *reg; unsigned immediate; };
+    union { tagSYM *reg; int immediate; };
     int field_2c;
     Tuple *src, *dst;
-    unsigned displacement;
+    int displacement;
 
     static Tuple *UnlinkSrc(Tuple *, Tuple *);
     static void Free(Tuple *);
     static Tuple *AppendSrc(Tuple *, Tuple *);
     static Tuple *Copy(Tuple *, tagMEMPOOL);
 };
+
+// Read again at each use, as the original does.
+CHECKED_READ(exponent)
 
 struct tagDAGNODE {
     char pad_0[0x1c];
@@ -33,7 +40,8 @@ struct tagDAGEDGE {
     char pad_0[8];
     tagDAGNODE *producer, *consumer;
     char pad_10[6];
-    unsigned char action;
+    unsigned char action : 5;
+    unsigned char removeNode : 1;
 };
 
 void DagRemoveDep(tagDAGEDGE *);
@@ -49,14 +57,25 @@ static __forceinline Tuple *findKind(Tuple *op, unsigned char kind)
     return op;
 }
 
-static __forceinline unsigned scale(Tuple *op)
+static __forceinline Tuple *findMemory(Tuple *instruction)
 {
-    return 1u << (op->operandFlags & 15);
+    Tuple *mem = findKind(instruction->src, 6);
+    if (!mem)
+        mem = findKind(instruction->dst, 6);
+    return mem;
+}
+
+static __forceinline int scale(Tuple *op)
+{
+    int factor = 1 << Read_exponent(op);
+    __assume(factor != 0);      // keeps the factor a value of its own: the original does not fold it into the sum
+    return factor;
 }
 
 static __forceinline void setExponent(Tuple *op, unsigned exponent)
 {
-    op->operandFlags = (op->operandFlags & ~15u) | (exponent & 15);
+    __assume(op != 0);
+    op->exponent = exponent;
 }
 
 static __forceinline unsigned exponentOf(unsigned factor)
@@ -65,7 +84,7 @@ static __forceinline unsigned exponentOf(unsigned factor)
 }
 
 template<bool subtract>
-static __forceinline void adjust(Tuple *mem, Tuple *instruction, unsigned amount)
+static __forceinline void adjust(Tuple *mem, Tuple *instruction, int amount)
 {
     if (mem->src && instruction->dst->reg == mem->src->reg) {
         if (subtract)
@@ -114,19 +133,15 @@ static __forceinline void copyOperand(Tuple *instruction, Tuple *&op, Tuple *sou
     }
 }
 
-// @ 0x100e5fa0 open 93% regalloc: the original keeps the edge in ecx while loading the two nodes. This build copies it to edx and keeps the address replacement paths inline.
+// @ 0x100e5fa0 open 98% layout: every instruction is there but the profile's copies of small tails: it leaves most of the operand searches as loops tested at the top, and keeps the edge in ecx at the start
 int __fastcall SchmdBreakDep(tagDAGEDGE *edge)
 {
     tagDAGNODE *node = edge->producer;
     Tuple *producer = node->atom;
     Tuple *consumer = edge->consumer->atom;
-    unsigned char flags = edge->action;
-    Tuple *instruction = (flags & 31) < 16 ? consumer : producer;
-    Tuple *mem = findKind(instruction->src, 6);
-    if (!mem)
-        mem = findKind(instruction->dst, 6);
+    Tuple *mem = findMemory(edge->action < 16 ? consumer : producer);
 
-    switch (flags & 31) {
+    switch (edge->action) {
     case 1:
         adjust<false>(mem, producer, producer->src->next->immediate);
         break;
@@ -176,7 +191,7 @@ int __fastcall SchmdBreakDep(tagDAGEDGE *edge)
         copyOperand(consumer, mem->src, addr->src);
         copyOperand(consumer, mem->dst, addr->dst);
         mem->opcode = MapOpcode(addr->opcode);
-        setExponent(mem, addr->operandFlags);
+        setExponent(mem, Read_exponent(addr));
         mem->field_2c = addr->field_2c;
         mem->displacement += addr->displacement;
         break;
@@ -199,30 +214,36 @@ int __fastcall SchmdBreakDep(tagDAGEDGE *edge)
     case 10: {
         Tuple *addr = findKind(producer->src, 5);
         mem->field_2c = addr->field_2c;
-        mem->displacement += addr->displacement * scale(mem);
+        mem->displacement += addr->displacement * (1 << Read_exponent(mem));
         if (addr->src) {
             mem->dst->sym = addr->src->sym;
             mem->dst->reg = addr->src->reg;
         } else {
-            mem->dst->sym = addr->dst->sym;
-            mem->dst->reg = addr->dst->reg;
-            setExponent(mem, mem->operandFlags + addr->operandFlags);
+            tagSYM *sym = addr->dst->sym;
+            mem->dst->sym = sym;
+            tagSYM *reg = addr->dst->reg;
+            mem->dst->reg = reg;
+            setExponent(mem, Read_exponent(mem) + Read_exponent(addr));
         }
         break;
     }
     case 19:
         mem->displacement -= findKind(consumer->src, 5)->displacement;
         break;
-    case 20:
-        mem->displacement -= findKind(consumer->src, 5)->displacement * scale(mem);
+    case 20: {
+        Tuple *addr = findKind(consumer->src, 5);
+        int displacement = mem->displacement;
+        displacement -= (1 << Read_exponent(mem)) * addr->displacement;
+        mem->displacement = displacement;
         break;
+    }
     default:
         // Only the actions assigned by SchmdDepIsBreakable are dispatched here.
         __assume(0);
     }
 
     DagRemoveDep(edge);
-    if (edge->action & 0x20)
+    if (edge->removeNode)
         SchRemoveDag(node);
     else if (!node->count)
         DagMakeForwardControlDep(node);

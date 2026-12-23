@@ -1,6 +1,8 @@
-// build: /O2
+// build: ltcg /O2
 // Whether a value found by copy propagation may replace a source operand (globopt.obj). Returns the operand to
 // put there, adjusted to the operand's place in the symbol (or shifted, for a constant), or 0.
+
+#include "accessors.h"
 
 class Tuple;
 struct tagSYM;
@@ -15,6 +17,7 @@ public:
     __forceinline TupleType(const TupleType &other) : bits(other.bits) {}
     int GetIndex() const;
     int CanEnreg() const;
+    int CanEnregInline() const;                     // the same function, where it is inlined
 };
 
 #pragma pack(push, 1)
@@ -25,7 +28,6 @@ struct tagSYMBOL {
     unsigned char field_34;                         // 0x34
     char field_35[0xa];
     unsigned char field_3f;                         // 0x3f: bits 1..3 a class
-    __forceinline int Class3f() const { return (field_3f >> 1) & 7; }
 };
 #pragma pack(pop)
 
@@ -69,8 +71,13 @@ struct tagHASHENTRY {
 struct tagSBV {
     unsigned long firstBit;                         // 0x00
     unsigned __int64 bits;                          // 0x04
+    tagSBV *next;                                   // 0x0c
 };
 #pragma pack(pop)
+
+struct tagBV {
+    tagSBV *head;
+};
 
 class Tuple {
 public:
@@ -116,7 +123,11 @@ struct tagINTRINSIC {
 };
 
 struct CanCopyTls {
-    char pad_0[0xde08];
+    char pad_0[0xdd8c];
+    tagBV *inductionVariables;                      // 0xdd8c
+    char pad_dd90[0x10];
+    tagBV *cantCopyProp;                            // 0xdda0
+    char pad_dda4[0x64];
     tagBV *available;                               // 0xde08
     char pad_de0c[0x4f];
     unsigned char field_de5b;                       // 0xde5b
@@ -129,16 +140,12 @@ struct CanCopyTls {
     char pad_10740[0x123f4 - 0x10740];
     int wvmMode;                                    // 0x123f4
 };
-extern __declspec(thread) CanCopyTls tls_0;
+__declspec(thread) CanCopyTls tls_0;
 
 extern const unsigned __int64 BIT_masks[];
 extern int g_10002820[];                            // per type index: whether it can live in a register
 
-unsigned char __fastcall LoptIsInductionVariableSym(tagSYM *sym);
-unsigned char __fastcall LoptCantCopyPropVariable(Tuple *t);
 unsigned char __fastcall TyMdCanEnReg(TupleType type);
-tagSBV *__fastcall SbvGetNode(tagBV *bv, unsigned long bit);
-unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit);
 int __fastcall ItfPartialInterf(Tuple *a, Tuple *b);
 unsigned char __fastcall GoptIsRedundantStore(Tuple *a, Tuple *b);
 unsigned long __fastcall HshGetAssertionOpcode(unsigned char condition);
@@ -149,23 +156,117 @@ int __fastcall GoptDetermineCondition(tagBV *available, tagSYM *cond);
 void __fastcall GoptChangeSDSUtoSDMU(tagSYM *sym);
 tagSYM *__fastcall SymMakeEquiv(tagSYM *sym, TupleType type, unsigned long size, long offset);
 
+static __forceinline CanCopyTls *State()
+{
+    CanCopyTls *state = &tls_0;
+    __assume(state != 0);
+    return state;
+}
+
+CHECKED_READ(symbol)
+CHECKED_READ(root)
+CHECKED_READ(field_de5b)
+CHECKED_READ(busy)
+CHECKED_READ(kind)
+CHECKED_READ(reg)
+
+static __forceinline int IsFlag0(tagSYM *sym) { __assume(sym != 0); return sym->flag_3a_0; }
+static __forceinline int IsFlag7(tagSYM *sym) { __assume(sym != 0); return sym->flag_3a_7; }
+
+// The operand's kind in a set of kinds, as a mask that is tested.
+static __forceinline int KindMask(Tuple *t, int kinds)
+{
+    int mask = (1 << Read_kind(t)) & kinds;
+    return mask;
+}
+
+// The bit set functions and the loop optimiser's two tests, with their bodies: they write no memory, so the callers
+// keep what they have read.
+__declspec(noinline) tagSBV *__fastcall SbvGetNode(tagBV *bv, unsigned long bit)
+{
+    unsigned long first = bit & ~63UL;
+    for (tagSBV *node = bv->head; node; node = node->next)
+        if (node->firstBit >= first)
+            return node->firstBit == first ? node : 0;
+    return 0;
+}
+
+static __forceinline int TestBit(tagBV *bv, unsigned long bit)
+{
+    tagSBV *node = SbvGetNode(bv, bit);
+    return node && (BIT_masks[bit & 63] & node->bits) != 0;
+}
+
+__declspec(noinline) unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit)
+{
+    for (tagSBV *node = bv->head; node; node = node->next)
+        if (node->firstBit >= (bit & ~63UL))
+            return node->firstBit == (bit & ~63UL) && (BIT_masks[bit & 63] & node->bits) != 0;
+    return 0;
+}
+
+__declspec(noinline) unsigned char __fastcall LoptIsInductionVariableSym(tagSYM *sym)
+{
+    for (tagSBV *node = State()->inductionVariables->head; node; node = node->next)
+        if (node->firstBit >= (sym->number & ~63UL))
+            return node->firstBit == (sym->number & ~63UL) && (BIT_masks[sym->number & 63] & node->bits) != 0;
+    return 0;
+}
+
+__declspec(noinline) unsigned char __fastcall LoptCantCopyPropSym(tagSYM *sym)
+{
+    return SbvTestBit(State()->cantCopyProp, sym->number) != 0;
+}
+
+__declspec(noinline) unsigned char __fastcall LoptCantCopyPropVariable(Tuple *t)
+{
+    if (((1 << t->kind) & 6) && LoptCantCopyPropSym(t->sym))
+        return 1;
+    return 0;
+}
+
 // The operand kinds that name a symbol (1, 2).
 static __forceinline int IsSymRef(Tuple *t)
 {
-    int isRef = (1 << t->kind) & 6;
-    if (!isRef)
-        return 0;
-    return isRef;
+    return KindMask(t, 6);
 }
 
-static __forceinline int IsFloatType(TupleType type)
+static __forceinline int SymbolClass(tagSYMBOL *symbol)
 {
-    return type.BaseType() == 6 || type.BaseType() == 7;
+    int kind = (symbol->field_3f >> 1) & 7;
+    return kind;
 }
 
-static __forceinline int IsScalarType(TupleType type)
+static __forceinline unsigned BaseTypeOf(Tuple *t)
 {
-    return ((1 << type.BaseType()) & 0x1e) || type.BaseType() == 6 || type.BaseType() == 7;
+    return (t->type.bits >> 12) & 0x1f;
+}
+
+static __forceinline unsigned SizeOf(Tuple *t)
+{
+    return t->type.bits & 0xfff;
+}
+
+static __forceinline int IsFloatType(Tuple *t)
+{
+    unsigned type = BaseTypeOf(t);
+    if (type == 6)                                  // two statements: one || would test 7 first
+        return 1;
+    return type == 7;
+}
+
+static __forceinline int IsFloat(TupleType type)
+{
+    unsigned base = (type.bits >> 12) & 0x1f;
+    if (base == 6)
+        return 1;
+    return base == 7;
+}
+
+static __forceinline int IsScalar(TupleType type)
+{
+    unsigned base = (type.bits >> 12) & 0x1f;
+    return ((1 << base) & 0x1e) || base == 6 || base == 7;
 }
 
 static __forceinline int IsInductionLeaf(Tuple *t)
@@ -173,11 +274,23 @@ static __forceinline int IsInductionLeaf(Tuple *t)
     return IsSymRef(t) && LoptIsInductionVariableSym(t->sym);
 }
 
+static __forceinline int IsRegisterOf(Tuple *t, unsigned char storage)
+{
+    return t->kind == 1 && Read_reg(t) && Read_reg(t)->storage == storage;
+}
+
+// The same of an operand's symbol, read again for each question.
+static __forceinline int IsClass1Operand(Tuple *t)
+{
+    return Read_symbol(Read_root(t->sym)) && Read_symbol(Read_root(t->sym))->field_34 == 1 &&
+           SymbolClass(Read_symbol(Read_root(t->sym))) == 1 && !Read_symbol(Read_root(t->sym))->field_4;
+}
+
 // The symbol's storage is of the front end's class 1 and has no field_4.
 static __forceinline int IsClass1Symbol(tagSYM *sym)
 {
-    return sym->root->symbol && sym->root->symbol->field_34 == 1 && sym->root->symbol->Class3f() == 1 &&
-           !sym->root->symbol->field_4;
+    return sym->root->symbol && sym->root->symbol->field_34 == 1 &&
+           SymbolClass(sym->root->symbol) == 1 && !sym->root->symbol->field_4;
 }
 
 // Whether one of the instruction's sources already is this value.
@@ -206,38 +319,38 @@ static __forceinline int ConflictsWithAny(tagSYM *sym, tagSYM *valSym)
     return 0;
 }
 
-static __forceinline int CanEnregInline(const TupleType &type)
+// GetIndex leaves ECX alone, and the whole-program link lets its callers use `this` again after the call.
+__declspec(noinline) int TupleType::GetIndex() const
 {
-    int index = type.GetIndex();
-    if (TyMdCanEnReg(type) == 1)
-        return 1;
-    return g_10002820[index];
+    return bits;
 }
 
-static __forceinline int TestBit(tagBV *bv, unsigned long bit)
+__forceinline int TupleType::CanEnregInline() const
 {
-    tagSBV *node = SbvGetNode(bv, bit);
-    return node && (BIT_masks[bit & 63] & node->bits) != 0;
+    int index = GetIndex();
+    if (TyMdCanEnReg(*this) == 1)
+        return 1;
+    return g_10002820[index];
 }
 
 // Replacing a temporary by another temporary: whether the value's symbol allows it here.
 static __forceinline int TempValueAllowed(Tuple *src, tagSYM *sym, tagSYM *s, Tuple *val, tagSYM *valSym)
 {
-    if (tls_0.wvmMode) {
+    if (State()->wvmMode) {
         Tuple *def = valSym->definition;
-        if (def && def->kind == 0x12) {
-            unsigned short number = ((tagINTRINSIC *)def)->number;
-            if (number == 0xba5 || number == 0xba6)
+        if (def && Read_kind(def) == 0x12) {
+            int number = ((tagINTRINSIC *)def)->number;
+            if ((unsigned short)number == 0xba5 || (unsigned short)number == 0xba6)
                 return 0;
         }
     }
-    if (tls_0.field_de5b && IsSymRef(src) && src->sym->storage == 3) {
-        if (!src->sym->flag_3a_0 && !src->sym->flag_3a_7 && !((src->sym->field_b ^ valSym->field_b) & 4))
+    if (State()->field_de5b && IsSymRef(src) && src->sym->storage == 3) {
+        if (!IsFlag0(src->sym) && !IsFlag7(src->sym) && !((src->sym->field_b ^ valSym->field_b) & 4))
             return 1;
     }
-    if (tls_0.field_de5b && IsSymRef(src) && IsClass1Symbol(src->sym)) {
-        if (!(IsSymRef(val) && valSym->definition) && CanEnregInline(val->type) && tls_0.busy &&
-            !TestBit(tls_0.busy, val->sym->number) && !ConflictsWithAny(sym, valSym))
+    if (State()->field_de5b && IsSymRef(src) && IsClass1Operand(src)) {
+        if (!(IsSymRef(val) && valSym->definition) && val->type.CanEnregInline() && Read_busy(State()) &&
+            !TestBit(Read_busy(State()), val->sym->number) && !ConflictsWithAny(sym, valSym))
             return 1;
     }
     if (valSym->flag_3a_0 && sym->offset - s->offset > 0)
@@ -272,7 +385,7 @@ static __forceinline int BranchValueAllowed(Tuple *instr, Tuple *src, Tuple *val
     }
     Tuple *out;
     Tuple *use = Tuple::FindUseSym(instr, instr->dst->sym, &out);
-    unsigned char condition = use->kind == 0x10 ? use->field_3c : (unsigned char)(use->condition & 0x1f);
+    unsigned char condition = Read_kind(use) == 0x10 ? use->field_3c : (unsigned char)(use->condition & 0x1f);
     unsigned long op = HshGetAssertionOpcode(condition);
     TupleType type = instr->type;
     HshMakeSrcList(2, left, right);
@@ -280,20 +393,20 @@ static __forceinline int BranchValueAllowed(Tuple *instr, Tuple *src, Tuple *val
     tagHASHENTRY *entry = HshFindEntry(key, op, type);
     if (!entry || !entry->sym)
         return 0;
-    int decided = GoptDetermineCondition(tls_0.available, entry->sym);
-    if (decided <= 0 || decided > 2)
+    int decided = GoptDetermineCondition(State()->available, entry->sym);
+    if (decided <= 0)
         return 0;
-    return 1;
+    return decided <= 2;
 }
 
-// @ 0x1010f280 open 79% layout: profile block order and its copied return paths (ours is 333 bytes shorter), registers, stack slots. Built /O2: the original is compiled for speed.
+// @ 0x1010f280 open 85% layout: profile block order and its copied return paths; with the measured profile 117 of 173 blocks agree. There the original keeps alreadyUsed (1) in EDI through the first half and uses it for every constant 1, ours has a register for the constant
 Tuple *__fastcall GoptCanCopyValue(Tuple *instr, Tuple *src, tagSYM *sym, tagSYM *s, Tuple *val)
 {
     int alreadyUsed = 1;                            // the instruction has this value as a source already
     int asIs = 0;                                   // no need to compare the value with the operand
 
     if (instr->opcode != 0x53d || !UsesValue(instr, val)) {
-        if (tls_0.inLoopOpt) {
+        if (State()->inLoopOpt) {
             if (IsSymRef(val) && IsInductionLeaf(val) && LoptCantCopyPropVariable(src))
                 return 0;
             if (IsSymRef(val)) {
@@ -302,18 +415,19 @@ Tuple *__fastcall GoptCanCopyValue(Tuple *instr, Tuple *src, tagSYM *sym, tagSYM
                     return 0;
             }
         }
-        if (tls_0.probeKind == 1 && instr->kind == 0xe && src == instr->src && val->kind == 4)
+        if (State()->probeKind == 1 && instr->kind == 0xe && src == instr->src && val->kind == 4)
             return 0;
-        if (IsFloatType(src->type) && ((1 << val->kind) & 0x180))
+        if (IsFloatType(src) && KindMask(val, 0x180))
             return 0;
-        if (IsSymRef(src) && src->sym->storage == 3 && !IsFloatType(src->type)) {
+        if (IsSymRef(src) && src->sym->storage == 3 && IsFloatType(src)) {
             asIs = 1;
         } else {
-            if (instr->opcode == 0x510 && IsFloatType(instr->type)) {
+            int opcode = instr->opcode;
+            if (opcode == 0x510 && IsFloatType(instr)) {
                 if (ItfPartialInterf(instr->dst, val))
                     return 0;
             }
-            if (instr->opcode == 0x510 && !IsFloatType(instr->type) &&
+            if (opcode == 0x510 && !IsFloatType(instr) &&
                 (!Tuple::CmpLeafs(instr->dst, val) || GoptIsRedundantStore(instr, val))) {
                 asIs = 1;
             } else {
@@ -330,37 +444,39 @@ Tuple *__fastcall GoptCanCopyValue(Tuple *instr, Tuple *src, tagSYM *sym, tagSYM
     }
 
     if (!asIs) {
-        if ((1 << val->kind) & 0x60) {
-            if (!IsFloatType(val->type) || !IsFloatType(src->type) || (src->operandFlags & 0x80) ||
-                (unsigned short)src->type.Size() != (unsigned short)val->type.Size())
+        if (KindMask(val, 0x60)) {
+            if (!IsFloatType(val) || !IsFloatType(src) || (src->operandFlags & 0x80) ||
+                (unsigned short)SizeOf(src) != (unsigned short)SizeOf(val))
                 return 0;
         }
         if (!alreadyUsed && IsSymRef(val) && val->sym->storage == 7 && sym->storage != 7 && !IsClass1Symbol(sym))
             return 0;
 
-        if (val->type.bits != src->type.bits) {
-            if (!IsScalarType(val->type) || !IsScalarType(src->type) || val->type.Size() < src->type.Size())
+        TupleType srcType = src->type;
+        TupleType valType = val->type;
+        if (valType.bits != srcType.bits) {
+            if (!IsScalar(valType) || !IsScalar(srcType) || valType.Size() < srcType.Size())
                 return 0;
         }
         if (src->operandFlags & 0x80) {
-            if (((1 << val->kind) & 0x180) || val->kind == 4)
+            if (KindMask(val, 0x180) || val->kind == 4)
                 return 0;
         }
         if (val->kind == 7) {
-            if (src->type.BaseType() == 5 && (unsigned short)val->type.Size() > 4)
+            if (srcType.BaseType() == 5 && (unsigned short)SizeOf(val) > 4)
                 return 0;
-            if (IsFloatType(src->type))
+            if (IsFloat(srcType))
                 return 0;
         }
-        if (instr->cseState == 2 && ((1 << val->kind) & 0x180)) {
+        if (instr->cseState == 2 && KindMask(val, 0x180)) {
             Tuple *first = val->src;
-            if (((1 << first->kind) & 0x180) || ((1 << first->next->kind) & 0x180))
+            if (KindMask(first, 0x180) || KindMask(first->next, 0x180))
                 return 0;
         }
     }
 
     if (IsSymRef(val) && val->sym->definition) {
-        if (val->reg && val->kind == 1 && val->reg->storage == 1)
+        if (Read_reg(val) && IsRegisterOf(val, 1))
             return 0;
         GoptChangeSDSUtoSDMU(val->sym);
     }
@@ -370,9 +486,9 @@ Tuple *__fastcall GoptCanCopyValue(Tuple *instr, Tuple *src, tagSYM *sym, tagSYM
     if (IsSymRef(val)) {
         if (!val->sym->flag_3a_0)
             val->sym = SymMakeEquiv(val->sym, sym->type, sym->size, sym->offset - s->offset);
-        if (IsSymRef(val)) {
+        if ((1 << val->kind) & 6) {
             tagSYM *newSym = val->sym;
-            if (newSym->storage == 3 && IsSymRef(src) && src->sym->storage == 3 && (src->sym->field_b & 4))
+            if (newSym->storage == 3 && ((1 << src->kind) & 6) && src->sym->storage == 3 && (src->sym->field_b & 4))
                 newSym->field_b |= 4;
         }
     } else if (val->kind == 7) {
@@ -383,7 +499,7 @@ Tuple *__fastcall GoptCanCopyValue(Tuple *instr, Tuple *src, tagSYM *sym, tagSYM
             else
                 val->value = (unsigned __int64)val->value >> (offset * 8);
         }
-    } else if (((1 << val->kind) & 0x18) && (unsigned short)src->type.Size() != (unsigned short)val->type.Size()) {
+    } else if (((1 << val->kind) & 0x18) && (unsigned short)SizeOf(src) != (unsigned short)SizeOf(val)) {
         Tuple::Free(val);
         val = 0;
     }

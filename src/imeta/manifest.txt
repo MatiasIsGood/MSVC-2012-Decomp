@@ -25,6 +25,7 @@ imeta/deque_uint.cpp  ??4_Iterator_base12@std@@QAEAAU01@ABU01@@Z  101c9a60
 imeta/library_vector.cpp  ??$_Uninit_copy@II@std@@YIPAIPAI00AAU?$_Wrap_alloc@V?$allocator@I@std@@@0@U_Scalar_ptr_iterator_tag@0@@Z  101ee0f0
 imeta/deque_uint.cpp  ??0?$_Deque_const_iterator@V?$_Deque_val@U?$_Deque_simple_types@I@std@@@std@@@std@@QAE@ABV01@@Z  101ee120
 imeta/deque_uint.cpp  ??0?$_Deque_const_iterator@V?$_Deque_val@U?$_Deque_simple_types@I@std@@@std@@@std@@QAE@IPBU_Container_base12@1@@Z  101ee150
+imeta/subq_101ee180.cpp  ??G?$_Deque_iterator@V?$_Deque_val@U?$_Deque_simple_types@I@std@@@std@@@std@@QBE?AV01@H@Z  101ee180
 imeta/imeta.cpp  ?CorSigCompressToken@@YIKIPAX@Z  101ee1b0  /Zc:wchar_t-
 imeta/imeta.cpp  ?CorSigUncompressSignedInt@@YIKPBEPAH@Z  101ee200  /Zc:wchar_t-
 imeta/sections.cpp  ?DataSize@COR_ILMETHOD_SECT@@QBEIXZ  101ee250
@@ -32,27 +33,41 @@ imeta/imeta.cpp  ?EHCount@COR_ILMETHOD_DECODER@@QBEIXZ  101ee2c0  /Zc:wchar_t-
 imeta/imeta.cpp  ?EHCount@COR_ILMETHOD_SECT_EH@@QBEIXZ  101ee2d0  /Zc:wchar_t-
 imeta/imeta.cpp  ?GetSect@tagCOR_ILMETHOD_FAT@@QBEPBUCOR_ILMETHOD_SECT@@XZ  101ee300  /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaCheckSize@@YIXPAUtagCORSIGBUILDER@@K@Z  101ee780  /Zc:wchar_t-
+imeta/copy_signatures.cpp  ?IMetaCopySigModifier@@YIKPAUtagCILMETASCOPE@@0PBE1KPAK@Z  101eeb70  /GS /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaCopySigToken@@YIKPAUtagCILMETASCOPE@@0PBE1KPAK@Z  101eec50  /Zc:wchar_t-
+imeta/uniq_struct.cpp  ?IMetaCreateUniqStruct@@YIXPAUtagCILMETASCOPE@@PAUtagCORSIG@@HI@Z  101ef0a0  ltcg /GS /Zc:wchar_t-
+imeta/define_members.cpp  ?IMetaDefineMemberDef@@YIKPAUtagCILMETASCOPE@@PADKPBEKI@Z  101ef1c0  /GS /Zc:wchar_t-
+imeta/define_members.cpp  ?IMetaDefineMemberRef@@YIKPAUtagCILMETASCOPE@@PADPAEKI@Z  101ef260  /GS /Zc:wchar_t-
+imeta/define_members.cpp  ?IMetaDeleteMethodDef@@YIXPAUtagCILMETASCOPE@@HH@Z  101ef2f0  /GS /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaEmit@@YIXPAUtagCILMETASCOPE@@P6IKPAEK@Z@Z  101ef360  /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaEncodeByte@@YIXPAUtagCORSIGBUILDER@@E@Z  101ef3b0  /Zc:wchar_t-
 imeta/read.cpp  ?IMetaExeReadFinish@@YIXPAUtagCILMETASCOPE@@@Z  101ef5f0  ltcg
 imeta/extract.cpp  ?IMetaExtractLanguage@@YIHPAUtagCILMETASCOPE@@@Z  101efb00  /GS
 imeta/findtype.cpp  ?IMetaFindTypeFromScope@@YIIPAUtagCILMETASCOPE@@0I@Z  101efb80  /GS
 imeta/altname.cpp  ?IMetaGetAlternativeScopeName@@YIPAGPAG@Z  101efc10  /Oi
+imeta/member_queries.cpp  ?IMetaGetBaseTypeFromTypeSpec@@YI?AW4CorElementType@@PAUtagCILMETASCOPE@@IPAI@Z  101efcb0  /GS /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaGetCorsigFromCorsigBuilder@@YIPAUtagCORSIG@@PAUtagCORSIGBUILDER@@H@Z  101eff10  /Zc:wchar_t-
 imeta/custattr.cpp  ?IMetaGetCustomAttributeData@@YIKPAD0@Z  101eff50  /Oi
+imeta/member_queries.cpp  ?IMetaGetFieldInfo@@YIXPAUtagCILMETASCOPE@@KPAI1PAPAUtagCORSIG@@H@Z  101f0120  /GS /Zc:wchar_t-
+imeta/member_queries.cpp  ?IMetaGetFieldTypeDefToken@@YIKPAUtagCILMETASCOPE@@K@Z  101f0250  /GS /Zc:wchar_t-
+imeta/names.cpp  ?IMetaGetFullClassName@@YIHPAUtagCILMETASCOPE@@IPADH@Z  101f02b0  /GS /Zc:wchar_t-
+imeta/member_queries.cpp  ?IMetaGetInlineeMemberFlags@@YIKPAUtagCILMETASCOPE@@II@Z  101f0770  /GS /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaGetMemberFlags@@YIKPAUtagCILMETASCOPE@@I@Z  101f0890  /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaGetMethodParentToken@@YIIPAUtagCILMETASCOPE@@I@Z  101f09e0  /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaGetModuleRefName@@YIPAGPAUtagCILMETASCOPE@@IH@Z  101f0b10  /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaGetNewCorsigBuilder@@YIPAUtagCORSIGBUILDER@@KH@Z  101f0d60  /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaGetRVA@@YIKPAUtagCILMETASCOPE@@K@Z  101f0d90  /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaGetSigFromToken@@YIXPAUtagCILMETASCOPE@@KPAPBEPAK@Z  101f0db0  /Zc:wchar_t-
+imeta/member_queries.cpp  ?IMetaGetTokenFromMemberRef@@YIIPAUtagCILMETASCOPE@@I@Z  101f0dd0  /GS /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaGetTypeRefToken@@YIIPAUtagCILMETASCOPE@@PAIPBGH@Z  101f1460  /Zc:wchar_t-
+imeta/member_queries.cpp  ?IMetaHasClassSecurityCheckHelper@@YIHPAUtagCILMETASCOPE@@I@Z  101f14c0  /GS /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaHasSecurityCheck@@YIHPAUtagCILMETASCOPE@@I@Z  101f1530  /Zc:wchar_t-
+imeta/member_queries.cpp  ?IMetaIsDirectAncestor@@YIHPAUtagCILMETASCOPE@@I0I@Z  101f1700  /GS /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaIsTypeToken@@YIHI@Z  101f17b0  /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaMakeClassSigTok@@YIKPAEHH@Z  101f17e0  /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaMakeValueTypeOrClassSig@@YIXPAUtagCORSIG@@HEH@Z  101f1810  /Zc:wchar_t-
 imeta/imeta.cpp  ?IMetaMapGuidToChksum@@YIEPAU_GUID@@@Z  101f1850  /Zc:wchar_t-
+imeta/guid_to_language.cpp  ?IMetaMapGuidToLanguage@@YIHPAU_GUID@@@Z  101f1890
 imeta/resolve.cpp  ?IMetaResolveTypeRef@@YIIPAUtagCILMETASCOPE@@I0@Z  101f1bb0  /GS
 imeta/imeta.cpp  ?Init@?$DelayLoadFunctor@$$A6GHPAEKPAPAEPAK@Z@Util@LegacyActivationShim@@QAEJPAUHINSTANCE__@@PBD@Z  101f1c30  /Zc:wchar_t-
 imeta/imeta.cpp  ?Init@?$DelayLoadFunctor@$$A6GJPBG00KKPAGKPAK1K2@Z@Util@LegacyActivationShim@@QAEJPAUHINSTANCE__@@PBD@Z  101f1c70  /Zc:wchar_t-
@@ -64,6 +79,7 @@ imeta/imeta.cpp  ?IsTiny@tagCOR_ILMETHOD_TINY@@QBE_NXZ  101f1d60  /Zc:wchar_t-
 imeta/imeta.cpp  ?MSILEHClauseSort@@YAHPBX0@Z  101f1d70  /Zc:wchar_t-
 imeta/imeta.cpp  ?MSILEHMarkerSort@@YAHPBX0@Z  101f1da0  /Zc:wchar_t-
 imeta/imeta.cpp  ?Next@COR_ILMETHOD_SECT@@QBEPBU1@XZ  101f1df0  /Zc:wchar_t-
+imeta/subq_101f1e10.cpp  ?_Alloc_proxy@?$_Deque_alloc@$0A@U?$_Deque_base_types@IV?$allocator@I@std@@@std@@@std@@QAEXXZ  101f1e10  ltcg
 imeta/subq_101f1e40.cpp  ?_Free_proxy@?$_Deque_alloc@$0A@U?$_Deque_base_types@IV?$allocator@I@std@@@std@@@std@@QAEXXZ  101f1e40
 imeta/deque_uint.cpp  ?_Xlen@?$deque@IV?$allocator@I@std@@@std@@IBEXXZ  101f1fc0
 imeta/subq_101f2000.cpp  ?end@?$deque@IV?$allocator@I@std@@@std@@QAE?AV?$_Deque_iterator@V?$_Deque_val@U?$_Deque_simple_types@I@std@@@std@@@2@XZ  101f2000

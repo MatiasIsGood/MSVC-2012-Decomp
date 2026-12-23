@@ -53,7 +53,6 @@ void __fastcall sub_1023ecf0(DebugInfoClasses::Gen *self, unsigned dummy, unsign
     self->buffer->base.Append((const unsigned char *)name, len);
     self->hlsl->UpdateOffset();
 }
-
 // Remaining dpcdbg.obj functions.  Each depends on the compiler's own STL
 // instantiations (map/set/vector with UTCPoolAllocator), the DIA/PDB reader,
 // thread-local symbol tables or internal helpers with no public symbol, so an

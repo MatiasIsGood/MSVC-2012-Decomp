@@ -94,32 +94,22 @@ struct tagFUNC { char pad[8]; SsaFuncNode *field_8; };
 struct HshEntry { HshEntry *field_0; int field_4; Tuple *field_8; };
 int SsaOptHshEa(Tuple *t);
 
-// @ 0x1017b750 open schedule: the hash bucket and the tree compare of kind-7/8 constants are ordered differently here
+// @ 0x1017b750 forced 0,1,2,3,4,5,6,8,11,10,7,9; counts entry=1000 fill; speed off
 int SsaOptHshConst(Tuple *t)
 {
-    unsigned value = t->kind == 7 ? (unsigned)t->field_28 : (unsigned)t->field_24;
-    unsigned bucket = value % 0xd3;
-    HshEntry **table = (HshEntry **)tls_11494;
-    HshEntry *e = table[bucket];
-    if (!e) {
-        HshEntry *n = (HshEntry *)getmem(0x17, 0xc);
-        ++tls_114a4;
-        n->field_4 = tls_114a4;
-        n->field_8 = t;
-        n->field_0 = ((HshEntry **)tls_11494)[bucket];
-        ((HshEntry **)tls_11494)[bucket] = n;
-        return tls_114a4;
-    }
-    for (;;) {
+    unsigned bucket = t->kind == 7 ? (unsigned)t->field_28 % 0xd3 : (unsigned)t->field_24 % 0xd3;
+    for (HshEntry *e = ((HshEntry **)tls_11494)[bucket]; e; e = e->field_0) {
         Tuple *cand = e->field_8;
-        if (cand->kind == 7) {
-            if (SsaCmpTupleTrees(t, cand))
-                return e->field_4;
-        } else if (cand->kind == 8) {
+        if ((cand->kind == 7 || cand->kind == 8) && SsaCmpTupleTrees(t, cand))
             return e->field_4;
-        }
-        e = e->field_0;
     }
+    HshEntry *n = (HshEntry *)getmem(0x17, 0xc);
+    ++tls_114a4;
+    n->field_4 = tls_114a4;
+    n->field_8 = t;
+    n->field_0 = ((HshEntry **)tls_11494)[bucket];
+    ((HshEntry **)tls_11494)[bucket] = n;
+    return tls_114a4;
 }
 
 // @ 0x1019b490 open other: the use list is addressed through a 0xc-byte record in the thread block

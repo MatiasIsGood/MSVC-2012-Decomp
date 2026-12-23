@@ -9,12 +9,11 @@ int __fastcall LurReductionOnlyInStride(tagLOOP *loop, Tuple *t, tagSYM *sym)
     tagBLOCK *end = *(tagBLOCK **)loop->latch;
     for (tagBLOCK *block = loop->header; block != end; block = *(tagBLOCK **)block) {
         for (Tuple *p = block->field_1c->next; p != block->field_20; p = p->next) {
-            if ((p->flags & 1) && p->opcode != 0x529) {
-                for (Tuple *s = p->src; s; s = s->next) {
-                    if (s->kind == 2 && LurSymsEqual(s->sym, sym) && p != t)
-                        return 0;
-                }
-            }
+            if (!(p->flags & 1) || p->opcode == 0x529)
+                continue;
+            for (Tuple *s = p->src; s; s = s->next)
+                if (s->kind == 2 && LurSymsEqual(s->sym, sym) && p != t)
+                    return 0;
         }
     }
     return 1;
