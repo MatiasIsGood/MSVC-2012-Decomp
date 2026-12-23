@@ -66,6 +66,9 @@ shows it.
   functions, which `prove_layout.py` proves (`0,8,9,1,3,6,7,2,4,5`, `0,6,1,2,3,4,5,7`, `0,1,2,3,7,8,4,5,6`). A
   conditional tail jump out of the function is refused by the check (`tools/lib/compare.py`), to an extern as to the
   stand-in, so `ECGIsCopyInstruction` (0x101ae420) and `SzoInstrSrc2HiGarb` (0x101430e0) stay open.
+  `GoptCanonMbAssign` (0x10197160) needs `InDPStubProcessing` there, to keep the type in edx over the call.
+  `LoptCalcLoopCount` (0x1015d1e0) needs `LoptLoopTailCompare`, which stores through an address it is given and does
+  not keep it: the caller then holds that local in ebx over later calls, and its stack slot is free for another value.
 
 ## Loops and conditions
 
