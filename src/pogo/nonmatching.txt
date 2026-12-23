@@ -23,13 +23,12 @@
 10205750  open  other: needs PogoDb* imports and the override struct; not reconstructed
 10205870  open  other: not yet reconstructed byte-exact; the per-tuple probe sequence still differs
 10205ab0  open  other: places path probes over a function; not reconstructed
-10205dd0  open  93% schedule: the original loads end->next before sink->prev, ours after it; one register differs
 10205f90  open  other: probes all branches of a function; not reconstructed
 102060b0  open  other: inserts a call probe in a tagBLOCK; not reconstructed
 10206190  open  other: inserts the entry probe of a function; not reconstructed
 10206380  open  other: not yet reconstructed byte-exact; the tuple walk and probe calls still differ
 10206760  open  other: needs tagPROBEINFO of an intrinsic function; not reconstructed
-10206840  open  97% regalloc: the halves of the count are in esi and ebx the other way round
+10206840  open  100% other: one jump target; in the second loop ours skips the reload of target when it is still in eax
 10206aa0  open  94% regalloc: the whole body. The original keeps branch in edi and its probe in ebx, ours the other way
 10206d30  open  other: quicksorts arcs by count; not reconstructed
 10206e00  open  other: the bucket sort and comparison order of the original are not reproduced

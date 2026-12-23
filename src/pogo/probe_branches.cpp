@@ -65,7 +65,7 @@ static __forceinline unsigned char StorageOf(Tuple *label)
     return storage;
 }
 
-// @ 0x10205dd0 open 93% schedule: the original loads end->next before sink->prev, ours after it; one register differs
+// @ 0x10205dd0 forced reg t451 edx; reg t441 ecx; reg _id$1 ecx; reg _info$1 eax; conv ?PogoPlaceMultiProbeAssignments@@YIXPAUtagLOOP@@PAVTuple@@11@Z dead=0
 void __fastcall PogoProbeArc(tagFUNC *func, tagBLOCK *block, Tuple *branch, POGOARCTYPES arc)
 {
     tagPROBEINFO *info = ProbeOf(branch);
@@ -101,16 +101,16 @@ void __fastcall PogoProbeArc(tagFUNC *func, tagBLOCK *block, Tuple *branch, POGO
     ProbeOf(probe)->id = ProbeOf(branch)->id + ProbeOf(branch)->branch.site * 2 + arc;
     if (info->branch.isLoopBranch) {
         ProbeOf(probe)->kind = PROBE_ASSIGNED;
-        unsigned offset = arc + 2;
         ProbeOf(probe)->placed.flags = arc == ARC_TAKEN ? ((int *)&info->branch.taken)[0] : ((int *)&info->branch.taken)[1];
-        ProbeOf(probe)->placed.path.number = CounterNumber(info->id + offset);
+        unsigned id = info->id;
+        ProbeOf(probe)->placed.path.number = CounterNumber(id + (arc + 2));
         PogoPlaceMultiProbeAssignments(0, where, branch, probe);
     }
 }
 
 // Gives the branches of a loop the compiler made for an intrinsic their counts: the loop is entered `count` times and
 // runs ten times each. The branches that leave it share `count` when `allLeaveEarly`, 5 percent of it otherwise.
-// @ 0x10206840 open 97% regalloc: the halves of the count are in esi and ebx the other way round
+// @ 0x10206840 open 100% other: one jump target; in the second loop ours skips the reload of target when it is still in eax
 void __fastcall PogoProbeIntrinsicLoop(tagBLOCK *first, tagBLOCK *last, __int64 count, int allLeaveEarly)
 {
     Tuple *label = first->first->next;
@@ -123,10 +123,11 @@ void __fastcall PogoProbeIntrinsicLoop(tagBLOCK *first, tagBLOCK *last, __int64 
             exits++;
     }
     __int64 total = count * 10;
+    __int64 rest = count;
     if (exits) {
         __int64 leaving = allLeaveEarly ? count : count * 5 / 100;
         __int64 each = leaving / exits;
-        count -= leaving;
+        rest -= leaving;
         for (tagBLOCK *b = first; b != last; b = b->next) {
             Tuple *t = b->last->prev;
             Tuple *target = TargetOf(t);
@@ -145,8 +146,8 @@ void __fastcall PogoProbeIntrinsicLoop(tagBLOCK *first, tagBLOCK *last, __int64 
     }
     if (latch->kind == KIND_BRANCH && IsRealBranch(latch)) {
         tagPROBEINFO *probe = ProbeOf(latch);
-        probe->branch.notTaken = count;
-        probe->branch.taken = total - count;
+        probe->branch.notTaken = rest;
+        probe->branch.taken = total - rest;
         probe->branch.hasCounts = 1;
         PogoSetBranchProb(latch);
     }
