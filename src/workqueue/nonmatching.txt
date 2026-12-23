@@ -1,0 +1,2 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100f2f40  open  77% layout: profiled original keeps the while/for tests at the top and pop_back cold; c2 rotates both loops here (also lea CSE and push edi delayed)

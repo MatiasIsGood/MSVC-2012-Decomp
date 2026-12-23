@@ -2,12 +2,23 @@
 10117600  open  87% frame: slot takes the table parameter home instead of reusing cursor; the end address is also formed with two adds instead of lea and add.
 10131710  open  36% inline: inlining lower_bound and _Hashval with reg __Where$1 ecx and block order recovers all but the iterator store to the flags slot before loading second.
 10134bd0  open  95% layout: with shrinkwrap off and `reg _map$1 edi; prio _map$1 first` the original still loads mod ahead of the loop, stores the iterator before the first compare too, and has the step and both `return 0` blocks behind the return
+1012e110  open  93% inline: _List_alloc's constructor is inlined here, the original calls it
+1012e2b0  open  93% inline: _List_alloc's constructor is inlined here, the original calls it
+1012ea90  open  93% inline: _List_alloc's constructor is inlined here, the original calls it
+1012ee60  open  93% inline: _List_alloc constructor inlined here, a call in the original
+101306a0  open  69% inline: the original keeps the STL list-iterator ==/!= out of line; c2 inlines them here. Block order also follows the original's profile.
+10131710  open  36% inline: inlining lower_bound and _Hashval with reg __Where$1 ecx and block order recovers all but the iterator store to the flags slot before loading second.
+101321e0  open  71% schedule: _Done compare sunk after _Insert (this/_Last/_First in ebx/edi/esi, not edi/esi/eax); frame needs align on
+101333d0  open  91% schedule: the original computes _First == _Last before the _Insert call and keeps the bool in bl; this build rematerializes the compare after the call and keeps both iterators in callee-saved registers (c2 under the recorded profile).
+10134ad0  open  92%
+10134bd0  open  90% regalloc: map in esi instead of edi; key/mod reloaded from the frame; loop-condition block duplicated
 101350a0  open  89% frame: with AddEllipsisParameter dead=0 (it never reads this) and layout 0,1,2,11,3,6,7,9,10,12,13,14,4,5,8 every instruction matches but the ebp frame and its unused word (push ebp / mov ebp, esp / push ecx / leave). Not frame align pad: that saves esi at the entry, the original after the early exit. Unused, dead and address-taken locals leave no slot here
 1013b180  open  97% regalloc: builder in esi instead of edi and the iterator save is delayed past the null check
 10135550  open  93% inline: _List_alloc constructor inlined here, a call in the original
 10135f10  open  93% inline: _List_alloc constructor inlined here, a call in the original
 1013b180  open  97% regalloc: the original keeps `readers`, then the node, in esi, this in edi, and reads readers again on entering the loop, whose step is shared with the entry; here the first pass uses the value already loaded (a checked accessor and `cse` lines do not change it)
 101915d0  open  93% inline: _List_alloc constructor inlined here, a call in the original
+101a8cd0  open  87% layout: the original's profile keeps the two construct calls apart (ours tail-merges the shared push/call, 8 bytes) and has a 4-byte frame pad; ftail/tailmerge forces could not reach the site
 101af330  open  93% inline: _List_alloc constructor inlined here, a call in the original
 101af750  open  84% frame: 4 bytes of stack padding; the original keeps the stack 8-aligned before its calls
 101b3f10  open  86% frame: layout 0,2,3,4/1 and frame align pad recover the locals but not the argument order (age at +8, signature at +0xc) or the separate cold return
