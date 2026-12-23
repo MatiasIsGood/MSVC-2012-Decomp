@@ -7,8 +7,16 @@ struct tagSYMBOL;
 // @ 0x10252b50 open other: TLS reads, libname and several tuple constructors not yet reconstructed
 void __fastcall MdmAdjustTlsArrayBaseSafety(Tuple *, int) {}
 
-// @ 0x10252fb0 open schedule: TLS block pointer and field arithmetic not reproduced
-long __fastcall MdmGetRBPLocalOffset(tagFUNC *, long) { return 0; }
+// @ 0x10252fb0 exact
+extern __declspec(thread) int tls_11964;    // one more than the saved registers, it seems
+extern __declspec(thread) int tls_11698;    // stack alignment
+extern __declspec(thread) int tls_dd14;     // size of the locals
+long __fastcall MdmGetRBPLocalOffset(tagFUNC *, long)
+{
+    long saved = (tls_11964 - 1);
+    __assume(saved >= 0);                   // keeps this read first, ahead of the rounding
+    return saved * -8 - ((tls_dd14 - 1 + tls_11698) & ~(tls_11698 - 1));
+}
 
 // @ 0x10253420 open other: TLS write and list insertion not yet reconstructed
 void __fastcall MdmInsertProfileEntry(tagFUNC *, Tuple *) {}

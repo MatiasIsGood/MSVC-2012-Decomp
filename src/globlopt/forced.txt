@@ -5,6 +5,7 @@ globlopt/looptail.cpp  ?LoptLoopTailCompare@@YIPAVTuple@@PAUtagBLOCK@@PAPAV1@@Z 
 globlopt/deadstores.cpp  ?LoptDeadStores@@YIXPAUtagLOOP@@H@Z  10106240  0,2,3,5,4,1
 globlopt/lastblock_ltcg.cpp  ?LoptGetLastBlock@@YIPAUtagBLOCK@@PAUtagLOOP@@@Z  10106a00  0,2,3,4,6,1,5; reg _b$1 esi
 globlopt/find_inductions.cpp  ?LoptFindInductionVariables@@YIHPAUtagLOOP@@@Z  1010fba0  0,1,2,3,4,5,6,23,24,25,26,27,28,29,30,31,32,47,48,49,50,51,52,55,53,54,7,8,9,10,11,12,13,14,15,16,17,18,20,21,19,22,33,34,68,69,70,71,72,73,74,57,58,60,61,63,64,65,66,67,44,45,46,35,37,38,39,41,42,43,56,59,36,40/62; prio _t$1 1; prio _block$1 2; prio _first$1 3; prio _loop$1 7; reg t799 edx; reg t802 eax
+globlopt/loptisinductionvariablesym.cpp  ?LoptIsInductionVariableSym@@YIEPAUtagSYM@@@Z  1010ff40  0,3,4,1,2,5,6,8,9,10,11,12,7
 globlopt/cleariv.cpp  ?LoptClearInductionVariable@@YIHPAVTuple@@@Z  101116b0  0,2,3,4,5,6,1
 globlopt/incraddsub.cpp  ?LoptFindIncrementAddSub@@YIPAVTuple@@PAUtagSYM@@@Z  10158a40  0,1,2,4,5,6,8,3,7; shrinkwrap off
 globlopt/sinkpad.cpp  ?LoptOptimizeSinkPad@@YIXPAUtagLOOP@@PAUtagFUNC@@@Z  10158e20  order 0 6 < 8
@@ -25,6 +26,7 @@ globlopt/misc.cpp  ?LoptOptimizeLandingPadPhase2@@YIXPAUtagLOOP@@PAUtagFUNC@@@Z 
 globlopt/loptscratchclear_1015bbb0_ltcg.cpp  ?LoptScratchClear@@YIXXZ  1015bbb0  0,1,3,4,2; frame align pad
 globlopt/calc.cpp  ?LoptScratchInit@@YIXXZ  1015be10  reg t140 ecx; order 0 8 < 9
 globlopt/calc.cpp  ?LoptCalcInit@@YIXXZ  1015be50  reg t140 ecx; order 0 8 < 9
+globlopt/loopcore.cpp  ?LoptTerm@@YIXPAUtagLOOP@@@Z  1015bed0  0,1,2,3,4,5,6,8,7; frame align pad
 globlopt/loops_t085.cpp  ?LoptBlockDominatesAllExits@@YIEPAUtagBLOCK@@PAUtagLOOP@@@Z  1015cc90  0,1,2,5,7,3,4,6; shrinkwrap off
 globlopt/regconst_req.cpp  ?LoptRegionConstRequiresReg@@YIEPAVTuple@@@Z  1015d3f0  0,1,2,5,6,8,9,7,3,4~
 globlopt/forcesrctype.cpp  ?LoptForceSrcType@@YIPAVTuple@@KPAV1@VTupleType@@@Z  1015da70  0,1,5/2,3,4; reg t171 eax
