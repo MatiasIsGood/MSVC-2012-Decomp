@@ -15,18 +15,12 @@ extern __declspec(thread) LatencyTls8 tls_8;
 
 enum { KIND_INDIR = 4, KIND_INT_CONST = 7 };
 
-extern unsigned RegAttrib[];
+extern const unsigned long RegAttrib[];
 int SchmdHasMemoryAccesses(Tuple *atom, int scanDst, int scanSrc);
 
-static __forceinline int k8SizedLatency(Tuple *atom)
+static __forceinline unsigned baseType(Tuple *op)
 {
-    int mem = SchmdHasMemoryAccesses(atom, 0, 1);
-    switch ((unsigned short)atom->type.bits & 0xfff) {
-    case 1:
-    case 4: return (mem + 1) * 3;
-    case 2: return 3 * mem + 4;
-    default: return 3 * mem + 5;
-    }
+    return op->type.bits >> 12 & 0x1f;
 }
 
 static __forceinline bool specialCount(Tuple *op)
@@ -36,7 +30,7 @@ static __forceinline bool specialCount(Tuple *op)
         || (op->kind == 5 && (op->opcode == 0x502 || op->opcode == 0x503));
 }
 
-// @ 0x100e4a70 open 97% layout: compiled with a profile: the Atom switch is in the cold piece and the blocks are laid out by frequency
+// @ 0x100e4a70 open 97% layout: byte-exact with the block order and one register forced; the order (167 blocks) is longer than the 255 characters c2scope reads
 int SchmdLatencyCallbacks(Tuple *atom)
 {
     LatencyTls8 *state = &tls_8;
@@ -124,7 +118,7 @@ int SchmdLatencyCallbacks(Tuple *atom)
         }
 
         case 0x13e:
-            if (((1u << atom->dst->type.BaseType()) & 0x1e) && atom->dst->kind == KIND_REG)
+            if (((1u << baseType(atom->dst)) & 0x1e) && atom->dst->kind == KIND_REG)
                 return 2;
             return 0;
 
@@ -210,13 +204,17 @@ int SchmdLatencyCallbacks(Tuple *atom)
     case 0x15: {
         if (!SchmdHasMemoryAccesses(atom, 1, 0))
             return opcode == 0x12 ? 1 : 2;
-        int extra = opcode == 0x12 ? 0 : 1;
-        int accesses;
-        if (atom->src->kind == KIND_INT_CONST)
-            accesses = 1;
+        int extra;
+        if (opcode == 0x12)
+            extra = 0;
         else
-            accesses = 2;
-        return accesses * 4 + extra;
+            extra = 1;
+        int fromRegister;
+        if (atom->src->kind == KIND_INT_CONST)
+            fromRegister = 0;
+        else
+            fromRegister = 1;
+        return extra + 4 * (fromRegister + 1);
     }
 
     case 0x76:
@@ -243,8 +241,15 @@ int SchmdLatencyCallbacks(Tuple *atom)
     case 0x163:
     case 0x4f6:
     case 0x4f7:
-    case 0x4f8:
-        return k8SizedLatency(atom);
+    case 0x4f8: {
+        int mem = SchmdHasMemoryAccesses(atom, 0, 1);
+        switch ((unsigned short)atom->type.bits & 0xfff) {
+        case 1:
+        case 4: return (mem + 1) * 3;
+        case 2: return 3 * mem + 4;
+        default: return 3 * mem + 5;
+        }
+    }
 
     case 0x114:
         if (((unsigned short)atom->dst->type.bits & 0xfff) == 2)
@@ -269,7 +274,7 @@ int SchmdLatencyCallbacks(Tuple *atom)
         if (SchmdHasMemoryAccesses(atom, 1, 0))
             return 2;
         if (atom->src->kind == KIND_REG) {
-            unsigned type = atom->src->type.BaseType();
+            unsigned type = baseType(atom->src);
             if (type == 1 || type == 2)
                 return 9;
         }
