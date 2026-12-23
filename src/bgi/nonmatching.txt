@@ -6,7 +6,6 @@
 101c4be0  open  other: needs the second pass walk
 101c4dd0  open  other: needs the parameter shadowing walk
 101c5150  open  other: body needs the exact list and SDSU walks
-101c5870  open  other: needs the range-check logic
 101c59b0  open  other: needs the fixup-symbol range-check logic
 101c5ae0  open  other: needs the symbol range-check logic
 101c5c50  open  -

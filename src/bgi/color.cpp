@@ -11,10 +11,6 @@ void __fastcall CheckFunctionAddressTaken(Tuple *t, Tuple *t2) { (void)t; (void)
 int __fastcall CanInsertRangeCheckForFixupSym(tagFUNC *fn, tagSYM *sym, Tuple *t, Tuple *t2, long long n)
 { (void)fn; (void)sym; (void)t; (void)t2; (void)n; return 0; }
 
-// @ 0x101c5870 open other: needs the range-check logic
-int __fastcall CanInsertRangeCheck(tagFUNC *fn, Tuple *t, Tuple *t2, long long n)
-{ (void)fn; (void)t; (void)t2; (void)n; return 0; }
-
 // @ 0x101c5ae0 open other: needs the symbol range-check logic
 int __fastcall CanInsertRangeCheckForSym(tagFUNC *fn, tagSYM *sym, Tuple *t, Tuple *t2, long long n)
 { (void)fn; (void)sym; (void)t; (void)t2; (void)n; return 0; }

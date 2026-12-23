@@ -46,7 +46,6 @@
 101b59f5  open  other: a compiler-generated SEH epilogue, not expressible in C++
 101d5750  open  other: the 64-bit constant-range checks do not reproduce the exact code
 101d5980  open  other: the compare lowering sequence does not reproduce the exact code
-101d6440  open  other: the string-cat lowering sequence does not reproduce the exact code
 101d6780  open  other: the string-length lowering sequence does not reproduce the exact code
 101d69f0  open  other: the string-set lowering sequence does not reproduce the exact code
 101d6e00  open  96%

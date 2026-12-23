@@ -48,38 +48,6 @@ extern __declspec(thread) Tls4 tls_4;
 
 void __fastcall MdmPatchSetJmps(tagFUNC *func);
 
-// @ 0x1011b7e0 open 56% regalloc: the 64-bit displacement test and the many early exits use different registers
-long __fastcall MdAdjustBranchLength(Tuple **pp, long bias, unsigned char c, long delta, tagSYMBOL *sym)
-{
-    Tuple *t = *pp;
-    Tuple *a = t->src;
-    if (a->kind != 4)
-        return 0;
-    tagSYM *s = a->sym;
-    if (((unsigned char *)s)[0x34] != 3)
-        return 0;
-    Tuple *b = *(Tuple **)((char *)s + 0x37);
-    int disp = *(int *)((char *)b + 0x18);
-    if (*(unsigned char *)((char *)b + 0x24) != c) {
-        disp += (int)delta - bias;
-        if (delta) {
-            if (Read_opcode(b) != (unsigned)delta)
-                return 0;
-            if (disp > 0x7f || disp < -0x80)
-                return -1;
-            return 0;
-        }
-    }
-    if (Read_opcode(t) == 0xff)
-        return 0;
-    if (Read_opcode(t) == 0x100) {
-        t->opcode = MapOpcode(0x145);
-        t->field_24 = csize(t);
-        return (int)t->field_24 - c;
-    }
-    return 0;
-}
-
 unsigned __fastcall MdmDefCost(Tuple *t);
 
 // @ 0x101046e0 open 56% layout: the cold repair path and the 0x59f search were moved away by the profile

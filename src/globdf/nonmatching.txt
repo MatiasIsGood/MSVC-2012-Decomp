@@ -10,4 +10,3 @@
 1016c230  open  94% layout: with `reg:found=eax` and `layout:0,22,1,2,10,3,4,12,24,27,28,29,32,39,42,38,44,5,9,11,13,21,33,34,35,36,37,43,30,31,40,41,6,7,8,23,26/14,15,16,17,18,19,20,25` three spots differ: the original has a second leaf test at the end of the inner loop (a profile duplicates it), tests kind > 0xd before kind == 0xd, and keeps the intrinsic in ecx with 0xba5 in esi
 1016e980  open  regalloc: the bit-vector word walk and the SbvAlloc insertion are register-allocated differently from the original, and the profile moves the rare allocation path out of line
 1017cb20  open  regalloc: the four bit-vector walks are register-allocated differently and the profile moves several allocation paths into cold blocks
-1018f780  open  76% layout: with the block order `0,12,13,14,16,19,17,18,20,21,15/1,8,10,9,11,2,3,5,4,6,7` (the

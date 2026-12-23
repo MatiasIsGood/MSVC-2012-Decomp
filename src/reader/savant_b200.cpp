@@ -189,44 +189,6 @@ static __forceinline void SwapTop(tagTUPSTACK **stack)
     (*stack)->next = s;
 }
 
-// @ 0x10177970 open 90% regalloc: the stack parameter and the new list head stay in registers in the original, 4 bytes of frame padding
-void __fastcall RdrMemcpy(tagTUPSTACK **stack, tagNODE *node)
-{
-    unsigned char byte0, byte1;
-    RdrUnextract(*stack, &byte0, &byte1);
-    int mask = (int)(1i64 << (unsigned char)(byte1 - 1));
-    Tuple *dst0 = RdrTopStackDst(*stack, 0, g_103ea4cc);
-    Tuple *c0 = Tuple::MakeIntConst(g_103ea4bc, mask);
-    Tuple *u0 = Tuple::MakeTmpUnary(0x50d, g_103ea4bc, c0, Tuple::InsertListAfter, (*stack)->top);
-    Tuple *u0dst = u0->dst;
-    (*stack)->top = u0;
-    SwapTop(stack);
-    Tuple *regen = RdrRegenTupVal(*stack);
-    Tuple *dst1 = RdrTopStackDst(*stack, 0, g_103ea4cc);
-    int mask1 = (int)(1i64 << (unsigned char)(node->field_30 - 1));
-    Tuple *c1 = Tuple::MakeIntConst(g_103ea4bc, mask1);
-    Tuple *u1 = Tuple::MakeTmpUnary(0x50d, g_103ea4bc, c1, Tuple::InsertListAfter, (*stack)->top);
-    RdrTopStackMerge(stack, 0, 0, 1);
-    ReaderThreadState *thread = (ReaderThreadState *)((void **)__readfsdword(0x2c))[tls_index];
-    Tuple *c2 = Tuple::MakeIntConst(g_103ea4bc, thread->field_108c4.bits);
-    Tuple *u2 = Tuple::MakeTmpUnary(0x50d, g_103ea4bc, c2, Tuple::InsertListAfter, (*stack)->top);
-    (*stack)->top = u2;
-    Tuple *u3 = Tuple::MakeTmpUnary(0x50d, dst0->type, dst0, Tuple::InsertListAfter, (*stack)->top);
-    (*stack)->top = u3;
-    Tuple *u4 = Tuple::MakeTmpUnary(0x50d, dst1->type, dst1, Tuple::InsertListAfter, (*stack)->top);
-    (*stack)->top = u4;
-    Tuple *intrin = Tuple::MakeIntrinsic(0x553, thread->field_dca0, 0, (*stack)->top->dst,
-                                         u3->dst, u2->dst, 0, 0xac, Tuple::InsertListAfter, (*stack)->top);
-    Tuple::AppendSrc(intrin, u1->dst);
-    Tuple::AppendSrc(intrin, u0dst);
-    (*stack)->top = MscProcessIntrinsic(thread->field_dcd0, intrin);
-    RdrHoistTupStack(*stack);
-    Tuple::InsertListAfter((*stack)->top, regen, 0);
-    (*stack)->top = Tuple::GetListTail(regen);
-    RdrExtract(*stack, node->type, thread->field_108c4.bits, node->field_c, node->field_30);
-    (*stack)->field_c |= 0x20;
-}
-
 // ---------------------------------------------------------------------------
 // wpabu.obj: the uses of a tuple in the bottom-up restrict analysis.
 
@@ -270,5 +232,3 @@ int WpaIsRestrictByDesignParam(tagFUNC *func, tagSYM *sym);
 void WpaBUSetNotRestrictAddrExprChain(Tuple *use, Tuple *operand, WPA_PHASE phase);
 unsigned SSSetIsWpaNoRestrict(tagSYMBOL *symbol, unsigned value);
 Tuple *EhFuncletTuples(Tuple *t);
-
-
