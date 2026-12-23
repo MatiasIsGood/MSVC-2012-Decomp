@@ -148,7 +148,7 @@ static __forceinline int WriteSwitch(Tuple *branch)
 // reg _count$1 ebx; reg _c$1 edi; spill _otherwise$1` two things are left. The first loop of WriteSwitch reloads branch
 // into esi in the original, with cases in memory meanwhile; here cases keeps esi and branch is reloaded into ecx (with
 // cases allocated last, branch takes esi for its whole range). The other is the order of the blocks.
-// @ 0x1020f010 open 98% regalloc: the reload of branch in the first loop of WriteSwitch; block order
+// @ 0x1020f010 open 96% regalloc: the reload of branch in the first loop of WriteSwitch; block order
 void PogoFgWriteFinalFG(tagFUNC *func)
 {
     if (FuncHasScopeExitFlow(func))
