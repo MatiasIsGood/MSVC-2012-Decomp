@@ -209,6 +209,8 @@ unsigned char SbvTestBit(tagBV *bv, unsigned long bit);
 unsigned char SbvAnyCommon(tagBV *a, tagBV *b);
 void SbvOr(tagBV *dst, tagBV *src);
 void SbvSetBit(tagBV *bv, unsigned long bit);
+tagBV *WvmGetDefLifetime(tagSYM *sym, unsigned def);
+void WvmRemoveLifetime(tagSYM *sym, tagBV *lifetime);
 tagWVMUNDOINFO *WvmUndoGetUndoInfo(tagSYM *sym, Tuple *t);
 void WvmUndoAttemptUndo(tagSYM *sym, Tuple *t, tagWVMUNDOINFO *undo, int);
 tagSYMBOL *CiGetFormalDescrSym(tagSYMBOL *sym, int);
@@ -465,6 +467,34 @@ unsigned char WvmRPComputeHighWaterMarks(tagFUNC *f, void *buf, RpCallback cb, u
 
 // What the target supports of native code called from managed code.
 extern __declspec(thread) int tls_12404, tls_12408;
+
+// @ 0x101f74e0 forced frame align on
+void WvmGetRelatedDefs(tagSYM *sym, tagBV *defs, Tuple *t)
+{
+    if (t->kind == 0x17)
+        return;
+    for (Tuple *leaf = t->src; leaf; leaf = leaf->next) {
+        if (IsSymOrReg(leaf) && leaf->sym->field_18) {
+            if (!(leaf->operandFlags & 0x80) || t->opcode == OP_LEA)
+                WvmGetRelatedDefs(sym, defs, leaf->sym->field_18);
+        } else if (leaf->kind == 2 && leaf->sym == sym && (!(leaf->operandFlags & 0x80) || t->opcode == OP_LEA)) {
+            Tuple *def = leaf->ud_link;
+            if (!def)
+                continue;
+            unsigned number = (unsigned)def->field_14 >> 2;
+            if (SbvTestBit(defs, number))
+                continue;
+            tagBV *lifetime = WvmGetDefLifetime(sym, number);
+            if (!lifetime) {
+                SbvSetBit(defs, number);
+                WvmGetRelatedDefs(sym, defs, def->ud_link);
+            } else {
+                SbvOr(defs, lifetime);
+                WvmRemoveLifetime(sym, lifetime);
+            }
+        }
+    }
+}
 
 // @ 0x101f7790 exact
 int WvmGetUnsupportedNativeFromMSIL(tagFUNC *func)
