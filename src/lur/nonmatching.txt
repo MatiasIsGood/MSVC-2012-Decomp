@@ -56,7 +56,6 @@
 101a5120  open  layout: the build shares the profile-driven cold branches and reserves one dword less
 101a8610  open  other: the NoCodeGenPass guard and kind dispatch are reproduced; the cold block is inline here
 101aa560  open  layout: this function has cold blocks moved to the far area; the build keeps the flag in a register
-101ab860  open  62% layout: sharing the enabled test restores both TLS loads; the fallback becomes neg/sbb/and instead of a second test and a branch to return 3
 101ac190  open  frame: the build pushes ecx instead of reserving 0xc and shares the two leaf walks
 101adfd0  open  regalloc: the instructions match, but the original reserves 12 bytes of frame and keeps b in edi
 101b1860  open  other: the TLS tables are cleared and the expression parsed, but the exact stores differ
