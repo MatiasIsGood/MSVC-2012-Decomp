@@ -25,7 +25,7 @@ void __fastcall PogoReadPBI()
     } while (record);
 }
 
-// @ 0x10206f70 open 83% layout: the call of fatal stands before the block it guards in the original, ours puts it last
+// @ 0x10206f70 forced 0,1,2,4,3,5,6,7,8,9,10,11; shrinkwrap off
 int __fastcall PogoReadSimpleProbes()
 {
     int found = 0;
