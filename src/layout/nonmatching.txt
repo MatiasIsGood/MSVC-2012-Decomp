@@ -2,6 +2,5 @@
 10212d90  open  77% regalloc: the original keeps a in esi, an in edi and bn in ebx; this build leaves a in ecx and uses only esi/edi
 10212e70  open  other: the edge-to-segment merge with size-distance checks and LayoutCombineSegment does not match yet
 10212f40  open  other: the two LayoutAddEdge loops over invocation counts do not match yet
-10213110  open  other: the build passes the 64-bit key on the stack rather than in ecx:edx, and lacks the aligned prolog
 10213160  open  other: the instrumentation-count and symbol walk does not match yet
 102132a0  open  other: qsort and segment linking do not match yet

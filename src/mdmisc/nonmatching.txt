@@ -30,7 +30,6 @@
 10252b50  open  other: TLS reads, libname and several tuple constructors not yet reconstructed
 10252be0  open  other: symbol walk not yet reconstructed
 10252c60  open  other: large early-exit rewrite not yet reconstructed
-10252fb0  open  schedule: TLS block pointer and field arithmetic not reproduced
 10253030  open  other: large profile instrumentation not yet reconstructed
 10253420  open  other: TLS write and list insertion not yet reconstructed
 10253490  open  other: profile exit insertion not yet reconstructed
