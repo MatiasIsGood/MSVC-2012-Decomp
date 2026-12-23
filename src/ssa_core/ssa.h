@@ -26,6 +26,5 @@ public:
     Tuple *src;                     // 0x30
     Tuple *field_34;                // 0x34
 
-    static void __fastcall Remove(Tuple *t, int);
     static void __fastcall RemoveEx(Tuple *t);
 };
