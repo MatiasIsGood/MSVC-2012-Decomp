@@ -30,6 +30,9 @@ class Image:
         # own, behind the last function of .text with nothing between them
         self.parts = sorted(self._bounds[int(n, 16) - 1][0] + int(o, 16) for n, o in re.findall(
             r"^ ([0-9a-f]{4}):([0-9a-f]{8}) [0-9a-f]{8}H \S+ +\S+", text, re.M) if 0 < int(n, 16) <= len(self._bounds))
+        self.part_end = {self._bounds[int(n, 16) - 1][0] + int(o, 16): self._bounds[int(n, 16) - 1][0] + int(o, 16) + int(k, 16)
+                         for n, o, k in re.findall(r"^ ([0-9a-f]{4}):([0-9a-f]{8}) ([0-9a-f]{8})H \S+ +\S+", text, re.M)
+                         if 0 < int(n, 16) <= len(self._bounds)}
         for m in re.finditer(r"^ [0-9a-f]{4}:[0-9a-f]{8} {7}(\S+) +([0-9a-f]{8}) (f?)", text, re.M):
             va = int(m.group(2), 16)
             if va >= self.base + 0x1000:
@@ -190,6 +193,10 @@ class Code:
                         break
                 if i.mnemonic == "call" and i.op_str.startswith("0x") and int(i.op_str, 16) in im.names and \
                         im.mem[a + i.size - im.base] == 0xCC:
+                    # the int3 is c2's own, not padding, when the map counts it in this part of the section
+                    k = bisect.bisect_right(im.parts, a) - 1
+                    if k >= 0 and a + i.size < im.part_end.get(im.parts[k], 0):
+                        hi = max(hi, a + i.size + 1)
                     break
                 a += i.size
         return lo, hi

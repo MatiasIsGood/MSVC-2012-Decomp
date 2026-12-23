@@ -21,18 +21,3 @@ struct InitTls {
     unsigned char initialized;                      // +0xdcf0
 };
 extern __declspec(thread) InitTls tls_0;
-
-// @ 0x1011d730 open other: the cold libname call and the flags tests are ordered differently in the original
-void __fastcall initMD()
-{
-    if (tls_0.initialized) {
-        InitTable *p = tls_0.table;
-        int v = p->flags_398;
-        if (((v >> 1) & 1) == 0)
-            libname(g_10018770, 1, 4, 1);
-        else if (!(v & 1) && (p->flags_394 & 0x40000))
-            libname(g_10018770, 1, 4, 1);
-    } else if (tls_0.root->flags_e8 & 0x800000) {
-        libname(g_1003f1c8, 1, 4, 1);
-    }
-}
