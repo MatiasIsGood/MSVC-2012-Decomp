@@ -63,12 +63,6 @@ void __fastcall OtlCreateMetadataForOutlinee(tagFUNC *a, tagFUNC *b)
     (void)a; (void)b;
 }
 
-// @ 0x101de250 open other: a 255-byte symbol copier with symlook/symmove; not reduced to source
-void __fastcall OtlCopyUnsharedSymbol(tagSYM *sym, tagFUNC *f1, tagFUNC *f2, tagBESYMTAB *tab)
-{
-    (void)sym; (void)f1; (void)f2; (void)tab;
-}
-
 // @ 0x101dfae0 open other: a 189-byte debug-info splitter with linked-list manipulation; not reduced to source
 void __fastcall OtlSplitDebugInfo(tagFUNC *a, tagFUNC *b, tagBLKNEST *nest)
 {

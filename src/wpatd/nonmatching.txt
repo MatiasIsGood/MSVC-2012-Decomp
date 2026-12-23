@@ -5,7 +5,6 @@
 1007a310  open  86% regalloc: the structure (prepare calls, two loops, `x = call(...) || x` flags, the
 1007a4f0  open  8%
 1007ae20  open  88% regalloc: TLS base and the loop index swap registers (esi), one extra spilled TLS pointer, plus a 4-byte frame pad and the profile's block order
-1007afc0  open  100% regalloc: with counts entry=1000 fill the loads and registers are the original's (layout), but the switch goes to the cold area; without a profile instr's type is read first
 1007b060  open  84%
 1007b220  open  88%
 100ce7e0  open  89% regalloc: the original keeps t in esi and func in edx (ours swaps them into edi/ebx) and lays the dst/src operand loops out cold; layout: the cold blocks stand elsewhere

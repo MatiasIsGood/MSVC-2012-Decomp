@@ -31,6 +31,7 @@ cgintrin/packing.cpp  ?CgiRequireScalarStoresForPacking@@YIHH@Z  101b40e0  0,1,5
 cgintrin/barriers.cpp  ?CgiReadWriteBarrier@@YIPAVTuple@@PAV1@@Z  101b4470  0,3,4/1,2; frame align pad
 cgintrin/simple.cpp  ?CgiAddGS@@YIPAVTuple@@PAV1@PAPAV1@@Z  10248d80  reg amount esi
 cgintrin/cgiaddmask.cpp  ?CgiAddMask@@YIXPAVTuple@@PAUtagSYMBOL@@PAPAV1@@Z  10248dc0  frame align pad; reg s17 eax
+cgintrin/cgiadjustthis.cpp  ?CgiAdjustThis@@YIPAVTuple@@PAV1@@Z  10248e20  conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; frame align on
 cgintrin/rest.cpp  ?CgiBinaryImmInstr@@YIPAVTuple@@PAV1@PAPAV1@K@Z  102492a0  frame align pad
 cgintrin/operands.cpp  ?CgiBinaryInstr@@YIPAVTuple@@PAV1@PAPAV1@K@Z  10249320  frame align pad; reg _first$1 ebx
 cgintrin/cpuid.cpp  ?CgiCpuID@@YIPAVTuple@@PAV1@PAPAV1@H@Z  10249770  frame align on
@@ -73,6 +74,7 @@ cgintrin/transfer.cpp  ?CgiTransferDestinationPAS@@YIXPAVTuple@@0@Z  1024f1c0  f
 cgintrin/pas.cpp  ?CgiTransferPAS@@YIXPAVTuple@@0@Z  1024f220  frame align pad
 cgintrin/transfer.cpp  ?CgiTransferSourcePAS@@YIXPAVTuple@@0@Z  1024f240  frame align pad
 cgintrin/other.cpp  ?CgiVaArg@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024f5e0  frame align on
+cgintrin/cgivaend.cpp  ?CgiVaEnd@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024f7e0  frame align on; reg _pointer$1 edx; reg t296 eax
 cgintrin/other.cpp  ?CgiVmInstrGenerateDst@@YIPAVTuple@@PAV1@0@Z  1024f950  conv ?MakePhysRegTmpReg@Tuple@@SIPAV1@KVTupleType@@@Z dead=0; reg t376 eax; reg t380 eax
 cgintrin/cgivminv.cpp  ?CgiVmInv@@YIPAVTuple@@PAV1@PAPAV1@K@Z  1024fb80  frame align pad
 cgintrin/barriers.cpp  ?CgiWriteBarrier@@YIPAVTuple@@PAV1@@Z  1024fcb0  frame align pad

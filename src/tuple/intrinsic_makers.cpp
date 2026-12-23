@@ -58,8 +58,8 @@ extern __declspec(thread) unsigned short tls_dcbc;
 char *getmem(unsigned, unsigned);
 unsigned long MapOpcode(unsigned long);
 
-// Matched in makeintrinsic.cpp; the body is here without a marker because the other makers only match
-// when the linked build sees it.
+// Matched in makeintrinsic.cpp; the body is here without a marker because the other makers
+// only match when the linked build sees it.
 Tuple *Tuple::MakeIntrinsic(unsigned long, TupleType type, Tuple *dest, Tuple *a, Tuple *b,
                             Tuple *c, Tuple *d, unsigned short number, Insert insert, Tuple *where)
 {

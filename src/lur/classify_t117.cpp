@@ -49,34 +49,4 @@ int __fastcall LurClassifyDo(tagLOOP *loop, __int64 a, __int64 b, __int64 c)
     return 1;
 }
 
-// @ 0x10088700 open  other: needs TLS state and the profiled block order
-lurClassTag __fastcall LurClassifyLoop(tagLOOP *loop, __int64 *result)
-{
-    result[0] = result[1] = 0;
-    if (loop->flags_4c & 1)
-        return (lurClassTag)15;
-    if (loop->flags_4c & 4)
-        return (lurClassTag)14;
-    if (FgInArcCount(loop->header) != 2)
-        return (lurClassTag)12;
-    LUR_ANALYSIS_RESULT analysis;
-    Tuple *test = *(Tuple **)((char *)loop->latch + 0x20);
-    if (!LurCanonicalBottomTestedWithAnalysis(loop, *(Tuple **)((char *)test + 0x18), 1, &analysis))
-        return (lurClassTag)13;
-    Tuple *t = LurDeriveTestFromSsa(loop, *(Tuple **)((char *)test + 0x18));
-    if (!t || t->prev != t)
-        return (lurClassTag)13;
-    if (!LurLinearTest(loop, t, result))
-        return (lurClassTag)13;
-    LurObtainSecondaryIvs(loop);
-    LurSecondaryIvPositions(loop);
-    if (LurMultipleExits(loop))
-        return (lurClassTag)3;
-    if (LurReductionsPresent(loop))
-        return (lurClassTag)13;
-    LurObtainSecondaryIvs(loop);
-    LurSecondaryIvPositions(loop);
-    return (lurClassTag)(LurNothingToRename(loop) ? 2 : 5);
-}
-
 int __fastcall LurCanonicalBottomTestedWithAnalysis(tagLOOP *loop, Tuple *t, unsigned char flags, LUR_ANALYSIS_RESULT *result);

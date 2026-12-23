@@ -1,6 +1,7 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 lower/branch.cpp  ?LoBranch@@YIPAVTuple@@PAV1@@Z  10044ee0  frame align pad; reg old dl; reg cc cl; swap 30
 lower/lomakecmpadjacent.cpp  ?LoMakeCmpAdjacent@@YIXPAVTuple@@0@Z  10044f60  0,9,1,2,4,5,6,8,7,3~
+lower/lomapaddr.cpp  ?LoMapAddr@@YIPAVTuple@@PAV1@@Z  100463c0  0,1,2,3,4,5,16,17,13,15,6,8,9,10,12,11/7,14; frame align pad
 lower/trulysmall.cpp  ?LoTrulySmallMB@@YIHPAVTuple@@@Z  10046470  0,2,3,4,5,6,7,10,11,12,8,9~,1
 lower/alignopr.cpp  ?LoGetCorrectOprAlignment@@YIIPAVTuple@@II@Z  100467d0  0,1,2,3,4,7,8,10,12,5,6~,11,9
 lower/mktmp.cpp  ?LoMakeTmpVarReg@@YIPAVTuple@@VTupleType@@@Z  10046c20  0,1,3/2
@@ -19,4 +20,5 @@ lower/gsshadow.cpp  ?LoRecordGSShadowFormalParams@@YIXPAUtagFUNC@@@Z  10199010  
 lower/xmmregs.cpp  ?LoAddCallXMMXHRegs@@YIXPAVTuple@@@Z  1019bcb0  0,1,4,5,6,8,2,3,7
 lower/hasdstpos.cpp  ?LoMdHasDstInPos@@YIXHPAVTuple@@PAUtagSYM@@@Z  1019cbe0  0,1,2,3,7,9,11,12,13,14,8,10,4,6,5; frame align pad
 lower/removedeadarg.cpp  ?LoRemoveArgIfDead@@YI_NPAVTuple@@@Z  101a0ad0  0,1,5,2,3,4; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; cse L7#6 off; reg t141 ecx; reg t142 ecx; reg t143 ecx
+lower/lomddstmustbereg.cpp  ?LoMdDstMustBeReg@@YIEPAVTuple@@0H@Z  101aab60  0,1,13,15,2,7,8,5,6,9,10,11,12,14/3,4
 lower/lopatchalloca.cpp  ?LoPatchAlloca@@YIXPAUtagFUNC@@@Z  101ab740  0,10,1,9,2,3,4,5,6,7,11/8

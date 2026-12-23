@@ -3,7 +3,6 @@
 10217710  open  -
 10217a30  open  -
 10217eb0  open  -
-10218450  open  -
 10218630  open  -
 102187d0  open  96% schedule: only the stack clean-up differs: the original pops after each memcpy, this build once after the second
 10218870  open  95% schedule: the stack is popped after each memcpy in the original, once after the second here (as in PogoPrepCopyDataSet), and the reloads of from follow from that

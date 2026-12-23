@@ -13,7 +13,6 @@
 10086d00  open  85% regalloc: iv/ty swap stack slots and the zero register (esi vs edi), the retype mask is kept in a register here, and the profile orders the blocks differently
 10087f90  open  other: the nested walks, opcode tables and the twelve
 10088650  open  layout: the prefetch guards are profile-cold and moved to the far block in the original; the build
-10088700  open  other: needs TLS state and the profiled block order
 100888f0  open  layout: the build shares the linear/side-effect tests the original duplicates in a cold block
 100889c0  open  73% layout: the prologue register and TLS form differ, and the dispatch blocks are cold
 10088b90  open  86%

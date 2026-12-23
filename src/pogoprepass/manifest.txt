@@ -10,6 +10,7 @@ pogoprepass/allocatedataset.cpp  ?PogoPrepAllocateDataSet@@YIPAUtagPOGODATASET@@
 pogoprepass/annotate.cpp  ?PogoPrepAnnotateBranches@@YIXPAUtagFLOWGRAPH@@@Z  10217d30
 pogoprepass/cache.cpp  ?PogoPrepCacheFG@@YIXPAUtagSYMBOL@@PAUtagPGDFUNCRECORD@@@Z  10218260
 pogoprepass/datasets.cpp  ?PogoPrepClearPGDDataSet@@YIXPAUtagCALLGRAPHNODE@@PAUtagPOGODATASET@@@Z  10218290
+pogoprepass/pogoprepcombinezerotripcounts.cpp  ?PogoPrepCombineZeroTripCounts@@YIHPAUtagFLOWGRAPH@@@Z  10218450  ltcg
 pogoprepass/staticlive_s052.cpp  ?PogoPrepComputeStaticLiveInstCG@@YIXPAUtagCALLGRAPHNODE@@@Z  10218600
 pogoprepass/create.cpp  ?PogoPrepCreatePGDDataSet@@YIPAUtagPGDSIMPLECOUNTRECORD@@PAUtagCALLGRAPHNODE@@@Z  10218900
 pogoprepass/deletearcs.cpp  ?PogoPrepDeleteLayoutArcs@@YIXPAUtagCALLGRAPHNODE@@@Z  10218b90  ltcg /Ob1

@@ -22,7 +22,6 @@
 1018c6b0  open  93%
 1018c740  open  89% regalloc: the shared ++_Mylast tail is merged by c2 (headmerge/codemotion declines to turn off), so the cold piece is 29 bytes against the original's 37 89%
 1018c7c0  open  81% other: the original's cold _Destroy_range call materializes dead arguments (push [ebp+8], edx=_Mylast, push ecx) and sits in a moved-away cold piece; ours pushes one dead arg only and stays inline
-1018caf0  open  88% regalloc: frame align pad and layout 0,1,5,6,2,3,4 leave one byte at +38: the file bucket load uses ebx as base and eax as index instead of the reverse.
 1018cbe0  open  92% regalloc: the original keeps &_Vec[2*_Bucket] in edi and _Myhead in esi across the == call; ours uses esi for the address and edx for _Myhead (one push less)
 1018cc20  open  97% schedule: loop test duplicated after --_Where and the splice temporaries use other registers; the block structure differs too much for layout forcing
 1018cd40  open  89% layout: profile's block placement (splice out of line); frame needs align pad, _Bucket/_Begin temp slots swapped (sswap refused) 89%

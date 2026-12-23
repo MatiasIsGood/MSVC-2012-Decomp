@@ -1,6 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10045f80  open  84% other: the main lowering paths are reconstructed; the cold temporary-renaming paths are approximations, and registers differ throughout
-100463c0  open  layout: the original sends the kind-1 and opcode-0x504 paths to a cold area; this build keeps both inline, so the blocks and the branch directions differ
 100464e0  open  77% regalloc: the alignment loop is folded at two of its four sites, and the register/kind values land in different registers
 100645c0  open  other: 150 bytes of this function live in the cold area and encode the VM-safe and x86-64 register-save rules with a chain of overlapping tests; this build covers the paths but with a different layout
 10064e40  open  layout: profiled; the preallocated-register and exception cases were moved cold.
@@ -40,7 +39,6 @@
 1019c280  open  73% regalloc: the checks, calls and the two loops are reproduced; registers and the profile's block order differ
 1019d480  open  other: the opcode-to-register-class table and its cold-block placement differ; every range is handled
 1019e5d0  open  78% layout: same dispatch-tree order difference; the bodies match except where the original compares the operand type in 16 bits
-101aab60  open  89% layout: the original tests the class with `sub eax, 0` and `sub eax, 3` where ours has test and cmp; the rest is the order of the blocks, with one shared setne for both comparisons
 101b0520  open  75% regalloc: the case bodies and the dispatch are reproduced; c2 keeps different values in registers and the profile's block order is not reproduced
 102510e0  open  other: the original builds the load with a long sequence of stack-passed constructor calls; reproducing the stack layout byte-for-byte is impractical
 10251350  open  other: the original builds the store with a long sequence of stack-passed constructor calls; reproducing the stack layout byte-for-byte is impractical
