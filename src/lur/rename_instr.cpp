@@ -97,15 +97,45 @@ static __forceinline int IsRegisterLeaf(Tuple *t)
     return t->kind == 1 || (t->kind == 2 && IsRegisterSymbol(t->sym));
 }
 
+// The same test as above, for LurAdmissibleConstIvInc: the original reads the storage class again for every comparison.
+static __forceinline int IsRegisterSymbolReread(tagSYM *sym)
+{
+    volatile unsigned char *storage = &sym->storage;
+    if (sym->base->field_10)
+        return 0;
+    if (*storage == 4 || *storage == 5 || *storage == 3 || *storage == 6)
+        return !(sym->field_9 & 2) || !(sym->field_a & 0x80);
+    return 0;
+}
+
+static __forceinline int IsRegisterLeafReread(Tuple *t, unsigned char kind, int noCodeGen)
+{
+    if (noCodeGen) {
+        if (kind == 1)
+            return 1;
+        if (kind == 2 && (t->sym->field_44 & 4))
+            return 1;
+        return 0;
+    }
+    if (kind == 1)
+        return 1;
+    if (kind == 2 && IsRegisterSymbolReread(t->sym))
+        return 1;
+    return 0;
+}
+
 // Whether the increment t adds a positive constant to a leaf with a known definition.
-// @ 0x10089d70 open 86%
+// @ 0x10089d70 open 92% regalloc: with a, b, both kinds and noCodeGen forced into esi, edi, bl, dl and eax, what is left is the constant 2 kept in edx (noCodeGen is spilled for it), the last test of each kind, which the original makes on the register, and the block order
 int LurAdmissibleConstIvInc(Tuple *t)
 {
+    int noCodeGen = NoCodeGenPass.value;
     Tuple *a = t->src;
     Tuple *b = a->next;
-    if ((IsRegisterLeaf(b) || b->kind == 2) && b->udLink && a->kind == 7 && a->ival >= 1)
+    unsigned char kindB = b->kind;
+    if ((IsRegisterLeafReread(b, kindB, noCodeGen) || b->kind == 2) && b->udLink && a->kind == 7 && a->ival >= 1)
         return 1;
-    if ((IsRegisterLeaf(a) || a->kind == 2) && b->kind == 7 && a->udLink && b->ival >= 1)
+    unsigned char kindA = a->kind;
+    if ((IsRegisterLeafReread(a, kindA, noCodeGen) || a->kind == 2) && kindB == 7 && a->udLink && b->ival >= 1)
         return 1;
     return 0;
 }

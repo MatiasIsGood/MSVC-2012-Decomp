@@ -1,4 +1,4 @@
-// Whether a comparison of an induction variable with a constant can be folded into its address or product (globlopt.obj).
+// Whether the constant of a sum or product can be moved to the other side of a comparison (globlopt.obj).
 class TupleType {
 public:
     unsigned bits;                  // bits 12 to 16: 1 a signed integer, 2 an unsigned one
@@ -28,7 +28,7 @@ static __forceinline int IsOrdering(unsigned char condition)
     return (unsigned char)(condition - 3) <= 3;
 }
 
-// @ 0x101b1760 open 97%
+// @ 0x101b1760 open 97% regalloc: this build keeps the 1 of the results in esi and shifts a copy of it for the kind test, where the original makes a 1 in edx; the values of both constants go to other registers and stack slots. With explicit `return 1` and `return 0` the kind test is the original's, but limit and the mask 0x1f000 exchange edi and esi and one value stays in a register
 int LoptCompareFoldable(Tuple *t, Tuple *limit, Tuple *constant, unsigned long op, unsigned char condition)
 {
     if ((t->type.bits & 0x1f000) == 0x2000 && (t->src->type.bits & 0x1f000) == 0x1000 && IsOrdering(condition))
