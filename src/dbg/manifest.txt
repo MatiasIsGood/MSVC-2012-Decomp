@@ -62,3 +62,4 @@ dbg/idscope.cpp  ?SetFuncSourceFileLine@IdScopeManager@@QAEXPAUtagSYMBOL@@KK@Z  
 dbg/subq_101bebb0.cpp  ?_Tidy@?$vector@DV?$allocator@D@std@@@std@@IAEXXZ  101bebb0
 dbg/symbols.cpp  ?db_cconst@DebugSSymbols@DebugInfoClasses@@AAEXPAUtagSYMBOL@@@Z  101bed80
 dbg/symbols.cpp  ?db_inlineSiteEnd@DebugSSymbols@DebugInfoClasses@@UAEXXZ  101bee90
+dbg/subq_101befb0.cpp  ?erase@?$vector@U_Loop_vals_t@std@@V?$allocator@U_Loop_vals_t@std@@@2@@std@@QAE?AV?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@U_Loop_vals_t@std@@@std@@@std@@@2@V?$_Vector_const_iterator@V?$_Vector_val@U?$_Simple_types@U_Loop_vals_t@std@@@std@@@std@@@2@0@Z  101befb0

@@ -229,6 +229,7 @@ p2dpc/library_regex.cpp  ?do_compare@?$collate@D@std@@MBEHPBD000@Z  1023b030
 p2dpc/library_regex.cpp  ?do_hash@?$collate@D@std@@MBEJPBD0@Z  1023b070
 p2dpc/subq_1023b090.cpp  ?do_transform@?$collate@D@std@@MBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@PBD0@Z  1023b090  ltcg /EHs-c-
 p2dpc/library_regex.cpp  ?end@?$vector@_NV?$allocator@_N@std@@@std@@QAE?AV?$_Vb_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@2@XZ  1023b120
+p2dpc/subq_1023b160.cpp  ?erase@?$vector@IV?$allocator@_N@std@@@std@@QAE?AV?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@I@std@@@std@@@2@V?$_Vector_const_iterator@V?$_Vector_val@U?$_Simple_types@I@std@@@std@@@2@0@Z  1023b160
 p2dpc/library_regex.cpp  ?flags@?$basic_regex@DV?$regex_traits@D@std@@@std@@QBE?AW4syntax_option_type@regex_constants@2@XZ  1023b390
 p2dpc/library_regex_ob0.cpp  ?isctype@?$_Regex_traits@D@std@@QBE_NDF@Z  1023b3a0  ltcg /Ob0
 p2dpc/library_regex_ob0.cpp  ?length@?$_Regex_traits@D@std@@SIIPBD@Z  1023b3f0  ltcg /Ob0
