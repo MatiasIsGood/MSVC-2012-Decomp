@@ -21,10 +21,5 @@
 101a9b50  open  83% frame: whole body (206B vs 206B); every call and offset matches except two push ecx slots, kind tested via (1<<kind)&6 bitmask, and cold block placement
 101abf60  open  94% frame: 4 bytes of stack padding (frame align pad) and the profile's cold block order
 101b0f70  open  55% layout: frame align pad and an unreachable default recover the dispatch; the recorded range omits the nine cold cases and the checker stops at the jump table holes
-101e1de0  open  other: the exact sequence of Unlink/InsertListAfter calls and temporary slots does not match yet
-101e1e80  open  other: the by-value small-struct argument pushes of MakeUnary/MakeIndir do not match yet
-101e1f90  open  other: the replicated-definition tree walk and the two InsertListAfter paths do not match yet
-101e2100  open  other: the 64-bit overflow arithmetic and FixIval/RdrQuestionOp sequence does not match yet
-101e2300  open  other: the disassembly's masked-kind loop and constant-building sequence do not follow from a straightforward source yet
-101e23b0  open  other: the end-to-start comparison loop and the trailing-zero scan do not match yet
-101e2430  open  other: the long chain of MakeTmpBinary/MdmGetTlsArrayBase calls does not match yet
+101e2300  open  91% regalloc: this build keeps 0 in ebx, the original pushes it as a constant and reads the operands through edx
+101e23b0  open  100% regalloc: this build keeps last + size over the outer loop, the original adds them each time

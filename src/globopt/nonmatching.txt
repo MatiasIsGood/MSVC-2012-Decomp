@@ -23,6 +23,7 @@
 100a5840  open  74% frame: the original aligns the frame and splits the leaf-selection and assertion paths into blocks this build merges; the hash-chain walk and the node pools are reproduced but the profile's block placement is not
 100a6240  open  other: the profiled build keeps `and eax,6` (this compiler emits `test al,6`), keeps ebx/edi live across the loop (this build spills fn to [ebp-4]) and does not tail-merge the three opcode branches
 100a6410  open  74% frame: the original aligns the frame with and esp,-8 and keeps the tuple, symbol and hash temporaries in different stack slots; this build keeps them in registers and places the profile's cold blocks differently
+100a6240  open  87% regalloc: this build moves the TLS index out of the second loop into ebx and spills fn; the original reads it again in each pass, keeps fn in ebx and spills end
 100bd950  open  layout: the original has the side-effect and volatile arms in the cold area and keeps the summary in esi; this build keeps the arms inline and uses a frame slot
 100bf0f0  open  56% other: the tuple fields of the assertion path are only partly understood (the tables at 0x100025a4 and the two vtables are written as constants), so the long list walks differ from the original
 100cee50  open  layout: the original moves the insertion of a fresh map entry to the cold area
@@ -48,9 +49,7 @@
 101564e0  open  75% other: the build assigns the loop's bit sets to different registers and merges the allocation blocks
 101568c0  open  schedule: 635 bytes with a deeply nested chain walk and two interleaved leaf comparisons; the original tests kind bits with 1 << kind & 6 and keeps the chain pointer and availability flag in registers across calls, while this compiler recomputes them and splits the cold paths differently; the profile block placement is not reproducible without PGO
 10156b40  open  regalloc: 497 bytes against 473; the original keeps b in edi and the chain in ebx and reuses [ebp-4] for base type/index/hash symbol, while this compiler puts b in ebx, the chain in edi and spills the type into the dead argument slot [ebp+8]; it also places the EquivType check in a cold block, a profile placement we cannot reproduce without PGO
-10156d20  open  83%
 10156da0  open  90% layout: the original moves the branch-conversion and symbol-definition paths into the cold area; this build keeps them inline and allocates the temporaries in different registers
-10156f10  open  other: the build reloads the destination block through a different register and merges the two "no dominators" paths
 10157000  open  other: the compiler uses a different register for the tuple list and places the cold dead-store path out of line
 10157220  open  84% regalloc: the build spills fewer values (frame 0x24 against the original's 0x2c)
 10157900  open  78% frame: one 4-byte stack slot more than the original (sub esp 0x10 for 0xc), our block order puts the cold non-induction path inline and a use check rotated
@@ -80,6 +79,12 @@
 1019fbe0  open  90% regalloc: the switch cases are placed and allocated differently (argument reservation is push/push against the original sub esp,0xc)
 101a2780  open  layout: the original moves the 0x12/0xdf opcode test into a cold block; the build keeps it inline
 101a29b0  open  81% frame: the original uses a 0x1c frame, saves t and more in it, and keeps the rewrite in a cold block; ours has no frame and inlines it
+10185ba0  open  schedule: the original's comparison and move arms sit in the cold area and it keeps the two candidate leaves in edi/ebx; this build leaves them inline and reloads the saved instruction
+1018af30  open  74% layout: the original has a cold arm for the type-mask comparison and keeps the block end and current instruction in registers; this build inlines the arm and spills them
+1018eb30  open  other: the original rebuilds the min/max operands into a temporary and an indirect store with a frame-based saved pair; this build uses a different register allocation around MakeTmpReg and MakeIndir
+10192ca0  open  93% frame: layout 0,1,2,3,10,4/5,6,7,8,9 leaves `sub esp, 0x14` for 0x18 (the cookie stays at -4, so it is not the padding) and ecx for eax in the copy of the type
+101a2780  open  95% regalloc: with layout 0,2,3,4,5,6,7,16,8,9,10,15,17,19,20,11,12,1/13,14,18 only registers differ and that the original loads dst->sym again for each of its three tests
+101a29b0  open  91% frame: the original keeps t at -0xc and the popped tuple at -8 across the calls, in a frame of 0x1c; this body spills only t and needs 0xc
 101adad0  open  schedule: the original uses the profiled layout with the 8-, 16- and 64-bit rotate arms in the cold area and reuses ebx/esi for the two halves; this build keeps one switch and recomputes the halves
 101c32a0  open  other: the original is a 359-byte loop with copyprop bookkeeping; reproducing its stack layout byte-for-byte is impractical
 101c3640  open  100% other: only the branch at +0x22 skips the redundant kind 2 test when kind is already 6

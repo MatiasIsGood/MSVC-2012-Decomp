@@ -1,16 +1,55 @@
+// build: ltcg
 // Turning a leaf into an extract.
-#include "fleet/tuple_s045.h"
+struct tagSYM;
+class TupleType {
+public:
+    unsigned bits;
+    TupleType(const TupleType &other) : bits(other.bits) {}
+};
 
-// @ 0x101e7420 open other: the original starts with a frame (push ebp / mov ebp,esp / push ecx / push ecx) and keeps the leaf in esi through HoistLeaf; this compiler strips the frame and uses different registers, and orders the MakeIndir stack arguments differently. No /O or ltcg setting changed it.
-Tuple * __fastcall Tuple::ExtractLeaf(Tuple *t, TupleType type, unsigned imm, void (__fastcall *fn)(Tuple *, Tuple *), Tuple *extra)
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    unsigned opcode;
+    unsigned char kind, flags, field_e, condition;
+    TupleType type;
+    char field_14[0x1c];
+    Tuple *src, *dst;
+
+    static void InsertAfter(Tuple *, Tuple *);
+    static Tuple *HoistLeaf(Tuple *, void (__fastcall *)(Tuple *, Tuple *), Tuple *);
+    static void ChangeToExtract(Tuple *);
+    static Tuple *ChangeLeafType(Tuple *, TupleType);
+    static Tuple *MakeIndir(unsigned long, TupleType, tagSYM *, long, Tuple *, Tuple *, unsigned, unsigned char);
+    static Tuple *ExtractLeaf(Tuple *, TupleType, unsigned, void (__fastcall *)(Tuple *, Tuple *), Tuple *);
+};
+
+// Kinds 1 and 2, the registers. Returning the mask itself keeps the original's `and` (docs/codegen.md).
+static __forceinline int IsRegister(Tuple *leaf)
 {
-    (void)imm;
-    unsigned char k = t->kind;
-    if (k == 3 || k == 5 || ((1u << k) & 6) != 0) {
-        ChangeToExtract(t);
-        return ChangeLeafType(t, type);
+    int mask = (1 << leaf->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x101e7420 forced frame align pad
+Tuple *Tuple::ExtractLeaf(Tuple *leaf, TupleType type, unsigned count, void (__fastcall *insert)(Tuple *, Tuple *), Tuple *where)
+{
+    if (leaf->kind == 3 || leaf->kind == 5) {
+        ChangeToExtract(leaf);
+        ChangeLeafType(leaf, type);
+        return leaf;
     }
-    Tuple *hoisted = HoistLeaf(t, fn, extra);
-    tagSYM *sym = (tagSYM *)hoisted->field_24;
-    return MakeIndir(0x4fe, type, sym, 0, extra, 0, 0);
+    if (!IsRegister(leaf))
+        leaf = HoistLeaf(leaf, insert, where)->dst;
+    return MakeIndir(0x4fe, type, 0, 0, leaf, 0, count, 0xff);
+}
+
+// The one call in c2.dll (0x102b84c7) loads neither the count nor the function, so they are constants there. A caller
+// with the constants the body shows lets the link put them into the body.
+Tuple *ExtractAfter(Tuple *leaf, Tuple *like, Tuple *where)
+{
+    return Tuple::ExtractLeaf(leaf, like->type, 1, Tuple::InsertAfter, where);
 }

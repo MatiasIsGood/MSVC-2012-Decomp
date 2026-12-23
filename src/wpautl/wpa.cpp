@@ -41,26 +41,6 @@ void __fastcall WpaSimulateWrnEmitWarnings(tagFUNC *func)
     WrnRemoveWarnPragmas(func);
 }
 
-// Whether a call is a W^X / restrict-qualified call.
-// @ 0x101ed2f0 open other: the restrict-parameter bitvector test has not been reconstructed byte-exactly
-int __fastcall sub_101ed2f0(Tuple *t)
-{
-    tagSYMBOL *sym;
-    int result = 0;
-    if (WpaTupIsCtorCall(t) && (sym = GetCallFeSym(t)) != 0 && *(unsigned char *)((char *)sym + 0x34) == 4
-        && (*(unsigned long *)((char *)sym + 0x3b) & 0x8000)) {
-        if (NoCodeGenPass)
-            result = WpaWpaParamIsRestrict(sym, true);
-        else if (CGnodes == 0 && tls_dc50 == 0 && sym != (tagSYMBOL *)tls_dc50) {
-            void *bv = get_ipNotGlobalParamsBv((tagSYMBOL *)((char *)sym + 0x58));
-            result = bv && SbvTestBit(bv, 0);
-        }
-        if (result)
-            *(unsigned long *)((char *)sym + 0x20) |= 0x4000000;
-    }
-    return result;
-}
-
 // Replace a comparison's operands with constants so that it is always true or false.
 // @ 0x101ed420 open other: the floating-point range negation and MinValForType/MaxValForType paths have not been reconstructed
 int __fastcall sub_101ed420(tagWPARANGEDESC *dst, tagWPARANGEDESC *src)

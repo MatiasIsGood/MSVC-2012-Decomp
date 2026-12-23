@@ -2,5 +2,10 @@
 finlower/branches_t138.cpp  ?LoFinalIsBranchTarget@@YIHPAVTuple@@@Z  100b56f0  0,1,4,5,2,3; reg t ecx
 finlower/branches_t138.cpp  ?LoFinalOptimizeRet@@YIXPAVTuple@@@Z  100b5710  0,1,2,3,5,4
 finlower/branches.cpp  ?LoFinalIsBranchFallThru@@YIHPAVTuple@@@Z  100b5760  0,1,11,12,2,3/4,5,6,7,8,9,10~
+finlower/more.cpp  ?LoFinalXorRegReg@@YIXPAVTuple@@H@Z  10141f30  0,1,2,3,4,5,6,7,9,10,12,13,14,8,11; frame align pad; conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3
 finlower/allocate.cpp  ??$AllocateArray@$07PAVTuple@@@@YIPAPAVTuple@@I@Z  1016dab0  order 0 3 < 2
+finlower/more.cpp  ?ArgumentIsSameSlotParameter@@YIPAVTuple@@PAUtagFUNC@@PAV1@@Z  1016dad0  0,1,2,7,8,3,4,5,6,9,10,13,14,15,16,18,17,11,12~; shrinkwrap off
+finlower/cleanup.cpp  ?LoFinalCleanupFunclet@@YIXPAUtagFUNC@@@Z  10193c70  0,1,2,3,6,7,4,5,9,11,10,12,14,13,15,16,8; shrinkwrap off; reg _body$1 edx; reg s15 ecx; spill k0x29e
+finlower/more.cpp  ?LoFinalLEAtoMOV@@YIHPAVTuple@@@Z  101a3a80  0,15,16,1,2,3,4,9,10,11,12,13,8,14/5,6,7; frame align on; spill k0; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; reg t244 eax; reg t245 ecx
+finlower/more.cpp  ?LoFinalAddSubToIncDecWithLiveCCIsOk@@YIHPAVTuple@@PAUtagSYM@@@Z  101a4dd0  0,1,2,3,4,5,6,7,11,13,8,9,10,12; reg _sym$1 ebx; reg _part$1 edx; reg _t$1 edi
 finlower/peeps.cpp  ?LfTryAnd0ToXorPeep@@YIHPAVTuple@@@Z  101a7ce0  0,2,3,1,5,4; reg src edx; reg t138 eax; reg t139 ecx

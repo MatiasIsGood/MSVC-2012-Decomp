@@ -84,6 +84,7 @@ misc/parameters.cpp  ?MscRestrictAlign@@YIEVTupleType@@E@Z  10188e60  0,1,8,9,2,
 misc/mscgetintrinargtype.cpp  ?MscGetIntrinArgType@@YIPAVTupleType@@H@Z  1018e210  0,1,2,11,3,4,5,6,7,9,10/8
 misc/questionintrin.cpp  ?MscQuestionToIntrinsic@@YIHPAVTuple@@HPAPAV1@@Z  1018ece0  0,1,2,3,5,4; conv ?MscQuestionToAbs@@YIHPAVTuple@@HPAPAV1@@Z dead=1; reg t129 ecx
 misc/hoistintrin.cpp  ?MscHoistIntrinTuple@@YIHPAVTuple@@@Z  1018f3c0  0,1,2,5,6,7,3,4
+misc/leaf_checks.cpp  ?MscDestructorForSym@@YIHPAVTuple@@PAUtagSYM@@@Z  10193300  0,1,2,3,4,5,6,7,8,9,11,13,12,10; frame align pad; reg _last$1 esi; reg s22 eax
 misc/leaf_checks.cpp  ?MscReplaceLeafsForLVO@@YIHPAVTuple@@PAUtagSYM@@1@Z  10193380  0,1,3,4,5,7,8,2,6
 misc/kill_walks.cpp  ?MscCleanupParameterAppearances@@YIXPAUtagFUNC@@@Z  101975c0  0,1,2,18,19,20,3,4,5,6,7,9,10,11,13,14,15,16,17,12,8; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1
 misc/warning_state.cpp  ?MscSetSkipLinenumber@@YIXPAUtagFUNC@@@Z  10198a10  frame align pad

@@ -1,9 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10042440  open  regalloc: the original spills the smaller operand to [ebp-4]/[ebp+0xc] and the shift to [ebp+0x14]; ours uses [ebp+0xc]/[ebp+0x14] and [ebp-4]
 10084600  open  other: the opcode dispatch table and the two recursive helper calls do not match byte-exactly
 10084790  open  layout: whole body present; the build keeps the candidate list in different registers and orders the two TLS tests differently
 10094e80  open  schedule: the frame, shifts and bit tests match; the original interleaves the two BaseType computations and keeps the low-bit compare out of line with a different mask idiom
 100951f0  open  86% layout: whole body; the profiled cold blocks (16 jmps back to the hot path) are not reproduced and the registers follow them: func's flags stay in ecx while cand's are tested from memory; the frame is 4 bytes short (forceable pad) and the TLS base loads differ
+10094e80  open  98% schedule: with layout 0,2,5,6,8,7,3,4,1 the same instructions; the original computes and tests base1 first, then base2, and the build interleaves them the other way
 10095a00  open  layout: profiled cold blocks and the base-block scan do not match byte-exactly
 100b58e0  open  80% layout: the guard chain and the interference walks are rebuilt; the profile block order and register choices differ
 100b8d10  open  regalloc: whole body present; the build recomputes the src list head where the original keeps it in a spilled slot
@@ -22,7 +22,6 @@
 10108e80  open  70% other: the main loop is rebuilt but the switch arms, the block-tuple construction and the graph-node bookkeeping are approximate; the original reloads the thread base where this build shares it
 10109450  open  regalloc: the original keeps the tuple in esi and the node in edi; the build swaps them
 10109c00  open  78% layout: the profile put the pogo loop (not rotated) and the result-compare part in the cold piece and inlined WpaWpaParamIsConst at the other site (inline forces); here the loop stays hot and rotated, so sav is spilled (frame 0x42c with the forces); the original's nargs % 2 is a signed division by a 2 kept in a stack slot, which no /O or speed setting gives
-1010af20  open  regalloc: the original keeps the node in ecx and the TLS base in edx; the build swaps them
 1010bc30  open  layout: 301 bytes of rare blocks were moved away; the decision chain does not match byte-exactly
 101369b0  open  76% layout: every instruction is there (crossjump L17#1 off for the shared -3); the original has the constants copy right after the fourth range and tests PogoMasterFlag inside it
 1016eb60  open  76% regalloc: with `speed on` and `shrinkwrap off` forced the instructions are the original's but for the enclosing scope, which the original keeps in edi over the loop and stores to its stack slot as well; no register or priority forced gave both
@@ -32,10 +31,8 @@
 10192070  open  94% regalloc: c2 keeps the callee, the argument and the loop tuple in other registers and slots (same frame); the profile block order and cold piece are not reproduced
 10192620  open  other: the tree-kill tests and the early-out flag checks do not match byte-exactly
 10193b00  open  layout: whole body present; the TLS-dependent compare and the tree-walk fallback live in cold blocks
-10196350  open  78% regalloc: with padding and sym in EDI the flag test still uses EDX instead of EAX.
 10197c30  open  81% regalloc: the original keeps the call tuple in esi, the forwarded tuple in ebx and the input in
 10197df0  open  65% layout: whole body present; the range-overlap and source-list probes live in the original's cold area
 101a2de0  open  58% layout: whole body present; the profiled cold blocks that build the two children are placed away from the main loop
-101c9b50  open  regalloc: the build keeps the import list in esi and the depth flag in edi; the original does the reverse
 101c9c90  open  other: not attempted; 282-byte function with many helpers
 101c9eb0  open  other: not attempted; large function with nested calls and a 145-byte frame

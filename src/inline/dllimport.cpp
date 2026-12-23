@@ -41,43 +41,59 @@ struct tagSYMLIST {
     unsigned char field_14;
 };
 
-extern tagSYMBOL *__fastcall symlook(unsigned int key, tagMOD *mod);
+extern tagSYMBOL *__fastcall symlook(unsigned long key, tagMOD *mod);
 
-// @ 0x101c9b50 open regalloc: the build keeps the import list in esi and the depth flag in edi; the original does the reverse
+static __forceinline int IsInlinee(tagSYMBOL *s)
+{
+    int bit = ((unsigned)s->field_3b >> 10) & 1;    // kept in a local, or the shift becomes a test
+    if (!bit)
+        return 0;
+    return bit;
+}
+// @ 0x101c9b50 forced frame align pad
 int __fastcall InlCanInlineDllImport(tagSYMBOL *s, int deep)
 {
-    if (((s->field_3b >> 10) & 1) == 0)
-        return 0;
-    if (s->field_5c & 0x2000)
-        return 1;
     tagIMPORTINFO *p = s->field_58;
-    if (!p || !(s->field_5c & 0x40) || (p->field_fc & 0x40))
+    if (!IsInlinee(s))
         return 0;
+    if (!(s->field_5c & 0x2000)) {
+        if (!p || !(s->field_5c & 0x40) || (p->field_fc & 0x40))
+            return 0;
 
-    if (deep) {
-        for (tagSYMLIST *e = p->field_c; e; e = e->next) {
-            if (e->field_14 & 1)
-                return 0;
-            if (!InlCanInlineDllImport(e->field_c->field_4, deep))
+        if (deep) {
+            for (tagSYMLIST *e = p->field_c; e; e = e->next) {
+                if (e->field_14 & 1)
+                    return 0;
+                if (!InlCanInlineDllImport(e->field_c->field_4, deep))
+                    return 0;
+            }
+        } else {
+            tagSYMLIST *e = p->field_14;
+            p->field_fc = (p->field_fc & ~8) | 4;   // being looked at
+            for (; e; e = e->next) {
+                tagSYMBOL *q;
+                if (e->field_a & 1)
+                    q = e->field_4;
+                else
+                    q = symlook((unsigned long)e->field_4, s->field_8);
+                if (!q)
+                    break;
+                if (q->field_34 != 4) {
+                    if (!(q->field_3b & 0x400))
+                        break;
+                } else {
+                    if (!(q->field_3b & 0x8000))
+                        break;
+                    if (!q->field_58 || (q->field_58->field_fc & 0xc))
+                        break;
+                    if (!InlCanInlineDllImport(q, 0))
+                        break;
+                }
+            }
+            p->field_fc &= ~0xc;
+            if (e)
                 return 0;
         }
-        return 1;
     }
-
-    p->field_fc = (p->field_fc & ~8) | 4;
-    for (tagSYMLIST *e = p->field_14; e; e = e->next) {
-        tagSYMBOL *q = symlook((unsigned int)(unsigned long)e->field_4, s->field_8);
-        if (!q)
-            break;
-        if (q->field_34 == 4)
-            continue;
-        if (!(q->field_3b & 0x400) && !(q->field_3b & 0x8000))
-            break;
-        if ((q->field_3b & 0x400) && q->field_58 && !(q->field_58->field_fc & 0xc)) {
-            if (!InlCanInlineDllImport(q, 0))
-                break;
-        }
-    }
-    p->field_fc &= ~0xc;
-    return 0;
+    return 1;
 }

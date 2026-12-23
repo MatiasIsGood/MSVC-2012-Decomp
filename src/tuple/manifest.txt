@@ -65,6 +65,7 @@ tuple/ops.cpp  ?MakeProbeWithInfo@Tuple@@SIPAV1@PAUtagPROBEINFO@@@Z  101e7730
 tuple/makers.cpp  ?MakeSplit@Tuple@@SIPAV1@PAUtagBV@@@Z  101e7750
 tuple/sideeffect.cpp  ?QuerySideEffectForDeadStore@Tuple@@SIEPAV1@@Z  101e7830
 tuple/case.cpp  ?RemoveCaseList@Tuple@@SIXPAV1@@Z  101e78b0
+tuple/refinstr.cpp  ?ReplaceRefInstrLeaf@Tuple@@SIPAV1@PAV1@00@Z  101e7950
 tuple/ops.cpp  ?SkipPas@Tuple@@SIEPAPAV1@@Z  101e79d0
 tuple/ops.cpp  ?get_hasNoIEEE@BottomUpInformation@@QAE_NXZ  101e79f0
 tuple/debug_helpers.cpp  ?virtual_function_to_aid_debuggability@BlockTuple@@EAEHXZ  101e7a10

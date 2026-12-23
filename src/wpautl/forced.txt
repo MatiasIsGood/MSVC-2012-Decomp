@@ -9,6 +9,7 @@ wpautl/actualparampos.cpp  ?WpaGetActualParamPos@@YIHPAVTuple@@0@Z  100cf8e0  0,
 wpautl/entries.cpp  ?WpaTupIsNoAliasCall@@YIHPAVTuple@@@Z  100cf940  0,1,2,3,6,7,4,5; speed off
 wpautl/check_call.cpp  ?WpaChkCallCG@@YIPAUtagCALLGRAPHNODE@@PAVTuple@@@Z  100d03a0  0,2,3,8,9,10,11,13,15,17,18,16,4,7,12~,14~,5,6,1
 wpautl/symbols.cpp  ?WpaSymIsGlobal@@YIHPAUtagSYM@@@Z  100d06e0  0,1,3,4,2
+wpautl/call_checks.cpp  ?WpaCallAccessUnaliasedGlobal@@YIHPAVTuple@@PAUtagBV@@PAUtagSYM@@H@Z  100d19f0  0,1,2,4,5,7,8,10,11,13,14,3,12,9,6
 wpautl/params.cpp  ?WpaCodeGenParamIsConst@@YIHPAUtagFUNC@@PAUtagSYMBOL@@PAPAUtagCONSTPARAMINFO@@@Z  101016b0  0,3,4,1,2
 wpautl/params.cpp  ?WpaCodeGenParamIsRestrict@@YIHPAUtagFUNC@@PAUtagSYMBOL@@@Z  101016d0  0,3,4,1,2
 wpautl/params.cpp  ?WpaFindMemorizedParamInfo@@YIPAUtagWPAPARAMINFO@@PAUtagFUNC@@PAUtagSYMBOL@@@Z  101016f0  0,3,4,1,2
@@ -28,6 +29,7 @@ wpautl/global_queries.cpp  ?WpaCheckRangesForConst@@YIXUtagWPACONSTINFO@@PAUtagW
 wpautl/range_checks.cpp  ?WpaCheckRangesInRange@@YIXPAUtagWPARANGEDESC@@0@Z  1012df50  0,1,2,3,8,9,10,11/4,5,6,7; frame align pad
 wpautl/wpaprepass.cpp  ?WpaPrePass@@YIXXZ  10136860  0,1,4,5/2,3; conv ?_Freeheadnode@?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagMOD@@VWARNING_TABLE@@@std@@@@@std@@@std@@QAEXPAU?$_Tree_node@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@PAX@2@@Z dead=0; inline ??$insert@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@@std@@@std@@@std@@@?$_Tree@V?$_Tmap_traits@PAUtagMOD@@VWARNING_TABLE@@U?$less@PAUtagMOD@@@std@@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagMOD@@VWARNING_TABLE@@@std@@@@$0A@@std@@@std@@QAEXV?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@@std@@@std@@@1@0@Z no; frame align pad
 wpautl/params.cpp  ?WpaEntryRestrictParamInfo@@YIPAUtagBV@@PAUtagSYMBOL@@@Z  10138700  0,1,3,4,2
+wpautl/param_queries.cpp  ?WpaWpaParamHasRange@@YIHIPAUtagSYMBOL@@PAE@Z  10138a30  0,1,2,11,12,3,6,4,7,9,10,5,8; reg _i bl
 wpautl/compress_constants.cpp  ?WpaCompressConstGlobInfo@@YIXPAUtagCALLGRAPHNODE@@@Z  1013bb00  0,1,13,14,2,3,5,6,7,8,9,11,4,10,12; shrinkwrap off
 wpautl/compress_align.cpp  ?WpaCompressMemRefAlignParamInfo@@YIXPAUtagCALLGRAPHNODE@@@Z  1013bbc0  0,1,19,20,2,3,4,6,8,9,10,11,12,13,14,17,18,15,16,5,7; shrinkwrap off; reg node edi; reg in esi
 wpautl/compress_constants.cpp  ?WpaCompressConstParamInfo@@YIXPAUtagCALLGRAPHNODE@@@Z  1013bc90  0,1,12,13,2,3,4,5,6,7,8,9,11,10; shrinkwrap off
@@ -38,6 +40,7 @@ wpautl/global_constant.cpp  ?WpaSymbolCanBeGlobConst@@YIHPAUtagSYMBOL@@@Z  10156
 wpautl/entries.cpp  ?WpaGetEntryUnaliasedGlobalsAccessed@@YIPAUtagBV@@PAUtagSYMBOL@@H@Z  1016a590  0,1,3,2,4,5
 wpautl/noise.cpp  ?WpaRemoveNoiseTuples@@YIXPAUtagFUNC@@@Z  1018a640  0,1,6,7,2,3,4,5; shrinkwrap off
 wpautl/call_checks.cpp  ?WpaIsRestrictByDesignParam@@YIHPAUtagFUNC@@PAUtagSYM@@@Z  101976c0  0,3,5,4/1,2
+wpautl/noise.cpp  ?WpaSymIsHiddenParam@@YIHPAUtagFUNC@@PAVTuple@@PAUtagSYM@@@Z  10197720  0,1,3,4,2
 wpautl/formalparampos.cpp  ?WpaGetFormalParamPos@@YIEPAUtagFUNC@@PAUtagSYM@@@Z  1019b580  0,4,5,8,9,6,7,11,12,1,3,2,10
 wpautl/params.cpp  ?WpaGetRangeParameterInfo@@YIPAUtagWPARANGEDESC@@PAUtagWPARANGEPARAMINFO@@H@Z  1019e9c0  0,3,4,1,2
 wpautl/sets.cpp  ?WpaSymIsListMember@@YIHPAUtagBESYMLIST@@PAUtagSYM@@@Z  101a3270  0,3,4,1,2,5,6,7

@@ -4,6 +4,7 @@
 #include "accessors.h"
 
 CHECKED_READ(liveOut)
+CHECKED_READ(line)
 
 class Tuple {
 public:
@@ -17,7 +18,7 @@ public:
     unsigned bits;
     int field_14;
     Tuple *prev;
-    struct tagBLOCK *block;
+    struct tagREGION *region;
     unsigned short line;
     unsigned short field_22;
     int field_24;
@@ -36,6 +37,11 @@ public:
     static Tuple *MakePragma(unsigned long);
     static void InsertAfter(Tuple *, Tuple *);
     static int HasFallThrough(Tuple *);
+    static int HasBranchLabel(Tuple *);
+    static void MoveAfter(Tuple *, Tuple *);
+    static Tuple *FindPrevLabelOrInstr(Tuple *);
+    static Tuple *FindPrevLabelOrInstrBB(Tuple *);
+    void set_region(struct tagREGION *);
     static void Unlink(Tuple *);
     static void Free(Tuple *);
 };
@@ -62,13 +68,17 @@ struct tagFUNC {
 struct tagBLOCK {
     tagBLOCK *next;
     tagBLOCK *prev;
-    void *outArcs;
-    void *inArcs;
-    char pad_10[0x1c - 0x10];
+    struct tagARC *preds;
+    struct tagARC *succs;
+    char pad_10[0x18 - 0x10];
+    unsigned flags;                 // bit 0: already in a trace
     Tuple *first;
     Tuple *last;
-    char pad_24[0xb8 - 0x24];
-    int weight;
+    struct tagTRACE *trace;
+    char pad_28[0x9c - 0x28];
+    struct tagBV *dominators;
+    char pad_a0[0xb8 - 0xa0];
+    unsigned number;
     char pad_bc[0xd0 - 0xbc];
     int liveIn;
     int liveOut;
@@ -76,17 +86,25 @@ struct tagBLOCK {
 struct tagREGION {
     int field_0; int kind; int field_8; int field_c; tagREGION *parent; char pad_14[0x5c - 0x14]; Tuple *startTuple;
 };
-struct tagARC { void *p0; tagARC *next; tagBLOCK *target; int field_c; };
+struct tagARC { tagARC *nextSucc; tagARC *nextPred; tagBLOCK *source; tagBLOCK *dest; };
 struct TRACEBLOCK { TRACEBLOCK *next; tagBLOCK *block; };
 struct tagTRACE {
-    tagTRACE *next; TRACEBLOCK *blocks; TRACEBLOCK **tail;
-    int field_c; int field_10; int field_14; unsigned flags;
+    tagTRACE *next; TRACEBLOCK *blocks; TRACEBLOCK *last;
+    int field_c; int field_10; int field_14; unsigned live : 1; unsigned flags : 31; int field_1c;
 };
-struct tagSYMBOL { char pad[0x37]; char *name; };
-struct POGOSEGNODE { void *p0; POGOSEGNODE *next; void *p8; };
-struct tagPOGOSEPCODE { void *seg; int field4; POGOSEGNODE *blocks; tagPOGOSEPCODE *next; };
+struct tagSYMBOL { char pad_0[4]; char *name; char pad_8[0xc - 8]; tagSYMBOL *segment; };
+struct POGOSEGNODE { tagBLOCK *block; POGOSEGNODE *next; POGOSEGNODE *prev; };
+struct tagPOGOSEPCODE { tagSYMBOL *seg; int field4; POGOSEGNODE *blocks; tagPOGOSEPCODE *next; };
 
 typedef void (__fastcall *REGIONCALLBACK)(Tuple *, tagREGION *);
+
+// An unconditional branch.
+static __forceinline bool IsGoto(Tuple *t)
+{
+    return t->kind == 0x11 && !t->field_3c && t->opcode != 0x54d &&
+           (t->opcode <= 0x5bb || t->opcode >= 0x71d || t->opcode == 0x627 || t->opcode == 0x63f ||
+            t->opcode == 0x6ae || t->opcode == 0x6af);
+}
 
 void __fastcall RgnPropagateRegionsThruFlowGraph(tagFUNC *);
 void __fastcall RgnWalkRegionBoundaries(tagFUNC *, REGIONCALLBACK, REGIONCALLBACK, int, int, int);
@@ -108,7 +126,7 @@ void __fastcall PogoOptRemoveCodesegInBB(tagBLOCK *);
 void __fastcall PogoOptHandleCodesegInFuncEntrance(tagFUNC *);
 void __fastcall PogoOptCanonFlowGraph(tagFUNC *);
 int __fastcall PogoOptCanonBlock(tagFUNC *, tagBLOCK *, int);
-void __fastcall PogoOptAssignBlockToSegment(tagPOGOSEPCODE *, tagBLOCK *, tagSYMBOL *);
+tagPOGOSEPCODE *__fastcall PogoOptAssignBlockToSegment(tagPOGOSEPCODE *, tagBLOCK *, tagSYMBOL *);
 int __fastcall PogoOptShouldSeparateDeadTrace(tagFUNC *, tagTRACE *, unsigned);
 void __fastcall PogoOptCodeMotion(tagFUNC *);
 void __fastcall PogoOptMoveBlock(tagBLOCK *, tagBLOCK *, tagFUNC *, int);
@@ -122,16 +140,37 @@ void __fastcall FgChangeSink(tagARC *, tagBLOCK *, tagFUNC *);
 void __fastcall FgChangeSource(tagARC *, tagBLOCK *, tagFUNC *);
 void __fastcall GrDeleteEdge(tagFLOWGRAPH *, tagARC *);
 void __fastcall FgSplitBlock(tagFUNC *, tagBLOCK *, Tuple *);
-void __fastcall FgNumberBlocksHelper(tagFLOWGRAPH *, tagSYMBOL *, int);
+int __fastcall FgNumberBlocksHelper(tagFLOWGRAPH *, tagSYMBOL *, int);
 tagSYMBOL *__fastcall extract_base_text_segm(tagSYMBOL *);
 tagSYMBOL *__fastcall build_septext_segm_comdat(tagSYMBOL *);
-int __fastcall PogoOptExtractSegName(tagSYMBOL *, int);
+char *__fastcall PogoOptExtractSegName(tagSYMBOL *, int);
 Tuple *__fastcall FgMakeGoto(Tuple *, Tuple *);
 char *__fastcall getmem(unsigned pool, unsigned size);
+tagREGION *__fastcall PogoOptBlockGetRegion(tagBLOCK *);
+void __fastcall PogoOptRemoveCodesegAnnotation(tagFUNC *);
+void __fastcall PogoOptRelocateSepCode(tagFUNC *, tagPOGOSEPCODE *);
+void __fastcall PogoOptSeparateCodesegBlocks(tagFUNC *, tagBLOCK **, tagSYMBOL **, tagREGION **);
+void __fastcall PogoQuickSortBlocks(tagBLOCK **, long, long);
+void __fastcall FgFindDominatorsGraph(tagFLOWGRAPH *);
+Tuple *__fastcall FgMakeLabelInBlock(tagSYMBOL *, tagBLOCK *);
+void __fastcall FgDeleteBlock(tagFUNC *, tagBLOCK *);
+tagSYMBOL *__fastcall newlabel();
+unsigned long __fastcall newkey();
+tagSYMBOL *__fastcall newseg(const char *name, char *attributes, unsigned long key, int, int);
+tagSYMBOL *__fastcall seginit(tagSYMBOL *);
+tagSYMBOL *__fastcall symadd(tagSYMBOL *, int);
+int __fastcall RgnIs1ContainedBy2(tagREGION *, tagREGION *);
+struct tagFBVNEXTPOS { int field_0[5]; };
+unsigned long __fastcall FbvNextEx(tagBV *, tagFBVNEXTPOS *);
+char __fastcall FbvTestBit(tagBV *, unsigned long);
+extern char g_10016728[];                                 // the attributes of a separated code segment
+typedef tagBLOCK *(__fastcall *NEXTINTRACE)(tagBLOCK *, tagBLOCK *first, tagBLOCK *last, int);
+extern NEXTINTRACE g_1001d514;                            // the block to put before a trace
+extern NEXTINTRACE g_1001d51c;                            // the block to put after a trace
 extern void *g_1001d510;
 extern void *g_1001d518;
 typedef tagTRACE *(__fastcall *TRACEORDER)(tagFUNC *, tagTRACE *, tagBLOCK *);
-struct PogoOptState { char pad_0[0x10734]; int field_10734; };
+struct PogoOptState { char pad_0[0xdc48]; unsigned blockCount; char pad_dc4c[0x10734 - 0xdc4c]; int field_10734; char pad_10738[0x107f4 - 0x10738]; int separated; };
 extern __declspec(thread) PogoOptState tls_8;              // the thread's state from offset 8 on
 typedef tagTRACE *(__fastcall *TRACECALL4)(tagTRACE *, tagBLOCK *, tagTRACE *, tagBLOCK **);
 extern __declspec(thread) int tls_10734;
@@ -143,6 +182,7 @@ extern __declspec(thread) unsigned tls_dc50;             // blocks in the flow g
 extern __declspec(thread) int tls_dcbc;
 extern __declspec(thread) int tls_dcb0;
 extern __declspec(thread) int tls_107fc;
+extern __declspec(thread) int tls_1077c;                // some function has a code segment annotation
 
 // @ 0x10215820 forced conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1
 void __fastcall PogoOptRemoveCodesegInRegions(tagFUNC *func, int flag)
@@ -207,19 +247,19 @@ void __fastcall PogoOptEndSEHRegion(Tuple *t, tagREGION *region)
 // @ 0x10214e00 open other: the original deletes arcs in two loops and uses [ebp+8] as the arc cursor; register allocation differs
 tagBLOCK *__fastcall PogoOptMergeForMetaBlock(tagFUNC *func, tagBLOCK *a, tagBLOCK *b)
 {
-    tagARC *arc = (tagARC *)a->outArcs;
+    tagARC *arc = a->preds;
     while (arc) {
-        tagARC *next = arc->next;
-        if (arc->target == b)
+        tagARC *next = arc->nextPred;
+        if (arc->source == b)
             GrDeleteEdge(func->graph, arc);
         else
             FgChangeSink(arc, b, func);
         arc = next;
     }
-    arc = (tagARC *)a->inArcs;
+    arc = a->succs;
     while (arc) {
-        tagARC *next = arc->next;
-        if (arc->target == b)
+        tagARC *next = arc->nextSucc;
+        if (arc->dest == b)
             GrDeleteEdge(func->graph, arc);
         else
             FgChangeSource(arc, b, func);
@@ -273,7 +313,7 @@ void __fastcall PogoQuickSortBlocks(tagBLOCK **blocks, long lo, long hi)
         int cmp = 0;
         if (Read_liveOut(a) != Read_liveOut(b)) cmp = Read_liveOut(a) > Read_liveOut(b) ? 1 : -1;
         else if (a->liveIn != b->liveIn) cmp = a->liveIn > b->liveIn ? 1 : -1;
-        else if (a->weight < b->weight) cmp = 1;
+        else if (a->number < b->number) cmp = 1;
         if (cmp > 0) {
             blocks[i++] = a;
         }
@@ -346,49 +386,200 @@ tagTRACE *__fastcall PogoOptBuildRuns(tagFUNC *func)
     return traces;
 }
 
-// @ 0x10215ab0 open other: the original walks three parallel arrays of blocks, symbols and regions; register allocation differs
+// @ 0x10215ab0 open 88% other: the original also keeps a flag that starts at 1 and is cleared after each PogoOptAssignBlockToSegment but never read, which holds the 1 in edx and keeps useDominators from becoming neg / sbb
 void __fastcall PogoOptSeparateCodesegBlocks(tagFUNC *func, tagBLOCK **blocks, tagSYMBOL **segs, tagREGION **regions)
 {
-    PogoOptAssignBlockToSegment(0, 0, 0);
-    PogoOptHandleCodesegInFuncEntrance(func);
-    PogoOptRemoveCodesegInRegions(func, 0);
-    PogoOptCanonFlowGraph(func);
-}
-
-// @ 0x10215630 open other: the original relocates each separated block through FgSplitBlock; register allocation differs
-void __fastcall PogoOptRelocateSepCode(tagFUNC *func, tagPOGOSEPCODE *sep)
-{
-    for (; sep; sep = sep->next) {
-        for (POGOSEGNODE *n = sep->blocks; n; n = n->next) {
-            FgSplitBlock(func, (tagBLOCK *)n->p0, ((tagBLOCK *)n->p0)->first);
+    int useDominators = 1;
+    tagPOGOSEPCODE *list = 0;
+    if (func->flags & 0x4a00000)
+        useDominators = 0;
+    for (tagBLOCK *b = func->graph->first; b; b = b->next) {
+        if (b == func->graph->last || !Tuple::FindNextInstrBB(b->first))
+            continue;
+        tagSYMBOL *seg = segs[b->number];
+        if (!seg) {
+            // No annotation of its own: the segment of the closest dominator that has one.
+            if (!useDominators)
+                continue;
+            tagREGION *region = regions[b->number];
+            tagFBVNEXTPOS pos;
+            unsigned long closest;
+            for (unsigned long i = FbvNextEx(b->dominators, &pos); i != -1UL; i = FbvNextEx(0, &pos)) {
+                if (!segs[i])
+                    continue;
+                if (region && regions[i] && !RgnIs1ContainedBy2(region, regions[i]))
+                    continue;
+                if (!seg) {
+                    seg = segs[i];
+                    closest = i;
+                } else if (FbvTestBit(blocks[i]->dominators, blocks[closest]->number)) {
+                    seg = segs[i];
+                    closest = i;
+                }
+            }
+        }
+        if (seg) {
+            list = PogoOptAssignBlockToSegment(list, b, seg);
         }
     }
+    PogoOptRelocateSepCode(func, list);
 }
 
-void __fastcall PogoOptMoveBlock(tagBLOCK *a, tagBLOCK *b, tagFUNC *func, int flag);
-// @ 0x10213730 open other: the original applies directed code motion through a byte-coded annotation; control flow differs
+// @ 0x10213730 forced 0,1,2,3,4,6,5,7,8,9,10,11,13,14,12,15,16,17,18,19,20,21,22,23,24,25,26,27,28; conv ?FgBuildFlowGraphMinimal@@YIXPAUtagFUNC@@_N@Z dead=1; prio _segs$1 first; reg _segs$1 ebx; reg t338 ecx; slot _firstSeg$1$4203 -8; slot _found$1$4204 -4
 void __fastcall PogoOptAnnotationDirectedCodeMotion(tagFUNC *func)
 {
-    PogoOptCodeMotion(func);
+    if (!tls_1077c)
+        return;
+    // Move each code segment pragma behind the labels that follow it.
+    for (Tuple *t = func->graph->first->first; t; t = t->next) {
+        if (t->kind == 0x16 && t->opcode == 0x59e) {
+            while (t->next->kind == 0x1a)
+                Tuple::MoveAfter(t->next, t);
+        }
+    }
+    FgBuildFlowGraphMinimal(func, false);
+    if (tls_1073c != 2)
+        FgNumberBlocksHelper(func->graph, func->symbol, 1);
+    if (func->flags & 0xa00000)
+        PogoOptRemoveCodesegInRegions(func, 1);
+    else if (func->flags & 0x4000000)
+        PogoOptRemoveCodesegInRegions(func, 0);
+    PogoOptHandleCodesegInFuncEntrance(func);
+    PogoOptCanonFlowGraph(func);
+    FgFindDominatorsGraph(func->graph);
+
+    tagBLOCK **blocks = (tagBLOCK **)getmem(8, tls_dc50 * sizeof(tagBLOCK *));
+    tagSYMBOL **segs = (tagSYMBOL **)getmem(8, tls_dc50 * sizeof(tagSYMBOL *));
+    tagREGION **regions = (tagREGION **)getmem(8, tls_dc50 * sizeof(tagREGION *));
+    tagSYMBOL *firstSeg = 0;
+    int found = 0;
+    for (tagBLOCK *b = func->graph->first; b; b = b->next) {
+        blocks[b->number] = b;
+        regions[b->number] = PogoOptBlockGetRegion(b);
+        Tuple *t = PogoOptBlockFindCodesegTuple(b);
+        if (t) {
+            tagSYMBOL *seg = (tagSYMBOL *)t->field_28;
+            if (!firstSeg)
+                firstSeg = seg;
+            if (firstSeg == seg || !(func->flags & 0x4a00000)) {
+                segs[b->number] = seg;
+                found = 1;
+                continue;
+            }
+        }
+        segs[b->number] = 0;
+    }
+    if (found)
+        PogoOptSeparateCodesegBlocks(func, blocks, segs, regions);
+    FgFreeExistingGraph(func);
+    PogoOptRemoveCodesegAnnotation(func);
 }
 
-// @ 0x10213dc0 open other: the original walks predecessors and splices labels; register allocation differs
+// @ 0x10213dc0 exact
 int __fastcall PogoOptCanonBlock(tagFUNC *func, tagBLOCK *b, int flag)
 {
-    int changed = 0;
-    Tuple *t = Tuple::FindNextInstrBB(b->first);
-    if (t && t->opcode == 0x54d) {
-        Tuple::Remove(t, 0);
-        changed = 1;
+    tagBLOCK *next = b->next;
+    Tuple *last = b->last->prev;
+    if (!flag && (last->flags & 1) && !Tuple::HasFallThrough(last))
+        return 0;
+    Tuple *t = next->first->next;
+    if (t->kind != 0x1a) {
+        if (IsGoto(t) && t->opcode != 0x54f) {
+            if (Tuple::HasBranchLabel(t) && !(t->flags & 8))
+                FgChangeSource(next->succs, b, func);
+            Tuple::MoveAfter(last, t);
+            FgDeleteBlock(func, next);
+            return 1;
+        }
+        t = FgMakeLabelInBlock(newlabel(), next);
+        if (!flag && (func->flags & 0x4800000)) {
+            last = Tuple::FindPrevLabelOrInstr(b->last);
+            if (last && last->region)
+                t->set_region(last->region);
+            else
+                t->set_region(Tuple::FindNextOpcodeBB(b->first, 0x5a0)->region);
+        }
     }
-    return changed;
+    tls_dcbc = Read_line(last);
+    if (Read_line(last))
+        tls_dcb0 = Read_line(last) + func->lineBase;
+    t = FgMakeGoto(t, b->last);
+    if (!flag && (func->flags & 0x4800000)) {
+        Tuple *p = Tuple::FindPrevLabelOrInstrBB(t);
+        if (!p->region)
+            p = Tuple::FindNextOpcodeBB(b->first, 0x5a0);
+        t->set_region(p->region);
+    }
+    return 0;
 }
 
-// @ 0x10214950 open other: the original builds traces over a range of blocks; register allocation differs
-tagTRACE *__fastcall PogoOptFormTracesCoreImpact(tagTRACE *head, tagBLOCK *first, tagBLOCK *last, tagBLOCK **blocks, int flag)
+// @ 0x10214950 exact
+tagTRACE *__fastcall PogoOptFormTracesCoreImpact(tagTRACE *head, tagBLOCK *first, tagBLOCK *last, tagBLOCK **blocks, int live)
 {
-    if (first == last)
-        return head;
-    return ((tagTRACE *(__fastcall *)(tagTRACE *, tagBLOCK *, tagBLOCK *, tagBLOCK **, int))g_1001d510)(
-        head, first, last, blocks, flag);
+    tagBLOCK *b = first;
+    unsigned n = 0;
+    if (first != last->next) {
+        PogoOptState *state = &tls_8;
+        __assume(state != 0);                   // keeps the address in a register of its own
+        do {
+            if (n >= state->blockCount)
+                break;
+            if (!(b->flags & 1))
+                blocks[n++] = b;
+            b = b->next;
+        } while (b != last->next);
+    }
+    if (!n)
+        return 0;
+
+    int skip = first->number == 1;              // the entry block stays in front
+    if (n > 1)
+        PogoQuickSortBlocks(blocks, skip, n - skip - 1);
+
+    tagTRACE **tail = &head;
+    while (*tail)
+        tail = &(*tail)->next;
+    unsigned i = 0;
+    while (n > 0) {
+        while (blocks[i]->flags & 1)
+            ++i;
+        tagTRACE *trace;
+        tagBLOCK *start = blocks[i];
+        b = start;
+        TRACEBLOCK *node = 0;
+        do {
+            if (node) {
+                node->next = (TRACEBLOCK *)getmem(8, sizeof(TRACEBLOCK));
+                node = node->next;
+            } else {
+                trace = (tagTRACE *)getmem(8, sizeof(tagTRACE));
+                *tail = trace;
+                trace->live = live;
+                tail = &trace->next;
+                node = (TRACEBLOCK *)getmem(8, sizeof(TRACEBLOCK));
+                trace->blocks = node;
+            }
+            node->block = b;
+            trace->last = node;
+            b->flags |= 1;
+            --n;
+            b->trace = trace;
+            b = g_1001d51c(b, first, last, 0x33);
+        } while (b);
+        node->next = 0;
+        b = start;
+        do {
+            if (b != start) {
+                node = (TRACEBLOCK *)getmem(8, sizeof(TRACEBLOCK));
+                node->block = b;
+                node->next = trace->blocks;
+                trace->blocks = node;
+                b->flags |= 1;
+                --n;
+                b->trace = trace;
+            }
+            b = g_1001d514(b, first, last, 0x33);
+        } while (b);
+    }
+    return head;
 }

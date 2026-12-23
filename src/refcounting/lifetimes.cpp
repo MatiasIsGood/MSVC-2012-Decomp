@@ -1,5 +1,6 @@
 // build: /Ob1 /EHs-c-
 #include "pool.h"
+#include "accessors.h"
 #include <map>
 
 struct tagBLOCK;
@@ -173,15 +174,17 @@ Tuple *RefCounting::DefinedByRefBirth(Tuple *operand)
     return instr->opcode == 0x520 ? instr : 0;
 }
 
-// @ 0x1004e970 open regalloc: the original hoists 0x521 into ebx and repeats the comparison to select src or dst
+CHECKED_READ(opcode)
+// @ 0x1004e970 open 97% layout: with speed off only the first test differs: c2 sends the known 0x521 straight to the src arm, the original tests it again
 void RefCounting::FindRefPtrLifetimes(tagFUNC *func)
 {
     for (Tuple *t = func->graph->first->first; t; t = t->next) {
         if (!(t->flags & 1))
             continue;
-        int op = t->opcode;
-        if (op == 0x521 || op == 0x520 || op == 0x522 || op == 0x523)
-            CreateRefLifetime(t, op == 0x521 ? t->src : t->dst);
+        int op = Read_opcode(t);
+        if (op == 0x521 || op == 0x520 || op == 0x522 || op == 0x523) {
+            CreateRefLifetime(t, Read_opcode(t) == 0x521 ? t->src : t->dst);
+        }
     }
 }
 

@@ -157,7 +157,9 @@ struct SEGNAMEINFO {
     char pad12[0x1a - 0x12];
     int field1a;                    // 1a
 };
+#pragma pack(pop)
 
+#pragma pack(push, 1)
 struct tagSYMBOL {
     int field_0;
     int field_4;
@@ -230,7 +232,20 @@ void __fastcall freemem(tagMEMPOOL);
 int __fastcall PogoOptCanonBlock(tagFUNC *, tagBLOCK *, int);
 int __fastcall FgNumberBlocksHelper(tagFLOWGRAPH *, tagSYMBOL *, int);
 char *__fastcall PogoOptExtractSegName(tagSYMBOL *, int);
-int __fastcall PogoCollectStatistics(void);
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<unsigned short *, ValidateNoWorkerWrite> PogoLogFilename;
+struct MODULEOPTIONS { char pad_0[0x394]; unsigned char flags_394; };
+extern __declspec(thread) MODULEOPTIONS *tls_850;
+// The body from pogo/pogo.cpp, here so the linked build sees that it leaves edx alone.
+__declspec(noinline) int __fastcall PogoCollectStatistics()
+{
+    if (!PogoLogFilename.value) {
+        if (!(tls_850->flags_394 & 2))
+            return 0;
+    }
+    return 1;
+}
 int __fastcall PogoPrint(int, const char *, ...);
 __int64 __fastcall PogoOptTotalTaken(tagFUNC *, char *, __int64 &);
 void __fastcall PogoOptPeeps(tagFUNC *);
@@ -566,15 +581,19 @@ char *__fastcall PogoOptExtractSegName(tagSYMBOL *sym, int copy)
                 if (c < '0' || c > '9')
                     if (c != '_')
                         return 0;
-        ++n;
+                }
+                if (n && n <= 0x1e) {
+                    if (!copy)
+                        return s;
+                    ++n;
+                    char *r = (char *)getmem(4, n);
+                    strncpy_s(r, n, s, n);
+                    return r;
+                }
+            }
+        }
     }
-    if (!n || n > 0x1e)
-        return 0;
-    if (!copy)
-        return s;
-    char *r = (char *)getmem(4, n + 1);
-    strncpy_s(r, n + 1, s, n + 1);
-    return r;
+    return 0;
 }
 
 // @ 0x102138d0 exact

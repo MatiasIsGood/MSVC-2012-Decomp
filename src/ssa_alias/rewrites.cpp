@@ -51,10 +51,10 @@ extern int g_103f3394;
 int SsaOptHshLeaf(Tuple *t);
 int FbvTestBit(void *bv, unsigned bit);
 int SbvTestBit(void *bv, unsigned bit);
-Tuple *__fastcall SsaDetermineRewrittenDef(Tuple *t, Tuple *owner, Tuple **p, Tuple **out);
-Tuple *__fastcall SsaRewriteRval(Tuple *t, Tuple *a, Tuple *b, int hash);
-Tuple *__fastcall SsaRewritePhiLval(Tuple *t, Tuple **a, int hash, Tuple *out);
-Tuple *__fastcall SsaRewriteNonPhiLval(Tuple *t, Tuple **a, int hash, Tuple *out);
+int SsaDetermineRewrittenDef(Tuple *instr, Tuple *t, Tuple **store, Tuple **def);
+Tuple *SsaRewriteRval(Tuple *instr, Tuple *t, Tuple *def, int hash);
+Tuple *SsaRewritePhiLval(Tuple *instr, Tuple *t, Tuple *def, int hash, Tuple **store);
+Tuple *SsaRewriteNonPhiLval(Tuple *instr, Tuple *t, Tuple *def, int hash, Tuple **store);
 void __fastcall SsaOptPushDef(Tuple *t, SSA_CONTEXT ctx, Tuple *def, int hash);
 void __fastcall SsaRealloc(int extra, int which);
 Tuple *__fastcall MakePhi(TupleType type, Tuple *a, Tuple *b);
@@ -96,39 +96,19 @@ void __fastcall SsaGoptCseWithPhi(tagBLOCK *block, Tuple *t1, Tuple *t2, tagOPTR
     }
 }
 
-// @ 0x10158400 open schedule: MakeUnary's block is ordered differently after the opcode map
-Tuple *__fastcall SsaRewriteRval(Tuple *t, Tuple *a, Tuple *b, int hash)
+// @ 0x10158770 open 78% regalloc: with layout 0,2,4,6,1,7,3,5, frame align on, t in edi, instr in esi, t163 in ecx, headmerge L9#1 off and store spilled, only the eax copy of store in the first block is missing
+Tuple *SsaRewriteAliasedDef(Tuple *t, Tuple **store)
 {
-    Tuple *copy = Tuple::Copy(b, 0);
-    copy->set_ssa_DefNo(0);
-    copy->field_14 &= ~3;
-    ((SsaTuple *)copy)->def18 = b;
-    ReplaceAndUnlinkSrc(t, a, copy);
-    if (t->opcode == 0x512) {
-        t->opcode = MapOpcode(0x510);
-        TupleType ty;
-        ty.bits = (unsigned)b;
-        Tuple *res = Tuple::MakeUnary(0x512, ty, (Tuple *)b->type.bits, a, Tuple::InsertBefore, t);
-        ((SsaTuple *)a)->def18 = res;
-        SsaOptPushDef(res, SSA_CONTEXT_2, b, hash);
-    }
-    return b;
-}
-
-// @ 0x10158770 open schedule: the rewritten-def and hash arguments are placed differently on the stack
-Tuple *__fastcall SsaRewriteAliasedDef(Tuple *t, Tuple **p)
-{
-    Tuple *def = ((SsaTuple *)t)->def18;
-    Tuple *out = 0;
-    Tuple *r = SsaDetermineRewrittenDef(def, t, p, &out);
-    if (r)
-        return r;
-    int hash = SsaOptHshLeaf(out);
-    if (def->opcode == 0x529)
-        return SsaRewritePhiLval(def, p, hash, out);
+    Tuple *instr = ((SsaTuple *)t)->def18;
+    Tuple *def;
+    if (SsaDetermineRewrittenDef(instr, t, store, &def))
+        return def;
+    int hash = SsaOptHshLeaf(def);
+    if (instr->opcode == 0x529)
+        return SsaRewritePhiLval(instr, t, def, hash, store);
     if ((t->field_14 & 3) == 2)
-        return SsaRewriteNonPhiLval(def, p, hash, out);
-    return SsaRewriteRval(def, (Tuple *)p, out, hash);
+        return SsaRewriteNonPhiLval(instr, t, def, hash, store);
+    return SsaRewriteRval(instr, t, def, hash);
 }
 
 // @ 0x10158480 open layout: the cold push-def checks live in a separate section in the original
@@ -208,34 +188,4 @@ void SsaOptRenameInit(tagFUNC *func, int n)
     while ((node = node->next) != 0) {
         *(unsigned *)((char *)node + 0x18) &= ~1u;
     }
-}
-
-// @ 0x10112580 open schedule: the constant and phi tuples are built in a different order
-void __fastcall SsaOptInstantiateHshNoPhi(tagBLOCK *block, tagBLOCK *other, tagOPTRENAME *ren, SSACLASS cls)
-{
-    Tuple *first = ((SsaFuncBlock *)block)->first;
-    Tuple *phi = 0;
-    Tuple *def = ((SsaTuple *)first)->def18;
-    if (def && def->opcode == 0x529) {
-        TupleType ty;
-        ty.bits = (unsigned)def->field_14;
-        phi = MakePhi(ty, def, 0);
-    }
-    TupleType cty;
-    cty.bits = (unsigned)g_103f3394;
-    Tuple *c = MakeIntConst(cty, ((SsaFuncBlock *)block)->field_c);
-    ((SsaTuple *)phi)->def18 = (Tuple *)ren;
-    c->field_14 = 0;
-    ((SsaTuple *)c)->def18 = phi;
-    AppendDst(phi, c);
-    SsaMarkIndirPhi(phi, first);
-    Tuple *p = ren->field_8;
-    while (p) {
-        Tuple *dup = Copy(p, 0);
-        dup->field_14 = 0;
-        ((SsaTuple *)dup)->def18 = 0;
-        AppendSrc(phi, dup, c);
-        p = p->next;
-    }
-    SsaOptPutPhiInTupleStream(block, phi, ren, cls);
 }

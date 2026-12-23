@@ -6,18 +6,27 @@ CHECKED_READ(field_38)
 
 CHECKED_READ(dst)
 
-struct tagSYM { char pad[8]; unsigned char field_8; char pad9[3]; int field_c; char pad10[0xc]; int field_18; char pad1c[8]; int field_24; };
+struct tagSYM { char pad[8]; unsigned char field_8; char pad9[3]; tagSYM *field_c; char pad10[8]; int field_18; char pad1c[8]; int size; union { int offset; tagSYM *field_28; }; char pad2c[0x38]; };
+// The machine's registers as symbols: the condition codes and one part of them (the part that inc and dec set, it seems).
+struct RegisterSyms { char pad[0x89e4]; tagSYM flags; tagSYM flagsPart; };
 struct tagFUNC { char pad[0x70]; int field_70; };
 
 extern __declspec(thread) int tls_index;
-extern __declspec(thread) int tls_113f4;
+extern __declspec(thread) RegisterSyms *tls_113f4;
 extern __declspec(thread) int tls_dd08;
-extern int BGIEnabled;
+class ValidateNoWorkerWrite {};
+template<class T, class V> class AccessControlled {
+public:
+    T value;
+};
+extern AccessControlled<int, ValidateNoWorkerWrite> BGIEnabled;
 extern TupleType g_103fa64c;
 extern TupleType g_103fa65c;
 unsigned long __fastcall MapOpcode(unsigned long op);
 Tuple *MakeIntConst(int ty);
-unsigned __fastcall GetArgAreaOffset(tagFUNC *func);
+Tuple *SzoRetypeLeaf(Tuple *leaf, TupleType type, int flag);
+void CCSetUse(Tuple *t);
+long GetArgAreaOffset(tagFUNC *func, Tuple *leaf);
 int __fastcall FixIval(int lo, int hi);
 __int64 __fastcall allshl(__int64 a, unsigned shift);
 int __fastcall CCPTupCondcode(Tuple *t);
@@ -41,110 +50,116 @@ extern unsigned char SymExtractOpcode[];
 extern int DebugCallSiteInfo;
 extern char *g_103fa64c_sym;
 
-// @ 0x1016dad0 open 85% other: the profile-driven scan of the argument list is not reproduced here.
+// Nonzero for a register or symbol leaf. The mask is kept in a local, or the test of it becomes a `test`.
+static __forceinline int LeafMask(Tuple *t)
+{
+    int mask = (1 << t->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x1016dad0 forced 0,1,2,7,8,3,4,5,6,9,10,13,14,15,16,18,17,11,12~; shrinkwrap off
 Tuple *__fastcall ArgumentIsSameSlotParameter(tagFUNC *func, Tuple *arg)
 {
-    unsigned kind = 1u << arg->kind;
-    if ((kind & 6) == 0 || !arg->reg)
+    Tuple *value = arg->src;
+    if (!LeafMask(value))
         return 0;
-    Tuple *p = (Tuple *)((char *)func + 0x18);
-    if (!p || p->kind == KIND_LABEL)
+    tagSYM *reg = value->reg;
+    if (!reg)
         return 0;
-    if (p->flags & TUPLE_IS_INSTR) {
-        if (!Tuple::FindDstRegInterf(p, (tagSYM *)arg->reg))
-            p = p->src;
+    Tuple *p;
+    for (p = arg->prev; p; p = p->prev) {
+        if (p->kind == KIND_LABEL)
+            return 0;
+        if ((p->flags & TUPLE_IS_INSTR) && Tuple::FindDstRegInterf(p, reg))
+            break;
     }
-    while (p) {
-        unsigned short a = p->line ^ arg->line;
-        if ((a & 0xfff) == 0 && p->opcode == 0x13b) {
-            Tuple *s = p->src;
-            if (s && s->kind == 2 && s->sym->field_8 == 5 &&
-                GetArgAreaOffset(func) == (unsigned)Read_field_38(p))
-                return p;
-        }
-        p = p->src;
+    if (p && (((unsigned short)p->type.bits ^ (unsigned short)arg->type.bits) & 0xfff) == 0 &&
+        (p->opcode == 0x13b || p->opcode == 0x154 || p->opcode == 0x159)) {
+        Tuple *home = p->src;
+        if (home->kind == 2 && home->sym->field_8 == 5 &&
+            GetArgAreaOffset(func, home) == arg->dst->field_38)
+            return p;
     }
     return 0;
 }
 
-// @ 0x101a4dd0 open other: the source-level symbol liveness test does not reproduce the profile's block order.
+// @ 0x101a4dd0 forced 0,1,2,3,4,5,6,7,11,13,8,9,10,12; reg _sym$1 ebx; reg _part$1 edx; reg _t$1 edi
 int __fastcall LoFinalAddSubToIncDecWithLiveCCIsOk(Tuple *t, tagSYM *sym)
 {
-    char *regbase = (char *)tls_113f4 + 0x89e4;
-    Tuple *dst = Tuple::FindDstRegInterf(t, (tagSYM *)regbase);
-    if (!dst)
+    Tuple *dst = Tuple::FindDstRegInterf(t, &tls_113f4->flags);
+    if (!dst || !((1 << dst->kind) & 6))
         return 0;
-    unsigned k = 1u << dst->kind;
-    if ((k & 6) == 0)
+    tagSYM *part = dst->sym;
+    if (!part->field_18 || part->field_c != sym->field_c)
         return 0;
-    tagSYM *dict = dst->sym;
-    if (!dict->field_18 || dict->field_c != sym->field_c)
+    Tuple *leaf;
+    Tuple *use = Tuple::FindUseSym(t, part, &leaf);
+    if (!use || !(use->flags & TUPLE_IS_INSTR) || use->opcode != 0xff)
         return 0;
-    Tuple *use;
-    if (!Tuple::FindUseSym(t, sym, &use))
-        return 0;
-    if (!(use->flags & TUPLE_IS_INSTR) || use->opcode != 0xff)
-        return 0;
-    unsigned cc = use->condition & 0x1f;
-    if (cc == 2)
+    unsigned char cc = use->condition & 0x1f;
+    if (cc == 2 || cc == 1)
         return 1;
-    return cc == 1;
+    // A user that reads nothing outside that part is fine too.
+    tagSYM *used = leaf->sym;
+    if (tls_113f4->flagsPart.offset <= used->offset &&
+        tls_113f4->flagsPart.offset + tls_113f4->flagsPart.size >= used->offset + used->size)
+        return 1;
+    return 0;
 }
 
-// @ 0x10141f30 open other: the register/type rewrite path differs in order from the original.
+// @ 0x10141f30 forced 0,1,2,3,4,5,6,7,9,10,12,13,14,8,11; frame align pad; conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3
 void __fastcall LoFinalXorRegReg(Tuple *t, int setCC)
 {
     t->opcode = MapOpcode(0x2b5);
     Tuple *dst = t->dst;
-    unsigned k = 1u << dst->kind;
-    if ((k & 6) == 0 || dst->sym->field_8 != 3 || dst->kind != 1)
-        return;
-    Tuple *src = (Tuple *)dst->reg;
-    if (!src || src->kind != 1 || src->reg)
-        return;
-    if ((dst->line & 0xfff) != (unsigned)dst->sym->field_24)
-        return;
+    if (LeafMask(dst) && dst->sym->field_8 == 3 && dst->kind == KIND_REG &&
+        dst->reg && dst->reg->field_8 == 1 && !dst->reg->field_28 &&
+        dst->type.Size() == (unsigned)dst->sym->field_c->size && dst->type.Size() < 4) {
+        // The upper part of the register is cleared as well, which costs nothing.
+        TupleType whole((TyBaseType)dst->type.BaseType(), 4, TY_ALIGN_DEFAULT);
+        t->type = whole;
+        SzoRetypeLeaf(dst, whole, 0);
+    }
     Tuple *old = t->src;
     if (old) {
         Tuple::ReplaceAndUnlinkSrc(t, old, dst);
         Tuple::Free(old);
+    } else {
+        Tuple::AppendSrc(t, dst);
     }
     Tuple::PrependSrc(t, dst);
     if (setCC)
-        Tuple::CCSetUse(t);
+        CCSetUse(t);
 }
 
-// @ 0x101a3a80 open 66% other: the BGI branch and the const-rewrite path are not byte-identical.
+// @ 0x101a3a80 forced 0,15,16,1,2,3,4,9,10,11,12,13,8,14/5,6,7; frame align on; spill k0; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; reg t244 eax; reg t245 ecx
 int __fastcall LoFinalLEAtoMOV(Tuple *t)
 {
-    Tuple *src = t->src;
-    if (!src || !src->field_38)
+    Tuple *addr = t->src;
+    if (addr->field_38 || (addr->scale & 0xf))
         return 0;
-    if (src->field_22 & 0xf)
+    Tuple *base = addr->src;
+    if (base && Read_dst(addr))
         return 0;
-    Tuple *s0 = src->src;
-    if (!s0 || Read_dst(src))
-        return 0;
-    if (BGIEnabled) {
-        if (!s0 && !Read_dst(src)) {
-            t->opcode = MapOpcode(0x13b);
-            Tuple *c = MakeIntConst(0);
-            Tuple::ReplaceSrc(t, src, c);
-        }
+    if (BGIEnabled.value && !base && !Read_dst(addr)) {
+        t->opcode = MapOpcode(0x13b);
+        Tuple::ReplaceSrc(t, addr, Tuple::MakeIntConst(g_103fa65c, 0));
         return 1;
     }
-    Tuple *reg = Read_dst(src);
+    Tuple *reg = Read_dst(addr);
     if (!reg)
-        reg = s0;
+        reg = base;
     if (reg->kind != KIND_REG)
         return 0;
-    if (reg->reg != Read_dst(t)->reg) {
+    if (reg->reg != t->dst->reg) {
         t->opcode = MapOpcode(0x13b);
-        Tuple::AppendSrc(t, reg, reg);
-        Tuple::RemoveSrc(t, src);
-        return 1;
+        Tuple::AppendSrc(t, reg);
+        Tuple::RemoveSrc(t, addr);
+    } else {
+        Tuple::Remove(t->prev->next, 0);
     }
-    Tuple::Remove(t->src->src, 0);
     return 1;
 }
 

@@ -31,17 +31,26 @@ struct ThreadState {
 extern __declspec(thread) ThreadState tls_8;
 extern __declspec(thread) int tls_dd28;
 
-// @ 0x10048330 open 81% regalloc: forcing the original condition into bl still folds the copy to dl and drops the one-bit mask on sense
+// A checked setter: with the assertion the new condition keeps a register of its own, and the old one is copied.
+static __forceinline void SetCondition(Tuple *branch, unsigned char condition)
+{
+    __assume(condition < 0x20);
+    branch->condition = condition;
+}
+
+static __forceinline void SetSense(Tuple *branch, unsigned char sense) { __assume(sense <= 1); branch->sense = sense; }
+
+// @ 0x10048330 forced 0,3/1,2
 void Tuple::InvertCBranchCondCode(Tuple *branch)
 {
     LoInvertCBranch(branch);
-    branch->condition = TupCCInverse[branch->condition];
+    SetCondition(branch, TupCCInverse[branch->condition]);
     if (branch->opcode > 0x5bb && branch->opcode < 0x71d)
         WvmLoCorrectCBranch(branch);
-    branch->sense = !branch->sense;
+    SetSense(branch, !branch->sense);
 }
 
-// @ 0x101863a0 open 74% regalloc: layout 0,2,5,3,4,1 with t162 in dl still merges the cl copy into the table lookup in al
+// @ 0x101863a0 forced 0,2,5,3,4,1
 void Tuple::ReverseCBranch(Tuple *branch)
 {
     ThreadState *state = &tls_8;
@@ -50,7 +59,7 @@ void Tuple::ReverseCBranch(Tuple *branch)
         PogoTupReverseCBranch(branch);
     if (branch->opcode < 0x4f5 && branch->opcode > 0)
         LoCorrectCBranch(branch, TupCCReverse[branch->condition]);
-    branch->condition = TupCCReverse[branch->condition];
+    SetCondition(branch, TupCCReverse[branch->condition]);
 }
 
 // @ 0x10106390 forced 0,9,10,12,1,2,3,13,14,11~,4,5,6,7,8~

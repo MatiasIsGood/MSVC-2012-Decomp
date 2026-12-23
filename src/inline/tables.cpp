@@ -58,36 +58,57 @@ tagPARAMCMP (*__fastcall InlNewParamCmpTable(tagPARAMCMPLIST *list, unsigned sho
     return out;
 }
 
-struct LoopTls {
-    char pad[0x123f4];
-    int flag;
+struct LoopBlock {
+    char field_0[4];
+    LoopBlock *next;                // 0x04
+    char field_8[5];
+    unsigned char flags;            // 0x0d
 };
-extern __declspec(thread) LoopTls tls_123f4;
+struct LoopRange {
+    char field_0[4];
+    LoopBlock *first;
+};
+struct LoopNode {
+    LoopNode *next;
+    char field_4[0x18];
+    LoopRange *range;               // 0x1c
+    LoopBlock *end;                 // 0x20
+};
+struct LoopRegion {
+    LoopRegion *next;
+    char field_4[4];
+    int field_8;
+    char field_c[8];
+    LoopNode *first;                // 0x14
+    LoopNode **last;                // 0x18
+};
+struct tagFUNC {
+    char field_0[0xc];
+    LoopRegion *regions;
+};
+extern __declspec(thread) int tls_eb40;     // the largest loop that is still inlined
 
-// @ 0x10084790 open layout: whole body present; the build keeps the candidate list in different registers and orders the two TLS tests differently
+// The number of marked entries in the largest loop, or one more than the limit as soon as one is over it.
+// @ 0x10084790 forced 0,12,13,15,16,1,2,3,7,4,5,6,8,9,10,11,14
 unsigned char __fastcall InlGetMaxLoopSize(tagFUNC *f)
 {
-    unsigned char best = 0;
-    void *b = *(void **)((char *)f + 0xc);
-    if (!b || *(int *)((char *)b + 8))
-        return best;
-    void *first = *(void **)((char *)b + 0x18);
-    void *cur = *(void **)((char *)b + 0x14);
-    void *end = *(void **)first;
-    if (cur == end)
-        return best;
-    unsigned char depth = 0;
-    do {
-        void *x = *(void **)((char *)cur + 0x1c);
-        void *e = *(void **)((char *)x + 4);
-        if (e != *(void **)((char *)cur + 0x20)) {
-            if (*(unsigned char *)((char *)e + 0xd) & 1) {
-                ++depth;
-                if (depth > (unsigned char)(&tls_123f4)->flag)
-                    best = depth;
+    unsigned char largest = 0;
+    for (LoopRegion *region = f->regions; region; region = region->next) {
+        if (region->field_8)
+            continue;
+        unsigned char size = 0;
+        LoopNode *end = *region->last;
+        for (LoopNode *node = region->first; node != end; node = node->next) {
+            for (LoopBlock *block = node->range->first; block != node->end; block = block->next) {
+                if (block->flags & 1) {
+                    ++size;
+                    if (size > tls_eb40)
+                        return (unsigned char)(tls_eb40 + 1);
+                }
             }
         }
-        cur = *(void **)((char *)cur + 4);
-    } while (cur != end);
-    return best;
+        if (size > largest)
+            largest = size;
+    }
+    return largest;
 }

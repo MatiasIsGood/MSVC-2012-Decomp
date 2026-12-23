@@ -1,30 +1,34 @@
 // Building a call instruction and recording its call descriptor.
-#include "tuple.h"
-
-struct tagCALLDESCR;
-extern __declspec(thread) unsigned char tls_0[];
-extern int tls_index;
-extern void *g_10304a04;
-extern Tuple *g_12438;
-extern void __fastcall InsertBefore(Tuple *where, Tuple *t);
-
-struct TlsState {
-    char pad[0xdccc];
-    int flags;
+class TupleType {
+public:
+    TupleType(const TupleType &other) : bits(other.bits) {}
+    unsigned bits;
 };
 
-Tuple *__fastcall MakeCall(unsigned long opcode, TupleType type, Tuple *src, Tuple *extra,
-                            unsigned char flags, void (__fastcall *insert)(Tuple *, Tuple *),
-                            void *descr);
+struct tagCALLDESCR;
+class Tuple {
+public:
+    char pad_0[0x3c];
+    tagCALLDESCR *callDescr;
 
-// @ 0x100ebe60 open other: the original builds a seven-argument MakeCall through a stack slot and homes the incoming opcode; no plain declaration reproduces the pushed argument order
+    static Tuple *__fastcall MakeCall(unsigned long opcode, TupleType type, Tuple *dst, Tuple *src, unsigned char flags,
+                                      void (__fastcall *insert)(Tuple *, Tuple *), Tuple *where);
+    static void __fastcall InsertBefore(Tuple *where, Tuple *t);
+};
+
+struct tagFUNC {
+    char pad_0[0xe4];
+    unsigned flags;
+};
+extern __declspec(thread) tagFUNC *tls_dccc;       // the function being compiled
+extern __declspec(thread) Tuple *tls_12438;        // where the lowerer inserts new code
+
+// @ 0x100ebe60 forced frame align pad
 Tuple *__fastcall WvmMakeCall(unsigned long opcode, TupleType type, Tuple *src, unsigned char flags,
-                            tagCALLDESCR *descr)
+                              tagCALLDESCR *descr)
 {
-    int *tls = *(int **)(*(char **)tls_index + 0x2c);
-    TlsState *state = (TlsState *)((char *)tls + 0xdccc);
-    state->flags |= 0x4000;
-    Tuple *result = MakeCall(opcode, type, src, 0, flags, InsertBefore, descr);
-    result->field_3c = (int)descr;
-    return result;
+    tls_dccc->flags |= 0x4000;
+    Tuple *call = Tuple::MakeCall(opcode, type, 0, src, flags, Tuple::InsertBefore, tls_12438);
+    call->callDescr = descr;
+    return call;
 }

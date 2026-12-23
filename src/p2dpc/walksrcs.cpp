@@ -41,16 +41,22 @@ struct ShaderState {
 extern "C" ShaderState *sub_102342d0();
 extern "C" int sub_10234a50(Tuple *);
 
-// @ 0x10237ac0 open 92% frame: original aligns esp and spills the opcode above the saved registers
+// Whether one of the operands is the address of a symbol.
+static __forceinline int HasAddress(Tuple *operand)
+{
+    int found = 0;
+    for (; operand; operand = operand->next)
+        if (operand->kind == 3)
+            found = 1;
+    return found;
+}
+
+// @ 0x10237ac0 forced frame align on; reg _sym$1 edi; prio _target$1 first; prio _p$1 first; prio _sym$1 first; reg _op$1 esi; reg t354 eax; reg _found$1 edx; reg s21 ecx
 void PointsToAnalysis::WalkSrcs(tagSYM *target, Tuple *t, int store, int address)
 {
     unsigned op = t->opcode;
     if (store) {
-        int found = 0;
-        for (Tuple *p = t->src; p; p = p->next)
-            if (p->kind == 3)
-                found = 1;
-        if (found) {
+        if (HasAddress(t->src)) {
             tagSYM *dest = t->dst->sym;
             TrackSym(dest);
             SbvSetBit(target->stores, dest->key);

@@ -1,23 +1,47 @@
-// build: ltcg
 // Lowering: build the high half of a multiply.
 #include "fleet/lower_main.h"
 
 struct MulHiSym { char pad[0x20]; int field_20; };
-extern __declspec(thread) void *tls_113f4;
+struct LowerState {                             // the thread's state from offset 8 on
+    char field_0[0x113ec];
+    char *physRegs;                             // 0x64 bytes for each register
+};
+extern __declspec(thread) LowerState tls_8;
+tagSYM *__fastcall RegGetSubReg(tagSYM *reg, int bits, int offset);
 
-// @ 0x101a9c30 open regalloc: the original caches the operand bits in ebx across the MapOpcode call and keeps the tuple in edi, feeding MapOpcode's result straight into a stack-built TupleType; every source form here either keeps the tuple in ebx or reloads the bits after the call
+static __forceinline TupleType TypeOfBits(unsigned bits)
+{
+    TupleType type;
+    type.bits = bits;
+    return type;
+}
+
+static __forceinline char *PhysRegs()
+{
+    LowerState *state = &tls_8;
+    __assume(state != 0);                       // keeps the address in a register of its own
+    return state->physRegs;
+}
+
+static __forceinline int SizeOfBits(unsigned bits)
+{
+    int size = bits & 0xfff;
+    __assume(size != 0);                        // keeps the masked size in a register of its own
+    return size;
+}
+
+// @ 0x101a9c30 forced reg _state$1 ecx
 Tuple * __fastcall LoMulHi(Tuple *t)
 {
+    unsigned bits = t->type.bits;
     unsigned long op = 0x163;
-    if (t->type.BaseType() != 2)
+    if ((bits & 0x1f000) != 0x2000)
         op -= 0x6f;
     t->opcode = MapOpcode(op);
     Tuple *oldDst = t->dst;
-    unsigned bits = t->type.bits;
-    MulHiSym *sym = (MulHiSym *)((char *)tls_113f4 + 0x64);
-    MulHiSym *sub = (MulHiSym *)RegGetSubReg((tagSYM *)sym, (tagSYM *)(void *)((bits & 0xfff) << 3), bits, 0);
-    Tuple *reg = Tuple::MakePhysReg((unsigned long)sub->field_20, g_103fa7b8);
-    *(int *)((char *)reg + 0x1c) |= 0x40;
+    Tuple *reg = Tuple::MakePhysReg(
+        ((MulHiSym *)RegGetSubReg((tagSYM *)(PhysRegs() + 0x64), SizeOfBits(bits) * 8, 0))->field_20, TypeOfBits(bits));
+    *(int *)&reg->block |= 0x40;
     reg->next = oldDst;
     t->dst = reg;
     return t;

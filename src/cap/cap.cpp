@@ -3,6 +3,7 @@
 class TupleType {
 public:
     unsigned bits;
+    TupleType(const TupleType &other) : bits(other.bits) {}
 };
 
 class Tuple;
@@ -29,13 +30,13 @@ public:
 
     static void ChangeSDSUtoSDMU(Tuple *t);
     static Tuple *MakeTmpReg(TupleType type);
-    static Tuple *MakeUnary(unsigned opcode, TupleType type, Tuple *src1, Tuple *src2,
+    static Tuple *MakeUnary(unsigned long opcode, TupleType type, Tuple *src1, Tuple *src2,
                             void (__fastcall *func)(Tuple *, Tuple *), Tuple *arg);
     static Tuple *ReplaceDst(Tuple *t, Tuple *old, Tuple *newdst);
     static void InsertAfter(Tuple *where, Tuple *t);
 };
 
-// @ 0x102230c0 open regalloc: the original reserves a 0x14-byte frame, spills t to [ebp-4] and uses esi=t/ebx=dst/edi=tmp; the build keeps t in ebx with no frame
+// @ 0x102230c0 forced frame align pad; reg s11 ecx
 Tuple *CapChangeSDSUtoSDMU(Tuple *t)
 {
     Tuple::ChangeSDSUtoSDMU(t);

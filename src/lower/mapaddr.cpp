@@ -12,9 +12,8 @@ Tuple *__fastcall MakeDataAddr(tagSYM *sym, unsigned opcode);
 Tuple *__fastcall MakeIntConst(__int64 value, TupleType type);
 Tuple *__fastcall MakeEa(void *args);
 Tuple *__fastcall MakeUnary(unsigned opcode, TupleType type, Tuple *src, void *fn, Tuple *where);
-tagSYM *__fastcall FindDstSym(tagSYM *sym, Tuple *t);
 void __fastcall SymSetSyDef(tagSYM *sym, Tuple *t);
-unsigned char __fastcall LoTrulySmallMB(Tuple *t);
+int __fastcall LoTrulySmallMB(Tuple *t);
 
 // @ 0x100463c0 open layout: the original sends the kind-1 and opcode-0x504 paths to a cold area; this build keeps both inline, so the blocks and the branch directions differ
 Tuple *__fastcall LoMapAddr(Tuple *t)
@@ -64,14 +63,15 @@ Tuple *__fastcall LoMapAddr(Tuple *t)
     return result;
 }
 
-// @ 0x10152db0 open 82% layout: the two base-type-6/7 cases sit in the original's cold area and share their tail; this build leaves them inline and emits a different order of the symbol tests
+// @ 0x10152db0 open 92% regalloc: with layout 0,1,2,17,18,19,3,4,5,6,8,9,10,11,14,16,12,13,15/7 only the save of edi differs: the original pushes it with ebx, ahead of the first early return, here it is delayed to the block that loads sym (shrinkwrap off saves all three at the entry, frame align pad too)
 void __fastcall LoRemoveSDSU(Tuple *t)
 {
     Tuple *s = t->src;
     if (!s)
         return;
-    unsigned kind = 1u << s->kind;
-    if ((kind & 6) != 0) {
+    unsigned char kind = s->kind;
+    int mask = (1 << kind) & 6;
+    if (!mask) {
         s = s->next;
         if (!s)
             return;
@@ -82,23 +82,20 @@ void __fastcall LoRemoveSDSU(Tuple *t)
     if (s->type.bits == g_103fa6fc)
         return;
     unsigned base = s->type.BaseType();
-    if (base == 6 || base == 7) {
-        if (!LoTrulySmallMB(s))
-            return;
-    }
+    if ((base == 6 || base == 7) && !LoTrulySmallMB(s))
+        return;
     Tuple *def = (Tuple *)Read_field_18(sym);
     if (def->opcode == 0x50d || def->opcode == 0x524)
         return;
-    tagSYM *other = (tagSYM *)s->field_28;
-    if (!other) {
-        tagSYM *owner = (tagSYM *)sym->field_c;
-        if (owner && owner->field_10)
-            SymSetSyDef(sym, 0);
-        else
-            sym->field_18 = 0;
-    } else if (other->field_8 != 1) {
-        tagSYM *found = FindDstSym(sym, 0);
-        found->field_28 = 0;
-        s->field_28 = 0;
+    if (kind == 1) {
+        tagSYM *reg = (tagSYM *)s->field_28;
+        if (reg && *(unsigned char *)&reg->field_8 != 1) {
+            Tuple::FindDstSym(def, sym)->field_28 = 0;
+            s->field_28 = 0;
+        }
     }
+    if (((tagSYM *)sym->field_c)->field_10)
+        SymSetSyDef(sym, 0);
+    else
+        sym->field_18 = 0;
 }

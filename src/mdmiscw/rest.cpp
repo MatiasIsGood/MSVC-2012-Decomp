@@ -626,32 +626,6 @@ void WvmReplaceSyms(tagFUNC *func, tagSYM **syms)
     }
 }
 
-// @ 0x101f88c0 open 97% regalloc: the original keeps the tuple in edx over WvmUndoGetUndoInfo, which the link knows to leave edx alone
-__declspec(noinline) void WvmUndoAddrCSEs(tagFUNC *func)
-{
-    Tuple *prev;
-    for (Tuple *t = func->graph->lastBlock->last; t; t = prev) {
-        prev = t->prev;
-        if (!(t->flags & TUPLE_IS_INSTR) || t->opcode == OP_PHI)
-            continue;
-        Tuple *dst = t->dst;
-        if (!dst || dst->kind != 2 || !((1 << dst->type.BaseType()) & 0x1e))
-            continue;
-        tagSYM *sym = dst->sym;
-        if (sym->kind != 3 && sym->kind != 4 && sym->kind != 5 && sym->kind != 6)
-            continue;
-        if ((sym->field_9 & 2) || sym->field_c->field_10)
-            continue;
-        tagWVMUNDOINFO *undo = WvmUndoGetUndoInfo(sym, t);
-        if (undo->field_1c < 2 || undo->field_20 || (undo->flags & 1))
-            continue;
-        tls_0.field_dcbc = t->line;
-        if (t->line)
-            tls_0.field_dcb0 = t->line + func->firstLine;
-        WvmUndoAttemptUndo(sym, t, undo, 0);
-    }
-}
-
 // @ 0x101f8e40 forced conv ?FgBuildFlowGraph@@YIXPAUtagFUNC@@H@Z dead=1; conv ?SsaOptimize@@YIXPAUtagFUNC@@HHH@Z dead=1
 void WvmUndoCSEs(tagFUNC *func)
 {

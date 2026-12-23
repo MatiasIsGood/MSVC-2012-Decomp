@@ -1,4 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10115000  open  94% regalloc: out spills at -12 instead of -8; LTCG preserves the descriptor in ecx but shrinks the frame
-10254240  open  -
-10254430  open  -
+10254240  open  93% other: the original finds the thread block anew in both arms of the distance (only fs:[0x2c] is shared), here the two arms share the whole address; the backward loop is entered at the top there

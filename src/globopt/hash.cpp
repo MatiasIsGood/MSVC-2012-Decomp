@@ -40,53 +40,46 @@ void GoptRehashLexicalHelper(Tuple *t, unsigned char a, int b, int c, int d);
 unsigned char GoptLocalForwardCopyPropagation(Tuple *t);
 Tuple *FindUse(Tuple *t, RbUsePos *out);
 
-// @ 0x100a6240 open other: the profiled build keeps `and eax,6` (this compiler emits `test al,6`), keeps ebx/edi live across the loop (this build spills fn to [ebp-4]) and does not tail-merge the three opcode branches
+// Nonzero for a register or symbol leaf. The mask is kept in a local, or the test of it becomes a `test`.
+static __forceinline int LeafMask(Tuple *t)
+{
+    int mask = (1 << t->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x100a6240 open 87% regalloc: this build moves the TLS index out of the second loop into ebx and spills fn; the original reads it again in each pass, keeps fn in ebx and spills end
 void GoptRebuildHashTable(tagFUNC *fn)
 {
     Tuple *t;
     for (t = fn->field_8->head->first; t; t = t->next) {
-        if (t->flags & TUPLE_IS_INSTR) {
-            Tuple *d = t->dst;
-            if (d && ((1 << d->kind) & 6))
-                ((RbSym *)d->sym)->field_1c = 0;
-        }
+        if ((t->flags & TUPLE_IS_INSTR) && t->dst && LeafMask(t->dst))
+            ((RbSym *)t->dst->sym)->field_1c = 0;
     }
 
     Tuple *end = fn->field_8->tail->sentinel;
-    t = fn->field_8->head->first->next;
-    if (t == end) {
-        tls_de61 = 0;
-        return;
-    }
-    for (;;) {
-        Tuple *next = t->next;
-        int skip = 0;
-        if (t->flags & TUPLE_IS_INSTR) {
-            tls_dcbc = t->line;
-            if (t->line)
-                tls_dcb0 = t->line + fn->field_48;
-            if (t->opcode == 0x510 || t->opcode == 0x53d || t->kind == 0x10)
-                ;
-            else
-                GoptRehashLexicalHelper(t, 1, 0, 1, 0);
-        } else {
-            Tuple *d = t->dst;
-            if (((1u << d->kind) & 6) && ((RbSym *)d->sym)->field_18) {
-                if (GoptLocalForwardCopyPropagation(t))
-                    skip = 1;
-            }
-            if (!skip) {
-                RbUsePos pos;
-                Tuple *u = FindUse(t, &pos);
-                if (u->kind == 0x10)
-                    skip = 1;
-                else
-                    t = (Tuple *)((RbSym *)t->src->sym)->field_18;
-            }
+    Tuple *next;
+    for (t = fn->field_8->head->first->next; t != end; t = next) {
+        next = t->next;
+        if (!(t->flags & TUPLE_IS_INSTR))
+            continue;
+        tls_dcbc = t->line;
+        if (t->line)
+            tls_dcb0 = t->line + fn->field_48;
+        if (t->opcode == 0x510) {
+            Tuple *dst = t->dst;
+            if (LeafMask(dst) && ((RbSym *)dst->sym)->field_18 && GoptLocalForwardCopyPropagation(t))
+                continue;
         }
-        t = next;
-        if (t == end)
-            break;
+        if (t->opcode == 0x53d) {
+            RbUsePos pos;
+            if (FindUse(t, &pos)->kind == 0x10)
+                continue;
+        } else if (t->kind == 0x10) {
+            t = (Tuple *)((RbSym *)t->src->sym)->field_18;
+        }
+        GoptRehashLexicalHelper(t, 1, 0, 1, 0);
     }
     tls_de61 = 0;
 }

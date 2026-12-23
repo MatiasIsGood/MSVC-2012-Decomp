@@ -1,64 +1,69 @@
 // Decide whether a leave target stays in the same exception-handler scope.
-#include "fleet/tuple_s026.h"
-
-// The handler table entry; the opcode lives in the handler's second word.
+struct Tuple {
+    int field_0;
+    Tuple *next;
+    int opcode;
+};
 struct tagCOMEHMARKER {
-    unsigned long offset;      // +0
-    char field_4[4];           // +4
-    void *handler;             // +8
-    char field_c[4];           // +c
+    unsigned start;
+    unsigned length;
+    Tuple *region;
+    int field_c;
 };
 
-struct EHHandlerInfo {
-    char field_0[8];
-    unsigned long opcode;      // +8
-};
-
-// @ 0x101fe610 open regalloc: the original keeps the sum in ecx, spills the target to [ebp+8] and uses ebx as the loop counter; this build keeps the target in edi and counts down in ecx
-int MSILLeaveTargetToSameEHScope(int first, unsigned int second, unsigned int third,
-                                  unsigned long forwardCount, unsigned long backwardCount,
-                                  tagCOMEHMARKER *markers)
+// @ 0x101fe610 exact
+int MSILLeaveTargetToSameEHScope(int offset, unsigned end, unsigned size, unsigned long forwardCount,
+                                 unsigned long backwardCount, tagCOMEHMARKER *markers)
 {
-    int score = 0;
-    if (first + (int)third == 0)
+    int same = 0;
+    int depth = 0;
+    offset += size;
+    if (offset == 0)
         return 1;
-    int target = first + (int)second;
-    if (first + (int)third > 0) {
+    end -= size;
+    __assume(end != 0);                             // keeps the subtraction apart from the sum
+    unsigned target = offset + end;
+    if (offset > 0) {
         if (forwardCount == 0)
             return 1;
-        tagCOMEHMARKER *p = markers;
-        for (unsigned long i = 0; i < forwardCount; ++i, ++p) {
-            if (p->offset <= (unsigned long)target) {
-                switch (((EHHandlerInfo *)p->handler)->opcode) {
-                case 0x56d:
-                case 0x57d:
-                    ++score;
-                    break;
-                case 0x56e:
-                case 0x57f:
-                    --score;
-                    break;
-                }
+        for (unsigned i = 0; i < forwardCount; ++i) {
+            tagCOMEHMARKER *m = &markers[i];
+            if (m->start > target)
+                break;
+            switch (m->region->opcode) {
+            case 0x56e:
+            case 0x57f:
+                --depth;
+                break;
+            case 0x56d:
+            case 0x57d:
+                ++depth;
+                break;
             }
         }
     } else {
-        if (backwardCount == 0)
-            return 1;
-        tagCOMEHMARKER *p = markers - 1;
-        for (unsigned long i = 0; i < backwardCount; ++i, --p) {
-            if (p->offset > (unsigned long)target) {
-                switch (((EHHandlerInfo *)p->handler)->opcode) {
-                case 0x56d:
-                case 0x57d:
-                    ++score;
+        unsigned i = 0;
+        if (i < backwardCount) {
+            tagCOMEHMARKER *m = markers - 1;
+            do {
+                if (m->start <= target)
                     break;
+                switch (m->region->opcode) {
                 case 0x56e:
                 case 0x57f:
-                    --score;
+                    --depth;
+                    break;
+                case 0x56d:
+                case 0x57d:
+                    ++depth;
                     break;
                 }
-            }
+                --m;
+                ++i;
+            } while (i < backwardCount);
         }
     }
-    return score != 0 ? score : 1;
+    if (depth == 0)
+        same = 1;
+    return same;
 }

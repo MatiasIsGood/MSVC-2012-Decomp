@@ -5,7 +5,9 @@ symbolemission/init_lists.cpp  ?AllocInitSymbols@SymbolEmission@@CIPAUtagSYMLIST
 symbolemission/weakentry.cpp  ?InstantiateWeakEntry@SymbolEmission@@SIXPAUtagSYMBOL@@@Z  100f1760  0,4,1,2,3
 symbolemission/module_lists.cpp  ?EmitAllSegments@SymbolEmission@@CIXXZ  100f2c10  0,1,2,5,3,4,6,7,8
 symbolemission/init_lists.cpp  ?MarkInitializersForEmission@SymbolEmission@@CIXXZ  100f4110  0,8,9,10,11,1,2,6,7,3,4,5; frame align on
+symbolemission/module_lists.cpp  ?EmitSymbols@SymbolEmission@@SIXXZ  100f4340  0,2,3,4,1; shrinkwrap off; order 2 2 < 3 < 4
 symbolemission/init_lists.cpp  ?FindInitializerSymbol@SymbolEmission@@SIPAUtagSYMBOL@@PAU2@H@Z  100f4e00  0,1,2,4,5,6,13,3,7,12,14,8,10,11,9; reg init edx; speed off
 symbolemission/module_lists.cpp  ?AppendToModuleEmitList@SymbolEmission@@SIXPAUtagSYMBOL@@PAUtagMOD@@@Z  100f5280  0,1,4,5,3,7,8,6,2~
 symbolemission/globalsegments.cpp  ?EmitGlobalSegments@SymbolEmission@@CIXXZ  100f5380  0,4,1,3,5,2
 symbolemission/unwind.cpp  ?CreateEHTables@SymbolEmission@@SIXPAUtagFUNC@@@Z  1011a740  0,1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,6,17,18,19
+symbolemission/module_lists.cpp  ?EmitSymbolList@SymbolEmission@@CIXPAUtagSYMLIST@@@Z  10121a10  0,10,1,5,8,9,6,7~,11,2,3,4~

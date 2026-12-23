@@ -1,8 +1,5 @@
 // Lowering: whether an instruction is a candidate for an aligned load.
 #include <stddef.h>
-#include "accessors.h"
-
-CHECKED_READ(sym)
 
 class TupleType { public: unsigned bits; };
 struct TagSym { char pad[0x30]; unsigned char field_30; };
@@ -31,26 +28,26 @@ public:
     unsigned char field_3c;      // 0x3c
 };
 
-// @ 0x100b2520 open 96% regalloc: the original keeps the tuple in edi, the shift result in esi and spills one to [ebp-4]; the build assigns the first two the other way round and needs no spill
+// @ 0x100b2520 forced 0,1,19/2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
 int __fastcall LoIsAlignedLoadCandidate(Tuple *t)
 {
     GlobalState *gs = *(GlobalState **)(tls_0 + 0x850);
     if (!(gs->flags_394 & 0x10000000))
         return 0;
     if (t->kind == 2) {
-        unsigned char n = Read_sym(t)->field_30 - 1;
+        unsigned char n = t->sym->field_30 - 1;
         if ((1i64 << n) < ((unsigned short)t->type.bits & 0xfff))
-            return 0;
+            return 1;
     }
-    if (t->kind == 1 && t->reg && t->reg->field_8 == 2) {
-        unsigned char n = Read_sym(t)->field_30 - 1;
+    if (t->kind == 1 && (!t->reg || t->reg->field_8 == 2)) {
+        unsigned char n = t->sym->field_30 - 1;
         if ((1i64 << n) < ((unsigned short)t->type.bits & 0xfff))
-            return 0;
+            return 1;
     }
     if ((1u << t->kind) & 0x60) {
         unsigned char n = t->field_3c - 1;
         if ((1i64 << n) < ((unsigned short)t->type.bits & 0xfff))
-            return 0;
+            return 1;
     }
-    return 1;
+    return 0;
 }

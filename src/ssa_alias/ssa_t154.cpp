@@ -112,30 +112,7 @@ int SsaOptHshConst(Tuple *t)
     return tls_114a4;
 }
 
-// @ 0x1019b490 open other: the use list is addressed through a 0xc-byte record in the thread block
-struct SsaUseEntry { Tuple **def; Tuple *use; };
-struct SsaUseList { int count; int cap; SsaUseEntry *items; };
-
-void SsaAddUse(unsigned hash, Tuple **def, Tuple *use)
-{
-    SsaUseList *l = (SsaUseList *)(tls_114cc + hash * 0xc);
-    if (l->count == l->cap) {
-        if (l->count) {
-            unsigned cap = l->count * 2;
-            SsaUseEntry *p = (SsaUseEntry *)getmem(0x1a, cap * 8);
-            memcpy(p, l->items, (unsigned)l->count * 8);
-            l->items = p;
-            l->cap = cap;
-        } else {
-            l->cap = 1;
-        }
-    }
-    l->items[l->count].def = def;
-    l->items[l->count].use = use;
-    ++l->count;
-}
-
-// @ 0x101ae450 open schedule: the two reallocations keep the old byte count in a stack slot here
+// @ 0x101ae450 forced 0,2,1; reg _total$1 eax; order 0 12 < 8; order 0 10 < 13; order 0 11 < 13; order 0 12 < 13
 void SsaRealloc(int extra, int which)
 {
     int old = tls_114a8;
@@ -143,15 +120,12 @@ void SsaRealloc(int extra, int which)
     int total = old + extra;
     tls_114a8 = total;
     tls_114ac += extra;
-    void *p = getmem(0x17, total * 4);
-    tls_11488 = p;
-    unsigned bytes = old * 4;
-    memcpy(p, oldArray, bytes);
+    tls_11488 = getmem(0x17, total * 4);
+    memcpy(tls_11488, oldArray, old * 4);
     if (which) {
-        void *old2 = tls_11484;
-        void *p2 = getmem(0x18, (unsigned)tls_114a8 * 4);
-        tls_11484 = p2;
-        memcpy(p2, old2, bytes);
+        void *oldArray2 = tls_11484;
+        tls_11484 = getmem(0x18, tls_114a8 * 4);
+        memcpy(tls_11484, oldArray2, old * 4);
     }
 }
 
