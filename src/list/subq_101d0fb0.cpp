@@ -21,5 +21,5 @@ template<> __declspec(noinline) void ListerString::_Chassign(
 }
 }
 
-// @ 0x101d0fb0 open 97% layout: _Xlen call block sunk to the end, the original keeps it inline
+// @ 0x101d0fb0 forced 0,1,2,3,4,5,6,7,8,9
 template ListerString &ListerString::append(unsigned int, char);

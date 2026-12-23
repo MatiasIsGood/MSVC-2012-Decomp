@@ -21,6 +21,7 @@ list/subq_101d0bc0.cpp  ?_Buyheadnode@?$_Tree_alloc@$0A@U?$_Tree_base_types@PAVL
 list/subq_101d0bf0.cpp  ?_Buynode0@?$_Tree_buy@PAVLISTER_BUFFER@@V?$UTCPoolAllocator@$07PAVLISTER_BUFFER@@@@@std@@QAEPAU?$_Tree_node@PAVLISTER_BUFFER@@PAX@2@XZ  101d0bf0  frame align pad
 list/subq_101d0c30.cpp  ?_Buynode0@?$_Tree_buy@UTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@V?$UTCPoolAllocator@$07UTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@@@@std@@QAEPAU?$_Tree_node@UTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@PAX@2@XZ  101d0c30  frame align pad
 list/subq_101d0da0.cpp  ?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$0DA@D@@@std@@QAE_NI_N@Z  101d0da0  0,1,2,3,4,5,6,7,8
+list/subq_101d0fb0.cpp  ?append@?$basic_string@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$0DA@D@@@std@@QAEAAV12@ID@Z  101d0fb0  0,1,2,3,4,5,6,7,8,9
 list/subq_101d1440.cpp  ?erase@?$_Tree@V?$_Tset_traits@PAVLISTER_BUFFER@@UListBufferSorter@1@V?$UTCPoolAllocator@$07PAVLISTER_BUFFER@@@@$0A@@std@@@std@@QAE?AV?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@PAVLISTER_BUFFER@@@std@@@std@@@2@V32@0@Z  101d1440  0,1,2,4,3,5,6
 list/subq_101d14c0.cpp  ?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@I@Z  101d14c0  0,1,2,3,4,5
 list/subq_101d15a0.cpp  ?shrink_to_fit@?$basic_string@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$0DA@D@@@std@@QAEXXZ  101d15a0  frame align on

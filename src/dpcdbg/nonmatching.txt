@@ -19,7 +19,6 @@
 10240160  open  type: needs SYMBOL/SYM internals and helper calls
 102402f0  open  frame: Release calls [imp_??3@YAXPAX@Z], which cannot be declared dllimport without a C2375 redefinition.
 10240340  open  other: 64-bit seek with overflow checks
-10240960  open  98% layout: the _Xlen call sits inline in the original, at the end in ours
 10240b10  open  regalloc: db_typedef register allocation differs; /O2 swaps the wrong registers back.
 10240bb0  open  96% frame: 4-byte dead slot at [ebp-12]; frame:align=pad puts it at the top instead
 10240d20  open  89% other: c2 stages the second construct argument in the parameter slot and shares one call where the original keeps two calls
