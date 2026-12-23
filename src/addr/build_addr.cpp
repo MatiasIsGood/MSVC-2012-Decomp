@@ -146,6 +146,7 @@ void SymSetSyDef(tagSYM *sym, Tuple *def);
 CHECKED_READ(kind)
 CHECKED_READ(sym)
 CHECKED_READ(def)
+CHECKED_READ(value)
 
 static __forceinline unsigned char Kind(const Tuple *t) { return Read_kind(t); }
 static __forceinline unsigned Segment(const Tuple *t)
@@ -211,41 +212,38 @@ static __forceinline int AnyVolatile(Tuple *list)
         Tuple::Remove(a, 0)
 
 // a = x * factor: x becomes the index.
-static __forceinline int FoldScaled(Tuple *a, Tuple *t, int factor, Tuple *&base, Tuple *&index, int &scale,
-                                    int &fromBase, int &changed)
-{
-    if (fromBase) {
-        if (scale != 1 && index)
-            return 0;
-        LoadIndirs(a);
-        scale = factor;
-        if (base)
-            Tuple::Free(base);
-        base = index;
-        index = a->src;
-        Tuple::Free(index->next);
-        index->next = 0;
-        DETACH_SOURCES(a, t);
-        changed = 1;
-        if (index->sym->def)
-            fromBase = 0;
-    } else {
-        if (scale != 1)
-            return 0;
-        LoadIndirs(a);
-        scale = factor;
-        Tuple::Free(index);
-        index = a->src;
-        Tuple::Free(index->next);
-        index->next = 0;
-        a->src = 0;
-        Tuple::Remove(a, 0);
-        changed = 1;
-        if (!index->sym->def)
-            fromBase = 1;
-    }
-    return 1;
-}
+#define FOLD_SCALED(factor)                            \
+    if (fromBase) {                                    \
+        if (scale != 1 && index)                       \
+            break;                                     \
+        LoadIndirs(a);                                 \
+        scale = (factor);                              \
+        if (base)                                      \
+            Tuple::Free(base);                         \
+        base = index;                                  \
+        index = a->src;                                \
+        Tuple::Free(index->next);                      \
+        index->next = 0;                               \
+        DETACH_SOURCES(a, t);                          \
+        changed = 1;                                   \
+        if (index->sym->def)                           \
+            fromBase = 0;                              \
+    } else {                                           \
+        if (scale != 1)                                \
+            break;                                     \
+        LoadIndirs(a);                                 \
+        scale = (factor);                              \
+        Tuple::Free(index);                            \
+        index = a->src;                                \
+        Tuple::Free(index->next);                      \
+        index->next = 0;                               \
+        a->src = 0;                                    \
+        Tuple::Remove(a, 0);                           \
+        changed = 1;                                   \
+        if (!index->sym->def)                          \
+            fromBase = 1;                              \
+    }                                                  \
+    folded = 1
 
 // The bodies of two callees: the compiler then leaves out the arguments that they do not read.
 __declspec(noinline) int AdrKilledBetween(Tuple *address, Tuple *start, Tuple *end, tagSYM *)
@@ -273,7 +271,7 @@ __declspec(noinline) void __fastcall Tuple::Remove(Tuple *t, int)
     Tuple::Free(t);
 }
 
-// @ 0x10062950 open 88% regalloc: with the branch counts of a measured run the block order is close to the original's; still left are the registers (the base in ebx and fromBase in edi there, the index in edi here), the frame (0x38 there) and some tails that are merged differently
+// @ 0x10062950 open 89% regalloc: with a measured profile and three choices of the allocation order (fromBase before index and changed) 310 of 405 blocks have the original's instructions; still left are kind and constant reads that are kept apart there, the registers of the 0x4ff case, and return tails that are merged differently
 void BuildAddr(Tuple *t, Tuple *a, Tuple *ref, __int64 offset,
                Tuple *(__fastcall *replace)(Tuple *, Tuple *, Tuple *))
 {
@@ -353,7 +351,7 @@ void BuildAddr(Tuple *t, Tuple *a, Tuple *ref, __int64 offset,
                 } else {
                     Tuple::Free(index);
                     index = 0;
-                    offset += scale * a->src->value;
+                    offset += scale * Read_value(a->src);
                     fromBase = 1;
                 }
                 Tuple::Remove(a, 0);
@@ -388,7 +386,7 @@ void BuildAddr(Tuple *t, Tuple *a, Tuple *ref, __int64 offset,
                             fromBase = 0;
                     } else {
                         index = src;
-                        offset += scale * index->next->value;
+                        offset += scale * Read_value(index->next);
                         Tuple::Free(index->next);
                         index->next = 0;
                         a->src = 0;
@@ -537,7 +535,7 @@ void BuildAddr(Tuple *t, Tuple *a, Tuple *ref, __int64 offset,
                     if (!base->sym->def)
                         fromBase = 0;
                 } else {
-                    offset += scale * constant->value;
+                    offset += scale * Read_value(constant);
                     Tuple::Free(index);
                     index = a->src->next;
                     a->src->next = 0;
@@ -637,7 +635,7 @@ void BuildAddr(Tuple *t, Tuple *a, Tuple *ref, __int64 offset,
                     if (!base->sym->def)
                         fromBase = 0;
                 } else {
-                    offset -= scale * constant->value;
+                    offset -= scale * Read_value(constant);
                     Tuple::Free(index);
                     index = a->src;
                     Tuple::Free(index->next);
@@ -659,7 +657,7 @@ void BuildAddr(Tuple *t, Tuple *a, Tuple *ref, __int64 offset,
                     break;
                 if (State()->field_123f4 && a->src->next->type.Size() > 4)
                     break;
-                folded = FoldScaled(a, t, (int)factor, base, index, scale, fromBase, changed);
+                FOLD_SCALED((int)factor);
             }
             break;
 
@@ -672,7 +670,7 @@ void BuildAddr(Tuple *t, Tuple *a, Tuple *ref, __int64 offset,
                 __int64 shift = a->src->next->value;
                 if (shift != 1 && shift != 2 && shift != 3)
                     break;
-                folded = FoldScaled(a, t, 1 << (int)shift, base, index, scale, fromBase, changed);
+                FOLD_SCALED(1 << (int)shift);
             }
             break;
         }
