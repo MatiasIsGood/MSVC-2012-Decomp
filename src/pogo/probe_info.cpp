@@ -147,7 +147,7 @@ void __fastcall PogoDuplicateCallIntrin(Tuple *from, Tuple *to, int noCounts)
     unsigned id = old->id;
     ProbeOf(to) = 0;
     tagPROBEINFO *copy = PogoSetCallIntrInfo(to, id);
-    copy->call.field_10 = old->call.field_10;
+    copy->call.callSiteId = old->call.callSiteId;
     copy->call.flag_4 = old->call.flag_4;
     if (tls_1073c == 1) {
         unsigned char kind = from->kind;

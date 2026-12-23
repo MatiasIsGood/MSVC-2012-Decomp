@@ -1,21 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-102024e0  open  other: walks a tagBLOCK's instructions to bind a call probe; not reconstructed
-10202e80  open  other: needs the call-tuple predicates; not reconstructed
-10204170  open  other: builds the profile entry tuple; not reconstructed
-10204690  open  other: not yet reconstructed byte-exact; the tuple insertion still differs
-102053a0  open  other: lowers probes over a whole function; not reconstructed
-102054f0  open  other: measures block counts and marks labels hot or cold; not reconstructed
-10205650  open  other: needs the Pogo database imports and tagMOD fields; not reconstructed
-10205750  open  other: needs PogoDb* imports and the override struct; not reconstructed
-10205ab0  open  other: places path probes over a function; not reconstructed
-10205f90  open  other: probes all branches of a function; not reconstructed
-102060b0  open  other: inserts a call probe in a tagBLOCK; not reconstructed
-10206190  open  other: inserts the entry probe of a function; not reconstructed
-10206760  open  other: needs tagPROBEINFO of an intrinsic function; not reconstructed
-102075c0  open  other: needs tagCALLGRAPHNODE fields and symbol flags; not reconstructed
-10207830  open  other: not yet reconstructed
-102078f0  open  other: needs the tuple predicates for a simple probe; not reconstructed
-102079e0  open  other: not yet reconstructed
-10207a90  open  other: removes a branch tuple and fixes its neighbours; not reconstructed
-10207bb0  open  other: removes a call tuple and fixes its neighbours; not reconstructed
-10207db0  open  other: writes the function's profile information to the database; not reconstructed
+10202e80  open  91% frame: same code, but the original saves esi at the entry; ours saves it after the early returns
+10207a90  open  90% frame: with frame align pad, `first` sits at ebp-0x10 here and at ebp-8 in the original

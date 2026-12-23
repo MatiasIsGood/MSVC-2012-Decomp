@@ -67,10 +67,16 @@ public:
     int field_44;
     unsigned short intrinsic;                           // 0x48  the number of a KIND_INTRINSIC tuple
 
+    static Tuple *AppendSrc(Tuple *t, Tuple *src);
+    static Tuple *FindNext(Tuple *t, unsigned char kind);
     static Tuple *FindNextInstr(Tuple *t);
     static Tuple *FindNextLabelOrInstr(Tuple *t);
+    static Tuple *FindNextOpcode(Tuple *t, unsigned long opcode);
     static Tuple *FindPrev(Tuple *t, unsigned char kind);
+    static Tuple *FindNextLabelOrInstrBB(Tuple *t);
     static Tuple *FindPrevLabelOrInstr(Tuple *t);
+    static Tuple *FindPrevOpcode(Tuple *t, unsigned long opcode);
+    static tagSYMBOL *GetCallFeSym(Tuple *t);
     static int HasBranchLabel(Tuple *t);
     static tagREGION *GetRegion(Tuple *t);
     static void InsertAfter(Tuple *where, Tuple *t);
@@ -78,11 +84,22 @@ public:
     static Tuple *Copy(Tuple *t, enum tagMEMPOOL pool);
     static Tuple *MakeBranch(unsigned long opcode, unsigned char cond, Tuple *a, Tuple *b, Tuple *c,
                              void (__fastcall *fn)(Tuple *, Tuple *), Tuple *extra);
+    static Tuple *MakeCall(unsigned long opcode, TupleType type, Tuple *args, Tuple *callee, unsigned char,
+                           void (__fastcall *fn)(Tuple *, Tuple *), Tuple *extra);
     static Tuple *MakeCodeAddr(unsigned long op, tagSYMBOL *sym);
     static Tuple *MakeEntry(tagFUNC *func);
     static Tuple *MakeExit(tagFUNC *func);
+    static Tuple *MakeIntConst(TupleType type, __int64 value);
     static Tuple *MakeLabel(tagSYMBOL *sym);
+    static Tuple *MakePhysReg(unsigned long reg, TupleType type);
+    static Tuple *MakePragma(unsigned long opcode);
     static Tuple *MakeProbeWithInfo(struct tagPROBEINFO *info);
+    static Tuple *MakeTmpCompare(unsigned long opcode, TupleType type, Tuple *a, Tuple *b,
+                                 void (__fastcall *fn)(Tuple *, Tuple *), Tuple *extra);
+    static Tuple *MakeTmpVar(TupleType type);
+    static Tuple *MakeUnary(unsigned long opcode, TupleType type, Tuple *dst, Tuple *src,
+                            void (__fastcall *fn)(Tuple *, Tuple *), Tuple *extra);
+    static Tuple *MakeUserAddr(tagSYMBOL *sym);
     static void Remove(Tuple *t, int how);
     static void RemoveLabel(Tuple *t);
     static void ReplaceBranchTarget(Tuple *t, Tuple *dest, int);
@@ -92,21 +109,26 @@ public:
 enum _pogo_probe_type {
     PROBE_CALL = 0,
     PROBE_CALL_AFTER = 1,
+    PROBE_ENTRY = 2,
     PROBE_EXCEPT_ENTRY = 3,
     PROBE_EXCEPT = 4,
     PROBE_MULTI = 5,
+    PROBE_INTRINSIC_END = 7,    // after the code an intrinsic was expanded to
+    PROBE_INDIRECT_CALL = 8,    // records where a call goes
     PROBE_PATH = 0xb,
     PROBE_COUNT = 0xc,
     PROBE_ASSIGNED = 0xd,       // its counter is also bumped by the assignments of a loop branch
+    PROBE_ASSIGNED_AFTER = 0xe,
     PROBE_SCALE_BEGIN = 0xf,
     PROBE_SCALE_END = 0x10,
+    PROBE_INFO_11 = 0x11,
     PROBE_INFO_CALL = 0x12,     // the information of a call or intrinsic
     PROBE_INFO_BRANCH = 0x13,   // of a branch
     PROBE_INFO_VALUE = 0x14,    // of an operation whose value is profiled
     PROBE_INFO_VALUEOP = 0x15
 };
 enum POGOBRANCHTYPE { PBT_LAST_REAL = 2, PBT_INTRINSIC = 3, PBT_VALUE = 4 };
-enum POGOBRANCHSTATUS { PBS_NONE = 0, PBS_INVERTED = 1, PBS_ALWAYS = 2, PBS_NEVER = 3 };
+enum POGOBRANCHSTATUS { PBS_NONE = 0, PBS_INVERTED = 1, PBS_ALWAYS = 2, PBS_NEVER = 3, PBS_REMOVED = 4 };
 enum POGOCALLPROBETYPES { PCP_BEFORE = 0, PCP_AFTER = 1 };
 enum POGOARCPROBE_ENUM {                                // what an arc needs; more than PAP_COUNTED: a counter
     PAP_IGNORED = -1,
@@ -153,7 +175,7 @@ struct BranchProbe {
     __int64 ratio;                                      // 0x30  taken / (taken + notTaken), in 1/100000000
 };
 struct CallProbe {
-    int field_10;
+    unsigned callSiteId;                                // 0x10  the call's number in the call graph
     int field_14;
     int field_18;
     Tuple *end;                                         // 0x1c  the marker after an intrinsic's expansion
@@ -168,7 +190,8 @@ struct CallProbe {
     unsigned char flag_1 : 1;                           // 0x49
     unsigned char flag_2 : 1;
     unsigned char flag_4 : 1;
-    unsigned char flag_8 : 2;
+    unsigned char hasPathProbe : 1;
+    unsigned char flag_10 : 1;
     unsigned char noProbes : 1;
     unsigned char flag_40 : 2;
     unsigned char flag_100 : 1;                         // 0x4a
@@ -219,18 +242,38 @@ struct tagPROBEINFO {
 
 struct BottomUpInformation {
     bool __thiscall get_ipIsNoReturn();
+    tagBV *__thiscall get_ipKillDerefParamsBv();
+    bool __thiscall get_ipNoGlobalStateMods();
+    bool __thiscall get_ipNoGlobalStateRefs();
+    tagBV *__thiscall get_ipRefDerefParamsBv();
     bool __thiscall get_ipPogoWillReturn();
 };
 #pragma pack(push, 1)
 struct CallGraphNodeData {
-    char field_0[0x50];
+    int field_0;
+    tagSYMBOL *symbol;                                  // 0x4
+    tagSYMBOL *field_8;                                 // 0x8
+    char field_c[0x50 - 0xc];
     BottomUpInformation bui;                            // 0x50
     char field_51[0xcb - 0x51];
     int pogoFunctionId;                                 // 0xcb
     int instrCount;                                     // 0xcf
+    unsigned field_d3;                                  // 0xd3  instructions that inlining it does not add
+    char field_d7[0xe7 - 0xd7];
+    unsigned short flavor;                              // 0xe7  what kind of probes it gets
+    char field_e9[0xfc - 0xe9];
+    unsigned bits_0 : 4;                                // 0xfc
+    unsigned bit_4 : 1;
+    unsigned bit_5 : 1;
+    unsigned bits_6 : 5;
+    unsigned bit_11 : 1;
+    unsigned bit_12 : 1;
+    unsigned bits_13 : 19;
 };
 struct tagSYMBOL {
-    char field_0[0x20];
+    int field_0;
+    char *name;                                         // 0x4
+    char field_8[0x20 - 8];
     unsigned char field_20;                             // 0x20
     char field_21[0x34 - 0x21];
     unsigned char field_34;                             // 0x34
@@ -242,9 +285,12 @@ struct tagSYMBOL {
             unsigned field_3b;                          // 0x3b
         };
     };
-    char field_3f[0x58 - 0x3f];
+    char field_3f[0x47 - 0x3f];
+    unsigned short labelFlags;                          // 0x47  of a label symbol
+    char field_49[0x58 - 0x49];
     CallGraphNodeData *node;                            // 0x58
-    char field_5c[0xaa - 0x5c];
+    unsigned field_5c;                                  // 0x5c
+    char field_60[0xaa - 0x60];
     tagSYMBOL *thunkTarget;                             // 0xaa
     unsigned flags;                                     // 0xae
 };
@@ -269,12 +315,15 @@ struct tagBLOCK {
     unsigned flags;                                     // 0x18
     Tuple *first;                                       // 0x1c
     Tuple *last;                                        // 0x20
-    int field_24[0x21];
+    int field_24[0x1e];
+    int field_9c;                                       // 0x9c
+    int field_a0[2];
     tagBV *dominators;                                  // 0xa8
     tagLOOP *loop;                                      // 0xac
     int field_b0[2];
     int dfoNumber;                                      // 0xb8
-    int field_bc[5];
+    unsigned char field_bc;                             // 0xbc
+    int field_c0[4];
     __int64 count;                                      // 0xd0
 };
 struct tagFLOWGRAPH {
@@ -285,7 +334,8 @@ struct tagFUNC {
     tagSYMBOL *symbol;                                  // 0x0
     int field_4;
     tagFLOWGRAPH *graph;                                // 0x8
-    int field_c[0xf];
+    tagLOOP *loops;                                     // 0xc
+    int field_10[0xe];
     unsigned firstLine;                                 // 0x48
     int field_4c[0x26];
     unsigned flags;                                     // 0xe4
@@ -314,6 +364,7 @@ struct tagPOGOCALLSITE {
     unsigned short idCount;                             // 0x24
     unsigned short field_26[5];
     unsigned short countCount;                          // 0x30
+    unsigned short field_32;
 };
 struct tagPOGOBRANCHINFO {
     int field_0[3];
@@ -341,9 +392,15 @@ struct PGDFunctionHeader {
 // The compiler's thread-local state. Its first eight bytes belong to something else.
 extern __declspec(thread) char tls_8;
 struct PogoState {
-    char field_0[0xdcc4];
+    char field_0[0xdca8];
+    unsigned fileLine;                                  // 0xdcb0  line of the tuple at work, from the file's start
+    int field_dcac[2];
+    unsigned line;                                      // 0xdcbc  the same line, from the function's
+    int field_dcb8[3];
     tagFUNC *func;                                      // 0xdccc  the function being compiled
-    char field_dcc8[0x10734 - 0xdcc8];
+    char field_dcc8[0xdd00 - 0xdcc8];
+    int optimizeSpeed;                                  // 0xdd08
+    char field_dd04[0x10734 - 0xdd04];
     int mode;                                           // 0x1073c  1: instrument, 2: optimise with a profile
     char field_10738[0x107b8 - 0x10738];
     tagPOGOCALLSITE *callsite;                          // 0x107c0
@@ -465,6 +522,11 @@ tagBLOCK *__fastcall FgInsertSafeAirlockBlock2(tagFUNC *, tagARC *, tagBLOCK *, 
 tagBLOCK *__fastcall FgSplitBlock(tagFUNC *, tagBLOCK *, Tuple *);
 void __fastcall RgnSetRegionBlock(tagBLOCK *, tagREGION *);
 int __fastcall PogoCallNeedsProbes(Tuple *);
+int __fastcall PogoIsLocalUnwind(Tuple *);
+int __fastcall PogoNeedPathProfile(tagFUNC *);
+int __fastcall PogoIgnoreCallTuple(Tuple *);
+int __fastcall PogoMdValueProfileOpcode(Tuple *);
+Tuple *__fastcall PogoMdCallProbeLoc(Tuple *call, Tuple *before, POGOCALLPROBETYPES);
 __int64 __fastcall PogoIntrinBranchFromCount(Tuple *, Tuple *, __int64);
 __int64 __fastcall PogoNonReturnCount(Tuple *, Tuple *);
 Tuple *__fastcall FgGetLastTuple(tagBLOCK *);
@@ -482,6 +544,9 @@ void __fastcall PogoProbeArc(tagFUNC *, tagBLOCK *, Tuple *, POGOARCTYPES);
 void __fastcall PogoQuickSortArcs(tagARC ***, unsigned **, long, long);
 void __fastcall PogoProbeCall(tagBLOCK *, Tuple *);
 void __fastcall PogoProbeEntry(tagFUNC *);
+void __fastcall PogoPlacePathProbes(tagFUNC *);
+void __fastcall PogoProbeBranches(tagFUNC *);
+void __fastcall PogoWriteFunctionInfo(tagFUNC *, long entryCounter, int);
 void __fastcall PogoProbeExcept(tagFUNC *, tagBLOCK *, Tuple *);
 void __fastcall PogoProbeIntrinsicLoop(tagBLOCK *, tagBLOCK *, __int64, int);
 

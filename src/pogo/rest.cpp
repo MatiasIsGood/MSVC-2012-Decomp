@@ -112,11 +112,6 @@ void __fastcall PogoSetBranchProb(Tuple *t)
         *(__int64 *)(probe + 0x30) = (taken * 100000000) / total;
 }
 
-// @ 0x10207830 open other: not yet reconstructed
-void __fastcall PogoTupCopy(Tuple *a, Tuple *b, int flag)
-{
-}
-
 extern __declspec(thread) char tls_8[];
 
 // Reached through the address of the thread's state, which the assumption keeps in a register of its own
@@ -141,10 +136,4 @@ void __fastcall PogoTupInvertCBranch(Tuple *t)
     *( __int64 *)((char *)p + 0x20) = b;
     *( __int64 *)((char *)p + 0x28) = a;
     *( __int64 *)((char *)p + 0x30) = 100000000 - *( __int64 *)((char *)p + 0x30);
-}
-
-// @ 0x102079e0 open other: not yet reconstructed
-int __fastcall PogoTupNeedsValueProbe(Tuple *t)
-{
-    return 0;
 }
