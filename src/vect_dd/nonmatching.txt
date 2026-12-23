@@ -10,3 +10,4 @@
 1015f870  open  85% frame: one saved local instead of two and merged induction-variable checks
 101a4c60  open  71% inline: the original repeats the kind mask at each definition lookup; this build shares it and saves edi for the second operand
 101a9030  open  71% other: the duplicated kind mask collapses and the physical register test stays in the main body
+101eb260  open  87% regalloc: _Leftish init is `and [ebp-4],0` (orig `xor edi,edi` kept in a register), esi/edi roles differ and _Insert_at tails are duplicated instead of shared; block order also differs

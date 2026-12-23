@@ -1,4 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+102263c0  open  81% regalloc: _State in ebx (rematerialized push4/pop) vs original edi xor-init, _Pad high dword spilled at [ebp-4] in original vs register here; _Osfx this reloaded from sentry member in original
+10226560  open  83%
 10226be0  open  other: needs the memory-op helper calls and exact operand order
 10226e90  open  other: needs the memory-op helper calls and exact operand order
 10227120  open  other: needs the memory-op helper calls and exact operand order
@@ -6,6 +8,11 @@
 10227710  open  other: needs the memory-op helper calls and exact operand order
 102279f0  open  other: needs the memory-op helper calls and exact operand order
 10227e10  open  91% regalloc: ftail L8#1 off and ftail L11#1 off recover the shared branch, but the original keeps one in ecx for the mode test and the success path.
+10228510  open  88%
+102290f0  open  91% regalloc: c2 inverts the loop (the iterator test is duplicated); the original keeps _First in esi, one test at the top and calls construct without setting this
+10229230  open  85% regalloc: post-call 8-byte copy reads the temp directly instead of through the returned sret pointer (reverse order); frame 8 vs 0xc
+10229270  open  90% inline: the 3-arg _Copy_backward forwarder is inlined here, so our call carries the dead _Nonscalar tag (7 pushes, original 6); the result copy is also ordered differently
+10229a90  open  94% regalloc: the count is reloaded from [ebp+8] after the _Tidy call; the original pushes it from ecx
 10229e90  open  other: constructor copies fields from tagFUNC; helper layout not reconstructed
 1022acc0  open  other: needs the array allocations and the AddressOfPhase1 calls
 1022afd0  open  other: needs the thread-local state and symbol-table walk
@@ -45,3 +52,9 @@
 10236d50  open  other: needs the ID3D10Blob reflection calls and string globals
 10237300  open  other: needs the thread-local symbol flags and their exact offsets
 10237ac0  open  92% frame: original aligns esp and spills the opcode above the saved registers
+1023a740  open  95% regalloc: _Nx/_First/_Last get different registers and _Nx spills to the _Node_arg slot
+1023ad40  open  96% regalloc: _Grow's dead trim argument is push 0 in ours, push ecx in the original
+1023af00  open  86% inline: LTCG-specialized clone of basic_string::compare(const char*); the original passes a global buffer, calls char_traits::length with the arg in ecx, and pushes a dead _Off
+1023b670  open  83%
+1023bbf0  open  85% other: original calls basic_streambuf<char> members through the IAT; dllimport form lets c2 cache __imp_?pptr in edi (5 sites), a named IAT-slot pointer changes register allocation instead
+1023be30  open  85% regalloc: the base's imported pptr IAT address is enregistered once in edi (call edi); the original reloads it at every call (call dword ptr [__imp_?pptr...]), and the _Off pair follows.
