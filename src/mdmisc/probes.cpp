@@ -4,14 +4,8 @@ struct tagFUNC;
 struct tagSYM;
 struct tagSYMBOL;
 
-// @ 0x10252b50 open other: TLS reads, libname and several tuple constructors not yet reconstructed
-void __fastcall MdmAdjustTlsArrayBaseSafety(Tuple *, int) {}
-
 // @ 0x10252fb0 open schedule: TLS block pointer and field arithmetic not reproduced
 long __fastcall MdmGetRBPLocalOffset(tagFUNC *, long) { return 0; }
-
-// @ 0x10253420 open other: TLS write and list insertion not yet reconstructed
-void __fastcall MdmInsertProfileEntry(tagFUNC *, Tuple *) {}
 
 // @ 0x10252be0 open other: symbol walk not yet reconstructed
 void __fastcall MdmDeleteTmpVarDef(tagSYM *, Tuple *, int) {}
