@@ -10,6 +10,8 @@
 10228540  open  77%
 102285b0  open  88% frame: 4-byte align pad; the original passes the empty tag in the first stack slot (its callee's ABI), which cl 17.00.61030 cannot produce while keeping the tag-last callee symbol
 102285e0  open  72% regalloc: the original's arguments sit 4 bytes higher (the whole-program link passes the hidden return pointer on the stack too and the tag in a register); our link inlines the iterator helpers into the loop
+10228700  open  88% regalloc: _Count gets ebx (original esi) because the CSE'd memmove IAT pointer holds esi; this sits in edi (original ebx) and only one local slot is used instead of two
+10228810  open  95% regalloc: _Mylast (ecx) reloaded after the _Xlen call; lea operand order
 10228c90  open  -
 102290c0  open  95%
 10229130  open  91% schedule: loop rotated (the != test duplicated) and the _First copy reloaded after the call; shrinkwrap off fixes only the prologue
@@ -65,6 +67,8 @@
 10238ca0  open  98% regalloc: ebx/esi saved late (shrinkwrap) and loop head duplicated at the else back edge; header source is right (all instructions present)
 10238fd0  open  94%
 10239c40  open  -
+10239db0  open  93%
+10239f80  open  100% regalloc: the empty comparator base's address is kept in ebx across the less call; the original passes it in ecx without preserving it (c2 there knew the callee never reads the address)
 1023a570  open  89% other: _Uninit_move is kept out of line by an explicit noinline specialization, but the original headers had _Container_base0::_Orphan_all out of line (its imported call cannot come from these headers), the dead _Allocate hint is not dropped without whole-program inlining (extra xor edx), and the empty-allocator/null-tag argument slots differ
 1023b860  open  81% regalloc: c2 caches the __imp_?gptr address in ebx, the original keeps _Meta there (same wall as subq_1023b900)
 1023b900  open  89% regalloc: with the streambuf members dllimport c2 keeps

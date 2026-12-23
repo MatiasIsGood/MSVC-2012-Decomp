@@ -122,6 +122,7 @@ p2dpc/subq_10238e00.cpp  ?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$UTCPool
 p2dpc/subq_10238f20.cpp  ?_Disjunction@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  10238f20  frame align on
 p2dpc/subq_10239320.cpp  ?_Do_if@?$_Matcher@PBDDV?$regex_traits@D@std@@PBD@std@@AAE_NPAV_Node_if@2@@Z  10239320  frame align pad
 p2dpc/subq_10239570.cpp  ?_Do_rep@?$_Matcher@PBDDV?$regex_traits@D@std@@PBD@std@@AAE_NPAV_Node_rep@2@_NH@Z  10239570  frame align pad
+p2dpc/subq_10239840.cpp  ?_Getcat@?$collate@D@std@@SIIPAPBVfacet@locale@2@PBV42@@Z  10239840  frame align pad
 p2dpc/subq_102399a0.cpp  ?_Grow@?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAE_NI_N@Z  102399a0  0,1,2,3,4,5,6,7,8; frame align pad
 p2dpc/subq_10239f80.cpp  ?_Lbound@?$_Tree@V?$_Tmap_traits@IJU?$less@I@std@@V?$UTCPoolAllocator@$07U?$pair@IJ@std@@@@$0A@@std@@@std@@IAEPAU?$_Tree_node@U?$pair@$$CBIJ@std@@PAX@2@ABI@Z  10239f80  conv ??R?$less@I@std@@QBE_NABI0@Z dead=0
 p2dpc/subq_1023a5d0.cpp  ?_Reallocate@?$vector@V?$sub_match@PBD@std@@V?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@@std@@IAEXI@Z  1023a5d0  frame align pad
@@ -141,3 +142,4 @@ p2dpc/subq_10239420.cpp  ?_Do_rep0@?$_Matcher@PBDDV?$regex_traits@D@std@@PBD@std
 p2dpc/created3d.cpp  ?create_new_value@InitD3DCompilerHandle@@SIPAUD3DCompilerHandle@@XZ  1023af70  0,1,2,3,4,5,6,7
 p2dpc/newvalue.cpp  ?create_new_value@InitDpcmiHandle@@SIPAUDpcmiHandle@@XZ  1023afe0  0,1,2,3,4
 p2dpc/subq_1023b420.cpp  ?name@locale@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ  1023b420  frame align pad
+p2dpc/subq_1023c4e0.cpp  ?underflow@?$basic_stringbuf@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@MAEHXZ  1023c4e0  recalc t196 on; recalc t177 on
