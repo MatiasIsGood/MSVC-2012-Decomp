@@ -93,6 +93,7 @@ p2dpc/subq_1022a530.cpp  ??1_Sentry_base@?$basic_ostream@DU?$char_traits@D@std@@
 p2dpc/library_regex.cpp  ??1locale@std@@QAE@XZ  1022a560
 p2dpc/library_regex_ob0.cpp  ??4?$_Vb_reference@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QAEAAV01@ABV01@@Z  1022a5c0  ltcg /Ob0
 p2dpc/library_regex.cpp  ??4?$_Vb_reference@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QAEAAV01@_N@Z  1022a5e0
+p2dpc/subq_1022a720.cpp  ??4?$vector@U_Grp_t@?$_Tgt_state_t@PBD@std@@V?$allocator@U_Grp_t@?$_Tgt_state_t@PBD@std@@@3@@std@@QAEAAV01@ABV01@@Z  1022a720  ltcg
 p2dpc/library_regex.cpp  ??8?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QBE_NABV01@@Z  1022a7f0
 p2dpc/library_regex.cpp  ??9?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QBE_NABV01@@Z  1022a810
 p2dpc/subq_1022a830.cpp  ??A?$match_results@PBDV?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@@std@@QBEABV?$sub_match@PBD@1@I@Z  1022a830

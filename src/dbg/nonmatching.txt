@@ -9,6 +9,7 @@
 1018d4a0  open  84% frame: 4 bytes of stack padding; the original keeps the stack 8-aligned before its calls
 101b3070  open  95% other: the comparator temporary is a stack slot here, the original passes `this`
 101bdfb0  open  98% regalloc: _Mylast/_Mysize kept in esi instead of ecx, so the esi save is shrink-wrapped and the in-place _Uninit_copy call needs an extra mov ecx,esi
+101be1b0  open  94% regalloc: _this and the node pointer swap registers (original this=ebx, node=edi; ours this=edi, node=ebx); reg forcing is refused for interference
 101be3a0  open  78% inline: iterator == and _Destroy_if_not_nil inlined; LTCG whole-program choices differ
 101be540  open  87% schedule: the original shares one operator!= test at the loop top and caches _First.current in esi; this build rotates the loop (duplicated test) and saves esi late
 101be5b0  open  95% frame: the original reserves 12 bytes with `sub esp, 0xc`; this instantiation pushes two scratch words instead

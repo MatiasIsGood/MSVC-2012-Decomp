@@ -1,4 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1023ca70  open  98% regalloc: the original keeps `this` in ebx and _Newnode in edi; here they swap (this=edi, _Newnode=ebx). Forcing prio/reg did not reproduce it.
+1023d140  open  89% regalloc: c2 reserves ebx as base pointer here, so _Myhead cannot stay in a callee-saved register as in the original (this build spills this and reuses edi); the iterator operator== is inlined in this best-percentage variant and the frame has a 4-byte pad (frame:align=pad applies, 4 bytes added). Same wall as the sibling 0x1023d080.
 1023d7f0  open  91%
 1023da00  open  type: constructor with inlined STL allocator calls
 1023df40  open  other: pool-allocator range iteration

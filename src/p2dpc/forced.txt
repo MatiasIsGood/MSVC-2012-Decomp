@@ -92,6 +92,8 @@ p2dpc/use.cpp  ?UseArray@DPCCodeEmitter@@KIHPAUtagSYM@@@Z  102372d0  prio _sym$1
 p2dpc/dword.cpp  ?UseDwordType@DPCCodeEmitter@@KIHVTupleType@@@Z  10237930  reg _low$1 ecx; reg _result$1 edx
 p2dpc/analyze.cpp  ?WalkMBAssignSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@0@Z  10237990  0,3,1,2,4,5; frame align on
 p2dpc/passes.cpp  ?WalkSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@PAVTuple@@HH@Z  102379c0  0,1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,14; frame align pad; reg t301 ecx; reg t297 eax; conv ?WalkMBAssignSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@0@Z dead=0
+p2dpc/subq_10238160.cpp  ?_Add_rep@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEXHH_N@Z  10238160  frame align pad
+p2dpc/subq_102384d0.cpp  ?_AtomEscape@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  102384d0  shrinkwrap off
 p2dpc/subq_10238690.cpp  ?_Begin_if@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEPAV_Node_base@2@PAV32@@Z  10238690  spill _this$1
 p2dpc/subq_10238700.cpp  ?_Better_match@?$_Matcher@PBDDV?$regex_traits@D@std@@PBD@std@@AAE_NXZ  10238700  frame align pad
 p2dpc/subq_10238790.cpp  ?_Buy@?$vector@IV?$allocator@_N@std@@@std@@IAE_NI@Z  10238790  0,1,2,3,4,5

@@ -11,6 +11,7 @@ debug/subq_101bfcd0.cpp  ??_Eerror_category@std@@UAEPAXI@Z  101bfcd0
 debug/subq_101bfd40.cpp  ?_Assign_rv@?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$0DA@G@@@std@@QAEX$$QAV12@@Z  101bfd40  ltcg
 debug/subq_101bfde0.cpp  ?_Buynode0@?$_Tree_buy@U?$pair@QAU_iobuf@@V?$basic_stringstream@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$0DA@G@@@std@@@std@@V?$UTCPoolAllocator@$0DA@U?$pair@PAU_iobuf@@V?$basic_stringstream@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$0DA@G@@@std@@@std@@@@@std@@QAEPAU?$_Tree_node@U?$pair@QAU_iobuf@@V?$basic_stringstream@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$0DA@G@@@std@@@std@@PAX@2@XZ  101bfde0  /Zc:wchar_t-
 debug/library_string.cpp  ?_Getstate@?$basic_stringbuf@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$0DA@G@@@std@@AAEHH@Z  101bff80  ltcg /Zc:wchar_t-
+debug/subq_101c0040.cpp  ?_Init@?$basic_stringbuf@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$0DA@G@@@std@@IAEXPBGIH@Z  101c0040  ltcg
 debug/library_string.cpp  ?_Inside@?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAE_NPBG@Z  101c00d0  ltcg /Zc:wchar_t-
 debug/subq_101c0110.cpp  ?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEX_NI@Z  101c0110  ltcg
 debug/assert.cpp  ?assert@@YIXPBGH@Z  101c01d0

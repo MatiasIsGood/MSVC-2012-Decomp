@@ -1,5 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101cda80  open  89% frame: the original has a 4-byte pad slot (push ecx/pop ecx) and calls _Min/_Max, whose COMDATs were folded with the unsigned long tree's in the original link; here they stay the LISTER_BUFFER instantiation (and the arg arrives in eax, one mov more)
+101cdfe0  open  90% regalloc: stack slots and registers differ (this at -8 vs -4, _Where not joined with the dead _Val slot, _Addleft in dl vs al)
 101ce110  open  65% inline: c2 inlines the pair constructors
 101ce2f0  open  73% inline: the original's mix (lower_bound/end/_Key/_Getcomp inlined, ==/less/insert/_Tidy kept as calls) matches no /Ob setting; /Ob0 keeps the calls but misses the inlined ones
 101ce850  open  79% regalloc: the original works through eax and edx alone and reads both list pointers again at each step; this build saves esi and keeps the current node in ecx
