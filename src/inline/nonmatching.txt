@@ -8,6 +8,7 @@
 100b8d10  open  regalloc: whole body present; the build recomputes the src list head where the original keeps it in a spilled slot
 100b99e0  open  87% regalloc: the original keeps the instruction in esi, each leaf in edx and the leaf that
 100ba640  open  97% layout: the profiled cold blocks reorder the flag propagation tail and the frame differs
+100ba7b0  open  91% layout: whole body present; the profile moved the rare blocks away and steers the registers (with the frame aligned and a guessed profile forced, 147 of the 168 blocks have the original's instructions)
 100baf10  open  layout: the original walks the actual arguments and the source list together, with the rare
 100bb0d0  open  regalloc: whole body present; the build holds the walkers in esi/edi in the opposite order
 100bb710  open  layout: the profiled rare blocks are moved to the cold area; the reference walk and kind tests do not match byte-exactly
