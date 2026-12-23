@@ -9,4 +9,4 @@
 101bb100  open  97% regalloc: the original keeps the list node (ecx) and the saved next one (eax) apart; here they share eax, and the block is reloaded into eax at the head of the instruction loop, which swaps two stack slots
 101bb700  open  95% regalloc: the backward walk tests its block at the bottom, where the original jumps to the test at the top; the bit set is coloured before the picked operand and gets its esi; the first return stands at the end, not in the loop
 101bc640  open  94% regalloc: the pseudo gets ebx, where the original has the copy and keeps the pseudo on the stack
-101bc990  open  99% regalloc: sym and the block exchange stack slots; the block is read through ecx and the list of places through eax, not edx; the walk back to the start of a block tests its kind at the bottom
+101bc990  open  100% layout: byte-exact with the block order and three registers forced (reg s1638 dl; reg _p$1#2 edx; reg _t$1#1 ecx; the blocks from 119 on: 119-127,129,130,132,133,134,131,135-157); the order (158 blocks) is longer than the 255 characters c2scope reads

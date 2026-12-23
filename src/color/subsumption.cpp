@@ -367,6 +367,13 @@ static __forceinline void RecalcBlockFlags(tagSYM *sym)
     }
 }
 
+static __forceinline tagBV *NewSet()
+{
+    tagBV *bv = BvAllocPbv(Scratch);
+    bv->pool = Scratch;
+    return bv;
+}
+
 static __forceinline void AbandonRecalc(tagBV *inputs, tagDEFLIST *places)
 {
     if (inputs)
@@ -375,7 +382,7 @@ static __forceinline void AbandonRecalc(tagBV *inputs, tagDEFLIST *places)
         ColFreeDefLists(places);
 }
 
-// @ 0x101bc990 open 99% regalloc: sym and the block exchange stack slots; the block is read through ecx and the list of places through eax, not edx; the walk back to the start of a block tests its kind at the bottom
+// @ 0x101bc990 open 100% layout: byte-exact with the block order and three registers forced (reg s1638 dl; reg _p$1#2 edx; reg _t$1#1 ecx; the blocks from 119 on: 119-127,129,130,132,133,134,131,135-157); the order (158 blocks) is longer than the 255 characters c2scope reads
 void __fastcall TryToRecalc(tagSYM *sym)
 {
     Tuple *def = sym->recalc;
@@ -385,10 +392,8 @@ void __fastcall TryToRecalc(tagSYM *sym)
     for (Tuple *s = def->src; s; s = s->next) {
         if (IsReg(s)) {
             if (s->sym->kind != 0xd) {
-                if (!inputs) {
-                    inputs = BvAllocPbv(Scratch);
-                    inputs->pool = Scratch;
-                }
+                if (!inputs)
+                    inputs = NewSet();
                 SbvSetBit(inputs, RegOf(s)->bit);
                 if (!RegOf(s)->phys)
                     ++count;
@@ -411,12 +416,12 @@ void __fastcall TryToRecalc(tagSYM *sym)
         int live = SbvTestBit(b->liveIn, sym->bit);
         for (Tuple *t = b->first; t != b->last; t = t->next) {
             if (!(t->flags & 1)) {
-                if (t->kind == 0x1b && SbvTestBit(t->split, sym->bit))
+                if (KindOf(t) == 0x1b && SbvTestBit(t->split, sym->bit))
                     available = 0;
                 continue;
             }
             if (RegFindInDstList(sym, t)) {
-                available = live = 1;
+                live = available = 1;
                 continue;
             }
             if (!available) {
@@ -470,7 +475,7 @@ void __fastcall TryToRecalc(tagSYM *sym)
             }
             for (Tuple *s = t->src; s; s = s->next) {
                 if (IsReg(s) && s->reg == sym && (s->operandFlags & LastUse))
-                    available = live = 0;
+                    live = available = 0;
             }
         }
         if (b == sym->last)
@@ -523,7 +528,7 @@ void __fastcall TryToRecalc(tagSYM *sym)
         if (reg->phys)
             SbvSetBit(extend->physIn, reg->phys->bit);
         for (s = extend->first->next->src; s; s = s->next) {
-            if (IsReg(s) && s->reg == reg) {
+            if (IsReg(s) && RegOf(s) == reg) {
                 s->operandFlags |= LastUse;
                 break;
             }
