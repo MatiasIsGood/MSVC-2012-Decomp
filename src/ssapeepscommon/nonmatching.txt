@@ -4,7 +4,6 @@
 10073580  open  other: the search chain and its 100-step bound are profile-laid out; the build's loop exits differ
 10074ed0  open  other: reconstructed body is ~288 bytes shorter than the original; the use loop and cold compare block differ
 100756b0  open  layout: the original splits the opcode range checks and the 0x13b/0xf5 operand comparisons into cold blocks; the build keeps one hot chain
-10076230  open  layout: the profile moved the rewrite block into the cold area; this build also merges the early returns into one epilogue, uses ecx rather than edx as the persistent zero, and reloads the source from t instead of keeping it in edi
 100762b0  open  other: the wide shift tests and the rewrite tail are profile-split; the build does not reproduce the cold block at 0x102cc904
 100763a0  open  other: the operand checks and the unlink/copy/retype rewrite are not reproduced byte for byte
 10077c70  open  other: the address-range and bit-test branches and the MakeEa rewrite are not reproduced
