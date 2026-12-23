@@ -1,111 +1,13 @@
-// build: /O2
+// build: ltcg /O2 /Oy-
 // Value numbering of an assignment: find the hash entry of (ASSIGN, type, destination, source), or make one with a new
 // hash symbol, and record what invalidates it: the symbols' kill lists and the sparse bit vectors built from them.
 #include <intrin.h>
 #pragma intrinsic(_BitScanForward)
 
+#include "valuehash.h"
+
 typedef unsigned __int64 BitWord;
-extern const BitWord BIT_masks[];
 extern const BitWord BIT_clear_masks[];
-enum tagMEMPOOL : int;
-char *getmem(unsigned pool, unsigned bytes);
-struct tagSYM;
-
-// The sparse bit vectors and their free lists, as in src/bitvect/storage.h.
-#pragma pack(push, 4)
-struct tagSBV {
-    unsigned long firstBit;
-    BitWord bits;
-    tagSBV *next;
-};
-#pragma pack(pop)
-
-struct tagBV {
-    union {
-        BitWord *words;
-        tagSBV *head;
-        tagBV *nextFree;
-    };
-    int pool : 8;
-    unsigned bitCount : 24;
-};
-
-struct VectorPools {
-    tagSBV *first[47];
-    tagSBV *last[47];
-    tagBV *vectors[47];
-};
-extern __declspec(thread) VectorPools tls_450;
-
-class TupleType {
-public:
-    unsigned bits;
-    TupleType() {}
-    TupleType(const TupleType &other) : bits(other.bits) {}
-    unsigned Size() const { return bits & 0xfff; }
-    unsigned BaseType() const { return (bits >> 12) & 0x1f; }
-};
-
-// Only the fields and calls used here (include/tuple.h declares Copy with another pool type).
-class Tuple {
-public:
-    void *vtable;
-    Tuple *next;
-    int opcode;
-    unsigned char kind;
-    unsigned char flags;
-    unsigned short field_e;
-    TupleType type;
-    char field_14[8];
-    unsigned operandFlags;
-    int field_20;
-    union { tagSYM *sym; int number; };
-    __int64 value;              // field_28; its high half, field_2c, is an instruction's value symbol
-    Tuple *src;
-    Tuple *dst;
-
-    tagSYM *&ValueSym() { return *((tagSYM **)&value + 1); }
-    static Tuple *Copy(Tuple *t, tagMEMPOOL pool);
-};
-
-struct KillNode {
-    KillNode *next;             // in the list of the symbol written
-    KillNode *nextKiller;       // in the list of the entry it kills
-    tagSYM *sym;                // the entry's symbol
-    tagSYM *owner;
-};
-struct AssignNode {
-    AssignNode *next;
-    tagSYM *sym;
-};
-struct tagHASHENTRY {
-    tagHASHENTRY *next;
-    unsigned long opcode;
-    TupleType type;
-    Tuple *operands;
-    tagSYM *sym;
-};
-struct tagSYM {
-    TupleType type;             // 0x00
-    int field_4;
-    unsigned char kind;         // 0x08: 3, a hash variable
-    char field_9[3];
-    tagSYM *field_c;
-    int field_10[3];
-    tagHASHENTRY *entry;        // 0x1c
-    unsigned long id;           // 0x20
-    unsigned size;              // 0x24
-    int regNumber;              // 0x28
-    int field_2c;
-    unsigned char sizeBits;     // 0x30
-    char field_31[9];
-    unsigned short flags;       // 0x3a
-    KillNode *kills;            // 0x3c: entries that writing this symbol kills
-    KillNode *killedBy;         // 0x40
-    AssignNode *assigns;        // 0x44
-    tagBV *killVector;          // 0x48
-    tagBV *dependents;          // 0x4c
-};
 
 #pragma pack(push, 4)
 struct tagSBVNEXTPOS {
@@ -118,45 +20,26 @@ union ScanWord {
     struct { unsigned long low, high; } halves;
 };
 
-extern __declspec(thread) Tuple *tls_e2b4[0x200];       // the source operands of the key being made
-extern __declspec(thread) tagHASHENTRY *tls_e0f0[];     // the hash buckets
-extern __declspec(thread) int tls_e284;                 // entries made
-extern __declspec(thread) tagBV **tls_e298;             // the kill vector of each symbol, by number
-extern __declspec(thread) tagBV *tls_e2a4;              // everything an indirect store kills
-extern __declspec(thread) tagBV *tls_e2a8;              // all assignment entries
-extern __declspec(thread) tagBV *tls_e2ac;              // those whose source is a hash variable
-extern __declspec(thread) tagBV *tls_e2b0;              // all hash variables
-extern __declspec(thread) int tls_eab8;
-extern __declspec(thread) tagBV *tls_ebfc, *tls_ec00;   // the symbols that make up tls_e2a4
-
-void __cdecl HshMakeSrcList(unsigned count, ...);
-tagHASHENTRY *HshFindEntry(unsigned slot, unsigned long opcode, TupleType type);
-tagSYM *SymAlloc(unsigned char kind);
-void HshUpdateKillVectors(tagSYM *sym);
 tagBV *BvAllocPbv(tagMEMPOOL pool);
 unsigned long SbvNextEx(tagBV *bv, tagSBVNEXTPOS *pos);
-tagSBV *SbvAlloc(tagBV *bv);
-tagSBV *SbvAddNode(tagBV *bv, tagSBV *prev);
-void SbvFreeNode(tagBV *bv, tagSBV *node);
-void SbvSetBit(tagBV *bv, unsigned long bit);
 
 // SbvAlloc as inlined: a refill reserves ten nodes and returns the first.
 __forceinline tagSBV *allocateNode(tagBV *bv)
 {
     int pool = bv->pool;
-    tagSBV *node = tls_450.first[pool];
+    tagSBV *node = State()->pools.first[pool];
     if (node) {
-        tls_450.first[pool] = node->next;
+        State()->pools.first[pool] = node->next;
     } else {
         node = (tagSBV *)getmem(pool, 10 * sizeof(tagSBV));
         tagSBV *item = node + 1;
         tagSBV *end = node + 9;
-        tls_450.first[pool] = item;
+        State()->pools.first[pool] = item;
         while (item < end) {
             item->next = item + 1;
             ++item;
         }
-        tls_450.last[pool] = end;
+        State()->pools.last[pool] = end;
         end->next = 0;
     }
     node->firstBit = 0;
@@ -280,13 +163,13 @@ __forceinline void ClearVector(tagBV *bv)
 {
     if (bv->head) {
         int pool = bv->pool;
-        if (tls_450.first[pool])
-            tls_450.last[pool]->next = bv->head;
+        if (State()->pools.first[pool])
+            State()->pools.last[pool]->next = bv->head;
         else
-            tls_450.first[pool] = bv->head;
+            State()->pools.first[pool] = bv->head;
         for (tagSBV *node = bv->head; node; node = node->next) {
             if (!node->next) {
-                tls_450.last[pool] = node;
+                State()->pools.last[pool] = node;
                 break;
             }
         }
@@ -332,13 +215,13 @@ __forceinline unsigned long ScanNext(tagSBVNEXTPOS *pos)
 // HshRebuildAllAliasIndirKillVector (0x10139940), inlined.
 __forceinline void RebuildIndirKillVector()
 {
-    if (tls_e2a4) {
-        ClearVector(tls_e2a4);
+    if (State()->indirKills) {
+        ClearVector(State()->indirKills);
         tagSBVNEXTPOS pos;
-        for (unsigned long i = SbvNextEx(tls_ebfc, &pos); i != ~0UL; i = ScanNext(&pos))
-            OrVector<true>(tls_e2a4, tls_e298[i]);
-        for (unsigned long j = SbvNextEx(tls_ec00, &pos); j != ~0UL; j = ScanNext(&pos))
-            OrVector<false>(tls_e2a4, tls_e298[j]);
+        for (unsigned long i = SbvNextEx(State()->indirSymbols[0], &pos); i != ~0UL; i = ScanNext(&pos))
+            OrVector<true>(State()->indirKills, State()->killVectors[i]);
+        for (unsigned long j = SbvNextEx(State()->indirSymbols[1], &pos); j != ~0UL; j = ScanNext(&pos))
+            OrVector<false>(State()->indirKills, State()->killVectors[j]);
     }
 }
 
@@ -379,7 +262,7 @@ template <bool First> __forceinline void AddToKillList(tagSYM *sym, tagSYM *kill
             SetBit<false>(bv, sym->id);
     }
     HshUpdateKillVectors(kill);
-    if (!tls_eab8)
+    if (!State()->field_eab0)
         RebuildIndirKillVector();
 }
 
@@ -400,14 +283,14 @@ __forceinline unsigned LeafValue(Tuple *t)
     case 3:
         return t->sym->id;
     case 4:
-        return t->sym->regNumber;
+        return t->sym->offset;
     case 5:
     case 6:
         return t->sym->id;
     case 7:
         return (unsigned char)t->value;
     case 8:
-        return t->number;
+        return (unsigned)t->sym;
     default:
         __assume(0);
     }
@@ -417,8 +300,8 @@ __forceinline unsigned LeafValue(Tuple *t)
 __forceinline unsigned KeySlot(unsigned long opcode, TupleType type)
 {
     unsigned sum = opcode + type.Size();
-    for (int i = 0; tls_e2b4[i]; ++i)
-        sum += LeafValue(tls_e2b4[i]);
+    for (int i = 0; State()->sources[i]; ++i)
+        sum += LeafValue(State()->sources[i]);
     return sum % 101;
 }
 
@@ -453,7 +336,7 @@ __forceinline tagSYM *SourceSym(Tuple *t)
     return 0;
 }
 
-// @ 0x100d8d20 open 83% layout: the original puts its rare blocks out of line by the recorded profile (about 90 more jumps and aligned loops), keeps the leaf-value switch as a jump table with kind 2 tested first, and has an 8-byte aligned frame; which allocator and bit-set calls are inlined is copied from the original
+// @ 0x100d8d20 open 91%
 tagSYM *HshEnterAssign(Tuple *t, unsigned char recordCopy)
 {
     Tuple *target = t->dst;
@@ -471,7 +354,7 @@ tagSYM *HshEnterAssign(Tuple *t, unsigned char recordCopy)
         result->type = type;
         result->size = type.Size();
         result->kind = 3;
-        result->field_c = result;
+        result->base = result;
 
         unsigned char bits = BitCount(type.Size() ? (type.Size() * 2 - 1) >> 1 : 4) + 1;
         if (type.BaseType() == 6 || type.BaseType() == 7) {
@@ -479,26 +362,26 @@ tagSYM *HshEnterAssign(Tuple *t, unsigned char recordCopy)
                 bits = BitCount(4) + 1;
         }
         result->sizeBits = bits;
-        SetBit<false>(tls_e2b0, result->id);
+        SetBit<false>(State()->hashSymbols, result->id);
         entry->sym = result;
         result->entry = entry;
         entry->opcode = 0x510;
         entry->type = type;
 
-        Tuple *operands = KeepOperand(tls_e2b4[0]);
+        Tuple *operands = KeepOperand(State()->sources[0]);
         Tuple *last = operands;
-        for (int i = 1; tls_e2b4[i]; ++i) {
-            Tuple *operand = KeepOperand(tls_e2b4[i]);
+        for (int i = 1; State()->sources[i]; ++i) {
+            Tuple *operand = KeepOperand(State()->sources[i]);
             last->next = operand;
             last = operand;
         }
-        entry->operands = operands;
+        entry->src = operands;
 
-        entry->next = tls_e0f0[slot];
-        tls_e0f0[slot] = entry;
-        ++tls_e284;
-        entry->operands->operandFlags &= ~0x2000;
-        entry->operands->operandFlags &= ~0x100;
+        entry->next = State()->buckets[slot];
+        State()->buckets[slot] = entry;
+        ++State()->entries;
+        entry->src->operandFlags &= ~0x2000;
+        entry->src->operandFlags &= ~0x100;
 
         tagSYM *entrySym = entry->sym;
         tagSYM *sourceSym = SourceSym(source);
@@ -507,9 +390,9 @@ tagSYM *HshEnterAssign(Tuple *t, unsigned char recordCopy)
             AddToKillList<true>(sourceSym, entrySym);
             AddDependent<false>(sourceSym, entrySym);
             if (sourceSym->kind == 3)
-                SbvSetBit(tls_e2ac, entrySym->id);
+                SbvSetBit(State()->hashCopies, entrySym->id);
         }
-        SetBit<false>(tls_e2a8, entrySym->id);
+        SetBit<false>(State()->assignments, entrySym->id);
         AddToKillList<false>(targetSym, entrySym);
         AddDependent<true>(targetSym, entrySym);
         if (recordCopy && sourceSym != targetSym) {
@@ -520,7 +403,7 @@ tagSYM *HshEnterAssign(Tuple *t, unsigned char recordCopy)
         }
         result = entrySym;
     }
-    t->ValueSym() = result;
+    t->valueSym = result;
     if (t->flags & 0x20)
         result->flags |= 0x100;
     return result;

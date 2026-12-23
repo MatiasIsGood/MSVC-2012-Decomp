@@ -7,10 +7,18 @@ class Tuple;
 
 class TupleType {
 public:
-    unsigned bits;                                 // bits 0..11: the size, 12..16: the base type
+    union {
+        unsigned bits;                             // bits 0..11: the size, 12..16: the base type
+        unsigned short size : 12;
+    };
     __forceinline TupleType() {}
     __forceinline TupleType(const TupleType &other) : bits(other.bits) {}
     __forceinline unsigned BaseType() const { return (bits >> 12) & 0x1f; }
+    __forceinline unsigned short Size() const { return size; }
+    static bool EquivType(const TupleType &a, const TupleType &b);
+    int IsCompatibleWith(TupleType other) const;
+    int CanEnreg() const;
+    int GetIndex() const;
 };
 enum tagMEMPOOL { MEMPOOL_0 = 0 };
 
@@ -35,7 +43,13 @@ public:
     tagSYM *sym;                                   // 0x24
     union {
         __int64 value;                             // 0x28
-        struct { int offset; int field_2c; };
+        struct {
+            int offset;
+            union {
+                int field_2c;
+                tagSYM *valueSym;                  // 0x2c: of an instruction: the hash symbol of its value
+            };
+        };
     };
     Tuple *src;                                    // 0x30
     Tuple *dst;                                    // 0x34
@@ -69,6 +83,8 @@ public:
     static Tuple *ReplaceAndUnlinkSrc(Tuple *t, Tuple *old, Tuple *leaf);
     static Tuple *UnlinkSrc(Tuple *t, Tuple *src);
     static void ReplaceMemRefReg(Tuple *t, Tuple *from, Tuple *to);
+    static int CmpLeafs(Tuple *a, Tuple *b);
+    static unsigned char IsOpcodeCommutative(unsigned long opcode);
     static __int64 FixIval(__int64 value, TupleType type);
 };
 #pragma pack(pop)
@@ -78,8 +94,24 @@ public:
     __forceinline SymTuple() : Tuple(2) {}
 };
 
+// Writing `owner` makes the value of the hash entry whose symbol is `sym` stale.
+struct KillNode {
+    KillNode *next;                                // in the list of the symbol written
+    KillNode *nextKiller;                          // 0x4: in the list of the entry's symbol
+    tagSYM *sym;                                   // 0x8
+    tagSYM *owner;                                 // 0xc
+};
+struct AssignNode {
+    AssignNode *next;
+    tagSYM *sym;                                   // 0x4
+};
+struct tagBV;
+
 struct tagSYM {
-    char field_0[0xa];
+    TupleType type;                                // 0x0
+    int field_4;
+    unsigned char kind;                            // 0x8: 3 a hash symbol
+    unsigned char field_9;
     unsigned char field_a;
     unsigned char field_b;
     tagSYM *base;                                  // 0xc: the symbol this one is a piece of
@@ -89,8 +121,17 @@ struct tagSYM {
     unsigned id;                                   // 0x20
     int size;                                      // 0x24
     int offset;                                    // 0x28
-    char field_2c[8];
+    int field_2c;
+    unsigned char sizeBits;                        // 0x30
+    char field_31[3];
     tagSYM *nextAddress;                           // 0x34
+    char field_38[2];
+    unsigned short flags;                          // 0x3a
+    KillNode *kills;                               // 0x3c: the entries that writing this symbol kills
+    KillNode *killedBy;                            // 0x40
+    AssignNode *assigns;                           // 0x44
+    tagBV *killVector;                             // 0x48
+    tagBV *dependents;                             // 0x4c: the entries that read this symbol
 };
 
 struct tagHASHENTRY {
@@ -103,13 +144,21 @@ struct tagHASHENTRY {
 
 #pragma pack(push, 4)
 struct tagSBV {
-    unsigned firstBit;
+    unsigned long firstBit;
     unsigned __int64 bits;                         // 0x4
     tagSBV *next;                                  // 0xc
 };
 #pragma pack(pop)
 struct tagBV {
     tagSBV *head;
+    int pool : 8;                                  // 0x4
+    unsigned bitCount : 24;
+};
+// The free nodes and vectors of each memory pool.
+struct VectorPools {
+    tagSBV *first[47];
+    tagSBV *last[47];
+    tagBV *vectors[47];
 };
 struct IndirMap {
     void AddIndir(Tuple *t);
@@ -117,7 +166,9 @@ struct IndirMap {
 
 // The compiler's per-thread state, as far as it is read here.
 struct HashState {
-    char field_0[0x7a4];
+    char field_0[0x448];
+    VectorPools pools;                             // 0x448
+    char field_67c[0x7a4 - 0x67c];
     Tuple *freeSymTuples;                          // 0x7a4
     char field_7a8[0xdca8 - 0x7a8];
     int line;                                      // 0xdca8: in the file
@@ -128,13 +179,23 @@ struct HashState {
     int entries;                                   // 0xe27c
     int addresses;                                 // 0xe280: how many are on the next list
     tagSYM *firstAddress;                          // 0xe284: the hash symbols of addresses
-    char field_e288[0xe2a8 - 0xe288];
+    char field_e288[8];
+    tagBV **killVectors;                           // 0xe290: the kill vector of each symbol, by number
+    char field_e294[8];
+    tagBV *indirKills;                             // 0xe29c: everything a store through a pointer kills
+    tagBV *assignments;                            // 0xe2a0: the symbols of all assignments
+    tagBV *hashCopies;                             // 0xe2a4: those that copy a hash symbol
     tagBV *hashSymbols;                            // 0xe2a8
     Tuple *sources[0x200];                         // 0xe2ac: the source operands of the key being made
-    char field_eaac[8];
+    char field_eaac[4];
+    int field_eab0;                                // 0xeab0: when set, indirKills is not kept up to date
     tagBV *usedTwice;                              // 0xeab4
     tagBV *converted;                              // 0xeab8: symbols that were a temporary with one use
     IndirMap *indirMap;                            // 0xeabc
+    char field_eac0[0xebf4 - 0xeac0];
+    tagBV *indirSymbols[2];                        // 0xebf4: the symbols that make up indirKills
+    char field_ebfc[0x123ec - 0xebfc];
+    int strictTypes;                               // 0x123ec: integers and pointers of one size keep apart
 };
 // The thread's block, which the state starts 8 bytes into.
 __declspec(thread) struct {
@@ -177,6 +238,8 @@ __forceinline void *__cdecl operator new(unsigned, void *p) { return p; }
 void __declspec(noreturn) assert(const unsigned short *text, int line);
 char *getmem(unsigned pool, unsigned size);
 tagSBV *SbvAlloc(tagBV *bv);
+tagSBV *SbvAddNode(tagBV *bv, tagSBV *prev);
+void SbvFreeNode(tagBV *bv, tagSBV *node);
 void SbvSetBit(tagBV *bv, unsigned long bit);
 unsigned char SbvTestAndSetBit(tagBV *bv, unsigned long bit);
 Tuple *HshOperand(Tuple *t);
@@ -195,6 +258,8 @@ void HshFixDst(tagFUNC *func, Tuple *leaf, Tuple *t);
 void HshCompareAssertion(Tuple *t);
 void HshMarkAsConvertedFromSDSU(Tuple *t);
 void HshBuildKillLists();
+tagSYM *SymAlloc(unsigned char kind);
+void HshUpdateKillVectors(tagSYM *sym);
 tagSYM *SymMakeHashVar(TupleType type);
 tagSYM *SymMakeEquiv(tagSYM *sym, TupleType type, unsigned long size, long offset);
 void SymFree(tagSYM *sym);
