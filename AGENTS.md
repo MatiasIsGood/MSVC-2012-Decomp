@@ -24,6 +24,8 @@ See *Start* in [`README.md`](README.md). `python3 tools/setup.py --check` says w
    improved: overwrite the old attempt in place — your marker and body replace its marker and body, in the same
    file. One function, one marker: two files may never mark the same function, not even while the pull request is
    open. If main gained an attempt for it while your pull request was open, delete the old one when you rebase.
+   If the last PR merge was over an hour ago, i.e., PRs are not actively being merged, only add work to your
+   latest open PR rather than opening new PRs.
 4. **Write.** Files go to `src/<object file>/<topic>.cpp`. Above each function stands its marker:
    `// @ 0x100c6910 open`. Declare the function exactly as its public name says (`python3 tools/task.py` prints the
    mangled name; `work/vc11/bin/undname.exe` under wine reads it out). Free functions are `__fastcall` by default.
