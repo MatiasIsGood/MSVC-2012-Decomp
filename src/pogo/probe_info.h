@@ -71,6 +71,7 @@ public:
     static Tuple *FindNextLabelOrInstr(Tuple *t);
     static Tuple *FindPrev(Tuple *t, unsigned char kind);
     static Tuple *FindPrevLabelOrInstr(Tuple *t);
+    static int HasBranchLabel(Tuple *t);
     static tagREGION *GetRegion(Tuple *t);
     static void InsertAfter(Tuple *where, Tuple *t);
     static void InsertBefore(Tuple *where, Tuple *t);
@@ -107,7 +108,15 @@ enum _pogo_probe_type {
 enum POGOBRANCHTYPE { PBT_LAST_REAL = 2, PBT_INTRINSIC = 3, PBT_VALUE = 4 };
 enum POGOBRANCHSTATUS { PBS_NONE = 0, PBS_INVERTED = 1, PBS_ALWAYS = 2, PBS_NEVER = 3 };
 enum POGOCALLPROBETYPES { PCP_BEFORE = 0, PCP_AFTER = 1 };
-enum POGOARCPROBE_ENUM { PAP_NONE = 0, PAP_BRANCH = 2 };
+enum POGOARCPROBE_ENUM {                                // what an arc needs; more than PAP_COUNTED: a counter
+    PAP_IGNORED = -1,
+    PAP_NONE = 0,               // in the spanning tree: its count follows from the others
+    PAP_COUNTED = 1,
+    PAP_BRANCH = 2,
+    PAP_TREE = 3,               // more than this: may still join the tree
+    PAP_USUAL = 4,
+    PAP_UNLIKELY = 5            // joins the tree last
+};
 
 struct tagPROBEINFO;
 
@@ -126,12 +135,18 @@ struct BranchProbe {
     POGOBRANCHTYPE type;                                // 0x10
     unsigned char site;                                 // 0x14  added twice to the id for the counter number
     unsigned char condition;                            // 0x15  the condition code the branch had
-    unsigned short bits_0 : 4;                          // 0x16
+    unsigned short takenKnown : 1;                      // 0x16  no counter is needed on that arc
+    unsigned short notTakenKnown : 1;
+    unsigned short takenUnlikely : 1;                   //       a counter costs least there
+    unsigned short notTakenUnlikely : 1;
     unsigned short hasCounts : 1;
     unsigned short wasSplit : 1;
     unsigned short bits_6 : 1;
     unsigned short isLoopBranch : 1;
-    unsigned short bits_8 : 8;
+    unsigned short bits_8 : 1;
+    unsigned short takenProbed : 1;                     //       the arc has its counter already
+    unsigned short notTakenProbed : 1;
+    unsigned short bits_11 : 5;
     int field_18[2];
     __int64 taken;                                      // 0x20
     union { __int64 notTaken; Tuple *probe; };          // 0x28  while instrumenting: the probe of the branch
@@ -275,12 +290,19 @@ struct tagFUNC {
     int field_4c[0x26];
     unsigned flags;                                     // 0xe4
 };
+struct LoopExit {
+    int field_0;
+    LoopExit *next;                                     // 0x4
+};
 struct tagLOOP {
     tagLOOP *next;                                      // 0x0
     tagLOOP *inner;                                     // 0x4
-    int field_8[3];
+    tagLOOP *parent;                                    // 0x8
+    int field_c[2];
     tagBLOCK *header;                                   // 0x14
     tagBLOCK *latch;                                    // 0x18
+    int field_1c[2];
+    struct LoopExit *exits;                             // 0x24
 };
 
 // The profile data of the function being compiled.
@@ -296,6 +318,8 @@ struct tagPOGOCALLSITE {
 struct tagPOGOBRANCHINFO {
     int field_0[3];
     POGOBRANCHSTATUS status;                            // 0xc
+    int field_10;
+    int hasLoopProbe;                                   // 0x14
 };
 struct tagPGDBRANCHRECORD {
     unsigned short id;
@@ -334,6 +358,8 @@ static __forceinline PogoState *State()
 }
 extern __declspec(thread) unsigned tls_dcb0;            // line of the tuple at work, counted from the file's start
 extern __declspec(thread) int tls_dcbc;                 // the same line, counted from the function's
+extern __declspec(thread) unsigned tls_dc48;           // arcs in the function
+extern __declspec(thread) unsigned tls_dc50;           // blocks in the function
 extern __declspec(thread) int tls_dcf4;
 extern __declspec(thread) int tls_1073c;                // the same mode, read directly
 extern __declspec(thread) int tls_10744;
@@ -347,6 +373,7 @@ extern __declspec(thread) tagPOGOCALLSITE *tls_107c0;
 extern __declspec(thread) int tls_107c4;
 extern __declspec(thread) int tls_107d0;
 extern __declspec(thread) int tls_107d4;                // probes are being removed
+extern __declspec(thread) int tls_107d8;                // branches were split after their probes were bound
 extern __declspec(thread) int tls_107e0;
 extern __declspec(thread) int tls_107e4;                // number of the last pair of scale probes
 extern __declspec(thread) unsigned long tls_10804;      // first line of the function
@@ -440,6 +467,19 @@ void __fastcall RgnSetRegionBlock(tagBLOCK *, tagREGION *);
 int __fastcall PogoCallNeedsProbes(Tuple *);
 __int64 __fastcall PogoIntrinBranchFromCount(Tuple *, Tuple *, __int64);
 __int64 __fastcall PogoNonReturnCount(Tuple *, Tuple *);
+Tuple *__fastcall FgGetLastTuple(tagBLOCK *);
+int __fastcall FgNumberArcs(tagFUNC *);
+void __fastcall FgTakenNotTaken(tagBLOCK *, tagARC **taken, tagARC **notTaken);
+void __fastcall FgWeightGraph(tagFUNC *, tagARC **, int);
+void __fastcall LgBuildLoopGraphMinimal(tagFUNC *, LG_OPTIONS);
+int __fastcall LgIsParentLoop(tagLOOP *, tagLOOP *parent);
+void __fastcall freemem(tagMEMPOOL);
+void __fastcall PogoBindCallProbe(tagBLOCK *, Tuple *);
+void __fastcall PogoBindLateBranchProbes(tagFUNC *);
+void __fastcall PogoComputeArcProbeTypes(tagFUNC *, POGOARCPROBE_ENUM *);
+void __fastcall PogoHandleTrivialCycle(tagARC *, POGOARCPROBE_ENUM *);
+void __fastcall PogoProbeArc(tagFUNC *, tagBLOCK *, Tuple *, POGOARCTYPES);
+void __fastcall PogoQuickSortArcs(tagARC ***, unsigned **, long, long);
 void __fastcall PogoProbeCall(tagBLOCK *, Tuple *);
 void __fastcall PogoProbeEntry(tagFUNC *);
 void __fastcall PogoProbeExcept(tagFUNC *, tagBLOCK *, Tuple *);

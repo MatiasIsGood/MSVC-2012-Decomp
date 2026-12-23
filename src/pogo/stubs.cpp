@@ -39,12 +39,6 @@ void PogoProbeEntry(tagFUNC *) {}
 // @ 0x10206760 open other: needs tagPROBEINFO of an intrinsic function; not reconstructed
 Tuple *PogoProbeIntrinsicFuncPre(Tuple *, tagPROBEINFO **) { return 0; }
 
-// @ 0x10206d30 open other: quicksorts arcs by count; not reconstructed
-void PogoQuickSortArcs(tagARC ***, unsigned **, long, long) {}
-
-// @ 0x10206e00 open other: the bucket sort and comparison order of the original are not reproduced
-void PogoQuickSortArcsRec(long, long) {}
-
 // @ 0x102075c0 open other: needs tagCALLGRAPHNODE fields and symbol flags; not reconstructed
 int PogoShouldSpeculativeInline(tagCALLGRAPHNODE *, __int64, tagSYMBOL *) { return 0; }
 
