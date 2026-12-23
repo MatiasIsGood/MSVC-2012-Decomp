@@ -92,7 +92,7 @@ void __fastcall PogoEngageProbabilityMode(tagFUNC *func, int on)
         FgNumberBlocksHelper(func->graph, func->symbol, 1);
 }
 
-// @ 0x10204260 open 98% regalloc: the temporaries of the probe fields are in edx, ours in ecx
+// @ 0x10204260 forced conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; conv ?PogoMdLowerPathProbe@@YIXPAUtagFUNC@@PAVTuple@@@Z dead=0; reg t218 edx; reg t221 edx; reg t222 edx; reg t213 eax; reg t220 esi
 void __fastcall PogoGenerateThunk(tagFUNC *func)
 {
     tagSYMBOL *target = func->symbol->thunkTarget;
@@ -156,7 +156,7 @@ int __fastcall PogoInsertCallProbe(Tuple *where, Tuple *call, POGOCALLPROBETYPES
     return 0;
 }
 
-// @ 0x10204d30 open 77% schedule: the original mixes the three stores of 1 with the pushes
+// @ 0x10204d30 forced conv ?PogoFgCheckZeroTripTestsAndCalls@@YIHPAUtagFUNC@@H@Z dead=1; shrinkwrap off; order 0 10 < 3 < 11 < 4
 void __fastcall PogoLoopRecogDone(tagFUNC *func)
 {
     tls_10778 = 1;
@@ -254,7 +254,8 @@ void __fastcall PogoRemoveProbes(tagFUNC *func)
 }
 
 // A probe that several counters share goes away: none of its uses may name it any more.
-// @ 0x10207d20 open 83% schedule: the original loads the assignment before the jump that leaves, ours after it
+// @ 0x10207d20 exact
+// The __assume keeps the assignment a value of its own, read before the test of the mode as in the original.
 void __fastcall PogoTupRemoveProbe(Tuple *t)
 {
     if (tls_107d4)
@@ -263,14 +264,15 @@ void __fastcall PogoTupRemoveProbe(Tuple *t)
     if (probe->kind != PROBE_MULTI)
         return;
     ProbeAssignment *assignment = probe->placed.assignment;
+    __assume(assignment != 0);
     if (tls_1073c != 1)
         return;
     ProbeUse *use = assignment->uses;
-    while (use) {
+    for (;;) {
         while (use && use->probe != t)
             use = use->next;
         if (!use)
-            break;
+            return;
         use->probe = 0;
     }
 }

@@ -25,7 +25,7 @@ void __fastcall PogoReadPBI()
     } while (record);
 }
 
-// @ 0x10206f70 open 83% layout: the call of fatal stands before the block it guards in the original, ours puts it last
+// @ 0x10206f70 forced 0,1,2,4,3,5,6,7,8,9,10,11; shrinkwrap off
 int __fastcall PogoReadSimpleProbes()
 {
     int found = 0;
@@ -147,7 +147,7 @@ void __fastcall PogoDuplicateCallIntrin(Tuple *from, Tuple *to, int noCounts)
     unsigned id = old->id;
     ProbeOf(to) = 0;
     tagPROBEINFO *copy = PogoSetCallIntrInfo(to, id);
-    copy->call.field_10 = old->call.field_10;
+    copy->call.callSiteId = old->call.callSiteId;
     copy->call.flag_4 = old->call.flag_4;
     if (tls_1073c == 1) {
         unsigned char kind = from->kind;
@@ -195,31 +195,51 @@ void __fastcall PogoCheckBranches(tagFUNC *func)
     }
 }
 
+static __forceinline unsigned CounterOf(tagPROBEINFO *probe) { return probe->id + probe->branch.site * 2; }
+
+// The compiler's thread-local state from its start: the function below keeps the address of all of it.
+struct ThreadBlock {
+    char field_0[0x1073c];
+    int mode;                                           // 0x1073c  1: instrument, 2: optimise with a profile
+    int field_10740;
+    int field_10744;
+    char field_10748[0x107c0 - 0x10748];
+    tagPOGOCALLSITE *callsite;                          // 0x107c0
+};
+extern __declspec(thread) ThreadBlock tls_0;
+static __forceinline ThreadBlock *Block()
+{
+    ThreadBlock *block = &tls_0;
+    __assume(block != 0);
+    return block;
+}
+
 // The branch `t` becomes a jump, or goes away when `taken` is 0: keeps what the profile says about it.
-// @ 0x10207720 open 88% other: the original reads the mode in place three times, ours keeps it in a register
+// @ 0x10207720 forced conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; prio _t$1 first; reg _t$1 edi; reg _probe$1 ebx
 void __fastcall PogoTupCondToUncondBranch(Tuple *t, int taken)
 {
     tagPROBEINFO *probe = ProbeOf(t);
     if (probe->branch.type <= PBT_LAST_REAL) {
-        tls_107c0 = probe->callsite;
+        Block()->callsite = probe->callsite;
         tagPOGOBRANCHINFO *info = PogoLookupBranchInfo(probe);
         if (info) {
             int inverted = info->status == PBS_INVERTED;
             if (inverted ^ PogoBranchInverted(t))
                 taken = !taken;
         }
-        if (tls_1073c == 1) {
+        if (Block()->mode == 1) {
             PogoSetBranchStatusDammit(probe, taken ? PBS_ALWAYS : PBS_NEVER);
-        } else if (tls_1073c == 2 && !tls_10744) {
+        } else if (Block()->mode == 2 && !Block()->field_10744) {
             __int64 count;
-            if (PogoGetProfileCount(probe->id + probe->branch.site * 2 + !taken, &count)) {
+            int arc = !taken;
+            if (PogoGetProfileCount(CounterOf(probe) + arc, &count)) {
                 Tuple *p = Tuple::MakeProbeWithInfo(PogoAllocProbeInfoFromPool(PROBE_COUNT, 0));
                 ProbeOf(p)->placed.count = count;
                 Tuple::InsertBefore(t, p);
             }
         }
         PogoRemoveLoopBranchReferences(t);
-        if (tls_1073c == 1 && probe->branch.probe)
+        if (Block()->mode == 1 && probe->branch.probe)
             Tuple::Remove(probe->branch.probe, 0);
     }
     ProbeOf(t) = 0;

@@ -53,7 +53,7 @@ static __forceinline __int64 CountInto(Tuple *&t, Tuple *start, __int64 &whole)
 }
 
 // The tuples of the expansion are those between `start` and the marker info->call.end.
-// @ 0x10206380 open 98% regalloc: with the prologue, two spill stores and the unset argument of Remove forced, only next differs: ours has it in edx, not ecx, after FgSplitBlock
+// @ 0x10206380 forced frame align pad; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; order 4 3 < 2; reg _block$1#1 ecx
 void __fastcall PogoProbeIntrinsicFunc(Tuple *start, tagPROBEINFO *info, int)
 {
     if (!start)
@@ -80,7 +80,7 @@ void __fastcall PogoProbeIntrinsicFunc(Tuple *start, tagPROBEINFO *info, int)
         if (t->kind == KIND_BRANCH) {
             State()->graphChanged = 1;
             block = FgSplitBlock(State()->func, block, next);
-            if (next->kind == KIND_LABEL)
+            if (KindOf(next) == KIND_LABEL)
                 next->field_28 = 0;
             if (t->kind == KIND_BRANCH && IsRealBranch(t)) {
                 tagPROBEINFO *probe = PogoSetBranchInfo(t, PBT_INTRINSIC, id);
