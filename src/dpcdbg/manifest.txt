@@ -19,6 +19,7 @@ dpcdbg/addsymtagmapping_1023deb0.cpp  ?AddSymTagMapping@CDPCDbgInfoGenerator@Deb
 dpcdbg/memory_stream.cpp  ?Clone@CMemoryIStream@@UAGJPAPAUIStream@@@Z  1023df20  /O2
 dpcdbg/memory_stream.cpp  ?Commit@CMemoryIStream@@UAGJK@Z  1023e140  /O2
 dpcdbg/code_loc.cpp  ?Compare@HLSLCodeLoc@@SIHABU1@0@Z  1023e150
+dpcdbg/dumptofile.cpp  ?DumpToFile@CMemoryIStream@@QAEXPBG@Z  1023e5d0  /Zc:wchar_t-
 dpcdbg/info_generator.cpp  ?EmitDebugInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@QAEXXZ  1023e670
 dpcdbg/findgroupsharedsym_1023e700.cpp  ?FindGroupSharedSym@GroupSharedSymMap@@QAEPAUtagSYM@@PAE@Z  1023e700
 dpcdbg/debug.cpp  ?GenerateGroupSharedLocalSym@CDPCDbgInfoGenerator@DebugInfoClasses@@IAEXKUCV_LVARFLAGS@@GGPBD@Z  1023ecf0  /Zc:wchar_t- /GS /Oi
