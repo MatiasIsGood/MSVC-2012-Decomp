@@ -21,11 +21,13 @@ p2dpc/memory.cpp  ??$GenMemoryOp@$04@DPCCodeEmitter@@IAEXIABUptrInfo@@PAVTuple@@
 p2dpc/noop0.cpp  ??$GenNoOp@$03@DPCCodeEmitter@@IAEHIABUptrInfo@@PAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227d80
 p2dpc/sizecheck.cpp  ??$GenSizeCheck@$03@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  102281b0  ltcg
 p2dpc/library_map_ltcg.cpp  ??$_Buynode@U?$pair@IUptrInfo@@@std@@@?$_Tree_buy@U?$pair@$$CBIUptrInfo@@@std@@V?$UTCPoolAllocator@$0A@U?$pair@IUptrInfo@@@std@@@@@std@@QAEPAU?$_Tree_node@U?$pair@$$CBIUptrInfo@@@std@@PAX@1@$$QAU?$pair@IUptrInfo@@@1@@Z  10228330  ltcg
+p2dpc/subq_10228420.cpp  ??$_Cmp_chrange@PBDPBDU?$_Cmp_icase@V?$regex_traits@D@std@@@std@@@std@@YIPBDPBD000U?$_Cmp_icase@V?$regex_traits@D@std@@@0@_N@Z  10228420
 p2dpc/library_regex.cpp  ??$_Fill_n@PAIII@std@@YIPAIPAIIABI@Z  10228690
 p2dpc/library_vector_extra.cpp  ??$_Find@PBDD@std@@YIPBDPBD0ABD@Z  102286b0
 p2dpc/assigntag.cpp  ??$_Fn@V?$UTCPoolAllocator@$0A@U?$_Tree_node@U?$pair@$$CBIUptrInfo@@@std@@PAX@std@@@@U?$pair@$$CBIUptrInfo@@@std@@U?$pair@IUptrInfo@@@3@@_Alloc_construct@std@@SIXU_Wrap_int@1@AAV?$UTCPoolAllocator@$0A@U?$_Tree_node@U?$pair@$$CBIUptrInfo@@@std@@PAX@std@@@@PAU?$pair@$$CBIUptrInfo@@@1@$$QAU?$pair@IUptrInfo@@@1@@Z  102286d0  /GS
 p2dpc/library_regex.cpp  ??$_Insert@PBD@?$_Buf@D@std@@QAEXPBD0@Z  102287e0
 p2dpc/assigntag.cpp  ??$_Insert_at@AAU?$pair@$$CBIUptrInfo@@@std@@PAU?$_Tree_node@U?$pair@$$CBIUptrInfo@@@std@@PAX@2@@?$_Tree@V?$_Tmap_traits@IUptrInfo@@U?$less@I@std@@V?$UTCPoolAllocator@$0A@U?$pair@IUptrInfo@@@std@@@@$0A@@std@@@std@@IAE?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIUptrInfo@@@std@@@std@@@std@@@1@_NPAU?$_Tree_node@U?$pair@$$CBIUptrInfo@@@std@@PAX@1@AAU?$pair@$$CBIUptrInfo@@@1@1@Z  10228900  /GS
+p2dpc/subq_10228e00.cpp  ??$_Move@PAV?$sub_match@PBD@std@@PAV12@@std@@YIPAV?$sub_match@PBD@0@PAV10@00U_Nonscalar_ptr_iterator_tag@0@@Z  10228e00
 p2dpc/library_regex.cpp  ??$_Rotate@PADHD@std@@YIXPAD00PAH0@Z  10228f50
 p2dpc/library_regex.cpp  ??$_Same@PBDPBDU?$_Cmp_icase@V?$_Regex_traits@D@std@@@std@@@std@@YI_NPBD000U?$_Cmp_icase@V?$_Regex_traits@D@std@@@0@@Z  10229020
 p2dpc/library_vector_extra.cpp  ??$_Uninit_def_fill_n@PAV?$sub_match@PBD@std@@IV?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@V12@@std@@YIXPAV?$sub_match@PBD@0@IAAU?$_Wrap_alloc@V?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@@0@0U_Nonscalar_ptr_iterator_tag@0@@Z  10229190
@@ -43,6 +45,7 @@ p2dpc/library_vector.cpp  ??0?$_Vb_val@V?$allocator@_N@std@@@std@@QAE@ABV01@@Z  
 p2dpc/getcstring.cpp  ??0?$basic_string@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@QAE@$$QAV01@@Z  10229a00  /GS /EHs-c-
 p2dpc/callsite.cpp  ??0?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAE@$$QAV01@@Z  10229b20  /GS /Zc:wchar_t- /EHs-c-
 p2dpc/callsite.cpp  ??0?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAE@XZ  10229b80  /GS /Zc:wchar_t- /EHs-c-
+p2dpc/subq_10229d00.cpp  ??0?$match_results@PBDV?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@@std@@QAE@XZ  10229d00
 p2dpc/library_vector_ltcg.cpp  ??0?$vector@IV?$allocator@_N@std@@@std@@QAE@ABV01@@Z  10229d30  ltcg
 p2dpc/library_regex.cpp  ??0?$vector@IV?$allocator@_N@std@@@std@@QAE@IABIABV?$allocator@_N@1@@Z  10229d70
 p2dpc/points_to_s015.cpp  ??0AddrOf@PointsToAnalysis@@QAE@XZ  10229e20  ltcg /O2
@@ -59,6 +62,7 @@ p2dpc/library_regex.cpp  ??0_Node_if@std@@QAE@PAV_Node_base@1@@Z  1022a220
 p2dpc/library_regex.cpp  ??0_Node_rep@std@@QAE@_NHHPAV_Node_end_rep@1@H@Z  1022a250
 p2dpc/library_regex.cpp  ??0_Root_node@std@@QAE@XZ  1022a2a0
 p2dpc/library_regex.cpp  ??0locale@std@@QAE@ABV01@@Z  1022a310
+p2dpc/subq_1022a3d0.cpp  ??1?$_Node_class@DV?$regex_traits@D@std@@@std@@UAE@XZ  1022a3d0  ltcg
 p2dpc/library_regex_ob0.cpp  ??1?$collate@D@std@@MAE@XZ  1022a4c0  ltcg /Ob0
 p2dpc/library_regex.cpp  ??1_Node_assert@std@@UAE@XZ  1022a4e0
 p2dpc/library_regex.cpp  ??1_Node_if@std@@UAE@XZ  1022a500
@@ -150,6 +154,7 @@ p2dpc/library_regex_ltcg.cpp  ?_Do_digits@?$_Parser@PBDDV?$regex_traits@D@std@@@
 p2dpc/library_regex.cpp  ?_Do_ffn@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_ND@Z  102392a0
 p2dpc/library_regex.cpp  ?_Do_ffnx@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_ND@Z  10239300
 p2dpc/library_regex.cpp  ?_Do_noncapture_group@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  102393f0
+p2dpc/subq_10239700.cpp  ?_Else_if@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEXPAV_Node_base@2@0@Z  10239700
 p2dpc/library_regex.cpp  ?_Expand@?$_Buf@D@std@@AAEXH@Z  102397c0
 p2dpc/library_regex.cpp  ?_Expect@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXW4_Meta_type@2@W4error_type@regex_constants@2@@Z  102397f0
 p2dpc/library_regex.cpp  ?_Getfacet@locale@std@@QBEPBVfacet@12@I@Z  10239950
