@@ -78,7 +78,7 @@ static __forceinline bool IsCandidateOperand(Tuple *op, tagSYM *sym)
     return opSym == sym || (KindOf(op) == 1 && op->reg && op->reg->kind == 2 && opSym->parent == sym);
 }
 
-// @ 0x100ce260 forced 0,15,23,16,17,24,25,33,34,35,37,39,40,26,27,28,29,30,31,32,22,38/1,2,3,5,6,7,8,9,10,11,4,12,13,14,18,19,20,21,36; conv dead=1
+// @ 0x100ce260 forced 0,15,23,16,17,24,25,33,34,35,37,39,40,26,27,28,29,30,31,32,22,38/1,2,3,5,6,7,8,9,10,11,4,12,13,14,18,19,20,21,36; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1
 void __fastcall UndoRegCandidate(tagFUNC *func, tagSYM *sym, Tuple *limit)
 {
     tagGRINFO *info = sym->regInfo;
