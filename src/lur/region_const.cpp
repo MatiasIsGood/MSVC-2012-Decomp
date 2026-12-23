@@ -54,48 +54,67 @@ public:
 };
 extern AccessControlled<int, ValidateNoWorkerWrite> NoCodeGenPass;
 
-extern __declspec(thread) unsigned char tls_f5ae;       // variables whose address is taken do not change
+struct ThreadState {
+    unsigned char field_0[0xf5a6];
+    unsigned char field_f5a6;       // 0xf5a6: variables whose address is taken do not change
+};
+extern __declspec(thread) ThreadState tls_8;
 
 int LurStillInLoop(tagLOOP *loop, Tuple *t);
 int ItfPartialInterf(Tuple *a, Tuple *b);
 
+// volatile: the original reads the storage class again for every comparison.
 static __forceinline int IsRegisterSymbol(tagSYM *sym)
 {
+    volatile unsigned char *storage = &sym->storage;
     if (sym->base->field_10)
         return 0;
-    if (sym->storage == 4 || sym->storage == 5 || sym->storage == 3 || sym->storage == 6)
+    if (*storage == 4 || *storage == 5 || *storage == 3 || *storage == 6)
         return !(sym->field_9 & 2) || !(sym->field_a & 0x80);
     return 0;
 }
 
-static __forceinline int IsRegisterLeaf(Tuple *t)
+static __forceinline int IsRegisterLeaf(Tuple *t, unsigned char kind)
 {
     if (NoCodeGenPass.value)
-        return t->kind == 1 || (t->kind == 2 && (t->sym->field_44 & 4));
-    return t->kind == 1 || (t->kind == 2 && IsRegisterSymbol(t->sym));
+        return kind == 1 || (kind == 2 && (t->sym->field_44 & 4));
+    return kind == 1 || (kind == 2 && IsRegisterSymbol(t->sym));
 }
 
-// @ 0x1008a220 open 79%
+static __forceinline int KindIn(unsigned char kind, int set)
+{
+    __assume(kind <= 0x1f);
+    int mask = 1 << kind;
+    mask &= set;
+    __assume(mask >= 0);
+    return mask;
+}
+
+// @ 0x1008a220 forced 0,1,6,7,8,9,13,15,16,17,42,43,11,12,18,19,22,23,24,26,27,28,29,10,20,21,25,30,31,34,35,36,37,38,32,33,39,40,41,14/2,3,4,5; cse L13#1 off; cse L13#2 off; cse L13#3 off; cse L13#4 off
 int LurTupIsRegionConstWithAnalysis(tagLOOP *loop, Tuple *t, LUR_ANALYSIS_RESULT *result, Tuple **where)
 {
     *result = LUR_OK;
     *where = 0;
-    if ((1 << t->kind) & 0x180)
+    unsigned char kind = t->kind;
+    if (KindIn(t->kind, 0x180))
         return 1;
-    if (IsRegisterLeaf(t) && t->udLink && t->udLink->udLink && !LurStillInLoop(loop, t->udLink->udLink))
-        return 1;
-    unsigned char known;
-    if (((1 << t->kind) & 6) && t->sym->field_18)
-        known = 0;
-    else
-        known = ((1 << t->kind) & 6) ? 1 : 0;
-    if (!tls_f5ae)
+    if (IsRegisterLeaf(t, kind)) {
+        Tuple *def = t->udLink;
+        // volatile: the original reads the definition's link again for the call.
+        if (def && *(Tuple *volatile *)&def->udLink && !LurStillInLoop(loop, def->udLink))
+            return 1;
+    }
+    bool known = !(KindIn(kind, 6) && t->sym->field_18) && KindIn(kind, 6);
+    ThreadState *state = &tls_8;
+    __assume(state != 0);
+    if (!state->field_f5a6)
         known = known && !(t->sym->field_9 & 2);
     if (!known) {
         *result = LUR_MAY_CHANGE;
         return 0;
     }
-    for (tagBLOCK *b = loop->head; b != loop->tail->next; b = b->next) {
+    tagBLOCK *b = loop->head;
+    for (tagBLOCK *end = loop->tail->next; b != end; b = b->next) {
         for (Tuple *i = b->first->next; i != b->last; i = i->next) {
             if (!(i->flags & 1))
                 continue;

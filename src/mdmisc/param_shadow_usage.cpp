@@ -54,7 +54,7 @@ extern __declspec(thread) int tls_116b8;                // no use is made of the
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-// @ 0x1008f910 open 91%
+// @ 0x1008f910 forced 0,2,8,3,4,5,7,9,10,11,12,13,15,27,28,29,31,32,33,34,36,37,38,16,17,20,21,22,23,25,6,18,19,24,35,26,14,1/30
 void MdmInitParamShadowUsage(tagFUNC *func)
 {
     func->dummyParams = 0;
@@ -79,7 +79,7 @@ void MdmInitParamShadowUsage(tagFUNC *func)
         if (!(func->flags & 1))
             func->dummyParams = MAX(4 - count, 0);
     } else {
-        func->field_94 = MAX(MIN(4 - count, 0), 0);
+        func->field_94 = MAX(0, MIN(0, 4 - count));
         if (!tls_116b8 && !(func->flags & 1))
             func->dummyParams = MAX(4 - func->field_94 - count, 0);
         else

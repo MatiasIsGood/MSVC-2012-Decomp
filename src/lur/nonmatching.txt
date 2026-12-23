@@ -29,7 +29,6 @@
 10089b90  open  60% schedule: whole body; with layout:0,3,4,1,2 and ftail:L10#1=off every instruction matches except pop esi hoisted before loading tls_efcc instead of repeated before each ret
 1008a0f0  open  layout: the profiled build moves all but the TLS guard into a cold piece, keeps the worklist in a fixed 16-entry frame array and rotates several loops; this compiler lays the body out inline, so the block placement and the register assignment of the hot/cold paths cannot be reproduced without the profile
 1008a140  open  80%
-1008a220  open  79%
 1008a3a0  open  94% regalloc: profiled build keeps t in esi and value in edi and moves the NoCodeGenPass kind checks to a cold area; the plain build swaps esi/edi, inlines those checks and keeps a zero register
 1008a4f0  open  regalloc: the original saves ecx/esi/edi and keeps t in esi, the loop in edi and the recursion element in ecx; this build saves ebx/esi/edi and keeps t in edi, the loop in ebx and the element in esi, with the mod-list call in a different block
 1008a5e0  open  layout: the build shares the two LurProcessIndirInterf calls and the prologue registers differ
