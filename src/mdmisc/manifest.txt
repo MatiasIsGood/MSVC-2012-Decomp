@@ -1,5 +1,6 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 mdmisc/frameregs.cpp  ?MdmRegArgInfoAlloc@@YIPAKXZ  1006bbd0
+mdmisc/regargs.cpp  ?MdmRegArgInfoClear@@YIXXZ  1006cef0  /O2
 mdmisc/fixup_t131.cpp  ?FixX8664Offset32nb@DATABUF@@QAEXKPAUtagSYMBOL@@@Z  100c40e0
 mdmisc/matches.cpp  ?coff_fixX8664offset32nb@@YIXKPAUtagSYMBOL@@@Z  100c4160
 mdmisc/matches.cpp  ?MdmNeedChkstk@@YIH_K@Z  100e8c60

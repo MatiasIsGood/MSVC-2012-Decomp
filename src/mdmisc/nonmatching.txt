@@ -3,7 +3,6 @@
 10064da0  open  84% regalloc: the aligned offset spills instead of staying in EBX and STls leaves EAX.
 1006c270  open  57% other: register-class walks and save scheduling not reproduced byte-exactly
 1006caa0  open  76% layout: profiled placement of the two rare store blocks; induction variables stay in edi/ebx
-1006cef0  open  schedule: the two register-class loops and their TLS base loads are ordered differently
 10086410  open  schedule: the XMM fallback and the two register-class tests are ordered differently
 100864f0  open  schedule: the XMM fallback and the two register-class tests are ordered differently
 1008fa80  open  other: the operand-chain walk and the two return blocks are placed differently in the original
