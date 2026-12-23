@@ -43,7 +43,7 @@ void IMetaEnumerateDefdMethods(tagCILMETASCOPE *scope, unsigned long entryPoint,
         scope->import->CloseEnum(typeEnum);
 }
 
-// @ 0x101efd20 open 97% frame: the slots of five locals are in another order, and the operands of one add are swapped
+// @ 0x101efd20 exact
 unsigned IMetaGetClassSize(tagCILMETASCOPE *scope, unsigned long type, int *alignment)
 {
     IMetaDataImport2 *import;
@@ -56,9 +56,11 @@ unsigned IMetaGetClassSize(tagCILMETASCOPE *scope, unsigned long type, int *alig
         return 1;
     import = scope->import;
     unsigned long flags;
-    unsigned long size;
+    const unsigned char *sig;
+    unsigned long sigSize;
     import->GetTypeDefProps(type, 0, 0, 0, &flags, 0);
     if (flags & 0x18) {                         // laid out by the class itself
+        unsigned long size;
         if (import->GetClassLayout(type, 0, 0, 0, 0, &size) >= 0)
             return size;
     }
@@ -69,14 +71,12 @@ unsigned IMetaGetClassSize(tagCILMETASCOPE *scope, unsigned long type, int *alig
                 break;
             i = 0;
         }
-        const unsigned char *sig;
-        unsigned long sigSize;
         unsigned field = fields[i++];
         VERIFY_AT(0xda6, import->GetFieldProps(field, 0, 0, 0, 0, &flags, &sig, &sigSize, 0, 0, 0) >= 0);
         unsigned long convention;
         const unsigned char *p = sig;
-        size = CorSigUncompressData(p, &convention);
-        unsigned long at = size + IMetaSkipSigModifier(p + size, sigSize - size);
+        unsigned long at = CorSigUncompressData(p, &convention);
+        at += IMetaSkipSigModifier(p + at, sigSize - at);
         if (!(flags & 0x10)) {                  // not static
             unsigned kind, bytes;
             IMetaConvertCorElemType(scope, sig + at, sigSize - at, &kind, &bytes, alignment);
