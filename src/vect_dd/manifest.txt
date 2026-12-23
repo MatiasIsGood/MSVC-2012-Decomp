@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+vect_dd/testmiv.cpp  ?DD_Test_MIV@DataDependence@@CI_NHQADHQAPAVTuple@@PAUtagDDReference@@PAUSubscript@@23PAUDVLIST@@PAH@Z  100e9050  ltcg
 vect_dd/loops.cpp  ?DD_DeriveRequiredVectorSize@DataDependence@@CIHHQAD@Z  100e90a0  /Ob1
 vect_dd/checked.cpp  ??G?$SafeInt@HVDDSafeIntException@@@utilities@msl@@QBE?AV012@XZ  100e9100  /Ob1
 vect_dd/checked.cpp  ??$?HHHVDDSafeIntException@@@utilities@msl@@YI?AV?$SafeInt@HVDDSafeIntException@@@01@HV201@@Z  100e9140  /Ob1
