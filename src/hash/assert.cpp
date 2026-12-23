@@ -83,23 +83,6 @@ tagSYM * __fastcall HshEnterLocal(unsigned op, const TupleType type)
     return HshInsertEntry(slot, type)->sym;
 }
 
-// @ 0x1019d210 open other: the source list is built through a varargs pointer, and the original's stack-passed HshEnterLocal argument does not match the compiler's choice here
-tagSYM * __cdecl sub_1019d210(const TupleType type, unsigned n, ...)
-{
-    va_list ap;
-    va_start(ap, n);
-    unsigned i = 0;
-    for (; i < n; ++i) {
-        Tuple *leaf = va_arg(ap, Tuple *);
-        if (!leaf)
-            break;
-        *(Tuple **)&tls_0[0xe2b0 + i * 4] = leaf;
-    }
-    va_end(ap);
-    *(int *)&tls_0[0xe2b4 + i * 4] = 0;
-    return HshEnterLocal(n, type);
-}
-
 // @ 0x1019e8e0 open other: the branches around the argument kinds and the assert block do not match; the large number of spilled temporaries prevents a byte-exact frame
 tagSYM * __fastcall HshEnterArgList(Tuple *call)
 {

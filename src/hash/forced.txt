@@ -12,6 +12,7 @@ hash/hash_t094.cpp  ?HshTerm@@YIXPAUtagFUNC@@@Z  10185270  frame align pad
 hash/misc.cpp  ?HshMarkFreeSyms@@YIXPAUtagFUNC@@@Z  101852b0  0,1,2,3,7,4,6,8,12,13,14,15,16,9,11,5,10
 hash/hash.cpp  ?HshGetTrueAssertionOpcodeTable@@YIPBKK@Z  1019ae80  0,1,2,3,4,5,10,11,9,8,7,6
 hash/hash.cpp  ?HshGetFalseAssertionOpcodeTable@@YIPBKK@Z  1019aec0  0,1,2,3,4,5,10,11,9,8,7,6
+hash/hash.cpp  ?HshEnterSrcList@@YAPAUtagSYM@@KVTupleType@@IZZ  1019d210  0,2,3,4,5,6/1
 hash/hash.cpp  ?HshRemoveFromAssignList@@YIXPAUtagSYM@@0@Z  101ad580  0,1,2,6,8,5,3,4,7
 hash/hash_t094.cpp  ?HshDependsOn@@YIEPAVTuple@@0@Z  101adca0  0,3,4,8,9,10,11,6,7,5,2,1; frame align pad; counts entry=1000 bi@21.0=0:0:0 fill; speed off
 hash/hash_t094.cpp  ?HshLookUp@@YIPAUtagSYM@@KVTupleType@@PAVTuple@@1@Z  101aee10  0,3,2,1; frame align pad
