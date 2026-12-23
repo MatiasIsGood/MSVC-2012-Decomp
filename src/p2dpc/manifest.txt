@@ -61,6 +61,7 @@ p2dpc/library_regex.cpp  ??0_Node_if@std@@QAE@PAV_Node_base@1@@Z  1022a220
 p2dpc/library_regex.cpp  ??0_Node_rep@std@@QAE@_NHHPAV_Node_end_rep@1@H@Z  1022a250
 p2dpc/library_regex.cpp  ??0_Root_node@std@@QAE@XZ  1022a2a0
 p2dpc/library_regex.cpp  ??0locale@std@@QAE@ABV01@@Z  1022a310
+p2dpc/subq_1022a470.cpp  ??1?$basic_stringstream@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@UAE@XZ  1022a470  /EHs-c- /Zc:wchar_t-
 p2dpc/library_regex_ob0.cpp  ??1?$collate@D@std@@MAE@XZ  1022a4c0  ltcg /Ob0
 p2dpc/library_regex.cpp  ??1_Node_assert@std@@UAE@XZ  1022a4e0
 p2dpc/library_regex.cpp  ??1_Node_if@std@@UAE@XZ  1022a500
@@ -181,6 +182,7 @@ p2dpc/library_regex_ltcg.cpp  ?compare@?$basic_string@DU?$char_traits@D@std@@V?$
 p2dpc/library_regex_ltcg.cpp  ?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHIIPBDI@Z  1023aeb0  ltcg
 p2dpc/library_regex.cpp  ?do_compare@?$collate@D@std@@MBEHPBD000@Z  1023b030
 p2dpc/library_regex.cpp  ?do_hash@?$collate@D@std@@MBEJPBD0@Z  1023b070
+p2dpc/subq_1023b090.cpp  ?do_transform@?$collate@D@std@@MBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@PBD0@Z  1023b090  ltcg /EHs-c-
 p2dpc/library_regex.cpp  ?end@?$vector@_NV?$allocator@_N@std@@@std@@QAE?AV?$_Vb_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@2@XZ  1023b120
 p2dpc/library_regex.cpp  ?flags@?$basic_regex@DV?$regex_traits@D@std@@@std@@QBE?AW4syntax_option_type@regex_constants@2@XZ  1023b390
 p2dpc/library_regex_ob0.cpp  ?isctype@?$_Regex_traits@D@std@@QBE_NDF@Z  1023b3a0  ltcg /Ob0
