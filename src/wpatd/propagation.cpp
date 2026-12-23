@@ -111,12 +111,12 @@ int WpaTDCollectSSAConstInfoInstr(Tuple *instr, int mode)
     return changed;
 }
 
-// @ 0x1007afc0 open regalloc: the original reads the operand type first and reuses edx for 0x5000, avoiding the ebx save
+// @ 0x1007afc0 open 100% regalloc: with counts entry=1000 fill the loads and registers are the original's (layout), but the switch goes to the cold area; without a profile instr's type is read first
 int WpaSSAConstPropOptOnFlyIsUseless(Tuple *instr, Tuple *operand)
 {
     if (operand->operandFlags & 0x80)
         return 1;
-    if ((instr->type.BaseType() == 5) != (operand->type.BaseType() == 5))
+    if (((operand->type.bits & 0x1f000) == 0x5000) != ((instr->type.bits & 0x1f000) == 0x5000))
         return 1;
     if (instr->kind != 0xc)
         return 1;
