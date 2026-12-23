@@ -22,11 +22,6 @@ void __fastcall PogoLayoutComputeAffinity(tagPOGOCOMP *a, tagPOGOCOMP *b, __int6
 
 struct tagPOGODATASET;
 
-// @ 0x10212670 open other: two loops over inlining sites with sign-extended weights; the build's source differs
-void __fastcall PogoLayoutInline(tagSYMBOL *a, tagSYMBOL *b, tagPOGODATASET *dataset, __int64 weight)
-{
-}
-
 // @ 0x102129d0 open other: component placement loop with profile counters and affinity marks; source not recovered
 void __fastcall PogoLayoutPlaceProcedures()
 {

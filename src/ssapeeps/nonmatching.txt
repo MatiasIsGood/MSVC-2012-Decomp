@@ -1,4 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100675b0  open  74% layout: profiled build, so the cold piece (0x102ce808) holds the rare paths and some code shared with neighbouring functions (the EquivType chain is dead here); the kind-mask tests come out `and eax, mask` in the original and `test al, mask` here (13 in the hot part), and the second opcode dispatch is a jump table in the original but a comparison tree here. Structure decoded from the 2012 listing and the 2005 ssapeeps.c.
+10073630  open  -
 100755c0  open  60% layout: the profiled build moves the register-class comparisons into a cold block at 0x102ceea0; ours keeps them inline
 10076110  open  layout: the profiled build moves the two opcode cases into cold blocks; ours evaluates them in line
 10077a30  open  83% regalloc: the use-list walk and the two shared tails are reconstructed from the disassembly, but locals, registers and the profile-cold split differ

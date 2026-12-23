@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+switch/swmakecaselist.cpp  ?SwMakeCaseList@@YIXPAVTuple@@PAUcasenode_st@@J@Z  10048120  0,1,2,3,4,5,7,8,9/6; frame align pad; speed on
 switch/swgenswitch.cpp  ?SwGenSwitch@@YIPAVTuple@@PAUcasenode_st@@PAV1@@Z  101655d0  0,5,6/1,2,3,4; frame align on
 switch/cases.cpp  ?SwNoDefault@@YIHPAUcasenode_st@@@Z  10165830  0,1,2,4,5,14,15,3,6/7,8,9,13,10,11,12
 switch/swselecttype.cpp  ?SwSelectType@@YIHPAUcasenode_st@@_KKJIPAVTuple@@@Z  10165a40  0,2,3,18,4,5,6,7,15,17,8,9,10,11,16,1/12,13,14; conv ?SwMdJumpTableSize@@YIKJKI@Z dead=0

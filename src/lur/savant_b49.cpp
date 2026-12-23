@@ -34,76 +34,6 @@ Tuple *__fastcall sub_1004ad50(Tuple *t, tagBLOCK *block, int n, int action);
 Tuple *__fastcall LurAddToIvHash(Tuple *t, TupleType type, int n, SR_Action action);
 int __fastcall LurFindVar(Tuple *t, Tuple **arr, int n);
 
-// @ 0x1004ae50 open 86% layout: profile moves the constant-source block out of line and orders the append/tmp tails differently; this build also keeps the constant value in edi:esi (the original ebx:edi) and duplicates the shared SSA tail
-void __fastcall LurStrengthReduceAppendSrc(Tuple *t, Tuple *src, TupleType type, Tuple **arr, int *count,
-                                           tagBLOCK *block, SR_Action action)
-{
-    __int64 value = 0;
-    Tuple *iv = 0;
-
-    if ((1 << src->kind) & 0x180) {
-        value = *(__int64 *)&src->field_28;
-    } else {
-        iv = sub_1004ad50(src->prev, block, 1, action);
-        if (!iv)
-            iv = LurAddToIvHash(src->prev, type, 1, action);
-        if (!iv->prev) {
-            int n = *count;
-            if (!LurFindVar(src, arr, n)) {
-                arr[n] = src->prev;
-                ++*count;
-            }
-        }
-    }
-
-    if (action != SR_None) {
-        do {
-            Tuple *tmp;
-            if (t->opcode == 0x529) {
-                if (t->opcode != 0x510)
-                    break;
-            } else if (t->opcode != 0x510) {
-                if ((1 << src->kind) & 0x180) {
-                    if ((src->type.bits & 0x1f000) == 0x1000)
-                        value = (int)value;
-                    if (value < 0)
-                        value = -value;
-                    Tuple *c = Tuple::MakeIntConst(g_103e7fc0, value);
-                    tmp = Tuple::MakeTmpUnary(0x50d, g_103e7fc0, c, 0, 0);
-                } else {
-                    tmp = Tuple::MakeTmpUnary(0x50d, type, iv, 0, 0);
-                    tmp->src->prev = iv;
-                    tmp->src->field_14 &= ~3;
-                }
-                tmp->field_2c = t->field_2c;
-                Tuple *d = tmp->dst;
-                d->set_ssa_DefNo(++tls_8.ssaDefNo);
-                d->field_14 = (d->field_14 & ~1) | 2;
-                d->prev = tmp;
-                Tuple *a = Tuple::AppendSrc(t, d);
-                a->prev = d;
-                a->field_14 &= ~3;
-                return;
-            }
-            if ((1 << src->kind) & 0x180) {
-                Tuple *c = Tuple::MakeIntConst(type, (__int64)1 << value);
-                Tuple::AppendSrc(t, c);
-                return;
-            }
-            break;
-        } while (0);
-    }
-
-    if ((1 << src->kind) & 0x180) {
-        Tuple *c = Tuple::MakeIntConst(type, value);
-        Tuple::AppendSrc(t, c);
-        return;
-    }
-    Tuple *a = Tuple::AppendSrc(t, iv);
-    a->prev = iv;
-    a->field_14 &= ~3;
-}
-
 // ---------------------------------------------------------------------------
 // switch.obj
 
@@ -391,5 +321,3 @@ void __fastcall SwMdLowerJumpTable(Tuple *t, tagFUNC *func)
     }
     sub_10155870(t);
 }
-
-

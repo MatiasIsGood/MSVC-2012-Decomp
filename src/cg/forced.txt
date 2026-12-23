@@ -17,6 +17,7 @@ cg/edges.cpp  ?IsNull@EdgeIterator@CallGraph@@QBE_NXZ  10138350  0,3,4,1,2; spee
 cg/setlast.cpp  ?increment@EdgeIterator@CallGraph@@AAEXXZ  10138370  0,6,7,9,10,8,11/1,2,3,4,5
 cg/setlast.cpp  ?Advance@EdgeIterator@CallGraph@@QAEXXZ  101383a0  0,1,2,14,7,8,3,4,5/6,9,10,11,12,13
 cg/order.cpp  ?CgAddCallEdge@@YIPAUtagCALLGRAPHEDGE@@PAUtagCALLGRAPHNODE@@PAUtagSYMBOL@@I@Z  1013ac00  frame align pad
+cg/cgidentifyrecursioninsccnode.cpp  ?CgIdentifyRecursionInSccNode@@YIXPAUtagCALLGRAPHNODE@@PAUtagCGNLIST@@@Z  1013ad00  0,23,1,7,8,22,9,11,12,13,15,16,17,18,14,19,21,24,10/2,3,4,5,6,20; reg t340 eax
 cg/identifysccs.cpp  ?CgIdentifyStronglyConnectedComponents@@YIXXZ  1013ade0  0,4,1,2,3,5
 cg/subq_1013ae30.cpp  ?CgIdentifySccNode@@YIXPAUtagCALLGRAPHNODE@@PAUtagCGNLIST@@@Z  1013ae30  0,2,14,3,4,6,7,13,15,19,20,21,5,8,9,11,12,10,16,17,18/1
 cg/traversal.cpp  ?CgNodeStackPush@@YIXPAUtagCGNLIST@@PAUtagCALLGRAPHNODE@@@Z  1013aff0  counts entry=1000 fill L2=999/1; frame align pad; speed off

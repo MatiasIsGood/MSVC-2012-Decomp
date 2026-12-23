@@ -136,61 +136,6 @@ __forceinline void Remove(Tuple *t)
     __identifier("?Remove@Tuple@@SIXPAV1@H@Z")(t);
 }
 
-// @ 0x10184c00 open 95% regalloc: two compares keep their operands in the original (byte [sym+8] against cl, [def+0xc] against al); the block order differs too
-Tuple *__fastcall SduRemoveNoEffectDef(Tuple *t)
-{
-    Tuple *def = t->sym->definition;
-    Tuple *dst = Tuple::FindDstSym(def, t->sym);
-    if (SduCheckSafeToRemove(def, dst)) {
-        Tuple *next;
-        for (Tuple *p = def->dst; p; p = next) {
-            next = p->next;
-            if (p == dst)
-                continue;
-            if (p->kind == 1 && p->sym->field_8 == 1)
-                continue;
-            if (!RegOrMemMask(p))
-                break;
-            if (!p->sym->definition)
-                break;
-            Tuple *out;
-            Tuple *use = Tuple::FindUseSym(def, p->sym, &out);
-            if (use->opcode == 0x577) {
-                Tuple::RemoveDst(def, p);
-                Remove(use);
-            } else {
-                Tuple *reg = Tuple::FindReg(def->src, p->reg);
-                Tuple::ReplaceSrc(use, out, reg);
-                Tuple::RemoveDst(def, p);
-                Tuple *tmp = Tuple::MakeTmpVar(reg->type);
-                Tuple::ReplaceSrc(def, reg, tmp);
-            }
-        }
-        return SduRemoveNoEffect(def, 0);
-    }
-    if ((unsigned long)def->opcode > 0 && (unsigned long)def->opcode < 0x4f5 && def->kind == 0xc) {
-        unsigned char k = dst->kind;
-        if (!(RegOrMemMask(dst) && dst->sym->definition && Tuple::FindReg(def->src, dst->reg))) {
-            if (k == 1 && dst->reg && dst->reg->field_8 == k) {
-                dst->sym = dst->reg;
-            } else {
-                Tuple *e = Tuple::MakeExcept(0x577, g_103f336c);
-                Tuple::AppendSrc(e, dst);
-                Tuple::InsertAfter(def, e);
-            }
-            return def;
-        }
-    }
-    if (def->kind == 0xe || def->kind == 0x12) {
-        remove_tmpreg(def, dst);
-    } else {
-        Tuple *tmp = Tuple::MakeTmpVar(dst->type);
-        if (remove_tmpreg(def, dst))
-            Tuple::AppendDst(def, tmp);
-    }
-    return def;
-}
-
 // ---------------------------------------------------------------------------
 // gz.obj: emitting the symbols of the run-time checks.
 #include <string.h>

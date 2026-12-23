@@ -52,32 +52,6 @@ int __fastcall InlIsNormalCall(Tuple *t)
     return 0;
 }
 
-// @ 0x100bc4c0 open layout: whole body present; the long string-comparison path is in the original's cold area
-int __fastcall InlBadSegmentCrossing(tagSYMBOL *a, tagSYMBOL *b)
-{
-    if (*(unsigned *)((char *)a + 0x5c) & 0x2080)
-        return 0;
-    char *sa = *(unsigned char *)((char *)a + 0x20) & 0x20 ? extract_base_text_segm(a) : *(char **)((char *)a + 0xc);
-    char *sb = *(unsigned char *)((char *)b + 0x20) & 0x20 ? extract_base_text_segm(b) : *(char **)((char *)b + 0xc);
-    sa = *(char **)(sa + 4);
-    sb = *(char **)(sb + 4);
-    if (strncmp(sa, g_10016944, 4) == 0 && strncmp(sb, g_10016944, 4) == 0) {
-        char na[0x1020], nb[0x1020];
-        strcpy_s(na, 0x101e, sa);
-        strcpy_s(nb, 0x101e, sb);
-        char *da = strchr(na, '$');
-        char *db = strchr(nb, '$');
-        if (da) *da = 0;
-        if (db) *db = 0;
-        int d = 0;
-        const char *x = na, *y = nb;
-        while (*x && *x == *y) { ++x; ++y; }
-        d = (unsigned char)*x - (unsigned char)*y;
-        return d != 0;
-    }
-    return strncmp(sb, g_10016944, 4) != 0;
-}
-
 // @ 0x100bc550 open regalloc: whole body present; the build keeps the two list walkers in opposite registers
 int __fastcall UsesMBArg(Tuple *t)
 {

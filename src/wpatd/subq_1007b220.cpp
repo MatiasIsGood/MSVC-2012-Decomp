@@ -1,160 +1,114 @@
-// build: ltcg
-// @ 0x1007b220 open 82% regalloc: tls_index/fs:[0x2c] registers swapped, f kept in esi not edi, fixed-reg check not moved to the cold block 82%
-// WpaTDPrepareFuncForRangePropAnalysis from wpatd.obj: the value ranges the call graph
-// recorded for the formals, indexed by the formal's SSA name (2005 reference wpatd.c).
-// TLS is reached the way the original does: fs:[0x2c] -> tls_index slot -> block base;
-// __declspec(thread) would emit fs:[0] instead (see src/globopt/symavail.cpp).
-// The helpers are defined here so LTCG can see which registers they keep.
+// @ 0x1007b220 open 88%
+// wpatd.obj: the value ranges the call graph recorded for the formals, indexed by SSA name.
 
-struct tagSYM;
-struct tagSYMBOL;
-struct tagBLOCK;
-struct tagPROBEINFO;
 struct tagWPARANGEDESC;
+struct tagCALLGRAPHNODE;
+struct tagSYM;
 
-class TupleType {
-public:
-    unsigned bits;
-    TupleType() {}
-    TupleType(const TupleType &other) : bits(other.bits) {}
+struct tagWPARANGEPARAMINFO {
+    unsigned char param;            // 0x00
+    tagWPARANGEDESC *range;         // 0x04
+};
+
+struct tagCALLGRAPHNODE {
+    char field_0[0xb2];
+    unsigned char flags;            // 0xb2
+};
+
+struct tagSYMBOL {
+    char field_0[0x58];
+    tagCALLGRAPHNODE *cg;           // 0x58
 };
 
 class Tuple {
 public:
-    void *field_0;
-    Tuple *next;
-    int opcode;
-    unsigned char kind;
-    unsigned char flags;
-    unsigned char field_e;
-    unsigned char condition;
-    TupleType type;
-    int field_14;
-    Tuple *prev;
-    tagBLOCK *block;
-    int line;
-    union { tagSYM *sym; unsigned char size; };
-    union { int field_28; tagSYM *reg; tagBLOCK *start; tagPROBEINFO *probe; };
-    union { int field_2c; tagSYM *indirect; };
-    Tuple *src;
-    Tuple *dst;
-    int field_38;
-    int field_3c;
-    int field_40;
-    int field_44;
-    unsigned short intrinNum;
-    static Tuple *FindNext(Tuple *, unsigned char);
+    void *vtable;                   // 0x00
+    Tuple *next;                    // 0x04
+    int opcode;                     // 0x08
+    unsigned char kind;             // 0x0c
+    unsigned char flags;            // 0x0d
+    unsigned char field_e;          // 0x0e
+    unsigned char condition;        // 0x0f
+    int type;                       // 0x10
+    unsigned field_14;              // 0x14
+    Tuple *prev;                    // 0x18
+    int field_1c;                   // 0x1c
+    int field_20;                   // 0x20
+    int field_24;                   // 0x24
+    tagSYM *reg;                    // 0x28
+    Tuple *parameters;              // 0x2c
+    Tuple *src;                     // 0x30
+    Tuple *dst;                     // 0x34
+    static Tuple *FindNext(Tuple *t, unsigned char kind);
 };
-
-struct tagSYMLINK {
-    int field_0;
-    int field_4;
-    int field_8;
-    void *field_c;
-    int field_10;
-};
-
-struct tagSYM {
-    TupleType type;
-    int field_4;
-    unsigned char kind;
-    unsigned char field_9;
-    unsigned char field_a;
-    unsigned char field_b;
-    union { tagSYMLINK *owner; tagSYM *first; };
-    tagSYM *next;
-    int field_14;
-    Tuple *def;
-    int field_1c;
-    int number;
-    int field_24;
-    int field_28;
-    int field_2c;
-    int field_30;
-    int field_34;
-    int field_38;
-    Tuple *last;
-};
-
-struct tagWPARANGEPARAMINFO {
-    unsigned char param;
-    char field_1[3];
-    tagWPARANGEDESC *range;
-};
-
-struct tagFUNCINFO {
-    char field_0[0xb2];
-    unsigned char field_b2;
-};
-
-#pragma pack(push, 1)
-struct tagSYMBOL {
-    char field_0[0x58];
-    tagFUNCINFO *info;                          // 0x58
-};
-#pragma pack(pop)
 
 struct tagBLOCK {
     char field_0[0x1c];
-    Tuple *first;                               // 0x1c
+    Tuple *marker;                  // 0x1c
+};
+
+struct tagFLOWGRAPH {
+    tagBLOCK *first;                // 0x00
 };
 
 struct tagFUNC {
-    tagSYMBOL *sym;                             // 0x00
-    int field_4;                                // 0x04
-    tagBLOCK **blocks;                          // 0x08
+    tagSYMBOL *entry;               // 0x00
+    Tuple *retSym;                  // 0x04
+    tagFLOWGRAPH *fg;               // 0x08
 };
 
-extern int tls_index;                           // the module's TLS slot index
-extern tagWPARANGEDESC **g_103f9860;             // WpaSSARangeTab
+struct FuncState {
+    char field_0[0x114dc];
+    int ssaDefOrdinal;              // 0x114dc
+};
+extern __declspec(thread) FuncState tls_0;
+
+struct tagSYM {
+    char field_0[8];
+    unsigned char kind;             // 0x08
+    char field_9[0x17];
+    unsigned number;                // 0x20
+};
+
+extern tagWPARANGEDESC **g_103f9860;         // WpaSSARangeTab
 extern const unsigned long RegAttrib[];
-extern "C" unsigned long __readfsdword(unsigned long offset);
 char *__fastcall getmem(unsigned pool, unsigned size);
-
-__declspec(noinline) Tuple *Tuple::FindNext(Tuple *t, unsigned char kind)
-{
-    for (; t != 0; t = t->next)
-        if (t->kind == kind)
-            break;
-    return t;
-}
-
-tagWPARANGEPARAMINFO *WpaEntryRangeParamInfo(tagSYMBOL *sym)
-{
-    if (sym == 0 || sym->info == 0)
-        return 0;
-    return (tagWPARANGEPARAMINFO *)sym->info;
-}
-
-tagWPARANGEDESC *WpaGetRangeParameterInfo(tagWPARANGEPARAMINFO *info, unsigned pos)
-{
-    int i = 0;
-    while (info[i].param != 0 && info[i].param != pos)
-        ++i;
-    return info[i].range;
-}
+tagWPARANGEPARAMINFO *__fastcall WpaEntryRangeParamInfo(tagSYMBOL *);
+tagWPARANGEDESC *__fastcall WpaGetRangeParameterInfo(tagWPARANGEPARAMINFO *, int);
 
 void __fastcall WpaTDPrepareFuncForRangePropAnalysis(tagFUNC *f)
 {
-    int ssaDefOrdinal = *(int *)((char *)((void **)__readfsdword(0x2c))[tls_index] + 0x114dc);
-    tagWPARANGEDESC **tab = (tagWPARANGEDESC **)getmem(0, ssaDefOrdinal * 4 + 4);
-    tagWPARANGEPARAMINFO *info;
-
+    tagWPARANGEDESC **tab = (tagWPARANGEDESC **)getmem(0, tls_0.ssaDefOrdinal * 4 + 4);
     g_103f9860 = tab;
-    info = WpaEntryRangeParamInfo(f->sym);
-    if (info == 0 || info->param == 0)
+    tagSYMBOL *entry = f->entry;
+    tagWPARANGEPARAMINFO *info = WpaEntryRangeParamInfo(entry);
+    if (!info || !info->param)
         return;
-    if (f->sym != 0 && f->sym->info != 0 && (f->sym->info->field_b2 & 3) != 0) {
-        unsigned pos = f->field_4 != 0 ? 2 : 1;
-        Tuple *formal = Tuple::FindNext((*f->blocks)->first, 0x17);
-        for (; formal != 0; formal = formal->next) {
-            if ((1 << formal->kind) & 0x66) {
-                if (formal->kind == 1 && (RegAttrib[formal->reg->number] & 4))
-                    continue;
-                unsigned number = (unsigned)formal->field_14 >> 2;
-                if (number != 0)
-                    g_103f9860[number] = WpaGetRangeParameterInfo(info, pos);
-            }
+    if (entry) {
+        tagCALLGRAPHNODE *cg = entry->cg;
+        if (cg) {
+            unsigned char flags = cg->flags;
+            if (flags & 3)
+                return;
         }
     }
+    int pos = f->retSym != 0;
+    for (Tuple *formal = Tuple::FindNext(f->fg->first->marker, 0x17)->parameters; formal;
+         formal = formal->next) {
+        ++pos;
+        unsigned char kind = formal->kind;
+        if (!((1 << kind) & 0x66))
+            continue;
+        if (kind == 1) {
+            tagSYM *reg = formal->reg;
+            if (reg && reg->kind == 1 && (RegAttrib[reg->number] & 4))
+                continue;
+        }
+        unsigned ssa = formal->field_14 >> 2;
+        if (!ssa)
+            continue;
+        g_103f9860[ssa] = WpaGetRangeParameterInfo(info, pos);
+    }
 }
+
+

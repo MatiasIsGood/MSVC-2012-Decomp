@@ -9,23 +9,11 @@ DPCCodeEmitter::DPCCodeEmitter(tagFUNC *) {}
 // @ 0x1022f1b0 open other: needs the array-declaration helper calls and thread-local state
 void DPCCodeEmitter::GenDeclForSymUsingArray(tagSYM *, int) {}
 
-// @ 0x1022f540 open other: iterates every symbol and calls the declaration helpers
-void DPCCodeEmitter::GenDecls() {}
-
-// @ 0x10233860 open other: needs the double-use helper and the exact format string
-void DPCCodeEmitter::GenWriteDouble(Tuple *, Tuple *, const char *, unsigned int) {}
-
 // @ 0x10232850 open other: walks the symbol table and needs exact callback signatures
 void DPCCodeEmitter::GenSideEffects() {}
 
-// @ 0x10232c70 open other: needs the text-buffer appends and operator helpers in order
-void DPCCodeEmitter::GenTagOp(Tuple *) {}
-
 // @ 0x10231e10 open other: comparison lowering needs IsTuplePtr and GenVarDecl
 void DPCCodeEmitter::GenOpCmp(Tuple *, int, int, int) {}
-
-// @ 0x1022ea50 open other: long macro-emitting sequence with string globals
-void DPCCodeEmitter::GenBufferMemOpMacros() {}
 
 // @ 0x1022c3b0 open other: needs CFInfo layout and the dominance/tree helper calls
 void DPCCodeEmitter::CollectControlFlowInformation() {}

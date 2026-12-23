@@ -1,90 +1,105 @@
-// VECT_UnrollReduction (vect_cg.obj).
-#include <utility>
+// @ 0x10177310 open 89% regalloc: the source shape matches (source check, MakeTmpVar, VECT_CgVectorizeType, match, MakeIntConst/MakeFloatConst, MakeTmpUnary, MakeIntrinsic, VECT_WidenConverts_FeedLd, Copy, ReplaceAndUnlinkSrc/Dst, InsertAfter); the original keeps isa in ecx and pushes a dead 0x56b before match, ours loads vectorOpcodeTable into ecx, and the frame/loop head differ
+// vect_cg.obj: VECT_UnrollReduction. Turn an unrolled reduction into its vector
+// form: check the reduction source tuple, make the vector type and the intrinsic,
+// copy the tuple and redirect its sources and destination.
 
 enum ISA_AVAILABILITY { ISA_NONE = 0 };
+
 class TupleType {
 public:
     unsigned bits;
     TupleType() {}
     TupleType(const TupleType &other) : bits(other.bits) {}
 };
-struct tagSYM;
+
+struct s_realt {
+    unsigned long v[2];
+};
+
+class Tuple;
+struct tagSYM {
+    char field_0[0x18];
+    Tuple *def;                     // 0x18
+};
+
+typedef void (*Insert)(Tuple *, Tuple *);
+
 class Tuple {
 public:
-    void *field_0;                  // 0x00
+    void *vtable;                   // 0x00
     Tuple *next;                    // 0x04
-    int opcode;                     // 0x08
+    unsigned long opcode;           // 0x08
     unsigned char kind;             // 0x0c
-    unsigned char flags;            // 0x0d
-    unsigned char field_e;          // 0x0e
-    unsigned char condition;        // 0x0f
+    unsigned char field_d;
+    unsigned char field_e;
+    unsigned char field_f;
     TupleType type;                 // 0x10
-    int field_14;                   // 0x14
+    int field_14;
     Tuple *prev;                    // 0x18
-    void *block;                    // 0x1c
-    int line;                       // 0x20
-    union { tagSYM *sym; unsigned char size; };              // 0x24
-    union { int field_28; tagSYM *reg; };                    // 0x28
-    union { int field_2c; tagSYM *indirect; };               // 0x2c
+    int field_1c;
+    unsigned short line;            // 0x20
+    unsigned short field_22;
+    tagSYM *sym;                    // 0x24
+    tagSYM *reg;                    // 0x28
+    int field_2c;
     Tuple *src;                     // 0x30
     Tuple *dst;                     // 0x34
     static Tuple *MakeTmpVar(TupleType);
     static Tuple *MakeIntConst(TupleType, __int64);
-    static Tuple *MakeFloatConst(TupleType, struct s_realt *);
-    static Tuple *MakeTmpUnary(unsigned long, TupleType, Tuple *,
-                               void (__fastcall *)(Tuple *, Tuple *), Tuple *);
-    static Tuple *MakeIntrinsic(unsigned short, TupleType, Tuple *,
-                                void (__fastcall *)(Tuple *, Tuple *), Tuple *);
+    static Tuple *MakeTmpUnary(unsigned long, TupleType, Tuple *, Insert, Tuple *);
+    static Tuple *MakeIntrinsic(unsigned short, TupleType, Tuple *, Tuple *, Insert, Tuple *);
     static Tuple *Copy(Tuple *, int);
     static Tuple *ReplaceAndUnlinkSrc(Tuple *, Tuple *, Tuple *);
     static Tuple *ReplaceAndUnlinkDst(Tuple *, Tuple *, Tuple *);
     static void InsertAfter(Tuple *, Tuple *);
 };
-struct tagSYM {
-    char field_0[0x18];
-    Tuple *definition;              // 0x18
-};
-struct s_realt {
-    double value;
-    short field_8;
-    short precision;
-};
+extern "C" Tuple *__fastcall MakeFloatConst(TupleType, void *);
 extern s_realt Flzero;
+
 class VectorOpcodeTable {
 public:
-    unsigned short match(unsigned long key, TupleType type, int x, ISA_AVAILABILITY isa) const;
+    unsigned short match(unsigned long, TupleType, int, ISA_AVAILABILITY) const;
 };
-extern VectorOpcodeTable g_10304000;
-void VECT_CgVectorizeType(TupleType *vector, int width, TupleType *element, TupleType type);
-std::pair<Tuple *, Tuple *> VECT_WidenConverts_FeedLd(Tuple *, int);
+extern const VectorOpcodeTable vectorOpcodeTable;
 
-#define IS_SYM_LEAF(t) ((1 << (t)->kind) & 6)
-#define DEFINITION(t) ((t)->sym->definition)
+TupleType VECT_CgVectorizeType(TupleType, int, TupleType *);
 
-// @ 0x10177310 open
-Tuple *__fastcall VECT_UnrollReduction(Tuple *t, Tuple *other, Tuple *where, Tuple *x, int width,                                       ISA_AVAILABILITY isa)
+struct Pair {
+    Tuple *first;
+    Tuple *second;
+};
+Pair VECT_WidenConverts_FeedLd(Tuple *, int);
+
+Tuple *__fastcall VECT_UnrollReduction(Tuple *a, Tuple *b, Tuple *c, Tuple *d, int n,
+                                       ISA_AVAILABILITY isa)
 {
-    Tuple *p = x->src->next;
-    if (!p || !IS_SYM_LEAF(p) || !DEFINITION(p))
+    Tuple *src = d->src;
+    Tuple *next = src->next;
+    if (!((1 << next->kind) & 6))
         return 0;
-    Tuple *def = DEFINITION(p);
-    if (def->opcode == 0x512) {
-        Tuple *tmp = Tuple::MakeTmpVar(where->type);
-        TupleType element, vector;
-        VECT_CgVectorizeType(&vector, width, &element, other->type);
-        unsigned short op = g_10304000.match(0x56b, other->type, width, isa);
-        Tuple *zero = (vector.bits & 0x1f000) == 0x5000
-                          ? Tuple::MakeFloatConst(other->type, &Flzero)
-                          : Tuple::MakeIntConst(other->type, 0);
-        Tuple *unary = Tuple::MakeTmpUnary(0x50d, other->type, zero, Tuple::InsertAfter, where);
-        Tuple *intrinsic = Tuple::MakeIntrinsic(op, vector, unary->dst, Tuple::InsertAfter, unary);
-        std::pair<Tuple *, Tuple *> pair = VECT_WidenConverts_FeedLd(def, width);
-        Tuple *copy = Tuple::Copy(x, 0);
-        Tuple::ReplaceAndUnlinkSrc(copy, copy->src->next, pair.second);
-        Tuple::ReplaceAndUnlinkSrc(copy, copy->src, tmp);
-        Tuple::ReplaceAndUnlinkDst(copy, copy->dst, tmp);
-        Tuple::InsertAfter(x, copy);
-        return copy;
+    if (next->sym->def == 0)
+        return 0;
+    Tuple *def = next->sym->def;
+    if (def->opcode != 0x512)
+        return 0;
+    Tuple *tmpVar = Tuple::MakeTmpVar(c->type);
+    TupleType scalar, vector;
+    vector = VECT_CgVectorizeType(b->type, n, &scalar);
+    unsigned short op = vectorOpcodeTable.match(0x56b, b->type, n, isa);
+    Tuple *konst;
+    if ((b->type.bits & 0x1f000) == 0x5000) {
+        konst = MakeFloatConst(b->type, &Flzero);
+        konst->type = scalar;
+    } else {
+        konst = Tuple::MakeIntConst(b->type, 0);
     }
-    return 0;
+    Tuple *tmp = Tuple::MakeTmpUnary(0x50d, b->type, konst, Tuple::InsertAfter, c);
+    Tuple *intrin = Tuple::MakeIntrinsic(op, vector, tmpVar, tmp->dst, Tuple::InsertAfter, tmp);
+    Pair p = VECT_WidenConverts_FeedLd(def, n);
+    Tuple *copy = Tuple::Copy(d, 0);
+    Tuple::ReplaceAndUnlinkSrc(copy, copy->src->next, p.second);
+    Tuple::ReplaceAndUnlinkSrc(copy, copy->src, tmpVar);
+    Tuple::ReplaceAndUnlinkDst(copy, copy->dst, tmpVar);
+    Tuple::InsertAfter(d, copy);
+    return copy;
 }

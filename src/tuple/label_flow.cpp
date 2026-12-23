@@ -65,29 +65,6 @@ struct BranchRef {
     BranchRef *tail;
 };
 
-// @ 0x10048b10 open 90% regalloc: label stays in esi and branch in edi instead of edi and edx
-void Tuple::RemoveFromBranchList(Tuple *label, Tuple *branch)
-{
-    BranchRef *head = (BranchRef *)label->src;
-    BranchRef *removed;
-    if (head->branch == branch) {
-        removed = head;
-        label->src = (Tuple *)head->next;
-        if (head->next)
-            head->next->tail = head->tail;
-    } else {
-        BranchRef *prev = head;
-        while (prev->next->branch != branch)
-            prev = prev->next;
-        removed = prev->next;
-        prev->next = removed->next;
-        if (((BranchRef *)label->src)->tail == removed)
-            ((BranchRef *)label->src)->tail = prev;
-    }
-    Free((Tuple *)removed);
-    --((tagSYMBOL *)label->field_2c)->branchCount;
-}
-
 // @ 0x10048ab0 forced 0,2,3,4,5,6,7,1; frame align pad; conv ?MakeLabelRef@Tuple@@SIPAV1@PAV1@H@Z dead=1
 void Tuple::ReplaceBranchTarget(Tuple *branch, Tuple *target, int index)
 {

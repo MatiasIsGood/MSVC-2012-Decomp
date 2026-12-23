@@ -100,47 +100,6 @@ static __forceinline void setSourceLine(Tuple *t, unsigned line)
     t->line = (unsigned short)line;
 }
 
-// @ 0x101ad630 open 86% regalloc: the profile's block order and register choices are not reproduced; the stride multiply keeps amount in esi and pushes the constant's fields from memory
-void __fastcall LurGenFinalValueCode(tagLOOP *loop, Tuple *branch, Tuple *where, Tuple *iv, int amount)
-{
-    if (amount || loop->field_44) {
-        Tuple *label = Tuple::MakeLabel(newlabel());
-        Tuple::InsertBefore(where, label);
-        setSourceLine(label, where->line);
-        Tuple::RemoveFromBranchList(((tagSYM *)branch->src->field_24)->labelTarget, branch);
-        branch->src->field_24 = (int)label->field_2c;
-        Tuple::AddToBranchList(label, branch);
-        Tuple *last = label;
-        if (iv && amount > 0) {
-            IntConstant *stride = ((UnrollInfo *)loop->lur)->stride;
-            Tuple *step = Tuple::MakeTmpBinary(0x52c, iv->type, Tuple::Copy(iv, 0),
-                                               Tuple::MakeIntConst(iv->type, (__int64)amount * stride->value),
-                                               Tuple::InsertAfter, label);
-            setSourceLine(step, branch->line);
-            Tuple *dst = step->dst;
-            last = Tuple::MakeUnary(0x510, dst->type, Tuple::Copy(iv, 0), Tuple::Copy(dst, 0),
-                                    Tuple::InsertAfter, step);
-            setSourceLine(last, step->line);
-        }
-        tagSEC *sec = (tagSEC *)loop->field_44;
-        while (sec) {
-            if (LurCanRenameSecondaryIV(sec)) {
-                iv = sec->iv;
-                int k = sec->field_10 ? amount : amount + 1;
-                Tuple *step = Tuple::MakeTmpBinary(0x52c, iv->type, Tuple::Copy(iv, 0),
-                                                   Tuple::MakeIntConst(iv->type, (__int64)k * sec->stride->value),
-                                                   Tuple::InsertAfter, last);
-                setSourceLine(step, last->line);
-                Tuple *dst = step->dst;
-                last = Tuple::MakeUnary(0x510, dst->type, Tuple::Copy(iv, 0), Tuple::Copy(dst, 0),
-                                        Tuple::InsertAfter, step);
-                setSourceLine(last, step->line);
-            }
-            sec = sec->next;
-        }
-        Tuple::MakeBranch(0x547, 0, where, 0, 0, Tuple::InsertAfter, last);
-    }
-}
 
 // @ 0x10184170 open 73% frame: the original aligns the frame (and esp,-8) and splits its cold blocks; ours is ebp-based with the hot path only
 unsigned char __fastcall WvmLoIndirAddr(tagFUNC *func, Tuple *t, int flag)

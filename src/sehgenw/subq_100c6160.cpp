@@ -1,89 +1,65 @@
-// @ 0x100c6160 open 75% inline: wcscmp not inlined (original inlines the CRT loop), MakeCall's where/insert/0xc args pushed after instead of before GetCorMethodSym; frame needs align pad 75%
-// WvmEhMakeComCall from sehgenw.obj: call Marshal.<name>() into dst, inserted by insert at
-// where (2005 reference sehgenw.c). name == "GetExceptionPointers" returns an IntPtr:
-// signature element 0x18 instead of 8.
+// @ 0x100c6160 open 92%
+// WvmEhMakeComCall: build a call to System.Runtime.InteropServices.Marshal.<name>()
+// and make its result the definition of dst.
 #include <wchar.h>
+#pragma intrinsic(wcscmp)
 
-struct tagSYM;
 struct tagSYMBOL;
-struct tagBLOCK;
-struct tagPROBEINFO;
+struct tagCORSIG;
+struct tagSYM;
+class Tuple;
 
 class TupleType {
 public:
     unsigned bits;
-    TupleType() {}
+    TupleType() : bits(0) {}
     TupleType(const TupleType &other) : bits(other.bits) {}
-    TupleType(unsigned b) : bits(b) {}
+};
+
+typedef void (__fastcall *Insert)(Tuple *, Tuple *);
+
+struct tagSYM {
+    char field_0[9];
+    unsigned char flags;
+    char field_a[2];
+    tagSYM *base;               // 0x0c
+    int field_10;               // 0x10
+    int field_14;
+    Tuple *definition;          // 0x18
 };
 
 class Tuple {
 public:
-    void *field_0;
-    Tuple *next;
-    int opcode;
-    unsigned char kind;
-    unsigned char flags;
-    unsigned char field_e;
-    unsigned char condition;
-    TupleType type;
+    void *vtable;               // 0x00
+    Tuple *next;                // 0x04
+    int opcode;                 // 0x08
+    unsigned char kind;         // 0x0c
+    char field_d[3];
+    TupleType type;             // 0x10
     int field_14;
-    Tuple *prev;
-    tagBLOCK *block;
-    int line;
-    union { tagSYM *sym; unsigned char size; };
-    union { int field_28; tagSYM *reg; tagBLOCK *start; tagPROBEINFO *probe; };
-    union { int field_2c; tagSYM *indirect; };
-    Tuple *src;
-    Tuple *dst;
-    int field_38;
-    int field_3c;
-    int field_40;
-    int field_44;
-    unsigned short intrinNum;
-    static Tuple *MakeCodeAddr(unsigned long, tagSYMBOL *);
-    static Tuple *MakeCall(unsigned long, Tuple *, TupleType, Tuple *, unsigned char,
-                           void (*)(Tuple *, Tuple *), Tuple *);
-};
-
-struct tagSYMLINK {
-    int field_0;
-    int field_4;
-    int field_8;
-    void *field_c;
-    int field_10;
-};
-
-struct tagSYM {
-    TupleType type;
-    int field_4;
-    unsigned char kind;
-    unsigned char field_9;
-    unsigned char field_a;
-    unsigned char field_b;
-    union { tagSYMLINK *owner; tagSYM *first; };
-    tagSYM *next;
-    int field_14;
-    Tuple *def;                                // 0x18
+    Tuple *prev;                // 0x18
     int field_1c;
-    int number;
-    int field_24;
+    unsigned short line;        // 0x20
+    unsigned short field_22;
+    tagSYM *sym;                // 0x24
     int field_28;
-    int field_2c;
-    int field_30;
-    int field_34;
-    int field_38;
-    Tuple *last;
+    tagSYM *label;              // 0x2c
+    Tuple *src;                 // 0x30
+    Tuple *dst;                 // 0x34
+    static void InsertBefore(Tuple *, Tuple *);
+    static Tuple *MakeCodeAddr(unsigned long op, tagSYMBOL *sym);
+    static Tuple *MakeCall(unsigned long opcode, TupleType type, Tuple *dst, Tuple *callee);
 };
 
-extern unsigned short g_1001ac90[];             // L"GetExceptionPointers"
-extern unsigned short g_1001acc8[];             // L"System.Runtime.InteropServices.Marshal"
-tagSYMBOL *__cdecl GetCorMethodSym(unsigned short *cls, unsigned short *name, int, int, unsigned char *sig, int);
-void __fastcall SymSetSyDef(tagSYM *sym, Tuple *def);
-char *__fastcall getmem(unsigned pool, unsigned size);
+char *getmem(unsigned pool, unsigned size);
+extern const wchar_t g_1001ac90[];
+extern const wchar_t g_1001acc8[];
+extern const wchar_t g_1001ac90[] = L"GetExceptionPointers";
+extern const wchar_t g_1001acc8[] = L"System.Runtime.InteropServices.Marshal";
+tagSYMBOL *__fastcall GetCorMethodSym(const unsigned short *, const unsigned short *, char, char *, ...);
+void __fastcall SymSetSyDef(tagSYM *, Tuple *);
 
-Tuple *__fastcall WvmEhMakeComCall(Tuple *dst, unsigned short *name,
-                                  void (*insert)(Tuple *, Tuple *), Tuple *where)
+Tuple *__fastcall WvmEhMakeComCall(Tuple *dst, unsigned short *name, Insert insert, Tuple *where)
 {
     unsigned char *sig = (unsigned char *)getmem(0, 5);
     tagSYMBOL *m;
@@ -92,18 +68,18 @@ Tuple *__fastcall WvmEhMakeComCall(Tuple *dst, unsigned short *name,
 
     sig[4] = 8;
     *(int *)sig = 1;
-    if (wcscmp((const wchar_t *)name, (const wchar_t *)g_1001ac90) == 0) {
+    if (wcscmp((const wchar_t *)name, g_1001ac90) == 0) {
         sig[4] = 0x18;
         *(int *)sig = 1;
     }
-    m = GetCorMethodSym(g_1001acc8, name, 3, 0, sig, 0);
+    m = GetCorMethodSym((const unsigned short *)g_1001acc8, name, 3, 0, (tagCORSIG *)sig, 0, (char *)name, 0xc, insert, where);
     target = Tuple::MakeCodeAddr(0x505, m);
-    call = Tuple::MakeCall(0x545, dst, dst->type, target, 0xc, insert, where);
+    call = Tuple::MakeCall(0x545, dst->type, dst, target);
     if (dst->kind == 1) {
         tagSYM *s = dst->sym;
-        tagSYMLINK *p = s->owner;
+        tagSYM *p = s->base;
         if (p->field_10 == 0)
-            s->def = call;
+            s->definition = call;
         else
             SymSetSyDef(s, call);
     }

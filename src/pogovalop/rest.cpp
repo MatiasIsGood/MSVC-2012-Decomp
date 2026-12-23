@@ -10,12 +10,6 @@ casenode_st *__fastcall PogoSwUseProfileInfo(tagPOGOVALUEPROBE *probe, Tuple *t)
     return 0;
 }
 
-// @ 0x1021c980 open other: the original scans a switch tuple and annotates its jump-table cases
-void __fastcall PogoSwMarkSwitch(Tuple *t)
-{
-    (void)t;
-}
-
 // @ 0x1021be70 open other: the original prunes redundant value probes from a function
 void __fastcall PogoOptimizeValueProbes(tagFUNC *func)
 {
@@ -39,12 +33,6 @@ void __fastcall PogoValReadValueCountsEx(tagPROBEINFO **results)
 void __fastcall PogoAnalyzeValueProbe(tagFUNC *func, Tuple *t)
 {
     (void)func; (void)t;
-}
-
-// @ 0x1021bc30 open other: the original lowers each value probe into a runtime check
-void __fastcall PogoLowerValueProbes(tagFUNC *func)
-{
-    (void)func;
 }
 
 // @ 0x1021b9c0 open frame: the original inserts a value check with a large register and stack-argument frame

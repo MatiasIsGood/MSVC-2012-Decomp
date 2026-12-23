@@ -1,60 +1,48 @@
-// @ 0x10150e10 open 91% frame: our frame is 4 bytes larger (sub esp,0x18 vs 0x14) and the block order differs
-// CgiFloatAbs: absolute value of an SSE float/double constant (cgintrin.obj).
+﻿// cgintrin.obj: absolute value of an SSE float/double value.
 #include "tuple.h"
 
-struct tagSYMBOL {};
-struct tagSYM {
-    int field_0;
-    int field_4;
-    union {
-        int field_8;
-        struct {
-            unsigned char byte_8;
-            unsigned char flags;
-            unsigned char field_a;
-            unsigned char field_b;
-        };
-    };
-    tagSYM *field_c;
-    tagSYM *field_10;
-    tagSYM *field_14;
-    Tuple *field_18;
-};
+struct tagSYMBOL;
 
-// These SingletonPtr conversions ignore their this pointer and return the absolute-value mask symbol.
-// Declared as free functions because the original calls them without setting up a this pointer.
 #pragma warning(disable: 4483)
 extern "C" tagSYMBOL *__cdecl __identifier("??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantAbsDoubleMask@@@@QAEPAUtagSYMBOL@@XZ")();
 extern "C" tagSYMBOL *__cdecl __identifier("??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantAbsFloatMask@@@@QAEPAUtagSYMBOL@@XZ")();
 
-tagSYM *SymMakeUserVar(tagSYMBOL *);
-void ItfAddPasForTmpVar(tagSYM *);
-tagSYM *SymMakeEquiv(tagSYM *, TupleType, unsigned long, long);
-Tuple *LoMakeTmpVarReg(TupleType);
-void InsertBefore(Tuple *, Tuple *);
+__forceinline tagSYMBOL *AbsDoubleMask()
+{
+    return __identifier("??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantAbsDoubleMask@@@@QAEPAUtagSYMBOL@@XZ")();
+}
 
-Tuple *CgiFloatAbs(Tuple *t, Tuple **out)
+__forceinline tagSYMBOL *AbsFloatMask()
+{
+    return __identifier("??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantAbsFloatMask@@@@QAEPAUtagSYMBOL@@XZ")();
+}
+
+tagSYM *__fastcall SymMakeUserVar(tagSYMBOL *);
+void __fastcall ItfAddPasForTmpVar(tagSYM *);
+Tuple *__fastcall LoMakeTmpVarReg(TupleType);
+tagSYM *__fastcall SymMakeEquiv(tagSYM *, TupleType, unsigned long, long);
+
+// @ 0x10150e10 open 95% schedule: the original pushes the MakeBinary where/fn arguments before the nested SymMakeEquiv call, ours pushes them after MakeSym; the _t/_uv frame slots are also swapped (forced layout 0,1,3,2 + sswap gets within 37 bytes)
+Tuple *__fastcall CgiFloatAbs(Tuple *t, Tuple **out)
 {
     TupleType type = t->type;
     unsigned long size = type.bits & 0xfff;
-    tagSYM *sym;
-    unsigned long op, op2;
-    if ((unsigned short)size == 8) {
-        sym = SymMakeUserVar(__identifier("??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantAbsDoubleMask@@@@QAEPAUtagSYMBOL@@XZ")());
-        op2 = 0xd;
-        op = 0x154;
+    tagSYM *uv;
+    unsigned long op, unary;
+    if ((unsigned short)size != 8) {
+        uv = SymMakeUserVar(AbsFloatMask());
+        op = 0xe;
+        unary = 0x159;
     } else {
-        sym = SymMakeUserVar(__identifier("??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantAbsFloatMask@@@@QAEPAUtagSYMBOL@@XZ")());
-        op2 = 0xe;
-        op = 0x159;
+        uv = SymMakeUserVar(AbsDoubleMask());
+        op = 0xd;
+        unary = 0x154;
     }
-    ItfAddPasForTmpVar(sym);
-    Tuple *r = LoMakeTmpVarReg(type);
-    Tuple *u = Tuple::MakeUnary(op, type, r, *out, InsertBefore, t);
-    tagSYM *e = SymMakeEquiv(sym, type, size, (long)Tuple::InsertBefore);
-    Tuple *s = Tuple::MakeSym(0x4fd, type, e);
-    Tuple *b = Tuple::MakeBinary(op2, type, u, s, 0, InsertBefore, t);
-    Tuple::MakeUnary(op, type, r, b, InsertBefore, t->dst);
-    return r;
+    ItfAddPasForTmpVar(uv);
+    Tuple *tmp = LoMakeTmpVarReg(type);
+    Tuple::MakeUnary(unary, type, tmp, *out, Tuple::InsertBefore, t);
+    tagSYM *eq = SymMakeEquiv(uv, type, size, 0);
+    Tuple *sym = Tuple::MakeSym(0x4fd, type, eq);
+    Tuple::MakeBinary(op, type, tmp, tmp, sym, Tuple::InsertBefore, t);
+    return Tuple::MakeUnary(unary, type, t->dst, tmp, Tuple::InsertBefore, t);
 }
-

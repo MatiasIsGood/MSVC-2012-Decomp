@@ -1,18 +1,20 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10048b10  open  90% regalloc: label stays in esi and branch in edi instead of edi and edx
 1004b6b0  open  81% inline: SetRenameTmpSym is inlined at one call site in the original (SymMakeEquiv visible) and called at the others; registers and frame slots differ
-100621d0  open  68% layout: profile-arranged blocks and loop rotation (original tests at the top, keeps t in esi with ebx for the overlap math); our leaf-match sequence checks base before overlap 68%
+100621d0  open  76% layout: loop rotation and block order of the profiled original differ; the two match paths are merged by our build
 100643e0  open  89%
-10093630  open  -
+10093630  open  83% regalloc: body matches the MakeUnary sibling structure (free-list OpTuple, mapped opcode, three UseLeaf operands, inlined mem-ref append, insert, line stamp); the original passes op in ecx and a in edx with the TupleType on the stack (LTCG custom convention) where ours passes the type in edx
 1009a570  open  97%
+100a2480  open  9%
 100a7260  open  90%
-100b55e0  open  82%
-100bb8e0  open  regalloc: the free list head uses esi instead of edi and the recycled path precedes getmem
+100b55e0  open  89%
 100bcd90  open  93% layout: the original was built with a profile, so its memref handler is split into a
 100bebc0  open  54% regalloc: the list walk that finds the insert point is not reconstructed; the original links b after the last register leaf and relinks the rest
 100bfc70  open  44% other: reconstructed from the listing only; the auxiliary-tail walk, the t->kind==0xe path and the opcode-specific gc-ref updates are simplified, and the profile moved 94 bytes to the cold area
 100d1650  open  78% layout: the profile moves the SymSet allocation block and the two MarkBit expansions differently; the found-PAS path and the tail link are not settled (the AppendDstSymSet twin is still open)
 100d17d0  open  80% regalloc: the dst scan is rotated (ours tests at the bottom), and the found path's return value and the bit-table walk order differ; the SymSet allocation goes through the exact Tuple::operator new name
+100da230  open  81% regalloc: /O2 fits best; the original frame is 8-aligned (frame align on) and its profiled blocks are split, so constants, registers and duplicated tails differ
+100dacf0  open  73% layout: the profile build splits the switch into hot cases plus 191 bytes of cold blocks, and its frame is `and esp,-8; sub esp,0x14` where ours is plain `sub esp,0x14`; the case values were reconstructed from the 2005 TupCopy scaffold, not from the jump table.
+100ebec0  open  9%
 100edc10  open  81% frame: the original puts args before the result type on the stack, including at the call to LookUpCallSignature; a nontrivial copy constructor still gives the opposite order
 100edd00  open  83% frame: the original puts args and hash at ebp+8 and +12 before the result type at +16; this build passes the result type first
 1010ad40  open  71% regalloc: the TLS state pointer is folded into the base instead of lea ecx,[eax+8], and the CanReadRealValue chain of the tail is laid out differently (profile-compiled)

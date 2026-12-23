@@ -28,31 +28,6 @@ void DebugSSymbols::db_buildinfo(unsigned long id)
     buffer.sub_10119cf0(id);
 }
 
-// @ 0x101becc0 open regalloc: the original keeps the symbol in ebx and the name in the dead argument slot
-void DebugSSymbols::db_attrSlotSym(tagSYMBOL *sym)
-{
-    char *name = sub_101193c0(sym, 0, 1);
-    char *p = name;
-    char *q = p + 1;
-    char c;
-    do { c = *p++; } while (c);
-    unsigned len = p - q + 1;
-
-    buffer.sub_1011a540(len + 0x12);
-    buffer.sub_1011a540(0x1120);
-    buffer.sub_10119cf0(sym->field_18);
-    subsection.sub_10119b10(2, (tagSYMBOL *)(unsigned long)sym->field_59, 0);
-    buffer.sub_10119cf0(0);
-    buffer.sub_10119cf0(0);
-    buffer.sub_1011a540(0);
-
-    unsigned short f = ((sym->field_3f & 0xe) == 6) ? 1 : 0;
-    unsigned x = ((sym->field_20 >> 0xd) & 1) * 2;
-    unsigned result = ((x ^ f) & 2) ^ f;
-    buffer.sub_1011a540(result);
-    ((AnnotationBuffer *)&buffer)->sub_10119070((const unsigned char *)name, len);
-}
-
 struct TlsA { void *field_0; };
 struct TlsB { unsigned char field_0[8]; void *field_8; };
 struct TlsC { unsigned char field_0[0x2c8]; IdScopeManager *field_2c8; };

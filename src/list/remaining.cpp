@@ -112,59 +112,12 @@ struct tagSYMBOL {
     int storage;
 };
 
-// @ 0x101cf2a0 open
-// other: the float/double branches and their column/count printing are too intricate to reproduce byte-for-byte.
-void LiPrintFloatObject(int size, char *data, long value)
-{
-    if (size != 0x1004) {
-        LiSetColumn(8);
-        tls_0.column += LiPrint(g_10028650);
-        LiSetColumn(0x10);
-        if (size != 1)
-            tls_0.column += LiPrint(g_10028638, size);
-        tls_0.column += LiPrint(g_10028654, *(int *)data, *(int *)(data + 4));
-        if (size != 1)
-            tls_0.column += LiPrint(g_1002853c);
-        LiSetColumn(0x30);
-        LiStartComment();
-    } else {
-        LiSetColumn(8);
-        tls_0.column += LiPrint(g_10028634);
-        LiSetColumn(0x10);
-        if (size != 1)
-            tls_0.column += LiPrint(g_10028638, size);
-        tls_0.column += LiPrint(g_10028644, *(int *)data);
-        if (size != 1)
-            tls_0.column += LiPrint(g_1002853c);
-        LiSetColumn(0x30);
-        LiStartComment();
-    }
-    tls_0.column += LiPrint(g_1002864c, value);
-}
-
+void LiPrintFloatObject(int size, char *data, long value);
 // @ 0x101cf3f0 open
 // other: initil has many type-specific print paths; the full switch is not yet reconstructed.
 long LiPrintInit(initil *p)
 {
     return 0;
-}
-
-// @ 0x101cf680 open
-// other: printable-character grouping with quote handling; the column-limit logic is not yet exact.
-void LiPrintInitData(char *data, int count)
-{
-    LiSetColumn(8);
-    tls_0.column += LiPrint(g_10028618);
-    LiSetColumn(0x10);
-    if (tls_0.column > 0x48)
-        tls_0.column = 0x47;
-    for (; count; --count) {
-        unsigned char c = (unsigned char)*data++;
-        if (utcIsPrint(c))
-            tls_0.column += LiPrint(g_1002862c, c);
-    }
-    tls_0.column = 0;
-    LiPrint(szNewline);
 }
 
 // @ 0x101cf830 open
@@ -226,29 +179,6 @@ void LiPrintUninit(tagSYMBOL *sym)
     LiPrint(szNewline);
 }
 
-// @ 0x101d0400 open
-// other: varargs formatting with dynamic buffer growth and WideCharToMultiByte is not yet reconstructed.
-int LiPrintW(const unsigned short *fmt, ...)
-{
-    unsigned short small[0x200];
-    int n = _vsnwprintf_s(small, 0x200, -1, fmt, (char *) &fmt + 4);
-    if (n == -1) {
-        unsigned short *big = (unsigned short *)p2malloc(0x400);
-        n = _vsnwprintf_s(big, 0x400, -1, fmt, (char *) &fmt + 4);
-        if (n != -1) {
-            char *out = (char *)p2malloc(0x400);
-            WideCharToMultiByte(0, 0, big, -1, out, 0x400, 0, 0);
-            if (ModListHead)
-                PrintToBuffer(out);
-            else
-                fprintf(0, g_10028320, out);
-            free(out);
-            free(big);
-        }
-    }
-    return n;
-}
-
 // @ 0x101d0610 open
 // type: the source-file list (TLS 0x6b8/0x6e0/0x9894) and its fields are only partially known.
 struct SourceFile {
@@ -276,46 +206,4 @@ void LiSetCurSource(unsigned short *name)
         }
     }
     tls_0.listingFile = cur->stream;
-}
-
-// @ 0x101ce8b0 open
-// other: the source-line cache (fgetc/fseek/fgets/ftell) and BOM handling are not yet reconstructed byte-for-byte.
-int LiGetSrcLine(char *buf, unsigned long line)
-{
-    LiStateExtra &e = *(LiStateExtra *)&tls_0;
-    if (*(char *)((char *)tls_0.source + 0x15))
-        return _snprintf_s(buf, 0x800, -1, g_10028500, *(void **)((char *)tls_0.source + 4));
-    if (!e.field_9884)
-        return 0;
-    if (*(int *)((char *)e.field_9884 + 8) == 0) {
-        int c = _fgetc(e.field_9884);
-        _ungetc(c, e.field_9884);
-    }
-    if (**((unsigned short **)((char *)tls_0.source + 8) + 1) == 0xffef)
-        return 0;
-    if (**((unsigned short **)((char *)tls_0.source + 8) + 1) == 0xfeff)
-        return 0;
-    if (line > (unsigned long)e.field_988c) {
-        e.field_988c = 0;
-        e.field_9888 = 0;
-    }
-    if ((long)line >= e.field_9890) {
-        fseek(e.field_9884, e.field_9888, 0);
-        e.field_9890 = e.field_988c;
-    }
-    if (!fgets(buf, 0x800, e.field_9884))
-        return 0;
-    if (!strchr(buf, '\n')) {
-        size_t n = 0;
-        while (buf[n]) ++n;
-        if (n == 0x7ff)
-            buf[0x7ff] = '\n';
-    }
-    if (e.field_988c == 0)
-        e.field_9888 = ftell(e.field_9884);
-    e.field_988c = line;
-    char *cr = strchr(buf, '\r');
-    if (cr)
-        *(unsigned short *)cr = '\n';
-    return 1;
 }

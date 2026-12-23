@@ -1,13 +1,10 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101c3c20  open  other: needs the symbol appearance walk
-101c3d20  open  other: needs the intrinsic appearance walk
 101c4260  open  other: needs the check insertion walk
 101c4430  open  other: 1313 bytes, ~30 call sites; the original's register/stack lifetimes across those calls are not reproduced
 101c4960  open  other: needs the unsafe symbol marking walk
-101c4a60  open  other: needs the vulnerable appearance walk
 101c4be0  open  other: needs the second pass walk
 101c4dd0  open  other: needs the parameter shadowing walk
-101c5010  open  other: body needs the exact Tuple graph walks
 101c5150  open  other: body needs the exact list and SDSU walks
 101c5870  open  other: needs the range-check logic
 101c59b0  open  other: needs the fixup-symbol range-check logic
@@ -25,7 +22,6 @@
 101c7d80  open  other: needs the write-check walk
 101c7e80  open  other: needs the BLK intrinsic walk
 101c7f70  open  other: needs the intrinsic write-check walk
-101c81e0  open  other: needs the write-check library walk
 101c82d0  open  other: needs the alloca instrumentation walk
 101c8c10  open  other: needs the intrinsic replacement walk
 101c90b0  open  other: needs the alloca uncolour walk

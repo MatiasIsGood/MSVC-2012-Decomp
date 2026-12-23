@@ -184,44 +184,5 @@ void __fastcall ModMarkExtEntryReferenced(tagSYMBOL *sym, int flag);
 void __fastcall ModMarkSymKeyListAsReferenced(tagSYMKEYLIST *keys);
 void __fastcall ModMarkWeakEntryReferenced(tagSYMBOL *sym, int flag);
 
-// @ 0x10116340 open 79% regalloc: saves are shrink-wrapped and 0x8000 takes ebx where the original keeps 1 in ebx; its 8-aligned frame is not reproduced
-int __fastcall ModMarkSymAsReferenced(tagSYMBOL *sym, int flag)
-{
-    if (sym->kind == 4) {
-        if ((sym->typeInfo & 0x10000) && !(sym->flags36 & 1)) {
-            ModMarkWeakEntryReferenced(sym, 1);
-        } else if ((sym->typeInfo & 0x1e0) == 0x80) {
-            tagSYMBOL *p = 0;
-            if (sym->managed.globalRef54)
-                p = sym->managed.globalRef54->definition;
-            to_be_emitted(sym, (sym->flags36 >> 5) & 1);
-            if (p && (p->typeInfo & 0x8000) && !(p->typeInfo & 0x20000) && (sym->typeInfo & 0x80000))
-                sym = p;
-        }
-        if ((sym->typeInfo & 0x8000) && !(sym->flags5c & 0x20)) {
-            to_be_emitted(sym, (sym->flags36 >> 5) & 1);
-            if (!(sym->typeInfo & 0x400) || (sym->typeInfo & 0x800))
-                SSMarkIsInstantiate(sym);
-            ModMarkExtEntryReferenced(sym, 0);
-        }
-        return 1;
-    }
-    if (sym->kind == 1) {
-        if ((sym->flags & 0x20) && !(sym->flags & 0x40)) {
-            sym->flags |= 0x40;
-            if (sym->flags & 0x80) {
-                for (tagSYMLISTOFKEYS *p = InitRefList; p; p = p->next)
-                    if (p->symbol == sym) {
-                        ModMarkSymKeyListAsReferenced(p->keys);
-                        break;
-                    }
-            }
-        } else if ((sym->typeInfo & 0x1e0) == 0x40) {
-            to_be_emitted(sym, (sym->flags36 >> 5) & 1);
-            return 1;
-        } else {
-            return 0;
-        }
-    }
-    return 1;
-}
+int __fastcall ModMarkSymAsReferenced(tagSYMBOL *sym, int flag);
+
