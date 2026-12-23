@@ -1,12 +1,23 @@
-# Keep the unpacked toolchain in main's cache, so that pull-request checks do not download it each time.
+# Keep the caches the pull-request check restores in main's cache: the WineHQ .deb files and the installed wine
+# (wine-root), and the unpacked compiler and c2.dll. pull_request_target runs may read caches but not write them
+# ("token has no writable scopes"), so this runs on main: on demand, weekly (GitHub drops a cache nobody read for
+# seven days), and when the setup scripts change.
 name: Toolchain cache
 
 on:
   push:
     branches: [main]
-    paths: [data/toolchain.sha256, tools/setup.py, .github/workflows/toolchain.yml]
+    paths:
+      - data/toolchain.sha256
+      - tools/setup.py
+      - tools/ci/install_wine.sh
+      - tools/ci/wine_root.sh
+      - tools/ci/apt_update.sh
+      - tools/ci/install_cached_debs.sh
+      - .github/actions/toolchain/action.yml
+      - .github/workflows/toolchain.yml
   schedule:
-    - cron: "17 5 * * 1,4"        # GitHub drops a cache nobody read for seven days
+    - cron: "17 5 * * 1,4"
   workflow_dispatch:
 
 permissions:
@@ -22,6 +33,49 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Look up the installed-wine archive
+        id: wineroot
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/wine-root
+          key: wine-root-noble-v1
+          lookup-only: true
+
+      - name: Restore the cached wine packages
+        id: aptcache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/apt-archives
+          key: apt-noble-winehq-v1
+
+      # exactly the toolchain action's install, recorded by wine_root.sh (made once: to pick up a new wine or new
+      # packages, bump wine-root-noble-vN here and in .github/actions/toolchain/action.yml)
+      - name: Install wine (as the toolchain action does) and archive what apt wrote
+        if: steps.wineroot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/apt-archives/partial
+          sh tools/ci/wine_root.sh mark
+          timeout 15m sh tools/ci/install_wine.sh -o Dir::Cache::Archives="$HOME/apt-archives"
+          sudo chmod -R a+rX ~/apt-archives
+          sudo rm -rf ~/apt-archives/partial ~/apt-archives/lock
+          sh tools/ci/wine_root.sh save ~/wine-root
+          du -sh ~/apt-archives ~/wine-root
+
+      - name: Save the installed-wine archive
+        if: steps.wineroot.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/wine-root
+          key: wine-root-noble-v1
+
+      - name: Save the wine packages
+        if: steps.aptcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/apt-archives
+          key: apt-noble-winehq-v1
+
       - uses: actions/cache@v4
         with:
           path: |
