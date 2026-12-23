@@ -1,8 +1,9 @@
-// build: /O2 /Oy
+// build: ltcg /O2 /Oy
 // The reverse sweep of the new allocator. Candidate bits 0..lastCandidate
 // and offset physical-register bits share a live set until each block's
 // input and output sets are split.
 #include "tuple.h"
+#include "accessors.h"
 #include <intrin.h>
 #pragma intrinsic(_BitScanForward)
 
@@ -108,9 +109,11 @@ struct BuildState {
     char field_f6a0[0x113f4 - 0xf6a0];
     tagSYM *registers;
 };
-extern __declspec(thread) BuildState tls_0;
+__declspec(thread) BuildState tls_0;
 
 enum tagMEMPOOL { AnalysisPool = 8 };
+// The pools are reached through a pointer the compiler knows to be set.
+static __forceinline PoolState *Pools() { PoolState *pools = &tls_0.pools; __assume(pools != 0); return pools; }
 char *getmem(unsigned, unsigned);
 tagBV *BvAllocPbv(tagMEMPOOL);
 tagSBV *SbvAlloc(tagBV *);
@@ -133,12 +136,28 @@ void NColInitializeAvailability(unsigned);
 void NColCreateAvailabilityBlockMaps(unsigned);
 void NColStartAvailability(tagBV *, tagBV *, Tuple *, unsigned);
 void NColTerminateAvailability(tagBV *, unsigned);
-int NColMdIsCopyInstr(Tuple *);
+// The bodies of three callees (the first from src/ncolormd/copy.cpp): the compiler then knows which registers they
+// leave alone and which arguments they do not read.
+__declspec(noinline) int NColMdIsCopyInstr(Tuple *t)
+{
+    switch ((unsigned)t->opcode) {
+    case 0x13b: case 0x13c: case 0x13d:
+    case 0x142: case 0x143:
+    case 0x326: case 0x327:
+    case 0x32a: case 0x32b:
+        return 1;
+    case 0x154: case 0x159:
+    case 0x33e: case 0x342:
+        return (t->type.bits & 0x1f000) == 0x5000;
+    }
+    return 0;
+}
 int NColSymHasPrecedingDefInSameBlock(tagSYM *, Tuple *);
 
 // As in singletonptr.cpp, some accesses inline the lazy initialization.
 class rwlock {
 public:
+    void AcquireExclusive();
     void Release();
 };
 extern rwlock *global_symtab_lock;
@@ -148,6 +167,10 @@ public:
     bool locked;
     AutoWriteLock(rwlock *, char *, int);
 };
+__declspec(noinline) AutoWriteLock::AutoWriteLock(rwlock *lock, char *, int) : m_lock(lock), locked(true)
+{
+    lock->AcquireExclusive();
+}
 class InitNColPhsyregOverlapsBvs {
 public:
     static tagBV **create_new_value();
@@ -159,6 +182,20 @@ public:
     operator T();
 };
 extern SingletonPtr<tagBV **, global_symtab_lock, InitNColPhsyregOverlapsBvs> NColPhysregOverlapsBvs;
+// It names its only object instead of using `this`: the original's callers do not pass one.
+template<class T, rwlock *&Lock, class Init>
+__declspec(noinline) SingletonPtr<T, Lock, Init>::operator T()
+{
+    if (!NColPhysregOverlapsBvs.value) {
+        AutoWriteLock lock(Lock, 0, 0);
+        if (!NColPhysregOverlapsBvs.value)
+            NColPhysregOverlapsBvs.value = Init::create_new_value();
+        if (lock.locked)
+            lock.m_lock->Release();
+    }
+    return NColPhysregOverlapsBvs.value;
+}
+
 
 static __forceinline tagBV **Overlaps()
 {
@@ -173,6 +210,8 @@ static __forceinline tagBV **Overlaps()
     return NColPhysregOverlapsBvs.value;
 }
 
+static __forceinline tagBV *OverlapsOf(tagSYM *reg) { return NColPhysregOverlapsBvs[reg->regnum]; }
+
 static __forceinline tagBV *NewSet()
 {
     tagBV *set = BvAllocPbv(AnalysisPool);
@@ -184,15 +223,17 @@ static __forceinline void ReturnNodes(tagBV *set)
 {
     if (set->head) {
         int pool = set->pool;
-        if (tls_0.pools.first[pool])
-            tls_0.pools.last[pool]->next = set->head;
+        if (Pools()->first[pool])
+            Pools()->last[pool]->next = set->head;
         else
-            tls_0.pools.first[pool] = set->head;
-        for (tagSBV *p = set->head; p; p = p->next) {
-            if (!p->next) {
-                tls_0.pools.last[pool] = p;
+            Pools()->first[pool] = set->head;
+        for (tagSBV *p = set->head; p;) {
+            tagSBV *next = p->next;
+            if (!next) {
+                Pools()->last[pool] = p;
                 break;
             }
+            p = next;
         }
         set->head = 0;
     }
@@ -205,9 +246,8 @@ static __forceinline void ReturnSet(tagBV *set, bool inlineNodes)
             ReturnNodes(set);
         else
             SbvFreeList(set);
-        tagBV *&freeList = tls_0.pools.vectors[set->pool];
-        set->nextFree = freeList;
-        freeList = set;
+        set->nextFree = Pools()->vectors[set->pool];
+        Pools()->vectors[set->pool] = set;
     }
 }
 
@@ -373,6 +413,11 @@ static __forceinline bool TrackRegister(unsigned reg)
 {
     return reg < 0x161 && (reg < 0x53 || reg > 0x57);
 }
+// Reads of a register's number and of an operand's kind. Each place reads again, as in the original.
+CHECKED_READ(regnum)
+static __forceinline unsigned RootOf(const tagSYM *reg) { const tagSYM *root = reg->root; __assume(root != 0); return Read_regnum(root); }
+static __forceinline unsigned char KindOf(const Tuple *t) { unsigned char kind = t->kind; __assume(kind < 32); return kind; }
+#define IS_TRACKED(reg) (Read_regnum(reg) < 0x161 && (Read_regnum(reg) < 0x53 || Read_regnum(reg) > 0x57))
 
 static __forceinline void Terminate(tagBV *set, unsigned position)
 {
@@ -437,7 +482,7 @@ static __forceinline void Reconcile(tagBV *out, tagBV *live, tagBV *scratch, tag
     }
 }
 
-// @ 0x100d7220 open 89% frame: 232 bytes and two saved registers versus 228 and three, with physical-register transitions still in the hot piece
+// @ 0x100d7220 open 91% frame: compiled with a profile (block order, cold pieces, merged tails); 0xe8 local bytes instead of 0xe4, and the pointer to the thread's data stays in a register where the original keeps the tuple and the position there
 void NColBuildInfo(tagFUNC *func, unsigned position, unsigned lastCandidate)
 {
     NColInitializeAvailability(position);
@@ -457,27 +502,25 @@ void NColBuildInfo(tagFUNC *func, unsigned position, unsigned lastCandidate)
             // Visit definitions before uses. A read-modify-write keeps its
             // incoming value live, as can a definition of part of a symbol.
             for (Tuple *dst = t->dst; dst; dst = dst->next) {
-                if (dst->kind == KIND_REG) {
+                if (KindOf(dst) == KIND_REG) {
                     tagSYM *sym = dst->sym;
                     unsigned index = sym->root->index;
                     if (dst->reg) {
-                        if (!TrackRegister(dst->reg->regnum))
+                        if (!IS_TRACKED(dst->reg))
                             continue;
-                        unsigned root = dst->reg->root->regnum;
-                        if (!(RegAttrib[root] & 2)) {
-                            tls_0.registers[root].flags |= 0x10;
-                            tls_0.registers[dst->reg->regnum].flags |= 0x10;
+                        if (!(RegAttrib[RootOf(dst->reg)] & 2)) {
+                            tls_0.registers[RootOf(dst->reg)].flags |= 0x10;
+                            tls_0.registers[Read_regnum(dst->reg)].flags |= 0x10;
                         }
                         tagBV *overlaps;
                         if (sym->kind == 1) {
-                            overlaps = NColPhysregOverlapsBvs[dst->reg->regnum];
+                            overlaps = OverlapsOf(dst->reg);
                         } else {
                             tagSYM *reg = tls_0.physical[index].reg;
-                            unsigned bit = lastCandidate + index;
                             if (Tuple::FindSrcSym(t, sym) || (sym->root != sym &&
-                                (SbvTestBit(liveIn, bit) || NColSymHasPrecedingDefInSameBlock(sym, t))))
+                                (SbvTestBit(liveIn, lastCandidate + index) || NColSymHasPrecedingDefInSameBlock(sym, t))))
                                 continue;
-                            RemoveBit(live, bit);
+                            RemoveBit(live, lastCandidate + index);
                             RemoveBit(busy, reg->regnum);
                             overlaps = Overlaps()[reg->regnum];
                         }
@@ -495,7 +538,7 @@ void NColBuildInfo(tagFUNC *func, unsigned position, unsigned lastCandidate)
                         if (!Tuple::FindSrcSym(t, sym) && (sym->root == sym ||
                             (!SbvTestBit(liveIn, index) && !NColSymHasPrecedingDefInSameBlock(sym, t)))) {
                             RemoveBit(live, index);
-                            if (NColMdIsCopyInstr(t) && t->src->kind == KIND_REG &&
+                            if (NColMdIsCopyInstr(t) && KindOf(t->src) == KIND_REG &&
                                 t->src->reg && t->src->reg->kind == 1) {
                                 life->preferred = t->src->reg->root;
                                 life->preferredAt = position;
@@ -504,7 +547,7 @@ void NColBuildInfo(tagFUNC *func, unsigned position, unsigned lastCandidate)
                         life->ranges->first = position;
                         RecordReference(life, position, true);
                     }
-                } else if (dst->kind == 10) {
+                } else if (KindOf(dst) == 10) {
                     // Kind 10 carries a register mask in the symbol slot.
                     tagBV *mask = (tagBV *)dst->sym;
                     tagSBVNEXTPOS pos;
@@ -523,12 +566,12 @@ void NColBuildInfo(tagFUNC *func, unsigned position, unsigned lastCandidate)
             }
 
             for (Tuple *src = t->src; src; src = src->next) {
-                if (src->kind != KIND_REG)
+                if (KindOf(src) != KIND_REG)
                     continue;
                 tagSYM *sym = src->sym->root;
                 unsigned index = sym->index;
                 if (src->reg) {
-                    if (sym->kind == 1 || !TrackRegister(src->reg->regnum))
+                    if (sym->kind == 1 || !IS_TRACKED(src->reg))
                         continue;
                     unsigned bit = lastCandidate + index;
                     if (!IsSet(live, bit)) {
@@ -549,7 +592,7 @@ void NColBuildInfo(tagFUNC *func, unsigned position, unsigned lastCandidate)
                         AddBit(live, sym->index);
                         ++pressure;
                         OpenRange(life, position);
-                        if (NColMdIsCopyInstr(t) && t->dst->kind == KIND_REG &&
+                        if (NColMdIsCopyInstr(t) && KindOf(t->dst) == KIND_REG &&
                             t->dst->reg && t->dst->reg->kind == 1) {
                             life->preferred = t->dst->reg->root;
                             life->preferredAt = position;
@@ -562,7 +605,7 @@ void NColBuildInfo(tagFUNC *func, unsigned position, unsigned lastCandidate)
         }
 
         // In a block marker the register slot holds the block itself.
-        if (t->kind != KIND_BLOCK || !t->reg || !block)
+        if (KindOf(t) != KIND_BLOCK || !t->reg || !block)
             continue;
         // Count each new source made live since the last boundary. A kill
         // removes its bit without decrementing this pressure counter.
@@ -575,8 +618,13 @@ void NColBuildInfo(tagFUNC *func, unsigned position, unsigned lastCandidate)
         --block;
         BlockData *data = tls_0.data + block;
         Edge *edge = tls_0.blocks[block]->outgoing;
-        while (edge && edge->to != (tagBLOCK *)t->reg)
-            edge = edge->nextOut;
+        int connected = 0;
+        for (; edge; edge = edge->nextOut) {
+            if (edge->to == (tagBLOCK *)t->reg) {
+                connected = 1;
+                break;
+            }
+        }
 
         ReturnSet(data->kill, true);
         data->kill = 0;
@@ -592,7 +640,7 @@ void NColBuildInfo(tagFUNC *func, unsigned position, unsigned lastCandidate)
         }
         SbvCopy(liveIn, data->in);
         tagBV *out = data->out;
-        if (!edge) {
+        if (!connected) {
             // Break all candidate ranges across the gap, including common
             // bits. Physical availability only changes at differences.
             SbvCopy(scratch, live);
