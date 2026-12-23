@@ -2,7 +2,7 @@
 // build: ltcg
 #include "ilpdb.h"
 
-// @ 0x101edd70 open regalloc: the original keeps the PDB pointer in edi and the data in ebx; the build reuses esi and puts data in edi
+// @ 0x101edd70 open 92% layout: every instruction is there; the original has the shared call of fatal after the first test, this build at the end
 char *__fastcall GetMoreIL(tagILPDB *pdb, char *buf, unsigned int *size)
 {
     void *stream;
@@ -15,8 +15,9 @@ char *__fastcall GetMoreIL(tagILPDB *pdb, char *buf, unsigned int *size)
     else
         data = 0;
     int read = cb;
-    if (StreamRead(stream, 0, data, (unsigned int *)&read) != 0)
-        StreamRelease(stream);
+    if (!StreamRead(stream, 0, data, (unsigned int *)&read))
+        fatal(0x12c, pdb->name);
+    StreamRelease(stream);
     *size = cb;
     return data;
 }

@@ -65,7 +65,7 @@ int __fastcall LurInvariantSrc(tagLOOP *loop, Tuple *t)
     return 0;
 }
 
-// @ 0x10088870 open  other: the loop over blocks and the two helper calls are present, but the TLS flag and block order differ
+// @ 0x10088870 forced 0,9,1,2,3,10,11,4,5,6,8,7,12,13; shrinkwrap off; counts entry=1000 fill; speed off
 int __fastcall LurPreferBlockMoveIntrinsics(tagLOOP *loop)
 {
     tls_efc4 = 0;
@@ -73,15 +73,14 @@ int __fastcall LurPreferBlockMoveIntrinsics(tagLOOP *loop)
     while (b != *(tagBLOCK **)((char *)loop->latch)) {
         Tuple *p = b->field_1c->next;
         while (p != b->field_20) {
-            if ((p->flags & TUPLE_IS_INSTR) && p->opcode == 0x510) {
+            if (p->opcode == 0x510)
                 LurQualifyAssign(loop, p, b);
-                if (LurGenerateBlockMoves(loop))
-                    return 1;
-            }
             p = p->next;
         }
         b = *(tagBLOCK **)b;
     }
+    if (tls_efc4 && LurGenerateBlockMoves(loop))
+        return 1;
     return 0;
 }
 

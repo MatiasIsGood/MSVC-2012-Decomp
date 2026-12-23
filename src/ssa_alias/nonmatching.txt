@@ -37,7 +37,6 @@
 101696d0  open  layout: the build's hot/cold split and the register used for the pop table differ from the original's profiled layout
 10169a70  open  74% other: the three rename-stack rollback walks are not yet reconstructed byte for byte
 1016f160  open  64% other: the aliased-end walk over a function's blocks, the RegAttrib test and the RemoveDst/Remove calls are reconstructed, but the two cold opcode tables do not match
-1017b750  open  schedule: the hash bucket and the tree compare of kind-7/8 constants are ordered differently here
 1017b860  open  schedule: the two bit-vector tests and the loop back-edge are ordered differently
 1017bb50  open  layout: the insertion path is placed after the early-exit blocks; the build keeps it in line
 1017bc80  open  other: the two indirection tables and the per-block walk are reconstructed, but the SsaDetermineIndirBucket/SsaOptLookupIndir calls and the bit setting do not get the original's registers

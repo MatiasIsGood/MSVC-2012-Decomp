@@ -2,7 +2,7 @@
 #pragma once
 
 void *__fastcall p2malloc(unsigned int size);
-void __cdecl fatal(int code, ...);
+__declspec(noreturn) void __cdecl fatal(int code, ...);
 
 extern "C" {
     __declspec(dllimport) int __cdecl PDBOpen2W(const unsigned short *path, const unsigned short *name,

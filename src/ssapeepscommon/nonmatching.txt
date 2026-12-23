@@ -13,7 +13,7 @@
 10078f20  open  other: the SSA/type decision chain and rewrite calls are reconstructed but the register allocation, stack frame and profiled block order are not
 100793c0  open  layout: the original places the PpSsaCanRewrite failure paths in a cold piece; the build keeps them inline
 10079530  open  regalloc: the original keeps t in edi, the caller's out-pointer in edx and the opcode dope in esi, with a 0xc-byte frame; the build moves the out-pointer and reserves a different frame
-1007d300  open  layout: the original's switch is ordered by the profile
+1007d300  open  89% layout: with counts entry=1000 fill and speed off every instruction is there; the original tests the opcodes in the order of the profile (3, 0x75, 0xa), this build in ascending order
 1007d3b0  open  regalloc: the original keeps two full copies of the operand check; the build CSEs the constant 1 into ebx and shares the tail
 1007e8e0  open  regalloc: the original keeps the accumulated hi/lo pair in ebp-relative slots and a flag in ebx; the build uses a different register plan
 1007fc20  open  88% regalloc: operand masks merge, the recursive maximum is initialized early and costs an extra stack slot

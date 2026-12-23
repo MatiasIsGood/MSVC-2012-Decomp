@@ -1,2 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101edd70  open  regalloc: the original keeps the PDB pointer in edi and the data in ebx; the build reuses esi and puts data in edi
+101edd70  open  92% layout: every instruction is there; the original has the shared call of fatal after the first test, this build at the end

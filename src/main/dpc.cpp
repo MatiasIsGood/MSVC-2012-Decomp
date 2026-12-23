@@ -5,7 +5,10 @@ extern "C" void __fastcall ExitPass(int);
 void __fastcall WriteHLSLByteCode(tagFUNC *);
 void __fastcall UseDwordAddressingMode(tagFUNC *);
 void __fastcall EmitHLSL(tagFUNC *);
-void __fastcall PublishFrame(void *);
+class BottomUpInformation {
+public:
+    void PublishFrame();
+};
 
 class TlsState {
 public:
@@ -21,26 +24,25 @@ extern __declspec(thread) TlsState tls_0;
 void __fastcall startproc(void *);
 void __fastcall ModStartFunction(void *);
 
-// @ 0x101d44c0 open schedule: the original uses ebx as a zero register and saves/restores registers at different points
-void __fastcall EmitDPCInvocation(tagFUNC *func)
-{
-    TlsState *st = &tls_0;
-    if (st->field_11598)
-        return;
-    if (!AbortInProgress)
-        ExitPass(0x80);
-    st->field_dcbc = 0;
-    WriteHLSLByteCode(func);
-    st->field_dcbc = 0;
-    void *p = *(void **)func;
-    void *frame = *(void **)((char *)p + 0x58);
-    if (frame)
-        PublishFrame((char *)frame + 0x50);
-}
-
 extern __declspec(thread) int tls_dcbc;
 extern __declspec(thread) int tls_dcf4;
 extern __declspec(thread) int tls_11598;
+
+// @ 0x101d44c0 exact
+void __fastcall EmitDPCInvocation(tagFUNC *func)
+{
+    if (!tls_11598) {
+        if (AbortInProgress)
+            ExitPass(0x80);
+        tls_dcbc = 0;
+        WriteHLSLByteCode(func);
+        tls_dcbc = 0;
+    }
+    void *p = *(void **)func;
+    void *frame = *(void **)((char *)p + 0x58);
+    if (frame)
+        ((BottomUpInformation *)((char *)frame + 0x50))->PublishFrame();
+}
 
 // @ 0x101d45a0 exact
 void __fastcall ProcessDPCInvocation(tagFUNC *func)
