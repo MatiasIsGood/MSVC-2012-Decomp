@@ -9,7 +9,6 @@
 102189b0  open  -
 10218ce0  open  -
 10219290  open  -
-10219530  open  96% regalloc: only the reload of data at the end of the loop differs: the original has it after those of at and i, this build before the flag test
 10219670  open  -
 10219be0  open  -
 1021a000  open  81% other: the original compares valueProbes in memory three times and falls through after fatal, which it knows does not return; this build keeps the value in a register and moves the call to the end

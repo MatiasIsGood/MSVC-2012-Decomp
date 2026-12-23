@@ -153,7 +153,7 @@ void PogoPrepMergeValueInfo(tagPROBEINFO *into, tagPROBEINFO *from)
     }
 }
 
-// @ 0x10219530 open 96% regalloc: only the reload of data at the end of the loop differs: the original has it after those of at and i, this build before the flag test
+// @ 0x10219530 exact
 void PogoPrepOutputValueData(tagPGDVALUECOUNTRECORD *counts, tagPGDVALUEDATARECORD *data,
                              tagPGDFUNCRECORD *function, unsigned long offset)
 {
@@ -178,8 +178,8 @@ void PogoPrepOutputValueData(tagPGDVALUECOUNTRECORD *counts, tagPGDVALUEDATARECO
         if (counts->packed & 1) {
             counts->packed &= ~1;
             free((void *)counts->packed);
+            counts->packed = (counts->packed & 1) | n * 2;
         }
-        counts->packed = (counts->packed & 1) | n * 2;
         counts->offset = at >> 4;
     }
 }
