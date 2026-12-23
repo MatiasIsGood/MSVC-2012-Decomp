@@ -222,11 +222,12 @@ def exact(image, f, code, own=None):
         i = next(i for i in range(size) if b[i] != o[i])
         out.insert(0, "%d bytes differ, the first at +%x" % (sum(x != y for x, y in zip(b, o)), i))
         return out
-    # a call the source resolves by itself (no relocation) must not be one that leaves the original function
+    # a call the source resolves by itself (no relocation) must not be one that leaves the original function;
+    # bytes that a relocation covers from their first one on are a jump table, not a call
     for s, a, n in spans:
         for i in MD.disasm(image.bytes(a, n), a):
             if i.bytes[0] in (0xE8, 0xE9) and i.size == 5 and not any(x <= int(i.op_str, 16) < x + k for _s, x, k in spans) \
-                    and i.address + 1 - a + s not in code.rel:
+                    and not any(x in code.rel for x in range(i.address - a + s - 3, i.address - a + s + 5)):
                 out.append("+%x: a call without a name" % (i.address - a + s))
     return out
 
