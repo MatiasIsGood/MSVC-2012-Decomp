@@ -11,6 +11,7 @@
 101d90c0  open  other: dynamic schedule expression tree not yet reproduced
 101d9890  open  86% frame: the original pads each nested call (push ecx, OmpLibHelper, MakeUserAddr, pop ecx) to keep the stack 8-aligned, which only the whole-program link decides; and it leaves out the unread first argument of MakeIntrinsic
 101d9a50  open  90% frame: aligned frame and temporary homes differ
+101d9920  open  other: except/question construction not yet reproduced
 101da080  open  other: static schedule (chunk size one) expression tree not yet reproduced
 101da4d0  open  other: static schedule (no chunk size) expression tree not yet reproduced
 101da850  open  other: OmpTransform dispatch loop not yet reproduced

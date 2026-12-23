@@ -10,7 +10,7 @@ struct SrcSym {
 };
 #pragma pack(pop)
 
-// @ 0x101b1ab0 open 90% regalloc: opcode sits in edx in the original but eax here, and the hot/cold block order differs
+// @ 0x101b1ab0 open 90% layout: with cse L13#3 off (the table is read once per test) only the loop rotation and the register of src differ
 Tuple *__fastcall MdmCCUsed(Tuple *t)
 {
     int count = 0;

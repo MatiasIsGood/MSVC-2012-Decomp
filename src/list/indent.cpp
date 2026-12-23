@@ -2,7 +2,7 @@
 int LiPrint(const char *fmt, ...);
 extern __declspec(thread) int tls_98a0;
 
-// @ 0x101cea50 open 70% other: whole body; original uses push 8/pop ecx/cdq/idiv for signed % 8 where stock /O1 emits mask-and-sign-fix
+// @ 0x101cea50 forced 0,1,2,4,3,5,6,7,8,9,10,11,12; copyprop L10#3 off; shrinkwrap off
 void __fastcall LiIndent(int count)
 {
     if (count <= 0) {
@@ -11,11 +11,15 @@ void __fastcall LiIndent(int count)
     }
     int cur = tls_98a0;
     int tab = 8;
-    int toTab = tab - (cur > tab ? cur % tab : cur);
+    int toTab = tab;
+    if (cur > tab)
+        toTab -= cur % tab;
+    else
+        toTab -= cur;
     if (toTab <= count) {
+        count -= toTab;
         LiPrint("\t");
         tls_98a0 += toTab;
-        count -= toTab;
         while (count >= 8) {
             LiPrint("\t");
             tls_98a0 += 8;
@@ -23,7 +27,7 @@ void __fastcall LiIndent(int count)
         }
     }
     while (count > 0) {
+        --count;
         LiPrint(" ");
-        count--;
     }
 }

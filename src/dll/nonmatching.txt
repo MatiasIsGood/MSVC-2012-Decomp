@@ -1,3 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101c0c00  open  regalloc: the build moves the AbortInProgress load to the top and uses edi for the loop counter where the original uses esi
 101c0d20  open  frame: SEH prologue/epilogue and 64-bit-wide allocation sequences differ from the original

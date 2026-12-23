@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100c6390  open  72% regalloc: TLS base and tail share EBX instead of reusing the stack slot at ebp-4.
 100ee120  open  98% layout: with size in EDI and n in EBX the first iteration still jumps past mov ecx,esi.
 100ee8b0  open  89% regalloc: the original keeps sig in ebx and homes the hasThis flag in the cch argument slot; ours keeps hasThis in ebx and sig in memory. The generic block is also in the cold area.
 100ff920  open  91% frame: the original's frame is 4 bytes larger (an alignment pad) and its block order is the profiled one; db_envblock's argument is pushed from ecx there.

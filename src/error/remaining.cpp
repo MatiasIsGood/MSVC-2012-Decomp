@@ -27,7 +27,7 @@ struct ThreadState {
 };
 extern __declspec(thread) ThreadState tls_0;
 
-// @ 0x101ed780 open type: the STL map operator[] and TLS layout fix a register/frame shape ours does not reproduce
+// @ 0x101ed780 open 72% other: the original keeps its test at the top of the loop, a short compare and no hoisted address; every loop spelling tried here is inverted and compares ints
 void __fastcall ResetUserWarningLevel(short mod, short level)
 {
     int i = 0;
@@ -123,19 +123,6 @@ void __cdecl fatalnoexit(int code, ...)
     va_start(args, code);
     fatal_helper(code, 0, 1, args);
     va_end(args);
-}
-
-// @ 0x101ed9b0 open regalloc: the original uses ebx/esi where ours reloads through esi
-void __fastcall io_fatal(int code, unsigned short *a, unsigned short *b)
-{
-    (void)code; (void)a; (void)b;
-}
-
-// @ 0x101eda00 open regalloc: the aulldvrm divide and digit-table registers differ from the original
-int __fastcall our_lltoa(__int64 value, char *buf, int radix, int flags)
-{
-    (void)value; (void)buf; (void)radix; (void)flags;
-    return 0;
 }
 
 class ValidateNoWorkerWrite;

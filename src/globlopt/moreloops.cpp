@@ -39,7 +39,7 @@ struct tagLOOP {
 
 unsigned char SbvTestBit(tagBV *bv, unsigned long bit);
 unsigned long SbvNextEx(tagBV *bv, tagSBVNEXTPOS *pos);
-tagSYM *SymKeyToSym(unsigned key);
+tagSYM *SymKeyToSym(unsigned long key);
 void SbvOr(tagBV *a, tagBV *b);
 unsigned char LoptIsInductionVariable(Tuple *t);
 char *getmem(unsigned, unsigned);
@@ -66,13 +66,8 @@ struct SymExt {
     void *bits;                                 // +0x48
 };
 
-struct AlterState {
-    char pad_0[0xdd98];
-    tagBV *keys;                                // 0xdd98
-    char pad_dd9c[0xde14 - 0xdd9c];
-    tagBV *altered;                             // 0xde14
-};
-extern __declspec(thread) AlterState tls_alter;
+extern __declspec(thread) tagBV *tls_dd98;     // keys of the induction variables
+extern __declspec(thread) tagBV *tls_de14;     // symbols altered in the loop
 
 // @ 0x1015dd10 forced 0,5,1,4,2,3,6; frame align pad
 void LoptSaveInitInfo(tagLOOP *loop)
@@ -92,18 +87,17 @@ void LoptSaveInitInfo(tagLOOP *loop)
     }
 }
 
-// @ 0x1015c0a0 open regalloc: the original keeps the loop's symbol set in ecx and the bit position in a stack local; this build keeps the block in esi and hoists the null test and bit-vector walk into different registers
+// @ 0x1015c0a0 forced 0,1,5,6,2,3,4; frame align pad
 void LoptUpdateLoopAltered(tagLOOP *loop)
 {
-    if (!loop->field_1c)
+    LoopBlock *block = (LoopBlock *)loop->field_1c;
+    if (!block)
         return;
     tagSBVNEXTPOS pos;
-    unsigned long key = SbvNextEx(((LoopBlock *)loop->field_1c)->syms, &pos);
-    while (key != (unsigned long)-1) {
+    unsigned long key;
+    for (tagBV *keys = tls_dd98; (key = SbvNextEx(keys, &pos)) != (unsigned long)-1; keys = 0) {
         tagSYM *sym = SymKeyToSym(key);
-        if (SbvTestBit(((LoopBlock *)loop->field_1c)->syms, sym->field_20)) {
-            SbvOr(tls_alter.altered, (tagBV *)((SymExt *)sym)->bits);
-        }
-        key = SbvNextEx(((LoopBlock *)loop->field_1c)->syms, &pos);
+        if (SbvTestBit(block->syms, sym->field_20))
+            SbvOr(tls_de14, (tagBV *)((SymExt *)sym)->bits);
     }
 }

@@ -44,7 +44,7 @@ typedef std::_Uhash_compare<unsigned long, std::hash<unsigned long>, std::equal_
 typedef UTCPoolAllocator<34, std::pair<unsigned long, ModuleSymbol> > MapAllocator;
 struct SymbolMap : std::_Hash<std::_Umap_traits<unsigned long, ModuleSymbol, KeyCompare, MapAllocator, true> > {};
 
-// @ 0x10134bd0 open 90% regalloc: map in esi instead of edi; key/mod reloaded from the frame; loop-condition block duplicated
+// @ 0x10134bd0 open 95% layout: with shrinkwrap off and `reg _map$1 edi; prio _map$1 first` the original still loads mod ahead of the loop, stores the iterator before the first compare too, and has the step and both `return 0` blocks behind the return
 tagSYMBOL *Builder::LookUpSymbolInSSRMap(unsigned long key, tagMOD *mod)
 {
     SymbolMap *map = ssrMap;
@@ -52,15 +52,17 @@ tagSYMBOL *Builder::LookUpSymbolInSSRMap(unsigned long key, tagMOD *mod)
         return 0;
     std::_List_iterator<SymbolMap::List> it = map->lower_bound(key);
     SymbolMap::const_iterator end = { map->head };
+    SymbolMap::const_iterator::Node *p = it.ptr;
+    tagMOD *module = mod;
+    unsigned long wanted = key;
     for (;;) {
-        SymbolMap::const_iterator::Node *p = it.ptr;
-        if (!(it != end) || p->value.first != key)
-            break;
-        if (p->value.second.first == mod)
+        it.ptr = p;
+        if (!(it != end) || p->value.first != wanted)
+            return 0;
+        if (p->value.second.first == module)
             return p->value.second.second;
-        it.ptr = p->next;
+        p = p->next;
     }
-    return 0;
 }
 
 class PdbTRP {
@@ -73,7 +75,7 @@ struct ReaderMap {
     Iterator::Node *head;
 };
 
-// @ 0x1013b180 open 97% regalloc: builder in esi instead of edi and the iterator save is delayed past the null check
+// @ 0x1013b180 open 97% regalloc: the original keeps `readers`, then the node, in esi, this in edi, and reads readers again on entering the loop, whose step is shared with the entry; here the first pass uses the value already loaded (a checked accessor and `cse` lines do not change it)
 void Builder::DestroyIntermediateDataStructures()
 {
     if (readers) {

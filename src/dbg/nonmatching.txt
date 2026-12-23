@@ -7,6 +7,7 @@
 1010ae90  open  74% regalloc: spill k0 frees edx for the TLS base, but the safe bit is tested directly instead of shifted into eax
 1011a000  open  72% regalloc: the TLS base spills where the original keeps it in edi, sym and this swap registers, and the frame is 8 bytes where the original has 16
 1011a110  open  89% frame: the link pads 4 bytes (push ecx); the tls_123f4 branch is a profile-cold block
+1010ae90  open  82% regalloc: spill k0 frees edx for the TLS base; the bit is now shifted out as in the original, but its variable brings an ebp frame the original does not have
 1018bd50  open  58% other: the original does not inline the std::less call in _Lbound, this STL does
 1018bf10  open  89%
 1018c220  open  87% frame: the link pads the frame by 4 (the object size past next is a guess); the destructor owns checks are profile-cold blocks

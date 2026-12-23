@@ -1,9 +1,9 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 typeSysInterface/defaultconfig.cpp  ?SetDefaultConfiguration@TypeSystem@@YIXXZ  100f7b60
-typeSysInterface/types.cpp  ?EnclosingAggregateTypeOfFunction@TypeSystem@@YIPAUtagRICHTYPE@@PAU2@@Z  100fcdd0
-typeSysInterface/types.cpp  ?GetTypeName@TypeSystem@@YIPADPAUtagRICHTYPE@@@Z  10133250
-typeSysInterface/types.cpp  ?DoTypeOptimizations@TypeSystem@@YIHXZ  101354c0
-typeSysInterface/types.cpp  ?IsAggregateType@TypeSystem@@YIHPAUtagRICHTYPE@@@Z  1018e510
+typeSysInterface/types.cpp  ?EnclosingAggregateTypeOfFunction@TypeSystem@@YIPAUtagRICHTYPE@@PAU2@@Z  100fcdd0  ltcg /Ob1
+typeSysInterface/types.cpp  ?GetTypeName@TypeSystem@@YIPADPAUtagRICHTYPE@@@Z  10133250  ltcg /Ob1
+typeSysInterface/types.cpp  ?DoTypeOptimizations@TypeSystem@@YIHXZ  101354c0  ltcg /Ob1
+typeSysInterface/types.cpp  ?IsAggregateType@TypeSystem@@YIHPAUtagRICHTYPE@@@Z  1018e510  ltcg /Ob1
 typeSysInterface/library_vector_members.cpp  ??0?$vector@IV?$UTCPoolAllocator@$07I@@@std@@QAE@I@Z  1018e660
 typeSysInterface/subq_101e7210.cpp  ?erase@?$vector@IV?$UTCPoolAllocator@$07I@@@std@@QAE?AV?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@I@std@@@std@@@2@V?$_Vector_const_iterator@V?$_Vector_val@U?$_Simple_types@I@std@@@std@@@2@0@Z  101e7210
 typeSysInterface/initializers.cpp  sub_10294ec0  10294ec0

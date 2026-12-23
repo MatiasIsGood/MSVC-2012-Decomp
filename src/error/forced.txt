@@ -15,4 +15,5 @@ error/remaining.cpp  ?fatal@@YAXHZZ  101ed900  frame align on
 error/remaining.cpp  ?fatal_helper@@YAXHHHPAD@Z  101ed920  reg _code$1 edi; reg _noExit$1 esi; reg _sz$1 ebx; frame align pad
 error/remaining.cpp  ?fatal_sz@@YAXHZZ  101ed970  frame align pad
 error/remaining.cpp  ?fatalnoexit@@YAXHZZ  101ed990  frame align pad
+error/io_fatal.cpp  ?io_fatal@@YIXHPAG0@Z  101ed9b0  conv ?check_filename@@YIXPAGI@Z dead=1; unspill _file; reg _action$1 ebx
 error/print.cpp  ?print@@YAXPBGZZ  101edab0  frame align pad

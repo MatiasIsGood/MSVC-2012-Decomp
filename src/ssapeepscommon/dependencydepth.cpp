@@ -1,0 +1,79 @@
+// How many instructions deep the chain of definitions behind an operand is.
+#include "accessors.h"
+
+struct tagSYM {
+    char field_0[8];
+    unsigned char kind;     // 0x08
+    char field_9[0x20 - 9];
+    int reg;                // 0x20
+};
+class Tuple {
+public:
+    int field_0;
+    Tuple *next;            // 0x04
+    int opcode;             // 0x08
+    unsigned char kind;     // 0x0c
+    unsigned char flags;    // 0x0d
+    char field_e[0x18 - 0xe];
+    Tuple *definition;      // 0x18
+    unsigned char operandFlags; // 0x1c
+    char field_1d[0x28 - 0x1d];
+    tagSYM *reg;            // 0x28
+    int field_2c;
+    Tuple *src;             // 0x30
+};
+extern const unsigned long RegAttrib[];
+Tuple *PpSsaFindDef(Tuple *, Tuple **);
+
+CHECKED_READ(kind)
+
+static __forceinline int IsIn(Tuple *t, int mask)
+{
+    return (1 << Read_kind(t)) & mask;
+}
+
+static __forceinline Tuple *FindDef(Tuple *t)
+{
+    Tuple *use;
+    return PpSsaFindDef(t, &use);
+}
+
+// Whether SSA form follows the operand: a register or memory, but not a register with a fixed use.
+static __forceinline int IsTracked(Tuple *t)
+{
+    if (!IsIn(t, 6) && !IsIn(t, 0x60))
+        return 0;
+    if (t->kind == 1 && t->reg && t->reg->kind == 1 && RegAttrib[t->reg->reg] & 4)
+        return 0;
+    return 1;
+}
+
+// @ 0x1007fc20 open 92% regalloc: the zero of `depth` is also the zero `definition` is compared with, so its register is live from there on; the original compares with an immediate and pushes edi only before the loop
+int PpSsaDependencyDepth(Tuple *t, int limit)
+{
+    if (limit <= 0)
+        return 0;
+    if (!IsTracked(t) || !t->definition)
+        return 0;
+    Tuple *def = FindDef(t);
+    if (!def)
+        return 0;
+    if (!(def->flags & 1))
+        return 1;
+    if (def->opcode == 0x529)
+        return 10;
+    int cost = def->opcode != 0x52a;
+    limit -= cost;
+    if (limit <= 0)
+        return cost;
+    int depth = 0;
+    for (Tuple *src = def->src; src; src = src->next) {
+        if (src->kind == 1 || src->operandFlags & 0x80) {
+            // The larger result is computed a second time, as a max() macro does.
+            depth = PpSsaDependencyDepth(src, limit) > depth ? PpSsaDependencyDepth(src, limit) : depth;
+            if (depth >= limit)
+                break;
+        }
+    }
+    return depth > limit ? depth : depth + cost;
+}

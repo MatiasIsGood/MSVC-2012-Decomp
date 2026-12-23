@@ -37,18 +37,21 @@ tagSYMBOL *symlooklocal(tagSYMTAB *table, unsigned long key, tagMOD *module)
     return 0;
 }
 
-// @ 0x101ab7b0 open regalloc: the build reuses zero in ebx across MdmDataAlignment instead of clearing ecx after the call
+static __forceinline unsigned char AlignmentLog(unsigned long size)
+{
+    unsigned count = 0;
+    while (size >>= 1)
+        ++count;
+    return (unsigned char)count;
+}
+
+// @ 0x101ab7b0 open 92% regalloc: for size c2 keeps the zero of the logarithm in ebx from the first compare on; with speed on and counts entry=1000 the code is right but for the loop test, copied in front of the loop
 void SsrSetAlignment(tagSYMBOL *sym)
 {
     if (sym->field_34 != 1)
         return;
-    if (sym->field_c || ((sym->flags_3b >> 5) & 15) == 3 || ((sym->flags_3b >> 5) & 15) == 2) {
-        unsigned alignment = MdmDataAlignment(sym);
-        unsigned exponent = 0;
-        while (alignment >>= 1)
-            ++exponent;
-        sym->alignmentLog2 = exponent;
-    }
+    if (sym->field_c || ((sym->flags_3b >> 5) & 15) == 3 || ((sym->flags_3b >> 5) & 15) == 2)
+        sym->alignmentLog2 = AlignmentLog(MdmDataAlignment(sym));
 }
 
 // @ 0x1007adc0 forced 0,1,12,13,2,3,4,6,11,7,8,9,10,5~

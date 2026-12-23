@@ -17,7 +17,9 @@ extern AccessControlled<int, ValidateNoWorkerWrite> Ltcg, Fcvtcil;
 extern AccessControlled<tagSYMBOL *, ValidateNoWorkerWrite> Tls, STls;
 int MdmDataAlignment(tagSYMBOL *);
 
-// @ 0x10064da0 open 84% regalloc: the aligned offset spills instead of staying in EBX and STls leaves EAX.
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
+// @ 0x10064da0 forced 0,6,7,1/2,3,4,5
 tagSYMBOL *MdmGetShortSegment(tagSYMBOL *sym, tagSYMBOL *segment)
 {
     if (!Ltcg.value)
@@ -27,12 +29,13 @@ tagSYMBOL *MdmGetShortSegment(tagSYMBOL *sym, tagSYMBOL *segment)
     if (Fcvtcil.value)
         return 0;
     int alignment = MdmDataAlignment(sym);
-    tagSYMBOL *shortSegment = STls.value;
-    unsigned short offset = (shortSegment->offset + alignment - 1) & ~(alignment - 1);
-    int existing = shortSegment->alignment;
-    int maxAlign = alignment > existing ? alignment : existing;
-    int reserve = (unsigned short)(maxAlign + 3) & (unsigned short)~(maxAlign - 1);
-    if (offset + sym->size <= 128 - reserve)
-        return shortSegment;
+    unsigned short offset = (STls.value->offset + alignment - 1) & ~(alignment - 1);
+    int existing = STls.value->alignment;
+    // The larger alignment is worked out twice, as a rounding macro given MAX(...) does.
+    int a = MAX(alignment, existing);
+    int b = MAX(alignment, existing);
+    int reserve = (unsigned short)(a + 3) & (unsigned short)~(b - 1);
+    if (offset + sym->size <= 0x80 - reserve)
+        return STls.value;
     return 0;
 }

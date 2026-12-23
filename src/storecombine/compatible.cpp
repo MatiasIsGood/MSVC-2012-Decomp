@@ -56,12 +56,9 @@ int PpSsaIsMemLeaf(Tuple *leaf, long *offset)
     return 1;
 }
 
-// @ 0x1007db50 open 97% regalloc: forcing kind to bl saves ebx at entry instead of after the two leaf checks; the indirect tests issue in reverse order
-int PpSsaAreMemsCompatible(Tuple *a, Tuple *b, long distance)
+// The comparison proper; as a function of its own it also gives the late save of ebx.
+static __forceinline int CompareLeafs(Tuple *a, Tuple *b, long distance, long first, long second)
 {
-    long first, second;
-    if (!PpSsaIsMemLeaf(a, &first) || !PpSsaIsMemLeaf(b, &second))
-        return 0;
     unsigned char kind = Read_kind(a);
     int indirectA = kind == 6;
     int indirectB = Read_kind(b) == 6;
@@ -74,7 +71,16 @@ int PpSsaAreMemsCompatible(Tuple *a, Tuple *b, long distance)
         return 0;
     if (!distance)
         return 1;
-    if (((unsigned short)Read_type(a).bits & 0xfff) != ((unsigned short)Read_type(b).bits & 0xfff))
+    if (((unsigned short)Read_type(b).bits & 0xfff) != ((unsigned short)Read_type(a).bits & 0xfff))
         return 0;
     return distance > (first > second ? first - second : second - first);
+}
+
+// @ 0x1007db50 forced 0,1,2,4,7,8,10,11,13,14,15,17,5,6,3,12,16,9
+int PpSsaAreMemsCompatible(Tuple *a, Tuple *b, long distance)
+{
+    long first, second;
+    if (!PpSsaIsMemLeaf(a, &first) || !PpSsaIsMemLeaf(b, &second))
+        return 0;
+    return CompareLeafs(a, b, distance, first, second);
 }

@@ -1,70 +1,73 @@
-// Inverting a jump at the end of a block and rewiring the surrounding arcs.
-struct tagFUNC {};
+// build: ltcg
+// Inverting a conditional branch at the end of a block so that the jump behind it goes away.
+#include "tuple.h"
+
+#pragma pack(push, 1)
+struct LABELSYM { char pad_0[0x37]; Tuple *target; };
+#pragma pack(pop)
 struct tagBLOCK;
 struct tagARC {
-    void *field_0;              // +0
-    tagARC *next;               // +4
-    void *field_8;              // +8
-    tagBLOCK *target;           // +0xc
-};
-struct Tup18 { char pad[0x18]; tagBLOCK *field_18; };
-struct Tup30 { char pad[0x24]; char field_24[0x40]; };
-struct Tuple {
-    char pad0[0x18];
-    tagBLOCK *block;            // +0x18
-    char pad1c[0x14];
-    Tup30 *field_30;            // +0x30
+    tagARC *nextSucc;           // 0
+    char pad_4[0xc - 4];
+    tagBLOCK *dest;             // c
+    char pad_10[0x18 - 0x10];
+    __int64 count;              // 18: how often the arc was taken
 };
 struct tagBLOCK {
-    tagBLOCK *next;             // +0
-    char pad4[8];
-    tagARC *inArcs;             // +0xc
-    char pad10[8];
-    Tuple *field_18;            // +0x18
-    Tuple *first;               // +0x1c
-    Tuple *last;                // +0x20
-    char pad24[0x10];
-    void *field_30;             // +0x30
+    tagBLOCK *next;             // 0
+    char pad_4[0xc - 4];
+    tagARC *succs;              // c
+    char pad_10[0x1c - 0x10];
+    Tuple *first;               // 1c: the tuple that begins the block; its label comes next
+    Tuple *last;                // 20
 };
+struct tagFUNC;
 
-void __fastcall InvertCBranch(Tuple *);
-void __fastcall ReplaceBranchTarget(Tuple *, Tuple *, int);
 void __fastcall FgChangeSink(tagARC *, tagBLOCK *, tagFUNC *);
-Tuple *__fastcall FindNextInstrBB(Tuple *);
-extern __declspec(thread) int tls_1073c;
+struct ThreadState {
+    char pad_0[0x1073c];
+    int profileMode;            // 1073c, 2: the function has profile counts
+};
+__declspec(thread) ThreadState tls_0;
 
-// @ 0x10048620 open other: the full body is here; the two arc-rewiring paths and the profiled cold region have not been reproduced byte-exactly
-tagBLOCK *__fastcall FgJumpInvert(tagBLOCK *b, tagFUNC *func)
+// The walk from tuple/navigation.cpp: seeing it, the whole-program build knows that it leaves edx alone.
+__declspec(noinline) Tuple *Tuple::FindNextInstrBB(Tuple *t)
 {
-    Tuple *lastTup = b->last;
-    tagBLOCK *d = b->next;
-    tagBLOCK *owner = lastTup->block;
-    Tuple *nextInstr = FindNextInstrBB(d->first);
-    tagARC *arc = b->inArcs;
-    tagARC *result = 0;
-    tagBLOCK *source = 0;
-    if (arc->target == d) {
-        source = (tagBLOCK *)arc->field_0;
-        tagARC *arc2 = source->inArcs;
-        result = arc2;
-        Tuple *u = (Tuple *)((Tup18 *)arc2->target)->field_18;
-        Tuple *after = *(Tuple **)((char *)u + 4);
-        InvertCBranch((Tuple *)owner);
-        Tup30 *p30 = nextInstr->field_30;
-        ReplaceBranchTarget((Tuple *)owner, (Tuple *)((char *)p30->field_24 + 0x37), 0);
-        ReplaceBranchTarget(nextInstr, after, 0);
-        tagARC *darc = d->inArcs;
-        FgChangeSink(source->inArcs, (tagBLOCK *)((char *)darc + 0xc), func);
-        FgChangeSink(darc, (tagBLOCK *)result, func);
+    for (t = t->next; t; t = t->next) {
+        if (t->flags & 1)                       // an instruction
+            return t;
+        if (t->kind == 0x19)                    // the end of the block
+            break;
     }
-    if (tls_1073c == 2 && source && arc == (tagARC *)source) {
-        tagBLOCK *blk = (tagBLOCK *)arc->field_0;
-        Tuple *first = source->field_18;
-        Tuple *last = source->first;
-        source->field_18 = blk->field_18;
-        source->first = blk->first;
-        blk->field_18 = first;
-        blk->first = last;
+    return 0;
+}
+
+// The block ends in a branch over the next one, which only jumps: the branch gets the opposite condition and the
+// jump's target, the jump gets the branch's, and the arcs follow. The result is the block the branch went to.
+// @ 0x10048620 forced 0,1,2,6/3,4,5
+tagBLOCK *__fastcall FgJumpInvert(tagBLOCK *block, tagFUNC *func)
+{
+    Tuple *branch = block->last->prev;
+    tagBLOCK *jumpBlock = block->next;
+    Tuple *jump = Tuple::FindNextInstrBB(jumpBlock->first);
+    tagARC *taken = block->succs;
+    if (taken->dest == jumpBlock)
+        taken = taken->nextSucc;
+    tagBLOCK *target = taken->dest;
+    Tuple *label = target->first->next;
+    Tuple::InvertCBranch(branch);
+    Tuple::ReplaceBranchTarget(branch, ((LABELSYM *)jump->src->sym)->target, 0);
+    Tuple::ReplaceBranchTarget(jump, label, 0);
+    tagARC *jumpArc = jumpBlock->succs;
+    FgChangeSink(taken, jumpArc->dest, func);
+    FgChangeSink(jumpArc, target, func);
+    if (tls_0.profileMode == 2) {
+        tagARC *other = block->succs;
+        __int64 count = taken->count;
+        if (other == taken)
+            other = other->nextSucc;
+        taken->count = other->count;
+        other->count = count;
     }
-    return (tagBLOCK *)result;
+    return target;
 }

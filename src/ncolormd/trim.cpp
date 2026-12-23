@@ -22,7 +22,7 @@ extern __declspec(thread) RegInfo *tls_113f4;
 void __fastcall SbvClrBit(tagBV *, unsigned long);
 tagREGION *__fastcall RgnFindContainingFunclet(tagREGION *);
 
-// @ 0x10069320 open 82% layout: the funclet test and four register removals are cold
+// @ 0x10069320 open 82% regalloc: with `reg t229 esi; prio t229 first; layout 0,7/1,2,3,4,5,6` 4 bytes differ: before the first SbvClrBit the original copies bv to ecx ahead of the table load, and the flag test jumps past that copy (ecx still holds bv there); here the load comes first
 void __fastcall NColMdTrimUseableRegisters(tagBV *bv, Tuple *t, Tuple *)
 {
     FuncState *fn = tls_dccc;

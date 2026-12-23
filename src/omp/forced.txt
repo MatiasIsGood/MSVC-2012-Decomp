@@ -5,3 +5,4 @@ omp/doordered_ltcg.cpp  ?OmpDoBarrier@@YIPAVTuple@@PAV1@@Z  101d7cc0  frame alig
 omp/ompdomaster.cpp  ?OmpDoMaster@@YIPAVTuple@@PAV1@@Z  101d8600  conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; conv ?MakeTmpCall@Tuple@@SIPAV1@KVTupleType@@PAV1@EP6IX11@Z1@Z dead=0; frame align on
 omp/ompgetlibhelpermetadata.cpp  ?OmpGetLibHelperMetadata@@YIXPAUtagSYMBOL@@W4OMPHELPER_ENUM@@KPAUtagCORSIG@@@Z  101d9720  conv ?IMetaAddCustomAttribute@@YIKPAUtagCILMETASCOPE@@IPAIPADPBGH@Z dead=5
 omp/ompmakeinnerloopassume.cpp  ?OmpMakeInnerLoopAssume@@YIPAVTuple@@EPAUtagSYM@@0@Z  101d9920  conv ?MakeTmpQuestion@Tuple@@SIPAV1@KVTupleType@@PAV1@11EP6IX11@Z1@Z dead=0; frame align on
+omp/omp.cpp  ?OmpStaticSchedule@@YIXEPAUtagBLKNEST@@PAVTuple@@11101PAUtagSYM@@2222_JHH@Z  101d9a50  frame align on; reg s1174 ecx; reg s1175 eax

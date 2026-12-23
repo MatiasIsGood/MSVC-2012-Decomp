@@ -1,3 +1,4 @@
+// build: ltcg /Ob1
 // The compiler's type-system interface.
 #include "fleet/tuple_s084.h"
 #include "type_builder.h"
@@ -90,7 +91,9 @@ namespace TypeSystem {
     void __fastcall DumpNamesOfAggregateTypes(struct _iobuf *);
     tagRICHTYPE *__fastcall GetTypeWithVftables(const char *);
 }
-int fprintf(struct _iobuf *, const char *, ...);
+extern "C" int __cdecl strcmp(const char *, const char *);
+#pragma intrinsic(strcmp)
+extern "C" __declspec(dllimport) int __cdecl fprintf(struct _iobuf *, const char *, ...);
 
 namespace TypeSystem {
 
@@ -103,8 +106,9 @@ tagRICHTYPE *GetTypeWithId(unsigned id)
     return 0;
 }
 
+// Kept a call, as in the original, whose callers rely on ecx surviving it.
 // @ 0x10133250 exact
-char *GetTypeName(tagRICHTYPE *type)
+__declspec(noinline) char *GetTypeName(tagRICHTYPE *type)
 {
     TypeName *name = type->name;
     // Return the null pointer already in the result register.
@@ -186,37 +190,45 @@ unsigned char __fastcall TypeSystem::AnnotateIfTypeIsKnownOpen(unsigned id)
     return SbvTestAndSetBit(closenessExceptions, id);
 }
 
-// @ 0x101e7110 open regalloc: the original keeps typeTable in edi and file in ebx; the build uses eax/edi
+typedef tagRICHTYPE **TypeCursor;
+static __forceinline TypeCursor FirstOf(TypeTable *table) { return *(TypeCursor *)table; }
+static __forceinline TypeTable::const_iterator At(TypeCursor p)
+{
+    TypeTable::const_iterator it;
+    *(TypeCursor *)&it = p;
+    return it;
+}
+static __forceinline int IsAggregate(tagRICHTYPE *t) { return t->kind == 3 || t->kind == 4; }
+
+// @ 0x101e7110 forced 0,5,1,2,3,4,6; corder _end$ < _it$
 void __fastcall TypeSystem::DumpNamesOfAggregateTypes(struct _iobuf *file)
 {
-    TypeTable *table = typeTable.operator->();
-    TypeTable::const_iterator it = table->begin(), end = table->end();
-    for (; it != end; ++it) {
-        tagRICHTYPE *t = *it;
-        unsigned kind = t->kind;
-        if (kind == 3 || kind != 4)
-            continue;
-        fprintf(file, g_1002ab9c, t->id, GetTypeName(t));
+    TypeTable *table = typeTable;
+    for (TypeCursor p = FirstOf(table);; ++p) {
+        TypeTable::const_iterator end = table->end(), it = At(p);
+        if (!(it != end))
+            break;
+        tagRICHTYPE *t = *p;
+        if (IsAggregate(t)) {
+            fprintf(file, g_1002ab9c, t->id, GetTypeName(t));
+            table = typeTable;  // the original reads the table again after the one call that could have changed it
+        }
     }
 }
 
-// @ 0x101e7180 open regalloc: same iterator shape as DumpNames; name comparison still differs
+// @ 0x101e7180 forced 0,13,1,2,3,4,5,6,7,8,9,10,11,12,15,14,16,17; prio t77 first
 tagRICHTYPE *__fastcall TypeSystem::GetTypeWithVftables(const char *name)
 {
-    TypeTable *table = typeTable.operator->();
-    TypeTable::const_iterator it = table->begin(), end = table->end();
-    for (; it != end; ++it) {
-        tagRICHTYPE *t = *it;
-        unsigned kind = t->kind;
-        if (kind == 3)
-            return t;
-        if (kind != 4 || !t->vftables)
-            continue;
-        const char *tn = GetTypeName(t);
-        const char *a = name, *b = tn;
-        while (*a && *a == *b) { ++a; ++b; }
-        if (*a == *b)
-            return t;
+    TypeTable *table = typeTable;
+    TypeCursor p = FirstOf(table);
+    TypeTable::const_iterator end = table->end();
+    for (; At(p) != end; ++p) {
+        tagRICHTYPE *t = *p;
+        if (IsAggregate(t) && t->vftables) {
+            const char *typeName = GetTypeName(t);
+            if (strcmp(name, typeName) == 0)
+                return t;
+        }
     }
     return 0;
 }

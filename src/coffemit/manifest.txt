@@ -26,5 +26,8 @@ coffemit/coffemit.cpp  ?CoffAppendSymbolToDataBuf@@YIXPAUDATABUF@@PAUtagSYMBOL@@
 coffemit/comdat.cpp  ?CoffCreateComdatSection@@YIJPADKEJH@Z  101b6570
 coffemit/name.cpp  ?CoffGetFileName@@YIXPAXPADI@Z  101b65c0  ltcg
 coffemit/coffemit.cpp  ?CoffGetFileNameLength@@YIHPAX@Z  101b65e0  /Ob1
+coffemit/spill.cpp  ?CoffGetTmpFileName@@YIPAGXZ  101b6640  /GS /Zc:wchar_t-
 coffemit/comment.cpp  ?CoffObjComment@@YIXPAD@Z  101b66b0
+coffemit/spill.cpp  ?CoffSpillIfileToTmpFile@@YIXPAUtagIFILE@@@Z  101b6700  /GS /Zc:wchar_t-
+coffemit/spill.cpp  ?CoffSpillIfilesToTmpFiles@@YIXXZ  101b67b0  /GS /Zc:wchar_t-
 coffemit/write.cpp  ?CoffWriteLong@@YAXK@Z  101b6880  /O2

@@ -8,21 +8,30 @@ public:
 
 class Tuple {
 public:
+    static void InsertBefore(Tuple *, Tuple *);
     static Tuple *MakeIntConst(TupleType, __int64);
-    static Tuple *MakeUnary(unsigned, TupleType, Tuple *, Tuple *, void (__fastcall *)(Tuple *, Tuple *), Tuple *);
+    static Tuple *MakeUnary(unsigned long, TupleType, Tuple *, Tuple *, void (__fastcall *)(Tuple *, Tuple *), Tuple *);
 };
 
 struct tagSYM {};
 
-extern const TupleType g_103e79c4;
-extern __declspec(thread) Tuple *tls_e0b8[];
-void __fastcall InsertBefore(Tuple *, Tuple *);
+extern TupleType g_103e79c4;
 
-// @ 0x101c99e0 open regalloc: the original pushes InsertBefore before MakeIntConst and keeps ecx for the second call's hidden return slot; the build pushes ecx first and needs an extra ebx. Same calls otherwise.
-void __fastcall RtcUninitDef(Tuple *t, int idx, tagSYM *sym)
+struct UninitThread {
+    char field_0[0xe0b8];
+    Tuple **flagVars;               // 0xe0b8
+};
+extern __declspec(thread) UninitThread tls_8;  // the thread's data from its offset 8
+
+static __forceinline Tuple *FlagVar(int idx)
 {
-    Tuple *c = Tuple::MakeIntConst(g_103e79c4, 1);
-    Tuple *src = tls_e0b8[idx];
-    Tuple::MakeUnary(0x510, g_103e79c4, src, c, InsertBefore, t);
-    (void)sym;
+    UninitThread *state = &tls_8;
+    __assume(state != 0);  // true of any address; keeps the original's `add eax, 8`
+    return state->flagVars[idx];
+}
+
+// @ 0x101c99e0 forced reg _state$1 eax; reg t168 eax; reg _idx$1 edi; reg t167 eax
+void __fastcall RtcUninitDef(Tuple *t, int idx, tagSYM *)
+{
+    Tuple::MakeUnary(0x510, g_103e79c4, FlagVar(idx), Tuple::MakeIntConst(g_103e79c4, 1), Tuple::InsertBefore, t);
 }
