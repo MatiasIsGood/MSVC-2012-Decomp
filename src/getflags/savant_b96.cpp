@@ -38,30 +38,6 @@ struct tagGLOBALSTATE {
 };
 extern __declspec(thread) tagGLOBALSTATE *tls_850;
 
-// @ 0x10187c20 open 62% layout: the profile's block order (the flags&2 arm out of line, the LibTd arm in a cold piece) and a speed build that keeps the string returns inline instead of sharing tails
-char *__fastcall default_lib()
-{
-    unsigned flags = tls_850->flags_398;
-    if (flags & 2) {
-        if (flags & 1)
-            return 0;
-        if (LibLd.value)
-            return "LIBCMTD";
-        if (LibL.value)
-            return "LIBCMT";
-    }
-    if (LibDd.value)
-        return "MSVCRTD";
-    if (LibTd.value)
-        return (flags & 0x78000000) ? "LIBCMTGD" : "LIBCMTD";
-    if (LibLd.value)
-        return "LIBCD";
-    if (LibD.value)
-        return "MSVCRT";
-    if (!LibT.value)
-        return LibL.value ? "LIBC" : 0;
-    return (flags & 0x78000000) ? "LIBCMTG" : "LIBCMT";
-}
 
 // @ 0x100f9730 open 87% layout: the profile keeps the match test at the loop top and the '*' arm in a cold piece; ours rotates the loop and keeps everything inline
 int __fastcall crack_cmd(const cmdtab *cmd, WChar *arg, WChar *(__cdecl *get)(void), int)

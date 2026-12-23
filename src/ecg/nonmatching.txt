@@ -14,12 +14,6 @@
 101875c0  open  84% layout: the profile's block order (the call block inlined instead of out-of-line), then regalloc (count in esi, t in ebx where the original has the reverse) and a 4-byte frame pad (0x14 vs 0x18)
 1018ab10  open  97%
 10190010  open  80% regalloc: type spills to [ebp-0x1c] here vs [ebp-0x14] there, the generation stays in a stack slot instead of esi, and the list iterators land in different registers; block order follows the profile
-10053490  open  67% regalloc: the rich-type search, the type-table append and the 0xc-byte node chain are reconstructed; the allocator instantiations and the exact iterator/chain forms differ (ours folds the chain walk into +4 pointer steps and uses a range iterator over the symbol vector)
-10053680  open  81% regalloc: type and bits occupy edi and ebx instead of esi and edi; the modifier and pointer tests share a byte load.
-100fc8a0  open  86%
-100fce10  open  65%
-100fd210  layout  -
-1018aa80  open  90% inline: c2force keeps the _List_alloc constructor out of line, but the allocator temporary then sits in the frame where the original has it in the argument slot
 101c0e60  open  -
 101c1160  open  88% regalloc: argument and definition lifetimes differ
 101c18c0  open  93% regalloc: _Root() address CSE, shrink-wrapped pops, tail this in [ebp-4]

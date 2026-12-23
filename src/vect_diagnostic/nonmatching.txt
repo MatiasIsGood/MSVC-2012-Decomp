@@ -1,3 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101a4d40  open  73%
 101a4d40  open  78%

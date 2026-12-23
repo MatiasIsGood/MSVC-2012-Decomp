@@ -6,25 +6,13 @@
 100eba10  open  11% other: every instruction is equal with frame align on; layout 0,1,15,7,8,12,9,5,4,6,13,3,2,11,14/10, but data/functions.csv lacks the cold piece 102c66f4:12 and the check does not accept the byte table, which is addressed from 0x50d bytes before it
 100ef6e0  open  regalloc: the original keeps func in ESI, the TLS base in EDI and tls_index in EBX; its early
 100efc60  open  84%
-100f1a50  open  layout: the opcode dispatch uses a jump table and most cases sit in the cold area;
-101819c0  open  layout: almost all of this function lives in the profile's cold area, with branches
-10183250  open  93% regalloc: with layout 0,1,3,31,4,6,11,12,14,18,19,7,9/2,5,8,15,16,17,20,21,22,28,23,30,24,25,26,27,13,10,29 the hot part differs only in the registers of the zero test of the divisor (next in eax, constant in ecx)
 100f0310  open  -
 100f0b00  open  72%
-100f0f80  open  regalloc: the original keeps the TLS block in ESI and homes ECX; plain source uses different registers
 100f1a50  open  layout: the opcode dispatch uses a jump table and most cases sit in the cold area;
 101819c0  open  layout: almost all of this function lives in the profile's cold area, with branches
 10181b60  open  -
 10182590  open  87% regalloc: the original keeps align in BL and volat in EDI across the size loop, while ours spills align and hoists the constants 8/4 into EDI; the profile also moves most of the 0x577 struct-copy case to the cold area
-101830b0  open  regalloc: the original keeps the flag in ESI and homes the by-value TupleType with
-101831a0  open  frame: the original homes a 4-byte local and aligns the stack; plain source has a different frame
-10183250  open  other: the original switches on t->opcode-0x52c through a 37-entry jump table; the cold cases pick their opcode from the type's high bits and report through a TLS bit vector
-10183f60  open  other: the original lowers a multi-byte unary through IsStatementRoot, allshl and WvmMakeUnaligned; the cold path handles 0xba5/0xba7 byref forms
-101a5390  open  85% layout: the kind dispatch has several cold blocks whose order follows the profile,
-101ae2e0  open  frame: C-linkage thread-local access goes through fs:[0] and loads __tls_index after
-101b15e0  open  layout: most of this function lives in the original's cold area
-101b1fe0  open  layout: the original moves rare blocks to the cold area; plain source keeps them inline
-101b27f0  open  other: the original switches on a metadata signature byte through a byte table and compares the result with the per-type table g_103f9c68; its rare blocks are moved to the cold area
+10183250  open  93% regalloc: with layout 0,1,3,31,4,6,11,12,14,18,19,7,9/2,5,8,15,16,17,20,21,22,28,23,30,24,25,26,27,13,10,29 the hot part differs only in the registers of the zero test of the divisor (next in eax, constant in ecx)
 101b36f0  open  layout: most of the body lives in the cold area; the compiler must place those blocks
 101b41a0  open  59% other: a 415-byte profile-driven function with two BV liveness passes and a cold area; not reduced to source
 101f2760  open  86% frame: the original has push ecx / pop ecx around the call of MakeCodeAddr, which nothing forces

@@ -87,45 +87,6 @@ static inline int IsNoReturnArm(Tuple *t)
     return ((BottomUpInformation *)(sym->entry + 0x50))->get_ipIsNoReturn();
 }
 
-// @ 0x10113870 open 83% frame: the original keeps an ebp frame with 4 bytes of padding and saves ebx/esi/edi at entry; ours is shrink-wrapped, and the profile's block order puts the cold piece apart
-int __fastcall RdrQOpArmShouldBeNull(tagTUPSTACK *s)
-{
-    Tuple *t = s->top;
-    if (t->flags & 1) {
-        int ok = TupleType::EquivType(t->type, g_103ea4b8);
-        if (ok || t->opcode == 0x58d)
-            return 1;
-    }
-    if (t->kind != 7)
-        return 0;
-    if (t->field_28 | t->field_2c)
-        return 0;
-    int fromPre = 0;
-    Tuple *q = t->prev;
-    if (!q || q->kind != 0xe) {
-        tagTUPSTACK *p = s->prelist;
-        if (!p)
-            return 0;
-        p = p->next;
-        if (!p)
-            return 0;
-        q = p->top;
-        if (!q || q->kind != 0xe)
-            return 0;
-        fromPre = 1;
-    }
-    if (!IsNoReturnArm(q)) {
-        signed char c = ((signed char *)q)[0x40];
-        if (c >= 0)
-            return 0;
-    }
-    if (fromPre)
-        q = s->top->prev;
-    Tuple::Free(s->top);
-    s->top = q;
-    q->next = 0;
-    return 1;
-}
 
 // @ 0x10123280 open 80% regalloc: the profile's block order repeats the kind dispatch (kind 1 body shared) and picks other registers; the symbol's flags are kept in a register here. Found on an earlier version (79%): shrinkwrap off, spill k0x1e0 and reg k0x2000 edi recover the masks
 void __fastcall SsrFixAaAddressed(tagSYMBOL *sym)

@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10049c70  open  layout: the profiled compiler reordered the invariant tests and the prologue differs
 10049d40  open  91% regalloc: prologue saves delayed, `next`/`last` stack slots swapped, type bits kept in ebx
 1004a170  open  layout: the profiled compiler moved the opcode-range and zero-trip blocks to a cold area
 1004a240  open  92% frame: the original saves ebx and esi after the early tests on the type, so that its
@@ -18,13 +17,9 @@
 10088700  open  other: needs TLS state and the profiled block order
 100888f0  open  layout: the build shares the linear/side-effect tests the original duplicates in a cold block
 100889c0  open  73% layout: the prologue register and TLS form differ, and the dispatch blocks are cold
-10088b90  open  -
-10089790  open  78% regalloc: the original keeps NoCodeGenPass in esi across the whole function and the source pointers in esi/edi; this build reloads it and merges the redundant kind-2 chains
-10088a90  open  other: the reduction discovery loop is reproduced; the counter and block placement differ
 10088b90  open  86%
 10088d90  open  4%
-100896a0  open  other: the dispatch and the two helper calls are reproduced; the cold block is inline here
-10089790  open  53% regalloc: reconstructed from the 2005 source (MSVC-2005-Decomp/c2/lur.c:1586) with 2012 names from the listing (LurStillInLoop, SsaCountRealUses, FindBlock, FPMOperationIsAllowed, LurReductionOnlyInStride; OPASSIGN 0x510, OPPAREN 0x517, OPADD 0x52c, OPSUB 0x52d, TK_ENTRY 1); the 2012 body is restructured versus 2005 (LurStillInLoop replaces the inline block walk) and several nested branches (NoCodeGenPass / kind 3/4/5/6 paths) are approximated, registers and profiled block order differ
+10089790  open  78% regalloc: the original keeps NoCodeGenPass in esi across the whole function and the source pointers in esi/edi; this build reloads it and merges the redundant kind-2 chains
 10089ad0  open  layout: the profiled compiler moved the NoCodeGenPass and byte_8 blocks to a cold area
 10089d70  open  92% regalloc: with a, b, both kinds and noCodeGen forced into esi, edi, bl, dl and eax, what is left is the constant 2 kept in edx (noCodeGen is spilled for it), the last test of each kind, which the original makes on the register, and the block order
 1008a0f0  open  layout: the profiled build moves all but the TLS guard into a cold piece, keeps the worklist in a fixed 16-entry frame array and rotates several loops; this compiler lays the body out inline, so the block placement and the register assignment of the hot/cold paths cannot be reproduced without the profile
@@ -33,12 +28,10 @@
 1008a5e0  open  layout: the build shares the two LurProcessIndirInterf calls and the prologue registers differ
 1008ac50  open  other: needs the exact type/opcode layout and the profiled block order
 100c0780  open  71%
+100cd530  open  73% other: ported from the 2005 algorithm; the inlined simple-variable leaf test and the four EquivType type checks differ from the original's branch order and details
 100eb820  open  76% frame: the original aligns the frame (and esp,-8) and splits its cold blocks; ours is ebp-based with the hot path only
 101023f0  open  70% other: the case-list walks and the branch/label-ref fixups are outlined from the disassembly, but the cold paths (FindNextOpcode, the mode-2 Unlink branch) and the index loops are not reproduced, and several Make* argument sources are guessed
 101674f0  open  87% layout: profiled block order, register allocation and the sort loop's pointer walking differ; the case-range split and the merge limit are reproduced
-1008ad50  open  66% regalloc: profile-moved cold blocks and register/spill assignment; the cc dispatch, LurGenBinary chain and secondary-IV loop are in place
-1009b6f0  open  42% frame: ftail L25#1 off and layout 0,1,2,4,6,3,5 recover both zero returns but esi is saved before the guards and popped on the early exit too
-100cd530  open  73% other: ported from the 2005 algorithm; the inlined simple-variable leaf test and the four EquivType type checks differ from the original's branch order and details
 101728a0  open  other: the guard/peel helper-call sequence and its cold blocks are not reproduced
 10172e90  open  other: the copy chain, SSA list walks and frame shape are
 101730e0  open  89% other: profile-moved cold blocks plus idiv-by-64 (build emits shift strength reduction) and an early push edi; candidate scan and SduRemoveTree paths are complete
@@ -55,10 +48,7 @@
 101a3c80  open  other: needs the exact flag/symbol layout and the large cold block order
 101a5120  open  layout: the build shares the profile-driven cold branches and reserves one dword less
 101aa560  open  layout: this function has cold blocks moved to the far area; the build keeps the flag in a register
-101ad630  open  86% regalloc: the profile's block order and register choices are not reproduced; the stride multiply keeps amount in esi and pushes the constant's fields from memory
-101ac190  open  frame: the build pushes ecx instead of reserving 0xc and shares the two leaf walks
 101ad630  open  88% regalloc: the final-value code is reconstructed (label creation, branch-list relink, two stride+assign sequences with MakeTmpBinary/MakeUnary), but c2 assigns edi/esi/ebx differently and spills one stack slot less than the original
-101b1860  open  other: the TLS tables are cleared and the expression parsed, but the exact stores differ
 101b18f0  open  92% regalloc: t in edi and layout 0,1,2,3,4,33,34,5/6 through 32 recover the hot switch; the cold shift seed stays in ebx and the byte test excludes esi
 101b1930  open  88% regalloc: original keeps the constant one in ebx across the calls; this build keeps it in edx and rematerialises it, with a frame and different instruction scheduling
 101d2100  open  93% other: c2 threads `instr = 0; break` past the test after the loop, merges the reads of ud_link and the two blocks that clear the results; forcing cse L22#2 off, cse L36#2 off and nine registers leaves those, the order of two pushes and kind in al

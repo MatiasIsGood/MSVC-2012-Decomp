@@ -2,8 +2,6 @@
 1007b2e0  open  74% layout: the profiled original orders the phi sweeps and both Remove passes differently, keeps
 1007cf10  open  78% layout: the profiled original moves the interference filter and the type tests into cold
 10143220  open  79% layout: the profiled original reorders the type and opcode tests and keeps 8, 0x10 and 0xfff
-1017b3a0  open  72%
-1007b2e0  open  73% regalloc: the original keeps func/work/t in [ebp-0x10]/[ebp-4]/[ebp-0xc] (frame 0x14) and walks the seed list in esi; ours allocates differently (frame 0xc), and the opcode condition chain is reconstructed from the 2005 source, not exact
 10169cc0  open  54% regalloc: the SBVITER 8-byte member forces the original's `and esp,-8` frame and the iterator continuation is inlined there (bsf + BIT_clear_masks) while ours is an approximate local helper; the 2012 signature takes tagOPTRENAME* (bit index at +0xc) instead of 2005's (kind, block, n) and the extra virtual-register block (BvAllocPbv/SbvSetBit at 0x1016a15f) is not reconstructed.
-10178fe0  open  84% layout: with shrinkwrap off, conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1 and reg _b$1 ecx only the block order is left, but the aligned loops keep the order search from lining the blocks up
+1017b3a0  open  72%
 1018a690  open  other: the profile rotates the tuple walks and moves the SsaRemoveAllUses/RemoveEx rewrite to a

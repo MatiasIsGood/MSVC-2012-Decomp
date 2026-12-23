@@ -1,4 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101a8f50  open  92%
-101a8f50  open  92% regalloc: the 64-bit operands have swapped homes (esi/ebx/edi) and the profile block order (unsigned path after the signed one) differs; the original also seems to return 1 for a zero second operand
-101e0540  open  regalloc: the original keeps the subtraction in edx:eax with separate jb/ja compares and spills masks to ebp+0x18/ebp-4; the build uses edi:ebx and merges the compares into jae. Otherwise the same operations.

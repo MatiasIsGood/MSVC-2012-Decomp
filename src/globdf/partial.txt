@@ -1,4 +1,2 @@
 # bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
-100a0490  -  1% partial: only the straight-line head is written; the 2005 body is a jump net and the 2012 body is 8 KB with the bit-vector code inlined
-100d59e0  -  18% partial: the original inlines the bit-vector library into this body (SbvCalcDataFlow and its SbvCopy/SbvOr/SbvAnd/SbvCmp helpers); my draft inlines only SbvCalcDataFlow's top level and calls the rest
 10179400  -  7% partial: symbol/node interval-overlap skeleton only; the kill lists and TLS state walks are not reconstructed

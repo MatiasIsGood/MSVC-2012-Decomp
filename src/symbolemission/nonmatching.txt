@@ -1,7 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 1005ecb0  open  61%
 1011add0  open  76%
-1011c720  open  7%
-100f4340  open  65% schedule: layout 0,2,3,4,1 leaves register saves after the BGI branch and the module reload before the id store
 1011c720  open  50% regalloc: the module/kind comparison cascade and the name compare are reconstructed; the association re-walk and the profile block order differ
-10121a10  open  80% frame: LiListSymbols becomes a tail jump without the ebp frame; the second flag uses a memory test rather than a shift and mask

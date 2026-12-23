@@ -4,4 +4,3 @@
 100fd990  open  80% layout: the original keeps both eviction loops cold and reloads the mapped byte count and threshold on the path that skips files; this build hoists both loads before the policy branch
 1012e2e0  open  76%
 10182cd0  open  89% regalloc: the constant 0x54d is kept in edx across the label scan, where the original has edx for the operand pointer and compares with an immediate
-100ff2b0  open  80% layout: whole body present; the original is a profiled build (cold blocks moved), its switch

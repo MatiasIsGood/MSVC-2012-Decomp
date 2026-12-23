@@ -1,3 +1,2 @@
 # bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
 10198670  -  50% partial: the signature and the XMM-slot mask arithmetic are
-1019a440  -  44% partial: only the region-flag dispatch and the first handler-check record are reconstructed; the C++/SEH xdata branches, the GS cookie/TLS cold path and the profile block order are not read yet

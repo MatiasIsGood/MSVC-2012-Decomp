@@ -1,4 +1,0 @@
-# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
-10142bc0  -  3% partial: only the entry guard, the compare tuple fetch and the base-type dispatch are reproduced; the actual resize rewrites are not
-10143220  -  32% partial: only the dispatch skeleton and the typecheck/cond-compare prologue of each instruction were adapted from the 2005 source (MSVC-2005-Decomp/c2/sizeopt.c:95); the 0x28d / 0x2aa / 0x2b0 rewrite cases, the tmp-unary/volatile replacement path, the sign-extension flags and the profiled cold blocks are not reconstructed; registers and Tuple field offsets differ
-10143a50  -  24% partial: skeleton only (outer tuple loop, type-kind dispatch, main Szo*/Smd* calls); the high-garbage propagation logic and the many case bodies are not reconstructed 24%

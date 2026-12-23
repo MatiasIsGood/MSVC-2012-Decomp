@@ -1,9 +1,5 @@
 # bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+1007f040  -  1% partial: only the FindDstRegInterf probe at the entry is reconstructed; the 3235-byte peephole body is not 1%
+1008d760  -  8% partial: entry checks (dst/src operand kinds, reg attributes, def-use count-1 walk) reconstructed; the main opcode dispatch and the rewrite tails are not
 100dd320  -  34% partial: the setup, the first block scan and the start of the merge are written; the SbvAlloc merge loops and the indir-compatibility search are missing
 1013f8b0  -  37% partial: only the entry (tls_123ec/tls_123e8 parent-set checks, the tls_11cd0 type comparison, the tls_123e4 kind-7 walk, the width tests and one FixIval) is reconstructed; the original's 615 bytes continue with a second FixIval, the cold block at 0x102cb617 and more set walks
-100671c0  -  35% partial: only the block/tuple walk and the tracked-register skeleton; the inline SbvNextEx bit clearing and the per-register tables are not decoded yet
-1007f040  -  1% partial: only the FindDstRegInterf probe at the entry is reconstructed; the 3235-byte peephole body is not 1%
-1007ff90  -  61% partial: the src/next/reg validations, dst def-use lookup and def chain are reconstructed; the opcode dispatch handlers and most rewrite tails are not
-1008d760  -  8% partial: entry checks (dst/src operand kinds, reg attributes, def-use count-1 walk) reconstructed; the main opcode dispatch and the rewrite tails are not
-1019c6d0  -  44% partial: only the entry checks, the def-use interference walk and the final MapOpcode(3)/ReplaceSrc rewrite are reproduced; the FindMemRef case handling and the register subrange rewrite are missing, and the original is profile-split
-101ae5c0  -  31% partial: only the entry checks, opcode switch and final rewrite reconstructed; the def-use loop and propagation arms are missing; profile block order

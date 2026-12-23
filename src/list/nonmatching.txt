@@ -1,12 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100fbdb0  open  78% layout: the print path is a cold piece in the original (moved away) but inline in ours; layout:0,5,1,2/3,4 + shrinkwrap:off gets to 105 bytes but the merged stack cleanup still differs
-101cda80  open  89% frame: the original has a 4-byte pad slot (push ecx/pop ecx) and calls _Min/_Max, whose COMDATs were folded with the unsigned long tree's in the original link; here they stay the LISTER_BUFFER instantiation (and the arg arrives in eax, one mov more)
-101cdfe0  open  90% regalloc: stack slots and registers differ (this at -8 vs -4, _Where not joined with the dead _Val slot, _Addleft in dl vs al)
-100f5450  open  71% other: the hot 40-byte part (g_103e7f64 guard, freemem(8)) is in place; the 328-byte cold body is an STL map<tagMOD*, set<LISTER_BUFFER*>> walk written with the real headers, but its exact pool allocator/comparator instantiations and the seg-end/virtual-call sequence are not reproduced
-100fbdb0  open  78%
 1011b3f0  open  25%
 101cda80  open  89% frame: the original has a 4-byte pad slot (push ecx/pop ecx) and calls _Min/_Max, whose COMDATs were folded with the unsigned long tree's in the original link; here they stay the LISTER_BUFFER instantiation (and the arg arrives in eax, one mov more)
 101cddb0  open  88% regalloc: 350/353 bytes; the remaining call targets are ICF-folded aliases (less<unsigned int> for less<tagMOD*>)
+101cdfe0  open  90% regalloc: stack slots and registers differ (this at -8 vs -4, _Where not joined with the dead _Val slot, _Addleft in dl vs al)
 101ce110  open  65% inline: c2 inlines the pair constructors
 101ce260  open  78% inline: pair ctor and insert<_Valty> inlined; original STL revision differs
 101ce2f0  open  73% inline: the original's mix (lower_bound/end/_Key/_Getcomp inlined, ==/less/insert/_Tidy kept as calls) matches no /Ob setting; /Ob0 keeps the calls but misses the inlined ones
