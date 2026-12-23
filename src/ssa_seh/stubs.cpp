@@ -41,8 +41,3 @@ int __fastcall SsaSehCollectUseFromDef(Tuple *t, tagTUPLELIST **list, tagBV *bv,
 {
     return 0;
 }
-
-// @ 0x101e4fc0 open other: walks all blocks and removes uses from the PAS index
-void __fastcall SsaDeriveEHWriteThroughScalars(tagFUNC *f)
-{
-}

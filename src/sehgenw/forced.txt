@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+sehgenw/wvmehtransformcatch.cpp  ?WvmEHTransformCatch@@YIXPAVTuple@@00H@Z  100c4df0  0,9,1,2,3,4,5,6,7/8; frame align pad
 sehgenw/emission.cpp  ?WvmEHIsUnmanaged@@YIHPAUtagSYMBOL@@@Z  100c5750  0,2,3,1,4,5
 sehgenw/handler_var.cpp  ?WvmEHMakeVar@@YIPAUtagSYM@@IJPBDH@Z  100c6420  0,1,2,4/3
 sehgenw/common_states.cpp  ?WvmEHLoInit@@YIXXZ  100f1050  0,2,1
@@ -6,6 +7,7 @@ sehgenw/emission.cpp  ?AddEITToEmitList@@YIXPAUtagEIT@@@Z  101824d0  0,2,3,1
 sehgenw/catch.cpp  ?TCFnewNode@@YIXXZ  10182540  0,2,3,1
 sehgenw/traversal.cpp  ?WvmEhgSetUnknownEhState@@YIXPAUtagFUNC@@@Z  10182bd0  0,1,2,3,4,6,7,5
 sehgenw/state.cpp  ?WvmEhgPropagateEhStateTup@@YIHPAVTuple@@H@Z  10182e00  0,1,2,3,5,8,9,10,11,6,7,4; reg state ebx; reg changed edi
+sehgenw/wvmehclosestate.cpp  ?WvmEhCloseState@@YIHHPAVTuple@@@Z  10182ef0  0,1,2,3,4,5,8,9,10/6,7
 sehgenw/exceptinsertscopeexit.cpp  ?ExceptInsertScopeExit@@YIXPAVTuple@@000@Z  101838b0  0,1,3,5,6,7,8,9,15,17,18~,14,20,21,23,2,4,22,16,10,11,19/12,13
 sehgenw/traversal.cpp  ?ExceptPrevInstrOrLab@@YIPAVTuple@@PAV1@@Z  10183a40  0,5,1,2,6,3,4
 sehgenw/catch.cpp  ?TCFinCatch@@YIPAUtagEXCEPTINFO@@XZ  10183aa0  0,1,3,4,2

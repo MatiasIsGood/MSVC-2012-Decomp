@@ -96,31 +96,7 @@ tagSYMBOL *newnametab(tagSYMTAB *tab, unsigned a, unsigned long b, unsigned shor
 
 extern TupleType g_103ea4b0;
 
-// Reads a string parameter of the front-end tree: makes a name-table symbol of the
-// string's size, a user address for it, and an indirection off the operand's dst.
-// @ 0x101abf60 open 94% frame: 4 bytes of stack padding (frame align pad) and the profile's cold block order
-Tuple *RdrStrParam(tagFUNC *func, Tuple *t, unsigned long size, tagNODE *node)
-{
-    unsigned char flag;
-    if (node->field_c & 0x2000)
-        flag = node->field_30;
-    else
-        flag = 0;
-    tagSYMBOL *sym = newnametab(func->symbols, 6, size, 1, MEMPOOL_0, 4, 0, flag);
-    Tuple *use = Tuple::MakeUserAddr(sym);
-    use->sym->symbol->storageFlags |= 0x80;
-    Tuple *tmp = Tuple::MakeTmpUnary(0x50d, g_103ea4b0, use, Tuple::InsertListAfter, t->prev);
-    Tuple *copy = Tuple::Copy(tmp->dst, MEMPOOL_0);
-    Tuple::InsertAfterLeaf(t, t->src, copy);
-    Tuple *dst = t->dst;
-    dst->type = g_103ea4b0;
-    ((TupleType *)&size)->Init(TBT_6, (unsigned short)(size < 0x1000 ? size : 0), (TyFEAlign)(int)dst);
-    Tuple *ind = Tuple::MakeIndir(0x4fe, *(TupleType *)&size, 0, 0, Tuple::Copy(t->dst, MEMPOOL_0), 0, 0,
-                                 use->sym->field_30);
-    Tuple::InsertListAfter(t, ind, 0);
-    return ind;
-}
-
+Tuple *RdrStrParam(tagFUNC *func, Tuple *t, unsigned long size, tagNODE *node);
 extern __declspec(thread) int tls_123f4;
 
 int WpaBUInstrHasNoAlivePtrResults(Tuple *t);
@@ -181,6 +157,3 @@ extern const unsigned short *g_1001a874;
 __declspec(noreturn) void __cdecl fatal(int, ...);
 extern "C" int __cdecl wcscmp(const unsigned short *, const unsigned short *);
 #pragma intrinsic(wcscmp)
-
-// Says whether a metadata token names a constructor: resolves a MethodSpec to its
-// method, reads the method's name and compares it with ".ctor".

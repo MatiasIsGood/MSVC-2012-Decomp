@@ -20,10 +20,8 @@
 101c7460  open  other: needs the indirect-call check walk
 101c7900  open  other: needs the full write-check walk
 101c7d80  open  other: needs the write-check walk
-101c7e80  open  other: needs the BLK intrinsic walk
 101c7f70  open  other: needs the intrinsic write-check walk
 101c82d0  open  other: needs the alloca instrumentation walk
-101c8c10  open  other: needs the intrinsic replacement walk
 101c90b0  open  other: needs the alloca uncolour walk
 101c91c0  open  other: needs the exit uncolour walk
 101c92d0  open  other: needs the stack uncolour walk

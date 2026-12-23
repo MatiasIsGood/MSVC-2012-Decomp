@@ -6,12 +6,7 @@
 #define RgnMakeReturnStubForLocalUnwind sub_101e4300
 
 void* __fastcall RgnBacktrackFromLabelForRgnTup(void* t);
-// @ 0x101e40f0 open other: walks back from an instruction to a region tuple
-void* __fastcall RgnBacktrackFromInstrForRgnTup(void* t)
-{
-    (void)t;
-    return 0;
-}
+void* __fastcall RgnBacktrackFromInstrForRgnTup(void* t);
 
 void __fastcall RgnDeadCatch(void* r);
 // @ 0x101e4300 open other: builds a return stub for local unwind (large switch on iltype)

@@ -1,9 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100f4470  open  78% frame: the original aligns the frame (and esp,-8; push ecx) - an LTCG-owned choice - and
 100fdad0  open  75%
-10102a90  open  89% regalloc: func is spilled where the original keeps it in ebx (whole-program link), and the profile's block order is missing
 10116170  open  63%
-10116340  open  86% regalloc: 2005 logic adapted; the 2012 shares the SSMarkIsInstantiate/ModMarkExtEntryReferenced tail between the cls==4 and cls==1 paths, keeps ebx=1 and uses an 8-aligned frame, ours has a plain frame and a different first-difference order
 10117a00  open  1%
 10118420  open  82% frame: needs the 4-byte alignment padding and the entry saves; the original profile puts the lock owner check and the resolved-key release in the cold area
 1011a330  open  85% frame: the body matches instruction for instruction; the original frame is 4 bytes larger (the link 8-aligns it, c2force frame:align=pad) and its profile puts the flag `or` blocks after the return

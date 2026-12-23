@@ -21,8 +21,3 @@ void __fastcall PogoLayoutComputeAffinity(tagPOGOCOMP *a, tagPOGOCOMP *b, __int6
 }
 
 struct tagPOGODATASET;
-
-// @ 0x102129d0 open other: component placement loop with profile counters and affinity marks; source not recovered
-void __fastcall PogoLayoutPlaceProcedures()
-{
-}

@@ -61,22 +61,6 @@ unsigned long SetDefNoElsewhere(Tuple *t, unsigned value, unsigned long opcode)
     return MapOpcode(opcode);
 }
 
-// @ 0x10158400 open 92% schedule: with frame align pad, def in esi and t in edi only the load of 0x510 before the jne (and so add ecx, 2 for 0x512) is missing
-Tuple *SsaRewriteRval(Tuple *t, Tuple *src, Tuple *def, int hash)
-{
-    Tuple *copy = Tuple::Copy(def, MEMPOOL_0);
-    copy->set_ssa_DefNo(0);
-    copy->field_14 &= ~3;
-    copy->ud_link = def;
-    Tuple::ReplaceAndUnlinkSrc(t, src, copy);
-    if (t->opcode == 0x512)
-        t->opcode = MapOpcode(0x510);
-    Tuple *load = Tuple::MakeUnary(0x512, def->type, def, src, Tuple::InsertBefore, t);
-    src->ud_link = load;
-    SsaOptPushDef(load, SSA_CONTEXT_2, def, hash);
-    return def;
-}
-
 // @ 0x101acf80 exact
 Tuple *SsaRewriteNonPhiLval(Tuple *t, Tuple *dst, Tuple *def, int hash, Tuple **out)
 {

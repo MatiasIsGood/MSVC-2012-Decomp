@@ -2,10 +2,6 @@
 
 namespace OptDbg {
 
-// @ 0x101dcbf0 open
-// other: stub; the 89-byte GetDbgSymbol is not reconstructed
-SymDefRangeInfo *CDbgInfoGenerator::GetDbgSymbol(tagSYM *s) { (void)s; return 0; }
-
 // @ 0x101dae80 open
 // other: stub; the 126-byte AddDefRangeForParamAtEntry builds a GetDbgSymbol call and is not reconstructed
 void CDbgInfoGenerator::AddDefRangeForParamAtEntry(Tuple *t) { (void)t; }
@@ -13,10 +9,6 @@ void CDbgInfoGenerator::AddDefRangeForParamAtEntry(Tuple *t) { (void)t; }
 // (also written as 0x101daf70 in src/optdbg/symdefrange.cpp, exact there; that one counts)
 // other: stub; the 67-byte AddReachingNameRanges is not reconstructed
 void SymDefRangeInfo::AddReachingNameRanges(SYM_ENUM_e a, unsigned int b, unsigned int c, tagSYMBOL *d, unsigned int e, unsigned int f, RangeAttrib g) { (void)a;(void)b;(void)c;(void)d;(void)e;(void)f;(void)g; }
-
-// @ 0x101dadd0 open
-// other: stub; the 171-byte ReachingNameRange::operator< is not reconstructed
-bool ReachingNameRange::operator<(const ReachingNameRange &o) const { (void)o; return false; }
 
 // (also written as 0x101db1f0 in src/optdbg/collect.cpp, open there; that one counts)
 // other: stub; not reconstructed

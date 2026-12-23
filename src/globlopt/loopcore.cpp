@@ -125,53 +125,6 @@ void LoptSubsumeInductionVariables(tagLOOP *loop, tagFUNC *func)
     }
 }
 
-// @ 0x1015d8c0 open layout: the original has a cold DPLoopHasBarriers branch and a jmp into the middle of the cleaned-up path; the build orders the 27 phase calls differently
-void LoptOptimizeLoop(tagLOOP *loop, tagFUNC *func)
-{
-    if (InDPStubProcessing())
-        return;
-    if (loop->field_14 && *(int *)((char *)loop->field_14 + 8) & 0x2000000)
-        return;
-    LoptInit(loop);
-    LoptFindNonInductionVariables(loop);
-    unsigned char changed = LoptFindInductionVariables(loop);
-    LoptCalcDefUse(loop);
-    LoptCheckEquivClassVars(loop);
-    if (LoptCalcLoopCount(loop, func)) {
-        tls_de5f = 1;
-        changed |= LoptCombineInductionVariables(loop);
-        changed |= LoptScalarReplace(loop);
-        tls_de04 = 1;
-        SbvFreeList((tagBV *)tls_dd90);
-        LoptStrengthReduce(loop, func, changed);
-    }
-    LoptOptimizeLandingPadPhase1(loop, func);
-    LoptSaveInitInfo(loop);
-    LoptEliminateInductionVariables(loop, func);
-    LoptBlockMoveInit(loop);
-    LoptCalcDefUse(loop);
-    LoptCombineInductionVariables(loop);
-    LoptCalcDefUse(loop);
-    LoptLinearFunctionTestReplace(loop, func);
-    LoptEliminateInductionVariables(loop, func);
-    LoptCalcDefUse(loop);
-    LoptBuildAddressModes(loop);
-    tls_de04 = 0;
-    LoptCalcDefUse(loop);
-    LoptCountedLoop(loop, func);
-    LoptCalcDefUse(loop);
-    LoptHoistFinalValues(loop, func);
-    LoptSaveSubsumeInductionVariableInfo(loop);
-    LoptSubsumeInductionVariables(loop, func);
-    unsigned char removed = LoptRemoveEmptyLoop(loop, func);
-    LoptOptimizeLandingPadPhase2(loop, func);
-    if (!removed) {
-        LoptCleanUpLoop(loop);
-        tls_de5f = 0;
-        LoptTerm(loop);
-    }
-}
-
 // @ 0x1015a9c0 open layout: the original moves the rare FindUse/region-constant path into a cold piece; the build keeps it in line with a different loop rotation
 void LoptLinearFunctionTestReplace(tagLOOP *loop, tagFUNC *func)
 {

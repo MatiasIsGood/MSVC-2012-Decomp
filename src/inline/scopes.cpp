@@ -46,39 +46,4 @@ int __fastcall CanMoveReturnExpr(Tuple *t, Tuple *use, Tuple *end)
     return 1;
 }
 
-// @ 0x10100f60 open other: the recursive scope walk and the comparison helper do not match byte-exactly
-void __fastcall InlBenefitForScope(tagPARAMCMP (*cmp)[], unsigned long n, Tuple **const ts,
-                                  tagINLSAVINGS *savings, unsigned long scale)
-{
-    if (!ts)
-        return;
-    for (unsigned i = 0; i < n; ++i) {
-        Tuple *t = ((Tuple **)ts)[i];
-        if (!t || !(t->flags & 1))
-            continue;
-        unsigned char k = t->kind;
-        if (k & 8) {
-            savings->value++;
-            continue;
-        }
-        if (k & 4) {
-            savings->value++;
-            continue;
-        }
-        int cmpval = GoptIntCmpEval(k, (int)(*(short *)((char *)t + 0x10)) & 0xfff,
-                                    *(int *)((char *)t + 2), 0, *(int *)((char *)t + 0x28), 0);
-        if (cmpval) {
-            unsigned short w = *(unsigned short *)((char *)t + 0x10);
-            if (w)
-                savings->value += (unsigned short)((unsigned)w * scale / 0xfffeu);
-            continue;
-        }
-        unsigned short w = *(unsigned short *)((char *)t + 0xe);
-        if (w)
-            savings->value += (unsigned short)((unsigned)w * scale / 0xfffeu);
-        InlBenefitForScope(cmp, *(unsigned short *)((char *)t + 0x14), ts, savings, scale);
-        InlBenefitForScope(cmp, *(unsigned short *)((char *)t + 0x12), ts, savings, scale);
-    }
-}
-
 void __fastcall MergeInlineeLexicalScope(tagFUNC *f, Tuple *t, int flag);

@@ -120,30 +120,6 @@ long LiPrintInit(initil *p)
     return 0;
 }
 
-// @ 0x101cf830 open
-// other: the initil type switch and float/size printing paths are not yet reconstructed.
-void LiPrintInitObject(initil *p)
-{
-    if (p->kind == 5) {
-        if (p->size == 4) {
-            LiPrintFloatObject(0x1004, p->data, *(long *)p->data);
-            return;
-        }
-        if (p->size == 8) {
-            LiPrintFloatObject(0x1008, p->data, *(long *)p->data);
-            return;
-        }
-    }
-    LiSetColumn(8);
-    tls_0.column += LiPrint(g_10028320, 0);
-    LiSetColumn(0x10);
-    if (p->data[1] > 1)
-        tls_0.column += LiPrint(g_10028638, p->data[1]);
-    tls_0.column += LiPrint(g_1002862c, *(unsigned short *)p->data);
-    if (p->data[1] > 1)
-        tls_0.column += LiPrint(g_1002853c);
-}
-
 // @ 0x101cfb10 open
 // type: Tuple/tagFUNC field layout for instruction operands is only partially known.
 Tuple *LiPrintInstr(tagFUNC *f, Tuple *a, long *c)

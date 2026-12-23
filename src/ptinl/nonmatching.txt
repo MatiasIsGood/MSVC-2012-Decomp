@@ -8,7 +8,6 @@
 100f4610  open  82% regalloc: the original keeps the sorted-list head in ebx and the insertion hint in edi; this build needs an 8-byte larger frame and other registers, and the profile's cold piece is not reproduced
 100ffe40  open  51% layout: the profile puts the Obj_name==0 path at the end; ours falls into it, and the frame is not 8-aligned
 10170d30  open  88% regalloc: the original keeps t in ebx and the old type in esi; this build swaps them and spills one value fewer (a 0x10 frame against 0x18)
-1017cf70  open  91% layout: the profile's block order, with the cold piece behind the return; the thread state is at this link's TLS offset, not 8
 1017d2e0  open  95% regalloc: the original keeps t in ebx and defs in a stack slot, this build keeps defs in ebx and t in edi, and its 0x1c frame puts the SbvNextEx cursor at -0x1c where the original has -0x18; the profile's cold piece is not reproduced
 1017d4f0  open  90%
 1017d5c0  open  93% layout: the profile moves the first split and the block-list allocation into the cold area and numbers the stack slots differently (entry at [ebp-4], changed at [ebp-8], p at [ebp-0x10], next at [ebp-0x18])
@@ -25,10 +24,7 @@
 1017ec90  open  80% regalloc: the frame is 0x28 against 0x30 and the spill/register choices of the formals and sorted-symbol loops differ; the profile block order differs too
 1017f150  open  72%
 1017f730  open  85%
-1017f9b0  open  94% regalloc: the TLS base/index registers are swapped, hadExitGotos and the remainder list trade ebx/edi, and the original keeps an unfolded +8 in the TLS address; layout of the exit-gotos tail inverted 94%
 1017fb10  open  95% layout: the profiled order puts the kind-0x11 block and the tail out of line, and block/tuple sit in each other's registers
 10180100  open  2% other: only the opening MakeCall block is ported from the 2005 source
-10180510  open  85% frame: the original reserves 0x24 where this build reserves 0x2c, and the block layout differs (the original moves the class-6/7 formal path and several loop-back blocks out of line); the main 2005-source structure - formal walk, benefit processing, remainder loop and parameter map - is otherwise reproduced.
 10180760  open  94% frame: the original has a fifth stack slot and saves esi at entry; ours shrink-wraps it and keeps the counter in a register
-101809b0  open  85%
 101a6670  open  92% layout: the profile puts case 9 after the dispatch and cases 3, 4 and 7 behind the loop; case 9 keeps the symbol in edi and reloads its offset after the assert

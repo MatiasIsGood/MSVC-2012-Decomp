@@ -4,16 +4,6 @@
 struct tagFUNC;
 struct tagBLOCK;
 
-// @ 0x101ebe70 open other: emits 4701/4703 with a BV and a symbol table, not byte-exact
-void __fastcall Emit4701_or_4703(tagFUNC *f, tagBV *bv, unsigned long bit)
-{
-}
-
-// @ 0x101ec6b0 open other: fixes up return and jump labels, not byte-exact
-void __fastcall WrnFixUpReturnGotoLabels(tagFUNC *f, tagBV *bv, Tuple *t)
-{
-}
-
 // @ 0x101ec520 open other: searches for an HRESULT constraint, not byte-exact
 tagBLOCK *__fastcall WarnFindNextHresultConstraint(Tuple *t, Tuple *arg)
 {

@@ -14,9 +14,7 @@
 10104ea0  open  91% regalloc: frame 0x2c vs 0x1c and out kept in edi instead of a stack slot; cold body reconstructed from the listing only
 101057b0  open  89% inline: profile-driven LTCG inlining mix and block order differ
 101a2260  open  90% layout: the original keeps the loop test at the top with 0x575 as an immediate; this build inverts the loop and holds the constant in a register. The original also has the 4-byte padding frame
-101ebe70  open  other: emits 4701/4703 with a BV and a symbol table, not byte-exact
 101ebf70  open  other: recursive use search with nesting depth, not byte-exact
 101ec340  open  other: finds multiple uses of a symbol, not byte-exact
 101ec520  open  other: searches for an HRESULT constraint, not byte-exact
-101ec6b0  open  other: fixes up return and jump labels, not byte-exact
 101ec810  open  other: injects a return of 0, not byte-exact

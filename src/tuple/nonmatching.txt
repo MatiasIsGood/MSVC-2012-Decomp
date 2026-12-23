@@ -17,6 +17,5 @@
 100ebec0  open  9%
 100edc10  open  81% frame: the original puts args before the result type on the stack, including at the call to LookUpCallSignature; a nontrivial copy constructor still gives the opposite order
 100edd00  open  83% frame: the original puts args and hash at ebp+8 and +12 before the result type at +16; this build passes the result type first
-1010ad40  open  71% regalloc: the TLS state pointer is folded into the base instead of lea ecx,[eax+8], and the CanReadRealValue chain of the tail is laid out differently (profile-compiled)
 10111740  open  67% regalloc: the free-list allocations and vtable/kind stores match but the frame is one slot instead of two (opcode and the condition byte are kept in registers), the Vex opcode remap cold path and the AppendSrcMemRefRegs walk are approximated, and the block order is profile-driven
 101e78e0  open  97% regalloc: with frame align pad only the reload of from differs: it stands in front of the opcode test here, behind it in the original

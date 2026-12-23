@@ -32,6 +32,5 @@
 101ad250  open  64% regalloc: the intrinsic classification is computed once and kept in ebx where the original reloads Intrin_attrs at each site; schedule: the FWvmSafe and TLS cases fold into one switch tree
 101dd6a0  open  other: TLS state and several chained symbol rewrites
 101dd810  open  other: TLS state, EquivType checks and SymMakeEquiv
-101dd9e0  open  other: jump table through g_101ddae8 / g_101ddaf8 needs the table data
 101ddb30  open  other: large opcode switch with OptRemoveCvt calls
 101ddda0  open  other: large opcode switch with Init/SymMakeEquiv calls

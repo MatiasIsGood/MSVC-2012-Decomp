@@ -111,62 +111,7 @@ Tuple *SsaRewriteAliasedDef(Tuple *t, Tuple **store)
     return SsaRewriteRval(instr, t, def, hash);
 }
 
-// @ 0x10158480 open layout: the cold push-def checks live in a separate section in the original
-void __fastcall SsaOptPushDef(Tuple *t, SSA_CONTEXT ctx, Tuple *def, int hash)
-{
-    if (ctx == SSA_CONTEXT_1) {
-        if (!(t->flags & 1) && def->kind != 0x17 && ((SsaTuple *)t)->def18) {
-            Tuple *prev = ((SsaTuple *)t)->def18;
-            if ((prev->field_14 & 3) == 2) {
-                Tuple *prevdef = ((SsaTuple *)prev)->def18;
-                if (prevdef->opcode != 0x529)
-                    ((SsaTuple *)t)->def18 = 0;
-            } else {
-                SsaRealloc(tls_114a8, 1);
-            }
-        }
-    }
-    if ((t->field_14 & 3) == 0) {
-        ++tls_114dc;
-        set_ssa_DefNo(t, tls_114dc);
-        t->field_14 ^= (t->field_14 ^ (int)ctx) & 3;
-        if (ctx == SSA_CONTEXT_2) {
-            ((SsaTuple *)t)->def18 = def;
-            if ((unsigned)tls_114dc >= (unsigned)tls_114a8)
-                SsaRealloc(tls_114a8, 1);
-            ((Tuple **)tls_11488)[t->field_14 >> 2] = def;
-        }
-    }
-}
-
-// @ 0x1017b860 open schedule: the two bit-vector tests and the loop back-edge are ordered differently
-bool __fastcall SsaIsIndirRangeChecked(Tuple *t, tagBLOCK *b, unsigned n, bool flag)
-{
-    SsaBlock *cur = (SsaBlock *)b;
-    unsigned key = cur->keyAC;
-    for (;;) {
-        if ((cur->flags18 & 0x10) || cur->keyAC != key) {
-            unsigned bit = cur->bitB8;
-            if (!FbvTestBit(cur->bv9c, bit)) {
-                cur = cur->next;
-                if (cur)
-                    continue;
-                return false;
-            }
-            if (SbvTestBit(tls_114c4[bit], n))
-                return true;
-            if (flag == false && SbvTestBit(tls_114c0[bit], n))
-                return true;
-            return false;
-        }
-        unsigned bit = cur->bitB8;
-        if (SbvTestBit(tls_114c4[bit], n))
-            return true;
-        if (flag == false && SbvTestBit(tls_114c0[bit], n))
-            return true;
-        return false;
-    }
-}
+void __fastcall SsaOptPushDef(Tuple *t, SSA_CONTEXT ctx, Tuple *def, int hash);
 
 // @ 0x1018e2a0 forced shrinkwrap off; order 0 31 < 32
 void SsaOptRenameInit(tagFUNC *func, int n)

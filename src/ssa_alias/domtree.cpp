@@ -68,23 +68,3 @@ void SsaComputeDomTree(tagFUNC *func)
         }
     }
 }
-
-// @ 0x1008f680 open 74% schedule: the loads and stores of the thread's variables change places, as in SsaComputeDomTree
-unsigned SsaAddForwardEdge()
-{
-    unsigned last = tls_114dc;
-    if (last + 2 == tls_114e0) {
-        unsigned room = tls_114e0 * 6 / 5;
-        if (room < last + 12)
-            room = last + 12;
-        SsaDefUses *table = (SsaDefUses *)getmem(0x1a, room * sizeof(SsaDefUses));
-        memcpy(table, tls_114cc, (tls_114dc + 2) * sizeof(SsaDefUses));
-        tls_114e0 = room;
-        tls_114cc = table;
-    }
-    unsigned defNo = ++tls_114dc;
-    tls_114cc[defNo].capacity = 2;
-    tls_114cc[defNo].count = 0;
-    tls_114cc[defNo].list = (SsaUse *)getmem(0x1a, 2 * 8);
-    return defNo;
-}

@@ -9,9 +9,6 @@ void sub_101d7f10() {}
 // @ 0x101da850 open other: OmpTransform dispatch loop not yet reproduced
 void sub_101da850() {}
 
-// @ 0x101d7fc0 open other: flush loop and TLS pogo flag not yet reproduced
-void sub_101d7fc0() {}
-
 // @ 0x101d8bc0 open other: sections switch construction not yet reproduced
 void sub_101d8bc0() {}
 

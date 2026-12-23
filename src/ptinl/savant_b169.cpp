@@ -257,51 +257,6 @@ void __fastcall PtInlFinishRemainder(tagFUNC *func, tagBLOCKLIST *entries, unsig
 int __fastcall MscCheckNoReturnBlock(tagBLOCK *block);
 unsigned char __fastcall FbvTestBit(tagBV *bv, unsigned long bit);
 
-// @ 0x1017cf70 open 91% layout: the profile's block order, with the cold piece behind the return; the thread state is at this link's TLS offset, not 8
-tagFUNC *__fastcall PtInlGetRemainder(tagFUNC *func)
-{
-    tagBLOCKLIST *entries = 0;
-    unsigned long shape = 0;
-    FgBuildFlowGraphMinimal(func, false);
-    InlCollectInfo(func);
-    if (func->symbol->inlineData->field_40->head == 0 && ThreadState()->field_10734 == 0)
-        return func;
-    int removed = PtInlRemoveExitGotos(func);
-    if (removed)
-        FgBuildFlowGraphMinimal(func, false);
-    FgRemoveDuplicateArcs(func);
-    FgNumberBlocksHelper(func->graph, func->symbol, 1);
-    LgFindReachableGraph(func->graph);
-    GrInitUnvisited((tagGRAPH *)func->graph);
-    GrInitUnvisited2((tagGRAPH *)func->graph);
-    if (ThreadState()->field_10734 == 2) {
-        PogoInlineDecodeAllEntries(func, &entries, &shape);
-        for (tagBLOCK *block = func->graph->first; block; block = block->next)
-            if (FbvTestBit(block->field_a8, func->graph->first->field_b8))
-                block->flags |= 1;
-    } else {
-        PtInlEncodeDecodeShape(func, &entries, &shape);
-    }
-    PtInlDoInlineeClosure(func, func->graph->first);
-    PtInlDoRemainderClosure(func, entries);
-    PtInlFinishRemainder(func, entries, shape);
-    LgFreeReachInfoGraph(func->graph);
-    if (removed)
-        PtInlReplaceExitGotos(func);
-    InlineData *data = func->symbol->inlineData;
-    if ((func->field_e4 & 0x80000)
-        || (!(func->symbol->field_20 & 0x80)
-            && !(func->symbol->field_34 == 4 && (func->symbol->field_3b & 0x8000)
-                 && data->bui.get_ipIsNoReturn()))) {
-        if (removed)
-            FgBuildFlowGraphMinimal(func, false);
-        if (MscCheckNoReturnBlock(func->graph->last))
-            func->symbol->inlineData->bui.set_ipPtlInlineeNoReturn(true);
-    }
-    FgFreeExistingGraph(func);
-    return func;
-}
-
 // The original setter ignores its argument; with the body visible the link drops it, as it did there.
 __declspec(noinline) void BottomUpInformation::set_ipPtlInlineeNoReturn(bool on)
 {

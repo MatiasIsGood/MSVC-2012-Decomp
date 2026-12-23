@@ -33,7 +33,6 @@
 10180d60  open  84% layout: existing-value and capacity branches, definition-set spills
 10189880  open  91% layout: tag eligibility tests and recursion over the definition vector branch differently
 1018acd0  open  91% regalloc: t is edi where the original has ebx (the operand cursor takes ebx), the scopes list is spilled, and the profile's cold blocks stand in line. Found on an earlier version (90%, ichxorya): a guessed profile (counts, main loop left unrotated by bi@9.0=0:0:0), speed off, scopes in ecx and depth in eax give the original's head and tail of the loop; the original loads last again only after the dst loop and after the call
-101919b0  open  95% layout: label chain matching and the definition loop have different cold placement
 101a59b0  open  91% layout: block order follows the original profile; one extra stack slot and the intrinsic compare chain differ
 101a5d60  open  93% layout: block order and a few register picks follow the original profile
 101a7d60  open  85% layout: the original moves all the nonempty-list processing and the recursive tail into cold code

@@ -9,7 +9,6 @@
 1014ee70  open  44%
 1014f120  open  92% layout: the profile keeps the loop-entry test, moves the cc!=2 block to a cold piece and orders the && blocks; the rest is close
 1014f260  open  11% other: no 2005 source exists for this function; only the prologue's source-list pass (CgiEnsureAlignedArg over the src leaves) and the first two LoMakeTmpVarReg/LoMOVorLEA/MakeUnary sequences are reproduced, the 64-bit memcmp unrolling and the cold tail are not
-10150660  open  63%
 10150b40  open  85% regalloc: the original uses an 8-aligned esp frame (forceable: frame align on gives 384 of 420 bytes) and different registers; a few instructions still differ (the second dword of the packed value, the x87 double temp, a 16-bit mask). Body: packs constant args into one vector constant tuple.
 10150e10  open  95% schedule: the original pushes the MakeBinary where/fn arguments before the nested SymMakeEquiv call, ours pushes them after MakeSym; the _t/_uv frame slots are also swapped (forced layout 0,1,3,2 + sswap gets within 37 bytes)
 10150f00  open  12%
@@ -36,7 +35,6 @@
 101b3260  open  61% regalloc: hot-path call sequence reconstructed from the listing (MakeTmpVar, MakeUnary 0x13b, MakeIndir 0x4fe, LoForceOprToType, MakeBinary, Volatilize, MakeTmpReg + MakeUnary 0x278 tail, MakeSymSet/AppendSrc/AppendDst/MakePhysReg 0x161 epilogue); prologue frame still differs (original `and esp,-8; sub esp,0x34`, ours `sub esp,0x1c`), registers differ throughout, and the 64-bit signed-division block (original cold piece at 102d4446) is only approximated
 101b35c0  open  82% other: reconstructed from the listing; the retype loop shape, the Init dead argument and the TLS base offset still differ
 10240e50  open  other: 32 KB static data initializer; not attempted
-10248e20  open  78% regalloc: with frame align on and Remove's second argument dead (conv), the original does the 64-bit addition in registers and stores the sum, ours adds to memory; two stack slots are not shared
 10248fb0  open  other: 747-byte expansion; requires the original's instruction selection
 10249400  open  88% regalloc: with `cse L26#1 off; frame align pad` only two register choices of the kind == 3 branch are left (args[0] in eax for ecx, and the size computed in edx, not in ecx and copied); the build shares the size of the two SymMakeEquiv calls, the original computes it twice
 10249690  open  94% regalloc: with frame align pad only the temporary for the data differs: the original stores it on the stack before it goes to esi
@@ -49,7 +47,6 @@
 1024dc50  open  94% schedule: with `frame align pad; order 0 14 < 19` only 2 bytes differ: the original loads dst back into eax, which c2 refuses here because the flags operand is still in it when registers are chosen
 1024e0a0  open  other: large intrinsic expansion; the build spills ecx/edx in the prologue and sets up the
 1024f2a0  open  90% regalloc: the original keeps three copies of the size (ebx, edi, ecx) and spills the symbol in the kind == 3 branch; the build has one, in edi
-1024f7e0  open  82% regalloc: with frame align on, the original reads the type of the list pointer and args[0] once, before the test, for both branches; ours reads the type in each
 1024fdd0  open  74% type: the original reads both halves of the value again for each comparison, against a zero in eax
 10250090  open  82% regalloc: with frame align on and arguments 5 to 7 of MakeMultiSrc dead (conv), the original keeps the address of InsertBefore in esi and args only on the stack
 102501e0  open  other: 1843-byte expansion; requires the original's temporaries and scheduling

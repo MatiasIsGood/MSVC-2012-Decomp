@@ -48,21 +48,6 @@ Tuple *CgiExpandXbegin(Tuple *instr, Tuple **args)
     return t;
 }
 
-// @ 0x1024f7e0 open 82% regalloc: with frame align on, the original reads the type of the list pointer and args[0] once, before the test, for both branches; ours reads the type in each
-Tuple *CgiVaEnd(Tuple *instr, Tuple **args)
-{
-    Tuple *list;
-    if (args[0]->kind == KIND_SYM_ADDRESS) {
-        tagSYM *sym = SymMakeEquiv(args[0]->sym, g_103fa5bc, 8, 0);
-        list = Tuple::MakeSym(SymExtractOpcode[sym->kind], g_103fa5bc, sym);
-    } else {
-        Tuple *move = Tuple::MakeUnary(LoMOVorLEA(args[0]), g_103fa5bc, Tuple::MakeTmpVar(g_103fa5bc), args[0],
-                                       Tuple::InsertBefore, instr);
-        list = Tuple::MakeIndir(0x4fe, g_103fa5bc, 0, 0, move->dst, 0, 1, 0xff);
-    }
-    return Tuple::MakeUnary(0x13b, g_103fa5bc, list, Tuple::MakeIntConst(g_103fa5bc, 0), Tuple::InsertBefore, instr);
-}
-
 // The full product: the low half is the result, the high half goes to the third register.
 // @ 0x1024d870 forced conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3
 Tuple *CgiMul(unsigned long opcode, Tuple *instr, Tuple **args)
@@ -149,26 +134,6 @@ Tuple *CgiLargeMbarg(Tuple *instr, Tuple **args)
             use = use->next;
         Tuple::AppendSrc(use, t->dst);
     }
-    return t;
-}
-
-// Adjusts a this pointer to its virtual base: loads the offset out of the table, then adds both offsets.
-// @ 0x10248e20 open 78% regalloc: with frame align on and Remove's second argument dead (conv), the original does the 64-bit addition in registers and stores the sum, ours adds to memory; two stack slots are not shared
-Tuple *CgiAdjustThis(Tuple *instr)
-{
-    Tuple *table = instr->src;
-    Tuple *dst = instr->dst;
-    Tuple *offset = table->next;
-    Tuple *entry = offset->next;
-    offset->value += entry->next->value;
-    __int64 slot = entry->value;
-    Tuple *memory = Tuple::MakeIndir(0x4fe, g_103fa5c4, 0, (long)slot, table, 0, 0, 0xff);
-    Tuple::MakeUnary(0x15c, g_103fa614, table, memory, Tuple::InsertBefore, instr);
-    __int64 displacement = offset->value;
-    Tuple *sum = Tuple::MakeEa(0x4ff, g_103fa5bc, 0, (long)displacement, dst, table);
-    Tuple *t = Tuple::MakeUnary(0x114, g_103fa614, dst, sum, Tuple::InsertBefore, instr);
-    instr->opcode = MapOpcode(0x4f6);
-    Tuple::Remove(instr, 0);
     return t;
 }
 

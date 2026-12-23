@@ -111,24 +111,6 @@ int WpaTDCollectSSAConstInfoInstr(Tuple *instr, int mode)
     return changed;
 }
 
-// @ 0x1007afc0 open 100% regalloc: with counts entry=1000 fill the loads and registers are the original's (layout), but the switch goes to the cold area; without a profile instr's type is read first
-int WpaSSAConstPropOptOnFlyIsUseless(Tuple *instr, Tuple *operand)
-{
-    if (operand->operandFlags & 0x80)
-        return 1;
-    if (((operand->type.bits & 0x1f000) == 0x5000) != ((instr->type.bits & 0x1f000) == 0x5000))
-        return 1;
-    if (instr->kind != 0xc)
-        return 1;
-    switch (instr->opcode) {
-    case 0x529:
-    case 0x53d:
-    case 0x545:
-        return 1;
-    }
-    return 0;
-}
-
 // @ 0x101b3a80 forced conv ?WpaTDCollectSSABasedInfo@@YIXPAUtagFUNC@@HHHH@Z dead=1,3
 void WpaGlobOpt(tagFUNC *func)
 {
