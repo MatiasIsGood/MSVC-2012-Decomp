@@ -162,6 +162,10 @@ void NColMdTransformExitsave(Tuple *);
 tagSYM *NColGetReplacementSym(tagSYM *, tagSYM *);
 void SymSetAddrTaken(tagSYM *);
 
+__declspec(noinline) void TupleType::Init(TyBaseType base, unsigned short width, TyFEAlign)
+{
+    bits = ((base & 31) << 12) | (width & 0xfff);
+}
 // These bodies are visible to the optimizer: it knows which registers they keep.
 __declspec(noinline) Tuple *Tuple::FindDstSym(Tuple *t, tagSYM *sym)
 {
@@ -237,8 +241,8 @@ static __forceinline void replaceTemporary(Tuple *operand, tagSYM *reg)
 // Follow the chain of definitions and choose the widest view of this register.
 static __forceinline void makeTemporary(Tuple *source, tagSYM *reg)
 {
-    unsigned width = source->type.size();
     Tuple *def = source->sym->definition;
+    unsigned width = source->type.size();
     for (;;) {
         Tuple *dst = Tuple::FindReg(def->dst, reg);
         if (width < dst->type.size())
@@ -297,7 +301,7 @@ static __forceinline void rewriteSource(Tuple *t, Tuple *src, tagSYM **replaceme
         if (src->sym != original)
             src->sym = relativeView(src, replacement, original);
         else if (src->sym->kind == 0xd)
-            src->sym = relativeView(src, replacement, original);
+            src->sym = SymMakeEquiv(replacement, src->type, src->type.size(), 0);
         else
             src->sym = replacement;
     }
@@ -321,7 +325,7 @@ static __forceinline void countMemory(Tuple *leaf)
     }
 }
 
-// @ 0x1008fed0 open 91% regalloc: with a measured profile 109 of 130 blocks have the original's instructions; still left are the flag kept in eax, the block that starts the width of a temporary and the registers of the split definition
+// @ 0x1008fed0 open 92% regalloc: with a measured profile 108 of 130 blocks have the original's instructions; still left are the flag kept in eax, the registers of the copied symbols and of the split definition
 void NColCanon(tagFUNC *func)
 {
     tagSYM **replacements;
