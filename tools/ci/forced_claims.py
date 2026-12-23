@@ -2,20 +2,27 @@
 """The forced markers a pull request has to prove: forced_claims.py BASE.json [CHANGED.txt]
 BASE.json: main's markers (gate.py --list). CHANGED.txt: the source files the pull request changes (pr_files.py).
 One address per line: the markers it adds or changes, and every forced function its changes can reach: those of a changed
-source file, or all of them when it changes a header. With --all every forced marker of the tree. The check proves them
+source file, and of those that can include a changed header (build.reach). With --all every forced marker of the tree. The check proves them
 with c2scope's tools/prove_layout.py (docs/acceptance.md)."""
 import json, os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
-import markers
+import build, markers
 
 
 def claims(base=None, changed=()):
     marks = markers.read()[0]
     full = {int(k, 16): v for k, v in json.load(open(base)).items()} if base else {}
-    every = base is None or any(p.endswith((".h", ".hpp", ".inl", ".inc")) for p in changed)
+    heads = {p.lower() for p in changed if not p.endswith((".cpp", ".c", ".txt"))}
+    hit = {}
+
+    def reached(path):                     # None: it may include anything
+        if path not in hit:
+            r = build.reach(path) if heads else ()
+            hit[path] = r is None or not heads.isdisjoint(r)
+        return hit[path]
     return [va for va, m in sorted(marks.items()) if m[0] == "forced" and (
-        every or m[2] in changed or full.get(va) != "forced " + m[1])]
+        base is None or m[2] in changed or full.get(va) != "forced " + m[1] or reached(m[2]))]
 
 
 if __name__ == "__main__":
