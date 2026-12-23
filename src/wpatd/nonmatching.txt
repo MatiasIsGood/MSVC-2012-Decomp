@@ -1,4 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10079a20  open  91% frame: shift result spills at -8 rather than reusing the type argument, and the size mask is materialized differently
+10079b10  open  89% regalloc: the original block order is proven by forcing (0,3,4,5,6,20,21,1,2,13,14,15,16,17,19,18,22,8,9,10,11,12/7) and the pass counter then spills exactly; the two dead-argument drops (edx of WpaTDAddAlignToIndir, Init's align) need the whole-program link, which instead keeps the pass counter in edi
+1007a090  open  94% layout: the profile moved the trackable/entry-point generation blocks out of line and orders the pool loop differently; TLS base load order and two custom-ABI pushes also differ 94%
 1007afc0  open  100% regalloc: with counts entry=1000 fill the loads and registers are the original's (layout), but the switch goes to the cold area; without a profile instr's type is read first
+1007b060  open  84%
+1007b220  open  82% regalloc: tls_index/fs:[0x2c] registers swapped, f kept in esi not edi, fixed-reg check not moved to the cold block 82%
+10107230  open  79% regalloc: the original keeps f in edi (ours esi), rotates the two tuple loops the other way and swaps the TLS base/index registers; the block set has no reference order to force
 101ed140  open  regalloc: the original saves edi first and uses esi for the inner operand, the build spills ebx as well

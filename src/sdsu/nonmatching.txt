@@ -1,4 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1005fd90  open  90% regalloc: TLS index and `first` swap ecx/edx, and the inlined removesym is rotated (ours branches from p->next, the original tests p first then loops)
+1008cba0  open  89%
+1008cdc0  open  79%
+1008d2d0  open  90%
+1015d730  open  75%
 10184cf0  open  92% other: the switch comes out as a range check (mov al, cl; cmp al, 1; je; sub al, 0xa; cmp al, 1; jbe) where the original compares 0xb, 0xa and 1 one by one, and this build has no frame (speed on gives the frame)
 101e4680  open  other: 466-byte SDSU argument hoist with many nested tuple rewrites
 101e4860  open  other: 302-byte SDSU tree rewrite; too large to reconstruct from the disassembly

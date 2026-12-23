@@ -1,13 +1,21 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100798c0  open  89% regalloc: profile-driven register allocation and block order differ (tab/ssr/dst stack slots swapped); source shape follows the 2012 listing
+100ce6a0  open  81% layout: profile moved 107 bytes cold; frame 0x1c vs 0x20 and the formals loop registers differ
 100d19f0  open  94% regalloc: final bit test widens into esi and uses setne instead of branching to clear esi
+100f8520  open  94%
+100f8970  open  59% inline: the original calls less, the iterator compare/_Insert_at/_Insert_nohint out of line and has a profile-split cold area; ours inlines them
 101093b0  open  94% regalloc: keeps the symbol in esi instead of edx and merges the two zero returns
+1012dc70  open  95% regalloc: c2 hoists the 0x180 constant into edi and merges the return/insert tails, so block order and registers differ from the profiled original
 1012dd90  open  86% inline: LTCG specializes the equality mask instead of passing one in ecx, even with frame padding.
 1012de20  open  96% type: the exclusive-high test loads value where the original loads range->high, and the last mask is copied as `mov ecx, ebx`, not `mov cx, bx`; the rest is block order
 1012dec0  open  98% regalloc: c2 spills both pointers instead of the two type words
 10136460  open  87% inline: _Tree_alloc's constructor is inlined here, the original calls it
+10138530  open  87% regalloc: the original keeps f in esi and e in ecx (entry pointer read once across the call), gives the memo fields and the three out-indexes other stack slots, and orders the profiled blocks differently; body complete
 10138a30  open  regalloc: forcing the index into bl still saves ebx before the early returns and merges the failed lookup exit
+1013b950  open  88% regalloc: prologue saves esi/edi late (shrink-wrapped), keep/nkept stack slots are swapped and the scan/relink loops allocate registers differently; register forcing is not available for this build 88%
 10197720  open  78% frame: align pad adds no word; speed on recovers sete but duplicates the epilogue, and an unsigned char result gives sete/movzx at size
 1019cf70  open  88% inline: the specialized comparison drops the mask argument and ends the flag check with sete.
+101a9960  open  100% regalloc: esi is saved in the prologue; the original saves it after the early-return test (c2 shrink-wraps; shrinkwrap:on refused with FUNC+0xc0 bits)
 101b3ef0  open  100% layout: with 0,3,4,6,7,1,2/5 forced the listing is the original's, but its cold return (`xor eax, eax; inc eax; ret` at 0x102c2f0e) is shared with SymIsEHCondVar (0x1018e970) and data/functions.csv lists it for that function only, so the check refuses the jump there
 101ed1e0  open  72% inline: less<tagMOD*> and the iterator compares are inlined in ours, called (ICF-folded names) in the original; _Leftish dead in the original clone 72%
 101ed2f0  open  other: the restrict-parameter bitvector test has not been reconstructed byte-exactly

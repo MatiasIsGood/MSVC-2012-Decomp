@@ -1,0 +1,2 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10090550  open  79% type: the 2012 class values beyond the 2005 switch are guessed; the jump-table symbol is $LN30, not g_100905cc

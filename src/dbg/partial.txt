@@ -1,0 +1,3 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+100ff920  -  33% partial: only the prologue and the plain call sequence are written; the DebugSSectionWriter/DebugSSymbols members and the four destructor paths are not reconstructed
+1011a000  -  51% partial: only the record head is reconstructed so far

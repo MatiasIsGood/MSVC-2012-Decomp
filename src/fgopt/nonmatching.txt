@@ -3,6 +3,7 @@
 10048620  open  other: the full body is here; the two arc-rewiring paths and the profiled cold region have not been reproduced byte-exactly
 10048c20  open  93% layout: the kind switch and the cold segment cleanup are placed differently
 10049530  open  other: too few instructions; source structure and register allocation differ
+100b2a00  open  85% regalloc: the original spills f to [ebp-4] (push ecx frame) and rotates the p/ref loops its own way; ours keeps f in ebx, has no frame, and duplicates the IS_GOTO walks
 100b33f0  open  90% layout: profile predicate and cleanup stay inline, and the frame is four bytes smaller
 100b34b0  open  89% regalloc: with speed off and counts the two target chains are left: the original finishes the one of t in ecx before it starts the other
 100b3550  open  other: the full body is here; the large profiled cleanup region and the stack layout of FgDoLateFlowOptsOnce's arguments have not been reproduced byte-exactly

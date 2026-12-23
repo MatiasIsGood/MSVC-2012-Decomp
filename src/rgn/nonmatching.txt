@@ -1,4 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100fe1b0  open  50%
+100fe290  open  94% layout: all code inline here vs the profiled original's 199-byte cold fixup piece; prove_layout cannot map the blocks 94%
 101a7c60  open  72% frame: missing a stack word and the first-try check precedes the current-region store
 101e40f0  open  other: walks back from an instruction to a region tuple
 101e4160  open  other: walks back from a label through tuple and instruction trees

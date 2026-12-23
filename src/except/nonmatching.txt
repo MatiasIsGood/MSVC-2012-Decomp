@@ -1,3 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10183390  open  66%
+101a2260  open  90% layout: c2 rotates the outer loop and hoists 0x575 into ebx (original keeps the test at the top with an immediate compare)
 10225950  open  -
 10225cf0  open  -

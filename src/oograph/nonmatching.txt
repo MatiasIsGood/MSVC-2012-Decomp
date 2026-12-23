@@ -1,0 +1,2 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1013d790  open  93% frame: sig/cb/off slots in another order (off at -4, sig -8, cb -0xc; original sig -4, cb -8, off -0xc); profile moved the generic-instance path to the cold area

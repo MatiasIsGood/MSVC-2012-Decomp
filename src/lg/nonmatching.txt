@@ -1,3 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100496c0  open  94% other: written from the disassembly, every call and test in the original's order; spelling IsUncondBranch as separate early-return range checks (op <= 0x5bb, op >= 0x71d, then the four exceptions) stops c2 merging the two bounds into one lea/cmp 0x160 range and lifts 91% to 94%; 1547 bytes against the original's 1225 plus 475 in its cold area, so prove_layout cannot place it yet (the profile-only paths are inline here)
+10102a90  open  71% regalloc: prologue saves esi/edi in the original order and keeps tail/head in different registers; the ARC compare path also differs
 101cd910  open  regalloc: the original keeps c in ecx, uses edx for the loop pointer and falls through a shared epilogue; the build keeps c in edi and returns 1 directly. Off by one byte in the loop tail.

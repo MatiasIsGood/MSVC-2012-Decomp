@@ -1,4 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10067b40  open  90% layout: profile-arranged blocks; our loops are rotated (bottom test) where the original tests at the top, TLS base reloaded instead of kept in ebx/edi, frame 0xc vs 8 (align pad adds nothing) 90%
+10082d10  open  93% layout: the profile moved the two loop exits and the shared tail blocks; the instruction multiset is not equal (a block of the r1/r2 tail differs), so the layout forcing refuses it
 100831d0  open  67% layout: whole body; original uses two signed/unsigned comparisons for the opcode range instead of range-fold and keeps dead Opcode_dope mask test before returning -1
+100832c0  open  97% regalloc: ours reuses a zero register (esi/edi) for `b->freq = 0` where the original materializes the immediate and xors esi; the remaining block rotations follow the profile
 10222db0  open  other: recursive switch on opcode with FindProperDefSymBBLimited does not match byte-exactly yet
 10222e70  open  other: large opcode switch with nested leaf/def walks does not match byte-exactly yet

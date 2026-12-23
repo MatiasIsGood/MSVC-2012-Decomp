@@ -1,6 +1,12 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100532a0  open  81% regalloc: the vector walk re-reads the bounds and keeps other registers than the original, and its inner list loop is laid out differently
+10053490  open  83% regalloc: the modifier-list copy and the second type-creation path keep different registers/slots; source uses the same vftable-slot scan and TypeTable push_back
 10053680  open  81% regalloc: type and bits occupy edi and ebx instead of esi and edi; the modifier and pointer tests share a byte load.
+10053ed0  open  92%
 100fc8a0  open  86%
+100fce10  open  82%
+100fcef0  open  85%
+100fd0f0  open  98% layout: the throw block is cross-jumped into a shared cold stub in the original (jae out of the function), and the rebalance blocks sit in a profile order; pairing them needs the throw block to pair
 100fd210  layout  -
 1018aa80  open  90% inline: c2force keeps the _List_alloc constructor out of line, but the allocator temporary then sits in the frame where the original has it in the argument slot
 101c0e60  open  -

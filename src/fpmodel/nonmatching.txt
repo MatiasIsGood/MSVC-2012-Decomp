@@ -1,2 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1010ac10  open  76% regalloc: the original's switch dispatches through one dword jump table and
+101a3d80  open  61% regalloc: the original keeps b in edx and ap/bp in edi/ecx with ebx holding a->bits; this build moves b to edi and folds the per-bit compares differently 61%
 101ab3e0  open  96% regalloc: the single path clears ecx for a shared or instead of ending in or eax,0

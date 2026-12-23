@@ -1,4 +1,10 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100f7f00  open  87% layout: the profiled build moved the lazy-init block and the MainMod copy to the cold area and orders the field stores differently; the tail stores of the module list are interleaved with the pops
+10116340  open  68%
+10117a00  open  1%
+10118420  open  82% regalloc: entry keeps all callee saves (ours shrink-wraps) and a 4-byte frame pad; the resolved arm's Release is called there but inlined here; *link is rematerialized as [ssrMap+idx] there, loaded here
 1018e7b0  open  82% regalloc: ebx holds the lookup result instead of the resolved mask; sign test replaces test ebx, edx
+101b13d0  open  86% frame: ours has an ebp frame (push ebp/mov ebp,esp) where the original uses only ebx/esi/edi; block order differs
+101b1580  open  80%
 101d73f0  open  other: the switch over TypeInfo uses a jump table whose cases and the text of the ~30 format strings in read-only data are needed; the outline below is the part that is known from the disassembly.
 101d78a0  open  regalloc: the deltas and reloaded module pointer are assigned to different registers and stack slots; cl 17 spills one less local than the original.

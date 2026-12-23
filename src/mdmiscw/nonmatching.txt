@@ -1,5 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100c4180  open  97% layout: the profiled build moved the WvmDecode block, the MapOpcode call block and the epilogue differently and tests 0x6ae before the range; the saved registers are pushed in another order (esi first, the original ebx first)
+100efc20  open  89%
 100f16b0  open  89% regalloc: size and attributes trade registers, the entry spill moves past the loads and the linked TLS offset differs.
+10189cf0  open  47%
+101ace70  open  83%
 101f63a0  open  -
 101f6560  open  -
 101f6eb0  open  -

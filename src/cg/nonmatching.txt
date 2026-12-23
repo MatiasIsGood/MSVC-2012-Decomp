@@ -1,0 +1,2 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10195f40  open  57% other: first pass loop is right, the rawCalls pass is only guessed from the 2005 source

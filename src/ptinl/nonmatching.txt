@@ -1,0 +1,15 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10044780  open  91% layout: whole body present; the profiled original orders the blocks differently (its rare IsUncondBranch/getmem paths are out of line) and keeps other register homes, and its frame has one unused padding slot
+10044900  open  94% layout: whole body present; the profiled original orders the splice path out of line and homes blk/dup in the opposite registers, and its frame has one unused padding slot
+1017d4f0  open  89% regalloc: the original keeps l->kind in cl and reuses it for the reg kind test, and its rare blocks (adjust, kind 3/6) are split to the cold area
+1017dd90  open  92% layout: profile-arranged blocks; one extra 4-byte spill slot in the original (frame 0x18 vs 0x14, align pad adds nothing), _sym/_m registers differ 92%
+1017dfb0  open  81%
+1017e0e0  open  93%
+1017e1c0  open  90%
+1017e2c0  open  88%
+1017e4c0  open  85% frame: original aligns ESP to eight (frame align on) and the profile moved the dtor-run blocks to the cold area; the 2005-based reconstruction also differs in the moveEh case set
+1017f600  open  5%
+1017f730  open  85%
+1017f9b0  open  94% regalloc: the TLS base/index registers are swapped, hadExitGotos and the remainder list trade ebx/edi, and the original keeps an unfolded +8 in the TLS address; layout of the exit-gotos tail inverted 94%
+1017fb10  open  92% regalloc: seenBv is kept in edi (the original reloads it from [ebp-4]), the opcode chain runs in ecx instead of eax, and the profile moves the dom-loop flag test and the opcode chain out of line
+10180760  open  90% regalloc: the block walk and symbol classification are reconstructed from the 2005 source and the 2012 listing; remaining differences are register homes, the 0x14 frame and the profile-split cold block

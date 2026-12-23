@@ -1,3 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100c44b0  open  62% other: the unused call-info kind test disappears; spilling direct restores a stack slot but not the missing test
+100c4940  open  81% regalloc: prologue saves edi/esi/ebx in another order and the two branches of the clause loop are interleaved differently; the record arguments are reconstructed from the disassembly and the 2005 reference (MSVC-2005-Decomp c2/codew.c)
+101a6670  open  87% other: the WvmOpFlags/WvmOpClass operands are unnamed data (address vs number never matches), and c2 folds the opcode-flag test to `test byte [mem],1` where the original loads with movzx first
 101f2210  open  other: walks exception scopes and emits EIT records; not reproduced

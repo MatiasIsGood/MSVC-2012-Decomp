@@ -23,6 +23,7 @@
 100888f0  open  layout: the build shares the linear/side-effect tests the original duplicates in a cold block
 100889c0  open  73% layout: the prologue register and TLS form differ, and the dispatch blocks are cold
 10088a90  open  other: the reduction discovery loop is reproduced; the counter and block placement differ
+10088b90  open  -
 100896a0  open  other: the dispatch and the two helper calls are reproduced; the cold block is inline here
 10089ad0  open  layout: the profiled compiler moved the NoCodeGenPass and byte_8 blocks to a cold area
 10089b90  open  60% schedule: whole body; with layout:0,3,4,1,2 and ftail:L10#1=off every instruction matches except pop esi hoisted before loading tls_efcc instead of repeated before each ret
@@ -52,6 +53,7 @@
 101a8610  open  other: the NoCodeGenPass guard and kind dispatch are reproduced; the cold block is inline here
 101aa560  open  layout: this function has cold blocks moved to the far area; the build keeps the flag in a register
 101ac190  open  frame: the build pushes ecx instead of reserving 0xc and shares the two leaf walks
+101ad630  open  -
 101b1860  open  other: the TLS tables are cleared and the expression parsed, but the exact stores differ
 101b18f0  open  92% regalloc: t in edi and layout 0,1,2,3,4,33,34,5/6 through 32 recover the hot switch; the cold shift seed stays in ebx and the byte test excludes esi
 101b1930  open  88% regalloc: original keeps the constant one in ebx across the calls; this build keeps it in edx and rematerialises it, with a frame and different instruction scheduling

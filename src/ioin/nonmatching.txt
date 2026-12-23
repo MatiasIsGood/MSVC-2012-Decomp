@@ -1,0 +1,2 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100fbb50  open  83% regalloc: name/hFile/size registers and slots differ (orig ebx=name, hFile spilled at [ebp-8]); cold error/retry blocks are inline here (profile)
