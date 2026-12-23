@@ -1,19 +1,30 @@
 // One-time initialization of the lowerer.
-#include "fleet/lowerw_s007.h"
+struct tagSYMBOL {
+    char pad_0[0x43];
+#pragma pack(push, 1)
+    int field_43;                                  // unaligned in the original
+#pragma pack(pop)
+};
 
-struct tagSYMBOL;
-struct InitMod {
-    InitMod *next_0;
+struct tagMOD {
+    tagMOD *next;
     void *field_4;
-    char pad[0x390];
+    char pad_8[0x390];
     unsigned char flags_398;
 };
 
-struct InitTlsState {
-    char pad[0x854];
-    void *field_854;
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled {
+public:
+    T value;
 };
-extern "C" __declspec(thread) InitTlsState tls_0;
+extern AccessControlled<tagMOD *, ValidateNoWorkerWrite> ModListHead;
+extern AccessControlled<int, ValidateNoWorkerWrite> FWvmAmbientManaged;
+extern AccessControlled<unsigned long, ValidateNoWorkerWrite> WvmFuncPtrRelocsKey;
+extern AccessControlled<int, ValidateNoWorkerWrite> FWvmMbRequiresIndir;
+extern __declspec(thread) void *tls_854;
+extern const char g_1001661c[];
+extern char g_1001ac30[];
 
 void __fastcall WvmSetReferenceOpcodes();
 void __fastcall WvmCreateIndirCallSymbol();
@@ -21,36 +32,26 @@ unsigned long __fastcall newkey();
 tagSYMBOL *__fastcall newseg(const char *, char *, unsigned long, int, int);
 tagSYMBOL *__fastcall seginit(tagSYMBOL *);
 
-extern "C" InitMod *ModListHead;
-extern "C" int FWvmAmbientManaged;
-extern "C" unsigned long WvmFuncPtrRelocsKey;
-extern "C" int FWvmMbRequiresIndir;
-extern "C" const char g_1001661c[];
-extern "C" char g_1001ac30[];
-
-// @ 0x10197400 open layout: the compiler moves the rare module-list blocks after the return, and the
-// direct TLS access (fs:[0x2c] then __tls_index) cannot be written with __declspec(thread).
+// @ 0x10197400 forced 0,1,2,3,4,5,7,6; frame align pad
 void __fastcall WvmInit()
 {
     WvmSetReferenceOpcodes();
 
-    bool needIndirect = false;
-    InitMod *mod = ModListHead;
-    if (mod) {
-        tls_0.field_854 = mod->field_4;
+    // Remember the last module looked at: the first with flag 2, if any has it.
+    tagMOD *mod = ModListHead.value;
+    while (mod) {
+        tls_854 = mod->field_4;
         if (mod->flags_398 & 2)
-            needIndirect = true;
-        else if (mod->next_0)
-            needIndirect = true;
+            break;
+        mod = mod->next;
     }
-    if (!needIndirect && !FWvmAmbientManaged)
+    if (!mod && !FWvmAmbientManaged.value)
         return;
 
     WvmCreateIndirCallSymbol();
-    unsigned long key = newkey();
-    WvmFuncPtrRelocsKey = key;
-    tagSYMBOL *seg = newseg(g_1001661c, g_1001ac30, key, 0x18, 1);
+    WvmFuncPtrRelocsKey.value = newkey();
+    tagSYMBOL *seg = newseg(g_1001661c, g_1001ac30, WvmFuncPtrRelocsKey.value, 0x18, 1);
     seginit(seg);
-    *(unsigned char *)((char *)seg + 0x43) = 4;
-    FWvmMbRequiresIndir = 0;
+    seg->field_43 = 4;
+    FWvmMbRequiresIndir.value = 0;
 }
