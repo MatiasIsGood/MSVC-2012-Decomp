@@ -19,6 +19,7 @@ typedef UTCPoolAllocator<8, wchar_t> WidePool;
 typedef std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, WidePool> WideStream;
 template<> __declspec(noinline) void std::basic_string<wchar_t, std::char_traits<wchar_t>, WidePool>::_Tidy(bool, unsigned);
 
+// @ 0x10233cc0 open 82% frame: with frame align on and the stream's ??_D not inlined only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 wchar_t *GetDPCallSiteInfoStr()
 {
     if (!sub_102342d0()->callSite) {

@@ -1,4 +1,4 @@
-// build: ltcg /Ob1 /Zc:wchar_t- /EHs-c-
+// build: /Zc:wchar_t- /EHs-c-
 struct tagSYMBOL;
 struct TextVariants { tagSYMBOL *dead, *separate, *eh; };
 #pragma pack(push, 1)
@@ -46,20 +46,7 @@ tagSYMBOL *seginit(tagSYMBOL *);
 tagSYMBOL *build_PData_seg(tagSYMBOL *, unsigned long, int);
 tagSYMBOL *symadd(tagSYMBOL *, int);
 
-// Stand-ins for the rest of the program: a callee with doubles in a loop and callers that are all aligned make the link
-// keep the stack 8-byte aligned at the nested add_sect_completer, the original's `push ecx` (src/emit/text_variants.cpp).
-extern double Weight, Total;
-
-__declspec(noinline) char *add_sect_completer(tagSYMBOL *seg, char *suffix)
-{
-    volatile double total = 0;
-    for (char *p = suffix; *p; ++p)
-        total += Weight;
-    Total = total;
-    return getmem((unsigned)seg, (unsigned)suffix);
-}
-
-// @ 0x101167f0 forced 0,1,2,4,6,11,5,8,9,10,7/3; frame align on; conv ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitEHDataSeg@@@@QAEPAUtagSYMBOL@@XZ dead=0
+// @ 0x101167f0 open 80% frame: with layout 0,1,2,4,6,11,5,8,9,10,7/3, frame align on and the singleton's dead this only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 tagSYMBOL *build_ehtext_segm(tagSYMBOL *base)
 {
     rwlock *lock = global_symtab_lock;
@@ -86,14 +73,3 @@ tagSYMBOL *build_ehtext_segm(tagSYMBOL *base)
     lock->Release();
     return result;
 }
-
-void BuildAll(tagSYMBOL **bases, char *suffix)
-{
-    volatile double weight = Weight, total = Total;
-    Total = weight + total;
-    for (; *bases; ++bases) {
-        add_sect_completer(*bases, suffix);
-        build_ehtext_segm(*bases);
-    }
-}
-extern void (*const BuildAllPointer)(tagSYMBOL **, char *) = BuildAll;
