@@ -19,7 +19,7 @@ __declspec(noinline) void __cdecl ExitCleanup(int code) { ExitCleanupHelper(code
 void FreeContext();
 void destroy_locks();
 
-// @ 0x100f9a50 layout
+// @ 0x100f9a50 forced 0,1,3,7,2/4,5,6
 void MainFinal()
 {
     if (AbortInProgress)
