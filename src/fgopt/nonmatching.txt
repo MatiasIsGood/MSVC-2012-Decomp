@@ -1,14 +1,12 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100484a0  open  other: instruction sequence and register allocation differ
 10048620  open  other: the full body is here; the two arc-rewiring paths and the profiled cold region have not been reproduced byte-exactly
-10048c20  open  93% layout: the kind switch and the cold segment cleanup are placed differently
 10049530  open  other: too few instructions; source structure and register allocation differ
 100b33f0  open  90% layout: profile predicate and cleanup stay inline, and the frame is four bytes smaller
 100b34b0  open  other: the full body is here; the profiled loop rotation and the order in which the two field_30/field_24/field_37 chains are loaded have not been reproduced byte-exactly
 100b3550  open  other: the full body is here; the large profiled cleanup region and the stack layout of FgDoLateFlowOptsOnce's arguments have not been reproduced byte-exactly
 100b3fc0  open  other: the full body is here, but the PGO loop shape and the separate opcode comparisons have not been reproduced byte-exactly
-100b4030  open  94% layout: the return, option and segment checks split differently into cold code
-100b4140  open  94% layout: the extended opcode tests occupy a separate cold range
+100b4140  open  94% regalloc: with counts entry=1000 bi@1.0=0:0:0 bi@41.0=0:0:0 fill and speed off both loops have the original's shape; then 0 is in ebx from the start (the original: only after HasBranchLabel, pushed before its test) and the kind compared with 4 is not loaded into al
 100b4240  open  schedule: complete body; profile-chosen block order and register choices are not proved
 100b4400  open  other: too few instructions; source structure and register allocation differ
 100b4bb0  open  layout: profiled function with a cold area; whole body present, choices unproven

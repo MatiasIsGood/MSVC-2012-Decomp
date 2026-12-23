@@ -45,11 +45,12 @@ __declspec(noinline) Tuple *Tuple::FindPrevInstr(Tuple *t)
     return 0;
 }
 
-// @ 0x10048d50 open 91% regalloc: the tuple and result compete with the TLS index for registers across both searches
+// @ 0x10048d50 forced 0,11,14,15,12,13/1,2,3,4,5,6,7,8,9,10
 unsigned char __fastcall FgCanRemoveLabel(Tuple *t)
 {
+    LabelState *state = &tls_0;     // first: the zero of result then takes edx after the thread index has left it
     unsigned char result = 0;
-    if (tls_0.profile == 2 && tls_0.field_10748) {
+    if (state->profile == 2 && tls_0.field_10748) {
         Tuple *prev = Tuple::FindPrevInstr(t);
         if (prev && Read_kind(prev) == 0x14 && prev->opcode == 0x58f &&
             ((LabelMarker *)prev->field_28)->code == 0xf)

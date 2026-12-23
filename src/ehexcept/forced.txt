@@ -19,6 +19,7 @@ ehexcept/try_states.cpp  ?canon_OPEHTRYCATCH@@YIXPAVTuple@@@Z  101930d0  0,1,5,6
 ehexcept/try_states.cpp  ?new_ehinfo@@YIPAU_eh_info@@III@Z  10193130  0,2,1; frame align pad
 ehexcept/allocate_ehflag.cpp  ?allocate_ehflag@@YIXPAKPAPAUtagSYM@@@Z  101931c0  0,3,4,6,7,1,2,5; frame align on; copyprop L11#7 off
 ehexcept/handler_info.cpp  ?EhFreeOPEHTRY@@YIXPAVTuple@@@Z  1019f080  0,1,2,6,11,7,8,9,10/3,4,5; speed off
+ehexcept/number_handlers.cpp  ?NumOPEHENDTRY@@YIXPAVTuple@@PAUtagFUNC@@@Z  101a4840  0,2,3,4,5,6,1; reg t210 edx; reg t213 ecx
 ehexcept/states.cpp  ?enumerate_trys@@YIPAU_eh_try_info@@PAU1@@Z  101a7b50  0,3,4,2,5,1
 ehexcept/revlist.cpp  ??$MscRevList@U_eh_list@@@@YIPAU_eh_list@@PAU0@@Z  101ae2a0  0,2,3,4,5,1; speed off
 ehexcept/states.cpp  ?EhMarkLiveStates@@YIXXZ  101b2290  0,3,4,6,1,2,5
