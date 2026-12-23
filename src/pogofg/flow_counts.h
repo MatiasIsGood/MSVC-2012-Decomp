@@ -42,9 +42,14 @@ struct tagPROBEINFO {
         int merged;                                     // 0x10: 3 for a branch whose counts were put together
         unsigned *valueCount;                           //       of a switch: how many values were counted
     };
-    unsigned char copy;                                 // 0x14: which copy of the branch it is
-    unsigned char field_15;
-    unsigned short flags;                               // 0x16
+    union {
+        struct {
+            unsigned char copy;                         // 0x14: which copy of the branch it is
+            unsigned char field_15;
+            unsigned short flags;                       // 0x16
+        };
+        int callCopy;                                   // 0x14: of a call
+    };
     union {
         int field_18;
         __int64 fixedCount;                             // 0x18: of a probe that needs no counter
@@ -55,7 +60,10 @@ struct tagPROBEINFO {
     };
     union {
         __int64 taken;                                  // 0x20
-        int switchKind;                                 //       SWITCH_CASES_ONLY or another number
+        struct {
+            int switchKind;                             //       SWITCH_CASES_ONLY or another number
+            int switchFlags;                            // 0x24
+        };
     };
     __int64 notTaken;                                   // 0x28
     __int64 defaultCount;                               // 0x30: of a switch
@@ -64,7 +72,9 @@ struct tagPROBEINFO {
     unsigned char field_48;
     unsigned char filled : 1;                           // 0x49: notTaken holds the count of the calls that left
     unsigned char isCall : 1;
-    unsigned char field_49_2 : 3;
+    unsigned char field_49_2 : 1;
+    unsigned char field_49_3 : 1;
+    unsigned char field_49_4 : 1;
     unsigned char simulated : 1;                        // the block is split here for an exception
     unsigned char mayThrow : 1;
     unsigned char field_49_7 : 1;
@@ -126,7 +136,13 @@ public:
     int field_1c;
     unsigned short line;                                // 0x20
     unsigned short field_22;
-    tagSYMBOL *symbol;                                  // 0x24: of a label operand
+    union {
+        tagSYMBOL *symbol;                              // 0x24: of a label operand
+        struct {
+            unsigned char field_24;
+            unsigned char operation;                    // 0x25: of an instruction
+        };
+    };
     union {
         tagBLOCK *block;                                // 0x28: of a block tuple
         tagPROBEINFO *probe;                            //       of a branch or a pragma
@@ -183,7 +199,9 @@ struct tagBLOCK {
     Tuple *last;                                        // 0x20
     char field_24[0x78];
     struct tagDOMINFO *dominators;                      // 0x9c
-    char field_a0[0x18];
+    char field_a0[0xc];
+    int loop;                                           // 0xac
+    int field_b0[2];
     int number;                                         // 0xb8
     unsigned char counted;                              // 0xbc
     char field_bd[0x13];
@@ -242,7 +260,9 @@ struct ThreadState {
     int field_dcb0;                                     // 0xdcb0: the line that the function's counts were read at
     char field_dcb4[8];
     int line;                                           // 0xdcbc
-    char field_dcc0[0x64];
+    char field_dcc0[0xc];
+    struct tagFUNC *flow;                               // 0xdccc: the function whose graph is worked on
+    char field_dcd0[0x54];
     tagSYMBOL *function;                                // 0xdd24
     char field_dd28[8];
     int field_dd30;                                     // 0xdd30

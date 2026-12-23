@@ -1,11 +1,57 @@
-// Finding the next comparison instruction.
-#include "globopt.h"
+// build: ltcg
+// Finding the compare that a block leads to.
+#include "../pogofg/flow_counts.h"
 
-Tuple *FindNextInstrBB(Tuple *t);
-int HasBranchLabel(Tuple *t);
+CHECKED_READ(kind)
 
-// @ 0x101c32a0 open other: the original is a 359-byte loop with copyprop bookkeeping; reproducing its stack layout byte-for-byte is impractical
-Tuple *GoptFindNextCompareInstr(tagBLOCK **blk, Tuple **t, __int64 pos)
+// Marked in another file; the linker needs to see here which registers it leaves alone.
+__declspec(noinline) Tuple *Tuple::FindNextInstrBB(Tuple *t)
 {
+    for (t = t->next; t; t = t->next) {
+        if (t->flags & TUPLE_IS_INSTR)
+            return t;
+        if (t->kind == KIND_BLOCK)
+            break;
+    }
     return 0;
+}
+
+// Follows the code from the start of `*block` over copies, jumps and one compare, which goes to `*compare`. Returns the
+// instruction after them, whose block `*block` is then. `count` leaves the counts of the blocks passed.
+// @ 0x101c32a0 exact
+Tuple *GoptFindNextCompareInstr(tagBLOCK **block, Tuple **compare, __int64 count)
+{
+    *compare = 0;
+    unsigned jumps = 0;
+    Tuple *t = (*block)->first;
+    for (;;) {
+        t = Tuple::FindNextInstrBB(t);
+        if (!t) {
+            if (count && (*block)->count >= count)
+                (*block)->count -= count;
+            *block = (*block)->next;
+            if (!*block)
+                break;
+            t = (*block)->first;
+            continue;
+        }
+        if (Read_kind(t) == KIND_BRANCH && !MayFallThrough(t) && Tuple::HasBranchLabel(t) && !(t->flags & TUPLE_FLAG_8)) {
+            if (count && (*block)->count >= count)
+                (*block)->count -= count;
+            t = t->label->symbol->label;
+            *block = t->block;
+            if (++jumps > 10)
+                break;
+            continue;
+        }
+        if (t->opcode == 0x512) {
+            if (*compare)
+                break;
+            *compare = t;
+            continue;
+        }
+        if (t->operation != 1 && t->operation != 2 && t->operation != 0x12)
+            break;
+    }
+    return t;
 }

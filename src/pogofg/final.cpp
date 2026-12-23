@@ -1,122 +1,153 @@
-// Final flow graph records for the profile database.
-struct tagBLOCK;
-class Tuple;
+// build: ltcg
+// Writing a function's final flow graph to the profile database.
+#include "flow_counts.h"
+
 #pragma pack(push, 1)
-struct tagSYMBOL {
+// A function's symbol as the front end made it.
+struct FunctionSymbol {
     int field_0;
-    char *name;
+    const char *name;                                   // 0x4
     char field_8[0x33];
-    unsigned flags;
-    char field_3f[0x6b];
-    tagSYMBOL *target;
-    unsigned char field_ae;
+    unsigned field_3b_0 : 5;                            // 0x3b
+    unsigned linkage : 4;
+    unsigned field_3b_9 : 6;
+    unsigned mayBeThunk : 1;
+    unsigned field_3b_16 : 16;
+    char field_3f[0x19];
+    char *probeInfo;                                    // 0x58
+    char field_5c[0x4e];
+    FunctionSymbol *target;                             // 0xaa: of a thunk
+    int flags;                                          // 0xae
 };
-struct tagSYM {
+// The symbol of an operand whose value was assigned once.
+struct ValueSymbol {
     char field_0[8];
-    unsigned char kind;
+    unsigned char kind;                                 // 0x8
     char field_9[0x23];
-    Tuple *value;
-    char field_30[7];
-    Tuple *label;
+    Tuple *value;                                       // 0x2c
 };
 #pragma pack(pop)
-struct tagPROBEINFO {
-    int field_0, kind;
-    unsigned id;
-    int field_c, field_10;
-    union {
-        int field_14;
-        struct { unsigned char condition, field_15; unsigned short : 11; unsigned short inverted : 1; };
-    };
-    char field_18[12];
-    unsigned field_24;
-    char field_28[0x21];
-    unsigned char field_49;
-};
-class Tuple {
-public:
-    int field_0;
-    Tuple *next;
-    unsigned opcode;
-    unsigned char kind, flags;
-    unsigned short field_e;
-    unsigned type;
-    int field_14;
-    Tuple *prev;
-    int field_1c;
-    unsigned short line, field_22;
-    tagSYM *sym;
-    union { tagBLOCK *block; tagPROBEINFO *probe; };
-    int field_2c;
-    Tuple *src, *dst;
-    int field_38;
-    Tuple *field_3c;
+enum { LINKAGE_IMPORT = 3 };
+enum { OPERAND_SYMBOL = 1, OPERAND_CONSTANT = 7 };      // Tuple::kind of an operand
+enum { OP_RETURN = 0x54e, OP_FALL_THROUGH = 0x550, OP_EH_RETURN = 0x551, OP_PROLOG_END = 0x595, OP_EPILOG_START = 0x597 };
+enum { KIND_RETURN = 0x0f, KIND_MARK = 0x16 };
+enum { PROBE_SWITCH_START = 9 };
+enum { NO_LINE = 0xffff };
 
-    static int HasBranchLabel(Tuple *);
-    static Tuple *FindPrev(Tuple *, unsigned char);
-    static tagSYMBOL *GetCallFeSym(Tuple *);
+struct ProfiledCase {
+    ProfiledCase *next;
+    int field_4;
+    int value;                                          // 0x8
+    char field_c[0xc];
+    Tuple *target;                                      // 0x18
 };
-struct tagARC {
-    char field_0[12];
-    tagBLOCK *target;
+struct tagPOGOVALUEPROBE {
+    char field_0[0x18];
+    ProfiledCase *cases;                                // 0x18: the default first
 };
-struct tagBLOCK {
-    tagBLOCK *next, *prev;
-    int field_8;
-    tagARC *successors;
-    char field_10[12];
-    Tuple *first, *last;
-    char field_24[0x94];
-    int number;
-};
-struct tagFLOWGRAPH { tagBLOCK *first, *last; };
-struct tagFUNC { tagSYMBOL *sym; int field_4; tagFLOWGRAPH *graph; };
-struct SwitchCase {
-    SwitchCase *next;
-    int field_4, value;
-    char field_c[12];
-    Tuple *target;
-};
-struct tagPOGOVALUEPROBE { char field_0[0x18]; SwitchCase *cases; };
-enum POGOBRANCHSTATUS { StatusUnknown };
-enum POGO_PROBE_FLAVORS { FlavorDefault };
+enum POGOBRANCHSTATUS { POGOBRANCHSTATUS_NONE };
+enum POGO_PROBE_FLAVORS { POGO_PROBE_FLAVOR_NONE };
+struct ProbeSize { int entry, exit; };
+extern ProbeSize PogoProbeFlavorInstInstr[];
+extern int PogoNoMDSThunks;
+extern unsigned short g_1003c878[];                     // the name of the source file
+
 int FuncHasScopeExitFlow(tagFUNC *);
 int FgFixScopeGotoFlow(tagFUNC *);
 void PogoFgPrepFinalFG(tagFUNC *);
-POGO_PROBE_FLAVORS PogoProbeFlavorEntry(tagSYMBOL *);
 POGOBRANCHSTATUS PogoGetBranchStatus(tagPROBEINFO *);
 tagPOGOVALUEPROBE *PogoSwLookupSwitch(unsigned);
 Tuple *FgGetLastTuple(tagBLOCK *);
-extern int PogoNoMDSThunks;
-extern char g_1003c8d0[];
-extern unsigned short g_1003c878[];
 __declspec(noreturn) void assert(const unsigned short *, int);
-struct ProbeCost { int entry, exit; };
-extern ProbeCost PogoProbeFlavorInstInstr[];
+
 extern "C" {
 __declspec(dllimport) void __stdcall PogoDbWriteFlowGraphStart();
-__declspec(dllimport) void __stdcall PogoDbWriteFlowGraphNode(int, int, int, int, int, int);
-__declspec(dllimport) void __stdcall PogoDbWriteFlowGraphSwitch(unsigned, int, int, int, int);
-__declspec(dllimport) void __stdcall PogoDbWriteFlowGraphSwitchData(int, int);
+__declspec(dllimport) void __stdcall PogoDbWriteFlowGraphNode(int number, int firstLine, int lastLine, int instructions, int calls, int);
+__declspec(dllimport) void __stdcall PogoDbWriteFlowGraphSwitch(int id, int isValue, int defaultBlock, int cases, int);
+__declspec(dllimport) void __stdcall PogoDbWriteFlowGraphSwitchData(int value, int block);
 __declspec(dllimport) void __stdcall PogoDbWriteFlowGraphDummy();
-__declspec(dllimport) void __stdcall PogoDbWriteFlowGraphCond(unsigned, int, int, int, int, int);
-__declspec(dllimport) void __stdcall PogoDbWriteFlowGraphUncond(int);
+__declspec(dllimport) void __stdcall PogoDbWriteFlowGraphCond(int id, int copy, int merged, int status, int target, int inverted);
+__declspec(dllimport) void __stdcall PogoDbWriteFlowGraphUncond(int block);
 __declspec(dllimport) void __stdcall PogoDbWriteFlowGraphReturn();
 __declspec(dllimport) void __stdcall PogoDbWriteFlowGraphFallThrough();
-__declspec(dllimport) unsigned long __stdcall PogoDbLookupFunctionRef(const char *, unsigned, unsigned);
-__declspec(dllimport) void __stdcall PogoDbWriteFlowGraphCall(unsigned, int, int, int);
-__declspec(dllimport) void __stdcall PogoDbWriteFlowGraphEnd(int, int);
+__declspec(dllimport) unsigned long __stdcall PogoDbLookupFunctionRef(const char *name, int, int flags);
+__declspec(dllimport) void __stdcall PogoDbWriteFlowGraphCall(int id, int merged, int function, int copy);
+__declspec(dllimport) void __stdcall PogoDbWriteFlowGraphEnd(int entry, int exit);
 }
 
-static __forceinline bool isConditional(Tuple *t)
+// Marked in another file; the linker needs to see here that it leaves edx alone.
+__declspec(noinline) POGO_PROBE_FLAVORS PogoProbeFlavorEntry(tagSYMBOL *symbol)
 {
-    unsigned op = t->opcode;
-    return t->field_3c || op == 0x54d ||
-        (op > 0x5bb && op < 0x71d && op != 0x627 && op != 0x63f && op != 0x6ae && op != 0x6af);
+    FunctionSymbol *function = (FunctionSymbol *)symbol;
+    if (function->flags & 0x500)
+        return POGO_PROBE_FLAVOR_NONE;
+    return (POGO_PROBE_FLAVORS)*(unsigned short *)(function->probeInfo + 0xe7);
 }
 
-// @ 0x1020f010 open 88% frame: group counters and switch cursor spills differ
-void __fastcall PogoFgWriteFinalFG(tagFUNC *func)
+CHECKED_READ(kind)
+CHECKED_READ(line)
+static __forceinline bool IsProbePragma(Tuple *t) { return t->kind == KIND_PRAGMA && t->opcode == OP_PROBE; }
+static __forceinline bool IsConstant(Tuple *t)
+{
+    unsigned char kind = t->kind;
+    return kind == OPERAND_CONSTANT;
+}
+
+static __forceinline unsigned MayBeThunk(FunctionSymbol *symbol)
+{
+    unsigned thunk = symbol->mayBeThunk;
+    __assume(symbol != 0);
+    return thunk;
+}
+// Instructions, labels and most pragmas: every kind from 0xc on but 0x1c and 0x1e.
+static __forceinline int HasLine(unsigned char kind)
+{
+    int found = (1 << kind) & 0xaffff000;
+    __assume(kind < 32);
+    return found;
+}
+
+// Writes where the counted values of a switch go. Returns how many of its cases are in the graph.
+static __forceinline int WriteSwitch(Tuple *branch)
+{
+    ProfiledCase *cases = PogoSwLookupSwitch(branch->probe->id)->cases;
+    Tuple *otherwise = cases->target ? Tuple::FindPrev(cases->target, KIND_BLOCK) : 0;
+    cases = cases->next;
+    int count = 0;
+    for (ProfiledCase *c = cases; c; c = c->next) {
+        Tuple *t = c->target;
+        if (t) {
+            do {
+                t = t->prev;
+            } while (t->kind != KIND_BLOCK &&
+                     !(IsProbePragma(t) &&
+                       (Read_kind(t->probe) == PROBE_SWITCH_START ||
+                        (t->probe->kind == PROBE_SPLIT && t->probe->id != branch->probe->id))));
+            if (Read_kind(t) != KIND_BLOCK)
+                continue;
+            c->target = t;
+        }
+        count++;
+    }
+    if (count) {
+        tagPROBEINFO *probe = branch->probe;
+        int defaultBlock = otherwise ? otherwise->block->number : -1;
+        int isValue = (branch->field_10 & 0x1f000) == 0x1000;
+        PogoDbWriteFlowGraphSwitch(probe->id, isValue, defaultBlock, count, probe->switchFlags & 1);
+        for (; cases; cases = cases->next) {
+            if (!cases->target)
+                PogoDbWriteFlowGraphSwitchData(cases->value, -1);
+            else if (cases->target->kind == KIND_BLOCK)
+                PogoDbWriteFlowGraphSwitchData(cases->value, cases->target->block->number);
+        }
+    }
+    return count;
+}
+
+// With `reg _lastLine$1#1 edi; reg _firstLine$1#2 ecx; prio _cases$2 last; reg _c$1 edi; reg _cases$2 esi` and three
+// temporaries placed, only the register of the switch's probe and the order of the blocks are left.
+// @ 0x1020f010 open 96% regalloc: the probe of a switch in edi; block order
+void PogoFgWriteFinalFG(tagFUNC *func)
 {
     if (FuncHasScopeExitFlow(func))
         FgFixScopeGotoFlow(func);
@@ -125,184 +156,169 @@ void __fastcall PogoFgWriteFinalFG(tagFUNC *func)
     tagBLOCK *next = func->graph->first->next;
     while (next->number == -3)
         next = next->next;
-    int previous = 0, maxExit = 0, totalEntry = 0;
+    int line = 0;
+    int longestExit = 0;
+    int entrySize = 0;
     while (next != func->graph->last) {
-        tagBLOCK *b = next;
-        next = b->next;
-        int after = 0, before = 0, instructions = 0;
-        int exit = 0, entry = 0, calls = 0;
-        Tuple *sw = 0;
-        int low = 0xffff, high = 0;
+        tagBLOCK *block = next;
+        next = next->next;
+        int inExit = 0, inEntry = 0, instructions = 0;
+        int exitSeen = 0, entryDone = 0;
+        int calls = 0;
+        Tuple *branch = 0;
+        int firstLine = NO_LINE, lastLine = 0;
+        // Blocks that were put in later belong to the one before them.
         tagBLOCK *stop = next;
         while (next->next && next->number < -1)
             next = next->next;
         if (stop->number != -3)
             stop = next;
         Tuple *end = stop->first->prev->next;
-        Tuple *following;
-        for (Tuple *t = b->first; t != end; t = following) {
+        for (Tuple *t = block->first, *following; t != end; t = following) {
             following = t->next;
             unsigned char kind = t->kind;
-            if (((1u << kind) & 0xaffff000) && t->line) {
-                if (low >= t->line)
-                    low = t->line;
-                if (high <= t->line)
-                    high = t->line;
+            if (HasLine(kind)) {
+                if (Read_line(t)) {
+                    if (firstLine >= t->line)
+                        firstLine = t->line;
+                    if (lastLine <= t->line)
+                        lastLine = t->line;
+                }
             }
-            if ((t->flags & 1) && !(kind == 0x14 && t->opcode == 0x58f)) {
-                if (!entry)
-                    ++before;
-                if (exit)
-                    ++after;
-                ++instructions;
-                if (kind == 0xe) {
-                    if (t->probe && t->probe->kind != 4 && t->probe->id)
-                        ++calls;
-                } else if (kind == 0x14 && t->probe)
-                    ++calls;
-            } else if (kind == 0x14 && t->opcode == 0x58f) {
-                if (t->probe->kind == 9) {
-                    Tuple *src = t->src;
-                    if (src->kind == 7)
+            if ((t->flags & TUPLE_IS_INSTR) && !(kind == KIND_PRAGMA && t->opcode == OP_PROBE)) {
+                if (!entryDone)
+                    inEntry++;
+                if (exitSeen)
+                    inExit++;
+                instructions++;
+                if (kind == KIND_CALL) {
+                    if (t->probe && t->probe->kind != PROBE_CALL && t->probe->id)
+                        calls++;
+                } else if (kind == KIND_PRAGMA) {
+                    if (t->probe)
+                        calls++;
+                }
+            } else if (kind == KIND_PRAGMA && t->opcode == OP_PROBE) {
+                if (Read_kind(t->probe) == PROBE_SWITCH_START) {
+                    Tuple *value = t->label;
+                    if (value->kind == OPERAND_CONSTANT)
                         continue;
-                    if (src->kind == 1 && src->sym->kind == 0xd && src->sym->value->kind == 7)
-                        continue;
-                    sw = t;
-                } else if (t->probe->kind == 4)
-                    ++calls;
-            } else if (kind == 0x16) {
+                    if (value->kind == OPERAND_SYMBOL) {
+                        ValueSymbol *symbol = (ValueSymbol *)value->symbol;
+                        if (symbol->kind == 0xd && IsConstant(symbol->value))
+                            continue;
+                    }
+                    branch = t;
+                } else if (t->probe->kind == PROBE_CALL) {
+                    calls++;
+                }
+            } else if (kind == KIND_MARK) {
                 switch (t->opcode) {
-                case 0x595: entry = 1; break;
-                case 0x597: exit = 1; break;
+                case OP_PROLOG_END:
+                    entryDone = 1;
+                    break;
+                case OP_EPILOG_START:
+                    exitSeen = 1;
+                    break;
                 }
             }
         }
-        if (!sw) {
-            Tuple *last = b->last->prev;
-            if (last->opcode == 0x550 ||
-                (last->kind == 0x11 && !isConditional(last) && !Tuple::HasBranchLabel(last)))
+        if (!branch) {
+            Tuple *last = block->last->prev;
+            if (last->opcode == OP_FALL_THROUGH || (IsJump(last) && !Tuple::HasBranchLabel(last)))
                 continue;
         }
-        if (low == 0xffff)
-            low = high = previous;
+        if (firstLine == NO_LINE)
+            firstLine = lastLine = line;
         else
-            previous = high;
-        if (entry) {
-            instructions -= before;
-            before -= PogoProbeFlavorInstInstr[PogoProbeFlavorEntry(func->sym)].entry;
-            if (before > 0)
-                totalEntry += before;
+            line = lastLine;
+        // What the probes added to the entry and the exits is not the function's own.
+        if (entryDone) {
+            instructions -= inEntry;
+            inEntry -= PogoProbeFlavorInstInstr[PogoProbeFlavorEntry(func->symbol)].entry;
+            if (inEntry > 0)
+                entrySize += inEntry;
         }
-        if (exit) {
-            instructions -= after;
-            after -= PogoProbeFlavorInstInstr[PogoProbeFlavorEntry(func->sym)].exit;
-            if (after > 0 && after >= maxExit)
-                maxExit = after;
+        if (exitSeen) {
+            instructions -= inExit;
+            inExit -= PogoProbeFlavorInstInstr[PogoProbeFlavorEntry(func->symbol)].exit;
+            if (inExit > 0 && longestExit <= inExit)
+                longestExit = inExit;
         }
-        PogoDbWriteFlowGraphNode(b->number, low, high, instructions, calls, 0);
+        PogoDbWriteFlowGraphNode(block->number, firstLine, lastLine, instructions, calls, 0);
 
-        int caseCount = 0;
-        if (sw) {
-            SwitchCase *head = PogoSwLookupSwitch(sw->probe->id)->cases;
-            Tuple *def = head->target ? Tuple::FindPrev(head->target, 0x19) : 0;
-            SwitchCase *cases = head->next;
-            for (SwitchCase *c = cases; c; c = c->next) {
-                Tuple *target = c->target;
-                if (target) {
-                    do {
-                        target = target->prev;
-                        if (target->kind == 0x19)
-                            break;
-                        if (target->kind == 0x14 && target->opcode == 0x58f &&
-                            (target->probe->kind == 9 ||
-                             (target->probe->kind == 5 && target->probe->id != sw->probe->id)))
-                            break;
-                    } while (true);
-                    if (target->kind != 0x19)
-                        continue;
-                    c->target = target;
-                }
-                ++caseCount;
-            }
-            if (caseCount) {
-                tagPROBEINFO *probe = sw->probe;
-                PogoDbWriteFlowGraphSwitch(probe->id, (sw->type & 0x1f000) == 0x1000,
-                                           def ? def->block->number : -1, caseCount, probe->field_24 & 1);
-                for (SwitchCase *c = cases; c; c = c->next) {
-                    if (!c->target)
-                        PogoDbWriteFlowGraphSwitchData(c->value, -1);
-                    else if (c->target->kind == 0x19)
-                        PogoDbWriteFlowGraphSwitchData(c->value, c->target->block->number);
-                }
-            }
-        }
-
-        if (!caseCount) {
+        if (!branch || !WriteSwitch(branch)) {
             tagBLOCK *tail = stop->prev;
             Tuple *last = FgGetLastTuple(tail);
-            while (!(last->flags & 1) && last->kind != 0x1a && last->kind != 0x19)
+            while (!(last->flags & TUPLE_IS_INSTR) && last->kind != KIND_LABEL && last->kind != KIND_BLOCK)
                 last = last->prev;
-            if (last->kind == 0x11 && isConditional(last) && last->opcode != 0x54d) {
+            if (IsConditional(last) && last->opcode != OP_JUMP_IF) {
                 tagPROBEINFO *probe = last->probe;
-                int form = probe->field_10;
-                if (form <= 2)
-                    PogoDbWriteFlowGraphCond(probe->id, probe->condition, form,
-                                            PogoGetBranchStatus(probe), last->src->sym->label->block->number,
-                                            probe->inverted);
-                else if (form == 3)
-                    PogoDbWriteFlowGraphFallThrough();
-                else
-                    PogoDbWriteFlowGraphDummy();
-            } else if (last->kind == 0xf || last->opcode == 0x54e) {
-                PogoDbWriteFlowGraphReturn();
-            } else if (last->kind == 0x11 && !isConditional(last)) {
-                tagBLOCK *target = tail->successors->target;
-                while (target->number < -1) {
-                    target = target->next;
-                    if (!target)
-                        assert(g_1003c878, 0x2c1);
+                int merged = probe->merged;
+                if (merged > 2) {
+                    if (merged == 3)
+                        PogoDbWriteFlowGraphFallThrough();
+                    else
+                        PogoDbWriteFlowGraphDummy();
+                } else {
+                    tagBLOCK *to = last->label->symbol->label->block;
+                    PogoDbWriteFlowGraphCond(probe->id, probe->copy, merged, PogoGetBranchStatus(probe), to->number,
+                                             (probe->flags >> 11) & 1);
                 }
-                PogoDbWriteFlowGraphUncond(target->number);
-            } else if (last->opcode == 0x551) {
-                if (last->field_3c)
-                    PogoDbWriteFlowGraphUncond(last->field_3c->block->number);
+            } else if (last->kind == KIND_RETURN || last->opcode == OP_RETURN) {
+                PogoDbWriteFlowGraphReturn();
+            } else if (IsJump(last)) {
+                tagBLOCK *to = tail->succs->to;
+                while (to->number < -1) {
+                    to = to->next;
+                    if (!to)
+                        assert(g_1003c878, 705);
+                }
+                PogoDbWriteFlowGraphUncond(to->number);
+            } else if (last->opcode == OP_EH_RETURN) {
+                if (last->condition)
+                    PogoDbWriteFlowGraphUncond(last->condition->block->number);
                 else
                     PogoDbWriteFlowGraphReturn();
-            } else
+            } else {
                 PogoDbWriteFlowGraphFallThrough();
+            }
         }
-
         if (calls) {
             Tuple *last = next->first->prev;
-            for (Tuple *t = b->first; t != last->next; t = t->next) {
-                if (t->kind == 0xe && t->probe && t->probe->kind == 4)
+            for (Tuple *t = block->first; t != last->next; t = t->next) {
+                if (t->kind == KIND_CALL && t->probe && t->probe->kind == PROBE_CALL)
                     continue;
-                if (t->kind == 0xe) {
+                if (t->kind == KIND_CALL) {
                     tagPROBEINFO *probe = t->probe;
+                    int flags = 0;
                     if (!probe || !probe->id)
                         continue;
-                    unsigned flags = 0;
-                    tagSYMBOL *sym = Tuple::GetCallFeSym(t);
-                    char *name;
-                    if (!sym)
-                        name = g_1003c8d0;
-                    else {
-                        if (probe->field_49 & 0x10)
+                    FunctionSymbol *symbol = (FunctionSymbol *)Tuple::GetCallFeSym(t);
+                    const char *name;
+                    if (!symbol) {
+                        name = "<Indirect Call>";
+                    } else {
+                        if (probe->field_49_4) {
                             flags = 0x40000000;
-                        else if (sym->flags & 0x8000) {
-                            if (!PogoNoMDSThunks && (sym->field_ae & 0x10))
-                                sym = sym->target;
-                            if ((sym->flags & 0x1e0) == 0x60)
+                        } else if (MayBeThunk(symbol)) {
+                            if (!PogoNoMDSThunks && (symbol->flags & 0x10))
+                                symbol = symbol->target;
+                            if (symbol->linkage == LINKAGE_IMPORT)
                                 flags = 0x80000000;
                         }
-                        name = sym->name;
+                        name = symbol->name;
                     }
-                    unsigned long ref = PogoDbLookupFunctionRef(name, (probe->field_49 >> 2) & 1, flags);
-                    PogoDbWriteFlowGraphCall(probe->id, probe->field_10, ref, probe->field_14);
-                } else if (t->kind == 0x14 && (t->opcode == 0x58f ? t->probe->kind == 4 : t->probe != 0))
+                    unsigned long function = PogoDbLookupFunctionRef(name, probe->field_49_2, flags);
+                    PogoDbWriteFlowGraphCall(probe->id, probe->merged, function, probe->callCopy);
+                } else if (IsProbePragma(t)) {
+                    if (t->probe->kind == PROBE_CALL)
+                        PogoDbWriteFlowGraphCall(t->probe->id, -1, -1, 0);
+                } else if (t->kind == KIND_PRAGMA && t->probe) {
                     PogoDbWriteFlowGraphCall(t->probe->id, -1, -1, 0);
+                }
             }
         }
     }
-    PogoDbWriteFlowGraphEnd(totalEntry, maxExit);
+    PogoDbWriteFlowGraphEnd(entrySize, longestExit);
 }

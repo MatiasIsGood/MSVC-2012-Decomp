@@ -3,12 +3,11 @@
 1020aaa0  open  -
 1020b300  open  97% schedule: the original stores the high half of the new count before the low one
 1020b440  open  -
-1020b530  open  other: redirected compare repair; block order differs
-1020b9a0  open  other: branch count gathering; register allocation differs
+1020b530  open  97% layout: byte-exact with five register lines and one block moved, an order too long for a marker
 1020bd20  open  94% regalloc: with probe in edi the original compares the high halves of the two counts first and keeps the constants of the intrinsics in edi
-1020c430  open  92% regalloc: region and edge counters spill differently
+1020c430  open  98% other: the loop is entered in the middle
 1020d1c0  open  -
-1020d7c0  open  other: region count propagation; block order differs
+1020d7c0  open  96% frame: an 8-byte slot aligned to 8; prio _hasOut$1 59 gives the rest
 1020dea0  open  89% regalloc: the original tests the loops at their top and computes &buckets[high] again for the last swap
 1020e5d0  open  97% schedule: the original has one more slot in its frame, and schedules the loop over the cases of a switch differently
-1020f010  open  88% frame: group counters and switch cursor spills differ
+1020f010  open  96% regalloc: the probe of a switch in edi; block order
