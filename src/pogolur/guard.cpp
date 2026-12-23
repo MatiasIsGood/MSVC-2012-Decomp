@@ -51,7 +51,7 @@ void __fastcall PogoPlaceScaleProbes(Tuple *, Tuple *);
 tagPROBELABELINFO *__fastcall PogoSetLabelInfo(Tuple *t, __int64 value);
 tagPROBEINFO *__fastcall PogoSetBranchInfo(Tuple *t, POGOBRANCHTYPE type, unsigned int extra);
 
-// @ 0x10213500 open regalloc: the original keeps the loop in ebx and the operand in esi; the build saves edi first
+// @ 0x10213500 forced shrinkwrap off; reg t129 edx; reg t77 ecx; reg t78 ecx; reg t79 eax
 void __fastcall PogoLurGuardAndPeel(tagLOOP *loop, int count, Tuple *label)
 {
     if (count) {
