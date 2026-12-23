@@ -1,0 +1,8 @@
+# GrgPropagateSetsBackwards (src/globregs/propagatesets.cpp), for its marker's `lines`: counts of the helpers it has in line, measured in the
+# original (c2scope tools/c2count.py: branches taken / not taken while it compiles ordinary C++). A side that never ran is 0.
+counts ?mergeEdge@@YIXPAUtagBV@@0@Z entry=138819 fill bi@29.0=0:0:0 @1=23222 @2=115597 @9=24417 @10=1771 @13=100 @14=24317 @17=24265 @18=87 @25=2966 @26=21451 @29=21451 @30=574
+counts ?newNode@@YIPAUtagSBV@@PAUtagBV@@@Z entry=58629 fill @1=357 @2=58272 @9=357 @10=2499 @11=0 @12=357
+counts ?pooledSet@@YIPAUtagBV@@H@Z entry=73484 fill @1=31467 @2=42017
+counts ?releaseNodes@@YIXPAUtagBV@@@Z entry=102753 fill bi@9.0=0:0:0 @1=51695 @2=51058 @5=3017 @6=48041 @9=0 @10=57854 @13=6796 @14=51058
+counts ??$copySet@UCalledAlloc@@@@YIXPAUtagBV@@0@Z entry=73484 fill bi@1.0=0:0:0 @1=73484 @2=19804 @3=0 @4=0 @5=0 @6=19804 @13=895 @14=18909 @17=1 @18=0 @19=73484 @20=0
+counts ??$copySet@UInlineAlloc@@@@YIXPAUtagBV@@0@Z entry=115597 fill @1=52492 @2=6137 @3=63105 @4=52492 @5=0 @6=58629 @13=6137 @14=52492 @17=1 @18=0 @19=115597 @20=0
