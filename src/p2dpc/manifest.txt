@@ -161,6 +161,7 @@ p2dpc/library_regex.cpp  ?_Inc@?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@
 p2dpc/subq_10239bf0.cpp  ?_Init@?$basic_stringbuf@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@IAEXPBGIH@Z  10239bf0
 p2dpc/library_regex.cpp  ?_Insert@?$_Buf@D@std@@QAEXD@Z  10239c10
 p2dpc/library_regex.cpp  ?_Is_esc@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@ABE_NXZ  10239ef0
+p2dpc/subq_10239f30.cpp  ?_Is_wc@?$_Matcher@PBDDV?$regex_traits@D@std@@PBD@std@@AAE_NPBDH@Z  10239f30
 p2dpc/library_regex.cpp  ?_Link_node@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@AAEPAV_Node_base@2@PAV32@@Z  10239fc0
 p2dpc/library_regex.cpp  ?_Make_iter@?$vector@_NV?$allocator@_N@std@@@std@@QAE?AV?$_Vb_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@2@V?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@2@@Z  1023a000
 p2dpc/library_regex.cpp  ?_Next@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  1023a460
@@ -172,6 +173,7 @@ p2dpc/library_regex_ltcg.cpp  ?_Tidy@?$_Node_class@DV?$regex_traits@D@std@@@std@
 p2dpc/library_regex.cpp  ?_Tidy@?$basic_regex@DV?$regex_traits@D@std@@@std@@AAEXXZ  1023a970
 p2dpc/library_sstream.cpp  ?_Tidy@?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAEX_NI@Z  1023a990  ltcg
 p2dpc/library_sstream_ob0.cpp  ?_Tidy@?$basic_stringbuf@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@IAEXXZ  1023a9d0  ltcg /Ob0
+p2dpc/subq_1023aa30.cpp  ?_Tidy@?$basic_stringbuf@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@IAEXXZ  1023aa30  ltcg /Ob0
 p2dpc/library_regex.cpp  ?_Trans@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  1023aa90
 p2dpc/library_vector.cpp  ?_Xlen@?$vector@_NV?$allocator@_N@std@@@std@@QBEXXZ  1023acc0
 p2dpc/library_map_ltcg.cpp  ?allocate@?$UTCPoolAllocator@$0A@U?$_Tree_node@U?$pair@$$CBIUptrInfo@@@std@@PAX@std@@@@QBEPAU?$_Tree_node@U?$pair@$$CBIUptrInfo@@@std@@PAX@std@@I@Z  1023acd0  ltcg
