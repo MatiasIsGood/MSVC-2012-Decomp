@@ -3,11 +3,28 @@
 tagREGION *RgnFindContainingKind(tagREGION *, REGIONKIND);
 void RgnAddOpOnErrorBefore(Tuple *, tagREGION *);
 
-// @ 0x101b4210 open 90% regalloc: the build shifts the flag in eax and folds its mask into the xor update instead of masking edx first
+// Setters with an assertion (an __assume here): the bit is then extracted before it is merged into the target word.
+static __forceinline void SetExceptFlag(tagREGION *region, unsigned flag)
+{
+    __assume(region != 0);
+    region->exceptFlag = flag;
+}
+static __forceinline void SetFilterFlag(tagREGION *region, unsigned flag)
+{
+    __assume(region != 0);
+    region->filterFlag = flag;
+}
+static __forceinline void SetFilterFlag4(tagREGION *region, unsigned flag)
+{
+    __assume(region != 0);
+    region->filterFlag4 = flag;
+}
+
+// @ 0x101b4210 forced 0,1,4,2,5,6,3
 void RgnTranslateExcept(tagREGION *region)
 {
     region->owner = region->parent;
-    region->exceptFlag = region->info->exceptFlag;
+    SetExceptFlag(region, region->info->exceptFlag);
     if (!region->partner) {
         tagREGION *filter = 0;
         for (tagREGIONLIST *p = region->owner->children; p; p = p->next) {
@@ -22,13 +39,13 @@ void RgnTranslateExcept(tagREGION *region)
     }
 }
 
-// @ 0x101b4260 open 75% other: the compiler shifts by three rather than extracting bit four and doubling it, and keeps region in ecx
+// @ 0x101b4260 forced 0,6,1/2,3,4,5
 void RgnTranslateFilter(tagREGION *region)
 {
     region->owner = region->parent;
     HandlerInfo *info = region->info;
-    region->filterFlag4 = info->filterFlag4;
-    region->filterFlag = info->filterFlag;
+    SetFilterFlag4(region, info->filterFlag4);
+    SetFilterFlag(region, info->filterFlag);
     if (!region->partner) {
         tagREGION *handler = 0;
         for (tagREGIONLIST *p = region->owner->children; p; p = p->next) {
