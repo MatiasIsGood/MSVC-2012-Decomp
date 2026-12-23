@@ -1,0 +1,335 @@
+// The probe information of a tuple (Tuple::field_28) and the compiler structures the probe code reads, for the pogo.obj
+// functions in probe_info.cpp and probe_place.cpp. Offsets are read off the code of 17.00.61030.
+#pragma once
+#include "tuple.h"
+#include "accessors.h"
+
+struct tagLOOP;
+struct tagPOGOCALLSITE;
+struct tagPOGOBRANCHINFO;
+
+// Tuple kinds and opcodes the probe code tests.
+enum {
+    KIND_CALL = 0x0e,
+    KIND_BRANCH = 0x11,
+    KIND_INTRINSIC = 0x12,
+    KIND_VALUEOP = 0x13,
+    KIND_PRAGMA = 0x14,
+    KIND_SWITCH = 0x17,
+    KIND_CODEADDR = 0x1d
+};
+enum {
+    OP_EXITGOTO = 0x548,
+    OP_BRANCH = 0x54d,          // an unconditional jump
+    OP_PROBE = 0x58f            // a KIND_PRAGMA tuple that stands for a probe
+};
+
+enum _pogo_probe_type {
+    PROBE_CALL = 0,
+    PROBE_EXCEPT_ENTRY = 3,
+    PROBE_EXCEPT = 4,
+    PROBE_MULTI = 5,
+    PROBE_PATH = 0xb,
+    PROBE_COUNT = 0xc,
+    PROBE_SCALE_BEGIN = 0xf,
+    PROBE_SCALE_END = 0x10,
+    PROBE_INFO_CALL = 0x12,     // the information of a call or intrinsic
+    PROBE_INFO_BRANCH = 0x13,   // of a branch
+    PROBE_INFO_VALUE = 0x14,    // of an operation whose value is profiled
+    PROBE_INFO_VALUEOP = 0x15
+};
+enum POGOBRANCHTYPE { PBT_LAST_REAL = 2, PBT_INTRINSIC = 3, PBT_VALUE = 4 };
+enum POGOBRANCHSTATUS { PBS_NONE = 0, PBS_INVERTED = 1, PBS_ALWAYS = 2, PBS_NEVER = 3 };
+enum POGOCALLPROBETYPES { PCP_BEFORE = 0, PCP_AFTER = 1 };
+enum POGOARCPROBE_ENUM { PAP_NONE = 0, PAP_BRANCH = 2 };
+
+struct tagPROBEINFO;
+
+// One use of a multi-probe: the list starts in the assignment record's field_18.
+struct ProbeUse {
+    ProbeUse *next;
+    int field_4[5];
+    Tuple *probe;                                       // 0x18
+};
+struct ProbeAssignment {
+    int field_0[6];
+    ProbeUse *uses;                                     // 0x18
+};
+
+struct BranchProbe {
+    POGOBRANCHTYPE type;                                // 0x10
+    unsigned char site;                                 // 0x14  added twice to the id for the counter number
+    unsigned char condition;                            // 0x15  the condition code the branch had
+    unsigned short bits_0 : 4;                          // 0x16
+    unsigned short hasCounts : 1;
+    unsigned short bits_5 : 2;
+    unsigned short isLoopBranch : 1;
+    unsigned short bits_8 : 8;
+    int field_18[2];
+    __int64 taken;                                      // 0x20
+    union { __int64 notTaken; Tuple *probe; };          // 0x28  while instrumenting: the probe of the branch
+    __int64 ratio;                                      // 0x30  taken / (taken + notTaken), in 1/100000000
+};
+struct CallProbe {
+    int field_10;
+    int field_14;
+    int field_18[2];
+    Tuple *loopBranch;                                  // 0x20
+    int field_24;
+    union {
+        __int64 count;                                  // 0x28
+        struct { Tuple *before; Tuple *after; } counters;
+    };
+    int field_30[6];
+    unsigned char site;                                 // 0x48
+    unsigned char flag_1 : 1;                           // 0x49
+    unsigned char flag_2 : 1;
+    unsigned char flag_4 : 1;
+    unsigned char flag_8 : 2;
+    unsigned char noProbes : 1;
+    unsigned char flag_40 : 2;
+    unsigned char flag_100 : 1;                         // 0x4a
+    unsigned char isLocalUnwind : 1;
+};
+struct ValueProbe {
+    int *values;                                        // 0x10
+    int *counts;                                        // 0x14
+    int *field_18;
+    __int64 *field_1c;
+    int field_20;
+    int field_24[3];
+    __int64 total;                                      // 0x30
+};
+struct PlacedProbe {
+    int field_10[2];
+    union {
+        int flags;                                      // 0x18
+        ProbeAssignment *assignment;                    //       of a PROBE_MULTI
+        __int64 count;                                  //       of a PROBE_COUNT
+        struct {
+            int field_18;
+            int isEntry;                                // 0x1c  of a PROBE_PATH
+            int field_20;
+            int functionId;                             // 0x24
+        } path;
+    };
+};
+
+struct tagPROBEINFO {
+    tagPOGOCALLSITE *callsite;                          // 0x0
+    int kind;                                           // 0x4   _pogo_probe_type
+    unsigned id;                                        // 0x8
+    int field_c;
+    union {
+        BranchProbe branch;
+        CallProbe call;
+        ValueProbe value;
+        PlacedProbe placed;
+    };
+};
+
+struct BottomUpInformation {
+    bool __thiscall get_ipIsNoReturn();
+    bool __thiscall get_ipPogoWillReturn();
+};
+#pragma pack(push, 1)
+struct CallGraphNodeData {
+    char field_0[0x50];
+    BottomUpInformation bui;                            // 0x50
+    char field_51[0xcb - 0x51];
+    int pogoFunctionId;                                 // 0xcb
+    int instrCount;                                     // 0xcf
+};
+struct tagSYMBOL {
+    char field_0[0x20];
+    unsigned char field_20;                             // 0x20
+    char field_21[0x34 - 0x21];
+    unsigned char field_34;                             // 0x34
+    char field_35[0x37 - 0x35];
+    union {
+        Tuple *label;                                   // 0x37  the label tuple of a label symbol
+        struct {
+            int field_37;
+            unsigned field_3b;                          // 0x3b
+        };
+    };
+    char field_3f[0x58 - 0x3f];
+    CallGraphNodeData *node;                            // 0x58
+    char field_5c[0xaa - 0x5c];
+    tagSYMBOL *thunkTarget;                             // 0xaa
+    unsigned flags;                                     // 0xae
+};
+#pragma pack(pop)
+
+struct tagARC {
+    int field_0;
+    tagARC *next;                                       // 0x4
+    tagBLOCK *dest;                                     // 0x8
+    int field_c[6];
+    int index;                                          // 0x24
+};
+struct tagBLOCK {
+    tagBLOCK *next;                                     // 0x0
+    int field_4;
+    tagARC *succs;                                      // 0x8
+    int field_c[4];
+    Tuple *first;                                       // 0x1c
+    Tuple *last;                                        // 0x20
+    int field_24[0x21];
+    tagBV *dominators;                                  // 0xa8
+    int field_ac[3];
+    int dfoNumber;                                      // 0xb8
+    int field_bc[5];
+    __int64 count;                                      // 0xd0
+};
+struct tagFLOWGRAPH {
+    tagBLOCK *first;                                    // 0x0
+    tagBLOCK *last;                                     // 0x4
+};
+struct tagFUNC {
+    tagSYMBOL *symbol;                                  // 0x0
+    int field_4;
+    tagFLOWGRAPH *graph;                                // 0x8
+    int field_c[0xf];
+    unsigned firstLine;                                 // 0x48
+    int field_4c[0x26];
+    unsigned flags;                                     // 0xe4
+};
+struct tagLOOP {
+    tagLOOP *next;                                      // 0x0
+    tagLOOP *inner;                                     // 0x4
+    int field_8[3];
+    tagBLOCK *header;                                   // 0x14
+    tagBLOCK *latch;                                    // 0x18
+};
+
+// The profile data of the function being compiled.
+struct tagPGDSIMPLECOUNTRECORD { __int64 count; };
+struct tagPOGOCALLSITE {
+    int field_0[7];
+    __int64 *counts;                                    // 0x1c
+    int *checksums;                                     // 0x20
+    unsigned short idCount;                             // 0x24
+    unsigned short field_26[5];
+    unsigned short countCount;                          // 0x30
+};
+struct tagPOGOBRANCHINFO {
+    int field_0[3];
+    POGOBRANCHSTATUS status;                            // 0xc
+};
+struct tagPGDBRANCHRECORD {
+    unsigned short id;
+    unsigned short type : 4;
+    unsigned short site : 4;
+    unsigned short status : 4;
+    unsigned short flag : 1;
+};
+struct tagPGDSIMPLEPROBERECORD {
+    unsigned short field_0;
+    unsigned short id;                                  // 0x2
+    int checksum;                                       // 0x4
+};
+struct PGDFunctionHeader {
+    unsigned short field_0[5];
+    unsigned short countCount;                          // 0xa
+};
+
+// The compiler's thread-local state. Its first eight bytes belong to something else.
+extern __declspec(thread) char tls_8;
+struct PogoState {
+    char field_0[0x10734];
+    int mode;                                           // 0x1073c  1: instrument, 2: optimise with a profile
+    char field_10738[0x107b8 - 0x10738];
+    tagPOGOCALLSITE *callsite;                          // 0x107c0
+};
+static __forceinline PogoState *State()
+{
+    char *state = &tls_8;
+    __assume(state != 0);
+    return (PogoState *)state;
+}
+extern __declspec(thread) int tls_dcf4;
+extern __declspec(thread) int tls_1073c;                // the same mode, read directly
+extern __declspec(thread) int tls_10744;
+extern __declspec(thread) int tls_10754;
+extern __declspec(thread) int tls_1075c;
+extern __declspec(thread) int tls_10760;
+extern __declspec(thread) __int64 tls_10768;            // dynamic instruction count
+extern __declspec(thread) int tls_10778;
+extern __declspec(thread) tagPOGOCALLSITE *tls_107c0;
+extern __declspec(thread) int tls_107c4;
+extern __declspec(thread) int tls_107d0;
+extern __declspec(thread) int tls_107d4;                // probes are being removed
+extern __declspec(thread) int tls_107e0;
+extern __declspec(thread) int tls_107e4;                // number of the last pair of scale probes
+extern __declspec(thread) unsigned long tls_10804;      // first line of the function
+extern __declspec(thread) PGDFunctionHeader *tls_10814;
+
+class ValidateNoWorkerWrite;
+template <class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<int, ValidateNoWorkerWrite> FWvmSafe;
+extern AccessControlled<int, ValidateNoWorkerWrite> NoCodeGenPass;
+extern AccessControlled<int, ValidateNoWorkerWrite> PogoIncrementalAllowed;
+extern AccessControlled<int, ValidateNoWorkerWrite> PogoInlineSpeedSizeRatio;
+extern AccessControlled<unsigned short *, ValidateNoWorkerWrite> PogoPGDName;
+
+static __forceinline tagPROBEINFO *&ProbeOf(Tuple *t) { return *(tagPROBEINFO **)&t->field_28; }
+
+// A branch that depends on something: not the plain jump, and not one of the branch opcodes without a condition.
+static __forceinline int IsUnconditionalOp(unsigned op)
+{
+    return op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af;
+}
+static __forceinline int IsRealBranch(Tuple *t)
+{
+    unsigned op;
+    return t->field_3c || (op = t->opcode) == OP_BRANCH || (op > 0x5bb && !IsUnconditionalOp(op));
+}
+static __forceinline int IsProbe(Tuple *t) { return t->kind == KIND_PRAGMA && t->opcode == OP_PROBE; }
+
+char *__fastcall getmem(unsigned pool, unsigned size);
+extern "C" void *__cdecl memset(void *, int, unsigned);
+#pragma intrinsic(memset)
+__declspec(noreturn) void __cdecl fatal(int, ...);
+tagSYMBOL *__fastcall newlabel();
+unsigned long __fastcall LinVirtualToPhysicalLine(unsigned long);
+unsigned char __fastcall FbvTestBit(tagBV *, unsigned long);
+int __fastcall LgCanMakeLandingPad(tagLOOP *, tagFUNC *);
+void __fastcall FgBuildFlowGraphMinimal(tagFUNC *, bool);
+void __fastcall FgFreeExistingGraph(tagFUNC *);
+struct tagGRAPH;
+void __fastcall GrInitDFOWalk(tagGRAPH *);
+void __fastcall FgNumberBlocksDFO(tagFUNC *);
+int __fastcall FgNumberBlocksHelper(tagFLOWGRAPH *, tagSYMBOL *, int);
+int __fastcall MscNumFormalParameters(tagSYMBOL *);
+
+int __cdecl PogoWriteLog(const char *, ...);
+int __fastcall PogoAllocIDs(int);
+tagPROBEINFO *__fastcall PogoAllocProbeInfoFromPool(_pogo_probe_type, int pool);
+void __fastcall PogoAddBranchStatus(tagPOGOCALLSITE *, unsigned id, unsigned site, POGOBRANCHTYPE, POGOBRANCHSTATUS, int);
+int __fastcall PogoBranchInverted(Tuple *);
+int __fastcall PogoCollectStatistics();
+int __fastcall PogoFgAnnotateFlowGraph(tagFUNC *);
+int __fastcall PogoFgCheckZeroTripTestsAndCalls(tagFUNC *, int);
+__int64 __fastcall PogoFgDynamicInstrCount(tagFUNC *);
+void __fastcall PogoFgGenProbabilities(tagFUNC *);
+void __fastcall PogoFixOPEXITGOTOs(tagFUNC *);
+int __fastcall PogoGetCallInfoCount(tagPROBEINFO *, POGOCALLPROBETYPES, __int64 *);
+int __fastcall PogoGetProfileCount(unsigned, __int64 *);
+tagPOGOBRANCHINFO *__fastcall PogoLookupBranchInfo(tagPROBEINFO *);
+void __fastcall PogoLowerValueProbes(tagFUNC *);
+Tuple *__fastcall PogoMdExceptProbeLoc(Tuple *);
+void __fastcall PogoMdLowerPathProbe(tagFUNC *, Tuple *);
+void __fastcall PogoProbedTupleMismatch(tagFUNC *);
+tagPGDBRANCHRECORD *__fastcall PogoReadBranchData(tagPGDBRANCHRECORD *);
+tagPGDSIMPLEPROBERECORD *__fastcall PogoReadSimpleProbe(tagPGDSIMPLEPROBERECORD *, tagPGDSIMPLECOUNTRECORD **);
+void __fastcall PogoSetBranchStatusDammit(tagPROBEINFO *, POGOBRANCHSTATUS);
+tagPROBEINFO *__fastcall PogoSetCallIntrInfo(Tuple *, unsigned);
+void __fastcall PogoSetDontExpandIntrin(tagFUNC *);
+
+// Defined in probe_info.cpp and probe_place.cpp.
+void __fastcall PogoEngageProbabilityMode(tagFUNC *, int);
+void __fastcall PogoProbeExceptEntry(tagFUNC *, Tuple *);
+void __fastcall PogoRemoveLoopBranchReferences(Tuple *);
+void __fastcall PogoRemoveProbes(tagFUNC *);
+tagPROBEINFO *__fastcall PogoSetBranchInfo(Tuple *, POGOBRANCHTYPE, unsigned id);

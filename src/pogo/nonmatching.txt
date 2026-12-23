@@ -1,37 +1,24 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 102015f0  open  other: not yet reconstructed byte-exact; the decision tree still differs
-10201a60  open  other: the original computes func+0x50 with the 6-byte add ecx,0x50; the build emits lea ecx,[ecx+0x50]
 10201b30  open  91% regalloc: the whole body. Ours reads tls_index once before the loop and keeps it in ebx, so the
-10201cf0  open  other: needs the catch-return tuple shape; not reconstructed
 10201dc0  open  other: not yet reconstructed byte-exact; the per-tuple walk still differs
-10202320  open  other: needs tagPROBEINFO and the 64-bit ratio computation; not reconstructed
-102023a0  open  other: needs tagPROBEINFO pool fields; not reconstructed
-10202470  open  other: not yet reconstructed
 102024e0  open  other: walks a tagBLOCK's instructions to bind a call probe; not reconstructed
 102025a0  open  other: not yet reconstructed byte-exact; the binding walk still differs
 10202830  open  other: not yet reconstructed byte-exact; the binding walk still differs
 10202c30  open  other: not yet reconstructed byte-exact; the pass calls many other Pogo entry points
 10202e80  open  other: needs the call-tuple predicates; not reconstructed
-10202f20  open  other: recursive loop walk with TLS state; not reconstructed
-10202fa0  open  other: walks branch tuples and calls PogoBranchInverted; not reconstructed
 10203050  open  other: not yet reconstructed byte-exact; the arc walk and switch still differ
 102032d0  open  87% regalloc: the whole body. The original keeps the inlinee in esi from PogoAnnotateTuples on (here
 10203650  open  other: not yet reconstructed byte-exact; the graph walk still differs
-10203970  open  other: needs tagPROBEINFO branch fields; not reconstructed
-102039f0  open  other: needs tagPROBEINFO call-intrinsic fields; not reconstructed
+102039f0  open  89% other: the original stores the masked noCounts back before testing it (and, not test)
 10203ad0  open  other: not yet reconstructed byte-exact; the symbol-emission call sequence still differs
-10203c80  open  other: not yet reconstructed
 10203d20  open  other: rewrites OPEXITGOTO tuples; not reconstructed
 10203ec0  open  other: not yet reconstructed byte-exact; the initialisation sequence still differs
 10204170  open  other: builds the profile entry tuple; not reconstructed
-10204260  open  other: builds a profile thunk; not reconstructed
-10204420  open  other: needs tagPROBEINFO late-intrinsic fields; not reconstructed
-102044b0  open  other: needs tagARC struct and arc probe enums; not reconstructed
-102045f0  open  other: needs tagPROBEINFO call-info pool; not reconstructed
+10204260  open  98% regalloc: the temporaries of the probe fields are in edx, ours in ecx
 10204690  open  other: not yet reconstructed byte-exact; the tuple insertion still differs
 102049b0  open  86% regalloc: instructions match but the compiler keeps t in ecx and lays the blocks out differently
-10204c60  open  other: not yet reconstructed
-10204d30  open  other: not yet reconstructed
+10204d30  open  77% schedule: the original mixes the three stores of 1 with the pushes
 10204dd0  open  other: not yet reconstructed byte-exact; the lowering walk still differs
 102053a0  open  other: lowers probes over a whole function; not reconstructed
 102054f0  open  other: measures block counts and marks labels hot or cold; not reconstructed
@@ -39,32 +26,23 @@
 10205750  open  other: needs PogoDb* imports and the override struct; not reconstructed
 10205870  open  other: not yet reconstructed byte-exact; the per-tuple probe sequence still differs
 10205ab0  open  other: places path probes over a function; not reconstructed
-10205bd0  open  other: needs probe scale tuple fields; not reconstructed
-10205c70  open  other: not yet reconstructed
 10205dd0  open  other: not yet reconstructed byte-exact; call order and register choices still differ
 10205f90  open  other: probes all branches of a function; not reconstructed
 102060b0  open  other: inserts a call probe in a tagBLOCK; not reconstructed
 10206190  open  other: inserts the entry probe of a function; not reconstructed
-10206280  open  other: needs tagPROBEINFO and region helpers; not reconstructed
-10206310  open  other: not yet reconstructed
 10206380  open  other: not yet reconstructed byte-exact; the tuple walk and probe calls still differ
 10206760  open  other: needs tagPROBEINFO of an intrinsic function; not reconstructed
 10206840  open  other: not yet reconstructed byte-exact; loop walk and call sequence still differ
 10206aa0  open  94% regalloc: the whole body. The original keeps branch in edi and its probe in ebx, ours the other way
 10206d30  open  other: quicksorts arcs by count; not reconstructed
 10206e00  open  other: the bucket sort and comparison order of the original are not reproduced
-10206f10  open  other: not yet reconstructed
-10206f70  open  other: reads simple probes from the profile database; not reconstructed
-10207090  open  other: not yet reconstructed
-10207180  open  other: not yet reconstructed
-102071f0  open  other: needs the tuple-remove predicates and TLS flags; not reconstructed
-102072a0  open  other: not yet reconstructed
+10206f70  open  83% layout: the call of fatal stands before the block it guards in the original, ours puts it last
 102075c0  open  other: needs tagCALLGRAPHNODE fields and symbol flags; not reconstructed
-10207720  open  other: rewrites a conditional tuple to an unconditional branch; not reconstructed
+10207720  open  88% other: the original reads the mode in place three times, ours keeps it in a register
 10207830  open  other: not yet reconstructed
 102078f0  open  other: needs the tuple predicates for a simple probe; not reconstructed
 102079e0  open  other: not yet reconstructed
 10207a90  open  other: removes a branch tuple and fixes its neighbours; not reconstructed
 10207bb0  open  other: removes a call tuple and fixes its neighbours; not reconstructed
-10207d20  open  other: not yet reconstructed
+10207d20  open  83% schedule: the original loads the assignment before the jump that leaves, ours after it
 10207db0  open  other: writes the function's profile information to the database; not reconstructed

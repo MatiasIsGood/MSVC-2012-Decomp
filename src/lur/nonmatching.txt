@@ -44,7 +44,6 @@
 101739c0  open  64%
 10173b10  open  92% layout: the loop duplicates the null test at entry instead of jumping to the latch; assert moves to the end and gains an int3
 10173b60  open  89% regalloc: c2 keeps the loop counter in a register and spills the thread pointer (frame 0x3c, not 0x40); the profile's cold blocks and block order are not reproduced
-10178f90  open  other: the two symbol-flag clears and the recursive inner/outer walks are present, but the compiler's register and block placement differ
 1019b930  open  other: the SSA temporaries, Make* call sequence and cold
 101a0170  open  layout: the out-parameter order and shared success epilogues differ
 101a0240  open  87% layout: the CountTuples statistics, complete-unroll call and divisor search are reproduced, but the profiled build swaps the first two count locals, pushes edi only after the count call, and moves the tls/a>=2 fallback to a cold area

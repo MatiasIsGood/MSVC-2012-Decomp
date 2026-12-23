@@ -1,21 +1,15 @@
 // Intrinsic recognition used by the uninitialised-variable warnings.
 #include "fleet/warn_s075.h"
 
-// @ 0x101eca20 open regalloc: the original keeps the constant 1 in edx and bits in ecx; this compiler uses eax for both
+static __forceinline int Base(unsigned long bits) { return (bits >> 12) & 0x1f; }
+// @ 0x101eca20 exact
 int __fastcall WrnIsEmptyClass(tagSYM *sym, TupleType type)
 {
-    unsigned short one = 1;
-    if (sym->classType != sym)
-        return 0;
-    if (TupleType::EquivType(type, *g_103f9834))
-        return one;
-    unsigned long bits = type.bits;
-    unsigned long base = (bits >> 12) & 0x1f;
-    if (base == 6)
-        return one;
-    if (base != 7)
-        return 0;
-    return (unsigned short)bits == one ? one : 0;
+    if (sym->classType == sym
+        && (TupleType::EquivType(type, *(TupleType *)&g_103f9834)
+            || ((Base(type.bits) == 6 || Base(type.bits) == 7) && (unsigned short)(type.bits & 0xfff) == 1)))
+        return 1;
+    return 0;
 }
 
 // @ 0x101eca70 exact
