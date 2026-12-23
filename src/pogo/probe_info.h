@@ -53,7 +53,7 @@ public:
     TupleType type;                                     // 0x10
     int field_14;
     union { Tuple *prev; Tuple *ud_link; };             // 0x18
-    tagBLOCK *block;                                    // 0x1c
+    union { tagBLOCK *block; tagREGION *region; };      // 0x1c
     unsigned short line;                                // 0x20
     unsigned short field_22;
     union { int field_24; tagSYM *sym; };
@@ -63,6 +63,9 @@ public:
     Tuple *dst;
     int field_38;
     int field_3c;
+    int field_40;
+    int field_44;
+    unsigned short intrinsic;                           // 0x48  the number of a KIND_INTRINSIC tuple
 
     static Tuple *FindNextInstr(Tuple *t);
     static Tuple *FindNextLabelOrInstr(Tuple *t);
@@ -87,6 +90,7 @@ public:
 
 enum _pogo_probe_type {
     PROBE_CALL = 0,
+    PROBE_CALL_AFTER = 1,
     PROBE_EXCEPT_ENTRY = 3,
     PROBE_EXCEPT = 4,
     PROBE_MULTI = 5,
@@ -136,7 +140,8 @@ struct BranchProbe {
 struct CallProbe {
     int field_10;
     int field_14;
-    int field_18[2];
+    int field_18;
+    Tuple *end;                                         // 0x1c  the marker after an intrinsic's expansion
     Tuple *loopBranch;                                  // 0x20
     int field_24;
     union {
@@ -312,10 +317,14 @@ struct PGDFunctionHeader {
 // The compiler's thread-local state. Its first eight bytes belong to something else.
 extern __declspec(thread) char tls_8;
 struct PogoState {
-    char field_0[0x10734];
+    char field_0[0xdcc4];
+    tagFUNC *func;                                      // 0xdccc  the function being compiled
+    char field_dcc8[0x10734 - 0xdcc8];
     int mode;                                           // 0x1073c  1: instrument, 2: optimise with a profile
     char field_10738[0x107b8 - 0x10738];
     tagPOGOCALLSITE *callsite;                          // 0x107c0
+    char field_107bc[0x107d8 - 0x107bc];
+    int graphChanged;                                   // 0x107e0  blocks were split for probes
 };
 static __forceinline PogoState *State()
 {
@@ -423,6 +432,18 @@ Tuple *__fastcall PogoMdFallThroughProbeLoc(Tuple *);
 void __fastcall PogoPlaceMultiProbeAssignments(tagLOOP *, Tuple *, Tuple *, Tuple *);
 void __fastcall PogoSetBranchProb(Tuple *);
 tagPROBELABELINFO *__fastcall PogoSetLabelInfo(Tuple *, __int64);
+
+tagARC *__fastcall FgAddArc(tagFUNC *, tagBLOCK *, tagBLOCK *);
+tagBLOCK *__fastcall FgInsertSafeAirlockBlock2(tagFUNC *, tagARC *, tagBLOCK *, tagBLOCK *, tagBLOCK **);
+tagBLOCK *__fastcall FgSplitBlock(tagFUNC *, tagBLOCK *, Tuple *);
+void __fastcall RgnSetRegionBlock(tagBLOCK *, tagREGION *);
+int __fastcall PogoCallNeedsProbes(Tuple *);
+__int64 __fastcall PogoIntrinBranchFromCount(Tuple *, Tuple *, __int64);
+__int64 __fastcall PogoNonReturnCount(Tuple *, Tuple *);
+void __fastcall PogoProbeCall(tagBLOCK *, Tuple *);
+void __fastcall PogoProbeEntry(tagFUNC *);
+void __fastcall PogoProbeExcept(tagFUNC *, tagBLOCK *, Tuple *);
+void __fastcall PogoProbeIntrinsicLoop(tagBLOCK *, tagBLOCK *, __int64, int);
 
 static __forceinline tagBLOCK *BlockOf(Tuple *t) { return *(tagBLOCK **)&t->field_28; }
 // The label a branch goes to.
