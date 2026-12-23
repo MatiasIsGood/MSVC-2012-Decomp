@@ -30,121 +30,14 @@ void __fastcall PogoFgInconsistencyAbort(tagFUNC *func)
     (void)func;
 }
 
-// @ 0x1020af90 open
-// other: dynamic instruction count.
-__int64 __fastcall PogoFgDynamicInstrCount(tagFUNC *func)
-{
-    (void)func;
-    return 0;
-}
-
-// @ 0x1020d2c0 open
-// other: flow graph initialization.
-void __fastcall PogoFgInitFlowGraph(tagFUNC *func, int flag)
-{
-    (void)func; (void)flag;
-}
-
-// @ 0x1020b300 open
-// other: fixes conditional branch pairs.
-void __fastcall PogoFgFixJccToJcc(Tuple *a, Tuple *b, int flag)
-{
-    (void)a; (void)b; (void)flag;
-}
-
-// @ 0x1020e4b0 open
-// other: scale counts propagation.
-void __fastcall PogoFgScaleCountsPropagation(tagFUNC *func)
-{
-    (void)func;
-    tls_10760 = 1;
-}
-
-// @ 0x1020d5a0 open
-// other: final flow graph preparation.
-void __fastcall PogoFgPrepFinalFG(tagFUNC *func)
-{
-    (void)func;
-}
-
-// @ 0x1020a070 open
-// other: airlock count computation.
-__int64 __fastcall PogoFgAirlockCount(tagARC *arc, tagBLOCK *block)
-{
-    (void)arc; (void)block;
-    return 0;
-}
-
-// @ 0x1020cef0 open
-// other: scale region lookup.
-tagBLOCK *__fastcall PogoFgGetScaleRegion(tagFUNC *func, tagBLOCK *block, Tuple *tuple, int flag)
-{
-    (void)func; (void)block; (void)tuple; (void)flag;
-    return 0;
-}
-
-// @ 0x1020e120 open
-// other: removes simulated SEH flow.
-int __fastcall PogoFgRemoveSimulatedSEHFlow(tagFUNC *func)
-{
-    (void)func;
-    return 0;
-}
-
-// @ 0x1020dd20 open
-// other: push counts up through tuples.
-void __fastcall PogoFgPushCountsUp(Tuple *tuple, __int64 count)
-{
-    (void)tuple; (void)count;
-}
-
-// @ 0x1020e320 open
-// other: scale counts by probability.
-void __fastcall PogoFgScaleCountsProbability(tagFUNC *func)
-{
-    (void)func;
-}
-
-// @ 0x1020a250 open
-// other: annotation propagation driver.
-int __fastcall PogoFgAnnotationPropagation(tagFUNC *func)
-{
-    tls_1087c = 0;
-    FgNumberBlocksHelper(func->graph, 0, 1);
-    PogoFgInitFlowGraph(func, 1);
-    if (PogoFgExpandFlow(func)) {
-        FgNumberBlocksHelper(func->graph, 0, 1);
-        PogoFgPrepForAnnotation(func, 1);
-        PogoFgRemoveRedundantExceptProbes(func);
-        PogoFgGatherCounts(func);
-        PogoFgInitIgnoredArcs(func);
-        PogoAnnotateBranches(func);
-    }
-    return 1;
-}
-
-// @ 0x1020d030 open
-// other: tail-recursion elimination handling.
-void __fastcall PogoFgHandleTRE(tagBLOCK *block, Tuple *a, Tuple *b)
-{
-    (void)block; (void)a; (void)b;
-}
-
-
-// @ 0x1020d3d0 open
-// other: ignored-arcs initialization.
-void __fastcall PogoFgInitIgnoredArcs(tagFUNC *func)
-{
-    (void)func;
-}
-
-// @ 0x1020dea0 open
-// other: count bucket quicksort.
-void __fastcall PogoFgQSortBuckets(tagPOGOCOUNTBUCKET *buckets, int low, int high)
-{
-    (void)buckets; (void)low; (void)high;
-}
-
+void __fastcall PogoFgInitFlowGraph(tagFUNC *func, int flag);
+void __fastcall PogoFgScaleCountsPropagation(tagFUNC *func);
+void __fastcall PogoFgPrepFinalFG(tagFUNC *func);
+tagBLOCK *__fastcall PogoFgGetScaleRegion(tagFUNC *func, tagBLOCK *block, Tuple *tuple, int flag);
+int __fastcall PogoFgRemoveSimulatedSEHFlow(tagFUNC *func);
+void __fastcall PogoFgScaleCountsProbability(tagFUNC *func);
+void __fastcall PogoFgInitIgnoredArcs(tagFUNC *func);
+void __fastcall PogoFgQSortBuckets(tagPOGOCOUNTBUCKET *buckets, int low, int high);
 // @ 0x1020e0a0 exact
 void __fastcall PogoFgRemoveRedundantExceptProbes(tagFUNC *func)
 {

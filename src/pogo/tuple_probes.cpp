@@ -191,7 +191,7 @@ void __fastcall PogoBindCallProbe(tagBLOCK *, Tuple *call)
     PogoPlaceMultiProbeAssignments(0, where, loopBranch, after);
 }
 
-// @ 0x10202e80 open 91% frame: same code, but the original saves esi at the entry; ours saves it after the early returns
+// @ 0x10202e80 open 91% frame: byte-exact with c2force's `shrinkwrap esi entry`, a line markers do not take (`shrinkwrap off` saves ebx early too); ours saves esi after the early returns
 int __fastcall PogoCallNeedsProbes(Tuple *call)
 {
     tagPROBEINFO *info = ProbeOf(call);

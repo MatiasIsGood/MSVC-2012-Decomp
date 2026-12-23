@@ -28,6 +28,7 @@ ncolor/alreadystored.cpp  ?NColDefIsAlreadyStored@@YIHPAVTuple@@PAUtagNCOLLIFETI
 ncolor/desiredreg.cpp  ?NColDesiredReg@@YIPAUtagSYM@@PAU1@IPAUtagBV@@@Z  100c6680  0,7,1,2,3,4,5,8,6
 ncolor/removeuse.cpp  ?NColRemoveRegionUse@@YIXPAUtagNCOLLIFETIME@@I@Z  100c66e0  0,3,1,4,2
 ncolor/definition_memory.cpp  ?NColAllDefsSameMem@@YIHPAUtagNCOLLIFETIME@@PAVTuple@@@Z  100c6700  0,1,2,8,9,10,11,13,14,15,3,4,5,6,7~,17,18,12,16
+ncolor/rewritecomponentuses.cpp  ?NColRewriteComponentUses@@YIXPAVTuple@@I@Z  100c6830  0,1,2,3,5,6,7,8,9,10,11,14,15,4,12,13,16,17,19,22,18/20,21,23; conv ?NColMdGetSubreg@@YIPAUtagSYM@@PAVTuple@@PAU1@1@Z dead=1; speed off; reg _t$1#2 ecx; counts entry=1000 bi@21.0=0:0:0 bi@49.0=0:0:0 fill
 ncolor/region.cpp  ?NColUsesInWindow@@YIHPAUtagNCOLREGION@@II@Z  100c6910  0,1,2,3,4,6,5,7
 ncolor/window.cpp  ?NColAddWindowToRegAvail@@YIXPAUtagSYM@@II@Z  100c6d40  0,11,12,13,14,15,16,1,2,3,4,6,8,9,10,17,7,5
 ncolor/transferloads.cpp  ?NColAddTransferLoads@@YIXPAUtagNCOLLIFETIME@@PAUtagNCOLREGION@@I0II@Z  100c70b0  0,11,1,2,10,12/3,4,5,6,7,8,9; shrinkwrap off; reg t232 ecx

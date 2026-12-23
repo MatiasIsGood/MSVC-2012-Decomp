@@ -1,244 +1,271 @@
-// Generate block and arc counts for a scaled flow region.
-struct tagBLOCK;
-struct tagBV;
-struct tagARC {
-    tagARC *next, *nextPred;
-    tagBLOCK *from, *to;
-    char field_10[8];
-    __int64 count;
-    unsigned char counted;
-};
-struct tagPROBEINFO {
-    int field_0, kind;
-    char field_8[0x18];
-    __int64 taken, notTaken;
-    __int64 probability, defaultProbability;
-};
-struct SwitchCase {
-    int field_0;
-    SwitchCase *next;
-    char field_8[16];
-    class Tuple *label;
-    int field_1c;
-    tagARC *arc;
-};
-class Tuple {
-public:
-    int field_0;
-    Tuple *next;
-    unsigned opcode;
-    unsigned char kind, flags;
-    char field_e[10];
-    Tuple *prev;
-    char field_1c[12];
-    union { tagBLOCK *block; tagPROBEINFO *probe; };
-    char field_2c[12];
-    __int64 *factor;
-    Tuple *field_3c;
-    SwitchCase *cases;
-};
-struct tagBLOCK {
-    tagBLOCK *next, *prev;
-    tagARC *pred, *succ;
-    char field_10[8];
-    unsigned flags;
-    Tuple *first, *last;
-    char field_24[0x78];
-    tagBV *dominators;
-    char field_a0[24];
-    int number;
-    unsigned char counted;
-    char field_bd[0x13];
-    __int64 count;
-};
-struct tagGRAPHNODE;
-struct tagGRAPHEDGE;
-tagGRAPHEDGE *GrFindEdge(tagGRAPHNODE *, tagGRAPHNODE *);
-unsigned char FbvTestBit(tagBV *, unsigned long);
-void FgTakenNotTaken(tagBLOCK *, tagARC **, tagARC **);
-__int64 PogoFgBackArcCount(tagARC *);
-extern __declspec(thread) int tls_10774;
+// build: ltcg
+// Counts for the blocks of a region that never ran itself, worked out from how often it is entered and the
+// probabilities of its branches.
+#include "flow_counts.h"
 
-static __forceinline bool isConditional(Tuple *t)
+__declspec(thread) ThreadBlock tls_0;
+typedef unsigned __int64 BitWord;
+extern BitWord BIT_masks[64];
+struct tagBV {
+    BitWord *words;
+};
+struct tagGRAPHEDGE {
+    tagGRAPHEDGE *nextOut;
+    tagGRAPHEDGE *nextIn;                               // 0x4
+    tagGRAPHNODE *source;                               // 0x8
+    tagGRAPHNODE *sink;                                 // 0xc
+};
+struct tagGRAPHNODE {
+    char field_0[0xc];
+    tagGRAPHEDGE *outgoing;                             // 0xc
+};
+CHECKED_READ(number)
+
+// These are marked in other files; the linker needs to see here which registers they leave alone.
+__declspec(noinline) void FgTakenNotTaken(tagBLOCK *block, tagARC **taken, tagARC **notTaken)
 {
-    unsigned op = t->opcode;
-    return t->field_3c || op == 0x54d ||
-        (op > 0x5bb && op < 0x71d && op != 0x627 && op != 0x63f && op != 0x6ae && op != 0x6af);
+    tagARC *first = block->succs;
+    tagARC *second = first->nextSucc;
+    *taken = first;
+    tagBLOCK *to = second->to;
+    *notTaken = second;
+    if (to != block->next) {
+        *taken = second;
+        *notTaken = first;
+    }
+}
+__declspec(noinline) tagGRAPHEDGE *GrFindEdge(tagGRAPHNODE *source, tagGRAPHNODE *sink)
+{
+    for (tagGRAPHEDGE *edge = source->outgoing; edge; edge = edge->nextOut)
+        if (edge->sink == sink)
+            return edge;
+    return 0;
+}
+__declspec(noinline) unsigned char FbvTestBit(tagBV *bv, unsigned long bit)
+{
+    if (!(bv->words[bit >> 6] & BIT_masks[bit & 63]))
+        return 0;
+    return 1;
+}
+__declspec(noinline) __int64 PogoFgBackArcCount(tagARC *arc)
+{
+    tagBLOCK *block = arc->from;
+    Tuple *last = block->last->prev;
+    if (IsConditional(last)) {
+        tagPROBEINFO *probe = last->probe;
+        if (last->label->symbol->label->block == arc->to)
+            return probe->taken;
+        return probe->notTaken;
+    }
+    __int64 count = 0;
+    for (tagARC *in = block->preds; in; in = in->nextPred) {
+        if (in->from->last->prev->kind == KIND_SWITCH)
+            count += in->count;
+        else
+            count += PogoFgBackArcCount(in);
+    }
+    return count;
 }
 
-static __forceinline __int64 scaled(__int64 probability, __int64 count)
+// `share` is in units of 1/100000000; the result is rounded.
+static __forceinline __int64 Share(__int64 share, __int64 count)
 {
-    return (probability * count / 10000000 + 5) / 10;
+    return (share * count / 10000000 + 5) / 10;
 }
+static __forceinline bool IsTwoWay(Tuple *t) { return IsConditional(t) && t->opcode != OP_JUMP_IF; }
 
-static __forceinline tagARC *findArc(tagBLOCK *b, tagBLOCK *to)
-{
-    return (tagARC *)GrFindEdge((tagGRAPHNODE *)b, (tagGRAPHNODE *)to);
-}
-
-// @ 0x1020c430 open 92% regalloc: region and edge counters spill differently
-void __fastcall PogoFgGenCountsRegion(tagBLOCK *first, tagBLOCK *end, __int64 scale)
+// Without `last` everything from `first` on is counted, and `count` is that of `first`; otherwise `count` is what leaves
+// the region through its last block or its loops.
+// The original goes from the first case straight into the middle of the loop, past the test for the end, and has no
+// `known`: that is a jump in the source, which this project does not write. With one the entry and the constant that
+// stays on the x87 stack are the original's, and registers and one loop's block order are left.
+// @ 0x1020c430 open 98% other: the loop is entered in the middle
+void PogoFgGenCountsRegion(tagBLOCK *first, tagBLOCK *last, __int64 entered)
 {
     int exits;
-    // The open-ended path has no boundary against which to count exits.
-    int limit = 0x7fffffff;
+    int limit;
     __int64 remaining, count;
-    if (!end) {
+    int known;                                          // `count` is that of the block to look at next
+    if (!last) {
         exits = -1;
-        remaining = count = scale;
+        count = entered;
+        remaining = entered;
+        known = 1;
     } else {
         limit = first->number;
         tagBLOCK *boundary = 0;
-        for (tagBLOCK *b = first; b != end; b = b->next) {
-            for (tagARC *a = b->pred; a; a = a->nextPred) {
-                if (a->counted)
-                    continue;
-                int n = b->number;
-                tagBLOCK *from = a->from;
-                int source = from->number;
-                if (n <= source && FbvTestBit(from->dominators, n) && source > limit) {
-                    boundary = a->from;
-                    limit = boundary->number;
+        for (tagBLOCK *block = first; block != last; block = block->next) {
+            for (tagARC *arc = block->preds; arc; arc = arc->nextPred) {
+                if (!arc->counted) {
+                    int number = Read_number(block);
+                    tagBLOCK *from = arc->from;
+                    int source = from->number;
+                    if (block->number <= source && FbvTestBit((tagBV *)from->dominators, number) && source > limit) {
+                        boundary = arc->from;
+                        limit = boundary->number;
+                    }
                 }
             }
         }
         if (!boundary) {
-            boundary = end;
-            limit = end->number;
+            boundary = last;
+            limit = last->number;
         }
         exits = 0;
-        for (tagBLOCK *b = first; b != boundary; b = b->next) {
-            Tuple *last = b->last->prev;
-            if (last->kind == 0x11 && isConditional(last) && last->opcode != 0x54d) {
-                tagARC *taken, *other;
-                FgTakenNotTaken(b, &taken, &other);
+        for (tagBLOCK *block = first; block != boundary; block = block->next) {
+            if (IsTwoWay(block->last->prev)) {
+                tagARC *taken, *notTaken;
+                FgTakenNotTaken(block, &taken, &notTaken);
                 if (taken->to->number > limit)
-                    ++exits;
+                    exits++;
             }
         }
-        Tuple *last = boundary->last->prev;
-        if (last->kind == 0x11 && isConditional(last) && last->opcode != 0x54d && last->probe->notTaken)
-            ++exits;
-        remaining = exits ? scale : 0;
+        Tuple *branch = boundary->last->prev;
+        if (IsTwoWay(branch) && branch->probe->notTaken)
+            exits++;
+        if (!exits)
+            remaining = 0;
+        else
+            remaining = entered;
+        known = 0;
     }
-
-    for (tagBLOCK *b = first; b; b = b->next) {
-        if (end || b != first) {
-            int back = 0;
+    for (tagBLOCK *block = first; known || block; block = block->next) {
+        if (known) {
+            known = 0;
+        } else {
             count = 0;
-            for (tagARC *a = b->pred; a; a = a->nextPred) {
-                if (a->counted)
-                    count += a->count;
-                else if (a->from->flags & 1) {
-                    ++back;
-                    a->count = PogoFgBackArcCount(a);
+            int back = 0;
+            for (tagARC *arc = block->preds; arc; arc = arc->nextPred) {
+                if (arc->counted) {
+                    count += arc->count;
+                } else if (arc->from->flags & 1) {
+                    back++;
+                    arc->count = PogoFgBackArcCount(arc);
                 }
             }
             if (back) {
-                Tuple *marker = b->first->next;
-                __int64 extra = 0;
-                if (*marker->factor > 100000000) {
-                    extra = scaled(*marker->factor, count) - count;
-                    if (extra < 0)
-                        tls_10774 = 1;
+                Tuple *head = block->first->next;
+                __int64 *trips = (__int64 *)head->field_38;
+                __int64 more;
+                if (*trips <= 100000000) {
+                    more = 0;
+                } else {
+                    more = Share(*trips, count) - count;
+                    if (more < 0)
+                        State()->inconsistent = 1;
                 }
-                count += extra;
-                marker->factor = 0;
+                count += more;
+                head->field_38 = 0;
             }
         }
-        b->count = count;
-        b->counted = 1;
-        for (Tuple *t = b->first; t != b->last; t = t->next) {
-            if ((t->flags & 1) && t->probe && t->probe->kind == 0x12) {
+        block->count = count;
+        block->counted = 1;
+        Tuple *t = block->first;
+        while ((t = t->next) != block->last) {
+            if (t->flags & TUPLE_IS_INSTR) {
                 tagPROBEINFO *probe = t->probe;
-                probe->notTaken = scaled(probe->probability, count);
-                count -= probe->notTaken;
+                if (probe && probe->kind == PROBE_INTRINSIC) {
+                    __int64 calls = Share(probe->defaultCount, count);
+                    count -= calls;
+                    probe->notTaken = calls;
+                }
             }
         }
-
-        Tuple *last = b->last->prev;
-        if (last->opcode == 0x54d) {
-            tagARC *taken, *other;
-            if (b->succ && !b->succ->next)
-                other = b->succ;
-            else {
-                FgTakenNotTaken(b, &taken, &other);
+        Tuple *branch = block->last->prev;
+        if (Read_opcode(branch) == OP_JUMP_IF) {
+            tagARC *taken, *notTaken;
+            if (block->succs && !block->succs->nextSucc) {
+                notTaken = block->succs;
+            } else {
+                FgTakenNotTaken(block, &taken, &notTaken);
                 taken->count = count;
                 taken->counted = 1;
             }
-            other->count = 0;
-            other->counted = 1;
-        } else if (last->kind == 0x11 && isConditional(last)) {
-            tagPROBEINFO *probe = last->probe;
-            tagARC *taken, *other;
-            FgTakenNotTaken(b, &taken, &other);
+            notTaken->count = 0;
+            notTaken->counted = 1;
+        } else if (IsConditional(branch)) {
+            tagPROBEINFO *probe = branch->probe;
+            tagARC *taken, *notTaken;
+            FgTakenNotTaken(block, &taken, &notTaken);
             if (taken->to->number > limit) {
                 if (--exits == 0) {
                     taken->count = remaining;
                     taken->counted = 1;
                 }
-            } else if (other->to->number > limit && probe->notTaken) {
+            } else if (notTaken->to->number > limit && probe->notTaken) {
                 exits = 0;
                 taken->count = count - remaining;
                 taken->counted = 1;
             }
-            __int64 value;
-            if (taken->counted)
-                value = taken->count;
-            else {
-                __int64 weight = probe->taken;
-                __int64 sum = weight + probe->notTaken;
-                value = sum ? (__int64)((double)weight * 10.0 / (double)sum * (double)count / 10.0) : 0;
+            __int64 part;
+            if (taken->counted) {
+                part = taken->count;
+            } else {
+                __int64 times = probe->taken;
+                __int64 all = times + probe->notTaken;
+                if (all == 0)
+                    part = 0;
+                else
+                    part = (__int64)((double)times * 10.0 / (double)all * (double)count / 10.0);
             }
-            taken->count = value;
-            count -= value;
-            probe->taken = value;
-            other->count = count;
+            taken->count = part;
+            count -= part;
+            probe->taken = part;
+            notTaken->count = count;
             probe->notTaken = count;
-            other->counted = taken->counted = 1;
+            notTaken->counted = 1;
+            taken->counted = 1;
             if (taken->to->number > limit)
-                remaining -= value;
-            else if (other->to->number > limit)
+                remaining -= part;
+            else if (notTaken->to->number > limit)
                 remaining -= count;
-        } else if (last->kind == 0x13) {
-            Tuple *def = last->field_3c;
-            tagPROBEINFO *probe = last->probe;
+        } else if (branch->kind == KIND_SWITCH) {
+            Tuple *def = branch->condition;
+            tagPROBEINFO *probe = branch->probe;
             int live = 0;
             if (def && probe->defaultProbability)
                 live = 1;
-            for (SwitchCase *c = last->cases; c; c = c->next)
-                if (c->arc->count)
-                    ++live;
+            for (SwitchCase *c = branch->cases; c; c = c->next)
+                if (c->counts->probability)
+                    live++;
             __int64 left = count;
             if (def) {
-                tagARC *arc = findArc(b, def->block);
-                __int64 value = scaled(probe->defaultProbability, count);
-                left -= value;
+                tagARC *arc = FindArc(block, def->block);
+                __int64 part = Share(probe->defaultProbability, count);
+                left -= part;
                 if (probe->defaultProbability)
-                    --live;
-                arc->count = value;
+                    live--;
+                arc->count = part;
                 arc->counted = 1;
             }
-            for (SwitchCase *c = last->cases; c; c = c->next) {
-                tagARC *old = c->arc;
+            for (SwitchCase *c = branch->cases; c; c = c->next) {
+                CaseCounts *counts = c->counts;
                 tagBLOCK *to = c->label->block;
-                tagARC *arc = findArc(b, to);
+                tagARC *arc = FindArc(block, to);
                 while (arc->counted || arc->to != to)
-                    arc = arc->next;
-                __int64 value = 0;
-                if (old->count) {
-                    value = live == 1 ? left : scaled(old->count, count);
-                    left -= value;
-                    --live;
+                    arc = arc->nextSucc;
+                __int64 part;
+                if (counts->probability) {
+                    if (live == 1)
+                        part = left;
+                    else
+                        part = Share(counts->probability, count);
+                    left -= part;
+                    live--;
+                } else {
+                    part = 0;
                 }
-                arc->count = value;
+                arc->count = part;
                 arc->counted = 1;
             }
-        } else if (b->succ) {
-            b->succ->count = count;
-            b->succ->counted = 1;
+        } else {
+            tagARC *arc = block->succs;
+            if (arc) {
+                arc->count = count;
+                arc->counted = 1;
+            }
         }
-        if (b == end)
+        if (block == last)
             break;
     }
 }
