@@ -178,23 +178,6 @@ void MSILAddRVA(unsigned long rva, int token)
         g_103fa178 = elem;
 }
 
-// @ 0x101ff400 exact
-Tuple *MSILLoweredSwitch(Tuple *targets, Tuple *where, tagFUNC *func, unsigned offset, tagLABELOFFSETLIST *labels)
-{
-    int count = 0;
-    for (Tuple *t = targets; t; t = t->next)
-        ++count;
-    Tuple *result = Tuple::MakeUnaryNoDst(0x66e, g_103fa180, Tuple::MakeIntConst(g_103fa184, count),
-                                          Tuple::InsertBefore, where);
-    for (; count > 0; --count) {
-        Tuple *target = targets;
-        targets = targets->next;
-        Tuple *branch = MSILLoweredBranch(0x66f, target, where, offset, labels);
-        Tuple::AppendSrc(branch, Tuple::MakeIntConst(g_103fa184, count));
-    }
-    return result;
-}
-
 // @ 0x102008e0 forced conv ?MakeReturn@Tuple@@SIPAV1@KVTupleType@@PAV1@1P6IX11@Z1@Z dead=2; conv ?p2type@@YI?AVTupleType@@IKGG@Z dead=3,4
 Tuple *MSILReturn(Tuple *value, Tuple *where, tagFUNC *func)
 {

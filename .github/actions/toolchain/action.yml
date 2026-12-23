@@ -1,14 +1,55 @@
-name: Toolchain
-description: Wine, the Visual C++ 2012 compiler and c2.dll, all from their publishers' own servers, hash-checked
+# Wine, the Visual C++ 2012 compiler and c2.dll, all from their publishers' own servers, hash-checked
+# Every piece comes from a cache the toolchain workflow on main fills (pull_request_target runs may read caches but
+# not write them); nothing is downloaded when the caches are warm.
 runs:
   using: composite
   steps:
-    - name: Install wine, msitools and a virtual display
+    # The installed wine, msitools and xvfb, as one archive of the packages' files (tools/ci/wine_root.sh).
+    # Unpacking it takes seconds where apt took about 50 and timed out sometimes (15m).
+    - name: Restore the installed wine
+      id: wineroot
+      uses: actions/cache/restore@v4
+      with:
+        path: ~/wine-root
+        key: wine-root-noble-v1
+
+    - name: Unpack the installed wine
+      id: unpack
+      if: steps.wineroot.outputs.cache-hit == 'true'
+      shell: bash
+      run: sh tools/ci/wine_root.sh restore ~/wine-root && echo "ok=true" >> "$GITHUB_OUTPUT" || true
+
+    # Without the archive: the cached .deb files save the ~300 MB of downloads (apt still unpacks and configures).
+    - name: Restore the cached wine packages
+      if: steps.unpack.outputs.ok != 'true'
+      uses: actions/cache/restore@v4
+      with:
+        path: ~/apt-archives
+        key: apt-noble-winehq-v1
+
+    - name: Install wine (WineHQ stable, 32-bit), msitools and a virtual display
+      if: steps.unpack.outputs.ok != 'true'
       shell: bash
       run: |
-        timeout 15m sh tools/ci/install_wine.sh
+        mkdir -p ~/apt-archives/partial
+        if timeout 15m sh tools/ci/install_wine.sh -o Dir::Cache::Archives="$HOME/apt-archives"; then
+          sudo chmod -R a+rX ~/apt-archives
+        elif [ -n "$(ls ~/apt-archives/*.deb 2>/dev/null)" ]; then
+          echo "the networked install failed; installing from the cached packages"
+          sh tools/ci/install_cached_debs.sh "$HOME/apt-archives"
+        else
+          exit 1
+        fi
         Xvfb :99 -screen 0 1024x768x16 >/dev/null 2>&1 &
         echo "DISPLAY=:99" >> "$GITHUB_ENV"
+
+    - name: Start a virtual display for wine
+      if: steps.unpack.outputs.ok == 'true'
+      shell: bash
+      run: |
+        Xvfb :99 -screen 0 1024x768x16 >/dev/null 2>&1 &
+        echo "DISPLAY=:99" >> "$GITHUB_ENV"
+
     # read only: the toolchain workflow on main fills this cache. setup.py checks every file's SHA-256 either way, and
     # downloads from Microsoft (about 100 MB) when the cache is empty.
     - name: Restore the unpacked toolchain
