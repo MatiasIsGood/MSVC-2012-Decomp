@@ -8,6 +8,7 @@ main/emitfunction.cpp  ?dop2_PreEncode@@YIXPAUtagFUNC@@@Z  10092050  0,13,15,1,2
 main/dop2_codegenupdate.cpp  ?dop2_CodegenUpdate@@YIXPAUtagFUNC@@@Z  10092120  0,2,3,4,6,7,8,11,13,15,16,19,22,24,26,28,5,20,21,17,18,25/1,9,10,12,14,23,27
 main/emitfunction.cpp  ?EmitFunction@@YIXPAUtagFUNC@@@Z  10093810  0,1,4,7,9,11,13,12,2,3,5,6,8,10
 main/pass_lifecycle.cpp  ?startproc@@YIXPAUtagSYMBOL@@@Z  100938d0  0,2,4,5,1,3
+main/worker_main.cpp  ?WorkerThreadMain@@YIXPAUThread@ThreadPool@@@Z  10093d80  0,1,3,6,8,9,10,12,14,15,11,2,19,17,18,7/4,5,13,16
 main/readfunction.cpp  ?ReadFunction@@YIPAUtagFUNC@@PAUtagSYMBOL@@@Z  10094830  0,3,5,10,12,13,14,22,23,24,25,15,16,17,18,19,20,21,1,2,11/4,6,7,8,9; conv ?MarkCalleesBottomupSafe@MTDependencyGraph@@QAEXPAUtagSYMBOL@@@Z dead=0; prio _lowered$1 first
 main/agentq10_buynode0.cpp  ?_Buynode0@?$_Tree_buy@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@@@std@@QAEPAU?$_Tree_node@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@PAX@2@XZ  100960a0  frame align pad
 main/library_tree.cpp  ??F?$_Tree_unchecked_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@std@@@std@@U_Iterator_base0@2@@std@@QAEAAV01@XZ  10097c50  0,2,3,4,5,6,12,8,9,7,10,11,1
@@ -21,8 +22,10 @@ main/agentq03_tree_buyheadnode.cpp  ?_Buyheadnode@?$_Tree_alloc@$0A@U?$_Tree_bas
 main/startup.cpp  ?BuildInitialWorklist@@YIHXZ  100f2ce0  0,4,1,3,2,5
 main/finalize.cpp  ?FinalizeWorkerThreadCount@@YIXXZ  100f2d20  0,1,4,5,6,8,9,2,3,7
 main/subq_100f32e0.cpp  ?erase@?$_Tree@V?$_Tmap_traits@PAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@U?$less@PAUtagSYMBOL@@@3@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@@$0A@@std@@@std@@QAE?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@std@@@std@@@2@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@std@@@std@@@2@0@Z  100f32e0  0,1,2,6/4,3,5
+main/init_end.cpp  ?MainEnd@@YIXXZ  100f3580  0,1,2,4,5,9,13,6,8,3,7/10,11,12; reg _mod$1 eax; ftail L9#1 off
 main/cont.cpp  ?MainCont@@YIXXZ  100f8600  0,4/1,2,3
 main/context_entry.cpp  ?context_main@@YIHHPAPAG@Z  100f8d30  frame align on
+main/init_end.cpp  ?MainInit@@YIXHPAPAG@Z  100f8d70  0,1,2,4,5,6,7,11,3/8,9,10; frame align pad; copyprop L26#5 off; copyprop L26#13 off
 main/startup.cpp  ?InitializeMainThread@@YIXXZ  100f9a20  frame align pad
 main/mainfinal.cpp  ?MainFinal@@YIXXZ  100f9a50  0,1,3,7,2/4,5,6
 main/startup.cpp  ?create_locks@@YIXXZ  100faac0  frame align pad
