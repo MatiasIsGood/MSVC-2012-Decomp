@@ -9,7 +9,10 @@ struct tagBLOCK;
 struct tagFUNC;
 struct tagLOOP;
 struct tagGOPTLIST;
-struct tagSBVNEXTPOS { int field_0; };
+struct tagSBVNEXTPOS {           // an iterator over the bits of a sparse bit vector
+    void *node;
+    unsigned bits[2];
+};
 struct IVCombineData;
 
 #pragma pack(push, 1)
@@ -126,7 +129,7 @@ extern __declspec(thread) void *tls_e2a8;
 
 // Callees. Signatures are the minimum needed to compile the call sites.
 void HshRemoveInductionVariables();
-tagSYM *SymKeyToSym(unsigned);
+tagSYM *SymKeyToSym(unsigned long);
 unsigned long SbvNextEx(tagBV *, tagSBVNEXTPOS *);
 void SbvFreeList(tagBV *);
 void GoptListTerm();

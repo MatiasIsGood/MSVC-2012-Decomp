@@ -4,7 +4,6 @@
 100e8380  open  layout: the original has a profile-split switch on the tuple kind and a 64-bit bounds check in the kind-7 case; the build's block placement and registers differ.
 10102030  open  layout: the original moves a 145-byte cold block away and uses a different register allocation and frame.
 1010e380  open  85% schedule: TLS loads are reversed and the two list insertions and sparse scans use different registers
-1010ff40  open  73% regalloc: the bucket register, the mask-half register pairing and the loop block structure differ from the original; additionally the original emits `add eax, 8` because its tls_8 sits at TLS-block offset +8, which an isolated per-file compilation cannot reproduce (tls_8 lands at offset 0 and constant offsets fold), so byte-exact/layout is out of reach from source alone.
 1010ffa0  open  regalloc: the original computes the key in edx, the node in ecx and the mask words in esi/eax; the build keeps the symbol in edi and rotates the loop.
 10111530  open  regalloc: the original keeps the kind mask in edx, the sym in edx and the sparse-bit-vector node in ecx, with no ebx save; this build needs a seventh live value and spills tls_index into ebx
 10157b50  open  layout: the original moves the type-tag fixup and the existing-count scan into a cold piece; the build keeps them in line with a different loop rotation
@@ -18,7 +17,6 @@
 1015a9c0  open  layout: the original moves the rare FindUse/region-constant path into a cold piece; the build keeps it in line with a different loop rotation
 1015ab80  open  91% regalloc: the loop over the definitions and the loop body keep other values in registers and frame 0x3c for 0x38; FindSrcSym result is spilled because edx is not known to survive the call; cold blocks are not moved
 1015b9e0  open  regalloc: the build keeps the candidate in esi and the increment in ebx with a different spill order; the original reloads the loop and function pointers from the frame between calls
-1015bed0  open  schedule: same calls and bit vectors; the compiled build rotates the two SbvNextEx loops differently and orders the trailing Free/CalcTerm/ScratchTerm blocks unlike the original
 1015c0a0  open  regalloc: the original keeps the loop's symbol set in ecx and the bit position in a stack local; this build keeps the block in esi and hoists the null test and bit-vector walk into different registers
 1015d8c0  open  layout: the original has a cold DPLoopHasBarriers branch and a jmp into the middle of the cleaned-up path; the build orders the 27 phase calls differently
 1015e210  open  layout: the original has a late test on the base type of the bound and moves the region-constant path into a cold block; the build folds both into the main line

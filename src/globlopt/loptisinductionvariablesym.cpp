@@ -1,40 +1,47 @@
 // Test whether a symbol has an induction-variable bit in the loop table.
-// @ 0x1010ff40 open 73% regalloc: the bucket register, the mask-half register pairing and the loop block structure differ from the original; additionally the original emits `add eax, 8` because its tls_8 sits at TLS-block offset +8, which an isolated per-file compilation cannot reproduce (tls_8 lands at offset 0 and constant offsets fold), so byte-exact/layout is out of reach from source alone.
 #include "globopt.h"
 
-struct InductNode {
+// One 64-bit word of a sparse bit vector; the list is sorted by key.
+#pragma pack(push, 4)
+struct SbvNode {
     unsigned key;                               // +0
-    unsigned low;                               // +4
-    unsigned high;                              // +8
-    InductNode *next;                           // +0xc
+    unsigned __int64 bits;                      // +4
+    SbvNode *next;                              // +0xc
 };
+#pragma pack(pop)
 
-struct InductTable {
-    InductNode *head;                           // +0
+struct SparseBitVector {
+    SbvNode *head;                              // +0
 };
 
 struct InnerState {
-    char pad_0[0xdd84];
-    InductTable *table;                         // +0xdd84
+    char field_0[0xdd84];
+    SparseBitVector *inductionVariables;        // +0xdd84
 };
-extern __declspec(thread) InnerState tls_8;
+extern __declspec(thread) char tls_8[];
 
-extern const unsigned __int64 BIT_masks[];        // low 32 bits of each mask, 8-byte stride
-extern const unsigned __int64 g_100013b4[];       // high 32 bits of each mask, 8-byte stride
+extern const unsigned __int64 BIT_masks[];
 
+static __forceinline SbvNode *FindWord(SparseBitVector *vector, unsigned key)
+{
+    for (SbvNode *node = vector->head; node; node = node->next) {
+        if (node->key >= key) {
+            if (node->key == key)
+                return node;
+            return 0;
+        }
+    }
+    return 0;
+}
+
+// @ 0x1010ff40 forced 0,3,4,1,2,5,6,8,9,10,11,12,7
 unsigned char __fastcall LoptIsInductionVariableSym(tagSYM *sym)
 {
-    unsigned idx = sym->field_20;
-    InnerState *state = &tls_8;
-    InductNode *node = state->table->head;
-    unsigned bucket = idx & 0xffffffc0u;
-    while (node && node->key < bucket)
-        node = node->next;
-    if (!node || node->key != bucket)
-        return 0;
-    unsigned mask_low = (unsigned)BIT_masks[idx & 63u];
-    unsigned mask_high = (unsigned)g_100013b4[idx & 63u];
-    if ((mask_low & node->low) | (mask_high & node->high))
+    unsigned bit = sym->field_20;
+    InnerState *state = (InnerState *)tls_8;
+    __assume(state != 0);                       // keeps the address of the state in a register of its own
+    SbvNode *node = FindWord(state->inductionVariables, bit & ~63u);
+    if (node && (BIT_masks[bit & 63] & node->bits))
         return 1;
     return 0;
 }

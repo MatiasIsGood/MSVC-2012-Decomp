@@ -1,21 +1,19 @@
 // Formatted debug print with a stack buffer.
 // build: /GS
 #include <stdarg.h>
+#include <string.h>
+#pragma intrinsic(wcslen)
 
 extern "C" __declspec(dllimport) int __cdecl _vsnwprintf_s(unsigned short *, unsigned int, unsigned int, unsigned short const *, ...);
-extern "C" char *__fastcall getmem(unsigned, unsigned);
-int __fastcall dbprint_help(unsigned short const *);
+char *__fastcall getmem(unsigned, unsigned);
+int sub_101c06d0(unsigned short const *); // dbprint_help: its public name says cdecl, the code passes the text in ecx
 
-// @ 0x101c0710 open 91% schedule: the original keeps the security cookie at [ebp-8] and the size constant at 0x412
-int __cdecl sub_101c0710(unsigned short *fmt, ...)
+// @ 0x101c0710 forced frame align pad
+int __cdecl dbprintw(unsigned short *const fmt, ...)
 {
-    unsigned short buf[0x803];
-    unsigned short *p = fmt;
+    unsigned short buf[0x800];
     unsigned short *out = buf;
-    unsigned short *first = p + 1;
-    while (*p++)
-        ;
-    unsigned int need = (unsigned int)((p - first) * 2 + 0x412);
+    unsigned int need = wcslen((const wchar_t *)fmt) * 2 + 0x412;
     if (need > 0x800)
         out = (unsigned short *)getmem(8, need);
     va_list args;
@@ -23,5 +21,5 @@ int __cdecl sub_101c0710(unsigned short *fmt, ...)
     int n = _vsnwprintf_s(out, need, -1, fmt, args);
     (void)n;
     va_end(args);
-    return dbprint_help(out);
+    return sub_101c06d0(out);
 }

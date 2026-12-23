@@ -2,8 +2,6 @@
 #include "tuple.h"
 
 extern const unsigned long RegAttrib[];            // ?RegAttrib@@3QBKB
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
 
 struct SrcInfo {
     char pad_0[8];
@@ -26,20 +24,28 @@ extern __declspec(thread) DUHead tls_8;
 
 struct tagTUPLIST;
 
-// @ 0x101a7fd0 open 84% schedule: layout 0,2,3,4,5,6,7,8,1 shares shl esi,cl across the masks and reverses the dec address; copyprop L8#2 off splits the shifts but adds a save of ebx
+static __forceinline int RegMaskOf(unsigned char kind)
+{
+    int mask = (1 << kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+static __forceinline int MemMaskOf(unsigned char kind)
+{
+    int mask = (1 << kind) & 0x60;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x101a7fd0 forced 0,2,3,4,5,6,7,8,1; cse L7#1 off; cse L3#1 off; cse L3#2 off
 void __fastcall LgoMarkTreeRecurseSrc(Tuple *a, Tuple *b, tagTUPLIST **list)
 {
     unsigned char kind = b->kind;
-    unsigned one = 1;
-    unsigned mask = (one << kind) & 6;
-    __assume(mask <= 6); // Keep the and instructions rather than byte tests.
-    if (!mask) {
-        _ReadWriteBarrier(); // Keep the two kind tests separate.
-        mask = (one << kind) & 0x60;
-        __assume(mask <= 0x60);
-        if (!mask)
-            return;
-    }
+    if (!RegMaskOf(kind) && !MemMaskOf(kind))
+        return;
     if (kind == 1) {
         SrcInfo *info = (SrcInfo *)b->reg;
         if (info && info->byte8 == kind && (RegAttrib[info->reg] & 4))
@@ -49,6 +55,7 @@ void __fastcall LgoMarkTreeRecurseSrc(Tuple *a, Tuple *b, tagTUPLIST **list)
     if (idx) {
         DUHead *state = &tls_8;
         __assume(state != 0);
-        --state->entries[idx].count;
+        DUEntry *entries = state->entries; // a local of its own: it decides base and index of the address
+        --entries[idx].count;
     }
 }

@@ -2,4 +2,3 @@
 100c45f0  open  80% layout: whole body; original hoists tls_115bc - tls_115c0 and t->sym before the tls_115c4 check and places the size==6 branch in cold
 10250920  open  other: the opcode-range decision tree and the Opcode_dope/g_10009fdc flag tests have not been reconstructed byte-exactly
 10250aa0  open  other: the prefix-bit packing decision tree has not been reconstructed byte-exactly
-10250fc0  open  other: the Fixup call sequence and the value() difference computation have not been reconstructed byte-exactly

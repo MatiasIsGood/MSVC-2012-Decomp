@@ -68,9 +68,3 @@ void VectorizerDiagnosticManager::enqueueDiagnosticHeader(tagLOOP *loop, int cod
     enqueueDiagnosticHeader(t, code);
 }
 
-// @ 0x101eb8f0 open
-// other: needs the varargs helper and the /GS cookie frame; left open.
-void VectorizerDiagnosticManager::QueueDiagnostic(unsigned short *fmt, ...)
-{
-}
-

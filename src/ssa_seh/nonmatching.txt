@@ -1,8 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101e4d80  open  other: the handler search and BV collection are not byte-exact
-101e4ee0  open  other: complex region-dominance walk, not yet byte-exact
+101e4ee0  open  98% regalloc: the first zero goes through eax into ebx and [ebp-0xc], and the last test has jne/jmp for je
 101e4fc0  open  other: walks all blocks and removes uses from the PAS index
 101e5160  open  other: two nested loops over uses and defs, not byte-exact
-101e52d0  open  other: the original keeps edx across calls and uses a tail jmp for the assert
-101e5320  open  94% regalloc: the original saves ecx and ebx, keeps the region in edi
 101e53f0  open  other: recursive use collection with a BV visited-set, not byte-exact

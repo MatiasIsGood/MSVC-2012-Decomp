@@ -1,5 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101f9f20  open  -
+101f9f20  open  88%
 101f9fa0  open  type: the pointer-to-int conversion and the MakeIndir argument list are not fully reconstructed
 101fa100  open  regalloc: the binary-operator opcode selection uses a chain this build does not reproduce
 101fa2e0  open  other: the boxed-type constant and the runtime helper call are not fully reconstructed
@@ -15,7 +15,6 @@
 101fc860  open  other: the block-copy size expression is not fully reconstructed
 101fc9a0  open  other: 1182-byte MSILCreateGlobalVars; module/segment/init struct layouts unknown
 101fcec0  open  type: the debug-info record layout is not fully reconstructed
-101fd110  open  -
 101fd200  open  other: 626-byte MSILFixMkRefAny; CIL scope/symbol struct layout and rewrite helpers unknown
 101fd4c0  open  other: the array bounds-check and element-size expression are not fully reconstructed
 101fd840  open  other: the field-offset and metadata-token conversion are not fully reconstructed
@@ -23,8 +22,6 @@
 101fdc80  open  89% frame: alignment, assertion tails and section iterator spills differ
 101fe370  open  other: the RVA-map record layout and the global base pointer are not fully reconstructed
 101fe610  open  regalloc: the original keeps the sum in ecx, spills the target to [ebp+8] and uses ebx as the loop counter; this build keeps the target in edi and counts down in ecx
-101fe6c0  open  -
-101fe720  open  -
 101fe770  open  other: the element type and index conversion are not fully decoded
 101fe8f0  open  type: the field-symbol class test and GC-pointer flag are not fully reconstructed
 101fec70  open  other: the static-field symbol lookup is not fully reconstructed
@@ -33,8 +30,6 @@
 101ff8f0  open  other: the constructor/this conversion sequence for newobj is not fully reconstructed
 101ffbc0  open  89% frame: aligned frame, metadata output slots and list iterators differ
 10200760  open  other: the type test for TypedReference is not fully reconstructed
-10200850  open  -
-102008e0  open  -
 10200a00  open  other: the shift-count conversion and opcode choice are not fully decoded
 10200b40  open  other: the element type and index conversion are not fully decoded
 10200c80  open  type: the field-symbol class test and GC-pointer flag are not fully reconstructed
