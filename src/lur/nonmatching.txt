@@ -8,7 +8,7 @@
 1004ac50  open  other: needs the exact opcode/kind tables and the profiled block order
 1004ad50  open  other: needs the TLS hash layout and the profiled block order
 1004b070  open  other: the kind dispatch and the two invariant helpers are reproduced, but the rare-block layout and register choices differ
-1004b920  open  other: both the plain-instruction and intrinsic paths are reproduced; the argument setup differs
+1004b920  open  -
 100866b0  open  92% schedule: with layout:0,5,7,6,8/1,2,3,4 only the cleanup after the two memset calls differs: this build merges it into one `add esp, 0x18`, the original has `add esp, 0xc` after each
 10086940  open  other: the guard and the per-tuple rewrite call are reproduced, but the TLS test and block order differ
 100869c0  open  other: needs the exact unroll-amount interface and the profiled block order
@@ -39,7 +39,6 @@
 101728a0  open  other: the guard/peel helper-call sequence and its cold blocks are not reproduced
 10172e90  open  other: the copy chain, SSA list walks and frame shape are
 101730e0  open  89% other: profile-moved cold blocks plus idiv-by-64 (build emits shift strength reduction) and an early push edi; candidate scan and SduRemoveTree paths are complete
-101731a0  open  other: both secondary-IV chains are walked, but the prologue and block order differ
 10173250  open  layout: the build shares the two CopyUniqueList paths and reserves the wrong frame
 10173320  open  other: the tuple-construction sequence and its cold blocks
 101739c0  open  64%
@@ -50,13 +49,10 @@
 101a0170  open  layout: the out-parameter order and shared success epilogues differ
 101a0240  open  87% layout: the CountTuples statistics, complete-unroll call and divisor search are reproduced, but the profiled build swaps the first two count locals, pushes edi only after the count call, and moves the tls/a>=2 fallback to a cold area
 101a03b0  open  other: the block walk, the nested-loop recursion and the reuse-count scaling are present; the build's branch order differs
-101a2fa0  open  schedule: the prologue and the guard's stack slot differ from the original
 101a3c80  open  other: needs the exact flag/symbol layout and the large cold block order
 101a5120  open  layout: the build shares the profile-driven cold branches and reserves one dword less
-101a8610  open  other: the NoCodeGenPass guard and kind dispatch are reproduced; the cold block is inline here
 101aa560  open  layout: this function has cold blocks moved to the far area; the build keeps the flag in a register
 101ac190  open  frame: the build pushes ecx instead of reserving 0xc and shares the two leaf walks
-101adfd0  open  regalloc: the instructions match, but the original reserves 12 bytes of frame and keeps b in edi
 101b1860  open  other: the TLS tables are cleared and the expression parsed, but the exact stores differ
 101b18f0  open  92% regalloc: t in edi and layout 0,1,2,3,4,33,34,5/6 through 32 recover the hot switch; the cold shift seed stays in ebx and the byte test excludes esi
 101b1930  open  88% regalloc: original keeps the constant one in ebx across the calls; this build keeps it in edx and rematerialises it, with a frame and different instruction scheduling
