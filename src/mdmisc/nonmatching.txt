@@ -17,6 +17,7 @@
 1011d730  open  other: the cold libname call and the flags tests are ordered differently in the original
 10122c70  open  84%
 1013e8c0  open  schedule: the profile reorders the opcode dispatch and the two-level operand checks
+101414d0  open  81% layout: with the loop kept as written (`counts:entry=1000 bi@1.0=0:0:0 fill`, `speed:off`),
 101416a0  open  other: opcode range/jump-table decisions and TLS register test not reproduced
 10141850  open  64% schedule: the 64-bit range test and the reg-class checks use different branch shapes
 1018f410  open  layout: the rare opcode windows were moved to a cold block by the profile
