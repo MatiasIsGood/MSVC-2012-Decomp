@@ -54,6 +54,7 @@
 10236d50  open  other: needs the ID3D10Blob reflection calls and string globals
 10237300  open  other: needs the thread-local symbol flags and their exact offsets
 10237ac0  open  92% frame: original aligns esp and spills the opcode above the saved registers
+10238430  open  93%
 102385e0  open  95% schedule: the _Node_back vptr store is ordered after the field stores (original: first)
 102389c0  open  100% other: redundant movzx eax,al after and al,1 before push eax
 10238fd0  open  94%
@@ -65,6 +66,7 @@
 1023ad80  open  98% other: erase's dead _Off argument is materialized as push 0 instead of a dead register, and the folded _Xran call is placed in a cold block with an inverted branch
 1023b330  open  97%
 1023b860  open  81% regalloc: c2 caches the __imp_?gptr address in ebx, the original keeps _Meta there (same wall as subq_1023b900)
+1023b900  open  89% regalloc: with the streambuf members dllimport c2 keeps
 1023b9b0  open  94%
 1023bb70  open  95%
 1023c3d0  open  85%
