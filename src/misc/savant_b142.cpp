@@ -124,57 +124,6 @@ protected:
     friend void __fastcall dop2_CodegenUpdate(tagFUNC *);
 };
 
-// @ 0x10092120 forced 0,2,3,4,6,7,8,11,13,15,16,19,22,24,26,28,5,20,21,17,18,25/1,9,10,12,14,23,27
-void __fastcall dop2_CodegenUpdate(tagFUNC *func)
-{
-    if (AbortInProgress)
-        ExitPass(0x80);
-    tls_dcbc = 0;
-    if (!UseNewColor.value || tls_f6d8) {
-        RegSimpleAssignBody(func);
-    } else if (!tls_dcf4 || FWvmSafe.value) {
-        if (!UseLinScan.value || tls_1073c == 1)
-            NColor(func);
-        else
-            LinScanRegAlloc(func);
-    }
-    tls_dcbc = 0;
-    if (AbortInProgress)
-        ExitPass(0x80);
-    tls_dcbc = 0;
-    StkSetStackAlignment(func);
-    if (!(func->flags_5c & 1) || (func->symbol->flags & 0x400)) {
-        func->flags_5c &= 0xfe;
-        func->field_4c = 0x10;
-    }
-    MdmSetFramePointerRegs(func);
-    tls_dcbc = 0;
-    if (func->flags_e4 & 0xa00000) {
-        if (!(func->flags_e4 & 0x80000))
-            RgnMdInitializeUWHelper(func);
-    }
-    if (tls_dcf4 && !FWvmSafe.value)
-        MdmInitParamShadowUsage(func);
-    if (AbortInProgress)
-        ExitPass(0x80);
-    tls_dcbc = 0;
-    StackPack stack;
-    stack.elements = 0;
-    stack.field_24 = 0;
-    stack.StkStackAlloc(func);
-    tls_dcbc = 0;
-    if (AbortInProgress)
-        ExitPass(0x80);
-    tls_dcbc = 0;
-    MdmCalculateFrameInfo(func);
-    tls_dcbc = 0;
-    if (AbortInProgress)
-        ExitPass(0x80);
-    tls_dcbc = 0;
-    MdmInsertEntryExit(func);
-    tls_dcbc = 0;
-}
-
 
 // The synchronous EH cleanup: takes a tuple out of the cleanup list and unlinks its list entry.
 // @ 0x10098b90 open 89% regalloc: prev is zeroed with mov instead of and, t is kept in esi instead of a stack slot, and the loop is rotated
