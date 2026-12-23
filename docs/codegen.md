@@ -39,6 +39,15 @@ shows it.
 
 * `push ecx` where an argument belongs (nothing was computed for it): the whole-program link knows that the callee does
   not read it. Needs `// build: ltcg` and the callee in the same file.
+  Without either, `--force conv:CALLEE=dead=N` drops the argument in a plain build (`SsaOptKillWithRegSet`, 0x101e5ff0;
+  `LurInvariantSrc`, 0x1004b070; `LurStrengthReductionNewInstr`, 0x1004b920). The offsets of thread-local variables stay
+  right that way. The count starts at 0, and a hidden pointer for a returned struct is argument 0
+  (`WvmAttachTypeSigSym`, 0x101f62c0: `p2type`). The same line removes a `sub esp, N` that stands where the last
+  arguments would be pushed (`CgiStos`, 0x1024f130; `CgiMwait`, 0x1024da40).
+* A call as an argument of another call (`MakeUnary(..., MakeIntConst(...), InsertBefore, t)`) is made after the later
+  arguments are pushed (`PogoMdLowerMultiProbe`, 0x1021e000; `PogoMdPassProbeCookie`, 0x1021e4a0). With the inner result
+  in a named local they are pushed after the inner call (`PogoMdInlinePathProbeThunk`, 0x1021ddc0;
+  `PogoMdLowerPathProbe`, 0x1021e050).
 * With `ltcg /Ob1 /EHs-c-`, defining `_Tree_alloc`'s constructor inside the class inlined it into
   `WorkQueue::WorkQueue` (`0x100f2eb0`, 39 bytes). Moving the same definition outside the class, still in
   the same file, kept the call and gave the original 27 bytes, including `push ecx` for the unused allocator.
@@ -157,6 +166,15 @@ shows it.
   into a register once and compared twice from there (`MscDestructorForSym`, 0x10193300). `PogoInlineBadRmdrBlock`
   (0x1020f770) and `Tuple::FindAnAdjacentLabel` (0x101e7490) are exact with this shape.
 
+* A list search whose result is tested for null once more after a hit, but not at the end of the list: an inline helper
+  that returns the node from inside its loop (`while (p) { if (...) return p; p = p->prev; } return p;`), with the
+  caller testing the result. `LoFinalCleanupFunclet` (0x10193c70), `GoptIsSymAvail` (0x10156d20),
+  `LoptIsInductionVariableSym` (0x1010ff40).
+* `lea r, [p+2]`, a loop that loads a word and adds 2, then `sub` and `sar 1`: `wcslen` with `#pragma intrinsic(wcslen)`,
+  not a loop in the source (`dbprintw`, 0x101c0710; `dboutputToBuffer`, 0x101c04d0).
+* `push 8 / pop ecx / cdq / idiv ecx` for `x % 8`, where ours uses `and`: keep the 8 in a variable and force `copyprop`
+  off at its site (`LiIndent`, 0x101cea50; `LiSetColumn`, 0x101d0570).
+
 ## Names and types
 
 The check compares mangled names, so a callee declared with other types is a different function.
@@ -170,7 +188,8 @@ The check compares mangled names, so a callee declared with other types is a dif
   when declared inside `class Tuple`. The headers in `src/include/fleet/` each declare some of them; a file can also
   declare its own `class Tuple` with what it needs (`sched/atoms.cpp`). `Tuple::src` is at +0x30, `dst` at +0x34.
 * A `TupleType` passed by value that the original builds with `push ecx / mov eax, esp / mov [eax], esi` needs the
-  copy-constructing `TupleType` of `src/include/tuple.h` (`CreateRestrictUserVarDef`).
+  copy-constructing `TupleType` of `src/include/tuple.h` (`CreateRestrictUserVarDef`, `WvmMakeIndirLoadStore`,
+  `CapChangeSDSUtoSDMU`).
 * `Tuple::CmpLeafs` returns 0 when the leaves are equal: `if (!Tuple::CmpLeafs(a, b))`.
 
 ## Reading fields
@@ -205,6 +224,17 @@ The check compares mangled names, so a callee declared with other types is a dif
     field a function reads, one at a time, then together), it brought 200 closer, 122 of them by 2 points or more.
   - `volatile` gives the reads too, but in `LgoEvaluateZero`'s hot blocks the profile has put the `<= 0x7f` test before
     the `>= 0x70` one, which a compiler may not do with volatile reads.
+
+* A bit-field that the original shifts out and masks before the test (`shr eax, 7 / and eax, 1 / cmp`), where ours folds
+  it into one `test`: an inline accessor with the assertion **after** the read, `unsigned v = s->bit; __assume(s != 0);
+  return v;`. `CHECKED_READ` asserts before the read and does not do it. `WvmGetUnsupportedNativeFromMSIL` (0x101f7790),
+  `WvmAttachTypeSigSym` (0x101f62c0), `PogoInlinePruneArcsFromShape` (0x10211050, a comparison).
+* The store of a bit-field that the original does with the bit extracted first (`shr / and 1`, then the `xor` merge into a
+  copy of the old byte), where ours folds the mask into the merge: an inline setter with an assertion before the store,
+  `__assume(v <= 1); field = v;` or one on the pointer. `InvertCBranchCondCode` (0x10048330), `ReverseCBranch`
+  (0x101863a0), `RgnTranslateExcept` (0x101b4210), `RgnTranslateFilter` (0x101b4260).
+* `mov word ptr [x], imm16` can be two stores of a byte each: they are joined into one with an immediate, where one
+  16-bit store goes through a register (`WvmCastArgumentFromVoidPtr`, 0x101f6870; `WvmCastArgumentToVoidPtr`, 0x101f6900).
 
 ## The frame
 
