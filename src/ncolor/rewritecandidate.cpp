@@ -10,6 +10,7 @@ class TupleType {
 public:
     unsigned bits;
     __forceinline TupleType(const TupleType &other) : bits(other.bits) {}
+    static bool EquivType(const TupleType &, const TupleType &);
 };
 struct tagSYM;
 class Tuple {
@@ -123,6 +124,7 @@ struct ThreadBlock {
 };
 __declspec(thread) ThreadBlock tls_0;
 extern const unsigned g_103ea52c;
+extern const TupleType g_103e7368, g_103e736c, g_103e7370;
 
 Tuple *NColAttemptToSinkStore(Tuple *, unsigned, tagNCOLREGION *, tagNCOLLIFETIME *, Tuple *);
 Tuple *NColGetArcInsertPoint(tagNCOLLOAD *, tagFUNC *, tagBLOCK **, tagSYM *);
@@ -159,6 +161,13 @@ unsigned char SbvTestBit(tagBV *, unsigned long);
     if ((t)->line)                                                                                                     \
         tls_0.state.absoluteLine = (t)->line + func->lineBase;
 
+// A vector of at most 16 bytes.
+#define BASE_TYPE(type) (((type).bits >> 12) & 0x1f)
+#define IS_VECTOR_TYPE(type)                                                                                           \
+    (TupleType::EquivType(type, g_103e7370) || TupleType::EquivType(type, g_103e736c) ||                               \
+     TupleType::EquivType(type, g_103e7368) || (BASE_TYPE(type) == 12 && SIZE(type) <= 16) ||                          \
+     (BASE_TYPE(type) == 13 && SIZE(type) <= 16) || (BASE_TYPE(type) == 14 && SIZE(type) <= 16))
+
 // Two callees with bodies: the link sees that the first ignores its second argument and the other its first.
 __declspec(noinline) int MscIsTupCopy(Tuple *t, int)
 {
@@ -167,6 +176,10 @@ __declspec(noinline) int MscIsTupCopy(Tuple *t, int)
     case 0x15e: case 0x15f: case 0x326: case 0x327: case 0x32a:
     case 0x32b: case 0x344: case 0x345:
         return 1;
+    case 0x151: case 0x33c:
+        if (!IS_VECTOR_TYPE(t->src->type) || !IS_VECTOR_TYPE(t->dst->type))
+            return 0;
+        // fall through
     case 0x154: case 0x159: case 0x33e: case 0x342:
         return SIZE(t->type) < 16;
     default:
@@ -218,7 +231,7 @@ static __forceinline int IsSkipKind(Tuple *t)
     return mask;
 }
 
-// @ 0x10066600 open 94% regalloc: the loops over the definitions and the uses keep their instruction, position and register elsewhere, and the four parts that never ran stay in the main body
+// @ 0x10066600 open 95% regalloc: a constant 1 is held in a register in the loop over the definitions where the original compares with the number, and other registers follow from that
 void NColRewriteCandidate(tagNCOLLIFETIME *life, tagFUNC *func)
 {
     tagSYM *sym = life->sym;
@@ -252,7 +265,11 @@ void NColRewriteCandidate(tagNCOLLIFETIME *life, tagFUNC *func)
                 Tuple *copy = Tuple::ReplaceDstMemOpt(instr, leaf, Tuple::Copy(memory, DefaultPool));
                 if (part != sym) {
                     copy->type = part->type;
-                    if (memory->kind == 2)
+                    // The original has this kind, and the one in the loop over the uses, in a register for one compare.
+                    // A second use in a true hint gives that.
+                    unsigned char kind = memory->kind;
+                    __assume(kind == 2 || kind == 6);
+                    if (kind == 2)
                         copy->sym = SymMakeEquiv(memory->sym, part->type, part->size, part->offset);
                     else
                         copy->offset += part->offset;
@@ -273,10 +290,8 @@ void NColRewriteCandidate(tagNCOLLIFETIME *life, tagFUNC *func)
             Tuple *leaf;
             FIND_APPEAR(leaf, instr->dst)
             if (leaf) {
-                if (SIZE(reg->type) == 1)
-                    leaf->reg = reg;
-                else
-                    leaf->reg = RegGetSubReg(reg, SIZE(leaf->type) * 8, leaf->sym->offset * 8);
+                leaf->reg = SIZE(reg->type) == 1 ? reg
+                                                 : RegGetSubReg(reg, SIZE(leaf->type) * 8, leaf->sym->offset * 8);
             }
 
             if (TestBit(stores, position) && !NColDefIsAlreadyStored(instr, life, region, position)) {
@@ -316,24 +331,28 @@ void NColRewriteCandidate(tagNCOLLIFETIME *life, tagFUNC *func)
             Tuple *instr = tls_0.state.tuples[use->position];
             if (instr->flags & TUPLE_IS_INSTR) {
                 Tuple *leaf;
-                FIND_APPEAR(leaf, instr->src)
+                for (leaf = instr->src; leaf; leaf = leaf->next) {
+                    unsigned char kind = leaf->kind;
+                    __assume(kind < 32);
+                    if (kind == KIND_REG && !leaf->reg && leaf->sym->base == sym)
+                        break;
+                }
                 if (leaf) {
-                    if (SIZE(reg->type) == 1) {
-                        leaf->reg = reg;
-                        continue;
+                    tagSYM *part = reg;
+                    if (SIZE(reg->type) != 1) {
+                        // RegGetSubReg (0x10066c50), inlined here and called in the loop above.
+                        int size = SIZE(leaf->type) * 8;
+                        tagSYM *wanted = leaf->sym;
+                        tagSYM *whole = reg;
+                        if ((whole->type.bits == g_103ea52c ||
+                             ((whole->type.bits & 0x1f000) == 0xd000 && SIZE(whole->type) <= 16)) &&
+                            size <= 32)
+                            whole = &tls_0.state.registers[whole->index + 16];
+                        for (part = whole->base; size != part->size || wanted->offset * 8 != part->offset ||
+                                                 ((part->type.bits ^ whole->type.bits) & 0x1f000);
+                             part = part->next)
+                            ;
                     }
-                    // RegGetSubReg (0x10066c50), inlined here and called in the loop above.
-                    int size = SIZE(leaf->type) * 8;
-                    tagSYM *wanted = leaf->sym;
-                    tagSYM *whole = reg;
-                    if ((whole->type.bits == g_103ea52c ||
-                         ((whole->type.bits & 0x1f000) == 0xd000 && SIZE(whole->type) <= 16)) &&
-                        size <= 32)
-                        whole = &tls_0.state.registers[whole->index + 16];
-                    tagSYM *part;
-                    for (part = whole->base; size != part->size || wanted->offset * 8 != part->offset ||
-                                             ((part->type.bits ^ whole->type.bits) & 0x1f000); part = part->next)
-                        ;
                     leaf->reg = part;
                 }
             }
