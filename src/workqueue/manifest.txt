@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+workqueue/subq_10095cc0.cpp  ??D?$_Deque_const_iterator@V?$_Deque_val@U?$_Deque_simple_types@I@std@@@std@@@std@@QBEABIXZ  10095cc0
 workqueue/queue.cpp  ?WakeConsumer@?$WorkQueueBase@PAUtagSYMBOL@@@@AAEXXZ  100f2ae0  ltcg /EHs-c- /Ob1
 workqueue/queue.cpp  ?Stop@?$WorkQueueBase@PAUtagSYMBOL@@@@QAEXXZ  100f2b40  ltcg /EHs-c- /Ob1
 workqueue/queue.cpp  ?AlertableWaitForSingleObject@@YIKPAXK@Z  100f2ba0  ltcg /EHs-c- /Ob1

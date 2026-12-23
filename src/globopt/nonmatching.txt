@@ -9,7 +9,10 @@
 1009b790  open  other: the build keeps the bit-vector base in a stack slot and tail-merges the two free paths
 100a6240  open  other: the profiled build keeps `and eax,6` (this compiler emits `test al,6`), keeps ebx/edi live across the loop (this build spills fn to [ebp-4]) and does not tail-merge the three opcode branches
 100bd950  open  layout: the original has the side-effect and volatile arms in the cold area and keeps the summary in esi; this build keeps the arms inline and uses a frame slot
+100ced90  open  72% layout: the original's rare blocks are moved to a cold area (120 of 305 bytes) and its frame is 12 bytes; ours keeps the extra iterator path inline with an 8-byte frame
 100cee50  open  layout: the original moves the insertion of a fresh map entry to the cold area
+100cef40  open  94%
+100cf070  open  91% regalloc: _Lbound/_Buynode are inlined as in the original, but the key pointer is hoisted to ebx and constants use mov/lea instead of the push/pop pairs
 100cf160  open  other: the original hoists the two source/destination chains into one loop with the constant and hash calls shared; this build keeps the duplicated tails and spills the instruction to its frame slot
 1010c770  open  89% frame: 0x44 bytes against 0x4c, inLoop and isSingleDef kept in memory; the operand switches start with a test for < 2; profile block order
 1010d710  open  other: a 946-byte profile-driven function; the original keeps the list nodes in its TLS free pool and places the equivable/interference checks in a cold piece, and the rebuild of the use chain differs

@@ -1,6 +1,7 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 dbg/agentq11_tree_buy.cpp  ?_Buynode0@?$_Tree_buy@KV?$UTCPoolAllocator@$03K@@@std@@QAEPAU?$_Tree_node@KPAX@2@XZ  100f77a0  frame align pad
 dbg/agentq04_tree.cpp  ?_Buyheadnode@?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@V?$UTCPoolAllocator@$03U?$pair@PAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@@@@std@@@std@@QAEPAU?$_Tree_node@U?$pair@QAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@PAX@2@XZ  100f8a10  frame align pad
+dbg/subq_100f8a40.cpp  ??0?$_Tree_alloc@$0A@U?$_Tree_base_types@KV?$UTCPoolAllocator@$03K@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$03K@@@Z  100f8a40  frame align pad
 dbg/agentq04_tree.cpp  ?_Buyheadnode@?$_Tree_alloc@$0A@U?$_Tree_base_types@KV?$UTCPoolAllocator@$03K@@@std@@@std@@QAEPAU?$_Tree_node@KPAX@2@XZ  100f8a60  frame align pad
 dbg/id_scope.cpp  ??0IdScopeManager@@QAE@PAUtagMOD@@@Z  100f8af0  frame align pad
 dbg/agentq04_tree.cpp  ?_Buyheadnode@?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagMOD@@K@std@@V?$UTCPoolAllocator@$03U?$pair@PAUtagMOD@@K@std@@@@@std@@@std@@QAEPAU?$_Tree_node@U?$pair@QAUtagMOD@@K@std@@PAX@2@XZ  100f8b90  frame align pad
