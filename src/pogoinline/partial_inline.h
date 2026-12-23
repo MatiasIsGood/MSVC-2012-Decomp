@@ -206,7 +206,9 @@ struct PogoNodeData {
     unsigned short valueCounts;                         // 0x34  where they start in the record
     unsigned short values;                              // 0x36
     tagSYMBOL **symbols;                                // 0x38
-    char field_3c[0xc];
+    char field_3c[4];
+    int field_40;                                       // 0x40
+    int field_44;                                       // 0x44
     tagBV **substituted;                                // 0x48  per call site
     tagBV ***paramSubstituted;                          // 0x4c  per parameter and call site
     char field_50[8];
@@ -224,14 +226,23 @@ struct FoldedParam {
 // What a call site saves when it is inlined.
 struct CallSiteSavings {
     int size;                                           // 0x0
-    int params;                                         // 0x4
+    unsigned params;                                    // 0x4
     int field_8;
-    FoldedParam *param() { return (FoldedParam *)(this + 1) - 5; }
+    union {
+        FoldedParam param[1];                           // 0xc  read here by the benefit, over the fields below
+        struct {
+            int field_c[2];
+            unsigned field_14;                          // 0x14
+            unsigned field_18;
+            unsigned field_1c;
+            unsigned field_20;
+        };
+    };
 };
 struct tagCALLGRAPHCALLSITE {
     tagCALLGRAPHCALLSITE *next;                         // 0x0
-    struct SiteShape *shape;                            // 0x4
-    int id;                                             // 0x8
+    CallSiteSavings *savings;                           // 0x4
+    unsigned id;                                        // 0x8
     unsigned short number;                              // 0xc
 };
 struct tagCALLGRAPHEDGE {
@@ -248,7 +259,8 @@ struct tagCALLGRAPHNODE {
     tagCALLGRAPHEDGE *callees;                          // 0xc
     char field_10[0x8e];
     PogoNodeData *data;                                 // 0x9e
-    char field_a2[0x11];
+    char field_a2[0x10];
+    unsigned char field_b2;                             // 0xb2
     unsigned field_b3;                                  // 0xb3
     char field_b7[0x10];
     unsigned long id;                                   // 0xc7
