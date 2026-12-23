@@ -26,28 +26,3 @@ public:
 typedef Tuple *(__fastcall *StepFn)(Tuple *, Tuple *, Tuple *);
 int __fastcall ItfUseOrDefInRange(Tuple *, Tuple *, Tuple *, Tuple *);
 int __fastcall PpCanPropagateBackwardStep(Tuple *, StepFn);
-
-// @ 0x10185b60 open other: the walk over the backward propagation chain and the two rare blocks at 0x102cb6ad and 0x102cb718 are not reproduced exactly.
-int __fastcall PpCanPropagateBackward(Tuple *a, Tuple *b, Tuple *c, Tuple *d, StepFn step)
-{
-    if (c->field_2c == b->field_2c)
-        return !ItfUseOrDefInRange((Tuple *)step, b->prev, a, c);
-
-    if (ItfUseOrDefInRange((Tuple *)step, c->next, a, c))
-        return 0;
-    if (ItfUseOrDefInRange((Tuple *)step, b->prev, c, a))
-        return 0;
-
-    Tuple *blk = c->next;
-    if (blk && blk->next) {
-        Tuple *owner = blk->next;
-        owner->field_14 &= ~0x100000u;
-        for (Tuple *p = blk; p; p = p->next) {
-            if (p->field_14 & 0x100000u)
-                break;
-        }
-    }
-    if (!PpCanPropagateBackwardStep(a, step))
-        return 0;
-    return 1;
-}

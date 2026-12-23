@@ -47,8 +47,18 @@ namespace PpSsaFoldMemOpEqNS {
 
 bool IsLoad(Tuple *);
 
-// Only fold a single-use load of the store destination.
-// @ 0x10185a00 open frame: the build delays saving ebx and edi until after the operand checks and duplicates the false return; the isolated LTCG link also relocates tls_114cc
+// @ 0x10185b40 exact
+bool IsMemory(Tuple *operand)
+{
+    unsigned char kind = operand->kind;
+    return kind == 6 || kind == 2;
+}
+
+// @ 0x10185960 forced 0,1,3,4,2
+bool MatchPatternHelper(Tuple *, Tuple *store, Tuple *&load, Tuple *operand);
+
+// The helper is marked in matchpatternhelper.cpp; it is repeated here because the forced build of
+// MatchPattern1 below only comes out with its callee in the same file.
 bool MatchPatternHelper(Tuple *, Tuple *store, Tuple *&load, Tuple *operand)
 {
     unsigned char kind = operand->kind;
@@ -70,14 +80,6 @@ bool MatchPatternHelper(Tuple *, Tuple *store, Tuple *&load, Tuple *operand)
     return !Tuple::QuerySideEffectHelper(load, 1);
 }
 
-// @ 0x10185b40 exact
-bool IsMemory(Tuple *operand)
-{
-    unsigned char kind = operand->kind;
-    return kind == 6 || kind == 2;
-}
-
-// @ 0x10185960 forced 0,1,3,4,2
 bool MatchPattern1(Tuple *op, Tuple *store, Tuple *&result)
 {
     Tuple *first = op->src;
