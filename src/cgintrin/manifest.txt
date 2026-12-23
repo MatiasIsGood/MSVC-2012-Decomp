@@ -11,11 +11,14 @@ cgintrin/simple.cpp  ?CgiExpandXabort@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024a170
 cgintrin/simple.cpp  ?CgiExpandXend@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024a2e0
 cgintrin/misc.cpp  ?CgiExpandXtest@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024a350
 cgintrin/cgigetcsr.cpp  ?CgiGetCSR@@YIPAVTuple@@PAV1@@Z  1024a960
+cgintrin/operands.cpp  ?CgiINVPCID@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024aab0
+cgintrin/system.cpp  ?CgiInP@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024ac10
 cgintrin/pas.cpp  ?CgiIntrinProducesFlow@@YIHG@Z  1024b120
 cgintrin/cgiinvlpg.cpp  ?CgiInvlpg@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024b150
 cgintrin/cgilidtsidt.cpp  ?CgiLidtSidt@@YIPAVTuple@@PAV1@KPAPAV1@@Z  1024b430
 cgintrin/cgiloadprecolored.cpp  ?CgiLoadPrecolored@@YIPAVTuple@@KVTupleType@@PAV1@1@Z  1024b4e0
 cgintrin/ordering.cpp  ?CgiLockAdd@@YIPAVTuple@@KPAV1@PAPAV1@@Z  1024b580
+cgintrin/expand.cpp  ?CgiMemcmpReplaceMemcmpDst@@YIXPAVTuple@@0@Z  1024d5f0
 cgintrin/memcmpzero.cpp  ?CgiMemcmpReturnZero@@YIPAVTuple@@PAV1@@Z  1024d690  ltcg
 cgintrin/movs.cpp  ?CgiMovs@@YIPAVTuple@@VTupleType@@PAV1@PAPAV1@@Z  1024d7d0  ltcg
 cgintrin/rest.cpp  ?CgiMulH@@YIPAVTuple@@KPAV1@PAPAV1@@Z  1024d9b0
@@ -29,6 +32,7 @@ cgintrin/system.cpp  ?CgiSetCSR@@YIPAVTuple@@PAV1@HQAPAV1@@Z  1024eca0
 cgintrin/cgishiftleftdoubleprecision.cpp  ?CgiShiftLeftDoublePrecision@@YIPAVTuple@@PAV1@QAPAV1@@Z  1024ed60
 cgintrin/cgishiftrightdoubleprecision.cpp  ?CgiShiftRightDoublePrecision@@YIPAVTuple@@PAV1@QAPAV1@@Z  1024edf0
 cgintrin/misc.cpp  ?CgiSimpleIntrinsicMemoryBarrier@@YIPAVTuple@@PAV1@VTupleType@@K@Z  1024ee90
+cgintrin/operands.cpp  ?CgiUnaryInstr@@YIPAVTuple@@PAV1@PAPAV1@K@Z  1024f520
 cgintrin/cgivminstr.cpp  ?CgiVmInstr@@YIPAVTuple@@PAV1@KPAPAV1@@Z  1024f8c0
 cgintrin/vm.cpp  ?CgiVmInstrWithDst@@YIPAVTuple@@PAV1@K@Z  1024fb00
 cgintrin/vm.cpp  ?CgiVmInstrWithDstAndSrc@@YIPAVTuple@@PAV1@KPAPAV1@@Z  1024fb30

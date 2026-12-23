@@ -21,7 +21,7 @@ Tuple *CgiGenIndirectionResult(Tuple *address, TupleType type, Tuple *where, int
     return result;
 }
 
-// @ 0x1024f520 forced frame align pad
+// @ 0x1024f520 exact
 Tuple *CgiUnaryInstr(Tuple *instr, Tuple **args, unsigned long opcode)
 {
     Tuple *dst = instr->dst;
@@ -88,7 +88,7 @@ Tuple *CgiCRC32(Tuple *instr, Tuple **args)
     return Tuple::MakeBinary(0x2ce, data->type, dst, first, second, Tuple::InsertBefore, instr);
 }
 
-// @ 0x1024aab0 forced frame align pad
+// @ 0x1024aab0 exact
 Tuple *CgiINVPCID(Tuple *instr, Tuple **args)
 {
     Tuple *kind = args[0];

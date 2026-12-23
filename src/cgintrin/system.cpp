@@ -116,7 +116,7 @@ Tuple *CgiWriteEflags(Tuple *instr, Tuple **args)
     return t;
 }
 
-// @ 0x1024ac10 forced frame align pad
+// @ 0x1024ac10 exact
 Tuple *CgiInP(Tuple *instr, Tuple **args)
 {
     TupleType type = instr->type;

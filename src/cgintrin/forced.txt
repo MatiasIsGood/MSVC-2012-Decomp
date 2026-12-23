@@ -46,9 +46,7 @@ cgintrin/ordering.cpp  ?CgiFastStoreFence@@YIPAVTuple@@PAV1@@Z  1024a620  frame 
 cgintrin/other.cpp  ?CgiFixVPROTI@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024a6f0  frame align on
 cgintrin/operands.cpp  ?CgiGenIndirectionResult@@YIPAVTuple@@PAV1@VTupleType@@0H@Z  1024a8a0  frame align pad
 cgintrin/geteflags.cpp  ?CgiGetEflags@@YIPAVTuple@@PAV1@@Z  1024a9f0  reg _fn$1 ecx
-cgintrin/operands.cpp  ?CgiINVPCID@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024aab0  frame align pad
 cgintrin/system.cpp  ?CgiInOutString@@YIPAVTuple@@PAV1@PAPAV1@VTupleType@@K@Z  1024ab60  conv ?MakeMultiSrc@Tuple@@SIPAV1@KVTupleType@@PAV1@1111P6IX11@Z1@Z dead=5,6,7; frame align pad
-cgintrin/system.cpp  ?CgiInP@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024ac10  frame align pad
 cgintrin/gs_segment.cpp  ?CgiIncAddGS@@YIPAVTuple@@PAV1@00VTupleType@@@Z  1024ad20  frame align pad
 cgintrin/other.cpp  ?CgiInsertQuadImmediate@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024ae30  frame align on; prio k322 80
 cgintrin/system.cpp  ?CgiInvlpga@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024b1d0  frame align pad; reg _instr$1 ecx
@@ -56,7 +54,6 @@ cgintrin/cgilzpopcnt.cpp  ?CgiLZPopCnt@@YIPAVTuple@@KPAV1@PAPAV1@VTupleType@@@Z 
 cgintrin/expand.cpp  ?CgiLargeMbarg@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024b2f0  0,1,2,3,4,5,6,8,7,9,10; conv ?MakeMultiSrc@Tuple@@SIPAV1@KVTupleType@@PAV1@1111P6IX11@Z1@Z dead=5,6,7; frame align pad; reg _source$1 ecx; reg t345 eax
 cgintrin/simple.cpp  ?CgiMMIntrinFMA3Reorder@@YIXPAVTuple@@@Z  1024c3b0  frame align pad
 cgintrin/ordering.cpp  ?CgiMakeFence@@YIPAVTuple@@PAV1@@Z  1024c950  frame align pad; prio _instr$1 last; reg _src$1 ebx; reg _dst$1 edi
-cgintrin/expand.cpp  ?CgiMemcmpReplaceMemcmpDst@@YIXPAVTuple@@0@Z  1024d5f0  frame align pad
 cgintrin/system.cpp  ?CgiMonitor@@YIPAVTuple@@PAV1@QAPAV1@@Z  1024d720  conv ?MakeMultiSrc@Tuple@@SIPAV1@KVTupleType@@PAV1@1111P6IX11@Z1@Z dead=5,6,7; frame align pad
 cgintrin/expand.cpp  ?CgiMul@@YIPAVTuple@@KPAV1@PAPAV1@@Z  1024d870  conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3
 cgintrin/cgimwait.cpp  ?CgiMwait@@YIPAVTuple@@PAV1@QAPAV1@@Z  1024da40  conv ?MakeMultiSrc@Tuple@@SIPAV1@KVTupleType@@PAV1@1111P6IX11@Z1@Z dead=5,6,7
@@ -74,7 +71,6 @@ cgintrin/rest.cpp  ?CgiStos@@YIPAVTuple@@PAV1@VTupleType@@QAPAV1@@Z  1024f130  c
 cgintrin/transfer.cpp  ?CgiTransferDestinationPAS@@YIXPAVTuple@@0@Z  1024f1c0  frame align pad
 cgintrin/pas.cpp  ?CgiTransferPAS@@YIXPAVTuple@@0@Z  1024f220  frame align pad
 cgintrin/transfer.cpp  ?CgiTransferSourcePAS@@YIXPAVTuple@@0@Z  1024f240  frame align pad
-cgintrin/operands.cpp  ?CgiUnaryInstr@@YIPAVTuple@@PAV1@PAPAV1@K@Z  1024f520  frame align pad
 cgintrin/other.cpp  ?CgiVaArg@@YIPAVTuple@@PAV1@PAPAV1@@Z  1024f5e0  frame align on
 cgintrin/other.cpp  ?CgiVmInstrGenerateDst@@YIPAVTuple@@PAV1@0@Z  1024f950  conv ?MakePhysRegTmpReg@Tuple@@SIPAV1@KVTupleType@@@Z dead=0; reg t376 eax; reg t380 eax
 cgintrin/cgivminv.cpp  ?CgiVmInv@@YIPAVTuple@@PAV1@PAPAV1@K@Z  1024fb80  frame align pad

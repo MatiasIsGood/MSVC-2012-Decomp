@@ -173,7 +173,7 @@ Tuple *CgiAdjustThis(Tuple *instr)
 }
 
 // Gives the comparison another result, and the one instruction that reads the old result too.
-// @ 0x1024d5f0 forced frame align pad
+// @ 0x1024d5f0 exact
 void CgiMemcmpReplaceMemcmpDst(Tuple *compare, Tuple *result)
 {
     Tuple *old = compare->dst;
