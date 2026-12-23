@@ -17,4 +17,5 @@
 101be930  open  other: IdScopeManager::GetFuncSourceFileLine uses STL _Tree::find and string-iterator comparison; source not reconstructed
 101bea10  open  other: IdScopeManager::RecordExtraFile uses several STL map/vector template calls; source not reconstructed
 101becc0  open  regalloc: the original keeps the symbol in ebx and the name in the dead argument slot
+101bf040  open  100% regalloc: esi/edi saved late (shrinkwrap) and the empty allocator argument pushed as ebx where the original pushes ecx
 101bf140  open  other: wmdb_procstart is a large emitter with TLS state and a chain of nested bit tests; source not reconstructed

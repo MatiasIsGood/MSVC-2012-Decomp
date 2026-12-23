@@ -92,6 +92,7 @@ p2dpc/use.cpp  ?UseArray@DPCCodeEmitter@@KIHPAUtagSYM@@@Z  102372d0  prio _sym$1
 p2dpc/dword.cpp  ?UseDwordType@DPCCodeEmitter@@KIHVTupleType@@@Z  10237930  reg _low$1 ecx; reg _result$1 edx
 p2dpc/analyze.cpp  ?WalkMBAssignSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@0@Z  10237990  0,3,1,2,4,5; frame align on
 p2dpc/passes.cpp  ?WalkSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@PAVTuple@@HH@Z  102379c0  0,1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,14; frame align pad; reg t301 ecx; reg t297 eax; conv ?WalkMBAssignSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@0@Z dead=0
+p2dpc/subq_10237f40.cpp  ?_Add_equiv@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEXPBD0H@Z  10237f40  frame align pad; inline ??$transform_primary@PBD@?$_Regex_traits@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@PBD0@Z no; inline ??$transform_primary@PAD@?$_Regex_traits@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@PAD0@Z no; inline ??$?8DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YI_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z no
 p2dpc/subq_10238690.cpp  ?_Begin_if@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEPAV_Node_base@2@PAV32@@Z  10238690  spill _this$1
 p2dpc/subq_10238700.cpp  ?_Better_match@?$_Matcher@PBDDV?$regex_traits@D@std@@PBD@std@@AAE_NXZ  10238700  frame align pad
 p2dpc/subq_10238790.cpp  ?_Buy@?$vector@IV?$allocator@_N@std@@@std@@IAE_NI@Z  10238790  0,1,2,3,4,5
@@ -102,6 +103,7 @@ p2dpc/subq_10238890.cpp  ?_Buynode0@?$_Tree_buy@U?$pair@$$CBIUptrInfo@@@std@@V?$
 p2dpc/library_map.cpp  ?_Buynode0@?$_Tree_buy@U?$pair@$$CBII@std@@V?$UTCPoolAllocator@$0A@U?$pair@II@std@@@@@std@@QAEPAU?$_Tree_node@U?$pair@$$CBII@std@@PAX@2@XZ  102388d0  frame align pad
 p2dpc/subq_10238970.cpp  ?_CharacterClass@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  10238970  frame align pad
 p2dpc/subq_10238b70.cpp  ?_ClassAtom@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE?AW4_Prs_ret@2@XZ  10238b70  frame align pad
+p2dpc/subq_10238e00.cpp  ?_Copy@?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAEXII@Z  10238e00  frame align pad
 p2dpc/subq_10238f20.cpp  ?_Disjunction@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  10238f20  frame align on
 p2dpc/subq_10239320.cpp  ?_Do_if@?$_Matcher@PBDDV?$regex_traits@D@std@@PBD@std@@AAE_NPAV_Node_if@2@@Z  10239320  frame align pad
 p2dpc/subq_10239570.cpp  ?_Do_rep@?$_Matcher@PBDDV?$regex_traits@D@std@@PBD@std@@AAE_NPAV_Node_rep@2@_NH@Z  10239570  frame align pad

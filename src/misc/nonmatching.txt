@@ -11,6 +11,7 @@
 101d6440  open  other: the string-cat lowering sequence does not reproduce the exact code
 101d6780  open  other: the string-length lowering sequence does not reproduce the exact code
 101d69f0  open  other: the string-set lowering sequence does not reproduce the exact code
+101d6ea0  open  96% layout: the _Xran call block is moved after the epilogue (branch inverted); body otherwise identical
 102557b8  open  other: a compiler-generated SEH epilogue with a stack-cookie check, not expressible in C++
 10255c69  open  other: the CRT's hand-written __ftol2_pentium4 routine, not expressible in C++
 10255c7c  open  other: the CRT's hand-written __ftol2_sse_excpt routine, not expressible in C++
