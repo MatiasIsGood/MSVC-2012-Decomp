@@ -5,9 +5,7 @@
 102245b0  open  other: same SEH scope-table mismatch
 102246d0  open  other: same SEH scope-table mismatch
 10224740  open  other: same SEH scope-table mismatch
-10224aa0  open  schedule: compiler hoists the out pointer into edi and materialises the vtable addresses into eax; original uses direct relocations
 10224b10  open  other: same SEH scope-table mismatch
-10224c20  open  schedule: same allocation prologue mismatch as RgLineNo
 10224c90  open  other: same SEH scope-table mismatch
 10224d40  open  other: same SEH scope-table mismatch
 10224db0  open  other: same SEH scope-table mismatch

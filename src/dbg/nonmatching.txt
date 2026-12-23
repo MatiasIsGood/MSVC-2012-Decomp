@@ -2,7 +2,7 @@
 100f77e0  open  88% inline: the original calls allocate, ours inlines getmem; frame align pad helps
 100f8ab0  open  88% frame: the original has no frame pointer, ours keeps one for the allocator temporary
 100fe6c0  open  93% inline: _List_alloc's constructor is inlined here, the original calls it
-1010ae90  open  74% regalloc: spill k0 frees edx for the TLS base, but the safe bit is tested directly instead of shifted into eax
+1010ae90  open  82% regalloc: spill k0 frees edx for the TLS base; the bit is now shifted out as in the original, but its variable brings an ebp frame the original does not have
 1018bd50  open  58% other: the original does not inline the std::less call in _Lbound, this STL does
 1018bf10  open  89%
 1018caf0  open  88% regalloc: frame align pad and layout 0,1,5,6,2,3,4 leave one byte at +38: the file bucket load uses ebx as base and eax as index instead of the reverse.

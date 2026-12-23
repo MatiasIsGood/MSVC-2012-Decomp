@@ -17,20 +17,26 @@ CallGraphPass::CallGraphPass(CallGraph *cg)
     graph = cg;
 }
 
-// @ 0x101378f0 open 86% frame: iterator comparison duplicated at loop entry and the list address spills at -16 instead of -12
+// @ 0x101378f0 forced 0,1,5,2,3,4,6,7; counts entry=1000 bi@5.0=0:0:0 fill; speed off
 bool CallGraphPass::UnRegisterCallGraphSolver(CallGraphSolver *solver)
 {
     Solvers::Link *head = solvers.head;
-    Solvers::Iterator end = { head };
     Solvers::Link *link = head->next;
+    Solvers::Iterator end = { head };
     Solvers::Iterator it = { link };
     while (it != end && link->value != solver) {
         link = link->next;
         it.position = link;
     }
-    Solvers::Iterator sentinel = { head };
-    if (it != sentinel) {
-        solvers.erase(it);
+    bool found;
+    {
+        // A temporary of its own: it shares its stack slot with erase's result.
+        Solvers::Iterator sentinel = { head };
+        found = it != sentinel;
+    }
+    if (found) {
+        Solvers::Iterator position = { link };
+        solvers.erase(position);
         solver->pass = 0;
         return true;
     }

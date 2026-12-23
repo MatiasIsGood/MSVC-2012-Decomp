@@ -26,46 +26,6 @@ void __fastcall SzoRetypeLeaf(Tuple *, unsigned);
 void __fastcall Init(unsigned, int, void *, void *);
 unsigned char __fastcall allshr(unsigned __int64, unsigned);
 
-static __forceinline bool IsTrackedOperand(Tuple *p)
-{
-    unsigned char k = p->kind;
-    if (!((1u << (k & 31)) & 6) && !((1u << (k & 31)) & 0x60))
-        return false;
-    if (k == 1 && p->reg && p->reg->kind == 1 && (RegAttrib[p->reg->number] & 4))
-        return false;
-    return true;
-}
-
-// @ 0x1007fc20 open 88% regalloc: operand masks merge, the recursive maximum is initialized early and costs an extra stack slot
-int __fastcall PpSsaDependencyDepth(Tuple *t, int depth)
-{
-    if (depth <= 0 || !IsTrackedOperand(t) || !t->udLink)
-        return 0;
-    Tuple *ignored;
-    Tuple *def = PpSsaFindDef(t, &ignored);
-    if (!def)
-        return 0;
-    if (!(def->flags & 1))
-        return 1;
-    if (def->opcode == 0x529)
-        return 10;
-    int cost = def->opcode != 0x52a;
-    depth -= cost;
-    if (depth <= 0)
-        return cost;
-    int best = 0;
-    for (Tuple *p = def->src; p; p = p->next) {
-        if (p->kind == 1 || ((unsigned)p->block & 0x80)) {
-            // The larger result is evaluated a second time in the original.
-            if (PpSsaDependencyDepth(p, depth) > best)
-                best = PpSsaDependencyDepth(p, depth);
-            if (best >= depth)
-                break;
-        }
-    }
-    return best > depth ? best : best + cost;
-}
-
 // @ 0x100762b0 open other: the wide shift tests and the rewrite tail are profile-split; the build does not reproduce the cold block at 0x102cc904
 int __fastcall PpSsaMovMinusOne(Tuple *t, Tuple **out)
 {

@@ -1,7 +1,7 @@
 // Reorder a component within the list by weight, and reinsert merged components.
 #include "pogolayout.h"
 
-tagPOGOCOMP *__fastcall PogoLayoutInsertComponent(tagPOGOCOMP *root, tagPOGOCOMP *after, tagPOGOCOMP *comp, int flag);
+tagPOGOCOMP *__fastcall PogoLayoutInsertComponent(tagPOGOCOMP *comp, tagPOGOCOMP *place, tagPOGOCOMP *head, int behind);
 
 // @ 0x10212b60 open regalloc: the original walks the list in ebx/edx; the build uses different live ranges
 tagPOGOCOMP *__fastcall PogoLayoutResortComp(tagPOGOCOMP *root, tagPOGOCOMP *comp)
@@ -50,6 +50,12 @@ tagPOGOCOMP *__fastcall PogoLayoutResortComp(tagPOGOCOMP *root, tagPOGOCOMP *com
     return comp;
 }
 
+static __forceinline __int64 WeightOf(tagPOGOCOMP *comp)
+{
+    return comp->arcs ? *(__int64 *)&comp->arcs->weight_lo : 0;
+}
+
+// Puts a component back into the list, which is sorted by the weight of each component's first arc.
 // @ 0x10212af0 open regalloc: the original keeps the two weights in esi/edi; the build's live ranges differ
 tagPOGOCOMP *__fastcall PogoLayoutReinsert(tagPOGOCOMP *head, tagPOGOCOMP *comp)
 {

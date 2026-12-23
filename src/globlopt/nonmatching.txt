@@ -13,23 +13,19 @@
 10158230  open  regalloc: the original moves the first argument into edi and keeps the two bit-vector heads in esi/ebx; this build starts with mov esi,ecx
 10159ab0  open  regalloc: the build keeps the two operands in edi/esi with a different spill set; the original rereads the combine data and the candidate through its frame slots
 10159c60  open  99% regalloc: the original reads the operand into eax and uses eax again for the kind mask; this
-10159d70  open  91% schedule: the original computes the two condition flags with sete and pushes them in the opposite order, and moves the candidate search into a cold block.
+10159d70  open  93% regalloc: with frame align pad only the two flags differ: the original keeps them in dl and al and pushes the whole registers, this build spills one and widens the other; the scratch loop is also in another place
 1015a9c0  open  layout: the original moves the rare FindUse/region-constant path into a cold piece; the build keeps it in line with a different loop rotation
 1015ab80  open  91% regalloc: the loop over the definitions and the loop body keep other values in registers and frame 0x3c for 0x38; FindSrcSym result is spilled because edx is not known to survive the call; cold blocks are not moved
 1015b9e0  open  regalloc: the build keeps the candidate in esi and the increment in ebx with a different spill order; the original reloads the loop and function pointers from the frame between calls
-1015c0a0  open  regalloc: the original keeps the loop's symbol set in ecx and the bit position in a stack local; this build keeps the block in esi and hoists the null test and bit-vector walk into different registers
 1015d8c0  open  layout: the original has a cold DPLoopHasBarriers branch and a jmp into the middle of the cleaned-up path; the build orders the 27 phase calls differently
 1015e210  open  layout: the original has a late test on the base type of the bound and moves the region-constant path into a cold block; the build folds both into the main line
-1015ed10  open  layout: the original keeps the two deletion queues in separate cold blocks and links a field_18 back pointer in a third; the build merges them.
 1015edb0  open  82% schedule: the build hoists the GoptOptimizeBlock call and merges the two inner overload tests; the original keeps a redundant loop-boundary comparison on each path
 1015eef0  open  regalloc: the build keeps the current block in esi and the last block in eax with a different spill set; the original tests the 0xde60 flag again after the nested-init path
-1015f0b0  open  regalloc: the original routes the result through al and a stack temp, keeps the key in ecx and tests it at the top of the loop; the build uses bl/eax and rotates the loop.
 10160e20  open  75% layout: the original moves the seven SbvTestBit/SbvSetBit cases into a cold piece; the build keeps them in line with a different loop rotation
 10161000  open  94% layout: the profile order (the canonical-IV checks in line, the live-in test and the cold blocks out of line); also a frame of 0x54 for 0x4c, registers, two LoptAddScratch tails that ours merges, and the arguments ltcg drops (Remove's second, LoptGetCanonIV's loop)
 101935a0  open  schedule: the original walks the two instruction chains with edi/esi and keeps the bit-vector state in stack slots; the build differs in register allocation.
 1019ca10  open  schedule: the build rotates the work-list loop and merges the two ConsistencyType tests; the original keeps a separate delayed-add path
 1019cfc0  open  regalloc: right instructions and stack frame, but the compiler puts the use pointer in esi and the tuple in edi (the original has them the other way), and places the 0x510 block last
-1019fe80  open  frame: the original reserves a second unused stack slot with push ecx and places the MakeDataAddr block in the cold area; no source form reproduces both
 101a4b80  open  90% regalloc: the original keeps t in ebx and the return slot in edi, does add eax,8 and puts the 0xad test in a cold block; the build swaps the registers and folds the offset.
 101a6480  open  regalloc: the build spills the regenerated tuples in a different order; the original keeps the candidate in ebx and reuses [ebp-0x10] as the return value
 101a8d60  open  98% layout: one jump target is all that is left with `layout:0,1,2,11,19,20,21,22,23,24,26,3,5,8,9,10,4,25,6,7/12,13,14,15,16,17,18`, `frame:align=pad` and `reg:t314=ecx`: the original jumps from the first test of b->kind == 7 in the 0x52c case to the second one, ours past it

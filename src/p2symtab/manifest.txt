@@ -27,5 +27,7 @@ p2symtab/init.cpp  ?find_initil@@YIPAUinitil@@KPAUtagMOD@@@Z  101e0870
 p2symtab/init.cpp  ?get_import_helper@@YIPAUtagSYMBOL@@PAU1@H@Z  101e08a0
 p2symtab/nonimport.cpp  ?get_nonimport@@YIPAUtagSYMBOL@@PAU1@@Z  101e08c0  ltcg
 p2symtab/init.cpp  ?get_nonimport_helper@@YIPAUtagSYMBOL@@PAU1@H@Z  101e0910
+p2symtab/list_names.cpp  ?list_namestring@@YIPADPAUtagSYMBOL@@@Z  101e0930  ltcg
+p2symtab/list_names.cpp  ?list_segnamestring@@YIPADPAUtagSYMBOL@@@Z  101e09c0  ltcg
 p2symtab/init.cpp  ?symcopy@@YIXPAUtagSYMBOL@@PAUtagSYMTAB@@@Z  101e0aa0
 p2symtab/init.cpp  ?symmove@@YIXPAUtagSYMBOL@@PAUtagSYMTAB@@1@Z  101e0ac0

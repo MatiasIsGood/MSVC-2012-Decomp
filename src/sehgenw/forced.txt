@@ -10,9 +10,11 @@ sehgenw/exceptinsertscopeexit.cpp  ?ExceptInsertScopeExit@@YIXPAVTuple@@000@Z  1
 sehgenw/traversal.cpp  ?ExceptPrevInstrOrLab@@YIPAVTuple@@PAV1@@Z  10183a40  0,5,1,2,6,3,4
 sehgenw/catch.cpp  ?TCFinCatch@@YIPAUtagEXCEPTINFO@@XZ  10183aa0  0,1,3,4,2
 sehgenw/catch.cpp  ?TCFinFinally@@YIPAU_finally_info@@XZ  10183ad0  0,1,3,4,2
+sehgenw/common_states.cpp  ?ComEHStatePush@@YIHXZ  10183de0  0,1,3,4,5,2; copyprop L11#1 off; order 2 3 < 4
 sehgenw/traversal.cpp  ?WvmTryEnclosedBy@@YIHPAVTuple@@0@Z  10183e80  0,1,3,4,2~,5,6
 sehgenw/wvmsplittryfault.cpp  ?WvmSplitTryFault@@YIXPAVTuple@@00@Z  10183ea0  0,1,7,2,4,5,6,8,10,3/9
 sehgenw/emission.cpp  ?ExceptMakeScopeExit@@YIPAVTuple@@P6IXPAV1@0@Z00@Z  101b3230  frame align pad; conv ?MakeSwitch@Tuple@@SIPAV1@KVTupleType@@PAV1@11P6IX11@Z1@Z dead=4
 sehgenw/sehinfo.cpp  ?TCFenclosingSEHTry@@YIPAUtagSEHINFO@@XZ  101f9720  reg _p$1 ecx
 sehgenw/eh.cpp  ?WvmEhMoveCodeOut@@YIXPAVTuple@@00@Z  101f97e0  reg t132 eax
+sehgenw/setdtor.cpp  ?WvmEhSetDtorFlag@@YIPAVTuple@@PAU_eh_info@@HP6IXPAV1@1@Z1@Z  101f9800  cse L5#5 off
 sehgenw/state.cpp  ?WvmTCState@@YIHXZ  101f9ea0  0,2,3,1

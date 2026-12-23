@@ -1,44 +1,48 @@
 // Does the function refer to the incoming parameter home locations?
 #include "tuple.h"
 
-struct PhTls {
-    char gap_116b0[0x116b0];
-    int field_116b0;                                // +0x116b0
+struct MdState {
+    char field_0[0x116b0];
+    int field_116b0;                // +0x116b0
 };
-extern __declspec(thread) PhTls tls_0;
+extern __declspec(thread) char tls_8[];
 
-struct PhFunc {
-    char gap_8[8];
-    Tuple *first;                                   // +8
+struct BlockInfo {
+    BlockInfo *next;                // +0x00
+    char field_4[0x1c - 4];
+    Tuple *first;                   // +0x1c
 };
-struct PhSym { char gap_8[8]; unsigned char kind; }; // +8
-struct PhOperand { char gap_c[0xc]; unsigned char kind; }; // +0xc
+struct FuncInfo {
+    char field_0[8];
+    BlockInfo *blocks;              // +0x08
+};
+struct SymInfo {
+    char field_0[8];
+    unsigned char storage;          // +0x08
+};
 
-// @ 0x1008fa80 open other: the operand-chain walk and the two return blocks are placed differently in the original
-int __fastcall MdmUsesParamHomeLocations(tagFUNC *f)
+// @ 0x1008fa80 forced 0,2,11,12,13,3,4,5,8,10,6,7~,9,14,15,16,17,1
+int MdmUsesParamHomeLocations(tagFUNC *func)
 {
-    if (tls_0.field_116b0)
+    MdState *state = (MdState *)tls_8;
+    __assume(state != 0);
+    if (state->field_116b0)
         return 1;
-    Tuple *t = ((PhFunc *)f)->first->next;
-    int seen = 0;
-    for (;;) {
-        t = t->next;
-        if (!t)
-            return 0;
-        if (!(t->flags & 1))
+    for (Tuple *t = ((FuncInfo *)func)->blocks->next->first; t; t = t->next) {
+        if (!(t->flags & TUPLE_IS_INSTR))
             continue;
-        Tuple *s = t->src;
-        if (!s) {
-            if (seen++)
-                continue;
-            s = t->dst;
-            if (!s)
-                continue;
+        int pass = 0;
+        for (Tuple *leaf = t->src;; leaf = leaf->next) {
+            if (!leaf) {
+                if (pass++)
+                    break;
+                leaf = t->dst;
+                if (!leaf)
+                    break;
+            }
+            if ((1 << leaf->kind) & 0xc && ((SymInfo *)leaf->sym)->storage == 5)
+                return 1;
         }
-        while (s && !((1u << ((PhOperand *)s)->kind) & 0xc))
-            s = s->next;
-        if (!s)
-            return 0;
-        return ((PhSym *)s->field_24)->kind == 5 ? 1 : 0;
     }
+    return 0;
 }

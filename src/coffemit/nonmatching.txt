@@ -1,6 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101b6640  open  frame: the original has a /GS cookie and an alloca probe frame
-101b6700  open  other: fwrite and a global pool account; not byte-exact yet
-101b67b0  open  other: closes or reopens the temporary file for every Ifile; not byte-exact yet
-101b68a0  open  other: two linked-list walks with a shared offset; not byte-exact yet
-101b6930  open  other: walks the data buffer and patches each segment; not byte-exact yet
+101b6930  open  97% schedule: only the pop of `push 3; pop ebx` differs, which stands after the store of done in the original; no order line reaches it

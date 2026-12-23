@@ -1,0 +1,2 @@
+# byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+ovcheck/sub.cpp  ?OvSubtractOverflowed@@YIH_J0VTupleType@@@Z  101e0540

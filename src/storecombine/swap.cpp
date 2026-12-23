@@ -2,134 +2,134 @@
 #include "accessors.h"
 
 CHECKED_READ(kind)
-CHECKED_READ(byte8)
-CHECKED_READ(type)
+CHECKED_READ(regSym)
+CHECKED_READ(bits)
 
-extern const long long Opcode_dope[];                  // ?Opcode_dope@@3QB_JB
-extern const unsigned char RegAttrib[];                // ?RegAttrib@@3QBKB
+extern const long long Opcode_dope[];
+extern const unsigned long RegAttrib[];
 
 class TupleType {
 public:
-    unsigned bits;
+    TupleType(const TupleType &other) : bits(other.bits) {}
+    unsigned short Size() const { return (unsigned short)bits & 0xfff; }
+    union {
+        unsigned bits;
+        unsigned short low;         // the size, in the low 12 bits
+    };
 };
 
-// The operand record hanging off a register operand.
-struct SrcInfo {
-    char pad_0[8];
-    unsigned char byte8;                               // +8
-    char pad_9[0x20 - 9];
-    int reg;                                           // +0x20, an index into RegAttrib
+// The symbol of a register operand.
+struct RegSym {
+    char field_0[8];
+    unsigned char kind;             // 0x08: 1 for a register
+    char field_9[0x17];
+    int reg;                        // 0x20, an index into RegAttrib
 };
 
 class Tuple {
 public:
-    void *vtable;                                      // 0
-    Tuple *next;                                       // 4
-    int opcode;                                        // 8
-    unsigned char kind;                                // c
-    unsigned char flags;                               // d
-    unsigned char field_e;                             // e
-    unsigned char condition;                           // f
-    TupleType type;                                    // 10
-    unsigned field_14;                                 // 14
-    Tuple *prev;                                       // 18
-    void *block;                                       // 1c
-    unsigned short line;                               // 20
-    unsigned short field_22;                           // 22
-    int field_24;                                      // 24
-    SrcInfo *info;                                     // 28
-    int field_2c;                                      // 2c
-    Tuple *src;                                        // 30
-    Tuple *dst;                                        // 34
+    static Tuple *UnlinkSrc(Tuple *t, Tuple *op);
+    static Tuple *AppendSrc(Tuple *t, Tuple *op);
+
+    void *vtable;
+    Tuple *next;                    // 0x04
+    int opcode;                     // 0x08
+    unsigned char kind;             // 0x0c
+    char field_d[3];
+    TupleType type;                 // 0x10
+    unsigned bits;                  // 0x14: a number in the bits above the low two
+    Tuple *prev;                    // 0x18
+    char field_1c[0xc];
+    RegSym *regSym;                 // 0x28
+    char field_2c[4];
+    Tuple *src;                     // 0x30
+    Tuple *dst;                     // 0x34
 };
 
-// Twelve-byte records in the thread's state, indexed by (field_14 >> 2).
-extern __declspec(thread) char tls_114c4[];
-extern __declspec(thread) char tls_8[];
+struct DefRecord {
+    int uses;
+    int field_4;
+    int field_8;
+};
+struct SsaTls {
+    char field_0[0x114c4];
+    DefRecord *records;             // 0x114c4, by the number of the definition
+};
+extern __declspec(thread) SsaTls tls_8;
 
 Tuple *PpSsaFindDef(Tuple *t, Tuple **def);
 Tuple *PpSsaDefInRange(Tuple *def, Tuple *limit, Tuple *op);
 int MscIsTupCopy(Tuple *t, int);
 void SsaRemoveAllUses(Tuple *t);
 void SsaAddAllUses(Tuple *t);
-Tuple *UnlinkSrc(Tuple *t, Tuple *op);
-Tuple *AppendSrc(Tuple *t, Tuple *op);
-int MscIsMisAligned(Tuple *t, int);
-unsigned LoMoveOpcode(TupleType);
-unsigned MapOpcode(unsigned);
+int MscIsMisAligned(Tuple *t, int size);
+unsigned long LoMoveOpcode(TupleType type);
+unsigned long MapOpcode(unsigned long opcode);
 
-// @ 0x10220330 open 86% regalloc: the original keeps ebx=1 across the early checks and reserves a 0x14-byte frame; the build materialises the 1 at the mask test and reserves 0x10
+static __forceinline bool IsRegister(Tuple *t)
+{
+    return Read_kind(t) == 1 && Read_regSym(t) && Read_kind(Read_regSym(t)) == 1;
+}
+
+// The mask is kept in a local, or the test of it becomes a `test`.
+static __forceinline int KindMask(Tuple *t, int kinds)
+{
+    int mask = (1 << Read_kind(t)) & kinds;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x10220330 forced frame align pad; conv ?MscIsTupCopy@@YIHPAVTuple@@H@Z dead=1; cse L44#2 off; reg t501 edx
 int PpSsaCanSwapSrc2WithSrc1Def(Tuple *t, int perform)
 {
-    Tuple *src1;
-    Tuple *src2;
-    SrcInfo *info;
-    unsigned char kind;
-    int one = 1;
-    Tuple *p;
-    Tuple *def;
-    Tuple *inrange;
-
     if (!(Opcode_dope[t->opcode] & 0x1000))
         return 0;
-    src1 = t->src;
-    src2 = src1->next;
-    info = src1->info;
-    kind = Read_kind(src1);
-    if (kind != one || !info || Read_byte8(info) != one)
+    Tuple *src1 = t->src;
+    Tuple *src2 = src1->next;
+    if (!IsRegister(src1))
         return 0;
-
-    if (!((one << Read_kind(src1)) & 6)) {
-        if (!((one << Read_kind(src1)) & 0x60))
-            return 0;
-        if (kind != one || !info || Read_byte8(info) != one)
-            return 0;
-    }
-    if (RegAttrib[info->reg * 4] & 4)
+    if (!KindMask(src1, 6) && !KindMask(src1, 0x60))
+        return 0;
+    if (IsRegister(src1) && (RegAttrib[src1->regSym->reg] & 4))
         return 0;
     if (!src1->prev)
         return 0;
 
-    def = PpSsaFindDef(src1, &p);
+    Tuple *use;
+    Tuple *def = PpSsaFindDef(src1, &use);
     if (!def)
         return 0;
-
-    char *rec = tls_114c4 + (p->field_14 >> 2) * 12;
-    if (*(int *)rec != 1)
+    SsaTls *tls = &tls_8;
+    if (tls->records[use->bits >> 2].uses != 1)
         return 0;
-    if (!MscIsTupCopy(def, (int)tls_8))
+    if (!MscIsTupCopy(def, 0))
         return 0;
     if (PpSsaDefInRange(def, t->prev, def->src))
         return 0;
-    inrange = PpSsaDefInRange(def, t->prev, src2);
-    if (inrange)
+    if (PpSsaDefInRange(def, t->prev, src2))
         return 0;
-    if (perform == (int)inrange)
-        return 1;
+    if (perform) {
+        SsaRemoveAllUses(def);
+        SsaRemoveAllUses(t);
+        Tuple *second = t->src->next;
+        Tuple::UnlinkSrc(t, second);
+        Tuple *copied = def->src;
+        Tuple::UnlinkSrc(def, copied);
+        Tuple::AppendSrc(def, second);
+        Tuple::AppendSrc(t, copied);
+        SsaAddAllUses(def);
+        SsaAddAllUses(t);
 
-    SsaRemoveAllUses(def);
-    SsaRemoveAllUses(t);
-    Tuple *oldsrc2 = t->src->next;
-    UnlinkSrc(t, oldsrc2);
-    Tuple *defsrc = def->src;
-    UnlinkSrc(def, defsrc);
-    AppendSrc(def, oldsrc2);
-    AppendSrc(t, defsrc);
-    SsaAddAllUses(def);
-    SsaAddAllUses(t);
-
-    Tuple *moved = def->src;
-    if (Read_kind(moved) == one && moved->info && moved->info->byte8 == one)
-        return 1;
-
-    unsigned short low = (unsigned short)Read_type(moved).bits;
-    unsigned newop;
-    if ((low & 0xfff) >= 0x10) {
-        int mis = MscIsMisAligned(moved, low & 0xfff);
-        newop = (mis ? 0x22 : 0) + 0x13d;
-    } else {
-        newop = LoMoveOpcode(Read_type(moved));
+        Tuple *moved = def->src;
+        if (!IsRegister(moved)) {
+            unsigned long opcode;
+            if (moved->type.Size() >= 0x10)
+                opcode = MscIsMisAligned(moved, moved->type.low & 0xfff) ? 0x15f : 0x13d;
+            else
+                opcode = LoMoveOpcode(moved->type);
+            def->opcode = MapOpcode(opcode);
+        }
     }
-    def->opcode = MapOpcode(newop);
     return 1;
 }

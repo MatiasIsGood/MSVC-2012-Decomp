@@ -24,25 +24,22 @@ void __fastcall PogoFgFixMerge(Tuple *, Tuple *, Tuple *, Tuple *, Tuple *);
 void __fastcall FgRelocateLabelsForMerge(Tuple *, Tuple *, Tuple *, Tuple *, unsigned long, int);
 void __fastcall FgRemoveDeadRelocatedLabels();
 
-// @ 0x101a8480 open regalloc: the full body and both cold paths are here, but the build keeps the third tuple argument in edi and the first DAG tuple in esi where the original keeps the argument on the stack and uses edi for the tuple
+// @ 0x101a8480 forced 0,2,4,5,6/1,3
 void __fastcall FgDoHeadMerge(tagFGDAGGRAPH *g1, tagFGDAGGRAPH *g2,
-                              Tuple *arg3, Tuple *arg4, Tuple *arg5)
+                              Tuple *where, Tuple *before, Tuple *where2)
 {
-    Tuple *edi = g1->field_38->field_4;
-    Tuple *ebx = g2->field_38->field_4;
-    tagFGDAGGRAPH *save = g2;
-    if (((HeadMergeTls *)&tls_8)->field_10734 == 2) {
-        PogoFgFixMerge(arg4->field_4, ebx, arg3, edi, 0);
-        g2 = save;
-    }
+    Tuple *last1 = g1->field_38->field_4;
+    Tuple *last2 = g2->field_38->field_4;
+    HeadMergeTls *state = (HeadMergeTls *)&tls_8;
+    __assume(state != 0);                       // the address of a variable; keeps it in a register
+    if (state->field_10734 == 2)
+        PogoFgFixMerge(before->field_4, last2, where, last1, 0);
     if (g2->field_3c & 1) {
-        FgRelocateLabelsForMerge(arg4, ebx, arg3, edi, (unsigned long)-1, 1);
+        FgRelocateLabelsForMerge(before, last2, where, last1, (unsigned long)-1, 1);
         FgRemoveDeadRelocatedLabels();
-        Tuple::MoveBefore(edi, arg5);
-        Tuple::MoveBefore(edi, arg3);
-    } else if (arg5 != arg3) {
-        Tuple::MoveBefore(edi, arg5);
-        Tuple::MoveBefore(edi, arg3);
     }
-    Tuple::RemoveRange(arg4->field_4, ebx);
+    if (where2 != where)
+        Tuple::MoveBefore(last1, where2);
+    Tuple::MoveBefore(last1, where);
+    Tuple::RemoveRange(before->field_4, last2);
 }

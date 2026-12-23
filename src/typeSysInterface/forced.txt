@@ -19,3 +19,5 @@ typeSysInterface/ptrvoid.cpp  ?IsPointerToVoid@TypeSystem@@YIHPAUtagRICHTYPE@@@Z
 typeSysInterface/types.cpp  ?TypeHasVftable@TypeSystem@@YIEPAUtagRICHTYPE@@@Z  101ac3b0  0,2,3,1
 typeSysInterface/dump_types.cpp  ?DumpTypesToFile@TypeSystem@@YIXXZ  101b3930  0,5/1,2,3,4
 typeSysInterface/types.cpp  ?AnnotateIfTypeIsKnownOpen@TypeSystem@@YIEI@Z  101e70f0  0,2,3,1; frame align pad
+typeSysInterface/types.cpp  ?DumpNamesOfAggregateTypes@TypeSystem@@YIXPAU_iobuf@@@Z  101e7110  0,5,1,2,3,4,6; corder _end$ < _it$
+typeSysInterface/types.cpp  ?GetTypeWithVftables@TypeSystem@@YIPAUtagRICHTYPE@@PBD@Z  101e7180  0,13,1,2,3,4,5,6,7,8,9,10,11,12,15,14,16,17; prio t77 first

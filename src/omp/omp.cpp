@@ -143,14 +143,19 @@ struct ThreadState {
     TupleType addressType;
 };
 extern __declspec(thread) char tls_8[];
-extern int FWvmSafe;
+extern int g_103f99a4; // FWvmSafe
+
+static __forceinline void SetLocals(Tuple *t, tagSYM *locals)
+{
+    t->locals = locals;
+}
 
 static __forceinline tagSYM *scheduleTemp(int size)
 {
     return SymMakeUserVar(newname(1, size, 1, PoolZero, 4, 0));
 }
 
-// @ 0x101d9a50 open 90% frame: aligned frame and temporary homes differ
+// @ 0x101d9a50 forced frame align on; reg s1174 ecx; reg s1175 eax
 void __fastcall OmpStaticSchedule(unsigned char cond, tagBLKNEST *nest, Tuple *start,
                                   Tuple *test, Tuple *step, Tuple *body, tagBLKNEST *inner,
                                   Tuple *end, tagSYM *index, tagSYM *initial, tagSYM *limit,
@@ -166,8 +171,8 @@ void __fastcall OmpStaticSchedule(unsigned char cond, tagBLKNEST *nest, Tuple *s
     tagSYM *bound = scheduleTemp(size);
 
     ((SymList *)temps)->next = nest->first->locals;
-    nest->first->locals = tls_108c0;
-    nest->last->locals = tls_108c0;
+    SetLocals(nest->first, tls_108c0);
+    SetLocals(nest->last, tls_108c0);
     OMPHELPER_ENUM helper = (OMPHELPER_ENUM)(Static32 + (size != 4));
     OmpLibHelper(helper, 0x8000000);
     Tuple *call = OmpMakeHelperCall(helper, Tuple::InsertBefore, start);
@@ -218,14 +223,15 @@ void __fastcall OmpStaticSchedule(unsigned char cond, tagBLKNEST *nest, Tuple *s
         RdrAddCvts(&value, index->type, &where);
     Tuple::MakeUnary(0x510, index->type, Tuple::MakeSymSimple(index), value, Tuple::InsertAfter, where);
     value = Tuple::MakeBranch(0x547, 0, test, 0, 0, Tuple::InsertBefore, step);
-    if (tls_dcf4 && !FWvmSafe && !convert)
+    if (tls_dcf4 && !g_103f99a4 && !convert)
         Tuple::InsertBefore(value, OmpMakeInnerLoopAssume(cond, index, upper));
 
     where = step;
     value = Tuple::MakeSymSimple(increment);
     if (convert)
         RdrAddCvts(&value, index->type, &where);
-    value = Tuple::MakeTmpBinary(cond == 4 ? 0x52c : 0x52d, index->type, Tuple::MakeSymSimple(index),
+    unsigned long opcode = cond == 4 ? 0x52c : 0x52d;
+    value = Tuple::MakeTmpBinary(opcode, index->type, Tuple::MakeSymSimple(index),
                                 value, Tuple::InsertAfter, where);
     Tuple::MakeUnary(0x510, index->type, Tuple::MakeSymSimple(index), value->dst, Tuple::InsertAfter, value);
     where = test;

@@ -221,41 +221,6 @@ void __fastcall MdPrintLocal(tagSYM *s)
         tls_123f0 = s;
 }
 
-// @ 0x10252750 open regalloc: the original saves ecx/esi/edi and keeps the TLS base in esi, the size in eax; ours saves edi/ebx/esi and keeps the size in esi
-void __fastcall MdPrintPrefix(Tuple *t, Tuple *t2, int n)
-{
-    unsigned op = (unsigned)t2->opcode;
-    switch (op) {
-    case 0x4fc:
-    case 0x4fe:
-    case 0x4ff:
-    case 0x500:
-    case 0x501:
-    case 0x504:
-        break;
-    case 0x4fd:
-        if (t2->kind != 2)
-            return;
-        break;
-    default:
-        return;
-    }
-    int sz = iltype(t2->type);
-    if (n != 0x20) {
-        switch (sz) {
-        case 0x14: sz = 0xd; break;
-        case 0x15: sz = 0x12; break;
-        case 0x16: sz = 0x11; break;
-        }
-    }
-    tls_98a0 += LiPrint((const char *)&g_1003f17c, LiSizeToMasmSz1(sz, n));
-    unsigned reg = ((unsigned)t2->block >> 10) & 7;
-    if (reg != 0) {
-        unsigned short idx = (unsigned short)(reg + 0x44);
-        tls_98a0 += LiPrint((const char *)&g_1002d624, RegName[idx]);
-    }
-}
-
 // @ 0x102516b0 open other: a 261-byte function with nested loops over the local lists and several TLS fields; the register allocation and block layout do not match
 void __declspec(noinline) __fastcall LiMdFuncBegin(tagFUNC *f)
 {

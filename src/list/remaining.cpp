@@ -112,30 +112,6 @@ struct tagSYMBOL {
     int storage;
 };
 
-// @ 0x101cf160 open 67%
-// type: tagSYMBOL field offsets and the segment-end / masm-size helper sequence are only partially known.
-void LiPrintExtern(tagSYMBOL *sym)
-{
-    if (!(Read_flags3(sym) & 1) && !(Read_flags3(sym) & 4) && tls_0.module->field_394) {
-        tls_0.segment = (tagSYMBOL *)LiPrintSegEnd(tls_0.segment, tls_0.segment);
-        const char *sz;
-        if (sym->flags == 4)
-            sz = g_100285d0;
-        else
-            sz = LiSizeToMasmSz(sym->storage & 0x1f, *(short *)(sym->field_0 + 0x1c));
-        if (!sz)
-            sz = LiSizeToMasmSz(1, 0);
-        tls_0.column += LiPrint(g_100285d8, sz);
-        tls_0.column = 0;
-        LiSetColumn(8);
-        tls_0.column += LiPrint(g_100285e0, list_namestring(sym));
-        if (*(char **)((char *)sym + 4) && **(char **)((char *)sym + 4) == '?')
-            LiUndnameComment(sym, 1);
-        tls_0.column = 0;
-        LiPrint(szNewline);
-    }
-}
-
 // @ 0x101cf2a0 open
 // other: the float/double branches and their column/count printing are too intricate to reproduce byte-for-byte.
 void LiPrintFloatObject(int size, char *data, long value)
@@ -300,45 +276,6 @@ void LiSetCurSource(unsigned short *name)
         }
     }
     tls_0.listingFile = cur->stream;
-}
-
-// @ 0x101cec80 open
-// type: tagSYMBOL segment-kind / class fields and the funcTable vtable call are only partially known.
-tagSYMBOL *LiMdMasmPrintSegDef(tagSYMBOL *seg, int flag)
-{
-    LiStateExtra &e = *(LiStateExtra *)&tls_0;
-    if (!seg)
-        return seg;
-    if (seg != tls_0.segment)
-        tls_0.segment = (tagSYMBOL *)LiPrintSegEnd(tls_0.segment, seg);
-    int kind = *(signed char *)((char *)seg + 0x4b);
-    if (kind == 0) {
-        e.field_dcb0 = 0;
-        return seg;
-    }
-    tagSYMBOL *p = seg;
-    if (kind != 1 && kind != 3 && kind != 7) {
-        char t = *(char *)((char *)seg + 0x62);
-        if (t != 5 && t != 8)
-            p = *(tagSYMBOL **)((char *)seg + 0x5e);
-    }
-    LiStartComment();
-    if (*(int *)((char *)seg + 4) == 0)
-        LiPrint(g_100286c0);
-    else
-        LiPrint(g_100286cc, MdGetSegName(seg));
-    if (e.field_dcb0)
-        LiFSetNewFile();
-    LiPrint(g_100286d8, MdGetSegName(p));
-    if (flag) {
-        int lim = e.field_11698;
-        if (lim > *(int *)((char *)p + 0x43))
-            lim = *(int *)((char *)p + 0x43);
-        LiPrint(g_100286e4, LiAlignToSz((char *)p + 0x3b, lim));
-    }
-    tls_0.column = 0;
-    LiPrint(szNewline);
-    return seg;
 }
 
 // @ 0x101ce8b0 open

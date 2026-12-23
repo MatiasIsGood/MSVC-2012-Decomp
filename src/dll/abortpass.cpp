@@ -1,39 +1,43 @@
 // Aborting the current compiler pass.
-
-extern "C" __declspec(dllimport) void *__stdcall CreateEventW(void *, int, int, const unsigned short *);
-extern "C" __declspec(dllimport) unsigned long __stdcall QueueUserAPC(void *, void *, void *);
+extern "C" __declspec(dllimport) void *__stdcall CreateEventW(void *, int, int, const wchar_t *);
+extern "C" __declspec(dllimport) unsigned long __stdcall QueueUserAPC(void (__stdcall *)(unsigned long), void *, unsigned long);
 extern "C" __declspec(dllimport) unsigned long __stdcall WaitForSingleObject(void *, unsigned long);
-extern "C" void __fastcall WriteMessage(const char *);
-extern void HardTerminate();
-extern void __fastcall AbortCompileAPC(void *);
-extern unsigned long *AbortInProgress;
-extern "C" long _InterlockedOr(volatile long *, long);
-extern void *g_103e7080;
-extern void *MainThread;
-extern const char *g_10027a64, *g_10027a9c, *g_10027a88;
+extern "C" long __cdecl _InterlockedOr(volatile long *, long);
+#pragma intrinsic(_InterlockedOr)
 
-// @ 0x101c0c00 open regalloc: the build moves the AbortInProgress load to the top and uses edi for the loop counter where the original uses esi
-extern "C" void __stdcall AbortCompilerPass(unsigned long code)
+extern "C" void __fastcall WriteMessage(const char *);
+__declspec(noreturn) void HardTerminate();
+extern "C" void __stdcall AbortCompileAPC(unsigned long);
+template<class T, class V> class AccessControlled { public: T value; };
+class ValidateNoWorkerWrite;
+extern AccessControlled<void *, ValidateNoWorkerWrite> MainThread;
+extern volatile long AbortInProgress;
+extern void *g_103e7080;    // the event that says that the main thread has stopped
+
+enum { TimedOut = 0x102 };
+
+// @ 0x101c0c00 forced 0,1,2,3,4,5,6,7,8,9,10
+// Asks the main thread to stop, and waits for it: 0.4 seconds, then ten times 0.2 seconds with a dot for each.
+extern "C" void __stdcall AbortCompilerPass(unsigned long)
 {
-    unsigned long result = 1;
-    if (_InterlockedOr((volatile long *)AbortInProgress, result))
+    if (_InterlockedOr(&AbortInProgress, 1))
         return;
-    g_103e7080 = CreateEventW(0, 0, 1, 0);
+    g_103e7080 = CreateEventW(0, 1, 0, 0);
     if (!g_103e7080)
         HardTerminate();
-    if (!QueueUserAPC((void *)AbortCompileAPC, MainThread, 0))
-        return;
-    int i = 0;
-    while (i < 10) {
-        result = WaitForSingleObject(g_103e7080, 400);
-        WriteMessage(g_10027a64);
-        if (result == 0x102) {
-            WriteMessage(g_10027a9c);
+    if (!QueueUserAPC(AbortCompileAPC, MainThread.value, 0))
+        HardTerminate();
+    unsigned long result = WaitForSingleObject(g_103e7080, 400);
+    if (result == TimedOut) {
+        WriteMessage("Compiler terminating.  Please wait.");
+        for (int i = 0; i < 10; ++i) {
+            if (result != TimedOut)
+                break;
             result = WaitForSingleObject(g_103e7080, 200);
+            WriteMessage(".");
         }
-        ++i;
+        WriteMessage(" Abort complete.\n");
     }
-    WriteMessage(g_10027a88);
     if (result)
         HardTerminate();
 }

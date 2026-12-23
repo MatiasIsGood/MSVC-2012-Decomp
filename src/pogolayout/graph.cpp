@@ -2,6 +2,12 @@
 // The component graph: arcs link components and are kept ordered by weight.
 #include "pogolayout.h"
 
+// The two halves of an arc's weight as the one number they are.
+static __forceinline __int64 Weight(const tagCOMPARC *arc)
+{
+    return *(const __int64 *)&arc->weight_lo;
+}
+
 // Insert an arc into the weight-ordered list of one of its components.
 // @ 0x102127c0 open frame: the original spills `which` to [ebp-4] and keeps it in edi; the build keeps it in ebx
 void __fastcall PogoLayoutInsertArcForComp(tagCOMPARC *arc, CARC_ENUM which)

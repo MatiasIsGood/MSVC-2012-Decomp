@@ -1,13 +1,14 @@
 // Building the address-mode expression of a tuple: a data address or an integer constant, then an add.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(sym)
 
 struct tagBV { char pad_0[4]; unsigned char pool_kind; };
 void __fastcall SbvSetBit(tagBV *bv, unsigned long bit);
 extern __declspec(thread) tagBV *tls_dd94;
 
-extern const unsigned SymAddressOpcode[];
-Tuple *MakeHshBinary(unsigned long opcode, TupleType type, Tuple *a, Tuple *b,
-                     void (__fastcall *insert)(Tuple *, Tuple *), Tuple *c);
+extern const unsigned long SymAddressOpcode[];
 
 #pragma pack(push, 1)
 struct tagSYM {
@@ -18,7 +19,7 @@ struct tagSYM {
 };
 #pragma pack(pop)
 
-// @ 0x1019fe80 open frame: the original reserves a second unused stack slot with push ecx and places the MakeDataAddr block in the cold area; no source form reproduces both
+// @ 0x1019fe80 forced 0,2,4,7,8,3,1,5,6; frame align pad; reg t222 eax
 Tuple *LoptGenAddressModeExpressionCommon(Tuple *a, Tuple *b, TupleType type)
 {
     Tuple *data = 0;
@@ -31,11 +32,10 @@ Tuple *LoptGenAddressModeExpressionCommon(Tuple *a, Tuple *b, TupleType type)
 
     if (data) {
         if (offset) {
-            Tuple *sum = MakeHshBinary(0x52c, type, data, offset, Tuple::InsertBefore, a);
+            Tuple *sum = Tuple::MakeHshBinary(0x52c, type, data, offset, Tuple::InsertBefore, a);
             data = sum->dst;
-            tagSYM *sym = (tagSYM *)data->sym;
-            sym->field_3a |= 2;
-            SbvSetBit(tls_dd94, (unsigned long)sym->field_20);
+            ((tagSYM *)Read_sym(data))->field_3a |= 2;
+            SbvSetBit(tls_dd94, (unsigned long)((tagSYM *)Read_sym(data))->field_20);
         }
     } else
         data = offset;

@@ -2,3 +2,4 @@
 omp/instr.cpp  ?OmpAddIntConstArg@@YIXPAVTuple@@VTupleType@@_J@Z  101d7b20  frame align on
 omp/omp.cpp  ?OmpAddSymAddrArg@@YIXPAVTuple@@PAUtagSYM@@@Z  101d7b70  frame align pad
 omp/doordered_ltcg.cpp  ?OmpDoBarrier@@YIPAVTuple@@PAV1@@Z  101d7cc0  frame align pad
+omp/omp.cpp  ?OmpStaticSchedule@@YIXEPAUtagBLKNEST@@PAVTuple@@11101PAUtagSYM@@2222_JHH@Z  101d9a50  frame align on; reg s1174 ecx; reg s1175 eax

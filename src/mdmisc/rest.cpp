@@ -46,58 +46,6 @@ void __fastcall to_be_emitted(tagSYMBOL *sym);
 struct Tls4 { char pad[8]; char state[0x123ec]; int flag; int spare[0x200]; };
 extern __declspec(thread) Tls4 tls_4;
 
-// @ 0x1013e8c0 open schedule: the profile reorders the opcode dispatch and the two-level operand checks
-void __fastcall MdmFixOpcodeForMemToReg(Tuple *t, Tuple *)
-{
-    unsigned op = t->opcode;
-    if (op == 0x32)
-        return;
-    if (op == 0x13b || op == 0x154 || op == 0x159 || op == 0x15a)
-        return;
-    if (op != 0x155)
-        return;
-    Tuple *a = t->src;
-    Tuple *b = t->dst;
-    if (a->kind != 1 || b->kind != 1 || b->reg != a->reg) {
-        Remove(t);
-        return;
-    }
-    Tuple *p = a->prev;
-    if (a->kind == 1 && p && p->kind == 7 && p->reg == 0 && p->field_2c == 0) {
-        t->opcode = MapOpcode(0x2a4);
-        ReplaceSrc(t, p, a);
-    }
-}
-
-// @ 0x1018f410 open layout: the rare opcode windows were moved to a cold block by the profile
-int __fastcall MdmHoistIntrinsicCalls(unsigned short op)
-{
-    unsigned v = op;
-    if (v <= 0x34c) {
-        if (v < 0x34b) {
-            if (v < 0xa3)
-                return 0;
-            if (v <= 0xa4 || v == 0xde)
-                return 1;
-            if (v <= 0xa7 || v == 0xaa)
-                return 2;
-            return 0;
-        }
-        return 1;
-    }
-    if (v <= 0x34f)
-        return 2;
-    if (v <= 0x736)
-        return 0;
-    if (v <= 0x738)
-        return 2;
-    if (v <= 0x73d)
-        return 0;
-    if (v <= 0x741)
-        return 2;
-    return 0;
-}
-
 void __fastcall MdmPatchSetJmps(tagFUNC *func);
 
 // @ 0x1011b7e0 open 56% regalloc: the 64-bit displacement test and the many early exits use different registers
@@ -133,34 +81,6 @@ long __fastcall MdAdjustBranchLength(Tuple **pp, long bias, unsigned char c, lon
 }
 
 unsigned __fastcall MdmDefCost(Tuple *t);
-
-// @ 0x1011a7f0 open frame: the stack cookie and the TLS test shape differ, and rare opcodes moved to a cold block
-void __fastcall MdmEnsureFuncHotPatchable(tagFUNC *func)
-{
-    if (*(int *)((char *)tls_4.state + 0x123ec) != 0)
-        return;
-    Tuple *p = *(Tuple **)((char *)func + 8);
-    p = *(Tuple **)((char *)p + 0);
-    Tuple *t = *(Tuple **)((char *)p + 0x1c);
-    while (t) {
-        if ((t->flags & 1) || t->kind == 0x1a)
-            break;
-        t = t->next;
-    }
-    if (!t)
-        return;
-    unsigned op = t->opcode;
-    unsigned short decoded = decode(&op, 0, 0, 0, 0, 0);
-    t->opcode = MapOpcode(op);
-    if (decoded == 1)
-        return;
-    if (decoded >= 0x81 && decoded <= 0x82)
-        return;
-    if (decoded > 0x1fe) {
-        Tuple *v = *(Tuple **)&g_103fa824;
-        MakeInstr(0x16a, *(TupleType *)&v->type, v, Tuple::InsertBefore, t);
-    }
-}
 
 // @ 0x101046e0 open 56% layout: the cold repair path and the 0x59f search were moved away by the profile
 void __fastcall MdmEnsureNotIllegalEnd(tagFUNC *func)
