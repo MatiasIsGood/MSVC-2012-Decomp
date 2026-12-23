@@ -1,5 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101f9f20  open  -
+101f9f20  open  88%
 101f9fa0  open  type: the pointer-to-int conversion and the MakeIndir argument list are not fully reconstructed
 101fa100  open  regalloc: the binary-operator opcode selection uses a chain this build does not reproduce
 101fa220  open  other: the fixup-list walk and label lookup are not fully reconstructed
@@ -18,7 +18,6 @@
 101fce40  open  -
 101fcec0  open  type: the debug-info record layout is not fully reconstructed
 101fd070  open  -
-101fd110  open  -
 101fd200  open  other: 626-byte MSILFixMkRefAny; CIL scope/symbol struct layout and rewrite helpers unknown
 101fd4c0  open  other: the array bounds-check and element-size expression are not fully reconstructed
 101fd840  open  other: the field-offset and metadata-token conversion are not fully reconstructed
@@ -26,15 +25,12 @@
 101fdc80  open  89% frame: alignment, assertion tails and section iterator spills differ
 101fe370  open  other: the RVA-map record layout and the global base pointer are not fully reconstructed
 101fe610  open  regalloc: the original keeps the sum in ecx, spills the target to [ebp+8] and uses ebx as the loop counter; this build keeps the target in edi and counts down in ecx
-101fe6c0  open  -
-101fe720  open  -
 101fe770  open  other: the element type and index conversion are not fully decoded
 101fe8f0  open  type: the field-symbol class test and GC-pointer flag are not fully reconstructed
 101fec70  open  other: the static-field symbol lookup is not fully reconstructed
 101fee20  open  type: the symbol/GC-flag access chain at [field_24] is not reconstructed with the original member layout
 101fef60  open  type: the virtual-function table lookup chain is not fully reconstructed
 101ff160  open  other: 577-byte call lowering; CIL scope/callsite struct layout and ~11 callees unknown
-101ff400  open  -
 101ff4d0  open  regalloc: the original spills the first operand to [ebp-8] and builds the TupleType argument with a reserve-and-store pair; this build keeps it in a register
 101ff600  open  other: the metadata token lookup that builds a symbol is not fully reconstructed
 101ff830  open  other: the intrinsic opcode and helper-call argument order are inferred from the disassembly
@@ -42,8 +38,6 @@
 101ffbc0  open  89% frame: aligned frame, metadata output slots and list iterators differ
 102006a0  open  other: the constant TupleType comes from g_103fa184 and the exact conversion sequence is uncertain
 10200760  open  other: the type test for TypedReference is not fully reconstructed
-10200850  open  -
-102008e0  open  -
 10200a00  open  other: the shift-count conversion and opcode choice are not fully decoded
 10200b40  open  other: the element type and index conversion are not fully decoded
 10200c80  open  type: the field-symbol class test and GC-pointer flag are not fully reconstructed

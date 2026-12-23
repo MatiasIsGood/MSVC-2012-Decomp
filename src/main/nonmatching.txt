@@ -1,4 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100f9a50  open  72% other: SEH filter at 0x102a9212 lacks a public counterpart; ExitCleanup takes zero in ecx in the linked original
+100f9a50  layout  -
 101d43f0  open  other: switch over exception codes with fatalnoexit calls; source shape not recovered
 101d4620  open  other: long pass pipeline with many globals; source shape not recovered

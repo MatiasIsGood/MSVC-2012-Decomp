@@ -19,7 +19,7 @@ __declspec(noinline) void __cdecl ExitCleanup(int code) { ExitCleanupHelper(code
 void FreeContext();
 void destroy_locks();
 
-// @ 0x100f9a50 open 72% other: SEH filter at 0x102a9212 lacks a public counterpart; ExitCleanup takes zero in ecx in the linked original
+// @ 0x100f9a50 layout
 void MainFinal()
 {
     if (AbortInProgress)
