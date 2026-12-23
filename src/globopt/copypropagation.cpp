@@ -1,4 +1,4 @@
-// build: /O2
+// build: ltcg /O2 /Ob1
 // Copy propagation on one instruction (globopt.obj): replace each source operand that GoptFindCopyValue has a
 // value for with that value, turn a store-value whose operand allows it back into an assignment, and do the
 // bookkeeping a changed instruction needs.
@@ -7,6 +7,8 @@ class Tuple;
 struct tagSYM;
 struct tagGOPTLIST;
 struct tagSBVNEXTPOS;
+
+#include "accessors.h"
 
 class TupleType {
 public:
@@ -35,9 +37,24 @@ struct tagSYMBOL {
             unsigned char field_3b_pad3;            // 0x3f: bits 1..3 a class
         };
     };
-    __forceinline int Class3f() const { return (*(const unsigned char *)&field_3b_pad3 >> 1) & 7; }
-    __forceinline unsigned IsImported() const { return field_3b_10; }
-    __forceinline unsigned HasHelper() const { return field_3b_11; }
+    __forceinline int Class3f() const
+    {
+        int value = (field_3b_pad3 >> 1) & 7;
+        __assume(value < 8);
+        return value;
+    }
+    __forceinline unsigned IsImported() const
+    {
+        unsigned value = field_3b_10;
+        __assume(value < 2);
+        return value;
+    }
+    __forceinline unsigned HasHelper() const
+    {
+        unsigned value = field_3b_11;
+        __assume(value < 2);
+        return value;
+    }
 };
 #pragma pack(pop)
 
@@ -140,11 +157,15 @@ struct CopyPropTls {
     char pad_de48[0x1f];
     unsigned char field_de67;                       // 0xde67
 };
-extern __declspec(thread) CopyPropTls tls_0;
+__declspec(thread) CopyPropTls tls_0;
+
+CHECKED_READ(kind)
+CHECKED_READ(sym)
+CHECKED_READ(root)
+CHECKED_READ(symbol)
 
 Tuple *__fastcall GoptFindCopyValue(Tuple *t, Tuple *src);
 unsigned char __fastcall MscAvoidGlobalRefetchingSym(tagSYM *sym);
-tagSYMBOL *__fastcall get_import_helper(tagSYMBOL *sym, int);
 Tuple *__fastcall GoptConvertConstant(TupleType type, Tuple *t);
 unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit);
 void __fastcall SbvSetBit(tagBV *bv, unsigned long bit);
@@ -155,10 +176,11 @@ void __fastcall HshAddToKillList(tagSYM *sym, tagSYM *other);
 void __fastcall GoptRehashLexicalHelper(Tuple *t, unsigned char, unsigned char, unsigned char, unsigned char);
 tagGOPTLIST *__fastcall GoptListPush(tagGOPTLIST *list, void *item);
 
+// The checked reads keep each kind test a value of its own, as in the original.
 // The kinds that name a symbol (1, 2), any operand kind (1..11), and the two memory kinds (5, 6).
 static __forceinline int IsSymRef(Tuple *t)
 {
-    int isRef = (1 << t->kind) & 6;
+    int isRef = (1 << Read_kind(t)) & 6;
     if (!isRef)
         return 0;
     return isRef;
@@ -166,7 +188,7 @@ static __forceinline int IsSymRef(Tuple *t)
 
 static __forceinline int IsOperand(Tuple *t)
 {
-    int isOperand = (1 << t->kind) & 0xffe;
+    int isOperand = (1 << Read_kind(t)) & 0xffe;
     if (!isOperand)
         return 0;
     return isOperand;
@@ -174,19 +196,26 @@ static __forceinline int IsOperand(Tuple *t)
 
 static __forceinline int IsMemory(Tuple *t)
 {
-    int isMemory = (1 << t->kind) & 0x60;
+    int isMemory = (1 << Read_kind(t)) & 0x60;
     if (!isMemory)
         return 0;
     return isMemory;
+}
+
+static __forceinline int IsConstant(Tuple *t)
+{
+    int isConstant = (1 << Read_kind(t)) & 0x180;
+    if (!isConstant)
+        return 0;
+    return isConstant;
 }
 
 // Whether the symbol that replaces this operand has to be marked (tagSYM::field_b bit 2).
 static __forceinline int NeedsMark(Tuple *t)
 {
     if (IsSymRef(t)) {
-        tagSYM *sym = t->sym;
-        if (sym->root->symbol && sym->root->symbol->field_34 == 1 && sym->root->symbol->Class3f() == 1 &&
-            !sym->root->symbol->field_4)
+        if (Read_symbol(Read_root(Read_sym(t))) && Read_symbol(Read_root(Read_sym(t)))->field_34 == 1 &&
+            Read_symbol(Read_root(Read_sym(t)))->Class3f() == 1 && !Read_symbol(Read_root(Read_sym(t)))->field_4)
             return 1;
     }
     if (IsSymRef(t)) {
@@ -221,7 +250,31 @@ static __forceinline void UnlinkSrcLeaf(Tuple *instr, Tuple *leaf)
         Tuple::UnlinkMemRefRegs(instr, leaf);
 }
 
-// @ 0x1005aca0 open 87% layout: profile block order (post-loop code sits before the loop body), registers (t/src swapped), frame 0x18 for 0x1c, two bit tests read as test where the original shifts and masks. Built /O2: the original is compiled for speed. get_import_helper is passed 0 for its unread argument.
+struct tagIMPORT {
+    tagIMPORT *next;                                // 0x00
+    tagSYMBOL *importsym;                           // 0x04
+    tagSYMBOL *sym;                                 // 0x08
+};
+extern tagIMPORT *g_103ea490;
+
+// Bodies for the callees whose register use the original's link knew.
+__declspec(noinline) tagSYMBOL *__fastcall get_import_helper(tagSYMBOL *sym, int)
+{
+    tagIMPORT *p = g_103ea490;
+    do {
+        if (p->sym == sym)
+            return p->importsym;
+        p = p->next;
+    } while (p);
+    return 0;
+}
+
+__declspec(noinline) unsigned char Tuple::get_kind()
+{
+    return kind;
+}
+
+// @ 0x1005aca0 open 91% regalloc: with measured counts and forced registers 104 of 111 blocks are the original's; left: the thread block is read again for each use, and the type of the operand gives its register up in the liveOut block
 unsigned char __fastcall GoptCopyPropagation(Tuple *t)
 {
     unsigned char changed = 0;
@@ -253,7 +306,8 @@ unsigned char __fastcall GoptCopyPropagation(Tuple *t)
             val->flag_8 = flag8;
             val->flag_13 = flag13;
             val->type = type;
-            if (list == t->src) {
+            Tuple *first = t->src;
+            if (list == first) {
                 Tuple::ReplaceSrc(t, ref, val);
                 nextSrc = t->src;
             } else {
@@ -261,13 +315,14 @@ unsigned char __fastcall GoptCopyPropagation(Tuple *t)
             }
             changed = 1;
         } else {
-            if (val->kind == 6 && IsSymRef(val->src) && val->src->sym->definition)
+            unsigned char kind = val->kind;
+            if (kind == 6 && IsSymRef(val->src) && val->src->sym->definition)
                 continue;
             if (tls_0.module->flags_398 & 0x4000) {
-                if (val->kind == 2) {
+                if (kind == 2) {
                     if (MscAvoidGlobalRefetchingSym(val->sym))
                         continue;
-                } else if (val->kind == 6) {
+                } else if (kind == 6) {
                     continue;
                 }
             }
@@ -285,9 +340,10 @@ unsigned char __fastcall GoptCopyPropagation(Tuple *t)
             if (val->kind == 7)
                 val = GoptConvertConstant(type, val);
             if (tls_0.trackLiveOut && val->kind == 2 && src->kind == 2) {
-                unsigned long bit = val->sym->number;
-                if (SbvTestBit(tls_0.liveOut, src->sym->number))
-                    SbvSetBit(tls_0.liveOut, bit);
+                unsigned long number = src->sym->number;
+                unsigned long newNumber = val->sym->number;
+                if (SbvTestBit(tls_0.liveOut, number))
+                    SbvSetBit(tls_0.liveOut, newNumber);
             }
             int isGcPtr = 0;
             if (src->kind == 6 && val->kind == 6 && src->isGcPtrRef)
@@ -304,9 +360,9 @@ unsigned char __fastcall GoptCopyPropagation(Tuple *t)
             Tuple::Free(src);
 
             val->type = type;
-            if (IsSymRef(val) && mark) {
+            if (IsSymRef(val)) {
                 tagSYM *sym = val->sym;
-                if (sym->storage == 3 && !sym->definition)
+                if (mark && sym->storage == 3 && !sym->definition)
                     sym->root->field_b |= 4;
             }
             changed = 1;
@@ -322,10 +378,10 @@ unsigned char __fastcall GoptCopyPropagation(Tuple *t)
             Tuple *first = t->src;
             if (first->get_kind() == 6)
                 continue;
-            if (!((1 << first->kind) & 0x180) && (first->operandFlags & 0x100))
+            if (!IsConstant(first) && (first->operandFlags & 0x100))
                 continue;
             t->opcode = MapOpcode(0x510);
-            if (IsSymRef(first)) {
+            if ((1 << first->kind) & 6) {
                 tagSYM *sym = first->sym;
                 tagSYM *dstSym = t->dst->sym;
                 if (dstSym != sym && dstSym->value && dstSym->value->target->kind == 6) {
@@ -342,8 +398,9 @@ unsigned char __fastcall GoptCopyPropagation(Tuple *t)
             Tuple *out;
             Tuple *use = Tuple::FindUse(t, &out);
             if (use->kind == 0x12) {
-                if (!tls_0.condUses || tls_0.condUses->tuple != use)
-                    tls_0.condUses = GoptListPush(tls_0.condUses, use);
+                tagGOPTLIST *list = tls_0.condUses;
+                if (!list || list->tuple != use)
+                    tls_0.condUses = GoptListPush(list, use);
             }
         } else if (t->opcode == 0x545) {
             if (!Tuple::QuerySideEffectHelper(t, 1)) {
