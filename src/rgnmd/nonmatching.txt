@@ -1,3 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 102537a0  open  other: the original walks a tuple chain, splitting the state map at each function-location change and building a symbolic subrecord; reproducing the exact 236-byte body needs the full initil layout and loop structure.
-10253890  open  regalloc: the original keeps p in ecx, s1 in esi, s2 in edi, temp in eax and materialises the constant 1 in edx; the build uses edx for s1, eax for s2, esi for the temp and materialises 0 in eax. Same instructions otherwise.

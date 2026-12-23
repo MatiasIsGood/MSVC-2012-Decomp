@@ -44,7 +44,8 @@ int __fastcall SsaDefIsTryWithFinally(tagREGION *r, tagREGION **out)
 }
 
 // @ 0x101e55b0 exact
-int __fastcall SsaTryRegionLCA(Tuple *t1, Tuple *unused, Tuple *t2)
+// noinline: SsaOptimizeWriteThru calls it whole, where the link would inline its first test.
+__declspec(noinline) int __fastcall SsaTryRegionLCA(Tuple *t1, Tuple *unused, Tuple *t2)
 {
     tagREGION *r1 = (tagREGION *)t1->prev->block;
     tagREGION *r2 = (tagREGION *)t2->block;
@@ -97,4 +98,67 @@ void __fastcall SsaAccumulate(Tuple *t, tagTUPLELIST **list, int *count)
     *list = node;
     if (old)
         node->next = old;
+}
+
+// @ 0x101e4ee0 open 98% regalloc: the first zero goes through eax into ebx and [ebp-0xc], and the last test has jne/jmp for je
+int __fastcall SsaDefReachesAsynchronously(Tuple *def, Tuple *unused, Tuple *use)
+{
+    tagREGION *except = 0;
+    tagREGION *seenFinally = except;
+    tagREGION *finally = seenFinally;
+    tagREGION *defRegion = (tagREGION *)def->prev->block;
+    tagREGION *useRegion = (tagREGION *)use->block;
+    tagREGION *r = SsaFindContainingSehTry(def->prev);
+    do {
+        if (r->kind == 3) {
+            if (SsaDefIsTryWithFinally(r, &finally)) {
+                if (RgnIs1DominatedBy2(useRegion, r))
+                    return SsaReachesThroughHandler(defRegion, useRegion, finally);
+                seenFinally = finally;
+                if (finally->field_14 & 1)
+                    return 1;
+            } else {
+                if (SsaDefIsTryWithExcept(r, &except)) {
+                    if (!RgnIs1DominatedBy2(useRegion, r) || SsaReachesThroughHandler(defRegion, useRegion, except))
+                        return 1;
+                } else {
+                    if (!RgnIs1DominatedBy2(useRegion, r))
+                        return 1;
+                    for (tagREGIONLIST *p = r->regions; p; p = p->next) {
+                        if (p->region->kind == 8 && SsaReachesThroughHandler(defRegion, useRegion, p->region))
+                            return 1;
+                    }
+                }
+                return 0;
+            }
+        }
+        r = r->parent;
+    } while (r);
+    return seenFinally == 0;
+}
+
+// @ 0x101e5320 forced 0,1,2,3,4,5,8,6,7,9,10; frame align pad
+int __fastcall SsaOptimizeWriteThru(Tuple *t, Tuple *unused, Tuple *arg, int flag)
+{
+    Tuple *prev = t->prev;
+    if (flag == 0) {
+        if (SsaTryRegionLCA(t, unused, arg))
+            return 0;
+        if (!SsaDefReachesAsynchronously(t, unused, arg))
+            return 0;
+    }
+    *(int *)&t->block |= 0x2000;
+    ((unsigned char *)t->field_24->classType)[0xa] |= 4;
+    tagREGION *r = SsaFindContainingSehTry(prev);
+    if (!r)
+        r = (tagREGION *)prev->block;
+    for (;;) {
+        if (Tuple::FindPrev(r->field_8, 0x19)->field_28->field_ac == 0)
+            break;
+        if (r->parent->kind == 2)
+            break;
+        r = r->parent;
+    }
+    SsaSehMarkWriteThru((unsigned long)t->field_24->field_20, r);
+    return 1;
 }

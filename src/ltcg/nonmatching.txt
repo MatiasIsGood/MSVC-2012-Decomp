@@ -1,3 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100fd990  open  80% layout: the original keeps both eviction loops cold and reloads the mapped byte count and threshold on the path that skips files; this build hoists both loads before the policy branch
-101d1800  open  91% regalloc: one byte: with frame align pad, prio _mapped$1 first, reg _mapped$1 ebx and reg _index$1 eax the roundUp argument is computed as (size - aligned) + mapped, in the original as size + (mapped - aligned); c2 regroups every spelling of it the same way

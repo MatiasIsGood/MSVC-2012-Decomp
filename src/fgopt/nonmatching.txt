@@ -3,7 +3,7 @@
 10048620  open  other: the full body is here; the two arc-rewiring paths and the profiled cold region have not been reproduced byte-exactly
 10049530  open  other: too few instructions; source structure and register allocation differ
 100b33f0  open  90% layout: profile predicate and cleanup stay inline, and the frame is four bytes smaller
-100b34b0  open  other: the full body is here; the profiled loop rotation and the order in which the two field_30/field_24/field_37 chains are loaded have not been reproduced byte-exactly
+100b34b0  open  89% regalloc: with speed off and counts the two target chains are left: the original finishes the one of t in ecx before it starts the other
 100b3550  open  other: the full body is here; the large profiled cleanup region and the stack layout of FgDoLateFlowOptsOnce's arguments have not been reproduced byte-exactly
 100b3fc0  open  other: the full body is here, but the PGO loop shape and the separate opcode comparisons have not been reproduced byte-exactly
 100b4140  open  94% regalloc: with counts entry=1000 bi@1.0=0:0:0 bi@41.0=0:0:0 fill and speed off both loops have the original's shape; then 0 is in ebx from the start (the original: only after HasBranchLabel, pushed before its test) and the kind compared with 4 is not loaded into al
@@ -13,9 +13,7 @@
 100b4d10  open  93% regalloc: whole body, all but one jmp of the original's instructions. Left: ours pushes ebx and edi
 100b4e10  open  91% other: whole body; the walk, the size rule and the merge as the original. Left: the size
 100b6d60  open  other: full 782-byte body present (a state machine); the compiler's register allocation
-10166ad0  open  92% inline: the original passes the dead deleting-destructor flag in ecx, ours pushes 0
 10166c10  open  other: too many instructions; source structure and register allocation differ
-10166d90  open  95% frame: 4-byte pad, needs frame:align=pad
 10167260  open  other: the original shares bases in callee-saved registers and has no null checks at these points; source structure differs
 10177ff0  open  other: full 788-byte body present (a state machine); instruction selection, register
 10184900  open  91% frame: the original has an extra stack slot and separates register and SSA cleanup

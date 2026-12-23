@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10079a20  open  91% frame: shift result spills at -8 rather than reusing the type argument, and the size mask is materialized differently
-1007afc0  open  regalloc: the original reads the operand type first and reuses edx for 0x5000, avoiding the ebx save
-101384e0  open  regalloc: the original keeps entry and almost in ecx and edx across calls instead of saving them in esi and ebx
+1007afc0  open  100% regalloc: with counts entry=1000 fill the loads and registers are the original's (layout), but the switch goes to the cold area; without a profile instr's type is read first
 101ed140  open  regalloc: the original saves edi first and uses esi for the inner operand, the build spills ebx as well

@@ -15,9 +15,9 @@ enum tagMEMPOOL {
 class TupleType {
 public:
     unsigned bits;
-    TupleType(const TupleType &o) : bits(o.bits) {}
-    unsigned short Size() const { return (unsigned short)bits & 0xfff; }
-    unsigned BaseType() const { return (bits >> 12) & 0x1f; }
+    __forceinline TupleType(const TupleType &o) : bits(o.bits) {}
+    __forceinline unsigned short Size() const { return (unsigned short)bits & 0xfff; }
+    __forceinline unsigned BaseType() const { return (bits >> 12) & 0x1f; }
 };
 
 struct SymInfo {
@@ -130,6 +130,18 @@ static __forceinline unsigned short LineOf(Tuple *t)
 }
 
 // The second test is folded away; the kind is a value of its own until the registers are chosen.
+static __forceinline Tuple *NextOf(Tuple *t)
+{
+    __assume(t != 0);
+    return t->next;
+}
+
+static __forceinline bool IsInstr(Tuple *t)
+{
+    __assume(t != 0);
+    return (t->flags & 1) != 0;
+}
+
 static __forceinline bool IsReg(Tuple *opr)
 {
     unsigned char k = opr->kind;
@@ -171,7 +183,45 @@ static __forceinline Tuple *FindNextUse(Tuple *&instr, tagSYM *pseudo, Tuple *no
     return use;
 }
 
-// @ 0x101bb700 open 95% regalloc: the backward walk tests its block at the bottom, where the original jumps to the test at the top; the bit set is coloured before the picked operand and gets its esi; the first return stands at the end, not in the loop
+// From `first` on, the uses and definitions of the spilled register become the reloaded one, up to its last use.
+static __forceinline void ReplaceRest(Tuple *first, tagSYM *pseudo, tagSYM *newPseudo)
+{
+    for (Tuple *it = first; it; it = NextOf(it)) {
+        if (!IsInstr(it))
+            continue;
+        for (Tuple *u = it->src; u; u = u->next) {
+            if (IsUseOf(u, pseudo)) {
+                tagSYM *s24 = u->sym24;
+                if (s24->info == pseudo->info &&
+                    (s24 == pseudo ||
+                     (s24->offset < pseudo->size + pseudo->offset &&
+                      pseudo->offset < s24->size + s24->offset))) {
+                    Tuple *defOp = Tuple::FindDstSym(pseudo->def, pseudo);
+                    tagSYM *tmpReg;
+                    if (defOp->type.Size() > u->type.Size())
+                        tmpReg = SymMakeTmpReg(defOp->type);
+                    else
+                        tmpReg = SymMakeTmpReg(u->type);
+                    u->sym24 = SymMakeEquiv(tmpReg, u->type, u->type.Size(), 0);
+                    defOp->sym24 = SymMakeEquiv(tmpReg, defOp->type, defOp->type.Size(), 0);
+                    if (tmpReg->info->field_10 == 0)
+                        tmpReg->def = pseudo->def;
+                    else
+                        SymSetSyDef(tmpReg, pseudo->def);
+                }
+                u->sym28 = newPseudo;
+                if (u->flags2 & 0x4000)
+                    return;
+            }
+        }
+        for (Tuple *d = it->dst; d; d = NextOf(d)) {
+            if (IsUseOf(d, pseudo))
+                d->sym28 = newPseudo;
+        }
+    }
+}
+
+// @ 0x101bb700 forced counts entry=0 fill bi@37.0=0:0:0; speed off
 tagSYM *__fastcall SpillPseudo(tagFUNC *func, GLOBREGLASS_ENUM cls, Tuple *t, tagBV *bv)
 {
     Tuple *pickedInstr = 0;
@@ -243,40 +293,6 @@ tagSYM *__fastcall SpillPseudo(tagFUNC *func, GLOBREGLASS_ENUM cls, Tuple *t, ta
     use->sym24 = SymMakeEquiv(SymOf(load->dst), maxType, maxSize, 0);
     tagSYM *newPseudo = SymOf(load->dst);
 
-    // From the instruction of the first use on: the new load stands before it.
-    for (Tuple *it = load->next; it; it = it->next) {
-        if (!(it->flags & 1))
-            continue;
-        for (Tuple *u = it->src; u; u = u->next) {
-            if (IsUseOf(u, pseudo)) {
-                tagSYM *s24 = u->sym24;
-                if (s24->info == pseudo->info &&
-                    (s24 == pseudo ||
-                     (s24->offset < pseudo->size + pseudo->offset &&
-                      pseudo->offset < s24->size + s24->offset))) {
-                    Tuple *defOp = Tuple::FindDstSym(pseudo->def, pseudo);
-                    tagSYM *tmpReg;
-                    if (defOp->type.Size() > u->type.Size())
-                        tmpReg = SymMakeTmpReg(defOp->type);
-                    else
-                        tmpReg = SymMakeTmpReg(u->type);
-                    u->sym24 = SymMakeEquiv(tmpReg, u->type, u->type.Size(), 0);
-                    defOp->sym24 = SymMakeEquiv(tmpReg, defOp->type, defOp->type.Size(), 0);
-                    if (tmpReg->info->field_10 == 0)
-                        tmpReg->def = pseudo->def;
-                    else
-                        SymSetSyDef(tmpReg, pseudo->def);
-                }
-                u->sym28 = newPseudo;
-                if (u->flags2 & 0x4000)
-                    return pseudo;
-            }
-        }
-        for (Tuple *d = it->dst; d; d = d->next) {
-            if (IsUseOf(d, pseudo))
-                d->sym28 = newPseudo;
-        }
-    }
-
+    ReplaceRest(load->next, pseudo, newPseudo);
     return pseudo;
 }

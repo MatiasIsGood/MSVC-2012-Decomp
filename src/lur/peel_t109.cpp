@@ -11,16 +11,18 @@ struct PeelState {
     int field_28;
 };
 
-// @ 0x101ab860 open 62% layout: sharing the enabled test restores both TLS loads; the fallback becomes neg/sbb/and instead of a second test and a branch to return 3
+// @ 0x101ab860 forced 0,8,9/1,2,3,4,5,6,7
 int __fastcall LurDeterminePeel(tagLOOP *loop)
 {
-    int enabled = tls_ef8c;
-    if (enabled && tls_1073c == 2) {
+    if (tls_ef8c && tls_1073c == 2) {
         PeelState *s = (PeelState *)loop->lur;
         int n = s->count_18;
-        if (n > 6 && (s->field_28 > 0x1c || n >= 12))
-            return 0;
-        return n;
+        if (n <= 6)
+            return n;
+        if (s->field_28 <= 0x1c && n < 12)
+            return n;
+    } else if (tls_ef8c) {
+        return 3;
     }
-    return enabled ? 3 : 0;
+    return 0;
 }

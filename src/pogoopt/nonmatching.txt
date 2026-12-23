@@ -1,10 +1,8 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10213730  open  other: the original applies directed code motion through a byte-coded annotation; control flow differs
 102139b0  open  layout: numbering labels, checking pairs of conditional branches with a C branch-exclusion
-10213cb0  open  other: the original keeps several trace lists on the stack; register allocation differs
+10213cb0  open  92% frame: with conv ?PogoOptFormTraces dead=1 and ?PogoOptReorderTrace dead=2 forced only the slots differ: the original shares one slot between the address-taken `live` and the first separated block
 10213dc0  open  other: the original walks predecessors and splices labels; register allocation differs
-102140e0  open  other: the original compares the two predecessor blocks through Tuple.prev->field_28; register allocation differs
-10214170  open  other: the original uses several temporaries for the two region boundaries; register allocation differs
 102148a0  open  other: the original calls the trace formation routine through g_1001d510/g_1001d518; control flow differs
 10214950  open  other: the original builds traces over a range of blocks; register allocation differs
 10214c00  open  regalloc: first 15 instructions match exactly; the remaining differences are kind/opcode in
@@ -14,7 +12,6 @@
 10215630  open  other: the original relocates each separated block through FgSplitBlock; register allocation differs
 102158d0  open  other: body is a nested walk of trace/block lists with 64-bit weight sums and graph-edge
 10215ab0  open  other: the original walks three parallel arrays of blocks, symbols and regions; register allocation differs
-10215c00  open  other: the original makes a separate code segment with a pragma 0x59f; register allocation differs
 10215d00  open  97% other: with `reg sepHead edx; ftail L14#1 off; reg u#1 edx` 6 lines differ: the original reads the flaky-counts flag as `add ecx, 8 / cmp [ecx+0x10758]`, where both this one-file link and a plain build fold the 8 into the field (tls_0 + 8 as in msil/consts.cpp folds too, and no c2force kind decides an address fold), and it reloads sepHead at the top of the stay path where this build reloads it in one arm (spill, unspill, prio and copyprop lines do not move it)
 10215e90  open  98% other: 46 lines differ, all from the constant 0: the original keeps no zero in a register (`and [ebp-0x14], 0`, `xor ebx, ebx`, `cmp [x+0x3c], 0`, `movzx / test ax, ax` on the offsets), this build gets two zero candidates from NColor (edx from the entry, edi in the label loop), and the registers and the return-tail loop's rotation follow. No c2force line reaches a 17.00 constant candidate (`spill imm0` is not reached, `spill` of the temps and `speed` change nothing, prio does not help) and constregs has no 17.00 x86 events. Writing nextBlock as if / else, the walk with `continue`, the label test through t->src and five spellings of the case-offset test change nothing
 10216210  open  89% regalloc: with speed off the instructions are the original's, but it keeps the high half of taken in ebx (compared, stored and added from there), and so name moves to ebx with a copy at ebp-10; here each use reads it from memory

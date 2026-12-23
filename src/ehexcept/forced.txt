@@ -24,3 +24,4 @@ ehexcept/states.cpp  ?enumerate_trys@@YIPAU_eh_try_info@@PAU1@@Z  101a7b50  0,3,
 ehexcept/revlist.cpp  ??$MscRevList@U_eh_list@@@@YIPAU_eh_list@@PAU0@@Z  101ae2a0  0,2,3,4,5,1; speed off
 ehexcept/states.cpp  ?EhMarkLiveStates@@YIXXZ  101b2290  0,3,4,6,1,2,5
 ehexcept/copy.cpp  ?EhCopyOPPUSHSTATE@@YIXPAVTuple@@0@Z  10224fc0  shrinkwrap off; reg t171 ecx
+ehexcept/color.cpp  ?EhgColor@@YIXPAUtagFUNC@@@Z  10225010  shrinkwrap off

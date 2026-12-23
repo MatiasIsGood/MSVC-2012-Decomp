@@ -24,16 +24,21 @@ tagSYMBOL *funcnewlabel(tagFUNC *);
 void WvmChangeNativeToManagedThunkSegment(tagSYMBOL *);
 tagSYM *SymMakeTmpReg(TupleType);
 struct RegisterEntry { char data[100]; };
-struct BuilderState {
-    char field_0[0x113ec];
-    RegisterEntry *registers;
+// The thread's block. It is one variable, defined here, so that the link of this file keeps the offsets.
+struct ThreadBlock {
+    char field_0[0x113f4];
+    RegisterEntry *registers;       // 0x113f4
+    char field_113f8[0x123f4 - 0x113f8];
+    int managed;                    // 0x123f4
+    char field_123f8[8];
+    int field_12400;
 };
-extern __declspec(thread) BuilderState tls_8;
+__declspec(thread) ThreadBlock tls_0;
 
 // As in tuple/builder_symbols.cpp, the linked helper specializes register 353.
 __declspec(noinline) Tuple *Tuple::MakePhysRegTmpReg(unsigned long, TupleType type)
 {
-    tagSYM *reg = (tagSYM *)&tls_8.registers[353];
+    tagSYM *reg = (tagSYM *)&tls_0.registers[353];
     return MakeReg(0x4fb, type, SymMakeTmpReg(type), reg);
 }
 
@@ -55,7 +60,7 @@ __declspec(noinline) Tuple *WvmGenIJWCookie(tagFUNC *func, Tuple *where, int)
     return resume;
 }
 
-// @ 0x1014d160 open 84% other: with frame padding and t169 in edx only the two linked TLS displacements differ.
+// @ 0x1014d160 forced frame align pad; reg t169 edx
 void WvmMdMakeUnmanagedThunk(tagFUNC *func, Tuple *where)
 {
     Tuple *after = WvmGenIJWCookie(func, where, 0);
@@ -63,6 +68,6 @@ void WvmMdMakeUnmanagedThunk(tagFUNC *func, Tuple *where)
     Tuple::MakeBranch(0x103, 0, target, 0, 0, Tuple::InsertAfter, after);
     WvmChangeNativeToManagedThunkSegment(func->symbol);
     func->symbol->typeFlags |= 0x40000;
-    tls_123f4.managed = 0;
-    tls_123f4.field_c = 0;
+    tls_0.managed = 0;
+    tls_0.field_12400 = 0;
 }

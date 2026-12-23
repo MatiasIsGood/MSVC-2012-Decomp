@@ -40,22 +40,3 @@ public:
 };
 
 int __fastcall IsStringLiteral(tagSYMBOL *sym);
-
-// @ 0x101505c0 open 100% regalloc: whole body; original keeps symbol in edx across IsStringLiteral and loads bytes before the null checks without pushing edi
-bool __fastcall GetConstBytes(Tuple *t, const unsigned char **outBytes, unsigned int *outLen)
-{
-    if (Read_kind(t) != 3)
-        return false;
-    tagSYM *sym = t->sym;
-    if (!(sym->flags & 0x80))
-        return false;
-    tagSYMBOL *symbol = sym->symbol;
-    if (!symbol || !IsStringLiteral(symbol))
-        return false;
-    tagSTRDATA *data = symbol->str->data;
-    if (outLen)
-        *outLen = data->len;
-    if (outBytes)
-        *outBytes = Read_bytes(data);
-    return true;
-}

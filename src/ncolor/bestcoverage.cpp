@@ -142,6 +142,14 @@ tagNCOLCLUSTER *NColMergeClusters(tagNCOLCLUSTER *, tagNCOLCLUSTER *, unsigned, 
 int NColCopyClusterToRangesArray(tagNCOLRANGE *, tagNCOLCLUSTER *);
 unsigned NColFillInRangesAppears(tagNCOLTUPNUMLIST *, tagNCOLRANGE *, int);
 
+// The tables below are never null; saying so where a reader takes one keeps its load at the reading.
+static __forceinline unsigned FirstPosition(unsigned block)
+{
+    BlockData *data = tls_f648;
+    __assume(data != 0);
+    return data[block].firstPosition;
+}
+
 static __forceinline int TestSparse(tagBV *bv, unsigned long bit)
 {
     unsigned long base = bit & ~63;
@@ -170,15 +178,22 @@ static __forceinline int FavorSpeed()
     return tls_dcf4 && !FWvmSafe && tls_dd08;
 }
 
+static __forceinline tagNCOLTUPRGN *FreeRangeAt(unsigned row)
+{
+    tagNCOLTUPRGN **table = tls_f65c;
+    __assume(table != 0);
+    return table[row];
+}
+
 // The first free range of a register that overlaps [first, last].
 static __forceinline tagNCOLTUPRGN *FirstOverlapping(tagSYM *reg, unsigned first, unsigned last)
 {
     unsigned block = tls_f650[first];
     unsigned row = block * NUM_REGS + reg->index;
-    tagNCOLTUPRGN *avail = tls_f65c[row];
+    tagNCOLTUPRGN *avail = FreeRangeAt(row);
     for (++block; block < tls_f690; ++block) {
         row += NUM_REGS;
-        tagNCOLTUPRGN *later = tls_f65c[row];
+        tagNCOLTUPRGN *later = FreeRangeAt(row);
         if (later && first <= later->end) {
             if (first > (later->end + avail->start) / 2) {
                 tagNCOLTUPRGN *found = 0;
@@ -221,7 +236,7 @@ static __forceinline int CanUseAtEnd(unsigned position, tagSYM *reg, tagNCOLLIFE
 // For each register of the candidate's order that is usable, the blocks in which it is free grow into clusters from the
 // places where the candidate appears. The register whose best cluster saves the most wins, the first one on a tie; that
 // cluster's pieces go to tls_f668, their number to *pieces.
-// @ 0x1006a030 open 86% layout: whole body, /O2 and a whole-program link (80% without the link, 74% at /O1); 86% at /O1 with a profile replayed (c2force counts entry=1000 fill, c2scope 4aeed656 or later). Left: block order, the 64-bit bit tests that load the words twice, position * 4 kept as a shared value
+// @ 0x1006a030 open 87% layout: whole body, /O2 and a whole-program link (81% without the link, 74% at /O1). The original's cold piece holds only what never ran in its profile: tls_1073c == 2, the two `end - 1` arms, blockCount > entryCount. Left: block order, registers and slots (c2 splits nearly every value here), position * 4 kept as a shared value
 tagSYM *NColBestCoverage(tagNCOLLIFETIME *life, tagNCOLREGION *region, tagBV *useable, unsigned first, unsigned last,
                          int *pieces)
 {
@@ -230,7 +245,7 @@ tagSYM *NColBestCoverage(tagNCOLLIFETIME *life, tagNCOLREGION *region, tagBV *us
         tls_f678[range->start] = range;
         unsigned lastOfRange = tls_f650[range->end];
         for (unsigned b = tls_f650[range->start] + 1; b <= lastOfRange; ++b)
-            tls_f678[tls_f648[b].firstPosition] = range;
+            tls_f678[FirstPosition(b)] = range;
     }
     tagNCOLTUPNUMLIST *appears = life->appears;
     while (appears->position != region->first)
@@ -320,7 +335,7 @@ tagSYM *NColBestCoverage(tagNCOLLIFETIME *life, tagNCOLREGION *region, tagBV *us
                 start = position;
                 cluster->cost = 0;
             } else {
-                start = tls_f648[block].firstPosition;
+                start = FirstPosition(block);
                 if (start < range->start)
                     start = range->start;
                 if (start <= free->start) {
@@ -331,12 +346,12 @@ tagSYM *NColBestCoverage(tagNCOLLIFETIME *life, tagNCOLREGION *region, tagBV *us
                 cluster->cost = FavorSpeed() ? 1 << 2 * tls_f674[position] : 1;
             }
             cluster->start = start;
-            if (start == tls_f648[block].firstPosition)
+            if (start == FirstPosition(block))
                 tls_f680[block].entry = id;
 
             unsigned end = range->end;
             unsigned freeEnd = free->end;
-            unsigned blockEnd = tls_f648[block + 1].firstPosition - 1;
+            unsigned blockEnd = FirstPosition(block + 1) - 1;
             int goesOn;
             if (blockEnd <= end) {
                 goesOn = 1;
@@ -378,16 +393,15 @@ tagSYM *NColBestCoverage(tagNCOLLIFETIME *life, tagNCOLREGION *region, tagBV *us
                     if (!tls_f680[b].marked)
                         continue;
                     tls_f680[b].marked = 0;
-                    if (tls_f680[b].entry) {
-                        if (tls_f680[b].entry != id)
-                            clusters = NColMergeClusters(clusters, cluster, b, 1);
+                    if (tls_f680[b].entry && tls_f680[b].entry != id) {
+                        clusters = NColMergeClusters(clusters, cluster, b, 1);
                         continue;
                     }
-                    unsigned start = tls_f648[b].firstPosition;
-                    tagNCOLTUPRGN *free = FirstOverlapping(reg, start, start);
-                    unsigned end = tls_f678[start]->end;
+                    unsigned blockStart = FirstPosition(b);
+                    tagNCOLTUPRGN *free = FirstOverlapping(reg, blockStart, blockStart);
+                    unsigned end = tls_f678[blockStart]->end;
                     unsigned freeEnd = free->end;
-                    unsigned blockEnd = tls_f648[b + 1].firstPosition - 1;
+                    unsigned blockEnd = FirstPosition(b + 1) - 1;
                     int goesOn;
                     if (blockEnd <= end) {
                         goesOn = 1;
@@ -465,7 +479,7 @@ tagSYM *NColBestCoverage(tagNCOLLIFETIME *life, tagNCOLREGION *region, tagBV *us
                     if (b < cluster->firstBlock)
                         cluster->firstBlock = b;
                     tagNCOLTUPNUMLIST *u = tls_f684[b];
-                    while (u && u->position < cluster->start)
+                    while (u && u->position < start)
                         u = u->next;
                     int benefit = 0;
                     for (; u && u->position <= end; u = u->next) {
@@ -487,7 +501,7 @@ tagSYM *NColBestCoverage(tagNCOLLIFETIME *life, tagNCOLREGION *region, tagBV *us
                     tls_f680[b].passThrough = passThrough;
                     for (Arc *arc = tls_f64c[b]->successors; arc; arc = arc->nextSuccessor) {
                         unsigned n = arc->to->number;
-                        unsigned start = tls_f648[n].firstPosition;
+                        unsigned start = FirstPosition(n);
                         if (start > last || start < first || !tls_f678[start])
                             continue;
                         if (tls_f680[n].entry == id)

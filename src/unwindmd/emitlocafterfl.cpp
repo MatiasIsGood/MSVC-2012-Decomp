@@ -1,40 +1,35 @@
-// Emits a symbolic relocation subrecord immediately after a function location entry.
+// build: ltcg
+// UWEmitLocAfterFL (unwindmd.obj): the location behind a function's instruction.
+#include "unwind.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+
 struct initil;
-struct tagSYMBOL;
+enum INIT_TYPE { IT_12 = 0x12 };
+initil **InitCreateSymbolicSubrec(initil **out, tagSYMBOL *symbol, long offset, char size, INIT_TYPE type);
 
-struct tagSEGDSCR {
-    int field_00;          // 0x00
-    tagSYMBOL *sym;        // 0x04
-};
-
-struct tagFUNCLOC {
-    char pad_00[0x04];
-    long offset;           // 0x04
-    char pad_08[0x04];
-    int seg;               // 0x0c
-    unsigned char flags;   // 0x10
-};
-
-enum INIT_TYPE {
-    INIT_TYPE_18 = 0x12
-};
-
-tagSEGDSCR *__fastcall UWGetSegDesc(int seg);
-int __fastcall UWIsSepSeg(tagSEGDSCR *desc);
-initil **__fastcall InitCreateSymbolicSubrec(initil **pp, tagSYMBOL *sym, long off, char size, INIT_TYPE type);
-
-struct tagSEGWRAP {
-    long *prev;            // 0x00
-    tagSEGDSCR desc;       // 0x04
-};
-
-// @ 0x10114fb0 open 91% regalloc: whole body; every instruction matches except original keeps pp in ebx and desc in ecx across UWIsSepSeg under LTCG, avoiding one spill slot
-initil **__fastcall UWEmitLocAfterFL(initil **pp, tagFUNCLOC *fl)
+// The next two as in unwindmd/locations.cpp. They stand here because the whole-program link knows which registers they
+// leave alone.
+__declspec(noinline) tagSEGDSCR *UWGetSegDesc(int segment)
 {
-    tagSEGDSCR *desc = UWGetSegDesc(fl->seg);
-    tagSYMBOL *sym = desc->sym;
-    long off = fl->offset + (fl->flags & 0xf);
-    if (fl->seg != 0 && UWIsSepSeg(desc))
-        off -= ((tagSEGWRAP **)((char *)desc - 4))[0]->desc.field_00;
-    return InitCreateSymbolicSubrec(pp, sym, off, 4, INIT_TYPE_18);
+    return &tls_119f8[segment];
+}
+
+__declspec(noinline) int UWIsSepSeg(tagSEGDSCR *segment)
+{
+    if (segment->symbol == *segment->primary)
+        return 0;
+    return (unsigned char)~segment->symbol->flags >> 7;
+}
+
+// @ 0x10114fb0 forced 0,3,1/2
+initil **UWEmitLocAfterFL(initil **out, tagFUNCLOC *loc)
+{
+    tagSEGDSCR *segment = UWGetSegDesc(loc->segment);
+    tagSYMBOL *symbol = (tagSYMBOL *)segment->symbol;
+    _ReadWriteBarrier();            // the original reads symbol here, in front of the call
+    long offset = loc->field_4 + ((unsigned char)loc->field_10 & 0xf);
+    if (loc->segment && UWIsSepSeg(segment))
+        offset -= segment[-1].base->field_4;
+    return InitCreateSymbolicSubrec(out, symbol, offset, 4, IT_12);
 }
