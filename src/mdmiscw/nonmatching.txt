@@ -1,21 +1,14 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100f16b0  open  89% regalloc: size and attributes trade registers, the entry spill moves past the loads and the linked TLS offset differs.
-101f62c0  open  other: the original needs the exact MSIL type-signature field layout
-101f6330  open  94% other: the original finds the largest candidate before allocating
 101f63a0  open  -
-101f64c0  open  other: the original checks two capability flags through TLS
 101f6560  open  -
-101f6870  open  other: the original builds a chain of unary tuples
-101f6900  open  other: the original builds a cast tuple through iltype and newname
-101f6a80  open  other: the original walks the tuple list calling FindNext
-101f6d10  open  other: the original tests and sets bits in a bit vector
+101f6a80  open  98%
 101f6e20  open  other: the original has a branch between the symlook and direct-symbol paths
 101f6eb0  open  -
 101f70d0  open  -
 101f7310  open  -
 101f74e0  open  75%
 101f75d0  open  -
-101f7790  open  regalloc: the original keeps the function in edi and the flags in edx
 101f7b20  open  other: the original needs the exact SSR descriptor layout
 101f7c10  open  -
 101f7e60  open  other: the original tests and merges bit vectors
@@ -25,9 +18,7 @@
 101f88c0  open  other: the original walks the tuple list undoing address CSEs
 101f89b0  open  -
 101f8ca0  open  -
-101f8e40  open  regalloc: the original keeps the TLS base in ebx and reuses edi as zero; call sequence matches
 101f8f30  open  -
 101f90c0  open  -
 101f9470  open  68%
-101f95b0  open  other: the original walks the tuple list undoing dead phis
 101f9640  open  other: the original walks uses through FindUse

@@ -1,27 +1,198 @@
-// Remaining mdmiscw.obj lowering helpers, left open where the original's
-// register allocation or block layout does not come out of ordinary source.
-#include "fleet/mdmiscw_s046.h"
+// Remaining mdmiscw.obj lowering helpers.
 #include <string.h>
 #include "accessors.h"
 
-CHECKED_READ(offset_44)
+struct tagSYM;
+struct tagSYMBOL;
+struct tagMOD;
+struct tagBV;
+struct tagFLOWGRAPH;
+struct tagWVMOVERLAY;
+struct tagWVMUNDOINFO;
 
-struct tagBLOCK;
+enum tagMEMPOOL { MEMPOOL_DEFAULT = 0 };
+
+// A type signature: its length and that many bytes of ECMA-335 element types.
+struct tagCORSIG {
+    int length;
+    char bytes[2];
+};
+enum { ELEMENT_TYPE_VOID = 1, ELEMENT_TYPE_PTR = 0xf };
+
+#pragma pack(push, 1)
+struct SymbolModule {
+    char field_0[4];
+    int field_4;
+};
+struct FunctionInfo {
+    char field_0[0xf3];
+    unsigned char directSubst;                       // +0xf3, one bit for each parameter
+};
+struct tagSYMBOL {
+    char field_0[4];
+    int field_4;
+    union { unsigned char field_8; tagMOD *module; };
+    char field_c[0x1c - 0xc];
+    unsigned long size;                              // +0x1c
+    unsigned flags;                                  // +0x20
+    char field_24[0x35 - 0x24];
+    unsigned char field_35;
+    char field_36[0x3b - 0x36];
+    unsigned baseType : 5;                           // +0x3b
+    unsigned storage : 4;
+    unsigned field_3c_1 : 23;
+    unsigned char field_3f_0 : 6;
+    unsigned char field_3f_6 : 1;
+    unsigned char field_3f_7 : 1;
+    char field_40[0x55 - 0x40];
+    union {
+        tagCORSIG *corsig;                           // +0x55
+        struct { char field_55[3]; FunctionInfo *info; } function;
+        struct { char field_55[4]; tagSYMBOL *typeSig; } data;
+    };
+    char field_5d[0xb2 - 0x5d];
+    SymbolModule *field_b2;
+};
+#pragma pack(pop)
+enum { SYMBOL_HAS_CORSIG = 0x2000000 };
+
+class TupleType {
+public:
+    unsigned bits;                                   // bits 12..16: the base type
+    unsigned BaseType() const { return (bits >> 12) & 0x1f; }
+    TupleType() {}
+    TupleType(const TupleType &other) : bits(other.bits) {}
+};
+
+// Only what this file calls (include/tuple.h does not declare MakeSymSimple).
+enum { TUPLE_IS_INSTR = 1 };
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    int opcode;
+    unsigned char kind;
+    unsigned char flags;
+    unsigned char field_e, condition;
+    TupleType type;
+    int field_14;
+    union { Tuple *prev; Tuple *ud_link; };
+    unsigned operandFlags;                           // +0x1c
+    unsigned short line;
+    unsigned short field_22;
+    union {
+        tagSYM *sym;                                 // +0x24
+        unsigned char phiLive;                       // of an SSA phi: something uses its value
+    };
+    int field_28;
+    Tuple *parameters;
+    Tuple *src;
+    Tuple *dst;
+
+    static Tuple *FindNext(Tuple *t, unsigned char kind);
+    static Tuple *FindUse(Tuple *t, Tuple **leaf);
+    static void InsertBefore(Tuple *where, Tuple *t);
+    static void InsertListAfter(Tuple *where, Tuple *list);
+    static Tuple *MakeSymSimple(tagSYM *sym);
+    static Tuple *MakeUserVar(tagSYMBOL *sym);
+    static Tuple *MakeUnary(unsigned long opcode, TupleType type, Tuple *dst, Tuple *src,
+                            void (__fastcall *insert)(Tuple *, Tuple *), Tuple *where);
+    static Tuple *ReplaceSrc(Tuple *t, Tuple *old, Tuple *replacement);
+};
+
+struct tagSYM {
+    TupleType type;
+    int field_4;
+    unsigned char kind;                              // +8
+    unsigned char field_9;
+    unsigned char field_a;
+    char field_b;
+    union { tagSYM *field_c; tagSYMBOL *symbol; };
+    char field_10[0x38 - 0x10];
+    void *undoInfo;                                  // +0x38
+    char field_3c[0x64 - 0x3c];
+};
+
+struct tagBLOCK {
+    char field_0[0x1c];
+    Tuple *first;                                    // +0x1c
+    Tuple *last;
+};
+struct tagFLOWGRAPH {
+    tagBLOCK *firstBlock;
+    tagBLOCK *lastBlock;
+};
+struct tagFUNC {
+    tagSYMBOL *symbol;
+    int field_4;
+    tagFLOWGRAPH *graph;                             // +8
+    char field_c[0x48 - 0xc];
+    unsigned firstLine;                              // +0x48
+    char field_4c[0xe8 - 0x4c];
+    unsigned char field_e8;
+};
+
+enum { OP_LEA = 0x114, OP_CAST = 0x510, OP_PHI = 0x529 };
+
+CHECKED_READ(offset_44)
+CHECKED_READ(phiLive)
+
+// The original shifts and masks these bit-fields before it tests them. An assertion between the read and its use keeps that.
+static __forceinline unsigned StorageOf(tagSYMBOL *s) { unsigned v = s->storage; __assume(s != 0); return v; }
+static __forceinline unsigned Bit3f_6Of(tagSYMBOL *s) { unsigned v = s->field_3f_6; __assume(s != 0); return v; }
+
 typedef void (__fastcall *RpCallback)(tagBLOCK *, Tuple *, unsigned char);
 
-// @ 0x101f62c0 open other: the original needs the exact MSIL type-signature field layout
+char *getmem(unsigned pool, unsigned size);
+void freemem(tagMEMPOOL pool);
+tagBV *BvAllocPbv(tagMEMPOOL pool);
+void SbvFree(tagBV *bv);
+unsigned char SbvTestAndSetBit(tagBV *bv, unsigned long bit);
+int WvmTupIsRPCandidate(Tuple *t, unsigned long *index);
+int iltype(TupleType type);
+tagSYMBOL *newname(unsigned type, long size, unsigned short, tagMEMPOOL pool, int, unsigned long);
+tagCORSIG *ModGetCorSig(tagSYMBOL *sym, int);
+TupleType p2type(unsigned type, unsigned long size, unsigned short, unsigned short);
+int WvmWriteCEEType(unsigned char *buf, int, TupleType type);
+tagSYMBOL *WvmGetTypeSigHash(char *sig, unsigned length);
+void FgBuildFlowGraph(tagFUNC *f, int);
+int FgNumberBlocksHelper(tagFLOWGRAPH *g, tagSYMBOL *sym, int);
+void FgFindDominatorsGraph(tagFLOWGRAPH *g);
+void SsaOptimize(tagFUNC *f, int, int, int);
+void SsaOptimizeEnd(tagFUNC *f);
+void WvmUndoCanonAssigns(tagFUNC *f);
+void WvmUndoRemoveDeadPhis(tagFUNC *f);
+void WvmRenameLifetimes(tagFUNC *f);
+void WvmUndoGetInfo(tagFUNC *f);
+void WvmUndoAddrCSEs(tagFUNC *f);
+void WvmUndoRecalcs(tagFUNC *f);
+void WvmUndoBreakupLEA(Tuple *t);
+void MscVolatileCleanup(tagFUNC *f);
+int WvmGetUnsupportedMSIL(tagFUNC *f);
+int WvmGetUnsupportedNativeFromMSIL(tagFUNC *f);
+
+// @ 0x101f62c0 forced conv ?p2type@@YI?AVTupleType@@IKGG@Z dead=3,4; conv ?WvmWriteCEEType@@YIHPAEHVTupleType@@@Z dead=1
 void WvmAttachTypeSigSym(tagSYMBOL *sym)
 {
-    tagCORSIG *sig = ModGetCorSig(sym, 0);
-    if (!sig)
+    if (!sym)
         return;
-    char buf[0x100];
-    TupleType type = p2type(0, 0, 0, 0);
-    int n = WvmWriteCEEType(buf, type);
-    WvmWriteCEEType(buf, type);
-    (void)n;
-    (void)sig;
-    (void)buf;
+    if (sym->field_35 != 0 && !(sym->field_35 == 0x26 && Bit3f_6Of(sym)))
+        return;
+    char buf;
+    char *bytes;
+    int length;
+    if (sym->flags & SYMBOL_HAS_CORSIG) {
+        tagCORSIG *sig = ModGetCorSig(sym, 0);
+        bytes = sig->bytes;
+        length = sig->length;
+    } else {
+        bytes = &buf;
+        TupleType type;
+        type = p2type(sym->baseType, sym->size, 0, 0);
+        __assume(sym != 0); // An assertion here keeps the copy of the result apart from the argument below.
+        length = WvmWriteCEEType((unsigned char *)bytes, 0, type);
+    }
+    sym->data.typeSig = WvmGetTypeSigHash(bytes, length);
 }
 
 struct BreakupOverlay {
@@ -35,20 +206,20 @@ struct BreakupNode {
     unsigned offset_44;
 };
 
-// @ 0x101f6330 open 94% other: the original finds the largest candidate before allocating
+// @ 0x101f6330 exact
 tagWVMOVERLAY *WvmBreakupOneOverlay(tagWVMOVERLAY *ov)
 {
-    BreakupOverlay *best = 0, *prev = 0;
+    BreakupOverlay *best, *prev; // Left uninitialized, as in the original.
     unsigned best_size = 0;
     for (BreakupOverlay *cur = (BreakupOverlay *)ov; cur; cur = cur->next_0) {
         BreakupNode *node = (BreakupNode *)cur->head_4;
         BreakupNode *next = node->candidate_34;
         for (; next; next = next->candidate_34) {
-            unsigned size = Read_offset_44(node) - Read_offset_44(next);
+            unsigned size = node->offset_44 - next->offset_44;
             if (size > best_size) {
                 best_size = size;
-                best = (BreakupOverlay *)node;
                 prev = (BreakupOverlay *)next;
+                best = (BreakupOverlay *)node;
             }
             node = next;
         }
@@ -59,6 +230,18 @@ tagWVMOVERLAY *WvmBreakupOneOverlay(tagWVMOVERLAY *ov)
     ((BreakupNode *)best)->candidate_34 = 0;
     return (tagWVMOVERLAY *)result;
 }
+
+// The symbol records, allocated in chunks.
+struct SymChunk {
+    SymChunk *next;
+    tagSYM *end;
+    char field_8[4];
+    tagSYM syms[1];                                  // +0xc
+};
+struct SymPool {
+    char field_0[0x10];
+    SymChunk *chunks;
+};
 
 // The compiler state consulted for inlining and liveness queries.
 struct MdTls {
@@ -71,7 +254,7 @@ struct MdTls {
     char field_dcc0[0xdcf4 - 0xdcbc - 4];
     int flag_dcf4;
     char field_dcf8[0x11534 - 0xdcf8];
-    void *field_11534;
+    SymPool *symPool;                                // +0x11534
     char field_11538[0x123f4 - 0x11538];
     int flag_123f4;
     char field_123f8[0x12418 - 0x123f8];
@@ -79,14 +262,12 @@ struct MdTls {
 };
 extern __declspec(thread) MdTls tls_0;
 
-// @ 0x101f64c0 open other: the original checks two capability flags through TLS
+// @ 0x101f64c0 exact
 int WvmCanInlineFunc(tagFUNC *func)
 {
-    tagSYMBOL *sym = *(tagSYMBOL **)func;
+    tagSYMBOL *sym = func->symbol;
+    tls_0.flags_12418 |= WvmGetUnsupportedMSIL(func);
     unsigned flags = tls_0.flags_12418;
-    unsigned unsupported = WvmGetUnsupportedMSIL(func);
-    flags |= unsupported;
-    tls_0.flags_12418 = flags;
     int msil_clear = (flags & 0x2c7e9) == 0;
     if (!tls_0.flag_123f4) {
         if (!(*(unsigned char *)((char *)tls_0.field_850 + 0x398) & 1)) {
@@ -96,32 +277,101 @@ int WvmCanInlineFunc(tagFUNC *func)
                 return 1;
             flags &= 0xfffd3816;
             tls_0.flags_12418 = flags;
-            unsigned native = WvmGetUnsupportedNativeFromMSIL(func);
-            flags |= native;
-            tls_0.flags_12418 = flags;
-            return (flags & 0x50810) == 0;
+            unsigned all = WvmGetUnsupportedNativeFromMSIL(func) | flags;
+            tls_0.flags_12418 = all;
+            return (all & 0x50810) == 0;
         }
     }
     return msil_clear;
 }
 
-// @ 0x101f6870 open other: the original builds a chain of unary tuples
-void WvmCastArgumentFromVoidPtr(Tuple **list, tagSYMBOL *sym, tagSYM *a, tagSYM *b)
+// @ 0x101f6870 exact
+void WvmCastArgumentFromVoidPtr(Tuple **list, tagSYMBOL *symbol, tagSYM *from, tagSYM *to)
 {
-    (void)list; (void)sym; (void)a; (void)b;
+    tagCORSIG *sig = (tagCORSIG *)getmem(0, 6);
+    sig->bytes[0] = ELEMENT_TYPE_PTR;
+    sig->bytes[1] = ELEMENT_TYPE_VOID;
+    sig->length = 2;
+    symbol->flags |= SYMBOL_HAS_CORSIG;
+    symbol->corsig = sig;
+    Tuple *src = Tuple::MakeSymSimple(from);
+    if (!*list)
+        *list = Tuple::MakeUnary(OP_CAST, to->type, Tuple::MakeSymSimple(to), src, 0, 0);
+    else
+        Tuple::MakeUnary(OP_CAST, to->type, Tuple::MakeSymSimple(to), src, Tuple::InsertListAfter, *list);
 }
 
-// @ 0x101f6a80 open other: the original walks the tuple list calling FindNext
+// @ 0x101f6a80 open 98%
 void WvmCollectDirectSubstCandidates(tagFUNC *func)
 {
-    (void)func;
+    FunctionInfo *info = func->symbol->function.info;
+    info->directSubst = 0xff;
+    Tuple *entry = Tuple::FindNext(func->graph->firstBlock->first, 0x17);
+    int n = func->field_4 != 0;
+    for (Tuple *p = entry->parameters; n++, p; p = p->next) {
+        if (p->sym->field_c->field_9 & 2)
+            info->directSubst &= ~(1 << (unsigned char)(n - 1));
+        if (n == 8)
+            break;
+    }
+    for (Tuple *t = func->graph->firstBlock->first; t; t = t->next) {
+        if (!(t->flags & TUPLE_IS_INSTR))
+            continue;
+        for (Tuple *dst = t->dst; dst; dst = dst->next) {
+            if (dst->kind != 2)
+                continue;
+            tagSYM *base = dst->sym->field_c;
+            if (base->kind != 5)
+                continue;
+            int i = 0;
+            if (base->field_4 == func->field_4)
+                i++;
+            else {
+                i = func->field_4 != 0;
+                for (Tuple *p = entry->parameters; i++, p; p = p->next) {
+                    if (base == p->sym->field_c)
+                        break;
+                    if (i == 8)
+                        break;
+                }
+            }
+            if (i <= 8)
+                info->directSubst &= ~(1 << (i - 1));
+        }
+    }
 }
 
-// @ 0x101f6d10 open other: the original tests and sets bits in a bit vector
+// @ 0x101f6d10 forced shrinkwrap off
 unsigned char WvmComputeMaxLifeTimes(tagFUNC *func)
 {
-    (void)func;
-    return 0;
+    unsigned char count = 0;
+    tagBV *seen = BvAllocPbv((tagMEMPOOL)8);
+    ((unsigned char *)seen)[4] = 8;
+    for (Tuple *t = func->graph->firstBlock->first; t; t = t->next) {
+        if (t->flags & TUPLE_IS_INSTR) {
+            Tuple *leaf = t->dst;
+            int pass = 0;
+            for (;; leaf = leaf->next) {
+                if (!leaf) {
+                    if (pass++)
+                        break;
+                    leaf = t->src;
+                    if (!leaf)
+                        break;
+                }
+                unsigned long index;
+                if (WvmTupIsRPCandidate(leaf, &index) && !SbvTestAndSetBit(seen, index)) {
+                    count++;
+                    if (count == 0xff)
+                        break;
+                }
+            }
+            if (count == 0xff)
+                break;
+        }
+    }
+    SbvFree(seen);
+    return count;
 }
 
 struct RpState {
@@ -132,34 +382,23 @@ extern __declspec(thread) RpState tls_8;
 void WvmRPComputeLocalLiveness(tagFUNC *f, void *buf);
 unsigned char WvmRPComputeHighWaterMarks(tagFUNC *f, void *buf, RpCallback cb, unsigned char n);
 
-// The thread state consulted for native/IL interop capability.
-struct NativeTls {
-    char field_0[0x12404];
-    int flag_12404;
-    int flag_12408;
-};
-extern __declspec(thread) NativeTls tls_native;
+// What the target supports of native code called from managed code.
+extern __declspec(thread) int tls_12404, tls_12408;
 
-// @ 0x101f7790 open regalloc: the original keeps the function in edi and the flags in edx
+// @ 0x101f7790 exact
 int WvmGetUnsupportedNativeFromMSIL(tagFUNC *func)
 {
     int flags = 0;
-    tagSYMBOL *sym = *(tagSYMBOL **)func;
-    unsigned bits = *(volatile unsigned *)((char *)sym + 0x3b);
-    unsigned kind = (bits >> 5) & 0xf;
-    if (kind != 3)
-        return 0;
-    void *mod = *(void **)((char *)sym + 0xb2);
-    if (!mod || *(int *)((char *)mod + 4) != flags)
-        return 0;
-    flags = 0x10;
-    if (tls_native.flag_12404)
+    tagSYMBOL *sym = func->symbol;
+    if (StorageOf(sym) == 3 && (!sym->field_b2 || sym->field_b2->field_4 == 0))
+        flags = 0x10;
+    if (tls_12404)
         flags |= 0x800;
-    if (tls_native.flag_12408)
+    if (tls_12408)
         flags |= 0x10000;
-    if (*(unsigned char *)((char *)func + 0xe8) & 2)
+    if (func->field_e8 & 2)
         flags |= 0x800;
-    if (*(unsigned *)((char *)sym + 0x20) & 0x400000)
+    if (sym->flags & 0x400000)
         flags |= 0x40000;
     return flags;
 }
@@ -208,18 +447,22 @@ struct ReplaceUseList {
     ReplaceUse *head_1c;
 };
 
-// @ 0x101f6900 open other: the original builds a cast tuple through iltype and newname
+// @ 0x101f6900 exact
 void WvmCastArgumentToVoidPtr(Tuple *t)
 {
-    void *src = *(void **)((char *)t + 0x30);
-    void *flag = *(void **)((char *)src + 0x24);
-    if (!flag || !(*(unsigned char *)((char *)flag + 0xa) & 0x40))
-        return;
-    void *buf = getmem(6, 0);
-    void *type = *(void **)((char *)src + 0x10);
-    tagSYMBOL *name = newname(0x510, 8, 0);
-    tagSYM *var = SymMakeUserVar(name);
-    (void)buf; (void)type; (void)var;
+    Tuple *src = t->src;
+    if (src->sym && (src->sym->field_a & 0x40)) {
+        tagCORSIG *sig = (tagCORSIG *)getmem(0, 6);
+        tagSYMBOL *name = newname(iltype(src->type), 8, 1, MEMPOOL_DEFAULT, 4, 0);
+        Tuple *var = Tuple::MakeUserVar(name);
+        Tuple::MakeUnary(OP_CAST, src->type, var, src, Tuple::InsertBefore, t);
+        Tuple::ReplaceSrc(t, src, var);
+        sig->bytes[0] = ELEMENT_TYPE_PTR;
+    sig->bytes[1] = ELEMENT_TYPE_VOID;
+        sig->length = 2;
+        name->flags |= SYMBOL_HAS_CORSIG;
+        name->corsig = sig;
+    }
 }
 
 // @ 0x101f85c0 exact
@@ -253,57 +496,67 @@ __declspec(noinline) void WvmUndoAddrCSEs(tagFUNC *func)
     never_read = 0;
 }
 
-// @ 0x101f8e40 open regalloc: the original keeps the TLS base in ebx and reuses edi as zero; call sequence matches
+// @ 0x101f8e40 forced conv ?FgBuildFlowGraph@@YIXPAUtagFUNC@@H@Z dead=1; conv ?SsaOptimize@@YIXPAUtagFUNC@@HHH@Z dead=1
 void WvmUndoCSEs(tagFUNC *func)
 {
     freemem((tagMEMPOOL)8);
     FgBuildFlowGraph(func, 0);
-    FgNumberBlocksHelper(*(void **)((char *)func + 8), (tagSYMBOL *)*(void **)func, 1);
-    FgFindDominatorsGraph(*(void **)((char *)func + 8));
+    FgNumberBlocksHelper(func->graph, func->symbol, 1);
+    FgFindDominatorsGraph(func->graph);
     WvmUndoCanonAssigns(func);
     SsaOptimize(func, 0, 0, 0);
     WvmUndoRemoveDeadPhis(func);
     WvmRenameLifetimes(func);
 
-    MdTls *tls = &tls_0;
-    unsigned char **pp = (unsigned char **)((char *)tls->field_11534 + 0x10);
-    while (*pp) {
-        unsigned char *p = *pp;
-        if (*(unsigned char *)(p + 8) != 0x10) {
-            *(unsigned **)(p + 0x38) = 0;
-            p += 0x64;
-            if (p < *(unsigned char **)((char *)tls->field_11534 + 4))
-                continue;
-        }
-        break;
-    }
+    for (SymChunk *chunk = tls_0.symPool->chunks; chunk; chunk = chunk->next)
+        for (tagSYM *sym = chunk->syms; sym < chunk->end; sym++)
+            if (sym->kind != 0x10)
+                sym->undoInfo = 0;
 
     WvmUndoGetInfo(func);
     WvmUndoAddrCSEs(func);
     WvmUndoRecalcs(func);
     SsaOptimizeEnd(func);
 
-    void *blk = *(void **)*(void **)((char *)func + 8);
-    void *node = *(void **)((char *)blk + 0x1c);
-    if (node) {
-        if (*(unsigned *)((char *)node + 8) == 0x114) {
-            unsigned short w = *(unsigned short *)((char *)node + 0x20);
-            tls->field_dcbc = w;
-            if (w)
-                tls->field_dcb0 = w + func->field_48;
+    Tuple *next;
+    for (Tuple *t = func->graph->firstBlock->first; t; t = next) {
+        next = t->next;
+        if (t->opcode == OP_LEA) {
+            tls_0.field_dcbc = t->line;
+            if (t->line)
+                tls_0.field_dcb0 = t->line + func->firstLine;
+            WvmUndoBreakupLEA(t);
         }
-        WvmUndoBreakupLEA((Tuple *)node);
     }
     MscVolatileCleanup(func);
     freemem((tagMEMPOOL)8);
 }
 
-// @ 0x101f95b0 open other: the original walks the tuple list undoing dead phis
+// @ 0x101f95b0 exact
 __declspec(noinline) void WvmUndoRemoveDeadPhis(tagFUNC *func)
 {
-    (void)func;
-    static volatile int never_read_2;
-    never_read_2 = 0;
+    for (Tuple *t = func->graph->firstBlock->first; t; t = t->next)
+        if (t->opcode == OP_PHI)
+            t->phiLive = 0;
+
+    int changed;
+    do {
+        changed = 0;
+        for (Tuple *t = func->graph->lastBlock->last; t; t = t->prev) {
+            if (!(t->flags & TUPLE_IS_INSTR))
+                continue;
+            if (t->opcode == OP_PHI && !Read_phiLive(t))
+                continue;
+            for (Tuple *leaf = t->src; leaf; leaf = leaf->next) {
+                if (leaf->kind == 2 && leaf->ud_link) {
+                    Tuple *def = leaf->ud_link->ud_link;
+                    if (def->opcode == OP_PHI && !Read_phiLive(def))
+                        changed = 1;
+                    def->phiLive = 1;
+                }
+            }
+        }
+    } while (changed);
 }
 
 // @ 0x101f9640 open other: the original walks uses through FindUse
