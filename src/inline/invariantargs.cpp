@@ -87,7 +87,9 @@ static __forceinline bool isDefinedValue(Tuple *t)
 
 static __forceinline int hasSummary(tagSYMBOL *s)
 {
-    return s->hasSummary;
+    unsigned present = s->hasSummary;
+    __assume(present <= 1);
+    return present;
 }
 
 // The instructions that pass one argument.
@@ -96,7 +98,7 @@ static __forceinline bool isArgumentPass(Tuple *t)
     return t->opcode == 0x50d || t->opcode == 0x524;
 }
 
-// @ 0x10192070 open 94% regalloc: c2 keeps the callee, the argument and the loop tuple in other registers and slots (same frame); the profile block order and cold piece are not reproduced
+// @ 0x10192070 open 95% regalloc: c2 keeps the callee, the argument and the loop tuple in other registers and slots (same frame); the profile block order and cold piece are not reproduced
 int __fastcall InlInvariantArgs(Tuple *call)
 {
     InlSym *syms[5];
@@ -117,7 +119,7 @@ int __fastcall InlInvariantArgs(Tuple *call)
             return 0;
         // A value computed by a call has to be a call without side effects whose own arguments are invariant.
         if (isDefinedValue(value)) {
-            if (symOf(value)->definition->kind != 0xe
+            if (Read_kind(symOf(value)->definition) != 0xe
                 || Tuple::QueryCallSideEffect(symOf(value)->definition)
                 || !InlInvariantArgs(symOf(value)->definition))
                 return 0;

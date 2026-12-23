@@ -73,16 +73,29 @@ void NColRemoveFromTupList(tagNCOLTUPNUMLIST **, unsigned);
 void NColTupRemove(Tuple *, unsigned, int);
 char *getmem(unsigned, unsigned);
 
-static __forceinline int inSmallRegisterClass(TupleType &type)
+template<bool Reload> static __forceinline int inSmallRegisterClass(TupleType &type)
 {
     if (TupleType::EquivType(type, g_103fa314) ||
         TupleType::EquivType(type, g_103fa318) ||
         TupleType::EquivType(type, g_103fa31c))
         return 1;
+    if (Reload) {
+        const volatile unsigned &bits = type.bits;
+        return ((bits & 0x1f000) == 0xc000 && ((unsigned short)type.bits & 0xfff) <= 16) ||
+               ((bits & 0x1f000) == 0xd000 && ((unsigned short)type.bits & 0xfff) <= 16) ||
+               ((bits & 0x1f000) == 0xe000 && ((unsigned short)type.bits & 0xfff) <= 16);
+    }
     unsigned kind = (type.bits >> 12) & 0x1f;
     return (kind == 12 && ((unsigned short)type.bits & 0xfff) <= 16) ||
            (kind == 13 && ((unsigned short)type.bits & 0xfff) <= 16) ||
            (kind == 14 && ((unsigned short)type.bits & 0xfff) <= 16);
+}
+
+// The store checks read the source kind once for the copy and again for the symbol.
+static __forceinline unsigned char sourceKind(Tuple *store)
+{
+    __assume(store->src != 0);
+    return store->src->kind;
 }
 
 static __forceinline bool memoryOperand(Tuple *operand)
@@ -105,7 +118,7 @@ static __forceinline bool loadsFrom(Tuple *t, Tuple *memory)
            !t->dst->next && !Tuple::CmpLeafs(t->src, memory);
 }
 
-// @ 0x10066cc0 open 87% frame: the build reserves 0x18 bytes for locals instead of 0x14 and keeps the copy checks inline
+// @ 0x10066cc0 open 93% frame: the build reserves 0x18 bytes for locals instead of 0x14 and keeps the copy checks inline
 void NColCheckCanUseLoadedMemOpr(tagNCOLLIFETIME *life)
 {
     if (!life->uses || NColAttemptToReuseParamHome(life))
@@ -122,15 +135,15 @@ void NColCheckCanUseLoadedMemOpr(tagNCOLLIFETIME *life)
         memory = first->src;
     } else {
         Tuple *store = nextAfterDefinition(first);
-        if (!MscIsTupCopy(store, 0) || store->src->kind != 1 || !memoryOperand(store->dst) ||
-            store->src->sym != sym)
+        if (!MscIsTupCopy(store, 0) || sourceKind(store) != 1 || !memoryOperand(store->dst) ||
+            store->src->kind != 1 || store->src->sym != sym)
             return;
         memory = store->dst;
     }
     if ((((unsigned short)dst->type.bits ^ (unsigned short)memory->type.bits) & 0xfff) || memory->kind != 2)
         return;
-    int loadClass = inSmallRegisterClass(memory->sym->type);
-    if (loadClass != inSmallRegisterClass(sym->type))
+    int loadClass = inSmallRegisterClass<true>(memory->sym->type);
+    if (loadClass != inSmallRegisterClass<false>(sym->type))
         return;
     if (memory == first->src && MscAvoidGlobalRefetching(memory))
         return;
@@ -145,7 +158,7 @@ void NColCheckCanUseLoadedMemOpr(tagNCOLLIFETIME *life)
             if (loadsFrom(def, memory))
                 continue;
             Tuple *store = nextAfterDefinition(def);
-            if (!MscIsTupCopy(store, 0) || store->src->kind != 1 || !memoryOperand(store->dst) ||
+            if (!MscIsTupCopy(store, 0) || sourceKind(store) != 1 || !memoryOperand(store->dst) ||
                 Tuple::CmpLeafs(store->dst, memory) ||
                 store->src->kind != 1 || store->src->sym != sym)
                 return;

@@ -1,7 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10065930  open  83% layout: suffix scan, null names and parameter search have a different block order
 10066600  open  95% regalloc: a constant 1 is held in a register in the loop over the definitions where the original compares with the number, and other registers follow from that
-10066cc0  open  87% frame: the build reserves 0x18 bytes for locals instead of 0x14 and keeps the copy checks inline
+10066cc0  open  93% frame: the build reserves 0x18 bytes for locals instead of 0x14 and keeps the copy checks inline
 10068d50  open  93% regalloc: definition loop now holds the state pointer, but the candidate set and both repeated-operand walks still spill differently
 100691f0  open  88% regalloc: different register assignments and block layout
 10069570  open  94% regalloc: first-overlap search hoists the table and block count, and the stack frame is four bytes smaller

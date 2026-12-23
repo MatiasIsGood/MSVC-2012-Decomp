@@ -186,7 +186,7 @@ __declspec(noinline) void Tuple::Remove(Tuple *t, int)
     Tuple::Free(t);
 }
 
-// @ 0x1010c770 open 89% frame: 0x44 bytes against 0x4c, inLoop and isSingleDef kept in memory; the operand switches start with a test for < 2; profile block order
+// @ 0x1010c770 open 91% frame: 0x44 bytes against 0x4c, inLoop and isSingleDef kept in memory; the operand switches start with a test for < 2; profile block order
 void GoptSingleUseCopyProp(tagFUNC *func)
 {
     if (!tls_de3c)
@@ -265,7 +265,10 @@ void GoptSingleUseCopyProp(tagFUNC *func)
         for (Tuple *t = blk->first->next; t != blk->last; t = t->next) {
             if (t->flags & 1) {
                 for (Tuple *src = t->src; src; src = src->next) {
-                    switch (src->kind) {
+                    int kind = src->kind;
+                    if (kind < 2)
+                        continue;
+                    switch (kind) {
                     case 2: {
                         tagSYM *sym = src->sym->root;
                         if (!sym->isCandidate || WpaSymIsUserRestrict(sym))
@@ -288,7 +291,10 @@ void GoptSingleUseCopyProp(tagFUNC *func)
                     }
                 }
                 for (Tuple *dst = t->dst; dst; dst = dst->next) {
-                    switch (dst->kind) {
+                    int kind = dst->kind;
+                    if (kind < 2)
+                        continue;
+                    switch (kind) {
                     case 2: {
                         tagSYM *sym = dst->sym->root;
                         if (!sym->isCandidate)
@@ -498,7 +504,7 @@ void GoptSingleUseCopyProp(tagFUNC *func)
                 default: {
                     // OptInstrExpr may put another instruction in place of this one: the symbol follows it.
                     Tuple *dst = use->dst;
-                    bool isSingleDef = false;
+                    volatile bool isSingleDef = false;
                     if (dst && IsSingleDefRef(dst)) {
                         isSingleDef = true;
                         SetDefinition(dst, 0);
