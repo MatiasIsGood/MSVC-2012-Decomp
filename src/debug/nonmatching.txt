@@ -1,4 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+101bf740  open  85% regalloc: this in ebx vs edi, shrink-wrapped esi save and _Val kept in memory in the original
 101bfa80  open  82% frame: stack padding is force-only, and LTCG pushes the stringbuf open mode dead
 101c0320  open  98% other: erase's dead _Off argument is materialized as push 0 instead of a dead register, and the folded _Xran call is placed in a cold block with an inverted branch
 101c0430  open  other: STL stream iteration and comparison; source shape not recovered
