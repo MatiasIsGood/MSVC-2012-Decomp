@@ -1,7 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10053680  open  81% regalloc: type and bits occupy edi and ebx instead of esi and edi; the modifier and pointer tests share a byte load.
-100fc8a0  open  86%
-1018aa80  open  90% inline: c2force keeps the _List_alloc constructor out of line, but the allocator temporary then sits in the frame where the original has it in the argument slot
 101c0e60  open  -
 101c1160  open  88% regalloc: argument and definition lifetimes differ
 101c1840  open  72% regalloc: the original keeps the symbol in esi and counts its result up in eax (inc eax; cmp edx, eax)

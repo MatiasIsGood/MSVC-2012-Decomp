@@ -117,6 +117,7 @@ p2dpc/com.cpp  ?AddRef@IntrinsicsIncludeHandler@@UAGKXZ  1022acb0  /O2
 p2dpc/adjacent.cpp  ?AreCodeSegsAdjacent@HLSLCodeSegLoc@@SI_NAAU1@ABU1@@Z  1022c110
 p2dpc/descriptor.cpp  ?CreateDescriptor@ShaderDescriptor@@SIPAU1@XZ  1022c930
 p2dpc/loopbarriers.cpp  ?DPLoopHasBarriers@@YIHPAUtagLOOP@@@Z  1022c960  ltcg
+p2dpc/decode.cpp  ?Decode@EncodedData@folder_encoder_details@@QAE_NXZ  1022cc90
 p2dpc/points_to_s015.cpp  ?FindSymToAddrOf@PointsToAnalysis@@CI?ATAddrOf@1@PBT21@PAUtagSYM@@@Z  1022d2a0  ltcg /O2
 p2dpc/format.cpp  ?Format@TextBuffer@DPCCodeEmitter@@QAAXPBDZZ  1022d2c0  /GS
 p2dpc/basetype.cpp  ?GenBaseType@DPCCodeEmitter@@IAEXW4BASE_TYPE_ID_TYPE@@@Z  1022d420

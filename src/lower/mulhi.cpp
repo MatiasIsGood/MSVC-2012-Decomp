@@ -1,24 +1,56 @@
-// build: ltcg
 // Lowering: build the high half of a multiply.
-#include "fleet/lower_main.h"
+#include "tuple.h"
 
-struct MulHiSym { char pad[0x20]; int field_20; };
-extern __declspec(thread) void *tls_113f4;
+// A machine register.
+struct tagSYM {
+    char field_0[0x20];
+    unsigned long number;               // 0x20
+    char field_24[0x64 - 0x24];
+};
 
-// @ 0x101a9c30 open regalloc: the original caches the operand bits in ebx across the MapOpcode call and keeps the tuple in edi, feeding MapOpcode's result straight into a stack-built TupleType; every source form here either keeps the tuple in ebx or reloads the bits after the call
-Tuple * __fastcall LoMulHi(Tuple *t)
+// The thread's state, reached through a pointer to its offset 8.
+struct LowerState {
+    char field_8[0x113f4 - 8];
+    tagSYM *registers;                  // 0x113f4
+};
+extern __declspec(thread) LowerState tls_8;
+
+static __forceinline LowerState *GetState()
 {
-    unsigned long op = 0x163;
-    if (t->type.BaseType() != 2)
-        op -= 0x6f;
-    t->opcode = MapOpcode(op);
-    Tuple *oldDst = t->dst;
+    LowerState *state = &tls_8;
+    __assume(state != 0);               // keeps the pointer apart from the member's offset (docs/codegen.md)
+    return state;
+}
+
+unsigned long MapOpcode(unsigned long opcode);
+tagSYM *RegGetSubReg(tagSYM *reg, int bits, int offset);
+
+static __forceinline int SizeInBits(unsigned bits)
+{
+    unsigned size = bits & 0xfff;
+    return size * 8;
+}
+
+static __forceinline TupleType FromBits(unsigned bits)
+{
+    TupleType type;
+    type.bits = bits;
+    return type;
+}
+
+// @ 0x101a9c30 exact
+Tuple *LoMulHi(Tuple *t)
+{
     unsigned bits = t->type.bits;
-    MulHiSym *sym = (MulHiSym *)((char *)tls_113f4 + 0x64);
-    MulHiSym *sub = (MulHiSym *)RegGetSubReg((tagSYM *)sym, (tagSYM *)(void *)((bits & 0xfff) << 3), bits, 0);
-    Tuple *reg = Tuple::MakePhysReg((unsigned long)sub->field_20, g_103fa7b8);
-    *(int *)((char *)reg + 0x1c) |= 0x40;
-    reg->next = oldDst;
+    unsigned long opcode = 0x163;
+    if (((bits >> 12) & 0x1f) != 2)
+        opcode = 0xf4;
+    t->opcode = MapOpcode(opcode);
+    Tuple *dst = t->dst;
+    // The product's high half is in the second register.
+    Tuple *reg = Tuple::MakePhysReg(RegGetSubReg(&GetState()->registers[1], SizeInBits(bits), 0)->number, FromBits(bits));
+    reg->operandFlags |= 0x40;
+    reg->next = dst;
     t->dst = reg;
     return t;
 }

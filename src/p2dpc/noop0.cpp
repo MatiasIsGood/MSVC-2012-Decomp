@@ -80,5 +80,5 @@ template<int N> int DPCCodeEmitter::GenNoOp(unsigned a, const ptrInfo &pi, Tuple
 
 // @ 0x10227d80 exact
 template int DPCCodeEmitter::GenNoOp<4>(unsigned, const ptrInfo &, Tuple *, unsigned, BASE_TYPE_ID_TYPE, unsigned);
-// @ 0x10227e10 open 91% regalloc: ftail L8#1 off and ftail L11#1 off recover the shared branch, but the original keeps one in ecx for the mode test and the success path.
+// @ 0x10227e10 forced recalc k1 off
 template int DPCCodeEmitter::GenNoOp<5>(unsigned, const ptrInfo &, Tuple *, unsigned, BASE_TYPE_ID_TYPE, unsigned);

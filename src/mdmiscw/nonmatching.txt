@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100f16b0  open  89% other: 0,2,3,4,5,6,7,9,10,12,1,8/11 forced gives the original, but the check reads the cold piece without its last byte, the int3 behind assert (pull request 519)
 101f63a0  open  -
 101f6560  open  -
 101f6eb0  open  -

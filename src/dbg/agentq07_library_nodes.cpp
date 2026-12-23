@@ -14,6 +14,6 @@ template class std::_List_alloc<false, std::_List_base_types<std::pair<const cha
 
 // The node maker of std::map<std::pair<tagMOD *, unsigned long>, unsigned long, std::less<std::pair<tagMOD *, unsigned long> >,
 // UTCPoolAllocator<4, std::pair<std::pair<tagMOD *, unsigned long>, unsigned long> > >, instantiated on its own.
-// @ 0x100f77e0 open 88% inline: the original calls allocate, ours inlines getmem; frame align pad helps
+// @ 0x100f77e0 forced inline ?allocate@?$_Wrap_alloc@V?$UTCPoolAllocator@$03U?$_Tree_node@U?$pair@$$CBU?$pair@PAUtagMOD@@K@std@@K@std@@PAX@std@@@@@std@@QAEPAU?$_Tree_node@U?$pair@$$CBU?$pair@PAUtagMOD@@K@std@@K@std@@PAX@2@I@Z#1/?allocate@?$UTCPoolAllocator@$03U?$_Tree_node@U?$pair@$$CBU?$pair@PAUtagMOD@@K@std@@K@std@@PAX@std@@@@QBEPAU?$_Tree_node@U?$pair@$$CBU?$pair@PAUtagMOD@@K@std@@K@std@@PAX@std@@I@Z no; conv ?allocate@?$UTCPoolAllocator@$03U?$_Tree_node@U?$pair@$$CBU?$pair@PAUtagMOD@@K@std@@K@std@@PAX@std@@@@QBEPAU?$_Tree_node@U?$pair@$$CBU?$pair@PAUtagMOD@@K@std@@K@std@@PAX@std@@I@Z dead=0,1; frame align pad
 template class std::_Tree_buy<std::pair<const std::pair<tagMOD *, unsigned long>, unsigned long>,
     UTCPoolAllocator<4, std::pair<std::pair<tagMOD *, unsigned long>, unsigned long> > >;

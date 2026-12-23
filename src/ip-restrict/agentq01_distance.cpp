@@ -7,7 +7,7 @@ namespace InterProceduralRestrictAnalysis { class RestrictnessNode; }
 typedef std::map<unsigned long, InterProceduralRestrictAnalysis::RestrictnessNode *> SymbolMap;
 
 // The number of entries between two positions in a map.
-// @ 0x10136e40 open 76% inline: with /Ob1 operator!= is inlined, with /Ob0 the operator++ wrapper is not
+// @ 0x10136e40 forced 0,2,3,1; inline ??9?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBKPAVRestrictnessNode@InterProceduralRestrictAnalysis@@@std@@@std@@@std@@@std@@QBE_NABV01@@Z no
 unsigned CountEntries(SymbolMap::const_iterator first, SymbolMap::const_iterator last)
 {
     unsigned count = 0;

@@ -71,7 +71,7 @@ void __fastcall BvFreePbv(tagBV *bv);
 extern const unsigned short g_100277b0[];
 
 // LTCG keeps the saved vector in ecx. The assertion and list removal paths are cold in the original.
-// @ 0x10197a70 layout
+// @ 0x10197a70 forced 0,2,5,8,9,6,10,12,7,1/3,4,11
 void __fastcall ColRemoveGlobregFromHashTable(tagSYM *sym, int removeFromList)
 {
     unsigned regno = sym->globalRegno;
