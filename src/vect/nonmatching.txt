@@ -3,7 +3,6 @@
 101606e0  open  60% layout: rare blocks were moved away; register masks and block order differ
 101620a0  open  layout: rare blocks were moved away; the build's register allocation also differs
 10163320  open  61% other: the many profile-split diagnostic returns and the STL set lookup keep this from being byte-exact
-101637f0  open  layout: rare blocks were moved away; the local block order does not match
 10173ff0  open  other: profiled block order and the add-eax,8 TLS addressing keep this from being byte-exact
 10174670  open  58% layout: profile-moved cold block; the TLS list iteration calls folded list-iterator names we do not reproduce
 10174850  open  98% other: the original's _Xlength_error block is a cold piece folded into 0x100cef40's, so it is outside this function's recorded bytes; with layout:*/1 forced it matches except that cold piece count

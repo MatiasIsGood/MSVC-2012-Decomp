@@ -29,5 +29,4 @@
 10180100  open  2% other: only the opening MakeCall block is ported from the 2005 source
 10180510  open  85% frame: the original reserves 0x24 where this build reserves 0x2c, and the block layout differs (the original moves the class-6/7 formal path and several loop-back blocks out of line); the main 2005-source structure - formal walk, benefit processing, remainder loop and parameter map - is otherwise reproduced.
 10180760  open  94% frame: the original has a fifth stack slot and saves esi at entry; ours shrink-wraps it and keeps the counter in a register
-101809b0  open  85%
 101a6670  open  92% layout: the profile puts case 9 after the dispatch and cases 3, 4 and 7 behind the loop; case 9 keeps the symbol in edi and reloads its offset after the assert

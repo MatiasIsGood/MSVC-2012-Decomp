@@ -12,7 +12,6 @@
 100922a0  open  86% layout: the profile moved the rare prolog/epilog blocks to a cold area; the frame-offset computation and the symbol-table walks are ordered differently
 100af9f0  open  0%
 100b2560  open  84% layout: profiled loop rotation and block placement; the shared list-add tail is duplicated
-100b27d0  open  other: interleaved clamp/TLS arithmetic not reproduced byte-exactly
 100e8a90  open  82% frame: with `frame align on` only the padding of one call is missing: the original keeps the stack 8-aligned for MakeCodeAddr too (`sub esp, 0xc` and `pop ecx` for our two `push ecx`)
 101046e0  open  56% layout: the cold repair path and the 0x59f search were moved away by the profile
 1011b7e0  open  56% regalloc: the 64-bit displacement test and the many early exits use different registers

@@ -9,7 +9,6 @@
 1014ee70  open  44%
 1014f120  open  92% layout: the profile keeps the loop-entry test, moves the cc!=2 block to a cold piece and orders the && blocks; the rest is close
 1014f260  open  11% other: no 2005 source exists for this function; only the prologue's source-list pass (CgiEnsureAlignedArg over the src leaves) and the first two LoMakeTmpVarReg/LoMOVorLEA/MakeUnary sequences are reproduced, the 64-bit memcmp unrolling and the cold tail are not
-10150660  open  63%
 10150b40  open  85% regalloc: the original uses an 8-aligned esp frame (forceable: frame align on gives 384 of 420 bytes) and different registers; a few instructions still differ (the second dword of the packed value, the x87 double temp, a 16-bit mask). Body: packs constant args into one vector constant tuple.
 10150e10  open  95% schedule: the original pushes the MakeBinary where/fn arguments before the nested SymMakeEquiv call, ours pushes them after MakeSym; the _t/_uv frame slots are also swapped (forced layout 0,1,3,2 + sswap gets within 37 bytes)
 10150f00  open  12%

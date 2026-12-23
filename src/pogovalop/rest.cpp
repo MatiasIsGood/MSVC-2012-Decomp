@@ -16,13 +16,6 @@ void __fastcall PogoOptimizeValueProbes(tagFUNC *func)
     (void)func;
 }
 
-// @ 0x1021c7b0 open frame: the original constructs a switch tuple from a case tree with an ebp frame
-Tuple *__fastcall PogoSwMakeSwitch(casenode_st *node, Tuple *a, Tuple *b)
-{
-    (void)node; (void)a; (void)b;
-    return 0;
-}
-
 // @ 0x1021d6f0 open frame: the original walks probe info arrays with an ebp frame and stack slots
 void __fastcall PogoValReadValueCountsEx(tagPROBEINFO **results)
 {

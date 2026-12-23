@@ -37,6 +37,7 @@ bgi/extra.cpp  ?IsVolatileAddr@@YIHPAVTuple@@@Z  101c88b0  0,1,2,4,5,6,3,7,8
 bgi/numzerobits_ltcg.cpp  ?NextMaskFits@@YIHPAUtagFUNC@@PAUtagSYMBOL@@1I@Z  101c8a20  reg t130 esi
 bgi/rangecheckfailinstruction.cpp  ?RangeCheckFailInstruction@@YIPAVTuple@@PAV1@0@Z  101c8a80  conv ?MakeIntrinsic@Tuple@@SIPAV1@KVTupleType@@PAV1@1111GP6IX11@Z1@Z dead=0
 bgi/recomputesafety.cpp  ?RecomputeSafety@@YIXPAUtagFUNC@@@Z  101c8b50  conv ??B?$AccessControlledBase@U_tag_NSYMLIST@@VValidateNoWorkerWrite@@@@QBE?BU_tag_NSYMLIST@@XZ dead=0
+bgi/replaceintrinsicwithcall.cpp  ?ReplaceIntrinsicWithCall@@YIXPAUtagFUNC@@PAVTuple@@@Z  101c8c10  reg _line$1 ecx
 bgi/lists.cpp  ?ReverseList@@YIPAU_tag_NSYMLIST@@PAU1@@Z  101c8d00  frame align pad
 bgi/totalbytesforunsafelocals.cpp  ?TotalBytesForUnsafeLocals@@YIJPAU_tag_NSYMLIST@@@Z  101c8ff0  conv ?InsertGuardAfter@@YIXPAUtagSYMBOL@@H@Z dead=1; frame align pad; reg t245 ecx; prio t248 first; reg t244 eax
 bgi/writecheckfailinstruction.cpp  ?WriteCheckFailInstruction@@YIPAVTuple@@PAV1@I0@Z  101c9830  conv ?MakeIntrinsic@Tuple@@SIPAV1@KVTupleType@@PAV1@1111GP6IX11@Z1@Z dead=0
