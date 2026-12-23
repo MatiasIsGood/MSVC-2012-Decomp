@@ -1,6 +1,7 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 dpcdbg/allocate.cpp  ??$Allocate@$07UBytecodeRange@DebugInfoClasses@@@@YIPAUBytecodeRange@DebugInfoClasses@@XZ  1023c6e0
 dpcdbg/allocate.cpp  ??$Allocate@$07VCDPCDbgInfoGenerator@DebugInfoClasses@@AAPAUtagFUNC@@QAVDPCDebugSSymbols@2@@@YIPAVCDPCDbgInfoGenerator@DebugInfoClasses@@AAPAUtagFUNC@@$$QBQAVDPCDebugSSymbols@1@@Z  1023c790
+dpcdbg/subq_1023c910.cpp  ??$_Fn@V?$UTCPoolAllocator@$07U?$_Tree_node@U?$pair@QBEULocalSymInfo@@@std@@PAX@std@@@@U?$pair@QBEULocalSymInfo@@@std@@U?$pair@PBEULocalSymInfo@@@3@@_Alloc_construct@std@@SIXU_Wrap_int@1@AAV?$UTCPoolAllocator@$07U?$_Tree_node@U?$pair@QBEULocalSymInfo@@@std@@PAX@std@@@@PAU?$pair@QBEULocalSymInfo@@@1@$$QAU?$pair@PBEULocalSymInfo@@@1@@Z  1023c910  ltcg /EHs-c-
 dpcdbg/library_containers.cpp  ??$_Fn@V?$UTCPoolAllocator@$07U?$_Tree_node@UTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@PAX@std@@@@UTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@U234@@_Alloc_construct@std@@SIXU_Wrap_int@1@AAV?$UTCPoolAllocator@$07U?$_Tree_node@UTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@PAX@std@@@@PAUTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@$$QAU456@@Z  1023c930
 dpcdbg/library_containers.cpp  ??$_Insert_at@AAU?$pair@$$CBIJ@std@@PAU?$_Tree_node@U?$pair@$$CBIJ@std@@PAX@2@@?$_Tree@V?$_Tmap_traits@IJU?$less@I@std@@V?$UTCPoolAllocator@$07U?$pair@IJ@std@@@@$0A@@std@@@std@@IAE?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIJ@std@@@std@@@std@@@1@_NPAU?$_Tree_node@U?$pair@$$CBIJ@std@@PAX@1@AAU?$pair@$$CBIJ@1@1@Z  1023c950
 dpcdbg/library_containers.cpp  ??$_Insert_at@ABUBytecodeRange@DebugInfoClasses@@U_Nil@std@@@?$_Tree@V?$_Tset_traits@UBytecodeRange@DebugInfoClasses@@U?$less@UBytecodeRange@DebugInfoClasses@@@std@@V?$UTCPoolAllocator@$07UBytecodeRange@DebugInfoClasses@@@@$0A@@std@@@std@@IAE?AV?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@UBytecodeRange@DebugInfoClasses@@@std@@@std@@@1@_NPAU?$_Tree_node@UBytecodeRange@DebugInfoClasses@@PAX@1@ABUBytecodeRange@DebugInfoClasses@@U_Nil@1@@Z  1023cba0
@@ -18,6 +19,7 @@ dpcdbg/addsymtagmapping_1023deb0.cpp  ?AddSymTagMapping@CDPCDbgInfoGenerator@Deb
 dpcdbg/memory_stream.cpp  ?Clone@CMemoryIStream@@UAGJPAPAUIStream@@@Z  1023df20  /O2
 dpcdbg/memory_stream.cpp  ?Commit@CMemoryIStream@@UAGJK@Z  1023e140  /O2
 dpcdbg/code_loc.cpp  ?Compare@HLSLCodeLoc@@SIHABU1@0@Z  1023e150
+dpcdbg/dumptofile.cpp  ?DumpToFile@CMemoryIStream@@QAEXPBG@Z  1023e5d0  /Zc:wchar_t-
 dpcdbg/info_generator.cpp  ?EmitDebugInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@QAEXXZ  1023e670
 dpcdbg/findgroupsharedsym_1023e700.cpp  ?FindGroupSharedSym@GroupSharedSymMap@@QAEPAUtagSYM@@PAE@Z  1023e700
 dpcdbg/debug.cpp  ?GenerateGroupSharedLocalSym@CDPCDbgInfoGenerator@DebugInfoClasses@@IAEXKUCV_LVARFLAGS@@GGPBD@Z  1023ecf0  /Zc:wchar_t- /GS /Oi
