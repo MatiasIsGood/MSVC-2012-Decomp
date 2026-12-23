@@ -1,3 +1,4 @@
+// build: ltcg
 // Select a dependence rewrite for SchmdBreakDep. True dependences fold
 // the producer into a memory use. Anti-dependences undo the later update.
 #include <limits.h>
@@ -33,23 +34,40 @@ struct tagDAGNODE {
 // Read again at each use, as the original does.
 CHECKED_READ(kind)
 CHECKED_READ(next)
-extern __declspec(thread) int tls_dd08;
+CHECKED_READ(field_38)
 struct SchedGlobal { char pad[0x398]; unsigned char flags_398; };
-extern __declspec(thread) SchedGlobal *tls_850;
-struct SchedState { char pad[0xdd00]; int favourSpeed; };
-extern __declspec(thread) SchedState tls_8;
+struct SchedState {
+    char pad_0[0x848];
+    SchedGlobal *global;                    // 0x850 in the thread block
+    char pad_84c[0xdd00 - 0x84c];
+    int favourSpeed;                        // 0xdd08
+    char pad_dd04[0x113ec - 0xdd04];
+    unsigned char *registers;               // 0x113f4
+};
+struct ThreadState { int field_0[2]; SchedState sched; };
+__declspec(thread) ThreadState tls_0;
 // The thread block through its address: the original computes it again for each of these reads.
 static __forceinline SchedState *State()
 {
-    SchedState *state = &tls_8;
+    SchedState *state = &tls_0.sched;
     __assume(state != 0);
     return state;
 }
-extern __declspec(thread) unsigned char *tls_113f4;
 Tuple *SchmdFindAGI(Tuple *, Tuple *, tagSYM **);
-tagDAGEDGE *DagBackwardDep(tagDAGNODE *, tagDAGNODE *);
 tagDAGEDGE *DagMakeDep(tagDAGNODE *, tagDAGNODE *, unsigned);
 tagDAGEDGE *DagMakeOrUpdateDep(tagDAGNODE *, tagDAGNODE *, unsigned);
+
+// The edge of `node` that comes from `on`, if there is one. The whole-program build needs its body: it then knows
+// that both arguments stay in their registers.
+__declspec(noinline) tagDAGEDGE *DagBackwardDep(tagDAGNODE *on, tagDAGNODE *node)
+{
+    tagDAGEDGE *e;
+    for (e = node->edges; e; e = e->next) {
+        if (e->producer == on)
+            break;
+    }
+    return e;
+}
 
 static __forceinline bool usesStackPointer(Tuple *operand)
 {
@@ -79,11 +97,8 @@ static __forceinline bool validScale(int n)
     return n == 1 || n == 2 || n == 4 || n == 8;
 }
 
-// The target tests the sign after 32-bit arithmetic on displacements.
-static __forceinline int magnitude(int n)
-{
-    return n < 0 ? (int)(0u - n) : n;
-}
+// The original computes a sum again for each use of it, as a macro does.
+#define MAGNITUDE(n) ((n) < 0 ? -(n) : (n))
 
 static __forceinline int rejectRewrite(tagDAGEDGE *edge)
 {
@@ -91,7 +106,7 @@ static __forceinline int rejectRewrite(tagDAGEDGE *edge)
     return 0;
 }
 
-// @ 0x100e67b0 open 93% layout: compiled with a profile (cold pieces, shared tails laid out by frequency); one constant is kept in edi where the original has a pointer there
+// @ 0x100e67b0 open 94% layout: compiled with a profile (cold pieces, shared tails laid out by frequency); one constant is kept in edi where the original has a pointer there
 int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
 {
     int delta = 0;
@@ -105,7 +120,7 @@ int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
         if (!edge->anti)
             return 0;
         // Only the address calculation is eligible with the generic stall model.
-        if ((tls_850->flags_398 & 0x40) && consumerOp->opcode != 0x114)
+        if ((tls_0.sched.global->flags_398 & 0x40) && consumerOp->opcode != 0x114)
             return 0;
 
         Tuple *mem;
@@ -171,10 +186,10 @@ int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
             return 0;
         }
 
-        if ((unsigned char *)reg == tls_113f4 + 0x1f4 &&
+        if ((unsigned char *)reg == tls_0.sched.registers + 0x1f4 &&
             (int)((unsigned)mem->field_38 + delta) < 0)
             return rejectRewrite(edge);
-        if (!tls_dd08 && (edge->action == 18 || (!mem->field_2c && !mem->field_38 && delta)))
+        if (!tls_0.sched.favourSpeed && (edge->action == 18 || (!mem->field_2c && !mem->field_38 && delta)))
             return rejectRewrite(edge);
         if (edge->output)
             return rejectRewrite(edge);
@@ -196,6 +211,7 @@ int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
             if (Read_kind(Read_next(producerOp->src)) != KIND_REG || !simpleAddress(mem))
                 return 0;
             edge->action = 2;
+            delta = 0;
         }
         break;
     case 0x75:
@@ -222,8 +238,8 @@ int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
         if (addr->src && usesStackPointer(addr->src) && !addr->dst)
             return 0;
         if (simpleAddress(mem)) {
-            if ((magnitude(mem->field_38) < 128 || magnitude(addr->field_38) < 128) &&
-                magnitude((int)((unsigned)mem->field_38 + addr->field_38)) > 128)
+            if ((MAGNITUDE(mem->field_38) < 128 || MAGNITUDE(addr->field_38) < 128) &&
+                MAGNITUDE(mem->field_38 + Read_field_38(addr)) > 128)
                 return 0;
             edge->action = 5;
         } else if (mem->src && mem->src->kind == KIND_REG && mem->src->reg == reg) {
@@ -272,8 +288,8 @@ int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
         return rejectRewrite(edge);
     if (!mem->field_2c && !State()->favourSpeed && !mem->field_38 && delta)
         return rejectRewrite(edge);
-    if (magnitude(mem->field_38) < 128 &&
-        magnitude((int)((unsigned)mem->field_38 + delta)) >= 128)
+    if (MAGNITUDE(mem->field_38) < 128 &&
+        MAGNITUDE(mem->field_38 + delta) >= 128)
         return rejectRewrite(edge);
 
     edge->removeNode = 0;
@@ -301,7 +317,7 @@ int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
         if (p->flow && !DagBackwardDep(p->producer, consumer)) {
             tagDAGEDGE *added = DagMakeDep(p->producer, consumer, 1);
             added->stall = edge->stall;
-            if (tls_850->flags_398 & 0x40)
+            if (tls_0.sched.global->flags_398 & 0x40)
                 p->stall = 1;
         } else if (p->flags & 0x80000) {
             DagMakeOrUpdateDep(p->producer, consumer, 0x80000);
