@@ -37,6 +37,8 @@ def main():
     ap.add_argument("--cleanup", action="store_true")
     ap.add_argument("--forced-proven", action="store_true",
                     help="a maintainer ran prove_layout.py on the new forced claims (label forced-proven)")
+    ap.add_argument("--compile-only", action="store_true",
+                    help="compile every marked file into work/obj and exit (fills the object cache; no comparison)")
     ap.add_argument("--summary", help="append a table in Markdown to this file")
     a = ap.parse_args()
     marks, bad = markers.read()
@@ -73,6 +75,8 @@ def main():
                 shown = time.time()
                 print("  %d of %d compiled (%d s)" % (len(built), len(files), shown - t0), flush=True)
     print("comparing %d functions with c2.dll" % len(marks), flush=True)
+    if a.compile_only:
+        return 0
     true, near = {}, {}
     for p, (o, e) in built.items():
         if e:
