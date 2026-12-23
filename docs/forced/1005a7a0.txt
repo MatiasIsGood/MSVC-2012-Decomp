@@ -1,0 +1,14 @@
+# GoptOptimizeInstr (src/globopt/optimize_instr.cpp): its profile and that of the helpers it has in line, for its marker's `lines`.
+# The numbers of the operand loop were counted in the original c2.dll while it compiled ordinary code, and made to add up;
+# those in front of the loop are chosen for the original's block order. No layout line is needed.
+frame ?GoptOptimizeInstr@@YIXPAVTuple@@PAUtagBLOCK@@PAUtagFUNC@@@Z align pad
+prio ?GoptOptimizeInstr@@YIXPAVTuple@@PAUtagBLOCK@@PAUtagFUNC@@@Z _changed$1 43
+reg ?GoptOptimizeInstr@@YIXPAVTuple@@PAUtagBLOCK@@PAUtagFUNC@@@Z s1261#1 ecx
+counts ?SbvFindNode@@YIPAUtagSBVNODE@@PAUtagBV@@K@Z entry=816802 fill @1=11586 @2=849604 @5=861190 @6=760782
+counts ?LowerBound@@YI?AUPointerIterator@@PAV?$map@IPAUtagBV@@U?$less@I@std@@V?$UTCPoolAllocator@$0N@U?$pair@IPAUtagBV@@@std@@@@@std@@I@Z entry=684556 fill @9=684556 @10=2309007
+counts ?Find@@YI?AUPointerIterator@@PAV?$map@IPAUtagBV@@U?$less@I@std@@V?$UTCPoolAllocator@$0N@U?$pair@IPAUtagBV@@@std@@@@@std@@I@Z entry=342278 fill @9=0 @10=342278 @13=0 @14=684556
+counts ?At@@YIAAPAUtagBV@@PAV?$map@IPAUtagBV@@U?$less@I@std@@V?$UTCPoolAllocator@$0N@U?$pair@IPAUtagBV@@@std@@@@@std@@I@Z entry=342278 fill @9=0 @10=342278 @13=342278 @14=0
+counts ?SbvFirst@@YIKPAUtagBV@@PAUtagSBVNEXTPOS@@@Z entry=342278 fill @1=0 @2=342278 @5=151081 @6=191197 @9=0 @10=342278
+counts ?SbvNext@@YIKPAUtagSBVNEXTPOS@@@Z entry=401048 fill @1=34048 @2=367000 @5=367000 @6=0 @9=28590 @10=338410
+counts ?GoptOptimizeInstr@@YIXPAVTuple@@PAUtagBLOCK@@PAUtagFUNC@@@Z entry=2362667 fill L4#1=1089328/175339 L9#1=1288759/160569 L11#1=159178/1391 L18#1=180000/2005937 L18#2=1705937/300000 L18#3=298000/2000 L19#1=162000/20000 L28#1=1741/177969 L30#1=47333/1323 L35#1=2182024/300 L37#1=300/0 L48#1=3586432/4348498 L49#1=2166174/2182324 L52#1=2166174/16150 L55#1=5340720/411886 L56#1=69608/342278 L59#1=0/342278 L61#1=0/342278 @247=0 @248=342278 @245=338410 @246=62638 L64#1=4535/400381 L66#1=4535/0 L76#1=40/3828 L89#1=2178496/3828
+order ?GoptOptimizeInstr@@YIXPAVTuple@@PAUtagBLOCK@@PAUtagFUNC@@@Z 32 2 < 4
