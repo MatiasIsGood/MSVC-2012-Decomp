@@ -18,5 +18,6 @@ main/startup.cpp  ?CompileTargetsWinRT@@YI_NXZ  100fbca0  /Ob1
 main/startup.cpp  ?AddFunctionToEnclosingAggregateType@@YIXPAUtagSYMBOL@@PAUtagRICHTYPE@@@Z  100fcda0  /Ob1
 main/list.cpp  ??$MscListUnlink@UtagMOD@@@@YIXPAUtagMOD@@PAPAU0@0@Z  101d42c0
 main/list.cpp  ??$MscListUnlink@UtagMOD@@@@YIXPAUtagMOD@@PAPAU0@@Z  101d42e0
+main/emitdpcinvocation.cpp  ?EmitDPCInvocation@@YIXPAUtagFUNC@@@Z  101d44c0
 main/exception.cpp  ?GetDllName@@YIXPAU_EXCEPTION_POINTERS@@PAG@Z  101d4570
 main/dpc.cpp  ?ProcessDPCInvocation@@YIXPAUtagFUNC@@@Z  101d45a0
