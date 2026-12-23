@@ -57,7 +57,7 @@ static __forceinline int TestBit(tagBV *bv, unsigned long bit)
     return chunk && (chunk->bits & BIT_masks[bit & 63]) != 0;
 }
 
-// @ 0x1009e500 open 80% regalloc: two return paths recovered, sparse chunk spills and the fourth loop's order reload still differ
+// @ 0x1009e500 forced 0,1,2,3,18,4,5,7,8,9,72,21,22,23,24,25,75,26,27,36,28,29,30,31,32,67,33,34,35,6,10,11,60,70,71~,53,54,55,65,66,12,13,16,17~,56,57,73,74~,19,20,37,38,39,46,49,50,40,41,42,43,44,45,76,77,85,86,80,78,79,81,82,51,52,63,64,83,84/14,15,61,62,58,59,68,69,47,48; counts entry=1000 fill switch@L9=3:6,1:2,0:2,7:0 L6#1=2/8 L19#1=1/7 L21#1=8/2 L26#1=9/1 L28#1=3/7 L30#1=4/6 L33#1=1/7 L35#1=99/1 L37#2=8/2 L40#1=1/8 L42#1=99/1 L42#2=99/1 L48#1=9/1 L49#1=1/9 L51#1=1/9 L54#1=99/1 L56#1=1/9; reg _size$1 ecx; reg t1057 edi; prio t1052 last; reg t1052#2 eax
 unsigned long *NColMdGetPrefRegOrder(tagSYM *sym)
 {
     unsigned long *order = tls_119c4;
@@ -105,20 +105,18 @@ unsigned long *NColMdGetPrefRegOrder(tagSYM *sym)
         if (RegAttrib[reg] & 1)
             order[n++] = subreg + reg;
     }
-    // The no-exclusions path terminates its own list before the two fallback walks.
-    if (!sym->antiPreferred) {
-        order[15] = 0;
-        return order;
-    }
-    for (int i = 0; i < 7; ++i) {
-        unsigned long reg = g_10002704[i];
-        if (!sym->antiPreferred || TestBit(sym->antiPreferred, reg))
-            order[n++] = subreg + reg;
-    }
-    for (int i = 0; i < 8; ++i) {
-        unsigned long reg = g_1000553c[i];
-        if (!sym->antiPreferred || TestBit(sym->antiPreferred, reg))
-            order[n++] = subreg + reg;
+    // Last the registers left out above. Both loops test the vector again, as the original does.
+    if (sym->antiPreferred) {
+        for (int i = 0; i < 7; ++i) {
+            unsigned long reg = g_10002704[i];
+            if (!sym->antiPreferred || TestBit(sym->antiPreferred, reg))
+                order[n++] = subreg + reg;
+        }
+        for (int i = 0; i < 8; ++i) {
+            unsigned long reg = g_1000553c[i];
+            if (!sym->antiPreferred || TestBit(sym->antiPreferred, reg))
+                order[n++] = subreg + reg;
+        }
     }
     order[15] = 0;
     return order;

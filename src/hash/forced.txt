@@ -8,6 +8,7 @@ hash/allocate.cpp  ??$Allocate@$0N@VIndirMap@@@@YIPAVIndirMap@@XZ  100cea80  0,1
 hash/library_map_bv.cpp  ?_Buyheadnode@?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@$$CBIPAUtagBV@@@std@@V?$UTCPoolAllocator@$0N@U?$pair@IPAUtagBV@@@std@@@@@std@@@std@@QAEPAU?$_Tree_node@U?$pair@$$CBIPAUtagBV@@@std@@PAX@2@XZ  100ced60  frame align pad
 hash/hshenter.cpp  ?HshEnter@@YIPAUtagSYM@@KVTupleType@@PAVTuple@@1@Z  100cf2e0  frame align pad; counts entry=1000 L2#1=990/10 L2#2=1/9; speed off
 hash/source_list.cpp  ?HshUseSrcList@@YIPAVTuple@@XZ  100db7e0  shrinkwrap off
+hash/inject_data.cpp  ?HshInjectMassiveData@@YIXPAUtagPASBVPAIR@@@Z  101399e0  0,1,2,3,4,5,6,19,20,22,30,31,21,8,12,13,14,15,16,17,18,35,36,37,23,24,29,25,38,27,28,44,9,10,11,39,40,41,42,43,7,32,33,34,26; shrinkwrap off; speed off; reg _index$1 esi; reg _s$1 edi; prio _link$1 28; spill t539; spill t536; slot _link$1$8631 -8; slot _data$1$8624 -12; slot _pool$1$8637 -16; order 19 2 < 1; counts entry=18180 fill L2#1=99/900 @3=1 @4=99 L5#1=700/300 L8#1=600/9000 @19=100 @20=600 L9#1=9000/600
 hash/hash_t094.cpp  ?HshAddToKillList@@YIXPAUtagSYM@@0@Z  1015dcf0  0,3,1,2,4,5; frame align pad
 hash/hash.cpp  ?HshGetAssertionOpcode@@YIKE@Z  10164f90  0,1,2,3,4,5,10,11,9,8,7,6
 hash/hash_t094.cpp  ?HshTerm@@YIXPAUtagFUNC@@@Z  10185270  frame align pad
@@ -17,6 +18,7 @@ hash/hash.cpp  ?HshGetFalseAssertionOpcodeTable@@YIPBKK@Z  1019aec0  0,1,2,3,4,5
 hash/hash.cpp  ?HshEnterSrcList@@YAPAUtagSYM@@KVTupleType@@IZZ  1019d210  0,2,3,4,5,6/1
 hash/fixdst.cpp  ?HshFixDst@@YIXPAUtagFUNC@@PAVTuple@@1@Z  101a0020  0,1,2,3,4,8,10,5,6,7,9
 hash/hshmarkasconvertedfromsdsu.cpp  ?HshMarkAsConvertedFromSDSU@@YIXPAVTuple@@@Z  101a0110  0,2,4,3/1; frame align pad; reg t139 esi
+hash/fixdst.cpp  ?HshMarkAsConvertedFromSDSU@@YIXPAVTuple@@@Z  101a0110  0,2,4,3/1; frame align pad; reg _t$1 edi; reg t171 esi; reg t176 esi
 hash/hash.cpp  ?HshRemoveFromAssignList@@YIXPAUtagSYM@@0@Z  101ad580  0,1,2,6,8,5,3,4,7
 hash/hash_t094.cpp  ?HshDependsOn@@YIEPAVTuple@@0@Z  101adca0  0,3,4,8,9,10,11,6,7,5,2,1; frame align pad; counts entry=1000 bi@21.0=0:0:0 fill; speed off
 hash/hash_t094.cpp  ?HshLookUp@@YIPAUtagSYM@@KVTupleType@@PAVTuple@@1@Z  101aee10  0,3,2,1; frame align pad

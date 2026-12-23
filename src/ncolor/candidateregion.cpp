@@ -1,4 +1,4 @@
-// build: ltcg /Oy
+// build: ltcg
 // Deciding what happens to one region of a value's lifetime: it gets a register, is folded into the instructions that
 // use it, is replaced by its memory home, or is split. The costs and benefits count an instruction in a loop of depth n
 // as 4 to the power n.
@@ -81,17 +81,32 @@ struct tagBV {
     union { tagSBV *head; tagBV *nextFree; };
     signed char pool;                               // 0x4
 };
-struct BvFreeLists {
-    tagSBV *first[47];                              // 0x450
-    tagSBV *last[47];                               // 0x50c
-    tagBV *vectors[47];                             // 0x5c8
-};
-// Part of the thread's block that the code addresses from its start at offset 8.
-struct AllocatorState {
-    char pad_0[0xf6d4];
-    ExtraAvail *extraAvail;                         // 0xf6dc of the thread's block
-};
 struct Window { unsigned start, end; };
+// Part of the thread's block.
+struct AllocatorState {                             // addressed from its own start, at 8, by some functions
+    char pad_0[0x448];
+    tagSBV *firstNode[47];                          // 0x450 of the thread's block: free nodes of bit vectors, by pool
+    tagSBV *lastNode[47];                           // 0x50c
+    tagBV *freeVectors[47];                         // 0x5c8
+    char pad_684[0xdcec - 0x67c];
+    int optimize;                                   // 0xdcf4
+    char pad_dcf8[0x10];
+    int forSpeed;                                   // 0xdd08
+    char pad_dd0c[0x1944];
+    unsigned *blockOf;                              // 0xf650, the number of the block a tuple is in
+    Tuple **tupleAt;                                // 0xf654, the tuple at a position
+    char pad_f658[0x10];
+    Window *window;                                 // 0xf668, what NColMakePhysregAvail or the search for a gap has freed
+    char pad_f66c[8];
+    unsigned *loopDepth;                            // 0xf674, at a position
+    char pad_f678[0x64];
+    ExtraAvail *extraAvail;                         // 0xf6dc
+};
+struct ThreadState {
+    char pad_0[8];
+    AllocatorState state;
+};
+__declspec(thread) ThreadState tls_0;
 struct tagNCOLUSEBENEFITS;
 
 class ValidateNoWorkerWrite;
@@ -101,14 +116,6 @@ public:
     __forceinline operator T() const { return value; }
 };
 extern AccessControlled<int, ValidateNoWorkerWrite> FWvmSafe;
-extern __declspec(thread) BvFreeLists tls_450;
-extern __declspec(thread) int tls_dcf4;
-extern __declspec(thread) int tls_dd08;             // optimising for speed
-extern __declspec(thread) unsigned *tls_f650;       // the number of the block a tuple is in
-extern __declspec(thread) Tuple **tls_f654;         // the tuple at a position
-extern __declspec(thread) Window *tls_f668;         // the window NColMakePhysregAvail or the search for a gap has freed
-extern __declspec(thread) unsigned *tls_f674;       // the loop depth at a position
-extern __declspec(thread) AllocatorState tls_8;
 
 void SbvFree(tagBV *);
 unsigned char SbvTestBit(tagBV *, unsigned long);
@@ -191,28 +198,11 @@ __declspec(noinline) int NColMdSpecialRegBenefit(Tuple *instr, tagSYM *sym)
             return src->opcode != sym->index;
     return 0;
 }
-static __forceinline void ReturnList(tagBV *bv)
-{
-    if (bv->head) {
-        int pool = bv->pool;
-        if (tls_450.first[pool])
-            tls_450.last[pool]->next = bv->head;
-        else
-            tls_450.first[pool] = bv->head;
-        for (tagSBV *node = bv->head; node; node = node->next) {
-            if (!node->next) {
-                tls_450.last[pool] = node;
-                break;
-            }
-        }
-        bv->head = 0;
-    }
-}
 static __forceinline void ReturnVector(tagBV *bv)
 {
     int pool = bv->pool;
-    bv->nextFree = tls_450.vectors[pool];
-    tls_450.vectors[pool] = bv;
+    bv->nextFree = tls_0.state.freeVectors[pool];
+    tls_0.state.freeVectors[pool] = bv;
 }
 
 static __forceinline unsigned LastPosition(tagNCOLTUPRGN *range)
@@ -229,9 +219,11 @@ static __forceinline tagSYM *FindExtra(tagSYM *list, tagSYM *reg)
     return list;
 }
 
-// The local cost is addressed at the aligned stack offset +0x20 in the original.
-// With /Oy its alignment also restores the esp-relative frame throughout the body.
-// @ 0x10068680 open 91% frame: the frame is now aligned but reserves 0x50 rather than 0x44 bytes, and block placement still differs
+// Decides what happens to `region` and returns what is left of the value's lifetime behind it. In this order: remove
+// instructions that keep a register busy; fold the region away when defining the value again at its uses is cheaper than
+// a register; without a free register, fold the uses, the loads or the memory home in, or free a register by force; with
+// one that is free over a part only, split the region there; last, build the region's loads and compare the costs again.
+// @ 0x10068680 forced frame align on; speed off; cse L113#9 off; slot _first$1 -24; slot _last$1 -20; counts entry=91194000 fill @7=91194000 @8=0 L14#1=9000/91185000 L36#1=65418000/25776000 L57#1=84657000/6537000 L67#1=1200000/5337000 L76#1=87738000/5000 L77#1=4700/300 L86#1=3800/100 L14#2=1485000/89709000 @31=89600000 @32=45000 L19#1=300000/60000 L36#2=4000/25772000 L36#3=2118000/23654000 L36#4=200/23653000 @79=300000 @80=23285000 L41#1=23085000/0 L117#1=1981000/85762000 L58#2=5674000/0 L133#1=5000/87743000 L135#1=1296000/86447000 L150#1=1981000/85762000 L159#1=1456000/86287000 L183#1=87597000/0 L150#2=377000/85385000 L150#3=5000/85385000 L159#2=5000/86287000 L159#3=83929000/2358000 L159#4=2131000/227000 L161#1=0/192000 @377=175000 @378=316000 @383=142000 @384=30000 L176#1=20000/146000 L121#1=210000/1771000 @29=45000 @30=255000 L139#1=5000/89967000 L140#1=1000000/87743000 L82#2=500/2500 L82#4=1900/100 L92#1=3300/500 L103#1=3000/0 L105#1=1/0 L113#1=500/2500 L113#2=200/2300 L113#3=100/2200 L159#8=27000/41000
 tagNCOLREGION *NColProcessCandidateRegion(tagNCOLLIFETIME *life, tagNCOLREGION *region, tagNCOLREGION *rest,
                                           tagNCOLUSEBENEFITS *benefits, Tuple *def, int countLife)
 {
@@ -248,7 +240,7 @@ tagNCOLREGION *NColProcessCandidateRegion(tagNCOLLIFETIME *life, tagNCOLREGION *
             useable = NColDeterminePhysregUseable(region, sym, &list, &splitAt);
         }
         if (!rest && !life->regions) {
-            AllocatorState *state = &tls_8;
+            AllocatorState *state = &tls_0.state;
             __assume(state != 0);                   // keeps the address in a register (docs/codegen.md)
             for (ExtraAvail *e = state->extraAvail; e; e = e->next) {
                 tagSYM *reg = e->reg;
@@ -270,8 +262,8 @@ tagNCOLREGION *NColProcessCandidateRegion(tagNCOLLIFETIME *life, tagNCOLREGION *
     int defCount = 0;
     int benefit;
     if (benefits && region->uses && !(life->flags & 8) && !NColRecalcUsesExtraReg(life, 0)) {
-        if (tls_dd08)
-            depth = tls_f674[life->defs->position];
+        if (tls_0.state.forSpeed)
+            depth = tls_0.state.loopDepth[life->defs->position];
         for (tagNCOLTUPNUMLIST *d = region->defs; d; d = d->next)
             ++defCount;
         if (!defCount)
@@ -281,7 +273,7 @@ tagNCOLREGION *NColProcessCandidateRegion(tagNCOLLIFETIME *life, tagNCOLREGION *
         benefit = 0;
     }
 
-    __declspec(align(8)) int cost;
+    int cost;
     int window;                                     // the register is free over the whole region
     tagSYM *reg;
     {
@@ -291,12 +283,12 @@ tagNCOLREGION *NColProcessCandidateRegion(tagNCOLLIFETIME *life, tagNCOLREGION *
         window = whole;
     }
     if (foldable) {
-        if (window && !tls_dd08) {
+        if (window && !tls_0.state.forSpeed) {
             if (FindExtra(extras, reg))
-                benefit += tls_f654[reg->extraPosition]->opcode == 0x13b ? 2 : 0;
+                benefit += tls_0.state.tupleAt[reg->extraPosition]->opcode == 0x13b ? 2 : 0;
             if (reg->index == 0x31) {
                 for (tagNCOLTUPNUMLIST *u = region->uses; u; u = u->next)
-                    benefit += NColMdSpecialRegBenefit(tls_f654[u->position], sym);
+                    benefit += NColMdSpecialRegBenefit(tls_0.state.tupleAt[u->position], sym);
             }
         }
         int again = (MdmDefCost(def) << (depth * 2)) * defCount;
@@ -315,7 +307,7 @@ tagNCOLREGION *NColProcessCandidateRegion(tagNCOLLIFETIME *life, tagNCOLREGION *
             SbvFree(useable);
             return rest;
         }
-        if (tls_dcf4 && !FWvmSafe && !(life->flags & 8) && NColTryFoldUses(region, life)) {
+        if (tls_0.state.optimize && !FWvmSafe && !(life->flags & 8) && NColTryFoldUses(region, life)) {
             SbvFree(useable);
             return rest;
         }
@@ -333,7 +325,7 @@ tagNCOLREGION *NColProcessCandidateRegion(tagNCOLLIFETIME *life, tagNCOLREGION *
             return rest;
         }
         unsigned start = region->start;
-        unsigned block = tls_f650[start];           // in a variable of its own: it decides the registers of the whole function
+        unsigned block = tls_0.state.blockOf[start];           // in a variable of its own: it decides the registers of the whole function
         unsigned end = NColLastAppearInBlock(region, block);
         reg = NColTryToImproveAllocation(life, region, useable, start, end, &cost, 1);
         if (!reg)
@@ -346,7 +338,7 @@ tagNCOLREGION *NColProcessCandidateRegion(tagNCOLLIFETIME *life, tagNCOLREGION *
             madeAvail = 0;
         }
         tagNCOLTUPRGN *range = region->ranges;
-        window = !range->next && range->start == tls_f668->start && range->end == tls_f668->end;
+        window = !range->next && range->start == tls_0.state.window->start && range->end == tls_0.state.window->end;
     } else {
         madeAvail = 0;
     }
@@ -366,7 +358,20 @@ tagNCOLREGION *NColProcessCandidateRegion(tagNCOLLIFETIME *life, tagNCOLREGION *
         region->first = region->ranges->start;
         region->last = LastPosition(region->ranges);
     }
-    ReturnList(useable);
+    if (useable->head) {                            // give the set back: its nodes to the pool's list, then the set
+        int pool = useable->pool;
+        if (tls_0.state.firstNode[pool])
+            tls_0.state.lastNode[pool]->next = useable->head;
+        else
+            tls_0.state.firstNode[pool] = useable->head;
+        for (tagSBV *node = useable->head; node; node = node->next) {
+            if (!node->next) {
+                tls_0.state.lastNode[pool] = node;
+                break;
+            }
+        }
+        useable->head = 0;
+    }
     ReturnVector(useable);
 
     int reused;
@@ -378,14 +383,14 @@ tagNCOLREGION *NColProcessCandidateRegion(tagNCOLLIFETIME *life, tagNCOLREGION *
         reused = 0;
         NColBuildRegionLoads(life, region, reg, rest);
     }
-    if (tls_dcf4 && !FWvmSafe && !reused && foldable &&
-        (NColDefContainsNoMem(def) || !tls_dd08 || (region->uses && !region->uses->next))) {
-        int defs = 0, loads = 0;
-        if (tls_dd08) {
+    if (tls_0.state.optimize && !FWvmSafe && !reused && foldable &&
+        (NColDefContainsNoMem(def) || !tls_0.state.forSpeed || (region->uses && !region->uses->next))) {
+        int loads = 0, defs = 0;
+        if (tls_0.state.forSpeed) {
             for (NColLoad *l = region->loads; l; l = l->next)
-                loads += 1 << (tls_f674[l->position] * 2);
+                loads += 1 << (tls_0.state.loopDepth[l->position] * 2);
             for (tagNCOLTUPNUMLIST *d = region->defs; d; d = d->next)
-                defs += 1 << (tls_f674[d->position] * 2);
+                defs += 1 << (tls_0.state.loopDepth[d->position] * 2);
         } else {
             for (NColLoad *l = region->loads; l; l = l->next)
                 ++loads;

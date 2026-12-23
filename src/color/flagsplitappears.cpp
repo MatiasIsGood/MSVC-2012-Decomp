@@ -7,7 +7,7 @@ struct tagBLOCK;
 class TupleType {
 public:
     unsigned bits;                                      // 0x00
-    unsigned short Size() const { return bits & 0xfff; }
+    __forceinline unsigned short Size() const { return bits & 0xfff; }
 };
 
 // A variable or a global register.
@@ -114,6 +114,13 @@ __declspec(noinline) int __fastcall UsedAgain(Tuple *t)
     return 0;
 }
 
+static __forceinline unsigned char KindOf(Tuple *t)
+{
+    unsigned char kind = t->kind;
+    __assume(kind < 32);
+    return kind;
+}
+
 // The accessors check what they are given with an assertion, which a release build compiles as __assume (blocksplits.cpp).
 static __forceinline bool IsReg(Tuple *op)
 {
@@ -156,11 +163,12 @@ static __forceinline void SetErrorLine(tagFUNC *func, Tuple *t)
         tls_0.context.absoluteLine = t->line + func->baseLine;
 }
 
-// One instruction of the backward walk; a bit in the three words stands for each register. `live`: read further down
-// before it is written; `ended`: its value here does not reach the end of the block; `extra`: its value is wanted in
-// memory further down.
-static __forceinline void FlagInstr(tagFUNC *func, tagBLOCK *block, Tuple *t,
-                                    unsigned &live, unsigned &ended, unsigned &extra)
+// The registers that an instruction of the backward walk writes. In the three words a bit stands for each register.
+// `live`: it is read further down before it is written; `ended`: its value here does not reach the end of the block;
+// `extra`: its value is wanted in memory further down. Returns 0 when the instruction was a load that nothing reads
+// and is gone.
+static __forceinline int FlagDsts(tagFUNC *func, tagBLOCK *block, Tuple *t,
+                                  unsigned &live, unsigned &ended, unsigned &extra)
 {
     for (Tuple *u = t->dst; u; u = u->next) {
         if (!IsReg(u))
@@ -200,7 +208,7 @@ static __forceinline void FlagInstr(tagFUNC *func, tagBLOCK *block, Tuple *t,
                 if (t->opcode == OP_LOAD) {             // nothing reads what it loads
                     ended |= mask;
                     Tuple::Remove(t, 0);
-                    return;
+                    return 0;
                 }
                 if (!u->prev && u->type.Size() == VariableOf(u)->type.Size()) {
                     if (!(flags2 & OPND_AIRLOCK)) {
@@ -219,8 +227,12 @@ static __forceinline void FlagInstr(tagFUNC *func, tagBLOCK *block, Tuple *t,
         }
         u->flags2 = flags2;
     }
+    return 1;
+}
 
-    unsigned used = live;
+// The registers that it reads.
+static __forceinline void FlagSrcs(Tuple *t, unsigned &live, unsigned ended, unsigned &extra)
+{
     for (Tuple *u = t->src; u; u = u->next) {
         if (!IsReg(u))
             continue;
@@ -235,18 +247,27 @@ static __forceinline void FlagInstr(tagFUNC *func, tagBLOCK *block, Tuple *t,
         unsigned flags2 = u->flags2;
         if (flags2 & OPND_LAST_USE)
             extra &= ~mask;
-        if (!(used & mask) && !UsedAgain(u)) {
+        if (!(live & mask) && !UsedAgain(u)) {
             flags2 |= OPND_LAST_USE;
-            used |= mask;
+            live |= mask;
         } else {
             flags2 &= ~OPND_LAST_USE;
         }
         u->flags2 = flags2;
     }
-    live = used;
 }
 
-// @ 0x101b8990 open 97% regalloc: with t forced into edi and live coloured after the masks, all instructions and the size agree; the original reloads live and prev at the two joins at the end of the walk, ours on the edges into them
+// One instruction. Returns the one before it, read while the instruction is still there.
+static __forceinline Tuple *FlagInstr(tagFUNC *func, tagBLOCK *block, Tuple *t,
+                                      unsigned &live, unsigned &ended, unsigned &extra)
+{
+    Tuple *before = t->prev;
+    if (FlagDsts(func, block, t, live, ended, extra))
+        FlagSrcs(t, live, ended, extra);
+    return before;
+}
+
+// @ 0x101b8990 forced 0,1,2,3,59,60,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,30,31,32,65,70,69,29,33,34,35,36,37,38,39,40,42,43,44,45,46,47,41,48,49,50,51,52,53,54,55,56,57,58,61,62,63,64,71,72,66,67,68; reg _t$1 edi; corder _prev$1$3532<_func$1$3530<_list$1$3526<tv790
 void __fastcall FlagSplitAppears(tagFUNC *func, tagCOBLOCKLIST *list)
 {
     for (; list; list = list->next) {
@@ -256,16 +277,16 @@ void __fastcall FlagSplitAppears(tagFUNC *func, tagCOBLOCKLIST *list)
         unsigned ended = ~live;
         Tuple *prev;
         for (Tuple *t = block->last; t != block->first; t = prev) {
-            prev = t->prev;
-            if (!(t->flags & 1)) {
-                if (t->kind == TUPLE_SPLIT) {
+            if (t->flags & 1) {
+                prev = FlagInstr(func, block, t, live, ended, extra);
+            } else {
+                prev = t->prev;
+                if (KindOf(t) == TUPLE_SPLIT) {
                     live &= ~t->splitMask;
                     ended |= t->splitMask;
                     extra |= t->splitMask;
                 }
-                continue;
             }
-            FlagInstr(func, block, t, live, ended, extra);
         }
     }
 }
