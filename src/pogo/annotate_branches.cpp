@@ -76,8 +76,8 @@ static __forceinline __int64 CountOf(tagBLOCK *block)
     return block->count;
 }
 
-// @ 0x10201b30 open 91% regalloc: the whole body. Ours reads tls_index once before the loop and keeps it in ebx, so the
-// taken count goes to memory; the original reads it again at each of the three stores and has the count in ebx:edx.
+// @ 0x10201b30 exact
+// __restrict: the original reads half of the count before it stores notTaken, whose address is taken below.
 void __fastcall PogoAnnotateBranches(tagFUNC *func)
 {
     for (tagBLOCK *block = func->blocks->head; block; block = block->next) {
@@ -88,8 +88,9 @@ void __fastcall PogoAnnotateBranches(tagFUNC *func)
             continue;
         tagARC *taken, *notTaken;
         if (PogoGetBranchStatus(t->probe) == PBS_4 && !block->successors->next) {
-            notTaken = block->successors;
-            PogoAnnotateBranch(t, 0, notTaken->count);
+            tagARC *__restrict only = block->successors;
+            notTaken = only;
+            PogoAnnotateBranch(t, 0, only->count);
             continue;
         }
         PogoTakenNotTaken(block, &taken, &notTaken);
