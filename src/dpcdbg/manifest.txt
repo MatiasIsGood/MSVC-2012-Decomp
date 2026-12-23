@@ -37,6 +37,7 @@ dpcdbg/sym_lookups.cpp  ?SymTagMappingExists@CDPCDbgInfoGenerator@DebugInfoClass
 dpcdbg/debug_symbols.cpp  ?UpdateOffset@DPCDebugSSymbols@DebugInfoClasses@@QAEXXZ  102404f0
 dpcdbg/memory_stream.cpp  ?Write@CMemoryIStream@@UAGJPBXKPAK@Z  10240520  /O2
 dpcdbg/library_list_members.cpp  ?_Lrotate@?$_Tree@V?$_Tmap_traits@IJU?$less@I@std@@V?$UTCPoolAllocator@$07U?$pair@IJ@std@@@@$0A@@std@@@std@@IAEXPAU?$_Tree_node@U?$pair@$$CBIJ@std@@PAX@2@@Z  10240700
+dpcdbg/subq_102407b0.cpp  ?_Reallocate@?$vector@KV?$allocator@K@std@@@std@@IAEXI@Z  102407b0  ltcg
 dpcdbg/symbols_entry.cpp  ?db_entry@DPCDebugSSymbols@DebugInfoClasses@@QAEXPAUtagFUNC@@@Z  10240a80
 dpcdbg/debug_symbols.cpp  ?db_funcend@DPCDebugSSymbols@DebugInfoClasses@@UAEXXZ  10240ad0
 dpcdbg/debug_symbols.cpp  ?db_inlineSite@DPCDebugSSymbols@DebugInfoClasses@@UAEXPAUtagLOCBLK@@PAVBinaryAnnotation@CodeViewInfo@@@Z  10240ae0
