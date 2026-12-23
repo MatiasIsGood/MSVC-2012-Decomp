@@ -77,6 +77,7 @@ p2dpc/genvar.cpp  ?GenVarDecl@DPCCodeEmitter@@IAEXPAVTuple@@H@Z  102337c0  frame
 p2dpc/genvaruse.cpp  ?GenVarUse@DPCCodeEmitter@@IAEXPAVTuple@@HHH@Z  102337f0  frame align pad; conv ?GenVar@DPCCodeEmitter@@IAEXPAVTuple@@HHHH@Z dead=3
 p2dpc/text_ops.cpp  ?GenWriteMultibyte@DPCCodeEmitter@@IAEXPAVTuple@@0@Z  10233b20  counts entry=1 fill; speed off
 p2dpc/points_to_s015.cpp  ?GetAddrOf@PointsToAnalysis@@CI?ATAddrOf@1@PAUtagSYM@@PBT21@@Z  10233c10  0,1,2,3; reg _result$2 esi; speed off
+p2dpc/callsite_info.cpp  ?GetDPCallSiteInfoStr@@YIPAGXZ  10233cc0  inline ??_D?$basic_stringstream@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAEXXZ no; frame align on
 p2dpc/getmodulename.cpp  ?GetModuleName@callStubInfo@@QAEPAGXZ  102341d0  frame align pad; reg c al
 p2dpc/size.cpp  ?GetSymHLSLArraySize@DPCCodeEmitter@@KIIPAUtagSYM@@@Z  10234330  counts entry=1 fill; speed off
 p2dpc/passes.cpp  ?InitializeTags@PointsToAnalysis@@QAEXXZ  10234470  0,5,7,8,9,6,10,1,2,4,11,14,21,22,18,19,20,23,16,17,15,12,3,13; frame align on; counts entry=1000 fill; speed off

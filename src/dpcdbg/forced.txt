@@ -22,3 +22,4 @@ dpcdbg/subq_10240810.cpp  ?_Reserve@?$vector@PAUtagSYM@@V?$UTCPoolAllocator@$07P
 dpcdbg/subq_10240850.cpp  ?_Reserve@?$vector@KV?$allocator@K@std@@@std@@IAEXI@Z  10240850  0,1,2,3,4
 dpcdbg/blob_functions.cpp  ?create_new_value@InitD3DCompilerBlobFuncsHandle@@SIPAUD3DCompilerBlobFuncsHandle@@XZ  10240a00  0,1,2,3,4,5,6,7; conv ??B?$SingletonPtr@PAUD3DCompilerHandle@@$E?global_symtab_lock@@3PAVrwlock@@AUInitD3DCompilerHandle@@@@QAEPAUD3DCompilerHandle@@XZ dead=0
 dpcdbg/subq_10240d80.cpp  ?push_back@?$vector@PBUDEFRANGESYMHLSL@@V?$UTCPoolAllocator@$07PBUDEFRANGESYMHLSL@@@@@std@@QAEX$$QAPBUDEFRANGESYMHLSL@@@Z  10240d80  frame align pad
+dpcdbg/subq_10240de0.cpp  ?push_back@?$vector@PAUtagSYM@@V?$UTCPoolAllocator@$07PAUtagSYM@@@@@std@@QAEXABQAUtagSYM@@@Z  10240de0  ftail L7 off; frame align pad

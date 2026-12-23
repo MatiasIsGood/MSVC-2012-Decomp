@@ -188,6 +188,7 @@ p2dpc/library_regex.cpp  ?_Dec@?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@
 p2dpc/library_regex.cpp  ?_DecimalDigits@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_NXZ  10238ed0
 p2dpc/library_regex.cpp  ?_Destroy_node@std@@YIXPAV_Node_base@1@0@Z  10238ef0
 p2dpc/library_regex.cpp  ?_Do_assert_group@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEX_N@Z  10238fa0
+p2dpc/subq_10238fd0.cpp  ?_Do_capture_group@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  10238fd0  ltcg /Ob0
 p2dpc/library_regex_ltcg.cpp  ?_Do_digits@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEHHH@Z  10239160  ltcg
 p2dpc/library_regex.cpp  ?_Do_ffn@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_ND@Z  102392a0
 p2dpc/library_regex.cpp  ?_Do_ffnx@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_ND@Z  10239300

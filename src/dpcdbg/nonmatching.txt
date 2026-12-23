@@ -23,4 +23,3 @@
 10240b10  open  regalloc: db_typedef register allocation differs; /O2 swaps the wrong registers back.
 10240bb0  open  96% frame: 4-byte dead slot at [ebp-12]; frame:align=pad puts it at the top instead
 10240d20  open  89% other: c2 stages the second construct argument in the parameter slot and shares one call where the original keeps two calls
-10240de0  open  89% inline: ftail merged the two construct calls (original keeps both); frame pad
