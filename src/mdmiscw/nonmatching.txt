@@ -1,6 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100f16b0  open  89% regalloc: size and attributes trade registers, the entry spill moves past the loads and the linked TLS offset differs.
-1014d160  open  84% other: with frame padding and t169 in edx only the two linked TLS displacements differ.
 101f62c0  open  other: the original needs the exact MSIL type-signature field layout
 101f6330  open  94% other: the original finds the largest candidate before allocating
 101f63a0  open  -

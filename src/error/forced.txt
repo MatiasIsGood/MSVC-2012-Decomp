@@ -3,6 +3,7 @@ error/diagnostic_output.cpp  ?our_ltoa@@YIHJPADHH@Z  100f72d0  0,5,6,8,9,10/1,4,
 error/filename.cpp  ?check_filename@@YIXPAGI@Z  100f98f0  0,1,2,3,5,6/4
 error/sync.cpp  ?SetDiagnosticMutex@@YAXPAG@Z  100f99f0  0,2,3,1
 error/warning_levels.cpp  ?WillEmitWarning@@YIHIH@Z  100fa4e0  0,1,2,3,13,14,9,11,12,10,7/4,5,6,8
+error/agentq10_tree_lbound.cpp  ?_Lbound@?$_Tree@V?$_Tset_traits@PAUtagLOCBLK@@U?$less@PAUtagLOCBLK@@@std@@V?$UTCPoolAllocator@$0A@PAUtagLOCBLK@@@@$0A@@std@@@std@@IAEPAU?$_Tree_node@PAUtagLOCBLK@@PAX@2@ABQAUtagLOCBLK@@@Z  100fa710  0,4,1,3,5,2; conv ??R?$less@PAUtagLOCBLK@@@std@@QBE_NABQAUtagLOCBLK@@0@Z dead=0
 error/wrappers.cpp  ?is_known_warning@@YAHH@Z  1012f7c0  0,1,3,4,5,6,2,7,8
 error/our_ltoaw.cpp  ?our_ltoaw@@YIHJPAGHH@Z  101941a0  0,1,7,8,9,10,12,13,14,16,11/2,3,6,4,15,5
 error/diagnostic_output.cpp  ?OutputToStdErr@@YIXPBG@Z  101942a0  0,4,5,1/2,3; frame align pad

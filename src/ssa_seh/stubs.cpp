@@ -8,18 +8,7 @@
 enum tagMEMPOOL { MEMPOOL_DEFAULT = 0 };
 extern "C++" tagBV *__fastcall BvAllocPbv(tagMEMPOOL pool);
 
-// @ 0x101e52d0 open other: the original keeps edx across calls and uses a tail jmp for the assert
-tagREGION *__fastcall SsaFindContainingSehTry(Tuple *t)
-{
-    if (t->kind == 0x17)
-        return 0;
-    tagREGION *r = (tagREGION *)t->block;
-    if (!r)
-        return 0;
-    if (r->kind <= 3)
-        return RgnFindParentKind(r->parent->parent, 0);
-    return 0;
-}
+tagREGION *__fastcall SsaFindContainingSehTry(Tuple *t);       // findcontainingsehtry.cpp
 
 // @ 0x101e5560 forced frame align pad
 void __fastcall SsaSehMarkWriteThru(unsigned long bit, tagREGION *r)

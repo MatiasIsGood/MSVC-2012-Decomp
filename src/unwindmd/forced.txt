@@ -5,6 +5,7 @@ unwindmd/wrap_lists.cpp  ?UWVerifyUnwindInfo@@YIXPAUtagFUNC@@@Z  101148f0  0,1,7
 unwindmd/wrap_lists.cpp  ?UWAttachPogoSeparatedCodeChain@@YIXPAUtagFUNC@@@Z  10114da0  0,7/1,2,3,4,5,6
 unwindmd/regions.cpp  ?UWBuildEpilogUnwindInfo@@YIXPAUtagFUNC@@PAUtagWRAPLST@@@Z  10114ea0  frame align on
 unwindmd/emitpdata.cpp  ?UWEmitPDataRecord@@YIXPAUtagWRAPRGN@@@Z  10114f60  frame align pad
+unwindmd/emitlocafterfl.cpp  ?UWEmitLocAfterFL@@YIPAPAUinitil@@PAPAU1@PAUtagFUNCLOC@@@Z  10114fb0  0,3,1/2
 unwindmd/uwemitunwinddata.cpp  ?UWEmitUnwindData@@YIXPAUtagWRAPRGN@@0PAPAUinitil@@PAPAPAU2@@Z  10115850  0,1,2,3,6,7,8,9,10,11,12,13,16,4,5,14,15
 unwindmd/locations.cpp  ?UWGetFuncLoc@@YIPAUtagFUNCLOC@@PAVTuple@@@Z  10116480  0,2,3,1
 unwindmd/locations.cpp  ?UWIsSepSeg@@YIHPAUtagSEGDSCR@@@Z  10117050  0,2,3,1

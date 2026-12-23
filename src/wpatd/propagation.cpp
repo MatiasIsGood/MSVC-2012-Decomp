@@ -129,15 +129,6 @@ int WpaSSAConstPropOptOnFlyIsUseless(Tuple *instr, Tuple *operand)
     return 0;
 }
 
-// @ 0x101384e0 open regalloc: the original keeps entry and almost in ecx and edx across calls instead of saving them in esi and ebx
-void WpaFinalizeRestrictParamInfo(tagSYMBOL *entry)
-{
-    tagBV *params = WpaEntryRestrictParamInfo(entry);
-    tagBV *almost = WpaEntryAlmostRestrictParamInfo(entry);
-    if (almost && WpaEntryIsTrackable(entry) && MscCanReorderParams(entry) && params)
-        SbvAnd(params, almost);
-}
-
 // @ 0x101b3a80 forced conv ?WpaTDCollectSSABasedInfo@@YIXPAUtagFUNC@@HHHH@Z dead=1,3
 void WpaGlobOpt(tagFUNC *func)
 {
