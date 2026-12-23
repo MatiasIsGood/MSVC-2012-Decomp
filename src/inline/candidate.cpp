@@ -17,7 +17,7 @@ struct tagCALLGRAPHNODE {
 struct tagFUNC;
 extern int __fastcall InlInvariantArgs(Tuple *t);
 
-// @ 0x10109450 open regalloc: the original keeps the tuple in esi and the node in edi; the build swaps them
+// @ 0x10109450 forced 0,1,2,3,5,9,10,6,7,8,4
 int __fastcall InlBadCandidate(tagCALLGRAPHNODE *node, Tuple *t, int a, tagFUNC *func)
 {
     (void)func;
@@ -25,13 +25,9 @@ int __fastcall InlBadCandidate(tagCALLGRAPHNODE *node, Tuple *t, int a, tagFUNC 
         ((node->flags_fc & 0x10) || node->field_c) &&
         !Tuple::QueryCallSideEffect(t))
         return 1;
-    if (!a)
-        return 0;
-    if (node->flags_fc & 0x20)
-        return 0;
-    if (Tuple::QueryCallSideEffect(t))
-        return 0;
-    if (!InlInvariantArgs(t))
-        return 0;
-    return 1;
+    if (a && !(node->flags_fc & 0x20) &&
+        !Tuple::QueryCallSideEffect(t) &&
+        InlInvariantArgs(t))
+        return 1;
+    return 0;
 }

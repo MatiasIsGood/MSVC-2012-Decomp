@@ -1,8 +1,4 @@
 // Converting a tuple's source to a wanted type (vectoriser).
-#include "accessors.h"
-
-CHECKED_READ(type)
-
 class TupleType {
 public:
     unsigned bits;
@@ -30,12 +26,14 @@ public:
     static void __fastcall InsertBefore(Tuple *, Tuple *);
 };
 
-// @ 0x10164450 open 92% regalloc: the mask test loads t->type into dx and the argument into eax in the original, but the build loads the second argument into ax and xors with t->type; the early-return epilogue is shared at the end rather than inline
+// @ 0x10164450 forced 0,4,1,2,3
 Tuple *__fastcall VNF_ConvertSrc(Tuple *t, TupleType type, Tuple *b)
 {
-    if (TupleType::EquivType(*(TupleType *)&t->type, type))
-        return t;
-    if (((Read_type(t) ^ (unsigned short)((TupleType *)b)->bits) & 0xfff) == 0)
-        return Tuple::ChangeLeafType(t, type);
-    return Tuple::MakeTmpUnary(0x514, type, t, Tuple::InsertBefore, b)->dst;
+    if (!TupleType::EquivType(*(TupleType *)&t->type, type)) {
+        if (((t->type ^ (unsigned short)type.bits) & 0xfff) == 0)
+            t = Tuple::ChangeLeafType(t, type);
+        else
+            t = Tuple::MakeTmpUnary(0x514, type, t, Tuple::InsertBefore, b)->dst;
+    }
+    return t;
 }
