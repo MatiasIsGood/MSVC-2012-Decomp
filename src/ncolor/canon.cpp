@@ -121,7 +121,9 @@ struct CanonState {
     int field_dcf4;
     char field_dcf8[0xdf98 - 0xdcf8];
     unsigned count;
-    char field_df9c[0x11534 - 0xdf9c];
+    char field_df9c[0xf704 - 0xdf9c];
+    struct tagSYMTAB *symbolTable;
+    char field_f708[0x11534 - 0xf708];
     SymbolTable *table;
     char field_11538[0x1196c - 0x11538];
     unsigned memoryCost;
@@ -130,7 +132,7 @@ struct ThreadBlock {
     char field_0[8];
     CanonState state;
 };
-extern __declspec(thread) ThreadBlock tls_0;
+__declspec(thread) ThreadBlock tls_0;
 static __forceinline CanonState *State() { CanonState *state = &tls_0.state; __assume(state != 0); return state; }
 class ValidateNoWorkerWrite;
 template<class T, class Policy> class AccessControlled { public: T value; };
@@ -141,7 +143,17 @@ int SymGarbageCollection(tagFUNC *);
 tagSYM *SymMakeEquiv(tagSYM *, TupleType, unsigned long, long);
 int iltype(TupleType);
 tagSYMBOL *newname(unsigned, long, unsigned short, tagMEMPOOL, int, unsigned long);
-tagSYMBOL *newname_mustalign(unsigned, long, unsigned short, tagMEMPOOL, int, unsigned long, unsigned char);
+struct tagSYMTAB;
+tagSYMBOL *newnametab(tagSYMTAB *table, unsigned kind, long size, unsigned short type, tagMEMPOOL pool, int storage,
+                      unsigned long flags, unsigned char alignment);
+// The body of a callee: the compiler then leaves out the arguments that it does not read.
+__declspec(noinline) tagSYMBOL *newname_mustalign(unsigned kind, long size, unsigned short, tagMEMPOOL, int storage,
+                                                  unsigned long, unsigned char alignment)
+{
+    return newnametab(tls_0.state.symbolTable, kind, size, 1, DefaultPool, storage, 0, alignment);
+}
+// Other callers pass other storage classes, so the callee has to read the argument.
+tagSYMBOL *newname_other(int storage) { return newname_mustalign(1, 4, 1, DefaultPool, storage, 0, 3); }
 char *getmem(unsigned, unsigned);
 tagSYM *SymMakeUserVar(tagSYMBOL *);
 tagSYM *SymMakeTmpVar(TupleType);
@@ -217,8 +229,9 @@ static __forceinline tagSYM *copySymbol(tagSYM *source)
 
 static __forceinline void replaceTemporary(Tuple *operand, tagSYM *reg)
 {
-    operand->sym = NColGetReplacementSym(operand->sym, reg->replacement);
+    tagSYM *sym = NColGetReplacementSym(operand->sym, reg->replacement);
     operand->reg = 0;
+    operand->sym = sym;
 }
 
 // Follow the chain of definitions and choose the widest view of this register.
@@ -269,7 +282,7 @@ static __forceinline void rewriteSource(Tuple *t, Tuple *src, tagSYM **replaceme
             if (!Tuple::FindReg(t->dst, reg))
                 makeTemporary(src, reg);
             replaceTemporary(src, reg);
-        } else if (reg) {
+        } else if (RegOf(src)) {
             src->reg = 0;
         }
     } else if (reg->kind == 1) {
@@ -284,7 +297,7 @@ static __forceinline void rewriteSource(Tuple *t, Tuple *src, tagSYM **replaceme
         if (src->sym != original)
             src->sym = relativeView(src, replacement, original);
         else if (src->sym->kind == 0xd)
-            src->sym = SymMakeEquiv(replacement, src->type, src->type.size(), 0);
+            src->sym = relativeView(src, replacement, original);
         else
             src->sym = replacement;
     }
@@ -308,7 +321,7 @@ static __forceinline void countMemory(Tuple *leaf)
     }
 }
 
-// @ 0x1008fed0 open 90% regalloc: with a measured profile 99 of 130 blocks have the original's instructions; still left are the registers of the loop that copies the symbols, the flag kept in eax and the order of the arguments of the relative views
+// @ 0x1008fed0 open 91% regalloc: with a measured profile 109 of 130 blocks have the original's instructions; still left are the flag kept in eax, the block that starts the width of a temporary and the registers of the split definition
 void NColCanon(tagFUNC *func)
 {
     tagSYM **replacements;
@@ -347,7 +360,7 @@ void NColCanon(tagFUNC *func)
             if (KindOf(dst) != 1 || !RegOf(dst))
                 continue;
             tagSYM *reg = RegOf(dst);
-           if (reg->kind == 3) {
+            if (reg->kind == 3) {
                 if (reg->definition)
                     replaceTemporary(dst, reg);
                 else
@@ -356,8 +369,9 @@ void NColCanon(tagFUNC *func)
                 dst->reg = 0;
                 tagSYM *replacement = replacements[reg->index];
                 if (dst->sym != reg->source)
-                    replacement = relativeView(dst, replacement, reg->source);
-                dst->sym = replacement;
+                    dst->sym = relativeView(dst, replacement, reg->source);
+                else
+                    dst->sym = replacement;
             }
         }
     }
