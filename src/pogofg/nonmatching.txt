@@ -1,10 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 1020a070  open  -
 1020a250  open  -
-1020a3f0  open  -
+1020a3f0  open  92% regalloc: the zero that total starts from is also used for the test of body here, which needs edi early; with speed on forced only the zero of the high half and the loop entry differ
 1020a4a0  open  other: count consistency auxiliary; register allocation differs
 1020a780  open  other: zero-trip test check; register allocation differs
-1020aaa0  open  -
 1020ab80  open  other: scaled zero-count construction; block order differs
 1020af90  open  -
 1020b0f0  open  other: infinite-loop repair walk; register allocation differs

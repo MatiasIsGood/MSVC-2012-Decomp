@@ -1,13 +1,306 @@
-// MSIL module initialisation and global variable creation (msil.obj).
-#include "tuple.h"
+// build: ltcg /Ob1 /Oy /GS
+// MSIL module initialisation: the variables that the module's data sections hold.
+#include <stdio.h>
+#include <string.h>
+#pragma function(memcpy)
+#pragma intrinsic(strlen)
 
 struct tagCILMETASCOPE;
-struct tagFUNC;
-struct tagMOD;
-struct tagSYMBOL;
+enum tagMEMPOOL { MEMPOOL_4 = 4, MEMPOOL_READER = 8 };
+enum INIT_TYPE { INIT_HEADER = 0, INIT_BYTES = 1, INIT_ADDRESS = 2, INIT_NEW_ADDRESS = 0x14 };
+enum { SYMFLAG_HAS_TOKEN = 0x200000 };
+enum { SECTION_UNINITIALIZED = 0x80 };                // IMAGE_SCN_CNT_UNINITIALIZED_DATA
+enum { MAX_INIT_BYTES = 0xffff };
 
-// @ 0x101fd200 open other: 626-byte MSILFixMkRefAny; CIL scope/symbol struct layout and rewrite helpers unknown
-void __fastcall MSILFixMkRefAny(tagFUNC *func) { }
+#pragma pack(push, 1)
+// A piece of a variable's initial value.
+union initil {
+    struct {
+        INIT_TYPE kind;
+        initil *next;
+    };
+    struct {                                          // the head of the list
+        char pad_0[0xc];
+        int field_c;
+        unsigned long variable;                       // the key of the variable
+    } head;
+    struct {                                          // plain bytes
+        char pad_0[8];
+        int type;
+        unsigned short size;
+        char *data;
+        char field_12[8];
+        int count;
+    } bytes;
+    struct {                                          // the address of a symbol
+        char pad_0[8];
+        unsigned long symbol;                         // its key; until all variables are known, the RVA
+        int offset;
+        char size;                                    // 0: symbol is still an RVA
+    } address;
+};
+struct tagSYMBOL {
+    int field_0;
+    char *name;
+    int field_8;
+    tagSYMBOL *segment;
+    char field_10[0x10];
+    unsigned flags;
+    int field_24;
+    unsigned long key;
+    char field_2c[9];
+    unsigned char level;
+    unsigned char field_36_0 : 5;
+    unsigned char field_36_5 : 1;
+    unsigned char field_36_6 : 2;
+    initil *initializer;
+    char field_3b[4];
+    unsigned char field_3f_0 : 1;
+    unsigned char field_3f_1 : 1;
+    unsigned char field_3f_2 : 2;
+    unsigned char field_3f_4 : 4;
+    char field_40[3];
+    int field_43;
+    char field_47[6];
+    unsigned long dataToken;
+    char field_51;
+    unsigned characteristics;                         // of a segment
+};
+#pragma pack(pop)
 
-// @ 0x101fc9a0 open other: 1182-byte MSILCreateGlobalVars; module/segment/init struct layouts unknown
-void __fastcall MSILCreateGlobalVars(tagMOD *mod) { }
+struct NtHeaders {
+    char field_0[0x30];
+    unsigned __int64 imageBase;
+};
+struct tagCILMETASCOPE {
+    char *image;
+    NtHeaders *header;
+};
+struct tagMOD {
+    char field_0[0x2f4];
+    tagCILMETASCOPE scope;
+};
+struct Relocation {
+    Relocation *next;
+    unsigned offset;                                  // in the section
+    int isToken;                                      // the word there is a metadata token, not an address
+};
+struct RVAMapStruct {
+    Relocation *relocations;
+    unsigned rva, rawOffset, rawSize, virtualSize;
+    char *name;
+    unsigned characteristics;
+    tagSYMBOL *segment;
+};
+struct RVAMapElem {
+    RVAMapElem *next;
+    unsigned rva;
+    RVAMapStruct *section;
+    tagSYMBOL *symbol;
+    unsigned long token;
+};
+extern RVAMapElem *g_103fa174;                        // the tokens with an RVA, by RVA
+extern const unsigned short g_1003be00[];
+
+__declspec(noreturn) void assert(const unsigned short *, int);
+char *getmem(unsigned, unsigned);
+void freemem(tagMEMPOOL);
+tagSYMBOL *newname(unsigned, long, unsigned short, tagMEMPOOL, int, unsigned long);
+tagSYMBOL *newseg(const char *, char *, unsigned long, int, int);
+unsigned long newkey();
+int MSILGetSegType(RVAMapStruct *);
+tagSYMBOL *MSILMakeTokenSym(tagCILMETASCOPE *, unsigned long, int);
+initil *new_init(INIT_TYPE);
+initil *put_init(initil *);
+void SsrSegmap(tagSYMBOL *, int);
+long datalloc(tagSYMBOL *);
+int to_be_emitted(tagSYMBOL *, int);
+
+// The start of MSILAddRVA (0x101f9f20, control.cpp): it takes the address of the list's head, so the link has every store
+// through a pointer reach g_103fa174, and the loops below read it again.
+RVAMapElem *FindRvaPlace(unsigned long rva)
+{
+    RVAMapElem *before = (RVAMapElem *)&g_103fa174;
+    while (before->next && rva > before->next->rva)
+        before = before->next;
+    return before;
+}
+
+// @ 0x101fc9a0 open 94% regalloc: with frame align on forced, the original keeps index in esi and elem in edi, and splits section
+void MSILCreateGlobalVars(tagMOD *mod)
+{
+    tagCILMETASCOPE *scope = &mod->scope;
+    char *image = scope->image;
+    unsigned imageBase = (unsigned)scope->header->imageBase;
+    int index = 0;
+    for (RVAMapElem *elem = g_103fa174; elem; elem = elem->next, ++index) {
+        if (!elem->token)
+            continue;
+        RVAMapStruct *section = elem->section;
+        unsigned offset = elem->rva - section->rva;
+        unsigned fileOffset = section->rawOffset + offset;
+        RVAMapElem *next = elem->next;
+        unsigned size;
+        if (next && next->section == section)
+            size = next->rva - elem->rva;
+        else
+            size = section->virtualSize - offset;
+        // The part of it that the file holds.
+        unsigned dataSize;
+        if (section->virtualSize > section->rawSize) {
+            if (offset >= section->rawSize) {
+                dataSize = 0;
+            } else {
+                dataSize = section->rawSize - offset;
+                if (dataSize > size)
+                    dataSize = size;
+            }
+        } else {
+            dataSize = size;
+        }
+        unsigned long kind;
+        if (dataSize)
+            kind = 0x980;
+        else
+            kind = 0x900;
+        tagSYMBOL *sym = newname(6, size, 2, MEMPOOL_4, 4, kind);
+        sym->level = 0;
+        sym->flags &= ~0x800;
+        char buffer[0x100];
+        sprintf_s(buffer, sizeof(buffer), "GlobalVar%d", index);
+        unsigned length = strlen(buffer) + 1;
+        sym->name = getmem(4, length);
+        strcpy_s(sym->name, length, buffer);
+        elem->symbol = sym;
+        if (!section->segment) {
+            if (section->name[7]) {
+                char *name = getmem(4, 9);            // not used after all
+                strncpy_s(name, 9, section->name, 8);
+            }
+            int type = MSILGetSegType(section);
+            unsigned long key = newkey();
+            tagSYMBOL *segment = newseg(section->name, "", key, type, 1);
+            segment->field_43 = 4;
+            segment->characteristics = section->characteristics;
+            section->segment = segment;
+        }
+        sym->segment = section->segment;
+        if (elem->token) {
+            sym->flags |= SYMFLAG_HAS_TOKEN;
+            sym->dataToken = elem->token;
+        }
+        if (dataSize) {
+            char *data = getmem(4, dataSize);
+            if (section->characteristics & SECTION_UNINITIALIZED)
+                assert(g_1003be00, 0x1883);
+            memcpy(data, image + fileOffset, dataSize);
+            initil *head = new_init(INIT_HEADER);
+            head->head.field_c = 0;
+            head->head.variable = sym->key;
+            unsigned remaining = dataSize;
+            initil *last = head;
+            do {
+                unsigned piece = MAX_INIT_BYTES;
+                if (remaining <= MAX_INIT_BYTES)
+                    piece = remaining;
+                initil *bytes = new_init(INIT_BYTES);
+                last->next = bytes;
+                bytes->bytes.data = data;
+                bytes->bytes.count = 1;
+                bytes->bytes.type = 6;
+                bytes->bytes.size = piece;
+                last = bytes;
+                data += piece;
+                remaining -= piece;
+            } while (remaining);
+
+            // Each relocated word is cut out of the bytes and becomes an address.
+            for (Relocation *reloc = section->relocations; reloc; reloc = reloc->next) {
+                unsigned where = reloc->offset;
+                if (where < offset || where >= dataSize + offset)
+                    continue;
+                where -= offset;
+                unsigned position = 0;
+                initil *before = head;
+                initil *bytes = head->next;
+                while (bytes) {
+                    if (bytes->kind == INIT_BYTES) {
+                        if (where >= position && where < position + bytes->bytes.size)
+                            break;
+                        position += bytes->bytes.size;
+                    } else {
+                        position += 4;
+                    }
+                    before = bytes;
+                    bytes = bytes->next;
+                }
+                initil *address = new_init(INIT_NEW_ADDRESS);
+                where -= position;
+                unsigned value = *(unsigned *)(bytes->bytes.data + where);
+                if (!reloc->isToken) {
+                    address->address.symbol = value - imageBase;
+                } else {
+                    address->address.symbol = MSILMakeTokenSym(scope, value, 0)->key;
+                    address->address.size = 4;
+                }
+                if (where == 0) {
+                    before->next = address;
+                    address->next = bytes;
+                    bytes->bytes.size -= 4;
+                    if (bytes->bytes.size)
+                        bytes->bytes.data += 4;
+                    else
+                        address->next = bytes->next;
+                } else if (where < bytes->bytes.size - 4) {
+                    address->next = bytes->next;
+                    bytes->next = address;
+                    initil *rest = new_init(INIT_BYTES);
+                    rest->next = address->next;
+                    address->next = rest;
+                    rest->bytes.count = 1;
+                    rest->bytes.type = 6;
+                    rest->bytes.size = bytes->bytes.size - where - 4;
+                    rest->bytes.data = bytes->bytes.data + 4 + where;
+                    bytes->bytes.size = where;
+                } else {
+                    address->next = bytes->next;
+                    bytes->next = address;
+                    bytes->bytes.size -= 4;
+                }
+            }
+            put_init(head);
+        } else {
+            if (!(section->characteristics & SECTION_UNINITIALIZED)) {
+                sym->segment = 0;
+                sym->field_3f_1 = 0;
+                sym->field_3f_2 = 1;
+                SsrSegmap(sym, 0);
+            }
+            datalloc(sym);
+            to_be_emitted(sym, sym->field_36_5);
+        }
+    }
+
+    // The addresses in the image become addresses in the variables.
+    for (RVAMapElem *elem = g_103fa174; elem; elem = elem->next) {
+        if (!elem->symbol)
+            continue;
+        for (initil *init = elem->symbol->initializer; init; init = init->next) {
+            if (init->kind == INIT_ADDRESS && !init->address.size) {
+                unsigned rva = init->address.symbol;
+                RVAMapElem *found = 0;
+                for (RVAMapElem *candidate = g_103fa174; candidate; candidate = candidate->next) {
+                    if (candidate->rva > rva)
+                        break;
+                    found = candidate;
+                }
+                if (!found)
+                    found = g_103fa174;
+                init->address.symbol = found->symbol->key;
+                init->address.offset = rva - found->rva;
+                init->address.size = 4;
+            }
+        }
+    }
+    freemem(MEMPOOL_READER);
+}

@@ -2,6 +2,7 @@
 #include "accessors.h"
 
 CHECKED_READ(sym)
+CHECKED_READ(kind)
 
 struct tagSYM;
 
@@ -22,6 +23,7 @@ public:
     tagSYM *reg;           // 0x28
     char pad_2c[0x08];
     Tuple *dst;            // 0x34
+    static void __fastcall InsertBefore(Tuple *, Tuple *);
     static Tuple *__fastcall MakeTmpReg(TupleType type);
     static Tuple *__fastcall AppendDst(Tuple *instr, Tuple *dst);
     static Tuple *__fastcall MakeReg(unsigned long op, TupleType type, tagSYM *sym, tagSYM *reg);
@@ -40,8 +42,13 @@ struct tagSYM {
 Tuple *__fastcall LoMakeTmpVarReg(TupleType type);
 Tuple *__fastcall LoForceOprToType(Tuple *arg, Tuple *instr, TupleType type);
 tagSYM *__fastcall SymMakeEquiv(tagSYM *sym, TupleType type, unsigned long size, long off);
-void __fastcall InsertBefore(Tuple *a, Tuple *b);
 unsigned int __fastcall MscGetDstPasIndex(Tuple *instr);
+
+static __forceinline unsigned Size(const TupleType &type)
+{
+    __assume(&type != 0);
+    return type.bits & 0xfff;
+}
 
 extern TupleType g_103fa5dc;
 extern TupleType g_103fa5e4;
@@ -49,21 +56,29 @@ extern TupleType g_103fa5e8;
 extern TupleType g_103fa608;
 extern const unsigned long SymExtractOpcode[];
 
-extern __declspec(thread) char *tls_113f4;
-extern __declspec(thread) int tls_dcf4;
-extern int FWvmSafe;
+// The part of the thread's state that starts at offset 8 of its block.
+struct ThreadState {
+    char field_0[0xdcec];
+    int field_dcec;     // the block's offset 0xdcf4
+    char field_dcf0[0x113ec - 0xdcf0];
+    char *machineRegs;  // the block's offset 0x113f4
+};
+extern __declspec(thread) ThreadState tls_8;
+extern int g_103f99a4; // FWvmSafe
 
-// @ 0x10249400 open 86% regalloc: whole body (648B vs 635B); every call, flag, offset, and SymExtractOpcode lookup matches; only ebx/esi/edi register choices and TLS add edx,8 struct offset differ
+// @ 0x10249400 open 88% regalloc: with `cse L26#1 off; frame align pad` only two register choices of the kind == 3 branch are left (args[0] in eax for ecx, and the size computed in edx, not in ecx and copied); the build shares the size of the two SymMakeEquiv calls, the original computes it twice
 Tuple *__fastcall CgiBitScan(Tuple *instr, TupleType type, unsigned long op, Tuple **args)
 {
-    int hasDst = (instr->dst && instr->dst->kind != 0xb) ? 1 : 0;
+    int hasDst = instr->dst && Read_kind(instr->dst) != 0xb;
     Tuple *tmp = LoMakeTmpVarReg(type);
-    Tuple *res = Tuple::MakeUnary(op, type, tmp, LoForceOprToType(args[1], instr, type), InsertBefore, instr);
+    Tuple *res = Tuple::MakeUnary(op, type, tmp, LoForceOprToType(args[1], instr, type), Tuple::InsertBefore, instr);
     Tuple *cc;
     if (hasDst) {
         cc = Tuple::MakeTmpReg(g_103fa608);
         Read_sym(cc)->value = res;
-        cc->reg = (tagSYM *)(tls_113f4 + 0x89e4);
+        ThreadState *state = &tls_8;
+        __assume(state != 0);
+        cc->reg = (tagSYM *)(state->machineRegs + 0x89e4);
         Tuple::AppendDst(res, cc);
     }
 
@@ -71,24 +86,26 @@ Tuple *__fastcall CgiBitScan(Tuple *instr, TupleType type, unsigned long op, Tup
     if (args[0]->kind == 3) {
         TupleType ty = g_103fa5e4;
         tagSYM *sym = args[0]->sym;
-        tagSYM *s1 = SymMakeEquiv(sym, ty, ty.bits & 0xfff, 0);
+        tagSYM *s1 = SymMakeEquiv(sym, ty, Size(ty), 0);
         ret = Tuple::MakeUnary(
             0x13b,
             ty,
             Tuple::MakeSym(SymExtractOpcode[sym->kind_8], ty, s1),
-            Tuple::MakeReg(0x4fb, ty, SymMakeEquiv(Read_sym(tmp), ty, ty.bits & 0xfff, 0), 0),
-            InsertBefore,
+            Tuple::MakeReg(0x4fb, ty, SymMakeEquiv(Read_sym(tmp), ty, Size(ty), 0), 0),
+            Tuple::InsertBefore,
             instr);
     } else {
         Tuple *addr = LoMakeTmpVarReg(g_103fa5e8);
-        Tuple::MakeUnary(0x13b, g_103fa5e8, addr, args[0], InsertBefore, instr);
-        unsigned int pas = (tls_dcf4 && !FWvmSafe) ? MscGetDstPasIndex(instr) : 0;
+        Tuple::MakeUnary(0x13b, g_103fa5e8, addr, args[0], Tuple::InsertBefore, instr);
+        ThreadState *state = &tls_8;
+        __assume(state != 0);
+        unsigned int pas = (state->field_dcec && !g_103f99a4) ? MscGetDstPasIndex(instr) : 0;
         ret = Tuple::MakeUnary(
             0x13b,
             g_103fa5e4,
             Tuple::MakeIndir(0x4fe, g_103fa5e4, 0, 0, addr, 0, pas, 0xff),
             Tuple::MakeReg(0x4fb, g_103fa5e4, SymMakeEquiv(Read_sym(tmp), g_103fa5e4, 4, 0), 0),
-            InsertBefore,
+            Tuple::InsertBefore,
             instr);
     }
 
@@ -96,9 +113,9 @@ Tuple *__fastcall CgiBitScan(Tuple *instr, TupleType type, unsigned long op, Tup
         ret = Tuple::MakeUnary(
             0x27b,
             g_103fa5dc,
-            Tuple::MakeReg(0x4fb, g_103fa5dc, SymMakeEquiv(instr->dst->sym, g_103fa5dc, 1, 0), 0),
+            Tuple::MakeReg(0x4fb, g_103fa5dc, SymMakeEquiv(Read_sym(instr->dst), g_103fa5dc, 1, 0), 0),
             cc,
-            InsertBefore,
+            Tuple::InsertBefore,
             instr);
     }
     return ret;

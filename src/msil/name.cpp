@@ -2,9 +2,6 @@
 #include "msil.h"
 
 extern unsigned short g_1003be00[];
-extern char g_1003beac[];
-extern char g_1003beb8[];
-extern int __cdecl sprintf_s(char *, unsigned int, const char *, ...);
 typedef void (*PrePassHandler)(tagCILMETASCOPE *, unsigned char **, unsigned int *);
 extern const unsigned g_10021758[];                // the opcode of the two-byte codes 0xfe xx
 extern const unsigned g_100217e0[];                // the opcode of the one-byte codes

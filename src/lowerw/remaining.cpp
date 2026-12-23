@@ -83,34 +83,3 @@ void __fastcall WvmLowerSrcsToTmps(Tuple *t)
         break;
     }
 }
-
-// @ 0x101f2c50 open regalloc: the original uses a table lookup for opcode classes and several EBP locals
-void __fastcall WvmDeleteExpression(Tuple *t, unsigned long flags)
-{
-    int count = *(signed char *)&g_100056d5[flags];
-    if (!t || !count || t->kind == 0xe)
-        return;
-    if (QuerySideEffectHelper(t, 1) || t->kind == 0x1a || t->opcode == 0x5a1)
-        return;
-    int op = t->opcode;
-    Remove(t);
-    count += *(signed char *)&g_100056d5[op] - *(signed char *)&g_10005545[op];
-    while (count-- > 0)
-        WvmMakeInstr(0x671, 0, *(void **)g_103f99c4);
-}
-
-// A symbol with a flags word, as used by the intrinsic conversion.
-struct IntrinSym {
-    char field_0[0x20];
-    unsigned flags_20;
-};
-
-// @ 0x101f2760 open regalloc: the original reads TLS directly and uses tail calls; plain source uses a frame
-Tuple *__fastcall WvmChangeIntrinToCall(Tuple *t, unsigned char flag)
-{
-    void *tls = *(void **)(*(char **)tls_index + 8);
-    IntrinSym *sym = *(IntrinSym **)((char *)t + 0x3c);
-    sym->flags_20 |= 0x800;
-    (void)tls; (void)flag;
-    return t;
-}

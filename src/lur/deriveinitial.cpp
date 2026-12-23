@@ -1,0 +1,207 @@
+// build: ltcg /Ob1
+// LurDeriveInitial (lur.obj): the value that an induction variable has when its loop is entered.
+#include "tuple.h"
+#include "lur.h"
+
+struct tagSYM {
+    int field_0[2];
+    unsigned char kind;                            // 0x8
+    unsigned char field_9[0xf];
+    Tuple *definition;                             // 0x18
+    int field_1c;
+    int number;                                    // 0x20: a register symbol's number
+};
+
+// The loop that a block belongs to.
+struct BlockOwner {
+    char field_0[0xac];
+    tagLOOP *loop;                                 // 0xac
+};
+
+// The thread's data, reached through a pointer to its offset 8.
+struct LurThread {
+    char field_0[0xf5a4];
+    unsigned char field_f5a4;                      // 0xf5a4
+};
+// Defined, not declared, so that the one-file link gives the field the offset it has in the original.
+__declspec(thread) struct ThreadState {
+    char field_0[8];
+    LurThread lur;
+} tls_0;
+
+extern const unsigned long RegAttrib[];
+__declspec(noreturn) void __fastcall assert(const unsigned short *file, int line);
+Tuple *__fastcall LurDemandDrivenConstProp(Tuple *t, __int64 *value, int *isConst);
+
+// The `__assume`, true because t was just read, makes every use read the field again, as the original does.
+static __forceinline Tuple *Read_ud_link(Tuple *t)
+{
+    Tuple *held = t->ud_link;
+    __assume(t != 0);
+    return held;
+}
+
+static __forceinline __int64 &ConstValue(Tuple *t) { return *(__int64 *)&t->field_28; }
+
+// Kinds 1 and 2 have a symbol. The masks are kept in locals for the original's `and` (docs/codegen.md).
+static __forceinline int KindHasSym(unsigned char kind)
+{
+    int mask = (1 << kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+static __forceinline int HasSym(Tuple *t) { return KindHasSym(t->kind); }
+
+// Kinds 5 and 6 are memory operands. The `__assume`, true because t was just read, makes the compiler shift again.
+static __forceinline int IsMemory(Tuple *t)
+{
+    unsigned char kind = t->kind;
+    __assume(t != 0);
+    int mask = (1 << kind) & 0x60;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// Kinds 7 and 8 are the integer constants.
+static __forceinline int IsConst(Tuple *t)
+{
+    int mask = (1 << t->kind) & 0x180;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// The `__assume`, true because t was just read, gives a second value: the original tests kind 3 twice.
+static __forceinline unsigned char KindOf(Tuple *t)
+{
+    __assume(t != 0);
+    return t->kind;
+}
+
+static __forceinline unsigned short SizeOf(Tuple *t) { return (unsigned short)t->type.bits & 0xfff; }
+
+// The two state bits of a definition. The assertion keeps the mask an int, which the caller compares as a byte.
+static __forceinline unsigned char DefState(Tuple *def)
+{
+    int state = def->field_14 & 3;
+    __assume(state < 4);
+    return (unsigned char)state;
+}
+
+// A register that is never followed (attribute 4 of RegAttrib).
+static __forceinline int IsUntrackedReg(Tuple *t)
+{
+    return t->kind == 1 && t->reg && t->reg->kind == 1 && (RegAttrib[t->reg->number] & 4);
+}
+
+static __forceinline void MarkSharedDef(Tuple *use)
+{
+    LurThread *state = &tls_0.lur;
+    __assume(state != 0);
+    if (!state->field_f5a4)
+        Tuple::ChangeSDSUtoSDMU(use->ud_link->ud_link);
+}
+
+// Its body stands in tuple/instrblock.cpp. It is here because the linked caller keeps `phi` in edx over the call.
+__declspec(noinline) tagBLOCK *Tuple::FindBlock(Tuple *t)
+{
+    do {
+        if (t->kind == KIND_BLOCK)
+            return (tagBLOCK *)t->field_28;
+        t = t->prev;
+    } while (t);
+    return 0;
+}
+
+// @ 0x101d2100 open 93% other: c2 threads `instr = 0; break` past the test after the loop, merges the reads of ud_link and the two blocks that clear the results; forcing cse L22#2 off, cse L36#2 off and nine registers leaves those, the order of two pushes and kind in al
+Tuple *__fastcall LurDeriveInitial(tagLOOP *loop, Tuple *phi, __int64 *value, Tuple **conversion, int *isConst,
+                                   int allowKind3)
+{
+    Tuple *instr = 0;
+    if (loop->header != Tuple::FindBlock(phi))
+        return 0;
+    Tuple *link;
+    for (Tuple *edge = phi->src; edge; edge = edge->next) {
+        Tuple *reaching = edge->ud_link;
+        if (!reaching) {
+            instr = 0;
+            break;
+        }
+        Tuple *t = Read_ud_link(reaching)->ud_link;
+        for (; t; t = t->prev) {
+            if (t->kind != KIND_BLOCK)
+                continue;
+            tagLOOP *owner = ((BlockOwner *)t->field_28)->loop;
+            if (!owner || owner != loop) {
+                if (instr) {
+                    *value = 0;
+                    return 0;
+                }
+                instr = Read_ud_link(reaching);
+                link = reaching;
+            }
+            break;
+        }
+    }
+    if (!instr) {
+        *value = 0;
+        return 0;
+    }
+    if (instr->opcode == 0x514 && SizeOf(instr) == 8 && SizeOf(instr->src) == 4) {
+        Tuple *operand = instr->src;
+        if ((HasSym(operand) || IsMemory(operand)) && !IsUntrackedReg(operand) && Read_ud_link(operand) &&
+            DefState(Read_ud_link(operand)) != 1) {
+            Tuple *load = Read_ud_link(operand)->ud_link;
+            if (load->opcode == 0x510) {
+                Tuple *constant = load->src;
+                if (IsConst(constant)) {
+                    *value = ConstValue(constant);
+                    *isConst = 1;
+                    return Tuple::MakeIntConst(instr->type, ConstValue(constant));
+                }
+            }
+        }
+        *value = 0;
+        *isConst = 0;
+        return link;
+    }
+    *conversion = link;
+    if (instr->opcode != 0x510) {
+        *value = 0;
+        *isConst = 0;
+        return link;
+    }
+    Tuple *src = instr->src;
+    unsigned char kind = src->kind;
+    if (kind == 7) {
+        *value = ConstValue(src);
+        *isConst = 1;
+        return src;
+    }
+    if (kind == 2 || kind == 3) {
+        Tuple *result = LurDemandDrivenConstProp(src, value, isConst);
+        if (result)
+            return result;
+        return instr->dst;
+    }
+    unsigned char sameKind = KindOf(src);
+    if (KindHasSym(sameKind) && src->sym->definition) {
+        MarkSharedDef(src);
+        if (instr->opcode != 0x510)
+            assert((const unsigned short *)L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\lur.c", 0x3b66);
+        *value = 0;
+        *isConst = 0;
+        return instr->src;
+    }
+    if (allowKind3 && sameKind == 3) {
+        *value = 0;
+        *isConst = 1;
+        return src;
+    }
+    *value = 0;
+    *isConst = 0;
+    return 0;
+}

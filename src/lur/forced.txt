@@ -5,9 +5,12 @@ lur/hoist_convert.cpp  ?LurTryHoistConvert@@YIXPAUtagLOOP@@PAVTuple@@@Z  1004a32
 lur/lurivmayoverflow.cpp  ?LurIVMayOverflow@@YI_NPAUtagLOOP@@PAVTuple@@@Z  1004a470  0,1,11,2,3,4,5,6,7,8,10,9; frame align pad; reg _overflows$1 bh; prio _condition$1 first; reg t240 eax
 lur/invariantdst.cpp  ?LurInvariantDst@@YIHPAUtagLOOP@@PAVTuple@@@Z  1004a570  0,4,1,5,6,13,7,8,9,15,16,17,18,19,20,2,3,10,11,21,14/12; counts entry=1000 bi@61.0=0:0:0 fill; speed off; shrinkwrap off
 lur/small.cpp  ?LurIsInstrInLoop@@YIHPAUtagLOOP@@PAVTuple@@@Z  1004ab30  0,2,3,1
+lur/targets.cpp  ?LurInvariantSrc@@YIHPAUtagLOOP@@PAVTuple@@@Z  1004b070  0,1,2,3,6,7,8,9,11,12,13,4,5,14,15,16/10; conv ?LurInvariantLeaf@@YIHPAUtagLOOP@@PAVTuple@@1H@Z dead=3
 lur/ivhash.cpp  ?LurSetIvHashVisited@@YIXH@Z  1004b0f0  0,1,5,6,2,3,4
 lur/modified.cpp  ?LurTupInModifiedList@@YIHPAUtagTUPLIST@@PAVTuple@@H@Z  1004b150  0,6,7,1,2,3,5,4,8,9,10
+lur/strengthreduction.cpp  ?LurStrengthReductionNewInstr@@YIPAVTuple@@PAV1@VTupleType@@W4SR_Action@@@Z  1004b920  0,8,9,1,2,3,4,5,7,6; conv ?MakeIntrinsic@Tuple@@SIPAV1@KVTupleType@@PAV1@1111GP6IX11@Z1@Z dead=0; frame align pad
 lur/visited_func.cpp  ?LurClearVisited@@YIXPAUtagFUNC@@@Z  10086780  0,1,3,4,5,6,2
+lur/targets.cpp  ?LurReplaceShiftsByRotates@@YIXPAUtagLOOP@@@Z  10086940  0,1,2,5,6,8,9,10,3,4~,11,7; frame align pad
 lur/stride_dominates.cpp  ?LurStrideDominates@@YIHPAUtagLOOP@@PAVTuple@@1@Z  10087010  0,2,1,3,7,4,6,8,10,11,26,34,35,27,28,29,33,30,31,32,37,36,38,39,5,9,40,12,13,14,16,17,18,19,22,23,24,25,20,21~,15
 lur/small.cpp  ?LurMultipleExits@@YIHPAUtagLOOP@@@Z  10087150  0,3,4,1,2,6,7,5
 lur/lurinvarianttree.cpp  ?LurInvariantTree@@YIHPAUtagLOOP@@PAVTuple@@H@Z  100871f0  0,1,2,15,3,4,5,6,7,8,9,10,12,13,17,18,14,16,11; conv ?LurInvariantLeaf@@YIHPAUtagLOOP@@PAVTuple@@1H@Z dead=3
@@ -18,8 +21,10 @@ lur/lurisdoubleindirload.cpp  ?LurIsDoubleIndirLoad@@YIHPAUtagLOOP@@PAVTuple@@@Z
 lur/canonical_bottom_tested.cpp  ?LurCanonicalBottomTestedWithAnalysis@@YIHPAUtagLOOP@@PAVTuple@@EPAW4LUR_ANALYSIS_RESULT@@@Z  100883a0  0,1,2,10,11,12,13,14,15,16,17,19,22,23,24,37,40,20,18,39,25,26,27,30,32,33,28,29,31,36,34,35,3,4,38/5,6,7,8,9,21; reg _count$1 edi; reg _target$1 ebx; reg _condition$1 dl; reg _canonical$1 dh; reg _exit$1 edx; reg _loop$1#1 edi; reg _loop$1#2 eax; reg _loop$1#3 edi
 lur/secondaryiv.cpp  ?LurSecondaryIvPositions@@YIXPAUtagLOOP@@@Z  10088800  0,1,2,4,5,6,3
 lur/targets.cpp  ?LurPreferBlockMoveIntrinsics@@YIHPAUtagLOOP@@@Z  10088870  0,9,1,2,3,10,11,4,5,6,8,7,12,13; shrinkwrap off; counts entry=1000 fill; speed off
+lur/targets.cpp  ?LurReductionsPresent@@YIHPAUtagLOOP@@@Z  10088a90  0,6,7,1,5,2,4,3,8,9
 lur/secondaryivs.cpp  ?LurObtainSecondaryIvs@@YIXPAUtagLOOP@@@Z  10088b20  0,13,1,12,2,3,4,5,6,8,9,10,11,7,14
 lur/address_expression_linear.cpp  ?LurAddressExpressionIsLinear@@YIHPAUtagLOOP@@PAVTuple@@PA_J@Z  10089580  0,5,7,8,9,10,20,22,24,25,26,21,4,1,2,3,11,15,18,19,14,23,6/12,13,16,17; reg _t$1 edi; reg _op$1 esi; reg _b$1 ecx
+lur/addressoperand.cpp  ?LurAddressExpressionOfOperandIsLinear@@YIHPAUtagLOOP@@PAVTuple@@PA_J@Z  100896a0  0,1,2,3,4,8~,10,14,15,16,17,6,7,18,19,5,9~/11,12,13~
 lur/linearaddr.cpp  ?LurOpcodeForLinearAddress@@YIHPAVTuple@@@Z  10089730  0,7,8,1,2,3,6,4,5
 lur/stillinloop.cpp  ?LurStillInLoop@@YIHPAUtagLOOP@@PAVTuple@@@Z  10089aa0  0,1,3,2,4,5,6,7,8
 lur/lurpushinstr.cpp  ?LurPushInstr@@YIXPAVTuple@@@Z  10089b90  0,3,1,4,2; frame align pad; ftail L10#1 off
@@ -75,6 +80,7 @@ lur/lurblockcountofloop.cpp  ?LurBlockCountOfLoop@@YIHPAUtagLOOP@@@Z  101a03b0  
 lur/tuplecount.cpp  ?LurTupleCountOfLoop@@YIHPAUtagLOOP@@@Z  101a0410  0,3,4,5,6,1,2,7,13,14,8,9,10,12,11
 lur/stride_t114.cpp  ?LurReductionOnlyInStride@@YIHPAUtagLOOP@@PAVTuple@@PAUtagSYM@@@Z  101a2fa0  0,1,10,11,2,3,4,9,5,8,6,7,14,12,13,15,16
 lur/classifywhile.cpp  ?LurClassifyWhile@@YIHPAUtagLOOP@@_J11@Z  101a50b0  0,1,3,2
+lur/targets.cpp  ?LurTempDefIsMoveCandidate@@YIPAVTuple@@PAUtagLOOP@@PAV1@@Z  101a8610  0,1,14,15,16,17,18,19,21,20,2,3,4,8,9,10,5,6,7/11,12,13~
 lur/sdumove.cpp  ?LurSduMoveTreeBefore@@YIXPAVTuple@@0PAUtagBLOCK@@@Z  101aa3a0  0,1,2,4,5,6,3
 lur/zero_trip.cpp  ?LurIsZeroTripTestOfAnInnerLoop@@YIHPAVTuple@@PAUtagLOOP@@AAPAU2@@Z  101aa610  0,8,9,1,2,7,11,12,3,5,4,6,10
 lur/peel_t109.cpp  ?LurDeterminePeel@@YIHPAUtagLOOP@@@Z  101ab860  0,8,9/1,2,3,4,5,6,7
@@ -85,14 +91,26 @@ lur/consttype.cpp  ?LurMakeConstWithType@@YIPAVTuple@@PAV1@VTupleType@@@Z  101ae
 lur/reduction_t111.cpp  ?LurPushReduction@@YIXPAVTuple@@00PAUtagLOOP@@@Z  101b09d0  0,2,1; shrinkwrap off; reg lur ebx; reg a edi; reg b esi
 lur/initial_modulo_reduction_code.cpp  ?LurInitialModuloReductionCode@@YIXPAUtagLOOP@@PAUtagBLOCK@@@Z  101b1030  0,1,2,3,4,5,6,8,9,10,11,12/7; frame align pad; reg where#1 eax
 lur/final_reduction_code.cpp  ?LurFinalReductionCode@@YIXPAUtagLOOP@@PAVTuple@@@Z  101b1120  frame align pad
+lur/targets.cpp  ?DisamLinearizedLevelZero@@YIPAVTuple@@PAV1@I@Z  101b1860  frame align pad; reg t356 eax; order 2 1 < 8; order 2 2 < 8; order 2 3 < 8; order 2 4 < 8; order 2 5 < 8; order 2 6 < 8; order 2 7 < 8
 lur/initial_reduction_code.cpp  ?LurInitialReductionCode@@YIXPAUtagLOOP@@@Z  101b2b10  0,1,2,3,4,6,7,8,9,10/5; frame align pad
 lur/newblock.cpp  ?LurNewBlock@@YIPAUtagBLOCK@@PAUtagFUNC@@PAU1@1@Z  101b2e80  frame align pad
+lur/stubs.cpp  ?DisamFinalValue@@YIPAVTuple@@XZ  101d1c90  frame align pad
+lur/stubs.cpp  ?LurClassifyDoWhile@@YIHPAUtagLOOP@@_J11@Z  101d1f80  frame align pad
 lur/loops3.cpp  ?LurContainedInLoop@@YIHPAUtagLOOP@@PAVTuple@@@Z  101d2030  0,1,2,4,3,5,6,7,8,9,10
 lur/lurdefpulled.cpp  ?LurDefPulled@@YIHPAVTuple@@@Z  101d20a0  reg _i$1 edx
 lur/blocks.cpp  ?LurDeriveBlock@@YIPAUtagBLOCK@@PAVTuple@@@Z  101d20f0  0,2,1,3
 lur/loops2.cpp  ?LurExitLabel@@YIPAVTuple@@PAUtagBLOCK@@@Z  101d2530  frame align pad
+lur/stubs.cpp  ?LurHoistOpconvertForOpcmp@@YIXPAUtagLOOP@@PAVTuple@@1@Z  101d26d0  frame align pad; reg _t$1 ecx
+lur/stubs.cpp  ?LurIndirBasePulled@@YIHPAVTuple@@@Z  101d2800  shrinkwrap off; reg _sym$1 edx
+lur/stubs.cpp  ?LurInsertPrefetch@@YIPAVTuple@@PAV1@0IHH@Z  101d2bb0  conv ?MakeIntrinsic@Tuple@@SIPAV1@KVTupleType@@PAV1@1111GP6IX11@Z1@Z dead=0; frame align pad; reg t373 ecx; reg t372 eax; reg t376 ecx; reg t375 eax
 lur/loops3.cpp  ?LurInvariantDef@@YIHPAUtagLOOP@@PAVTuple@@@Z  101d2d10  0,1,8,9,2,4,5,6,3,7
+lur/loops_t109.cpp  ?LurInvertBackEdge@@YIXPAUtagLOOP@@PAUtagFUNC@@PAVTuple@@2PAUtagBLOCK@@@Z  101d2d50  reg t262 ecx; reg t264 ecx
+lur/stubs.cpp  ?LurOptimizeBlock@@YIXPAUtagLOOP@@PAUtagBLOCK@@@Z  101d2fa0  frame align pad
 lur/preprocessdowhile.cpp  ?LurPreProcessDoWhile@@YIXPAUtagLOOP@@PAUtagBLOCK@@@Z  101d3220  frame align pad
+lur/stubs.cpp  ?LurPullInvariantInstr@@YIXPAUtagLOOP@@PAVTuple@@@Z  101d3270  prio _i$1 first; reg _i$1 ebx; reg t378 eax
 lur/simple.cpp  ?LurRenameBackEdgeTest@@YIXPAUtagLOOP@@PAVTuple@@1@Z  101d3370  frame align pad
+lur/stubs.cpp  ?LurSsaInvariantSrc@@YIHPAUtagLOOP@@PAVTuple@@1PAUtagBLOCK@@@Z  101d3480  0,28,1,2,3,4,5,6,22,23,24,25,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,27,29,26; conv ?LurInvariantLeaf@@YIHPAUtagLOOP@@PAVTuple@@1H@Z dead=3; reg t288 esi
 lur/doloop.cpp  ?LurTransformDoLoopWithOneIfIteration@@YIHPAUtagLOOP@@@Z  101d3580  reg src ecx; reg t998 esi; reg t1001 eax
 lur/unroll.cpp  ?LurUnrollWhileLoop@@YIXPAUtagLOOP@@PAUtagLUR@@PAUtagFUNC@@@Z  101d3b10  spill t808; csplit condition; slot backEdge -36; slot condition -40
+lur/stubs.cpp  ?LurWhileGenFinalValues@@YIPAVTuple@@PAUtagLOOP@@PAV1@1H@Z  101d3f30  frame align pad; reg _loop$1#3 ecx; reg s642 ecx
+lur/stubs.cpp  ?SsaInvariantDst@@YIHPAUtagLOOP@@PAVTuple@@1@Z  101d4210  reg _dst$1 esi; reg _kind$1 bl; reg t247 edx

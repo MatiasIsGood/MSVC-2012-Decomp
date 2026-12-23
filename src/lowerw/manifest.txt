@@ -12,6 +12,7 @@ lowerw/basetypemap.cpp  ??0?$BaseTypeMap@PBV?$BaseTypeMap@W4LoCvtOp@@@@@@QAE@PBV
 lowerw/corsig_next.cpp  ?WvmCorsigGetNextElement@@YIPAEPAE@Z  101f2bd0  ltcg /Ob1
 lowerw/remaining2_t123.cpp  ?WvmCorsigsAreSame@@YIHPAUtagCORSIG@@0@Z  101f2c10
 lowerw/addrofsig.cpp  ?WvmGetAddrOfSig@@YIPAUtagCORSIG@@PAU1@H@Z  101f2f60
+lowerw/corsig.cpp  ?WvmGetCorsigFromSymbol@@YIPAUtagCORSIG@@PAUtagSYM@@E@Z  101f3070
 lowerw/wvm.cpp  ?WvmGetNativeIntSig@@YIPAUtagCORSIG@@H@Z  101f3100
 lowerw/cbranch.cpp  ?WvmLoCorrectCBranch@@YIXPAVTuple@@@Z  101f3220
 lowerw/ovconvert.cpp  ?WvmLoOvConvert@@YIXPAVTuple@@@Z  101f33f0  ltcg
