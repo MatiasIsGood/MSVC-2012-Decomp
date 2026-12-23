@@ -78,18 +78,3 @@ bool LinSetInlineeLineNumber(tagFUNC *func, tagCANDIDATES *candidate, unsigned l
     return true;
 }
 
-// @ 0x101977d0 open 68% regalloc: range moves to esi rather than staying in eax and the TLS index uses ecx instead of esi
-void LinReleaseInlineeLineNumber(tagFUNC *, unsigned long line, unsigned short *filename)
-{
-    tagLINERANGE *range = LinVirtualToLineRange(line);
-    if (range)
-        range->next = 0;
-    else
-        tls_11538 = 0;
-    tls_1153c = range;
-    tls_11540 = range;
-    tls_1154c = filename;
-    tls_11544 = 1;
-    tls_11548 = line;
-    tls_11554 = 0;
-}
