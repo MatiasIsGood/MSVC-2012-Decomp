@@ -199,7 +199,7 @@ static __forceinline bool usable(tagSYM *s, unsigned long r)
     return !isByte(s) || r < 6;
 }
 
-// @ 0x101e2a90 open 96% regalloc: in the spill search the order pointer and the choice exchange eax and ecx; n is reloaded later, and the assertion is moved to the end
+// @ 0x101e2a90 open 96% regalloc: with the last loop's choice in ecx (reg _choice$1 ecx) one difference is left: n is loaded again after each of the two calls in the search for a preferred register, here once behind the join; no priority, register, counts or accessor tried moves that load
 tagSYM *__fastcall RegAssign(Tuple *dst, Tuple *t)
 {
     tagSYM *sym = regOf(dst);
@@ -207,7 +207,7 @@ tagSYM *__fastcall RegAssign(Tuple *dst, Tuple *t)
     if (!sym->preferred) {
         if (MscIsTupCopy(t, 0) && isReg(t->src) &&
             !(RegAttrib[regOf(t->src)->base->base->number] & 2) &&
-            typeOf(t->dst).IsCompatibleWith(t->src->type))
+            typeOf(t->dst).IsCompatibleWith(typeOf(srcOf(t))))
             sym->preferred = regOf(t->src)->base;
         if (!sym->preferred && t->opcode == 0x114 && kindOf(t->src) == 5 && srcOf(t->src) && !t->src->indirectSym &&
             (!dstOf(t->src) || (!(t->src->operandFlags & 15) && !t->src->field_38)))
@@ -265,15 +265,17 @@ tagSYM *__fastcall RegAssign(Tuple *dst, Tuple *t)
     Tuple *stop = 0;
     int furthest = 0;
     unsigned long choice;                               // not set when no register of the order qualifies
+    Tuple *use;
     for (unsigned long *p = order; *p;) {
         unsigned long r = *p++;
-        if (usable(sym, r) && !Tuple::FindDstRegInterf(t, &tls_0.physical[r])) {
-            Tuple *use;
+        if (!usable(sym, r))
+            continue;
+        if (!Tuple::FindDstRegInterf(t, &tls_0.physical[r])) {
             int count = RegFindPhysRegUse(t, r, &use);
             if (count > furthest) {
-                stop = use;
-                choice = r;
                 furthest = count;
+                choice = r;
+                stop = use;
                 if (kindOf(stop) == KIND_BLOCK)
                     break;
             }
