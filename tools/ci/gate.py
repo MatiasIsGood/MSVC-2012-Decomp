@@ -37,20 +37,18 @@ def main():
     ap.add_argument("--cleanup", action="store_true")
     ap.add_argument("--forced-proven", action="store_true",
                     help="a maintainer ran prove_layout.py on the new forced claims (label forced-proven)")
+    ap.add_argument("--compile-only", action="store_true",
+                    help="compile every marked file into work/obj and exit (fills the object cache; no comparison)")
     ap.add_argument("--summary", help="append a table in Markdown to this file")
     a = ap.parse_args()
     marks, bad = markers.read()
     import manifests                     # the bookkeeping files of src/ follow the markers (tools/manifests.py)
     if not a.list:
         want = manifests.wanted()
-        # a better match beside an older attempt leaves that directory's lists for tools/supersede.py to write after
-        # the merge (the pull request cannot know them when the attempt merged after it was opened)
-        moved = {os.path.dirname(p) for va, (_s, p) in markers.SUPERSEDED.items()} | {
-            os.path.dirname(marks[va][2]) for va in markers.SUPERSEDED}
         bad += ["%s: out of date with the markers: run python3 tools/manifests.py" % p for p in sorted(
             [p for p in manifests.existing() if p not in want] +
             [p for p, t in want.items() if not os.path.exists(os.path.join(target.ROOT, p))
-             or open(os.path.join(target.ROOT, p), encoding="utf-8").read() != t]) if os.path.dirname(p) not in moved]
+             or open(os.path.join(target.ROOT, p), encoding="utf-8").read() != t])]
     if a.list:
         with open(a.list, "w") as f:
             json.dump({"%08x" % va: m[0] + (" " + m[1] if m[0] == "forced" else "") + (
@@ -77,6 +75,8 @@ def main():
                 shown = time.time()
                 print("  %d of %d compiled (%d s)" % (len(built), len(files), shown - t0), flush=True)
     print("comparing %d functions with c2.dll" % len(marks), flush=True)
+    if a.compile_only:
+        return 0
     true, near = {}, {}
     for p, (o, e) in built.items():
         if e:
@@ -112,13 +112,6 @@ def main():
     if a.base:
         full = {int(k, 16): v for k, v in json.load(open(a.base)).items()}
         base = {va: v.split()[0] for va, v in full.items()}
-        for va, (worse, path) in sorted(markers.SUPERSEDED.items()):     # a second marker must be a step up from main
-            if ORDER[marks[va][0]] <= ORDER[base.get(va, "open")]:
-                bad.append("%s: 0x%08x is already %s on main in %s; a second marker has to be better (delete one)"
-                           % (path, va, base.get(va, "open"), marks[va][2]))
-            else:
-                print("0x%08x: %s in %s replaces %s in %s; tools/supersede.py removes the old one after the merge"
-                      % (va, marks[va][0], marks[va][2], worse, path))
         claims = [va for va, m in sorted(marks.items()) if m[0] == "forced" and full.get(va) != "forced " + m[1]]
         for va, was in sorted(base.items()):
             now = marks.get(va, ("open",))[0]
