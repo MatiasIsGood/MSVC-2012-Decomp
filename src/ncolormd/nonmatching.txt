@@ -2,7 +2,6 @@
 10069010  open  78% regalloc: the base and index checks and both preference updates are present. c2 gives the tuple arguments different registers and computes hasIndex with setne.
 10069320  open  82% layout: the funclet test and four register removals are cold
 100925b0  open  94% schedule: the final line copy uses a 16-bit load instead of movzx, and the cold blocks differ
-100990f0  open  93% layout: address components, constant replacement and integer type conversion are placed differently
 1009e500  open  80% regalloc: two return paths recovered, sparse chunk spills and the fourth loop's order reload still differ
 100cb140  open  86% regalloc: the local vector buffer lacks the original aligned frame and the address terms spill differently
 100cb900  open  88% regalloc: destination spills and shared exits differ around the 18-way opcode dispatch
