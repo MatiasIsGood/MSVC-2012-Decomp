@@ -1,4 +1,4 @@
-// @ 0x1023b9b0 open 94%
+// @ 0x1023b9b0 forced frame align pad; conv ?construct@?$allocator@I@std@@QAEXPAIABI@Z dead=0
 #include <memory>
 #include <new>
 
@@ -36,8 +36,8 @@ public:
     T *_Mylast;
     T *_Myend;
     void push_back(T &&);
-    void _Reserve(unsigned);
 protected:
+    void _Reserve(unsigned);
     bool _Inside(const T *) const;
 };
 

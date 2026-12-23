@@ -1,5 +1,5 @@
 // build: ltcg
-// @ 0x1023ace0 open 100% layout: the original profiled build keeps the noreturn _Xlen call block inline without setting up ecx; without a profile FgCodeMotion moves it to the end and passes this
+// @ 0x1023ace0 forced 0,1,2,3,4,5,6,7,8,9; conv ?_Xlen@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEXXZ dead=0
 #include <string>
 
 // The original keeps _Xlen out of line.

@@ -13,4 +13,5 @@ optdbg/normalized.cpp  ?GetNormalizedSymbolOffset@CDbgInfoGenerator@OptDbg@@SIJP
 optdbg/locblk.cpp  ?MergeSymList@CDbgInfoGenerator@OptDbg@@IAEXPAUtagLOCBLK@@PAULocBlkList@12@@Z  101dcd70  frame align pad
 optdbg/switch.cpp  ?SwitchFile@BinaryAnnotation@CodeViewInfo@@QAE_NK@Z  101dced0  frame align pad
 optdbg/subq_101dd400.cpp  ?_Reallocate@?$vector@EV?$UTCPoolAllocator@$07E@@@std@@IAEXI@Z  101dd400  frame align pad
+optdbg/subq_101dd450.cpp  ?_Reserve@?$vector@EV?$UTCPoolAllocator@$07E@@@std@@IAEXI@Z  101dd450  0,1,2,3,4; frame align pad
 optdbg/subq_101dd570.cpp  ?push_back@?$vector@EV?$UTCPoolAllocator@$07E@@@std@@QAEXABE@Z  101dd570  ftail L9 off; frame align pad

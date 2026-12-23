@@ -1,5 +1,5 @@
 // build: ltcg
-// @ 0x101dd450 open 91%
+// @ 0x101dd450 forced 0,1,2,3,4; frame align pad
 // std::vector<unsigned char, UTCPoolAllocator<8, unsigned char> >::_Reserve from optdbg.obj.
 #include "pool.h"
 #include <vector>

@@ -114,8 +114,10 @@ p2dpc/subq_1023a630.cpp  ?_Reserve@?$vector@U_Loop_vals_t@std@@V?$allocator@U_Lo
 p2dpc/subq_1023a680.cpp  ?_Reserve@?$vector@V?$sub_match@PBD@std@@V?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@@std@@IAEXI@Z  1023a680  conv ?_Xlen@?$vector@DV?$allocator@D@std@@@std@@IBEXXZ dead=0
 p2dpc/subq_1023abb0.cpp  ?_Trim@?$vector@_NV?$allocator@_N@std@@@std@@QAEXI@Z  1023abb0  0,1,2,3,4,5,6
 p2dpc/subq_1023ac30.cpp  ?_Wrapped_disjunction@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_NXZ  1023ac30  frame align pad
+p2dpc/subq_1023ace0.cpp  ?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ID@Z  1023ace0  0,1,2,3,4,5,6,7,8,9; conv ?_Xlen@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEXXZ dead=0
 p2dpc/subq_1023ae10.cpp  ?assign@?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAEAAV12@PBGI@Z  1023ae10  frame align pad
 p2dpc/created3d.cpp  ?create_new_value@InitD3DCompilerHandle@@SIPAUD3DCompilerHandle@@XZ  1023af70  0,1,2,3,4,5,6,7
 p2dpc/newvalue.cpp  ?create_new_value@InitDpcmiHandle@@SIPAUDpcmiHandle@@XZ  1023afe0  0,1,2,3,4
 p2dpc/subq_1023b330.cpp  ?find@?$_Tree@V?$_Tmap_traits@IJU?$less@I@std@@V?$UTCPoolAllocator@$07U?$pair@IJ@std@@@@$0A@@std@@@std@@QAE?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIJ@std@@@std@@@std@@@2@ABI@Z  1023b330  conv ??R?$less@I@std@@QBE_NABI0@Z dead=0
+p2dpc/subq_1023b9b0.cpp  ?push_back@?$vector@PAVTuple@@V?$UTCPoolAllocator@$07PAVTuple@@@@@std@@QAEX$$QAPAVTuple@@@Z  1023b9b0  frame align pad; conv ?construct@?$allocator@I@std@@QAEXPAIABI@Z dead=0
 p2dpc/subq_1023baf0.cpp  ?resize@?$vector@V?$sub_match@PBD@std@@V?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@@std@@QAEXI@Z  1023baf0  frame align pad
