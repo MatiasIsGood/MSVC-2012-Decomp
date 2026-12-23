@@ -26,6 +26,7 @@ globlopt/misc.cpp  ?LoptOptimizeLandingPadPhase2@@YIXPAUtagLOOP@@PAUtagFUNC@@@Z 
 globlopt/loptscratchclear_1015bbb0_ltcg.cpp  ?LoptScratchClear@@YIXXZ  1015bbb0  0,1,3,4,2; frame align pad
 globlopt/calc.cpp  ?LoptScratchInit@@YIXXZ  1015be10  reg t140 ecx; order 0 8 < 9
 globlopt/calc.cpp  ?LoptCalcInit@@YIXXZ  1015be50  reg t140 ecx; order 0 8 < 9
+globlopt/loopcore.cpp  ?LoptTerm@@YIXPAUtagLOOP@@@Z  1015bed0  0,1,2,3,4,5,6,8,7; frame align pad
 globlopt/loops_t085.cpp  ?LoptBlockDominatesAllExits@@YIEPAUtagBLOCK@@PAUtagLOOP@@@Z  1015cc90  0,1,2,5,7,3,4,6; shrinkwrap off
 globlopt/regconst_req.cpp  ?LoptRegionConstRequiresReg@@YIEPAVTuple@@@Z  1015d3f0  0,1,2,5,6,8,9,7,3,4~
 globlopt/forcesrctype.cpp  ?LoptForceSrcType@@YIPAVTuple@@KPAV1@VTupleType@@@Z  1015da70  0,1,5/2,3,4; reg t171 eax
