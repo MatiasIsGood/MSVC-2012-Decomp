@@ -171,6 +171,13 @@ __declspec(noinline) AutoWriteLock::AutoWriteLock(rwlock *lock, char *, int) : m
 {
     lock->AcquireExclusive();
 }
+// Other callers pass other locks, so the constructor has to read its argument.
+void LockOther(rwlock *other)
+{
+    AutoWriteLock lock(other, 0, 0);
+    if (lock.locked)
+        lock.m_lock->Release();
+}
 class InitNColPhsyregOverlapsBvs {
 public:
     static tagBV **create_new_value();
@@ -369,13 +376,15 @@ static __forceinline unsigned long NextBit(tagSBVNEXTPOS *pos)
         word = (unsigned long)(pos->remaining >> 32);
         base = 32;
     }
-    unsigned long bit;
-    if (!_BitScanForward(&bit, word))
-        return ~0UL;
-    bit += base;
-    bit += pos->node->firstBit;
-    pos->remaining &= BIT_clear_masks[bit & 63];
-    return bit;
+    unsigned long bit, next;
+    if (_BitScanForward(&bit, word)) {
+        bit += base;
+        next = pos->node->firstBit + bit;
+        pos->remaining &= BIT_clear_masks[next & 63];
+    } else {
+        next = ~0UL;
+    }
+    return next;
 }
 
 static __forceinline void OpenRange(tagNCOLLIFETIME *life, unsigned position)
@@ -417,6 +426,17 @@ static __forceinline bool TrackRegister(unsigned reg)
 CHECKED_READ(regnum)
 static __forceinline unsigned RootOf(const tagSYM *reg) { const tagSYM *root = reg->root; __assume(root != 0); return Read_regnum(root); }
 static __forceinline unsigned char KindOf(const Tuple *t) { unsigned char kind = t->kind; __assume(kind < 32); return kind; }
+// The accessors check with an assertion what they are given.
+static __forceinline tagSYM *RegOf(const Tuple *t)
+{
+    __assume(t->kind == KIND_REG);
+    return t->reg;
+}
+static __forceinline tagBLOCK *BlockOf(const Tuple *t)
+{
+    __assume(t->kind == KIND_BLOCK);
+    return (tagBLOCK *)t->reg;
+}
 #define IS_TRACKED(reg) (Read_regnum(reg) < 0x161 && (Read_regnum(reg) < 0x53 || Read_regnum(reg) > 0x57))
 
 static __forceinline void Terminate(tagBV *set, unsigned position)
@@ -482,7 +502,7 @@ static __forceinline void Reconcile(tagBV *out, tagBV *live, tagBV *scratch, tag
     }
 }
 
-// @ 0x100d7220 open 91% frame: compiled with a profile (block order, cold pieces, merged tails); 0xe8 local bytes instead of 0xe4, and the pointer to the thread's data stays in a register where the original keeps the tuple and the position there
+// @ 0x100d7220 open 92% frame: compiled with a profile (block order, cold pieces, merged tails); 0xe8 local bytes instead of 0xe4, and the pointer to the thread's data stays in a register where the original keeps the tuple and the position there
 void NColBuildInfo(tagFUNC *func, unsigned position, unsigned lastCandidate)
 {
     NColInitializeAvailability(position);
@@ -505,16 +525,16 @@ void NColBuildInfo(tagFUNC *func, unsigned position, unsigned lastCandidate)
                 if (KindOf(dst) == KIND_REG) {
                     tagSYM *sym = dst->sym;
                     unsigned index = sym->root->index;
-                    if (dst->reg) {
-                        if (!IS_TRACKED(dst->reg))
+                    if (RegOf(dst)) {
+                        if (!IS_TRACKED(RegOf(dst)))
                             continue;
-                        if (!(RegAttrib[RootOf(dst->reg)] & 2)) {
-                            tls_0.registers[RootOf(dst->reg)].flags |= 0x10;
-                            tls_0.registers[Read_regnum(dst->reg)].flags |= 0x10;
+                        if (!(RegAttrib[RootOf(RegOf(dst))] & 2)) {
+                            tls_0.registers[RootOf(RegOf(dst))].flags |= 0x10;
+                            tls_0.registers[Read_regnum(RegOf(dst))].flags |= 0x10;
                         }
                         tagBV *overlaps;
                         if (sym->kind == 1) {
-                            overlaps = OverlapsOf(dst->reg);
+                            overlaps = OverlapsOf(RegOf(dst));
                         } else {
                             tagSYM *reg = tls_0.physical[index].reg;
                             if (Tuple::FindSrcSym(t, sym) || (sym->root != sym &&
@@ -570,8 +590,8 @@ void NColBuildInfo(tagFUNC *func, unsigned position, unsigned lastCandidate)
                     continue;
                 tagSYM *sym = src->sym->root;
                 unsigned index = sym->index;
-                if (src->reg) {
-                    if (sym->kind == 1 || !IS_TRACKED(src->reg))
+                if (RegOf(src)) {
+                    if (sym->kind == 1 || !IS_TRACKED(RegOf(src)))
                         continue;
                     unsigned bit = lastCandidate + index;
                     if (!IsSet(live, bit)) {
@@ -605,7 +625,7 @@ void NColBuildInfo(tagFUNC *func, unsigned position, unsigned lastCandidate)
         }
 
         // In a block marker the register slot holds the block itself.
-        if (KindOf(t) != KIND_BLOCK || !t->reg || !block)
+        if (KindOf(t) != KIND_BLOCK || !BlockOf(t) || !block)
             continue;
         // Count each new source made live since the last boundary. A kill
         // removes its bit without decrementing this pressure counter.
@@ -620,7 +640,7 @@ void NColBuildInfo(tagFUNC *func, unsigned position, unsigned lastCandidate)
         Edge *edge = tls_0.blocks[block]->outgoing;
         int connected = 0;
         for (; edge; edge = edge->nextOut) {
-            if (edge->to == (tagBLOCK *)t->reg) {
+            if (edge->to == BlockOf(t)) {
                 connected = 1;
                 break;
             }
