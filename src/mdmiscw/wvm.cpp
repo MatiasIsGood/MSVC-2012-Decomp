@@ -133,41 +133,6 @@ static inline int ld(void *p, unsigned off) { return *(int *)((char *)p + off); 
 static inline void st(void *p, unsigned off, int v) { *(int *)((char *)p + off) = v; }
 static inline unsigned char ldb(void *p, unsigned off) { return *(unsigned char *)((char *)p + off); }
 
-// @ 0x101f74e0 open 75%
-// regalloc: the `(1 << kind) & 6` switch test and the ESP-aligned frame are not reproduced.
-void WvmGetRelatedDefs(tagSYM *sym, tagBV *bv, Tuple *arg)
-{
-    MdTuple *t = (MdTuple *)arg;
-    if (t->kind == 0x17)
-        return;
-    for (MdTuple *s = t->src; s; s = s->next) {
-        unsigned char k = s->kind;
-        if (((1u << k) & 6u) == 0)
-            continue;
-        MdTuple *p = (MdTuple *)ld(s, 0x24);
-        if (!p || !p->prev)
-            continue;
-        if ((Read_field_1c(s) & 0x80) && t->opcode == 0x114) {
-            WvmGetRelatedDefs(sym, bv, (Tuple *)p->prev);
-            continue;
-        }
-        if (k != 2 || (tagSYM *)ld(s, 0x24) != sym)
-            continue;
-        MdTuple *d = s->prev;
-        if (d) {
-            unsigned bit = (unsigned)Read_field_14(d) >> 2;
-            if (SbvTestBit(bv, bit))
-                continue;
-            tagBV *lifetime = WvmGetDefLifetime(sym, bit);
-            if (lifetime)
-                SbvOr(bv, lifetime);
-            else
-                SbvSetBit(bv, bit);
-            WvmRemoveLifetime(sym, lifetime);
-        }
-    }
-}
-
 // @ 0x101f63a0 open
 // regalloc: the bitfield loads and the TLS base adjustment are not reproduced.
 int WvmCanInlineEntry(tagSYMBOL *a, tagSYMBOL *b)
