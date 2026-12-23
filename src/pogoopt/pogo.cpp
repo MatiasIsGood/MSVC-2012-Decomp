@@ -581,19 +581,15 @@ char *__fastcall PogoOptExtractSegName(tagSYMBOL *sym, int copy)
                 if (c < '0' || c > '9')
                     if (c != '_')
                         return 0;
-                }
-                if (n && n <= 0x1e) {
-                    if (!copy)
-                        return s;
-                    ++n;
-                    char *r = (char *)getmem(4, n);
-                    strncpy_s(r, n, s, n);
-                    return r;
-                }
-            }
-        }
+        ++n;
     }
-    return 0;
+    if (!n || n > 0x1e)
+        return 0;
+    if (!copy)
+        return s;
+    char *r = (char *)getmem(4, n + 1);
+    strncpy_s(r, n + 1, s, n + 1);
+    return r;
 }
 
 // @ 0x102138d0 exact
