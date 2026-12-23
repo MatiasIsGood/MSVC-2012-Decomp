@@ -33,14 +33,13 @@ __forceinline tagSBV *allocateNode(tagBV *bv)
     } else {
         node = (tagSBV *)getmem(pool, 10 * sizeof(tagSBV));
         tagSBV *item = node + 1;
-        tagSBV *end = node + 9;
         State()->pools.first[pool] = item;
-        while (item < end) {
+        while (item < node + 9) {
             item->next = item + 1;
             ++item;
         }
-        State()->pools.last[pool] = end;
-        end->next = 0;
+        State()->pools.last[pool] = node + 9;
+        node[9].next = 0;
     }
     node->firstBit = 0;
     node->next = 0;
@@ -122,13 +121,13 @@ template <bool Inline> __forceinline void CopyVector(tagBV *dst, tagBV *src)
 // SbvOr: merge the sorted words.
 template <bool Inline> __forceinline void OrVector(tagBV *dst, tagBV *src)
 {
+    tagSBV *s = src->head;
     if (!dst->head) {
         CopyVector<Inline>(dst, src);
         return;
     }
     tagSBV **link = &dst->head;
     tagSBV *p = *link;
-    tagSBV *s = src->head;
     do {
         if (!s)
             return;
@@ -273,6 +272,11 @@ template <bool Inline> __forceinline void AddDependent(tagSYM *sym, tagSYM *entr
     SetBit<Inline>(sym->dependents, entry->id);
 }
 
+// A constant copied whole: the original loads both halves to use the low byte.
+struct ValueBytes {
+    unsigned char low;
+    unsigned char rest[7];
+};
 __forceinline unsigned LeafValue(Tuple *t)
 {
     if (!t)
@@ -288,7 +292,10 @@ __forceinline unsigned LeafValue(Tuple *t)
     case 6:
         return t->sym->id;
     case 7:
-        return (unsigned char)t->value;
+    {
+        ValueBytes value = *(const ValueBytes *)&t->value;
+        return value.low;
+    }
     case 8:
         return (unsigned)t->sym;
     default:
@@ -299,7 +306,7 @@ __forceinline unsigned LeafValue(Tuple *t)
 // HshGetKey, inlined.
 __forceinline unsigned KeySlot(unsigned long opcode, TupleType type)
 {
-    unsigned sum = opcode + type.Size();
+    unsigned sum = opcode + (type.bits & 0xfff);
     for (int i = 0; State()->sources[i]; ++i)
         sum += LeafValue(State()->sources[i]);
     return sum % 101;
@@ -315,10 +322,19 @@ __forceinline unsigned char BitCount(unsigned value)
     return count;
 }
 
+// Whether the kind of t is in the set, as the mask that is left of it.
+__forceinline unsigned KindIn(Tuple *t, unsigned kinds)
+{
+    unsigned mask = (1 << t->kind) & kinds;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
 // An operand kept in a hash entry: a leaf already held by one is copied first.
 __forceinline Tuple *KeepOperand(Tuple *t)
 {
-    if ((1 << t->kind) & 0xffe) {
+    if (KindIn(t, 0xffe)) {
         if (t->operandFlags & 0x40)
             t = Tuple::Copy(t, (tagMEMPOOL)0);
         t->operandFlags |= 0x40;
@@ -326,17 +342,17 @@ __forceinline Tuple *KeepOperand(Tuple *t)
     return t;
 }
 
+// The symbol of a register or symbol, or of a memory operand.
 __forceinline tagSYM *SourceSym(Tuple *t)
 {
-    unsigned mask = 1 << t->kind;
-    if (mask & 6)
+    if (KindIn(t, 6))
         return t->sym;
-    if (mask & 0x60)
+    if (KindIn(t, 0x60))
         return t->sym;
     return 0;
 }
 
-// @ 0x100d8d20 open 91%
+// @ 0x100d8d20 open 92%
 tagSYM *HshEnterAssign(Tuple *t, unsigned char recordCopy)
 {
     Tuple *target = t->dst;
@@ -352,11 +368,12 @@ tagSYM *HshEnterAssign(Tuple *t, unsigned char recordCopy)
         entry = (tagHASHENTRY *)getmem(13, sizeof(tagHASHENTRY));
         result = SymAlloc(15);
         result->type = type;
-        result->size = type.Size();
+        unsigned size = type.bits & 0xfff;
+        result->size = size;
         result->kind = 3;
         result->base = result;
 
-        unsigned char bits = BitCount(type.Size() ? (type.Size() * 2 - 1) >> 1 : 4) + 1;
+        unsigned char bits = (type.Size() ? BitCount((size * 2 - 1) >> 1) : BitCount(4)) + 1;
         if (type.BaseType() == 6 || type.BaseType() == 7) {
             if (((__int64)1 << (unsigned char)(bits - 1)) > 8)
                 bits = BitCount(4) + 1;
