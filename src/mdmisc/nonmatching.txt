@@ -8,7 +8,6 @@
 1008fa80  open  other: the operand-chain walk and the two return blocks are placed differently in the original
 1008fb20  open  other: the name/symbol construction sequence and its temporary stack arguments differ
 100b27d0  open  other: interleaved clamp/TLS arithmetic not reproduced byte-exactly
-100f6960  open  regalloc: delta in esi and useSym in eax only with a short-circuit &&; room stays in eax, not edi, and the and-6 idiom is missed
 101046e0  open  56% layout: the cold repair path and the 0x59f search were moved away by the profile
 10105020  open  other: the original's ud_link walk, spilled func and multi-entry cold area do not come out of the structured loop
 101191a0  open  other: flag blocks are emitted after the return in the original, and its TLS-index reference is absolute where this build has a reloc
@@ -25,12 +24,10 @@
 101a0b20  open  100% regalloc: ecx holds 0xff instead of edx, and the two return paths are laid out differently.
 101aa4d0  open  regalloc: the original keeps an index in ecx and reloads it into esi with mov esi,[edi+ecx*4]; the build strength-reduces the index into a moving edi and loses the xor ecx,ecx and the trailing jmp
 101aef20  open  layout: the split profile moves the range and complex blocks to the cold area; the build keeps them inline and uses setge where the original branches on cmp 0x10
-101b1ab0  open  regalloc: opcode sits in edx in the original but eax here, and the hot/cold block order differs
+101b1ab0  open  90% regalloc: opcode sits in edx in the original but eax here, and the hot/cold block order differs
 10252b50  open  other: TLS reads, libname and several tuple constructors not yet reconstructed
 10252be0  open  other: symbol walk not yet reconstructed
 10252c60  open  other: large early-exit rewrite not yet reconstructed
 10253030  open  other: large profile instrumentation not yet reconstructed
 10253420  open  other: TLS write and list insertion not yet reconstructed
 10253490  open  other: profile exit insertion not yet reconstructed
-10253610  open  layout: branch order and byte-range idiom not reproduced
-10253690  open  other: function walk not yet reconstructed
