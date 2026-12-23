@@ -30,7 +30,7 @@ int OvAddOverflowed(__int64 a, __int64 b, TupleType type);
 int OvSubtractOverflowed(__int64 a, __int64 b, TupleType type);
 int OvMultiplyOverflowed(__int64 a, __int64 b, TupleType type);
 
-// @ 0x101a8d60 open 98% layout: one jump target is all that is left with `layout:0,1,2,11,19,20,21,22,23,24,26,3,5,8,9,10,4,25,6,7/12,13,14,15,16,17,18`, `frame:align=pad` and `reg:t314=ecx`: the original jumps from the first test of b->kind == 7 in the 0x52c case to the second one, ours past it
+// @ 0x101a8d60 open 98% layout: one jump target is all that is left with `layout:0,1,2,11,19,20,21,22,23,24,26,3,5,8,9,10,4,25,6,7/12,13,14,15,16,17,18`, `frame:align=pad` and `reg:t314=ecx`: the original jumps from the first test of b->kind == 7 in the 0x52c case to the second one, ours past it; with that first test (3 or 7) written as a `switch` the jump stays, and with `speed off; counts entry=1000 fill; frame align pad; reg t323 ecx` only a spilled copy of the switch operand is too much
 unsigned char LoptBoundOk(TupleType type, unsigned long opcode, Tuple *a, Tuple *b, tagLOOP *loop)
 {
     a = Tuple::Copy(LoptCalcRegionConstantValue(a, loop), MEMPOOL_DEFAULT);

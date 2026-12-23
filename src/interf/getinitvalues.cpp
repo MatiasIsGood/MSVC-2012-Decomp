@@ -1,4 +1,7 @@
-// Cache the transitive initializer references under the symbol-table lock.
+// build: ltcg
+// Cache the transitive initializer references under the symbol-table lock. The whole-program link knows that
+// ItfFindInitValueRec and SSGetBESym leave ecx (their argument) alone, so it is not loaded again after them. Both are
+// the real bodies (interf/pasfree.cpp, 0x1012d380; p2symtab-accessors/attributes.cpp, 0x1005fc70).
 #include "accessors.h"
 
 CHECKED_READ(kind)
@@ -20,7 +23,10 @@ struct tagSYMBOL {
     char pad_0[0x20];
     unsigned char flags;
     char pad_21[7];
-    unsigned bit;
+    union {
+        unsigned bit;
+        unsigned char hash;
+    };
     char pad_2c[8];
     unsigned char kind;
     char pad_35[2];
@@ -31,24 +37,59 @@ struct tagSYM {
     char pad_0[0xb];
     unsigned char flags;
 };
+struct InitValueRec {
+    tagSYMBOL *sym;
+    tagBV *bv;
+    InitValueRec *next;
+};
+extern InitValueRec *g_103e7aa0[256];
+struct BeSymEntry {
+    BeSymEntry *next;
+    tagSYMBOL *sym;
+    tagSYM *beSym;
+};
+struct BeSymMap {
+    BeSymEntry *buckets[0x400];
+};
 struct State {
-    char pad_8[0xdcc4];
+    char pad_8[0x850];
+    BeSymMap beSyms;
+    char pad_1858[0xdccc - 0x1858];
     tagFUNC *func;
 };
 struct ThreadBlock {
     char pad_0[8];
     State state;
 };
-extern __declspec(thread) ThreadBlock tls_0;
+__declspec(thread) ThreadBlock tls_0;
 extern rwlock *global_symtab_lock;
-tagBV *__fastcall ItfFindInitValueRec(tagSYMBOL *sym);
 tagBV *__fastcall ItfInsertInitValueRec(tagSYMBOL *sym);
 tagSYMBOL *__fastcall SsrInitSymLookup(tagFUNC *func, tagSYMBOL *parent, int id);
-tagSYM *__fastcall SSGetBESym(tagSYMBOL *sym);
 unsigned char __fastcall SbvTestAndSetBit(tagBV *bv, unsigned long bit);
 void __fastcall SbvOr(tagBV *dst, tagBV *src);
 
-// @ 0x1012d2d0 open 90% regalloc: saved lock and symbol, traversal order and cold recursive union
+__declspec(noinline) tagBV *ItfFindInitValueRec(tagSYMBOL *sym)
+{
+    InitValueRec *r;
+    for (r = g_103e7aa0[sym->hash]; r; r = r->next)
+        if (r->sym == sym)
+            break;
+    if (!r)
+        return 0;
+    return r->bv;
+}
+
+__declspec(noinline) tagSYM *SSGetBESym(tagSYMBOL *sym)
+{
+    BeSymMap *map = &tls_0.state.beSyms;
+    __assume(map != 0);
+    BeSymEntry *entry = map->buckets[sym->bit & 0x3ff];
+    while (entry && entry->sym != sym)
+        entry = entry->next;
+    return entry ? entry->beSym : 0;
+}
+
+// @ 0x1012d2d0 forced 0,1,2,3,6,8,4,5,7,9,10/11,12; speed off; counts entry=1000 fill; frame align pad
 tagBV *__fastcall ItfGetInitValues(tagSYMBOL *sym)
 {
     rwlock *lock = global_symtab_lock;
