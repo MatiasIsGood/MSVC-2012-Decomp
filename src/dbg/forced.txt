@@ -2,7 +2,9 @@
 dbg/agentq11_tree_buy.cpp  ?_Buynode0@?$_Tree_buy@KV?$UTCPoolAllocator@$03K@@@std@@QAEPAU?$_Tree_node@KPAX@2@XZ  100f77a0  frame align pad
 dbg/agentq04_tree.cpp  ?_Buyheadnode@?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@V?$UTCPoolAllocator@$03U?$pair@PAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@@@@std@@@std@@QAEPAU?$_Tree_node@U?$pair@QAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@PAX@2@XZ  100f8a10  frame align pad
 dbg/agentq04_tree.cpp  ?_Buyheadnode@?$_Tree_alloc@$0A@U?$_Tree_base_types@KV?$UTCPoolAllocator@$03K@@@std@@@std@@QAEPAU?$_Tree_node@KPAX@2@XZ  100f8a60  frame align pad
+dbg/subq_100f8a90.cpp  ??0?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@$$CBU?$pair@PAUtagMOD@@K@std@@K@std@@V?$UTCPoolAllocator@$03U?$pair@U?$pair@PAUtagMOD@@K@std@@K@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$03U?$pair@U?$pair@PAUtagMOD@@K@std@@K@std@@@@@Z  100f8a90  frame align pad
 dbg/id_scope.cpp  ??0IdScopeManager@@QAE@PAUtagMOD@@@Z  100f8af0  frame align pad
+dbg/subq_100f8b70.cpp  ??0?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagMOD@@K@std@@V?$UTCPoolAllocator@$03U?$pair@PAUtagMOD@@K@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$03U?$pair@PAUtagMOD@@K@std@@@@@Z  100f8b70  frame align pad
 dbg/agentq04_tree.cpp  ?_Buyheadnode@?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagMOD@@K@std@@V?$UTCPoolAllocator@$03U?$pair@PAUtagMOD@@K@std@@@@@std@@@std@@QAEPAU?$_Tree_node@U?$pair@QAUtagMOD@@K@std@@PAX@2@XZ  100f8b90  frame align pad
 dbg/register_file.cpp  @DbgInitIdScopeManager@4  100f8cf0  0,1,3/2
 dbg/locations.cpp  ??$HeapAllocate@Vrwlock@@@@YIPAVrwlock@@XZ  100fab00  0,1,3,2
@@ -11,6 +13,7 @@ dbg/agentq07_library_nodes.cpp  ?_Buynode0@?$_List_alloc@$0A@U?$_List_base_types
 dbg/append.cpp  ?Append@?$GrowableBuffer@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@QAEXPBXIPAPAX@Z  100fe4b0  0,2,3,5,1,4
 dbg/hashed.cpp  ??$Allocate@$04VModFileHash@DebugInfoClasses@@@@YIPAVModFileHash@DebugInfoClasses@@XZ  100fe500  0,1,3,2
 dbg/hashed.cpp  ??0?$FixedSizeArray@URow@?$HashedArray@UPair@?$Map@_KK$0BAA@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@$0BAA@UPairHash@23@V?$PooledMemoryAllocator@$03@3@@CPPCollectionClasses@@$0BAA@V?$PooledMemoryAllocator@$03@3@@CPPCollectionClasses@@QAE@I_N@Z  100fe570  frame align pad
+dbg/subq_100fe6f0.cpp  ??0?$_List_alloc@$0A@U?$_List_base_types@U?$pair@QBDI@std@@V?$UTCPoolAllocator@$03U?$pair@PBDI@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$03U?$pair@PBDI@std@@@@@Z  100fe6f0  frame align pad
 dbg/db_objname.cpp  ?db_objname@DebugSSymbols@DebugInfoClasses@@QAEXPAUtagMOD@@@Z  100fe960  0,1,2,5,6,7/3,4; frame align pad
 dbg/lexicalblock.cpp  ?LexicalBlockFindBinaryLocationByFunction@@YIHPAUtagLOCBLK@@PAUtagSYMBOL@@PAK2@Z  100fecb0  0,1,2,8,9,4,7,5,6,3
 dbg/strings.cpp  ??$Allocate@$04V?$StringTable@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@@@YIPAV?$StringTable@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@XZ  100fefe0  frame align pad

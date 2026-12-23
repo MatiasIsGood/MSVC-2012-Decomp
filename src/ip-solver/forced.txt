@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+ip-solver/subq_10136240.cpp  ??0?$_List_alloc@$0A@U?$_List_base_types@PAVCallGraphSolver@InterProceduralSolver@@V?$UTCPoolAllocator@$0CL@PAVCallGraphSolver@InterProceduralSolver@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$0CL@PAVCallGraphSolver@InterProceduralSolver@@@@@Z  10136240  frame align pad
 ip-solver/register.cpp  ?RunAfterBottomUpPassInitialize@InterProceduralSolver@@YIXXZ  10136410  frame align pad
 ip-solver/allocate.cpp  ??$Allocate@$0CL@VCallGraphPass@InterProceduralSolver@@AAV?$AccessControlled@PAVCallGraph@@VValidateNoWorkerWrite@@@@@@YIPAVCallGraphPass@InterProceduralSolver@@AAV?$AccessControlled@PAVCallGraph@@VValidateNoWorkerWrite@@@@@Z  10136430  frame align pad
 ip-solver/register.cpp  ?RegisterCallGraphSolver@CallGraphPass@InterProceduralSolver@@QAE_NPAVCallGraphSolver@2@@Z  10137590  0,1,3,2; frame align pad

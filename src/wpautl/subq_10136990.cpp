@@ -1,0 +1,12 @@
+// build: ltcg
+// Library tree member from wpautl.obj.
+#include "pool.h"
+#include <map>
+
+struct tagMOD;
+class WARNING_TABLE { public: int data[631]; };
+typedef std::pair<tagMOD *, WARNING_TABLE> ModWarning;
+typedef std::map<tagMOD *, WARNING_TABLE, std::less<tagMOD *>, UTCPoolAllocator<48, ModWarning> > WarningMap;
+
+// @ 0x10136990 exact
+template class std::map<tagMOD *, WARNING_TABLE, std::less<tagMOD *>, UTCPoolAllocator<48, ModWarning> >;
