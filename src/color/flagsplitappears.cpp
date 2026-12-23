@@ -7,7 +7,7 @@ struct tagBLOCK;
 class TupleType {
 public:
     unsigned bits;                                      // 0x00
-    unsigned short Size() const { return bits & 0xfff; }
+    __forceinline unsigned short Size() const { return bits & 0xfff; }
 };
 
 // A variable or a global register.
@@ -112,6 +112,14 @@ __declspec(noinline) int __fastcall UsedAgain(Tuple *t)
         if (t->kind == OPND_REG && t->reg == reg)
             return 1;
     return 0;
+}
+
+// The kind of a tuple of the block. The original has it in a register for the test, and so it loads prev again behind it.
+static __forceinline unsigned char KindOf(Tuple *t)
+{
+    unsigned char kind = t->kind;
+    __assume(kind < 32);
+    return kind;
 }
 
 // The accessors check what they are given with an assertion, which a release build compiles as __assume (blocksplits.cpp).
@@ -246,7 +254,7 @@ static __forceinline void FlagInstr(tagFUNC *func, tagBLOCK *block, Tuple *t,
     live = used;
 }
 
-// @ 0x101b8990 open 97% regalloc: with t forced into edi and live coloured after the masks, all instructions and the size agree; the original reloads live and prev at the two joins at the end of the walk, ours on the edges into them
+// @ 0x101b8990 open 97% regalloc: with `speed off; reg _t$1 edi; prio _live$1 32` 68 of 71 blocks agree, registers included. Left: the original loads live at the join behind the two operand loops, ours keeps it in ebx there, stores it before the second loop and loads it after Remove
 void __fastcall FlagSplitAppears(tagFUNC *func, tagCOBLOCKLIST *list)
 {
     for (; list; list = list->next) {
@@ -257,15 +265,13 @@ void __fastcall FlagSplitAppears(tagFUNC *func, tagCOBLOCKLIST *list)
         Tuple *prev;
         for (Tuple *t = block->last; t != block->first; t = prev) {
             prev = t->prev;
-            if (!(t->flags & 1)) {
-                if (t->kind == TUPLE_SPLIT) {
+            if (t->flags & 1) {
+                FlagInstr(func, block, t, live, ended, extra);
+            } else if (KindOf(t) == TUPLE_SPLIT) {
                     live &= ~t->splitMask;
                     ended |= t->splitMask;
                     extra |= t->splitMask;
-                }
-                continue;
             }
-            FlagInstr(func, block, t, live, ended, extra);
         }
     }
 }
