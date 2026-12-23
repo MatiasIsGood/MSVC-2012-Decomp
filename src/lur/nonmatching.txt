@@ -31,7 +31,6 @@
 101674f0  open  87% layout: profiled block order, register allocation and the sort loop's pointer walking differ; the case-range split and the merge limit are reproduced
 101728a0  open  other: the guard/peel helper-call sequence and its cold blocks are not reproduced
 10172e90  open  other: the copy chain, SSA list walks and frame shape are
-101730e0  open  89% other: profile-moved cold blocks plus idiv-by-64 (build emits shift strength reduction) and an early push edi; candidate scan and SduRemoveTree paths are complete
 10173250  open  layout: the build shares the two CopyUniqueList paths and reserves the wrong frame
 10173320  open  other: the tuple-construction sequence and its cold blocks
 101735e0  open  42% other: the 2008-only body is a state machine over three tuples (35+ interleaved blocks) that could not be recovered from the listing; the entry block, kind/size dispatch and 64-bit term arithmetic follow the original, the term assignments per path do not
