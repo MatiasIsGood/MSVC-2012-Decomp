@@ -58,3 +58,4 @@
 1023b670  open  83%
 1023bbf0  open  85% other: original calls basic_streambuf<char> members through the IAT; dllimport form lets c2 cache __imp_?pptr in edi (5 sites), a named IAT-slot pointer changes register allocation instead
 1023be30  open  85% regalloc: the base's imported pptr IAT address is enregistered once in edi (call edi); the original reloads it at every call (call dword ptr [__imp_?pptr...]), and the _Off pair follows.
+1023a570  open  89% other: _Uninit_move is kept out of line by an explicit noinline specialization, but the original headers had _Container_base0::_Orphan_all out of line (its imported call cannot come from these headers), the dead _Allocate hint is not dropped without whole-program inlining (extra xor edx), and the empty-allocator/null-tag argument slots differ
