@@ -28,13 +28,26 @@ static __forceinline int LabelFlag(Tuple *t)
     return flag;
 }
 
-// @ 0x102049b0 open 99% regalloc: one instruction. The original zeroes the high half of sum as a copy of the low half, ours by itself
+// What a conditional branch depends on. Read apart from the rest, which keeps the zeroes it is compared with out of sum's.
+static __forceinline int ConditionOf(Tuple *t)
+{
+    int condition = t->field_3c;
+    __assume(condition >= 0);
+    return condition;
+}
+static __forceinline int DependsOnCondition(Tuple *t)
+{
+    unsigned op;
+    return ConditionOf(t) || (op = t->opcode) == OP_BRANCH || (op > 0x5bb && !IsUnconditionalOp(op));
+}
+
+// @ 0x102049b0 exact
 __int64 __fastcall PogoIntrinBranchFromCount(Tuple *call, Tuple *stop, __int64 count)
 {
     __int64 sum = 0;
     for (Tuple *use = call->src; use; use = use->next) {
         Tuple *t = (Tuple *)use->type.bits;
-        if (t->kind == KIND_BRANCH && !IsRealBranch(t)) {
+        if (t->kind == KIND_BRANCH && !DependsOnCondition(t)) {
             for (t = t->prev; t; t = t->prev) {
                 if (t == stop) {
                     sum += count;
@@ -47,10 +60,10 @@ __int64 __fastcall PogoIntrinBranchFromCount(Tuple *call, Tuple *stop, __int64 c
                 } else if (EndsWalk(t))
                     break;
             }
-            if (t == stop || t->kind == KIND_LABEL || t->kind == KIND_BRANCH && !IsRealBranch(t))
+            if (t == stop || t->kind == KIND_LABEL || t->kind == KIND_BRANCH && !DependsOnCondition(t))
                 continue;
         }
-        if (t->kind == KIND_BRANCH && IsRealBranch(t))
+        if (t->kind == KIND_BRANCH && DependsOnCondition(t))
             sum += ProbeOf(t)->branch.taken;
         else
             sum += LabelCountOf(t)->count;
