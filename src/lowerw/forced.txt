@@ -9,11 +9,13 @@ lowerw/makeunary.cpp  ?WvmMakeUnary@@YIPAVTuple@@KVTupleType@@PAV1@@Z  100ebdf0 
 lowerw/operand.cpp  ?WvmGetIntrinArg@@YIPAVTuple@@PAV1@@Z  100ef270  0,1,3,2
 lowerw/visited.cpp  ?WvmClearVisitedSym@@YIXPAUtagFUNC@@@Z  100efd50  0,3,6,7,8,9,1,2,4,5,10
 lowerw/makereturn.cpp  ?WvmMakeReturn@@YIXKVTupleType@@@Z  10181960  conv ?MakeReturn@Tuple@@SIPAV1@KVTupleType@@PAV1@1P6IX11@Z1@Z dead=2
+lowerw/returnsbyref.cpp  ?WvmFuncReturnsByRef@@YIHPAUtagSYMBOL@@@Z  10181a50  0,3,1,2,4; counts entry=1000 fill; speed off
 lowerw/stackadjust.cpp  ?WvmMakeStackAdjust@@YIXH@Z  10183070  frame align pad
 lowerw/unaligned_t124.cpp  ?WvmMakeUnaligned@@YIXVTupleType@@H@Z  10183110  0,2,1; frame align pad
 lowerw/unaligned.cpp  ?WvmIsUnaligned@@YIHVTupleType@@H@Z  10183160  0,5,6,1,2,3,4~
 lowerw/operand.cpp  ?WvmLoOperandAddr@@YIXPAUtagFUNC@@PAVTuple@@@Z  10184120  0,3/1,2
 lowerw/operand.cpp  ?WvmLoAddr@@YIXPAUtagFUNC@@PAVTuple@@@Z  10184140  0,1,6,8,7/2,5,3,4
+lowerw/init_t125.cpp  ?WvmInit@@YIXXZ  10197400  0,1,2,3,4,5,7,6; shrinkwrap off
 lowerw/refopcodes.cpp  ?WvmSetReferenceOpcodes@@YIXXZ  10197490  order 0 3 < 2
 lowerw/removesymsets.cpp  ?WvmLoRemoveSymSets@@YIXPAVTuple@@@Z  101a5410  0,1,3,4,5,7,8,2,6
 lowerw/init_t122.cpp  ?WvmLoInit@@YIXPAUtagFUNC@@@Z  101b01f0  frame align pad

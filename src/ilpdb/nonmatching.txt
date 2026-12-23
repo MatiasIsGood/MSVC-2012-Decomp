@@ -1,2 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101edd70  open  regalloc: the original keeps the PDB pointer in edi and the data in ebx; the build reuses esi and puts data in edi
+101edd70  open  92% layout: with fatal declared noreturn in ilpdb.h, as in error/er.h, every instruction is there and only the place of the shared call of fatal differs

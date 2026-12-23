@@ -10,11 +10,14 @@ extern int __stdcall warning(int level, const char *file, const char *text, ...)
 extern void *__fastcall get_nonimport(tagSYMBOL *s);
 extern const char *__fastcall und_namew(void *p, int n);
 extern int WillEmitWarning(tagSYMBOL *s, int a, int b, int c);
-extern int PogoMasterFlag;
+class ValidateNoWorkerWrite {};
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<int, ValidateNoWorkerWrite> PogoMasterFlag;
 extern int g_10304e94;
 extern int g_10304e98;
-extern const int InlNativeConsts[0x2f];
-extern const int InlNativeByteConsts[0x2f];
+struct tagINLINECONSTS { int values[0x2f]; };
+extern tagINLINECONSTS InlNativeConsts, InlNativeByteConsts;
+extern __declspec(thread) tagINLINECONSTS tls_eae4;
 
 struct CallTls2 {
     char pad[0x123f4];
@@ -100,27 +103,25 @@ int __fastcall CanAvoidTempCopy(Tuple *a, Tuple *b)
     return 0;
 }
 
-// @ 0x101369b0 open regalloc: whole body present; the build evaluates the 64-bit thresholds in a different order
+// @ 0x101369b0 open 76% layout: every instruction is there (crossjump L17#1 off for the shared -3); the original has the constants copy right after the fourth range and tests PogoMasterFlag inside it
 void __fastcall InlInitLtcgSetting(unsigned __int64 v)
 {
-    if (v < 0xc350u) {
-        g_10304e94 -= 3;
-    } else if (v < 0x186a0u) {
-        g_10304e94 += 5;
+    if (v <= 0xc350u) {
+        g_10304e94 += 20;
         g_10304e98 += 10;
-    } else if (v < 0x7a120u) {
+    } else if (v <= 0x186a0u) {
         g_10304e94 += 10;
         g_10304e98 += 5;
-    } else if (v < 0x16e360u) {
+    } else if (v <= 0x7a120u) {
+        g_10304e94 += 5;
+    } else if (v <= 0x16e360u) {
+        g_10304e94 -= 3;
+    } else if (v <= 0x2625a0u) {
         g_10304e94 -= 5;
-    } else if (v < 0x2625a0u) {
+    } else {
         g_10304e94 -= 10;
     }
-    int *dst = (int *)((char *)&tls_850 + 0xeae4);
-    const int *src = PogoMasterFlag ? InlNativeConsts : InlNativeByteConsts;
-    unsigned i;
-    for (i = 0; i < 0x2f; ++i)
-        dst[i] = src[i];
+    tls_eae4 = PogoMasterFlag.value ? InlNativeConsts : InlNativeByteConsts;
 }
 
 void __fastcall RewriteFormals(Tuple *t);
