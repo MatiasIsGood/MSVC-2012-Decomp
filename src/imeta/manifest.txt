@@ -22,6 +22,7 @@ imeta/queries.cpp  ?IMetaSetImplFlags@@YIXPAUtagCILMETASCOPE@@HK@Z  101b2270
 imeta/holders.cpp  ?IMetaReleaseDispenserAndAlink@@YIXXZ  101b3580  /Ob1
 imeta/holders.cpp  ?IMetaUnloadALink@@YIXXZ  101b35a0  /Ob1
 imeta/deque_uint.cpp  ??4_Iterator_base12@std@@QAEAAU01@ABU01@@Z  101c9a60
+imeta/subq_101ee0c0.cpp  ??$_Allocate@I@std@@YIPAIIPAI@Z  101ee0c0
 imeta/library_vector.cpp  ??$_Uninit_copy@II@std@@YIPAIPAI00AAU?$_Wrap_alloc@V?$allocator@I@std@@@0@U_Scalar_ptr_iterator_tag@0@@Z  101ee0f0
 imeta/deque_uint.cpp  ??0?$_Deque_const_iterator@V?$_Deque_val@U?$_Deque_simple_types@I@std@@@std@@@std@@QAE@ABV01@@Z  101ee120
 imeta/deque_uint.cpp  ??0?$_Deque_const_iterator@V?$_Deque_val@U?$_Deque_simple_types@I@std@@@std@@@std@@QAE@IPBU_Container_base12@1@@Z  101ee150
@@ -82,6 +83,7 @@ imeta/imeta.cpp  ?Next@COR_ILMETHOD_SECT@@QBEPBU1@XZ  101f1df0  /Zc:wchar_t-
 imeta/subq_101f1e10.cpp  ?_Alloc_proxy@?$_Deque_alloc@$0A@U?$_Deque_base_types@IV?$allocator@I@std@@@std@@@std@@QAEXXZ  101f1e10  ltcg
 imeta/subq_101f1e40.cpp  ?_Free_proxy@?$_Deque_alloc@$0A@U?$_Deque_base_types@IV?$allocator@I@std@@@std@@@std@@QAEXXZ  101f1e40
 imeta/deque_uint.cpp  ?_Xlen@?$deque@IV?$allocator@I@std@@@std@@IBEXXZ  101f1fc0
+imeta/subq_101f1fd0.cpp  ?back@?$deque@IV?$allocator@I@std@@@std@@QAEAAIXZ  101f1fd0  ltcg
 imeta/subq_101f2000.cpp  ?end@?$deque@IV?$allocator@I@std@@@std@@QAE?AV?$_Deque_iterator@V?$_Deque_val@U?$_Deque_simple_types@I@std@@@std@@@2@XZ  101f2000
 imeta/deque_uint.cpp  ?pop_back@?$deque@IV?$allocator@I@std@@@std@@QAEXXZ  101f2020
 imeta/subq_101f2040.cpp  ?push_back@?$deque@IV?$allocator@I@std@@@std@@QAEXABI@Z  101f2040  ltcg

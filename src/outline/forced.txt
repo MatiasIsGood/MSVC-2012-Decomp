@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+outline/subq_101de230.cpp  ??0?$_List_alloc@$0A@U?$_List_base_types@PAUtagSYM@@V?$UTCPoolAllocator@$0CB@PAUtagSYM@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$0CB@PAUtagSYM@@@@@Z  101de230  frame align pad
 outline/finalsplit.cpp  ?OtlFinalizeFuncSplit@@YIXPAUtagFUNC@@0@Z  101de5b0  frame align pad
 outline/makefunc.cpp  ?OtlMakeOutlineFunctionFromTuples@@YIPAUtagFUNC@@PAU1@PAUtagSYMBOL@@PAVTuple@@22HH@Z  101def50  conv ?OtlMakeOutlineFunction@@YIPAUtagFUNC@@PAU1@PAUtagSYMBOL@@PAUtagBLKNEST@@PAVTuple@@HH@Z dead=4
 outline/volatile.cpp  ?OtlMakeVolatile@@YIXPAVTuple@@0@Z  101def90  0,9,1,2,3,4,5,6,7,8,10; frame align pad

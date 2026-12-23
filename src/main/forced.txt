@@ -36,3 +36,4 @@ main/specialsyms.cpp  ?CreateSpecialSymbols@@YIXXZ  1019cca0  frame align pad
 main/mballocarg.cpp  ?HasMballocArg@@YIHPAVTuple@@@Z  101c6df0  reg _sym$1 eax
 main/exception.cpp  ?ExceptFilter@@YIHKPAU_EXCEPTION_POINTERS@@@Z  101d4520  frame align pad
 main/exit.cpp  ?ExitP2@@YIXH@Z  101d4550  frame align pad
+main/subq_101d4960.cpp  ?erase@?$_Tree@V?$_Tmap_traits@PAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@U?$less@PAUtagSYMBOL@@@3@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@@$0A@@std@@@std@@QAE?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@std@@@std@@@2@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@std@@@std@@@2@@Z  101d4960  shrinkwrap off

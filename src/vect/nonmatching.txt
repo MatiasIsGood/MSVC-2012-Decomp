@@ -16,3 +16,5 @@
 101ea8f0  open  other: many nested loops over instruction chains, too large to reproduce byte-exactly here
 101eabe0  open  other: long dependence chain with many register masks and block comparisons
 101eae00  open  95% other: calls, opcode choice and tail right; left: the original pushes esi in the prologue (this build delays it past the first exit: frame 0x1c, the original 0x20) and keeps b20/b24 in [ebp-0x18]/[ebp-0x14]
+101eaf20  open  87% inline: the original calls list-iterator operator!= in both list loops; this build inlines it to a node compare. TLS temp order (esi/eax) and one frame slot also differ.
+101eb130  open  95%

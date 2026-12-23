@@ -1,0 +1,145 @@
+// @ 0x101eb130 open 95%
+// Outlining of the symbols of a parallel array before the loop is split.
+#include "pool.h"
+#include <list>
+
+class TupleType {
+public:
+    unsigned bits;
+    TupleType() {}
+    TupleType(const TupleType &other) : bits(other.bits) {}
+};
+
+struct tagSYM {
+    char pad_0[0x20];
+    unsigned long field_20;
+    char pad_24[0x1c];
+    tagSYM *field_40;
+};
+
+struct tagBV {
+    void *nodes;
+};
+
+struct tagSBVNEXTPOS {
+    void *node;
+    unsigned long field_4;
+    unsigned long field_8;
+};
+
+struct VectInfo;
+
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    int opcode;
+    unsigned char kind;
+    unsigned char flags;
+    unsigned char field_e;
+    unsigned char condition;
+    TupleType type;
+    int field_14;
+    int field_18;
+    int field_1c;
+    int field_20;
+    union { int field_24; tagSYM *sym; };
+    int field_28;
+    int field_2c;
+    int field_30;
+    int field_34;
+    int field_38;
+    union { int field_3c; VectInfo *vectInfo; };
+
+    static Tuple *MakeSymSimple(tagSYM *sym);
+};
+
+// The vectoriser record behind Tuple::field_3c.
+struct VectInfo {
+    Tuple *lowerBound;                          // +0
+    Tuple *upperBound;                          // +4
+    char field_8[0x18];
+    Tuple *iv;                                  // +0x20
+};
+
+// A record of the PAR symbol list kept on the function (tagFUNC::field_28).
+// Only the fields this function writes are named.
+struct ParList {
+    unsigned short field_0;                     // +0
+    char pad_2[6];
+    ParList *field_8;                           // +8
+    ParList *field_c;                          // +0xc
+    char pad_10[8];
+};
+
+struct tagBLOCK {
+    tagBLOCK *next;
+    tagBLOCK *prev;
+    void *incoming;
+    void *outgoing;
+    char field_10[12];
+    Tuple *marker;                              // +0x1c
+};
+
+struct tagFLOWGRAPH {
+    tagBLOCK *first;
+    tagBLOCK *last;
+};
+
+struct tagFUNC {
+    void *symbol;                               // +0
+    int field_4;
+    tagFLOWGRAPH *graph;                        // +8
+    char pad_c[0x10];
+    void *symbols;                              // +0x1c
+    char pad_20[8];
+    ParList *field_28;                          // +0x28
+};
+
+extern "C" int _tls_index;
+extern "C" unsigned long __readfsdword(unsigned long offset);
+
+tagSYM *__fastcall sub_101e8070(TupleType type);
+void __fastcall SbvSetBit(tagBV *bv, unsigned long bit);
+void __fastcall SbvClrBit(tagBV *bv, unsigned long bit);
+unsigned long __fastcall SbvNextEx(tagBV *bv, tagSBVNEXTPOS *pos);
+tagSYM *__fastcall SymKeyToSym(unsigned long key);
+void __fastcall PAR_ReplaceSyms(tagFUNC *func, tagBV *bv);
+void __fastcall VNF_RemoveAllDoLoops(tagFUNC *func);
+
+#define PAR_TLS 0xf5dc
+
+void __fastcall Vectorize_PAR_OutlineBeforeSplitSym(
+    tagFUNC *func, tagSYM **ppSym1, tagSYM **ppSym2,
+    std::list<tagSYM *, UTCPoolAllocator<33, tagSYM *> > &list)
+{
+    ParList *head = (ParList *)getmem(0, sizeof(ParList));
+    head->field_0 = 0;
+    head->field_c = (ParList *)getmem(0, sizeof(ParList));
+    head->field_c->field_8 = head;
+    head->field_c->field_0 = 1;
+    func->field_28 = head;
+
+    Tuple *t = func->graph->first->marker->next->next->next;
+    *ppSym1 = sub_101e8070(t->vectInfo->lowerBound->type);
+    *ppSym2 = sub_101e8070(t->vectInfo->upperBound->type);
+    t->vectInfo->lowerBound = Tuple::MakeSymSimple(*ppSym1);
+    t->vectInfo->upperBound = Tuple::MakeSymSimple(*ppSym2);
+    tagSYM *ivSym = t->vectInfo->iv->sym;
+    VNF_RemoveAllDoLoops(func);
+
+    int idx = _tls_index;
+    void *tls = *(void **)(__readfsdword(0x2c) + idx * 4);
+    SbvSetBit(*(tagBV **)((char *)tls + PAR_TLS), ivSym->field_20);
+    PAR_ReplaceSyms(func, *(tagBV **)((char *)tls + PAR_TLS));
+    tagSBVNEXTPOS pos;
+    for (unsigned long key = SbvNextEx(*(tagBV **)((char *)tls + PAR_TLS), &pos);
+         key != (unsigned long)-1;
+         key = SbvNextEx(0, &pos)) {
+        tagSYM *sym = SymKeyToSym(key)->field_40;
+        list.push_back(sym);
+    }
+    SbvClrBit(*(tagBV **)((char *)tls + PAR_TLS), ivSym->field_20);
+}
+
+
