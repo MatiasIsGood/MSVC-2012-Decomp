@@ -9,12 +9,7 @@
 101d8bc0  open  other: sections switch construction not yet reproduced
 101d8dd0  open  other: single construct helper sequence not yet reproduced
 101d90c0  open  other: dynamic schedule expression tree not yet reproduced
-101d9890  open  86% frame: the original pads each nested call (push ecx, OmpLibHelper, MakeUserAddr, pop ecx) to keep the stack 8-aligned, which only the whole-program link decides; and it leaves out the unread first argument of MakeIntrinsic
-101d9720  open  other: metadata builder (WvmEncodeOmpArg/IMeta...) not yet reproduced
 101d9890  open  86% frame: with MakeIntrinsic's dead argument 0 only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
-101d9920  open  other: except/question construction not yet reproduced
-101d9a50  open  90% frame: aligned frame and temporary homes differ
-101d9920  open  other: except/question construction not yet reproduced
 101da080  open  other: static schedule (chunk size one) expression tree not yet reproduced
 101da4d0  open  other: static schedule (no chunk size) expression tree not yet reproduced
 101da850  open  other: OmpTransform dispatch loop not yet reproduced

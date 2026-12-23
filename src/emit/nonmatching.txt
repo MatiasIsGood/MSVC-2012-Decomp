@@ -1,7 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100f34f0  open  86% frame: with layout 0,11,12,13/1,2,3,4,5,6,7,8,9,10 and dead lock args 2,3 only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 100f3530  open  80% frame: with layout 0,11,12,13/1,2,3,4,5,6,7,8,9,10, dead lock args 2,3 and frame align on only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
-100f34f0  open  86% frame: layout 0,11,12,13/1,2,3,4,5,6,7,8,9,10 with frame align pad and dead lock args leaves only the padding push/pop around add_sect_completer missing
-100f3530  open  80% frame: layout 0,11,12,13/1,2,3,4,5,6,7,8,9,10 with frame align on and dead lock args leaves only the padding push/pop around add_sect_completer missing
 101001c0  open  89% layout: the profile moved the erase loop to the cold area; ours keeps it hot, sinks the ++ after the erase call and keeps `this` in esi where the original has it in edi
 1011ee10  open  40%

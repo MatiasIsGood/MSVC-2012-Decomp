@@ -1,39 +1,15 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100798c0  open  86% regalloc: 4 bytes of frame padding and different registers for t, the entry list and uv (forcing the hinted registers halves the difference); the cold blocks (float const, tmp unary) stand elsewhere
-100c6230  open  83% regalloc: the vararg loop keeps its counter in ebx where the original keeps it in a stack slot (dec [ebp-0x40c]), which also leaves the frame 12 bytes smaller (0x418 against 0x424), and the type test compresses to (type - 4) <= 1 where the original compares 3 then 5
-1007a910  open  74% regalloc: the 2005 body is in the 2005 tree (wpautl.c 10c03610); reproduced with the 2012 shapes from src/wpautl/wpagetssarangeinfo.cpp (IsFixedReg via RegAttrib bit 4, DefNumber = field_14>>2, WPA_REGSYMKINDS 0x66) and the 2012 twist that the constant table is the second parameter, FCONST is gated by FPMOperationIsAllowed(0x14) and the phi/arg/assign/paren opcodes are 0x529 and 0x50d/0x510/0x517; the original keeps t in [ebp-0x10], dst number in esi and a 0x18 frame where this build makes two push ecx slots
-10098c80  open  84% regalloc: the original is profile-split (the pogo save/decorate path and the Seh/Eh tails are cold) and keeps phase in [ebp-4] with savedPogo reusing the fourth argument slot; ours keeps phase in [ebp-8], an extra push ecx frame slot, and lays the pogo block out hot. Structure follows the 2005 source adapted to the 2012 calls (tls_1073c is PogoFlag, tls_dcd0 CurFunc).
-100d19f0  open  94% regalloc: final bit test widens into esi and uses setne instead of branching to clear esi
-100f36e0  open  76% frame: the original frame has 4 bytes of alignment padding (0x14 against 0x10); its FMneg call also takes two arguments in registers and pops the third
-101093b0  open  94% regalloc: keeps the symbol in esi instead of edx and merges the two zero returns
-101198d0  open  88% other: the +8 state pointer needs the original's LTCG-resolved TLS offset (the plain disp8 8); a build of this file alone emits a disp32 relocation instead and loads the thread block twice
-1011d450  open  80% regalloc: the original keeps 1 in ebx and secondary in edi, ours the other way round; the weak-entry block is out of line in the original
-101093b0  open  94% layout: registers are right; the original returns 0 from two places and saves esi after the early one (ftail L17#1 off gives the size, not the save)
 100798c0  open  89% regalloc: profile-driven register allocation and block order differ (tab/ssr/dst stack slots swapped); source shape follows the 2012 listing
-100ce6a0  open  81% layout: profile moved 107 bytes cold; frame 0x1c vs 0x20 and the formals loop registers differ
-100d19f0  open  94% regalloc: final bit test widens into esi and uses setne instead of branching to clear esi
 100f8520  open  94%
 100f8970  open  59% inline: the original calls less, the iterator compare/_Insert_at/_Insert_nohint out of line and has a profile-split cold area; ours inlines them
-101093b0  open  94% regalloc: keeps the symbol in esi instead of edx and merges the two zero returns
+101093b0  open  94% layout: registers are right; the original returns 0 from two places and saves esi after the early one (ftail L17#1 off gives the size, not the save)
+101198d0  open  88% other: the +8 state pointer needs the original's LTCG-resolved TLS offset (the plain disp8 8); a build of this file alone emits a disp32 relocation instead and loads the thread block twice
+1011d450  open  80% regalloc: the original keeps 1 in ebx and secondary in edi, ours the other way round; the weak-entry block is out of line in the original
 1012dc70  open  95% regalloc: c2 hoists the 0x180 constant into edi and merges the return/insert tails, so block order and registers differ from the profiled original
-1012d5b0  open  77% regalloc: the original keeps the block in ecx (loop b/t interleaved), the constant 1 in edx and the range/const tables in [ebp-0x20]/[ebp-0xc]; ours keeps the block in edi, uses a 0x30 frame and materialises the kind masks differently (test al,6 vs and eax,0x180 chains). Structure follows the 2005 source with the 2012 helpers (FindUseSym, WpaSetRangeHelper/Desc, WpaGetSSARangeInfo, WpaGenRangeFromAssume, WpaMakeCmpTautology).
-1012d7c0  open  79% regalloc: frame 0x28 vs 0x24, argument homes and register roles differ; float-constant struct layout reconstructed
-1012dd90  open  86% inline: LTCG specializes the equality mask instead of passing one in ecx, even with frame padding.
 1012de20  open  96% type: the exclusive-high test loads value where the original loads range->high, and the last mask is copied as `mov ecx, ebx`, not `mov cx, bx`; the rest is block order
 1012dec0  open  98% regalloc: c2 spills both pointers instead of the two type words
-10136460  open  87% inline: _Tree_alloc's constructor is inlined here, the original calls it
 10138530  open  89% regalloc: func stays in eax and the parameter counter in bl where the original keeps func in esi and the counter in dh on the stack; the entry ternaries and the info block are laid out differently
-1012de20  open  96% type: the exclusive-high test loads value where the original loads range->high, and the last mask is copied as `mov ecx, ebx`, not `mov cx, bx`; the rest is block order
-1012dec0  open  98% regalloc: c2 spills both pointers instead of the two type words
-10138a30  open  regalloc: forcing the index into bl still saves ebx before the early returns and merges the failed lookup exit
-1013d1c0  open  89% regalloc: the original keeps the token in edi and the zero result in a register, and shares one tail block; ours reloads the out pointers
-10166040  open  84% regalloc: the tuple, case node and switch tuple stay in other registers than the original's (node in edx, dst in ebx, the 0x514 tuple in ebx) and the byte test is ordered differently
-10197720  open  78% frame: align pad adds no word; speed on recovers sete but duplicates the epilogue, and an unsigned char result gives sete/movzx at size
-10138530  open  87% regalloc: the original keeps f in esi and e in ecx (entry pointer read once across the call), gives the memo fields and the three out-indexes other stack slots, and orders the profiled blocks differently; body complete
-10138a30  open  regalloc: forcing the index into bl still saves ebx before the early returns and merges the failed lookup exit
 1013b950  open  88% regalloc: prologue saves esi/edi late (shrink-wrapped), keep/nkept stack slots are swapped and the scan/relink loops allocate registers differently; register forcing is not available for this build 88%
-10197720  open  78% frame: align pad adds no word; speed on recovers sete but duplicates the epilogue, and an unsigned char result gives sete/movzx at size
-1019cf70  open  88% inline: the specialized comparison drops the mask argument and ends the flag check with sete.
 101a9960  open  100% regalloc: esi is saved in the prologue; the original saves it after the early-return test (c2 shrink-wraps; shrinkwrap:on refused with FUNC+0xc0 bits)
 101b3ef0  open  100% layout: with 0,3,4,6,7,1,2/5 forced the listing is the original's, but its cold return (`xor eax, eax; inc eax; ret` at 0x102c2f0e) is shared with SymIsEHCondVar (0x1018e970) and data/functions.csv lists it for that function only, so the check refuses the jump there
 101ed1e0  open  72% inline: less<tagMOD*> and the iterator compares are inlined in ours, called (ICF-folded names) in the original; _Leftish dead in the original clone 72%

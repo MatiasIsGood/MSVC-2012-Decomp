@@ -153,49 +153,6 @@ static __forceinline bool IsBranchOpcode(unsigned op)
     return op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af;
 }
 
-// @ 0x10044780 open 90% layout: the profile keeps the entry walk at the top of the loop and moves the TLS/opcode checks after the return (4 bytes of frame padding too); the byte loads stay out of the compares
-void __fastcall PtInlDoRemainderClosure(tagFUNC *func, tagBLOCKLIST *entries)
-{
-    tagBLOCKLIST *dups = 0;
-    func->graph->last->flags |= 2;
-    for (tagBLOCK *block = func->graph->last; block; block = block->prev) {
-        unsigned flags = block->flags;
-        if (flags & 2)
-            continue;
-        for (tagBLOCKLIST *e = entries; e; e = e->next) {
-            if (!FbvTestBit(block->field_a8, e->block->field_b8))
-                continue;
-            flags |= 2;
-            block->flags = flags;
-            if (tls_1073c == 0 && block->outgoing && (flags & 1)) {
-                tagBLOCKLIST *n = (tagBLOCKLIST *)getmem(8, sizeof(*n));
-                n->next = dups;
-                n->block = block;
-                dups = n;
-            }
-            Tuple *prev = block->last->prev;
-            if (tls_dd30 == 0 && !(func->field_e4 & 0x10000000)
-                && prev->kind == 0x11 && prev->field_3c == 0
-                && prev->opcode != 0x54d
-                && (prev->opcode <= 0x5bb || IsBranchOpcode(prev->opcode))) {
-                Tuple *src = prev->src;
-                if (src->kind == 4 && src->sym->field_35 == 0x47 && block->next)
-                    block->next->flags |= 2;
-            }
-            break;
-        }
-    }
-    if (dups) {
-        LgFreeReachInfoGraph(func->graph);
-        tagBLOCKLIST *p;
-        for (p = dups; p; p = p->next)
-            PtInlDupInlineeBlock(func, p->block);
-        for (p = dups; p; p = p->next)
-            PtInlFixDupBlockFlow(func, p->block);
-        FgNumberBlocksHelper(func->graph, func->symbol, 1);
-        LgFindReachableGraph(func->graph);
-    }
-}
 
 struct tagGRAPHNODE;
 struct tagGRAPHEDGE;

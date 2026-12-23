@@ -1,4 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10143120  open  83%
-10166040  open  86%
 10146a90  open  75% regalloc: the kind dispatch, float/size guards, TLS line update (tls_dcbc/tls_dcb0 from tls_dccc->firstLine), opcode switch and the widen sequence (Init, MakeTmpReg, SzoRetypeLeaf twice, MakeUnary 0x510, SymSetSyDef, Copy, ReplaceSrc) are all reconstructed; the original keeps the loop list in a saved-next local ([ebp-0x18], frame 0x1c vs our 0x14) and orders the kind tests as a jump chain around the shared return, which this spelling does not reproduce
+10166040  open  86%

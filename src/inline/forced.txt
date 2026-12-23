@@ -16,17 +16,17 @@ inline/blkends.cpp  ?MoveBlkends@@YIXPAVTuple@@0PAUtagFUNC@@@Z  100b8a10  0,1,2,
 inline/moveexpr.cpp  ?MoveExpr@@YIPAVTuple@@PAV1@H@Z  100b8d10  0,2,3,4,5,6,8,9,10,12,7,1,11; reg _src$1 edi
 inline/tree_kills.cpp  ?TreeKilledBetween@@YIHPAVTuple@@00@Z  100b9830  0,1,4,10,11,12,13,5,8,9,6,7,3,14,2
 inline/expensive.cpp  ?ExpressionIsTooExpensive@@YIHPAVTuple@@@Z  100b98b0  0,2,7,3,4,6,1,8,5~
-inline/propflags.cpp  ?PropagateFlags@@YIXPAUtagFUNC@@0@Z  100ba640  0,1,2,7,9,8,3,6/4,5
 inline/rewriteformals.cpp  ?RewriteFormals@@YIXPAVTuple@@@Z  100b99e0  0,1,17,18,2,3,5,7,8,11,12,13,16~,9,10,14,15,4/6; frame align pad
+inline/propflags.cpp  ?PropagateFlags@@YIXPAUtagFUNC@@0@Z  100ba640  0,1,2,7,9,8,3,6/4,5
 inline/inlinee.cpp  ?InlineInlinee@@YIHPAUtagFUNC@@0PAVTuple@@11HHPAPAUtagTUPLELIST@@@Z  100ba7b0  frame align on; speed off; conv ?MoveBlkends@@YIXPAVTuple@@0PAUtagFUNC@@@Z dead=2; conv ?CleanupInlinee@@YIPAUtagPROBEINFO@@PAUtagFUNC@@0PAUtagSYM@@PAVTuple@@1PAPAUtagTUPLELIST@@@Z dead=4; conv ?p2type@@YI?AVTupleType@@IKGG@Z dead=3,4; conv ?newname_mustalign@@YIPAUtagSYMBOL@@IJGW4tagMEMPOOL@@HKE@Z dead=2,3,5; conv ?MakeIntrinsic@Tuple@@SIPAV1@KVTupleType@@PAV1@1111GP6IX11@Z1@Z dead=0; counts entry=1000 fill @107=1 @108=9 L3#1=0/1 L5#1=9/91 L7#1=1/0 L13#1=1/0 L18#1=1/0 L23#1=9/1 L24#1=2/8 L29#1=1/0 L43#1=6/4 L44#1=1/9 L44#3=14/4 L46#1=1/9 L46#2=1/9 L46#3=1/9 L48#1=55/45 L57#1=1/9 L62#1=88/12 L67#1=1/0 L75#1=1/0 L80#1=1/0 L95#1=6/4 L97#1=75/25 L99#1=1/9 L99#2=1/9 L105#1=1/0 L109#1=1/0 L115#1=3/1 L115#2=1/0 L128#1=1/0 L138#1=9/1 L140#1=8/2 L147#1=1/0 L157#1=75/25 L166#1=1/4 L172#1=1/3 L174#1=1/0 L184#1=1/0 L186#1=1/0 L188#1=86/14; prio k0xfff last; reg _target$1 esi; reg _size$1 edi; reg _result$1#1 eax; reg k0x10#2 edx; corder _last$1 < _map$1 < _function$1 < _caller$1; lines docs/forced/100ba7b0.txt
 inline/killonly.cpp  ?KilledBetween@@YIHPAVTuple@@00@Z  100bb090  0,5,6,1,2,3,4,8,9,7
 inline/recursiveinstrkills.cpp  ?RecursiveInstrKills@@YIHPAVTuple@@0@Z  100bb0d0  0,1,15,21,22,23,24,25,16,17,19,20,9,10,11,26,27,18,2,3,4,14,5,12,13,6,7,8
 inline/candidate_entry.cpp  ?InlMightInlineEntry@@YIHPAUtagSYMBOL@@0@Z  100bb9f0  0,2,3,4,5,6,7,8,13,14,15,16,1/9,10,11,12; frame align pad
-inline/candidate.cpp  ?InlBadCandidate@@YIHPAUtagCALLGRAPHNODE@@PAVTuple@@HPAUtagFUNC@@@Z  10109450  0,1,2,3,4,9,10,5,6,7,8
-inline/extract.cpp  ?InlExtractFuncSize@@YIHPAUtagCALLGRAPHNODE@@@Z  1010af20  0,1,2,4,5,6/3
 inline/inlemitallwarnings.cpp  ?InlEmitAllWarnings@@YIXXZ  100fa420  0,7,1,5,6/2,3,4
-inline/inlinitltcgsetting.cpp  ?InlInitLtcgSetting@@YIX_K@Z  101369b0  0,1,2,4,5,6,8,9,10,12,13,14,15,21,22,23,3,11,7,16,17,18,19,20
+inline/candidate.cpp  ?InlBadCandidate@@YIHPAUtagCALLGRAPHNODE@@PAVTuple@@HPAUtagFUNC@@@Z  10109450  0,1,2,3,4,9,10,5,6,7,8
 inline/benefit.cpp  ?InlBenefit@@YIPAUtagINLSAVINGS@@PAUtagCALLGRAPHNODE@@PAVTuple@@PAUtagFUNC@@H@Z  10109c00  speed off; inline ?WpaWpaParamIsConst@@YIHIPAUtagSYMBOL@@PAE@Z#1 no; counts entry=1000 fill bi@53.0=0:0:0 L18#1=1/3 L19#1=9/1 L22#1=9/1 L24#1=97/3 L24#2=9/1 L26#1=999/1 L28#1=1/0 L31#1=95/5 L37#1=98/2 L41#1=83/17 L43#1=64/36 L45#1=1/99 L48#1=93/7 L49#1=6/4 L53#1=6/4 L56#1=85/15 L65#1=94/6 L69#1=7/3 L71#1=1/0 L85#1=3/7 L87#1=7/3 L87#2=1/99 L89#1=9/1; prio __tls_array$1 last; reg t911 bl; reg t912 ecx; cse L30#1 off; cse L36#2 off; cse L45#6 off; cse L45#9 off; cse L45#12 off; cse L45#15 off; cse L45#18 off; cse L24#2 off; order 36 3 < 1; lines docs/forced/10109c00.txt
+inline/extract.cpp  ?InlExtractFuncSize@@YIHPAUtagCALLGRAPHNODE@@@Z  1010af20  0,1,2,4,5,6/3
+inline/inlinitltcgsetting.cpp  ?InlInitLtcgSetting@@YIX_K@Z  101369b0  0,1,2,4,5,6,8,9,10,12,13,14,15,21,22,23,3,11,7,16,17,18,19,20
 inline/attribs.cpp  ?InlCheckInlineeAttribsPostCanon@@YIHPAUtagFUNC@@PAVTuple@@HH@Z  1017f980  0,6,7,1,2,5/3,4
 inline/failed_warning.cpp  ?WarnForFailedInline@@YIXPAUtagSYMBOL@@PAVTuple@@@Z  10196350  0,4,6,7,8,9,5/1,2,3; frame align pad; reg _sym$1 edi
 inline/warning_t177.cpp  ?InlAllocWarning@@YIPAUtagINL_WARNING@@XZ  10196440  0,1,3,2

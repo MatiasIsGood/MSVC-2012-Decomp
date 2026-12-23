@@ -1,3 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101a8f50  open  92%
-101e0540  open  regalloc: the original keeps the subtraction in edx:eax with separate jb/ja compares and spills masks to ebp+0x18/ebp-4; the build uses edi:ebx and merges the compares into jae. Otherwise the same operations.

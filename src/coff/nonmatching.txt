@@ -1,17 +1,10 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10098750  open  77% layout: the profiled build splits the second search into a cold piece and reloads TLS in each block; here the TLS base is hoisted and the two search copies merge
 10100610  layout  -
+10100a90  open  64%
 10116ce0  open  97% layout: the profiled build's switch tree tests 0x12 before the >0x12 branch and keeps the list test at the loop top; the blocks stand in another order
 101201f0  open  90% frame: the linked build pads the frame by 4 bytes (sub esp,0x14 against 0x10); the profile's block order and a register swap in the BTree descent differ too
-101219c0  open  96% layout: whole body; original splits at 0x80 under PGO and assumes power-of-two in the 0x20/0x40 cold path; the reversed ternary (align != 0x1000 ? 0xe00000 : 0xd00000) gives the sete / and 0x100000 / add 0xd00000 tail
 10122350  open  87% regalloc: the early return takes eax instead of ebx, so ebx is saved late and the epilogue is not shared; the switch cases are laid out before the shared alignment store, and the TLS byte is compared in memory where the original loads it into al
+1013d7e0  open  95% regalloc: original keeps prev, name and out in four stack slots; ours keeps prev in a register and schedules the AssemblyList load later
 1013de10  open  71% regalloc: TLS array and index sit in edi/ebx where the original has ebx/edi, the Basename load follows ModGetILMap instead of preceding it, and the aligned frame (and esp,-8 with a 4-byte padding slot) is not there
 10183390  open  88% frame: the 8-aligned frame is reproduced with #pragma optimize("y") and an align(8) local, but it is 4 bytes larger because the level stays in the parameter slot instead of ebx; registers rotate and the kind mask is test where the original has and
-10116ce0  open  68%
-101219c0  open  96% layout: whole body; original splits at 0x80 under PGO and assumes power-of-two in the 0x20/0x40 cold path; the reversed ternary (align != 0x1000 ? 0xe00000 : 0xd00000) gives the sete / and 0x100000 / add 0xd00000 tail
-1013d7e0  open  95% regalloc: original keeps prev, name and out in four stack slots; ours keeps prev in a register and schedules the AssemblyList load later
-1013de10  open  51% frame: our link gives no aligned frame/prologue (original: and esp,-8 + push ecx up front); with --force frame:align=on it is 215/220 bytes but the TLS loads and Basename/g_100163f4 immediates still differ
-101b63a0  open  90% regalloc: off lands in edi and tls_index in esi, the original has the opposite (c2force prio _off\ first fixes it, then only one instruction order differs)
-10100a90  open  64%
-101219c0  open  96% layout: whole body; original splits at 0x80 under PGO and assumes power-of-two in the 0x20/0x40 cold path; the reversed ternary (align != 0x1000 ? 0xe00000 : 0xd00000) gives the sete / and 0x100000 / add 0xd00000 tail
-10122350  open  59% inline: the 2012 source inlines the section-node creation (allocator through g_103e6fb4, Add, comdat jump table) that we still write as calls; profile block order 59%

@@ -158,36 +158,7 @@ extern "C" int __cdecl _FMdiv(s_realt *, s_realt *, s_realt *, int);
 // round argument on the stack for the caller to clean.
 extern "C" int __fastcall _FMneg(s_realt *, s_realt *, int);
 
-// @ 0x100f36e0 open 76% frame: the original frame has 4 bytes of alignment padding (0x14 against 0x10); its FMneg call also takes two arguments in registers and pops the third
-void __fastcall MscFltInit()
-{
-    s_realt t;
-    t.value = 2147483648.0;
-    t.precision = 4;
-    _FMadd(&t, &t, &t, FPMOperationIsAllowed((FPMOperation)0x21));
-    _FMmul(&t, &t, &Fltwopow64, FPMOperationIsAllowed((FPMOperation)0x21));
-    t.value = 2147483648.0;
-    t.precision = 4;
-    _FMmul(&t, &t, &t, FPMOperationIsAllowed((FPMOperation)0x21));
-    _FMadd(&t, &t, &Flmaxsignint64, FPMOperationIsAllowed((FPMOperation)0x21));
-    t.value = 1.0;
-    t.precision = 4;
-    _FMsub(&Flmaxsignint64, &t, &Flmaxsignint64, FPMOperationIsAllowed((FPMOperation)0x21));
-    Flzero.value = 0;
-    Flzero.precision = 4;
-    Flone.value = 1;
-    Flone.precision = 4;
-    Flnegone.value = -1;
-    Flnegone.precision = 4;
-    Fltwo.value = 2;
-    Fltwo.precision = 4;
-    Flthree.value = 3;
-    Flthree.precision = 4;
-    _FMdiv(&Flnegone, &Fltwo, &Flnegzeropointfive, FPMOperationIsAllowed((FPMOperation)0x21));
-    _FMneg(&Flzero, &Flnegzero, FPMOperationIsAllowed((FPMOperation)0x21));
-    *(unsigned long long *)&Flqnan = 0x7ff8000000000000;
-    Flqnan.precision = 8;
-}
+void __fastcall MscFltInit();
 
 // The case list SmdByteSwitch walks: each node holds the 64-bit span of its case values.
 struct casenode_st {
@@ -200,60 +171,5 @@ struct casenode_st {
 unsigned long __fastcall MapOpcode(unsigned long op);
 Tuple *__fastcall SzoRetypeLeaf(Tuple *t, TupleType type, int zero);
 
-// @ 0x10166040 open 84% regalloc: the tuple, case node and switch tuple stay in other registers than the original's (node in edx, dst in ebx, the 0x514 tuple in ebx) and the byte test is ordered differently
-void __fastcall SmdByteSwitch(casenode_st *node, Tuple *t, int size)
-{
-    if (t->opcode != 0x510)
-        return;
-    Tuple *dst = t->dst;
-    unsigned bit = 1 << dst->kind;
-    if (!(bit & 6))
-        return;
-    tagSYM *dstSym = dst->sym;
-    if (dstSym->kind != 3)
-        return;
-    Tuple *src = t->src;
-    if (src->kind != 1)
-        return;
-    if (src->field_28 == 0)
-        return;
-    tagSYM *srcSym = src->sym;
-    if (srcSym->kind != 3)
-        return;
-    if (srcSym->field_18 == 0)
-        return;
-    Tuple *u = t->prev;
-    if (u != srcSym->field_18)
-        return;
-    if (u->opcode != 0x514)
-        return;
-    if ((u->src->type.bits & 0xfff) != bit)
-        return;
-    int isSigned = (u->src->type.bits & 0x1f000) == 0x1000;
-    int bad = 0;
-    while (size--) {
-        if (bad)
-            return;
-        __int64 lo = node->lo, hi = node->hi;
-        while (lo <= hi) {
-            int byte = isSigned ? (signed char)(int)lo : (unsigned char)(int)lo;
-            if (lo != (__int64)byte) {
-                bad = 1;
-                break;
-            }
-            ++lo;
-        }
-        node = node->next;
-    }
-    if (bad)
-        return;
-    u->opcode = MapOpcode(0x510);
-    u->type = u->src->type;
-    SzoRetypeLeaf(u->dst, u->src->type, 0);
-    SzoRetypeLeaf(t->dst, u->src->type, 0);
-    SzoRetypeLeaf(t->src, u->src->type, 0);
-    t->type = u->src->type;
-}
-
-
+void __fastcall SmdByteSwitch(casenode_st *node, Tuple *t, int size);
 

@@ -4,10 +4,6 @@ typeSysInterface/types.cpp  ?EnclosingAggregateTypeOfFunction@TypeSystem@@YIPAUt
 typeSysInterface/types.cpp  ?GetTypeName@TypeSystem@@YIPADPAUtagRICHTYPE@@@Z  10133250  ltcg /Ob1
 typeSysInterface/types.cpp  ?DoTypeOptimizations@TypeSystem@@YIHXZ  101354c0  ltcg /Ob1
 typeSysInterface/types.cpp  ?IsAggregateType@TypeSystem@@YIHPAUtagRICHTYPE@@@Z  1018e510  ltcg /Ob1
-typeSysInterface/types.cpp  ?EnclosingAggregateTypeOfFunction@TypeSystem@@YIPAUtagRICHTYPE@@PAU2@@Z  100fcdd0
-typeSysInterface/types.cpp  ?GetTypeName@TypeSystem@@YIPADPAUtagRICHTYPE@@@Z  10133250
-typeSysInterface/types.cpp  ?DoTypeOptimizations@TypeSystem@@YIHXZ  101354c0
-typeSysInterface/types.cpp  ?IsAggregateType@TypeSystem@@YIHPAUtagRICHTYPE@@@Z  1018e510
 typeSysInterface/subq_1018e630.cpp  ??$Allocate@$07V?$vector@IV?$UTCPoolAllocator@$07I@@@std@@I@@YIPAV?$vector@IV?$UTCPoolAllocator@$07I@@@std@@$$QAI@Z  1018e630  /EHs-c-
 typeSysInterface/library_vector_members.cpp  ??0?$vector@IV?$UTCPoolAllocator@$07I@@@std@@QAE@I@Z  1018e660
 typeSysInterface/subq_1018e6e0.cpp  ?_Reserve@?$vector@IV?$UTCPoolAllocator@$07I@@@std@@IAEXI@Z  1018e6e0

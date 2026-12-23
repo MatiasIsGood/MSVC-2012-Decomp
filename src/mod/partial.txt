@@ -1,2 +1,0 @@
-# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
-100fb1f0  -  38% partial: the Ltcg guard, the exclusive lock acquire/release around the file map list, the ModRepointILPtrs/ltcgFileId path and the obj->state/base/size mapping are sketched; the file-list relink (FileMapList/FileMapListEnd), UnmapViewOfFile/roundUp path and the 8-slot state loop are not

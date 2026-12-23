@@ -1,2 +1,0 @@
-# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
-100c0280  -  10% partial: only the tuple scan (kind 0x19, opcodes 0x53d/0x58d, flags bit 0) and the call to GdfInsertAssertion are written; the SymTuple/OpTuple construction with HshEnterAssertion, the TLS pools at 0x7ac/0x7fc and the interface-check arms are not reconstructed

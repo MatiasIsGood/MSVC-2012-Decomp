@@ -1,2 +1,0 @@
-# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
-1016d6d0  -  16% partial: only the head is reconstructed (StackHasOnlyArgumentArea guard, the tuple walk with the kind-0xe stop and FindSrcRegInterf against tls_113f4 + 0x1f4, FindNextOpcode 0x29e + Remove); the rest of the 669-byte body (the two stack-frame comparisons and the cold blocks) is not

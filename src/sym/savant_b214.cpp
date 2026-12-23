@@ -105,76 +105,7 @@ void __fastcall RdrInsertPrelist(tagTUPSTACK *stack);
 void __fastcall RdrAppendPostList(tagTUPSTACK *stack);
 __declspec(noreturn) void __fastcall assert(const unsigned short *expr, int line);
 
-// reader.obj: the short-circuit of a boolean operator whose left operand is already a branch.
-// @ 0x1008bca0 open 79% regalloc: the tuple stack stays in a register where the original reloads it, and the early branch-already-made path is ordered differently; layout: the profile moved it
-void __fastcall RdrShortCircuit(tagTUPSTACK **stack, Tuple *t, tagNODE *node)
-{
-    tagTUPSTACK *s = *stack;
-    if (s->field_c & 1) {
-        if ((s->field_c & 2) ? node->opcode != 0x1c : node->opcode != 0x1b) {
-            if (s->prelist)
-                RdrInsertPrelist(s);
-            return;
-        }
-        Tuple *branch = s->top;
-        Tuple *target;
-        if (branch->kind == 0x11) {
-            target = t;
-            if (!target)
-                target = Tuple::MakeLabel(funcnewlabel(tls_dcd0));
-        } else {
-            Tuple *prev = branch;
-            while ((prev = prev->prev)->kind == KIND_LABEL)
-                ;
-            Tuple *next = prev->next;
-            prev->next = 0;
-            next->prev = 0;
-            if (t) {
-                Tuple::InsertListAfter(t, next, 0);
-                target = t;
-            } else {
-                target = next;
-            }
-        }
-        if (branch->opcode != 0x546 || (*stack)->postlist)
-            assert((const unsigned short *)L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\reader.c", 0x273d);
-        Tuple::InvertCBranch(branch);
-        Tuple::ReplaceBranchTarget(branch, target, 0);
-        Tuple::InsertListAfter(branch, (*stack)->field_10, 0);
-        (*stack)->top = Tuple::GetListTail((*stack)->field_10);
-        (*stack)->field_10 = target;
-        (*stack)->field_c ^= 2;
-        if ((*stack)->prelist)
-            RdrInsertPrelist(*stack);
-        return;
-    }
-
-    unsigned char cond = RdrGetCondCode(stack);
-    Tuple *dst = RdrTopStackDst(*stack, 1, g_103ea4cc);
-    if (!t)
-        t = Tuple::MakeLabel(funcnewlabel(tls_dcd0));
-    (*stack)->field_10 = t;
-    if ((*stack)->prelist)
-        RdrInsertPrelist(*stack);
-    if ((*stack)->postlist)
-        RdrAppendPostList(*stack);
-    if (node->opcode == 0x1b) {
-        cond = TupCCInverse[cond];
-        (*stack)->field_c |= 2;
-    } else {
-        (*stack)->field_c &= ~2;
-    }
-    dst->operandFlags &= 0xfffc3fff;
-    Tuple *branch = Tuple::MakeBranch(0x546, cond, (*stack)->field_10, dst,
-                                      (Tuple *)dst->sym->definition, Tuple::InsertListAfter,
-                                      (*stack)->top);
-    (*stack)->top = branch;
-    (*stack)->field_c |= 1;
-    branch->condition ^= (branch->condition ^ ((dst->operandFlags & 1) << 5)) & 0x20;
-    dst->operandFlags &= ~1;
-    if (node->opcode == 0x1b)
-        branch->condition ^= (branch->condition ^ (((~branch->condition >> 5) & 1) << 5)) & 0x20;
-}
+void __fastcall RdrShortCircuit(tagTUPSTACK **stack, Tuple *t, tagNODE *node);
 
 // ---- MscAllocateSegments - misc.obj ----
 // The segments waiting for their symbols to be placed, and the flags the allocator reads.

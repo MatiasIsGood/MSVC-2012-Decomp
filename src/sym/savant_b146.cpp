@@ -314,37 +314,5 @@ template <int N, class T, class U> T *__fastcall Allocate(U *&p);
 extern "C" tagSYMBOL *__fastcall DbgGetDebugSSectionForSymbol(tagSYMBOL *, int);
 extern TupleType g_103fa154;
 
-// @ 0x1011d910 open 63% frame: the frame is 0x1bf4 against 0x1bfc, and the debug-info classes are approximations whose sizes come from the original's stack offsets (0x538 for DebugSSymbols, 0x1178 for DebugSLines)
-extern "C" void __fastcall DbgGenerateDebugInfoForFunc(tagFUNC *func)
-{
-    using namespace DebugInfoClasses;
-    CPPCollectionClasses::PooledMemoryAllocator<0>::GetFreeListInstance(MEMPOOL_0)->field_0 = 0;
-    CPPCollectionClasses::PooledMemoryAllocator<0>::GetFreeListInstance(MEMPOOL_0)->field_4 = 0;
-    tagSYMBOL *symbol = func->symbol;
-    if (!(symbol->module->charflags & 0x1000))
-        return;
-    tagSYMBOL *section = DbgGetDebugSSectionForSymbol(symbol, 0);
-    V7DebugSSectionWriter *writer = Allocate<0, V7DebugSSectionWriter, tagSYMBOL>(section);
-    unsigned size;
-    if (TLS->field_dcf4 == 0 || OptCodeDebugOn.value == 0 ||
-        (!FWvmSafe.value && TLS->field_ec70 == 0 && TLS->field_123f4 == 0 && OptCodeDebugOff.value == 0)) {
-        DebugSSymbols symbols;
-        symbols.db_entry(func, true);
-        size = writer->AddSubsection(*(DebugSSubsection *)((char *)&symbols + 4));
-    } else {
-        DebugSOptimizedCodeSymbols symbols;
-        symbols.db_entry(func);
-        size = writer->AddSubsection(*(DebugSSubsection *)((char *)&symbols + 4));
-    }
-    if (size) {
-        if (symbol->field_7c)
-            symbol->field_7c += size;
-    } else {
-        symbol->field_7c = 0;
-    }
-    DebugSLines lines;
-    lines.db_lines(*writer, func, (unsigned long)&lines);
-    unsigned n = writer->AppendWriterToDebugList(func);
-    if (symbol->field_7c)
-        symbol->field_7c += n;
-}
+extern "C" void __fastcall DbgGenerateDebugInfoForFunc(tagFUNC *func);
+

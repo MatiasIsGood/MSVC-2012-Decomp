@@ -57,45 +57,7 @@ static __forceinline Tls850 *&State_850()
     return *(Tls850 **)(state + 0x848);
 }
 
-// @ 0x10163160 open 80% regalloc: the original reserves three slots and spills the masked lows there; this build keeps them in registers and hoists 0x5000/0x1f000
-TupleType __fastcall type_aryth(TupleType a, TupleType b)
-{
-    if (a.BaseType() == 3 || a.BaseType() == 4) {
-        if (b.BaseType() != 3 && b.BaseType() != 4)
-            return a;
-        unsigned short alow = (unsigned short)(a.bits & 0xfff);
-        unsigned short blow = (unsigned short)(b.bits & 0xfff);
-        b.Init(TBT_1, alow > blow ? alow : blow, (TyFEAlign)blow);
-        return b;
-    }
-    if (b.BaseType() == 3 || b.BaseType() == 4)
-        return b;
-    if (!FPMOperationIsAllowed(FPM_ADD) && !FPMOperationIsAllowed(FPM_MUL)
-        && (a.bits & 0x1f000) == 0x5000 && (b.bits & 0x1f000) == 0x5000)
-        return g_103ea4d8;
-    if (TupleType::EquivType(a, b))
-        return a;
-    unsigned base = a.BaseType();
-    unsigned other = b.bits & 0x1f000;
-    if (base == 5) {
-        if (other != 0x5000)
-            return a;
-        return (a.bits & 0xfff) >= (b.bits & 0xfff) ? a : b;
-    }
-    if (other == 0x5000)
-        return b;
-    unsigned short alow = (unsigned short)(a.bits & 0xfff);
-    unsigned short blow = (unsigned short)(b.bits & 0xfff);
-    if (alow > blow)
-        return a;
-    if (alow < blow)
-        return b;
-    if (base == 2)
-        return a;
-    if ((State_850()->field_388 & 4) && alow == blow && base != 6 && base != 7)
-        return a;
-    return b;
-}
+TupleType __fastcall type_aryth(TupleType a, TupleType b);
 
 // ---- rgn.obj ----
 

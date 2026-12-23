@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-1008b100  open  80% regalloc: retype loop and the 64-bit sub/dataaddr rewrite only approximate; code duplicated (577 vs 509 hot bytes)
 1008b4c0  open  other: the original keeps the sorted-node list in esi and the result in ebx with profile-driven block order; the build differs in frame and register allocation.
 100cd090  open  layout: the original moves an 80-byte cold block away and keeps the tuple in edi; the build differs in register allocation and frame.
 100d2990  open  85% regalloc: whole body reconstructed from the 2005 source (same function) and the 2012 listing; every block is present but the profiled original orders them differently, keeps a smaller 0x34 frame and inlines the bit-vector sets at different sites, so the instruction multisets differ by ~15%
@@ -8,35 +7,21 @@
 1010e380  open  85% schedule: TLS loads are reversed and the two list insertions and sparse scans use different registers
 1010ffa0  open  regalloc: the original computes the key in edx, the node in ecx and the mask words in esi/eax; the build keeps the symbol in edi and rotates the loop.
 10111530  open  regalloc: the original keeps the kind mask in edx, the sym in edx and the sparse-bit-vector node in ecx, with no ebx save; this build needs a seventh live value and spills tls_index into ebx
-10157220  open  65% regalloc: the two list branches are reconstructed from the 2005 source, so register roles and many helper call shapes differ; the frame is 0x24 here vs 0x2c, and block order follows the profile
 10157900  open  79% other: rebuilt from the 2005 source (globlopt.c) and the 17.00 listing; TLS offsets, spills and the profile block placement still differ (the original has the return blocks inline)
 10157b50  open  layout: the original moves the type-tag fixup and the existing-count scan into a cold piece; the build keeps them in line with a different loop rotation
 10157cc0  open  91% conv: the original's only caller (LoptBlockMoveInit) passes the count as 8 bytes on the stack and the
 10157e20  open  schedule: the original loads fs:[0x2c] before __tls_index and keeps the thread base in ecx; the build reverses the loads, keeps it in ebx and picks different callee-saved registers.
 10158100  open  61% frame: the original reserves a 0x10-byte frame and saves ebx/esi/edi; this build needs no frame and drops most of the reconstruction
+10159870  open  94% regalloc: instruction set matches; left are register/slot homes and the profile-moved block order (negation block, shared return-0 tail)
 10159ab0  open  regalloc: the build keeps the two operands in edi/esi with a different spill set; the original rereads the combine data and the candidate through its frame slots
 10159c60  open  99% regalloc: the original reads the operand into eax and uses eax again for the kind mask; this
 10159d70  open  93% regalloc: with frame align pad only the two flags differ: the original keeps them in dl and al and pushes the whole registers, this build spills one and widens the other; the scratch loop is also in another place
 1015a9c0  open  layout: the original moves the rare FindUse/region-constant path into a cold piece; the build keeps it in line with a different loop rotation
 1015b9e0  open  regalloc: the build keeps the candidate in esi and the increment in ebx with a different spill order; the original reloads the loop and function pointers from the frame between calls
-10158230  open  regalloc: the original moves the first argument into edi and keeps the two bit-vector heads in esi/ebx; this build starts with mov esi,ecx
-10159870  open  94% regalloc: instruction set matches; left are register/slot homes and the profile-moved block order (negation block, shared return-0 tail)
-10159ab0  open  regalloc: the build keeps the two operands in edi/esi with a different spill set; the original rereads the combine data and the candidate through its frame slots
-10159c60  open  99% regalloc: the original reads the operand into eax and uses eax again for the kind mask; this
-10159d70  open  91% schedule: the original computes the two condition flags with sete and pushes them in the opposite order, and moves the candidate search into a cold block.
-10159e10  open  83% other: function grew two flag parameters since 2005; flag-dependent branches and the rehash loop approximated, MakeHshSym declared as a free function
-1015a9c0  open  layout: the original moves the rare FindUse/region-constant path into a cold piece; the build keeps it in line with a different loop rotation
-1015ab80  open  91% regalloc: the loop over the definitions and the loop body keep other values in registers and frame 0x3c for 0x38; FindSrcSym result is spilled because edx is not known to survive the call; cold blocks are not moved
-1015b100  open  68% inline: the original inlines LoptBoundOk and the Ov* overflow checks (GoptIntCmpEval x2, __allrem cold) and spills bound/loop/cmp/ivs to [ebp-0x18..-0x28] (frame 0x28 vs 0x1c); the stack cc maps are kept as byte stores here
-1015b9e0  open  regalloc: the build keeps the candidate in esi and the increment in ebx with a different spill order; the original reloads the loop and function pointers from the frame between calls
-1015c0a0  open  regalloc: the original keeps the loop's symbol set in ecx and the bit position in a stack local; this build keeps the block in esi and hoists the null test and bit-vector walk into different registers
-1015c110  open  77% regalloc: the TLS state base is held in ebx instead of a stack slot and the loop cursor/member registers differ; the equivalence-class logic matches
 1015d8c0  open  layout: the original has a cold DPLoopHasBarriers branch and a jmp into the middle of the cleaned-up path; the build orders the 27 phase calls differently
 1015e210  open  layout: the original has a late test on the base type of the bound and moves the region-constant path into a cold block; the build folds both into the main line
 1015edb0  open  82% schedule: the build hoists the GoptOptimizeBlock call and merges the two inner overload tests; the original keeps a redundant loop-boundary comparison on each path
 1015eef0  open  regalloc: the build keeps the current block in esi and the last block in eax with a different spill set; the original tests the 0xde60 flag again after the nested-init path
-1015f0b0  open  regalloc: the original routes the result through al and a stack temp, keeps the key in ecx and tests it at the top of the loop; the build uses bl/eax and rotates the loop.
-10160c60  open  83% other: rebuilt from the 2005 source (globlopt.c) and the 17.00 listing; the pointer-class block sits in the cold area in the original (profile), the TLS base offset and register allocation still differ
 10160e20  open  75% layout: the original moves the seven SbvTestBit/SbvSetBit cases into a cold piece; the build keeps them in line with a different loop rotation
 10161000  open  94% layout: the profile order (the canonical-IV checks in line, the live-in test and the cold blocks out of line); also a frame of 0x54 for 0x4c, registers, two LoptAddScratch tails that ours merges, and the arguments ltcg drops (Remove's second, LoptGetCanonIV's loop)
 1017cd40  open  93% layout: the 2005 source of this function is in the 2005 tree; the 2012 rewrite is reproduced (block walk, do-while over t->src, inlined LoptCanonInductionVariableRef with SbvTestBit inline, MakeHshUnary 0x514, GoptRehashLexicalHelper) but the profiled original duplicates the loop body with two register/slot states and splits rare blocks to the cold area, so its blocks do not line up with one loop body

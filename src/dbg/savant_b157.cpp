@@ -169,39 +169,7 @@ initil *__fastcall find_initil(unsigned long, tagMOD *);
 void __fastcall free_init(initil *);
 void __fastcall CoffWriteSegmentInit(tagSYMBOL *, long, char *);
 
-// @ 0x100fbdf0 open 76% frame: 8-byte frame where the original has 12, ebx is saved late (shrink-wrapped), and the loop test loads the field instead of comparing it in memory
-void __fastcall ProcessSegmentInits()
-{
-    initil *init;
-    while (tls_850->field_28) {
-        initil *next = tls_850->field_28->subrecord;
-        tagSYMBOL *sym = symlook(tls_850->field_28->value, tls_850);
-        for (initil *i = tls_850->field_28->next; i; i = i->next) {
-            tagSYMBOL *found = symlook(i->symbolKey, tls_850);
-            if (found)
-                init = found->initializer;
-            else
-                init = find_initil(i->symbolKey, tls_850);
-            if (Obj_name.value) {
-                SegmentInitData *data = (SegmentInitData *)init->next;
-                CoffWriteSegmentInit(sym, data->length, data->data);
-            }
-        }
-        free_init(tls_850->field_28);
-        tagSYMBOL *s = symlook(init->value, tls_850);
-        init->field_14 = (unsigned)s;
-        init->field_18 |= 1;
-        tls_850->field_28 = next;
-    }
-    initil *p = tls_850->initlist;
-    while (p) {
-        initil *next = p->next;
-        free_init(p);
-        p = next;
-    }
-    tls_850->initlist = 0;
-    tls_850->field_14 = 0;
-}
+void __fastcall ProcessSegmentInits();
 
 // ---------------------------------------------------------------------------
 // RdrSetUnionAccess (reader.obj)

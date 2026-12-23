@@ -1,3 +1,0 @@
-# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
-10144250  -  40% partial: only the leaf-kind tests (1 << kind & 6, the t->field_24 definition walk with range overlap, the tls_123f4/tls_dcdc/tls_850->field_398 gate, the kind switch with the field_3b storage-class tests and tls_11698/tls_dd08 checks) are approximated; the original's 658 bytes have more range/alias tests and cold blocks at 0x102b91f5/0x102b9219/0x102b922a/0x102b923f
-101ad8f0  -  32% partial: only the entry skeleton is reconstructed (the EquivType loop with ReplaceDst,

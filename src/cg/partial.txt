@@ -1,2 +1,0 @@
-# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
-10115bb0  -  44% partial: only the head is reconstructed (CGnodes walk, TLS 0x850/0x854 setup, the per-node symlook/0x8000/storage-4 filter, CgAddCallEdgeInteral with a MscListNew callsite, depth words at 0xf4/0xf6, then OptRef/PogoMasterFlag/Ltcg tails); the pool allocator inline and the cold blocks are not

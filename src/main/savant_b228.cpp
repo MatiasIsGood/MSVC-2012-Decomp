@@ -371,39 +371,6 @@ public:
     unsigned long AddSubsection(DebugSSubsection &sub);
 };
 
-// @ 0x10119d60 open 72% frame: the original aligns the frame (and esp,-8; 0x24) and keeps this in esi / &bytes in edi, here the other way round; the merge block is out of line there
-unsigned long V7DebugSSectionWriter::AddSubsection(DebugSSubsection &sub)
-{
-    SymbolBuffer<4096> &buf = bytes;
-    unsigned long start = buf.Count();
-    if (!sub.bytes.Count())
-        return 0;
-    unsigned kind = lastSubsection == ~0u ? 0xf0 : *(unsigned *)((char *)buf.data + lastSubsection);
-    if (kind == (unsigned)sub.kind && sub.kind != 0xf0 && sub.kind != 0xf2 && sub.kind != 0xf6) {
-        LastSubsectionLength() += sub.bytes.Count();
-        buf.Append((const unsigned char *)sub.bytes.data, sub.bytes.Count());
-    } else {
-        if ((lastSubsection == ~0u ? 0xf0 : *(unsigned *)((char *)buf.data + lastSubsection)) != 0xf0)
-            PadLastSubsection();
-        lastSubsection = buf.Count();
-        start = buf.Count() + 8;
-        if (start & 3)
-            assert(g_100278d8, 0x119);
-        buf.AppendDWord(sub.kind);
-        buf.AppendDWord(sub.bytes.Count());
-        buf.Append((const unsigned char *)sub.bytes.data, sub.bytes.Count());
-    }
-    Relocation *rel = (Relocation *)sub.relocations.data;
-    for (unsigned n = sub.relocations.Count(); n != 0; --n, ++rel) {
-        Relocation rec;
-        rec.kind = rel->kind;
-        rec.offset = rel->offset + start;
-        rec.symbol = rel->symbol;
-        rec.target = rel->target;
-        relocations.Append(&rec, sizeof(rec), 0);
-        ++relocationCount;
-    }
-    return start;
-}
+
 }
 

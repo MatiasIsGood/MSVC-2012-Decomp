@@ -130,27 +130,6 @@ extern "C" void __fastcall DbgEmitStringTable(DebugState *state)
 
 extern __declspec(thread) int tls_123f4;
 
-// @ 0x1011a110 open 89% frame: the link pads 4 bytes (push ecx); the tls_123f4 branch is a profile-cold block
-void DebugSLines::InitLineNumbersForCon(tagSYMBOL *symbol, int a, int b, unsigned long c)
-{
-    bytes.Reset();
-    relocations.Reset();
-    field_530 = 0;
-    field_534 = 0;
-    field_538 = b;
-    GenerateReloc(0, symbol, 0);
-    if (!tls_123f4) {
-        bytes.AppendWord(0);
-        bytes.AppendWord(0);
-    } else {
-        bytes.AppendDWord(0xc);
-    }
-    bytes.AppendWord(0);
-    bytes.AppendWord(0);
-    bytes.AppendWord((unsigned short)b);
-    bytes.AppendWord(*(unsigned short *)((char *)&b + 2));
-    ResetFileBlock(0);
-}
 
 }
 

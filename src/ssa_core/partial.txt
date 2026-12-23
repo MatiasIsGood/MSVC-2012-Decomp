@@ -1,2 +1,0 @@
-# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
-10084cf0  -  45% partial: the recursive dominator walk (tls_114ec store, dominator-set alloc from the tls_620 free list, candidate intersection with BIT_masks/g_100013b4, child recursion with tls_114d0/tls_114d4) is approximated; the original's pool allocator (GetPool/memset, tls_1c0..tls_1d0) and the cold path (0x102b952a) are not reproduced

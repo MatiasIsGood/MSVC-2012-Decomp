@@ -91,60 +91,7 @@ extern TupleType g_103e8174;
 int MapOpcode(unsigned op);
 tagSYMBOL *funcnewlabel(tagFUNC *func);
 
-// @ 0x1016c410 open 89% regalloc: the constant pool is rematerialized in ebx where the original keeps it an immediate, and the opcode map reloads sym->definition; the frame is one slot smaller
-Tuple *__fastcall MscStringCopy(tagFUNC *a, Tuple *f, int bArg)
-{
-    // The public name types the third parameter as an int, but the body walks it as a tuple.
-    Tuple *b = (Tuple *)bArg;
-    TupleType type;
-    Tuple *x, *tmp, *label, *oldDst;
-    int pool;
-
-    if (b) {
-        type = g_103e8174;
-        pool = 2;
-    } else {
-        type = g_103e8178;
-        pool = 1;
-        b = f->src;
-    }
-    x = b->next;
-    x->sym->definition->opcode = MapOpcode(0x510);
-    Tuple::ChangeSDSUtoSDMU(x->sym->definition);
-    b->sym->definition->opcode = MapOpcode(0x510);
-    Tuple::ChangeSDSUtoSDMU(b->sym->definition);
-
-    Tuple *u = Tuple::MakeUnaryNoDst(0x510, type, b, Tuple::InsertBefore, f);
-    oldDst = f->dst;
-    u->dst = oldDst;
-    f->dst = 0;
-    tmp = Tuple::MakeTmpVar(type);
-    label = Tuple::MakeLabel(funcnewlabel(a));
-    Tuple::InsertBefore(f, label);
-
-    Tuple *ind = Tuple::MakeIndir(0x4fe, type, 0, 0, x, 0, 0, 0xff, Tuple::InsertBefore, f);
-    Tuple::MakeUnary(0x510, type, tmp, ind);
-    ind = Tuple::MakeIndir(0x4fe, type, 0, 0, b, 0, 0, 0xff, Tuple::InsertBefore, f);
-    Tuple::MakeUnary(0x510, type, ind);
-
-    Tuple *k = Tuple::MakeIntConst(x->type, pool);
-    Tuple *m = Tuple::MakeTmpBinary(0x52c, x->type, x, k);
-    Tuple::MakeUnary(0x510, x->type, x, m->dst, Tuple::InsertBefore, f);
-
-    k = Tuple::MakeIntConst(b->type, pool);
-    m = Tuple::MakeTmpBinary(0x52c, b->type, b, k);
-    Tuple::MakeUnary(0x510, b->type, b, m->dst, Tuple::InsertBefore, f);
-
-    Tuple *zero = Tuple::MakeIntConst(type, 0);
-    Tuple *cmp = Tuple::MakeTmpCompare(0x53d, type, tmp, zero, Tuple::InsertBefore, f);
-    Tuple::MakeBranch(0x546, 2, label, cmp->dst, cmp, Tuple::InsertBefore, f);
-
-    Tuple *copy = Tuple::Copy(oldDst, 0);
-    Tuple::InsertBefore(f, copy);
-    Tuple::Unlink(f);
-    Tuple::Free(f);
-    return copy;
-}
+Tuple *__fastcall MscStringCopy(tagFUNC *a, Tuple *f, int bArg);
 
 // ---- ptinl.obj: PtInlIterateParamSets ----
 

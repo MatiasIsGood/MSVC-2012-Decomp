@@ -1,6 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10212e70  open  other: the edge-to-segment merge with size-distance checks and LayoutCombineSegment does not match yet
 10212e70  open  90% regalloc: the two nodes of the edge get stack slots in the original and stay in registers here; the block structure is the original's
-10212f40  open  other: the two LayoutAddEdge loops over invocation counts do not match yet
 10213160  open  other: the instrumentation-count and symbol walk does not match yet
 102132a0  open  other: qsort and segment linking do not match yet

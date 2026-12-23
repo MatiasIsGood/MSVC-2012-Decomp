@@ -175,50 +175,6 @@ void __fastcall dop2_CodegenUpdate(tagFUNC *func)
     tls_dcbc = 0;
 }
 
-// The kinds are a bit set indexed by the kind number: 1 and 2 are register operands,
-// 13 is a memory operand.
-// @ 0x100974a0 open 82% regalloc: the kind mask is shared instead of recomputed from a spill, the callee-saved pushes are shrink-wrapped, and Remove's dead second argument is materialized (conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1)
-void __fastcall MscConvertVolatileOps(tagFUNC *func)
-{
-    Tuple *last = func->graph->last->last;
-    Tuple *t = func->graph->first->first->next;
-    while (t != last) {
-        Tuple *next = t->next;
-        if (t->flags & TUPLE_IS_INSTR) {
-            int oldOpcode = t->opcode;
-            switch (oldOpcode) {
-            case 0x511:
-            case 0x527: {
-                t->opcode = MapOpcode(0x510 + (((1 << t->kind) & 0x2000) ? 0x15 : 0));
-                int op = t->opcode;
-                if (((1 << t->dst->kind) & 6) && t->dst->sym->def) {
-                    Tuple *where;
-                    Tuple *use = Tuple::FindUse(t, &where);
-                    if (use->opcode == t->opcode || use->opcode == 0x50d + (((1 << t->kind) & 0x2000) ? 0x17 : 0) ||
-                        use->opcode == 0x528 || use->opcode == oldOpcode) {
-                        if (where == use->src &&
-                            where->type.IsCompatibleWith(t->src->type) &&
-                            MscMovableInRange(t->next, use->prev, t)) {
-                            Tuple::ReplaceSrcMemOpt(use, where, t->src);
-                            Tuple::Remove(t, 0);
-                        }
-                    }
-                } else if (((1 << t->src->kind) & 6) && t->src->sym->def) {
-                    Tuple *def = t->src->sym->def;
-                    if (def->opcode == op || oldOpcode == op) {
-                        if (t->src->type.IsCompatibleWith(def->dst->type) &&
-                            MscMovableInRange(t->prev, def->next, t)) {
-                            Tuple::ReplaceDstMemOpt(def, def->dst, t->dst);
-                            Tuple::Remove(t, 0);
-                        }
-                    }
-                }
-            }
-            }
-        }
-        t = next;
-    }
-}
 
 // The synchronous EH cleanup: takes a tuple out of the cleanup list and unlinks its list entry.
 // @ 0x10098b90 open 89% regalloc: prev is zeroed with mov instead of and, t is kept in esi instead of a stack slot, and the loop is rotated

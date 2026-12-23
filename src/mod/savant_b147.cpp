@@ -59,49 +59,6 @@ void __cdecl warning(unsigned location, int code, ...);
 extern "C" __declspec(dllimport) int __cdecl memcpy_s(void *dest, unsigned destSize, const void *src,
                                                       unsigned srcSize);
 
-// @ 0x101b13d0 open 83% layout: the profile's block order is not reproduced (the list loop is rotated and the 0x40 path is inline, not cold), and the cold block picks other registers
-void __fastcall ModOpenPch(unsigned short *name, char *signature)
-{
-    tagPCHFILELIST *pch;
-    for (pch = PchList.ptr; pch; pch = pch->next) {
-        if (!ModPchMatches(name, signature, pch))
-            continue;
-        tls_850->pch = pch;
-        if (tls_850->flags388 & 0x40) {
-            if (!pch->module) {
-                pch->module = tls_850;
-            } else {
-                tagMOD *mod = tls_850;
-                warning(1, 0x2d7, name, mod->name,
-                        pch->field_20 ? pch->field_20 : pch->module->name);
-            }
-        }
-        return;
-    }
-    pch = (tagPCHFILELIST *)p2malloc(sizeof(tagPCHFILELIST));
-    pch->name = pch->path = p2wcsdup(name);
-    pch->next = 0;
-    pch->module = 0;
-    pch->field_20 = 0;
-    pch->signature = 0;
-    pch->field_18 = 0;
-    pch->map.cursor = 0;
-    pch->map.start = 0;
-    pch->map.size = 0;
-    tls_850->pch = pch;
-    if (!Ltcg.value)
-        ModMapPch(pch);
-    if (tls_850->flags388 & 0x40) {
-        pch->module = tls_850;
-        pch->field_20 = p2wcsdup(tls_850->name);
-    }
-    if (signature) {
-        pch->signature = (char *)p2malloc(8);
-        memcpy_s(pch->signature, 8, signature, 8);
-    }
-    pch->next = PchList.ptr;
-    PchList.ptr = pch;
-}
 
 // ---- lg.obj ----
 
@@ -213,39 +170,4 @@ extern "C" __declspec(dllimport) char *__cdecl __unDName(char *outputString, con
     unsigned short disableFlags);
 #pragma intrinsic(strlen)
 
-// The undecorated name, with an adjustor thunk turned into a "[thunk]:" name.
-// @ 0x10119490 open 72% regalloc: the frame has four slots where the original keeps out and found in registers (whole-program link), and its block order differs
-char *__fastcall cxx_undname_aux(char *name, int noAccess, int nameOnly)
-{
-    char *found = 0;
-    char *out = tls_1858;
-    int size = 0x1020;
-    if (!noAccess) {
-        if (nameOnly) {
-            __unDName(out, name, size, undname_getmem, undname_freemem, 0);
-            found = strstr(out, "`adjustor");
-            if (found) {
-                char *quote = strchr(out, '\'');
-                if (!quote)
-                    assert(g_10018870, 0xb42);
-                quote[1] = 0;
-                if (strlen(found) >= size)
-                    assert(g_10018870, 0xb46);
-                strcpy_s(tls_2878, size, found);
-                strcpy_s(out, size, "[thunk]:");
-                out += 8;
-                size -= 8;
-                found = tls_2878;
-            }
-        }
-        __unDName(out, name, size, undname_getmem, undname_freemem, 0x1000 | 0x800);
-        if (found) {
-            if (strlen(tls_1858) + strlen(found) > 0x101e)
-                assert(g_10018870, 0xb5b);
-            strcat_s(tls_1858, 0x1020, found);
-        }
-    } else {
-        __unDName(out, name, size, undname_getmem, undname_freemem, 0x80 | 0x800);
-    }
-    return tls_1858;
-}
+

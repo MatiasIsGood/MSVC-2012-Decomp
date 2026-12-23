@@ -82,54 +82,6 @@ int __fastcall WpaLeafIsSSAGlobArg(Tuple *leaf, unsigned *number);
 int __fastcall WpaSSAIsConstValidForGlobProp(unsigned number);
 int __fastcall WpaEqualConstInfo(tagWPACONSTINFO *a, tagWPACONSTINFO *b);
 
-// @ 0x1007ae20 open 86% regalloc: the TLS base and the loop index swap registers and the base gets a frame slot; frame: the original frame is 4 bytes larger (padding); layout: the block order
-void __fastcall WpaSSAConstPropOptOnFly(unsigned number)
-{
-    unsigned i = 0;
-    while (i < tls_114cc[number].count) {
-        tagSSAUSE use = tls_114cc[number].uses[i];
-        if (!WpaSSAConstPropOptOnFlyIsUseless(use.instr, *use.slot)) {
-            int changed = 0;
-            SsaRemoveAllUses(use.instr);
-            tagWPACONSTINFO *info = &g_103f985c[number];
-            Tuple *constant;
-            if (info->kind == 1)
-                constant = Tuple::MakeIntConst((*use.slot)->type, info->value);
-            else
-                constant = Tuple::MakeFloatConst((*use.slot)->type, info->real);
-            Tuple::ReplaceSrc(use.instr, *use.slot, constant);
-            Tuple *t = use.instr;
-            if (WpaSSAConstPropConstArgs(t)) {
-                Tuple *dst = t->dst;
-                if (((1 << dst->kind) & 6) && dst->sym->definition) {
-                    dst->sym->definition = 0;
-                    changed = 1;
-                }
-                Tuple *tmp = Tuple::MakeTmpReg(dst->type);
-                Tuple::AppendDst(t, tmp);
-                if (tmp->sym->base->field_10)
-                    SymSetSyDef(tmp->sym, t);
-                else
-                    tmp->sym->definition = t;
-                Tuple *saved = t->dst;
-                Tuple::UnlinkDst(t, saved);
-                tls_114e4 = 0;
-                t = OptExpr(t);
-                for (Tuple *s = t->src; s; s = s->next)
-                    s->ud_link = 0;
-                Tuple::AppendDst(t, saved);
-                Tuple::RemoveDst(t, t->dst);
-                saved->ud_link = t;
-                if (changed)
-                    t->dst->sym->definition = t;
-                tls_114e4 = 1;
-            }
-            SsaAddAllUses(t);
-        }
-        if (tls_114cc[number].uses[i].slot == use.slot)
-            i++;
-    }
-}
 
 // @ 0x101078a0 open 93% regalloc: the original still passes the symbol to WpaEntryConstGlobInfo in ecx after the previous call, which the whole-program link knew is preserved; the build reloads it from a callee-saved register; layout: the block order
 void __fastcall WpaCollectCallConstGlobInfo(Tuple *call, tagSYMBOL *symbol)

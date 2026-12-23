@@ -13,14 +13,13 @@ typeSysInterface/typeisopen.cpp  ?TypeIsOpen@TypeSystem@@YIHPAUtagRICHTYPE@@@Z  
 typeSysInterface/types.cpp  ?AnnotateDetectedOpenTypes@TypeSystem@@YIEPAUtagBV@@@Z  1013b1e0  0,2,3,1; frame align pad
 typeSysInterface/ptrclass.cpp  ?IsPointerToClassOrStructure@TypeSystem@@YIHPAUtagRICHTYPE@@@Z  1018ac90  0,1,2,4,5,6,8,9,7,3
 typeSysInterface/agentq10_list_insert.cpp  ??$_Insert@ABQAUtagRICHTYPE@@@?$list@PAUtagRICHTYPE@@V?$UTCPoolAllocator@$07PAUtagRICHTYPE@@@@@std@@QAEXV?$_List_unchecked_const_iterator@V?$_List_val@U?$_List_simple_types@PAUtagRICHTYPE@@@std@@@std@@U_Iterator_base0@2@@1@ABQAUtagRICHTYPE@@@Z  1018e530  conv ?_Incsize@?$list@PAUtagRICHTYPE@@V?$UTCPoolAllocator@$07PAUtagRICHTYPE@@@@@std@@QAEXI@Z dead=1; frame align pad
-typeSysInterface/agentq08_list_nodes.cpp  ?_Buynode0@?$_List_alloc@$0A@U?$_List_base_types@PAUtagRICHTYPE@@V?$UTCPoolAllocator@$07PAUtagRICHTYPE@@@@@std@@@std@@QAEPAU?$_List_node@PAUtagRICHTYPE@@PAX@2@PAU32@0@Z  1018e5a0  0,2,3,4,5,6,7,1
-typeSysInterface/subq_1018e610.cpp  ??0?$_List_alloc@$0A@U?$_List_base_types@PAUtagRICHTYPE@@V?$UTCPoolAllocator@$07PAUtagRICHTYPE@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$07PAUtagRICHTYPE@@@@@Z  1018e610  frame align pad
-typeSysInterface/subq_1018e5e0.cpp  ??$Allocate@$07V?$list@PAUtagRICHTYPE@@V?$UTCPoolAllocator@$07PAUtagRICHTYPE@@@@@std@@@@YIPAV?$list@PAUtagRICHTYPE@@V?$UTCPoolAllocator@$07PAUtagRICHTYPE@@@@@std@@XZ  1018e5e0  0,1,3,2
 typeSysInterface/subq_1018e570.cpp  ??$_Buynode@ABQAUtagRICHTYPE@@@?$_List_buy@PAUtagRICHTYPE@@V?$UTCPoolAllocator@$07PAUtagRICHTYPE@@@@@std@@QAEPAU?$_List_node@PAUtagRICHTYPE@@PAX@1@PAU21@0ABQAUtagRICHTYPE@@@Z  1018e570  frame align pad
 typeSysInterface/agentq08_list_nodes.cpp  ?_Buynode0@?$_List_alloc@$0A@U?$_List_base_types@PAUtagRICHTYPE@@V?$UTCPoolAllocator@$07PAUtagRICHTYPE@@@@@std@@@std@@QAEPAU?$_List_node@PAUtagRICHTYPE@@PAX@2@PAU32@0@Z  1018e5a0  0,2,3,4,5,6,7,1
+typeSysInterface/subq_1018e5e0.cpp  ??$Allocate@$07V?$list@PAUtagRICHTYPE@@V?$UTCPoolAllocator@$07PAUtagRICHTYPE@@@@@std@@@@YIPAV?$list@PAUtagRICHTYPE@@V?$UTCPoolAllocator@$07PAUtagRICHTYPE@@@@@std@@XZ  1018e5e0  0,1,3,2
+typeSysInterface/subq_1018e610.cpp  ??0?$_List_alloc@$0A@U?$_List_base_types@PAUtagRICHTYPE@@V?$UTCPoolAllocator@$07PAUtagRICHTYPE@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$07PAUtagRICHTYPE@@@@@Z  1018e610  frame align pad
+typeSysInterface/subq_1018e680.cpp  ?resize@?$vector@IV?$UTCPoolAllocator@$07I@@@std@@QAEXI@Z  1018e680  0,2,3,4/1; frame align pad
 typeSysInterface/subq_1018e730.cpp  ?_Reallocate@?$vector@IV?$UTCPoolAllocator@$07I@@@std@@IAEXI@Z  1018e730  frame align pad
 typeSysInterface/subq_10190350.cpp  ?_Reserve@?$vector@PAUVftable@TypeSystem@@V?$UTCPoolAllocator@$07PAUVftable@TypeSystem@@@@@std@@IAEXI@Z  10190350  frame align pad
-typeSysInterface/subq_1018e680.cpp  ?resize@?$vector@IV?$UTCPoolAllocator@$07I@@@std@@QAEXI@Z  1018e680  0,2,3,4/1; frame align pad
 typeSysInterface/subq_101903a0.cpp  ?_Reallocate@?$vector@PAUVftable@TypeSystem@@V?$UTCPoolAllocator@$07PAUVftable@TypeSystem@@@@@std@@IAEXI@Z  101903a0  frame align pad
 typeSysInterface/types.cpp  ?IsScalarType@TypeSystem@@YIHPAUtagRICHTYPE@@@Z  10190700  0,4,5,1,3,2
 typeSysInterface/field_closure.cpp  ?FieldTypeClosureImplementation@TypeSystem@@YIXPAUtagRICHTYPE@@PAUtagBV@@E@Z  1019d280  0,1,2,3,4,5,6,7,9,10,11,13,14,16,17,18,19,20,8,12,15; frame align on

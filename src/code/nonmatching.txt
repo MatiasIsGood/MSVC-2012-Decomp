@@ -1,6 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100c3c80  open  93% layout: profile block order; the original loses the zero-displacement fact at a block boundary (`and [ecx], 0` where ours uses the known-zero edx), keeps the 0x4fc arm at the end, and shares one table-lookup tail where ours duplicates it. Hot-path instructions and registers match.
-100c3c80  open  76% regalloc: the opcode is reloaded instead of kept in edx, and the base/register chain tests sit in a different order; reconstructed from the disassembly and the 2005 reference (MSVC-2005-Decomp c2/code.c)
 100c3d80  open  74%
 100c45f0  open  80% layout: whole body; original hoists tls_115bc - tls_115c0 and t->sym before the tls_115c4 check and places the size==6 branch in cold
 10193410  open  86% frame: the original aligns the frame (and esp, -8) and keeps arg4 in edx, kind in bl and the masks in esi; ours spills to ebp-relative slots. The calls and checks are the same.

@@ -76,46 +76,6 @@ extern __declspec(thread) ThreadBlock tls_0;
 extern import_st *g_103ea490;
 extern import_st *g_103ea494;
 
-// @ 0x101a76a0 open 87% regalloc: the loop counter (4, shared with dupsym's pool) takes ebx where the original has it in edi, so the duplicated symbol lands in edi instead of ebx; every other instruction is the original's
-tagSYMBOL *__fastcall add_import(tagSYMBOL *sym)
-{
-    if ((tls_0.state->flags_398 & 2) && sym->kind == 4)
-        return 0;
-    unsigned n = 4;
-    tagSYMBOL *imp = dupsym(sym, (tagMEMPOOL)n);
-    SSSetKey(imp, newkey());
-    imp->name = sym->name + 6;
-    if (sym->kind == 1 || sym->kind == 2 || sym->kind == 8) {
-        sym->flags42 &= ~0x20;
-        unsigned align = 0;
-        do {
-            align++;
-        } while (n >>= 1);
-        SsrChangeAlignment(sym, (unsigned char)align);
-    }
-    if (imp->kind == 4 && (imp->flags_3b & 0x8000)) {
-        imp->field_58 = 0;
-        imp->field_80 = 0;
-        imp->field_84 = 0;
-    }
-    tagSYMBOL *p = putsym(&Symtab0, imp);
-    if (p != imp) {
-        if (!(p->flags_3b & 0x800)) {
-            if (sym->kind != 4 || !(sym->flags_3b & 0x4000)) {
-                sym->flags_3b &= ~0x400;
-                sym->name += 6;
-            }
-        }
-        return p;
-    }
-    imp->flags_3b |= 0x800;
-    import_st *e = MscListNew<import_st>(4, &g_103ea494);
-    e->importsym = sym;
-    e->sym = imp;
-    e->next = g_103ea490;
-    g_103ea490 = e;
-    return imp;
-}
 
 // ---------------------------------------------------------------------------
 // encode.obj: re-encoding the condition codes of a flow graph's instructions.

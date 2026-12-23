@@ -1,4 +1,0 @@
-# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
-10055470  -  24% partial: only the PAS lookup and the entry/bit-vector growth path are written; the sparse-bit-vector merge and interference walk after it are not
-100a42e0  -  10% partial: only the entry block is reconstructed exactly (FuncTooBig early return, the two getmem(8,0x1000) tables at tls 0xecb4/0xecc8, the counter/chain resets, and the symbol-table walk clearing +0x38 for every slot whose +8 kind is not 0x10, stride 0x64); the 1385-byte CSE body (jump-table opcode dispatch, ItfCSEGetLeafVal/ItfCSEGetNextValNum value numbering, ItfCSERememberEqIndir/ItfCSERewriteInterf, ItfCSEClearInfo, ItfIndirPasIsPtr/FP) is not reconstructed - the 2005 source exists (interf.c line 6535) but is itself unmatched and much smaller than the 2012 code
-100de1f0  -  19% partial: only the sparse-word find/insert reconstructed; range checks and ItfPasInterf path missing

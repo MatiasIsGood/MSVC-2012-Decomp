@@ -127,7 +127,7 @@ int __fastcall RdrQOpArmShouldBeNull(tagTUPSTACK *s)
     return 1;
 }
 
-// @ 0x10123280 open 80% regalloc: the profile's block order repeats the kind dispatch (kind 1 body shared) and picks other registers; the symbol's flags are kept in a register here
+// @ 0x10123280 open 80% regalloc: the profile's block order repeats the kind dispatch (kind 1 body shared) and picks other registers; the symbol's flags are kept in a register here. Found on an earlier version (79%): shrinkwrap off, spill k0x1e0 and reg k0x2000 edi recover the masks
 void __fastcall SsrFixAaAddressed(tagSYMBOL *sym)
 {
     unsigned flags = sym->flags;
@@ -234,37 +234,4 @@ static inline int IsBranchOpcode(unsigned op)
     return op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af;
 }
 
-// @ 0x1017e2c0 open 87% layout: the profile splits the block walk (cold piece apart) and orders it; the TLS base is in another register
-void __fastcall PtInlDoInlineeClosure(tagFUNC *func, tagBLOCK *block)
-{
-    for (; block; block = block->next) {
-        unsigned flags = block->flags;
-        if (flags & 1)
-            return;
-        if (flags & 2) {
-            if (block != func->graph->first)
-                return;
-        }
-        block->flags = flags | 1;
-        for (tagARC *arc = block->outgoing; arc; arc = arc->nextOut)
-            PtInlDoInlineeClosure(func, arc->sink);
-        Tuple *t = block->last->prev;
-        if (!tls_0.field_dd30)
-            return;
-        if (tls_0.field_dccc->field_e4 & 0x10000000)
-            return;
-        if (t->kind != 0x11)
-            return;
-        if (t->field_3c != 0)
-            return;
-        unsigned op = t->opcode;
-        if (op == 0x54d || (op > 0x5bb && !IsBranchOpcode(op)))
-            return;
-        Tuple *src = t->src;
-        if (src->kind != 4)
-            return;
-        unsigned char k = src->sym->field_35;
-        if (k != 0x47)
-            return;
-    }
-}
+

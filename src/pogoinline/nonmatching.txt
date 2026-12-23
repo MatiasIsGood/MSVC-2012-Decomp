@@ -8,7 +8,6 @@
 10210700  open  88% frame: the original has the 8-aligned frame (and esp, -8) with a 4-byte hole; the build gives an ebp frame, and registers and block order differ after that
 10210c20  open  89% frame: the original keeps the stack 8-aligned (and esp, -8) and addresses its local from esp; here [ebp - 4]. Arc and block swap registers.
 10210f10  open  92% regalloc: sym takes ebx where the original keeps site in ebx and sym in edi; the LTCG-dead arguments of PogoInlineBenefit are still materialized
-10211050  open  86% regalloc: /O1 spills bv to a stack frame and keeps the block in ebx, the original uses edi and no frame
 10211320  open  schedule: /O1 merges the two list passes into one loop and spills the bv differently
 10211480  open  frame: /O1 rounds the FBVNEXTPOS local to a 0x10 or 0x18 frame, never 0x14; register order differs
 10211a30  open  82% frame: the original has the double-aligned frame (and esp,-8), which /Oy- never gives; the two SplitCountsBlock calls are cross-jumped here and not there, and node and ds are mirrored.

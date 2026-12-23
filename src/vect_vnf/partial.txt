@@ -1,2 +1,0 @@
-# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
-101791d0  -  33% partial: only the bitvector allocation, the first block/tuple loop and SbvFree are reconstructed; the pool-list bookkeeping and the second (src) loop are not read yet

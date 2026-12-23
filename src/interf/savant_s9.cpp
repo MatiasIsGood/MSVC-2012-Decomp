@@ -66,7 +66,7 @@ void SymSetAddrTaken(tagSYM *);
 tagUSERSCOPELIST *ItfPushNestedLocals(tagUSERSCOPELIST *, Tuple *);
 int ItfSymIsInScopes(tagUSERSCOPELIST *, tagSYM *);
 
-// @ 0x1018acd0 open 91% regalloc: t is edi where the original has ebx (the operand cursor takes ebx), the scopes list is spilled, and the profile's cold blocks stand in line
+// @ 0x1018acd0 open 91% regalloc: t is edi where the original has ebx (the operand cursor takes ebx), the scopes list is spilled, and the profile's cold blocks stand in line. Found on an earlier version (90%, ichxorya): a guessed profile (counts, main loop left unrotated by bi@9.0=0:0:0), speed off, scopes in ecx and depth in eax give the original's head and tail of the loop; the original loads last again only after the dst loop and after the call
 void __fastcall ProcessEhAliasing(Tuple *first, Tuple *last, int, int doSrc, int flag, int doScopes)
 {
     int depth = 0;
@@ -162,7 +162,7 @@ unsigned long SbvNextEx(tagBV *, tagSBVNEXTPOS *);
 tagPAS *AddToPas(tagPAS *, tagSYM *, int);
 char *getmem(unsigned, unsigned);
 
-// @ 0x10052240 open 87% regalloc: the thread block and the entry pointer spill (frame 0x34 against 0x30), so the two scans and the pas merge use other registers
+// @ 0x10052240 open 87% regalloc: the thread block and the entry pointer spill (frame 0x34 against 0x30), so the two scans and the pas merge use other registers. Found on an earlier version (82%): the original addresses the table as [table + index], ours as [index + table]; pass in ecx gives the original's code up to the first table access; cse off at both reads of sources together brings back its second load of the table
 void __fastcall ComputeDefAliasesClosure(unsigned first, unsigned last)
 {
     unsigned changed;

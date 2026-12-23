@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100f5450  open  18%
 100fbdb0  open  78% layout: the print path is a cold piece in the original (moved away) but inline in ours; layout:0,5,1,2/3,4 + shrinkwrap:off gets to 105 bytes but the merged stack cleanup still differs
 101cda80  open  89% frame: the original has a 4-byte pad slot (push ecx/pop ecx) and calls _Min/_Max, whose COMDATs were folded with the unsigned long tree's in the original link; here they stay the LISTER_BUFFER instantiation (and the arg arrives in eax, one mov more)
 101cdfe0  open  90% regalloc: stack slots and registers differ (this at -8 vs -4, _Where not joined with the dead _Val slot, _Addleft in dl vs al)
@@ -17,5 +16,4 @@
 101d0400  open  -
 101d0610  open  -
 101d0f10  open  100% layout: _Xran/_Xlen call blocks moved to the cold tail (FgCodeMotion no-return move; off in the original's profile-mode build)
-101d0fb0  open  97% layout: _Xlen call block sunk to the end, the original keeps it inline
 101d1030  open  92% regalloc: _Xlen call sunk to a cold block and _Mysize not spilled before _Grow

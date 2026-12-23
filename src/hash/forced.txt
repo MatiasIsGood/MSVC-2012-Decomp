@@ -19,7 +19,6 @@ hash/hash.cpp  ?HshGetFalseAssertionOpcodeTable@@YIPBKK@Z  1019aec0  0,1,2,3,4,5
 hash/hash.cpp  ?HshEnterSrcList@@YAPAUtagSYM@@KVTupleType@@IZZ  1019d210  0,2,3,4,5,6/1
 hash/fixdst.cpp  ?HshFixDst@@YIXPAUtagFUNC@@PAVTuple@@1@Z  101a0020  0,1,2,3,4,8,10,5,6,7,9
 hash/hshmarkasconvertedfromsdsu.cpp  ?HshMarkAsConvertedFromSDSU@@YIXPAVTuple@@@Z  101a0110  0,2,4,3/1; frame align pad; reg t139 esi
-hash/fixdst.cpp  ?HshMarkAsConvertedFromSDSU@@YIXPAVTuple@@@Z  101a0110  0,2,4,3/1; frame align pad; reg _t$1 edi; reg t171 esi; reg t176 esi
 hash/hash.cpp  ?HshRemoveFromAssignList@@YIXPAUtagSYM@@0@Z  101ad580  0,1,2,6,8,5,3,4,7
 hash/hash_t094.cpp  ?HshDependsOn@@YIEPAVTuple@@0@Z  101adca0  0,3,4,8,9,10,11,6,7,5,2,1; frame align pad; counts entry=1000 bi@21.0=0:0:0 fill; speed off
 hash/hash_t094.cpp  ?HshLookUp@@YIPAUtagSYM@@KVTupleType@@PAVTuple@@1@Z  101aee10  0,3,2,1; frame align pad

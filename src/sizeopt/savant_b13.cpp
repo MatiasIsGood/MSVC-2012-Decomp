@@ -84,49 +84,5 @@ int __fastcall SzoInstrHiZero(Tuple *t)
     return n;
 }
 
-// @ 0x10158800 open 85% other: the original reads the symbol table as `add 8` then `[tls_11480]`; here the TLS load folds into one operand, and the frame is 8 bytes against 0xc
-int __fastcall SsaDetermineRewrittenDef(Tuple *t, Tuple *use, Tuple **defs, Tuple **out)
-{
-    TupleType type;
-    unsigned defno;
-    if (use->kind == 7) {
-        type = t->type;
-        defno = use->field_28;
-    } else {
-        type = use->type;
-        defno = (unsigned)tls_11480[2][(unsigned)use->field_14 >> 2];
-    }
-    unsigned op = t->opcode;
-    Tuple *result = 0;
-    if (defs[defno]) {
-        if (op == 0x529) {
-            if (t->dst->next)
-                result = t->dst;
-        } else if ((use->field_14 & 3) == 2) {
-            if (op == 0x510) {
-                Tuple *p = t->src;
-                if ((p->opcode == 0x4fc || p->opcode == 0x500) && p->field_24 == defs[defno]->field_24)
-                    result = p->prev;
-            }
-        } else if (op == 0x512 || op == 0x510) {
-            Tuple *p = t->dst;
-            if ((p->opcode == 0x4fc || p->opcode == 0x500) && p->field_24 == defs[defno]->field_24)
-                result = p;
-        }
-    }
-    int ret = result != 0;
-    if (!result) {
-        if (defs[defno]) {
-            result = Tuple::Copy(defs[defno], 0);
-            result->type = type;
-        } else {
-            result = Tuple::MakeTmpVar(type);
-            defs[defno] = result;
-        }
-        result->set_ssa_DefNo(0);
-        result->field_14 &= ~3;
-        result->prev = 0;
-    }
-    *out = result;
-    return ret;
-}
+int __fastcall SsaDetermineRewrittenDef(Tuple *t, Tuple *use, Tuple **defs, Tuple **out);
+

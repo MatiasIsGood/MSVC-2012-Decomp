@@ -1,9 +1,9 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+pogoprepass/fcmpnodedyninstr.cpp  ?FCmpNodeDynInstr@@YAHPBX0@Z  102174b0  reg t93 ecx
 pogoprepass/datasets.cpp  ?PogoPrepAnnotateDataSet@@YIXPAUtagSYMBOL@@PAUtagPOGODATASET@@PAUtagFLOWGRAPH@@@Z  10217d80  frame align pad
 pogoprepass/combinedatasets.cpp  ?PogoPrepCombineDataSetsOnPath@@YIXPAUtagCALLGRAPHNODE@@II@Z  10218300  frame align pad
 pogoprepass/datasets.cpp  ?PogoPrepDecideLtcgLevelCodegen@@YIXXZ  10218920  0,1,2,3,4,5,6,7~,9,10,11,12,13,8,14,15,16,17
 pogoprepass/datasets.cpp  ?PogoPrepDynamicInfo@@YIXXZ  10218bc0  frame align pad
-pogoprepass/fcmpnodedyninstr.cpp  ?FCmpNodeDynInstr@@YAHPBX0@Z  102174b0  reg t93 ecx
 pogoprepass/init.cpp  ?PogoPrepInit@@YIXXZ  10218f30  frame align pad
 pogoprepass/lookupfg.cpp  ?PogoPrepLookupFG@@YIHPAUtagSYMBOL@@PAPAUtagFLOWGRAPH@@PAPAUtagPGDFUNCRECORD@@PAPAUtagPGDFLOWGRAPHINFO@@@Z  10218f70  frame align pad
 pogoprepass/datasets.cpp  ?PogoPrepMergePGDDataSet@@YIXPAUtagCALLGRAPHNODE@@PAUtagPOGODATASET@@1@Z  102190e0  frame align pad

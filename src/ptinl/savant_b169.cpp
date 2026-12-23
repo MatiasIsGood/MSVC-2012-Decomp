@@ -142,49 +142,6 @@ void __fastcall FgFreeDomInfoGraph(tagFLOWGRAPH *graph);
 void __fastcall FgFreeExistingGraph(tagFUNC *func);
 void __fastcall PtInlReplaceExitGotos(tagFUNC *func);
 
-// @ 0x1017f9b0 open 93% layout: the profile's block order (the success path after the shared return) and shrink-wrapped saves; SSGetEEAlwaysPartialInline keeps the symbol in ecx in the original (LTCG), and the thread state is at this link's TLS offset, not 8
-void __fastcall PtInlGetPartialInlineeShape(tagFUNC *func)
-{
-    int shape;
-    if (CGnodes.value && !ThreadState()->field_dcf8 && !PogoMasterFlag.value) {
-        int removed = PtInlRemoveExitGotos(func);
-        FgBuildFlowGraphMinimal(func, false);
-        FgRemoveDuplicateArcs(func);
-        FgNumberBlocksHelper(func->graph, func->symbol, 1);
-        FgFindDominatorsGraph(func->graph);
-        LgFindReachableGraph(func->graph);
-        tagBV *bv = BvAllocPbv(POOL_5);
-        bv->pool = 5;
-        func->symbol->inlineData->field_40 = bv;
-        if (PtInlFindInitialPartialInlinee(func, &shape)) {
-            tagBLOCKLIST *entries = PtInlEnumRmdrEntries(func);
-            if (entries) {
-                if (SSGetEEAlwaysPartialInline(func->symbol)) {
-                    if (func->symbol->inlineData->field_b2 & 2)
-                        PtInlMarkInlinedCallees(func);
-                } else {
-                    SbvFreeList(func->symbol->inlineData->field_40);
-                }
-                PtInlEncodeDecodeShape(func, 0, 0);
-                PtInlCollectBUInfo(func, entries, shape);
-            } else {
-                SSSetEEAlwaysPartialInline(func->symbol, false);
-            }
-        } else {
-            SSSetEEAlwaysPartialInline(func->symbol, false);
-        }
-        LgFreeReachInfoGraph(func->graph);
-        FgFreeDomInfoGraph(func->graph);
-        FgFreeExistingGraph(func);
-        if (removed)
-            PtInlReplaceExitGotos(func);
-    } else {
-        SSSetEEAlwaysPartialInline(func->symbol, false);
-        tagBV *bv = BvAllocPbv(POOL_5);
-        bv->pool = 5;
-        func->symbol->inlineData->field_40 = bv;
-    }
-}
 
 // A symbol of the backend: the fields the redefinition walk reads.
 #pragma pack(push, 1)

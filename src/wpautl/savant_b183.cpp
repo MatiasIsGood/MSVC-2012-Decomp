@@ -142,53 +142,6 @@ struct EmitTls {
     tagSYMLISTE *deferredTail;  // 0xdbdc
 };
 
-// @ 0x100798c0 open 86% regalloc: 4 bytes of frame padding and different registers for t, the entry list and uv (forcing the hinted registers halves the difference); the cold blocks (float const, tmp unary) stand elsewhere
-void __fastcall WpaGenConstGlobInfoUse(tagFUNC *func)
-{
-    ConstGlobEntry *entries = func->symbol->field_58->entries;
-    if (!entries)
-        return;
-    Tuple *t = Tuple::FindNext(func->graph->first->first, 0x17);
-    t = Tuple::FindNext(t, 0x16);
-    while (t && t->opcode != 0x598)
-        t = Tuple::FindNext(t, 0x16);
-    for (unsigned char i = 0; entries[i].sym; i++) {
-        ConstGlobEntry &entry = entries[i];
-        tagSYMBOL *sym = entry.sym;
-        Tuple *uv = Tuple::MakeUserVar(sym);
-        if (NoCodeGenPass.value && sym->kind == 1) {
-            unsigned storage = sym->attributes & 0x1f;
-            if (storage == 3 || storage == 4 || storage == 0xc)
-                uv->sym->field_b |= 0x20;
-        }
-        TupleType type = uv->sym->type;
-        Tuple *c;
-        switch (entry.how) {
-        case 0:
-            continue;
-        case 1:
-            c = Tuple::MakeIntConst(type, entry.value.intValue);
-            break;
-        case 2:
-            c = Tuple::MakeFloatConst(type, entry.value.real);
-            break;
-        default:
-            c = Tuple::MakeUserAddr(entry.value.addr);
-            break;
-        }
-        if (!c)
-            continue;
-        if (TupleType::EquivType(type, c->type)) {
-            if (NoCodeGenPass.value)
-                Tuple::MakeUnary(0x510, type, uv, c, Tuple::InsertAfter, t);
-            else
-                Tuple::InsertAfter(t, WpaGenConstGlobAssume(uv, c, type));
-        } else if (NoCodeGenPass.value) {
-            Tuple *tmp = Tuple::MakeTmpUnary(0x514, type, c, Tuple::InsertAfter, t);
-            Tuple::MakeUnary(0x510, type, uv, tmp->dst, Tuple::InsertAfter, tmp);
-        }
-    }
-}
 
 // @ 0x1011d450 open 80% regalloc: the original keeps 1 in ebx and secondary in edi, ours the other way round; the weak-entry block is out of line in the original
 int __fastcall to_be_emitted(tagSYMBOL *sym, int secondary)
@@ -272,54 +225,4 @@ unsigned short *IMetaGetModuleRefName(tagCILMETASCOPE *scope, unsigned token, in
 unsigned IMetaFindTypeDefByName(tagCILMETASCOPE *scope, const unsigned short *name, unsigned parent,
                                int *module);
 
-// @ 0x1013d1c0 open 89% regalloc: the original keeps the token in edi and the zero result in a register, and shares one tail block; ours reloads the out pointers
-int __fastcall IMetaResolveTypeRefImport(tagCILMETASCOPE *scope, unsigned token, unsigned short **name,
-                                        tagCILMETASCOPE **assembly, unsigned short **assemblyName,
-                                        int *out, unsigned *out2)
-{
-    Import *import = scope->p18;
-    unsigned length;
-    unsigned scopeToken;
-    import->GetTypeRefProps(token, &scopeToken, 0, 0, &length);
-    length++;
-    unsigned short *buf = (unsigned short *)getmem(4, length * 2);
-    *name = buf;
-    import->GetTypeRefProps(token, 0, buf, length, 0);
-    *assemblyName = 0;
-    *assembly = 0;
-    switch (scopeToken & 0xff000000) {
-    case 0x01000000:
-        IMetaResolveTypeRefImport(scope, scopeToken, name, assembly, assemblyName, out, &scopeToken);
-        break;
-    case 0x1a000000:
-        *assembly = IMetaFindAssemblyByToken(scopeToken);
-        if (!*assembly) {
-            *assemblyName = IMetaGetModuleRefName(scope, scopeToken, scopeToken);
-            *assembly = IMetaFindAssemblyByName(*assemblyName, scopeToken);
-        }
-        break;
-    case 0x20000000:
-    case 0:
-        *assembly = scope;
-        break;
-    default:
-        *assembly = IMetaFindAssemblyByToken(scopeToken);
-        if (!*assembly) {
-            *assemblyName = IMetaGetStrongAssemblyName(scope, scopeToken, scopeToken);
-            *assembly = IMetaFindAssemblyByName(*assemblyName, scopeToken);
-            if (!*assembly)
-                *assembly = IMetaFindAssemblyByWeakName(*assemblyName, scopeToken);
-            if (!*assembly) {
-                *assembly = scope;
-                *out2 = IMetaFindTypeDefByName(scope, buf, scopeToken, out);
-                return *out2 != 0;
-            }
-        }
-        break;
-    }
-    if (*assembly) {
-        *out2 = IMetaFindTypeDefByName(*assembly, buf, scopeToken, out);
-        return 1;
-    }
-    return 0;
-}
+

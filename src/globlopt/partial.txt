@@ -1,3 +1,0 @@
-# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
-10158ea0  -  7% partial: only the entry prologue is reconstructed (InDPStubProcessing early return, TLS field init, LoptFindCandidates(loop,3)/LoptGetCandidate, dominance test); the remaining ~1700 bytes of the block-move-init search and generation are not.
-1015b470  -  23% partial: only the entry and the induction-variable scan skeleton are reconstructed (LoptIsDependentInduc, LoptTranslateOpcode, LoptTupConstK, LoptDerivationDepth, the depth compare against the best so far, LoptRegionConstRequiresReg and the 0x52e/0x52c BoundOk checks); the 0x28-byte local frame, the MakeSym/Free/LoptGetIVInitialValue path and all block conditions are not

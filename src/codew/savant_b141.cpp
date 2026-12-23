@@ -22,43 +22,7 @@ MulOp MsFindLea(__int64 factor);
 void MsTryOption(__int64 value, msnode *node, MulOp op, __int64 divisor);
 __int64 MsMakeOdd(__int64 n, __int64 *shift);
 
-// @ 0x10195970 open 81% frame: the original aligns esp to eight (and esp,-8), which this compiler only does with /Oy from a whole-program decision; the divisor loop and register homes differ too
-msnode *__fastcall MsFindSequence(__int64 value, unsigned cost)
-{
-    msnode *node = MsLookup(*(msnode ***)(tls_0 + 0xf600), value);
-    if (node->previous)
-        return node;
-    if (node->cost != 500)
-        return node;
-    node->cost = cost;
-    __int64 bit = 8;
-    __int64 shift;
-    if (value > 0) {
-        do {
-            if (bit <= value) {
-                __int64 divisor = bit + 1;
-                if (value % divisor == 0)
-                    MsTryOption(value / divisor, node, MsFindLea(divisor), divisor);
-            }
-            bit >>= 1;
-        } while (bit >= 2);
-        MsTryOption(MsMakeOdd(value - 1, &shift), node, MUL_2, shift);
-        MsTryOption(MsMakeOdd(value + 1, &shift), node, MUL_3, shift);
-    } else {
-        do {
-            if (bit >= value) {
-                __int64 divisor = bit + 1;
-                if (value % divisor == 0)
-                    MsTryOption(value / divisor, node, MsFindLea(divisor), divisor);
-            }
-            bit >>= 1;
-        } while (bit >= 2);
-        MsTryOption(MsMakeOdd(-value, &shift), node, MUL_4, shift);
-    }
-    if (!node->previous)
-        node->cost = 500;
-    return node;
-}
+msnode *__fastcall MsFindSequence(__int64 value, unsigned cost);
 
 // ---------------------------------------------------------------------------
 // WvmEmitEITForEH (codew.obj): emits the EIT record of every exception clause

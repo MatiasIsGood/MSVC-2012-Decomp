@@ -14,8 +14,8 @@ main/library_tree.cpp  ?_Tidy@?$_Tree@V?$_Tmap_traits@PAUtagSYMBOL@@U?$pair@T_LA
 main/startup.cpp  ?nextword@@YAPAGXZ  100f9700  /Ob1
 main/library_tree.cpp  ?_Tidy@?$_Tree@V?$_Tmap_traits@PAUtagMOD@@VWARNING_TABLE@@U?$less@PAUtagMOD@@@std@@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagMOD@@VWARNING_TABLE@@@std@@@@$0A@@std@@@std@@IAEXXZ  100fa1a0
 main/library_tree.cpp  ??0?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagMOD@@VWARNING_TABLE@@@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$0DA@U?$pair@PAUtagMOD@@VWARNING_TABLE@@@std@@@@@Z  100fa970
-main/subq_100face0.cpp  ??$HeapAllocate@V?$vector@PAUMEMALLO@@V?$UTCPoolAllocator@$0DA@PAUMEMALLO@@@@@std@@@@YIPAV?$vector@PAUMEMALLO@@V?$UTCPoolAllocator@$0DA@PAUMEMALLO@@@@@std@@XZ  100face0
 main/subq_100fac30.cpp  ?_Reserve@?$vector@PAUMEMALLO@@V?$UTCPoolAllocator@$0DA@PAUMEMALLO@@@@@std@@IAEXI@Z  100fac30
+main/subq_100face0.cpp  ??$HeapAllocate@V?$vector@PAUMEMALLO@@V?$UTCPoolAllocator@$0DA@PAUMEMALLO@@@@@std@@@@YIPAV?$vector@PAUMEMALLO@@V?$UTCPoolAllocator@$0DA@PAUMEMALLO@@@@@std@@XZ  100face0
 main/startup.cpp  ?CheckAndSet@InterlockedBoolean@@QAE_NXZ  100fb560  /Ob1
 main/destroylocks.cpp  ?destroy_locks@@YIXXZ  100fb580
 main/workers.cpp  ??$HeapDelete@Vrwlock@@@@YIXPAVrwlock@@@Z  100fb5d0  /EHs-c-

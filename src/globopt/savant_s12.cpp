@@ -230,55 +230,7 @@ Tuple *__fastcall LoptCalcBinary(Tuple *a, Tuple *b, unsigned long op)
     return result;
 }
 
-// @ 0x10159870 open 90% regalloc: loop stays in edi and a in [ebp-0xc] where the original has loop in [ebp-4] and a in [ebp-8]; the assert block stands inline instead of in the cold area
-Tuple *__fastcall LoptFinishLoopCount(tagLOOP *loop, Tuple *a, Tuple *b, Tuple *c, Tuple *d, unsigned char *e)
-{
-    LoptSymUse *use = a->sym->uses;
-    if (!use || use->field_0)
-        return 0;
-    Tuple *add = use->add;
-    tagBLOCK *block = Tuple::FindBlock(add);
-    if (block->owner != loop)
-        assert(g_10027c60, 0x1a09);
-    if (!FbvTestBit(loop->lastBlock->field_9c, block->field_b8))
-        return 0;
-    Tuple *cand = add->prev;
-    if (cand->opcode != 0x52c && cand->opcode != 0x52d)
-        return 0;
-    Tuple *src = cand->src;
-    if (!LoptIsInductionVariable(src) || !LoptIsRegionConstant(src->next)) {
-        if (cand->opcode != 0x52c)
-            return 0;
-        if (!LoptIsRegionConstant(src))
-            return 0;
-        if (!LoptIsInductionVariable(src->next))
-            return 0;
-        Tuple::SwapSrcs(cand);
-    }
-    bool dominates = GoptInstrDominates(b, cand) != 0;
-    if (Tuple::CmpLeafs(cand->dst, add->src) || Tuple::CmpLeafs(add->dst, cand->src))
-        return 0;
-    Tuple *leaf = Tuple::Copy(cand->src->next, MP_HEAP);
-    if (leaf->kind != 7)
-        return 0;
-    Tuple *leaf2 = Tuple::Copy(leaf, MP_HEAP);
-    if (cand->opcode == 0x52d)
-        leaf->val64 = -leaf->val64;
-    Tuple *init = LoptGetInitValue(a, loop);
-    if (!init)
-        return 0;
-    if (!((1 << init->type.BaseType()) & 0x1e))
-        return 0;
-    if (!init->type.IsCompatibleWith(c->type))
-        return 0;
-    if ((init->type.bits & 0xfff) > 8 || (c->type.bits & 0xfff) > 8 || (leaf->type.bits & 0xfff) > 8)
-        return 0;
-    unsigned char dir, step;
-    LoptCalcDirectionAndStep(&dir, &step, &leaf2, leaf2, cand, loop);
-    int overflow = LoptOverflowIV(b, a, c, loop, dir, step, leaf2);
-    *e = (unsigned char)overflow;
-    return LoptCalcLoopLength((tagLOOP *)e, init, c, leaf, dominates, d);
-}
+Tuple *__fastcall LoptFinishLoopCount(tagLOOP *loop, Tuple *a, Tuple *b, Tuple *c, Tuple *d, unsigned char *e);
 
 // @ 0x1019fbe0 open 90% regalloc: the switch cases are placed and allocated differently (argument reservation is push/push against the original sub esp,0xc)
 Tuple *__fastcall LoptGenAddressModeExpression(Tuple *a, Tuple *b)
@@ -349,76 +301,5 @@ Tuple *__fastcall LoptGenAddressModeExpression(Tuple *a, Tuple *b)
     }
 }
 
-// @ 0x1017cd40 open 89% regalloc: the block and leaf cursors and the saved slots are assigned differently; 515 bytes against the original 473 in the hot part
-unsigned char __fastcall LoptCanonInductionVariables(tagLOOP *loop)
-{
-    unsigned char changed = 0;
-    for (tagBLOCK *block = loop->firstBlock; block != *loop->endBlock; block = block->next) {
-        for (Tuple *instr = block->first->next; instr != block->last; instr = instr->next) {
-            if (!(instr->flags & 1))
-                continue;
-            unsigned char flag = 0;
-            for (Tuple *leaf = instr->src; leaf; leaf = leaf->next) {
-                if (leaf->kind != 2)
-                    continue;
-                tagSYM *sym = leaf->sym;
-                if (!sym)
-                    continue;
-                tagSYM *other = sym->field_c;
-                if (!other)
-                    continue;
-                int off = sym->field_28;
-                while (other) {
-                    if (other->field_28 > off) {
-                        other = other->link_10;
-                        continue;
-                    }
-                    if ((unsigned)(other->u24 + other->field_28) < (unsigned)(sym->u24 + off)) {
-                        other = other->link_10;
-                        continue;
-                    }
-                    unsigned key = other->field_20;
-                    unsigned masked = key & 0xffffffc0;
-                    tagBVNode *node = tls_8.bv_dd84->root;
-                    while (node && node->key < masked)
-                        node = node->next;
-                    if (!node || node->key != masked) {
-                        other = other->link_10;
-                        continue;
-                    }
-                    if (!(node->words & BIT_masks[key & 0x3f])) {
-                        other = other->link_10;
-                        continue;
-                    }
-                    if (sym == other) {
-                        off = sym->field_28;
-                        other = other->link_10;
-                        continue;
-                    }
-                    Tuple *t = Tuple::Copy(leaf, MP_HEAP);
-                    TupleType type;
-                    type.bits = other->bits;
-                    Tuple::ChangeLeafType(t, type);
-                    unsigned v = other->u24;
-                    if (sym->u24 == v) {
-                        // nothing to make equivalent
-                    } else if (type.BaseType() == 6 || type.BaseType() == 7) {
-                        TupleType tt((TyBaseType)2, (unsigned short)(unsigned short)v, (TyFEAlign)0xfff);
-                        t->sym = SymMakeEquiv(t->sym, tt, v, 0);
-                        Tuple::ChangeLeafType(t, tt);
-                    }
-                    Tuple *u = Tuple::MakeHshUnary(0x514, leaf->type, t, Tuple::InsertBefore, instr);
-                    leaf->sym = u->dst->sym;
-                    u->line = instr->line;
-                    flag = 1;
-                    break;
-                }
-            }
-            if (flag) {
-                GoptRehashLexicalHelper(instr, 0, 0, 0, 0);
-                changed = 1;
-            }
-        }
-    }
-    return changed;
-}
+unsigned char __fastcall LoptCanonInductionVariables(tagLOOP *loop);
+

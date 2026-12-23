@@ -18,12 +18,9 @@
 1007d3b0  open  regalloc: the original keeps two full copies of the operand check; the build CSEs the constant 1 into ebx and shares the tail
 1007e8e0  open  regalloc: the original keeps the accumulated hi/lo pair in ebp-relative slots and a flag in ebx; the build uses a different register plan
 1007ec40  open  82% regalloc: the original builds the TupleType in the outgoing argument slot and reloads its locals around calls
-1007fc20  open  88% regalloc: operand masks merge, the recursive maximum is initialized early and costs an extra stack slot
-1007fd00  open  other: the opcode switch, condition-code table and forward-propagation rewrite are not reproduced
-1007ff90  open  79% regalloc: the original reloads t, src and the flag from the frame around calls and builds its switch tree differently
-10080510  open  other: the profile-built jump table for condition codes
 1007fc20  open  92% regalloc: the zero of `depth` is also the zero `definition` is compared with, so its register is live from there on; the original compares with an immediate and pushes edi only before the loop
 1007fd00  open  other: the opcode switch, condition-code table and forward-propagation rewrite are not reproduced
+1007ff90  open  79% regalloc: the original reloads t, src and the flag from the frame around calls and builds its switch tree differently
 100814e0  open  layout: the original moves the chain-walking and the PpSsaTupRemove recursion into cold blocks; the build keeps them in the main chain
 10083710  open  92% regalloc: the TLS base loses edi to the node pointer and spills to a sixth stack slot (frame 0x18 against 0x14)
 1008f170  open  other: the opcode dispatch and both matching paths are profile-cold blocks at 0x102cd667 and 0x102cd6ee; the source form of the second path is not recovered.

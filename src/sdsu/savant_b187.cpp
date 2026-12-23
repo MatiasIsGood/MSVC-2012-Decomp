@@ -243,55 +243,5 @@ void __fastcall SbvSetBit(tagBV *bv, unsigned long bit);
 void __fastcall LmdInsertExitLiveOut(Tuple *exit);
 void __fastcall LmdBeginHandleEntry(Tuple *entry);
 
-// @ 0x10079f00 open 79% regalloc: the original keeps def, end and next in the frame and reads sym's fields from memory; this build keeps them in registers. Frame 0x10 against 0x18
-void __fastcall LmdBegin(tagFUNC *func, int flags)
-{
-    tagBV *bv = BvAllocPbv((tagMEMPOOL)8);
-    bv->field_4 = 8;
-    Tuple *entry;
-    Tuple *end = func->field_8->bodyEnd->last;
-    Tuple *next;
-    for (Tuple *t = func->field_8->body->first->next; t != end; t = next) {
-        next = t->next;
-        if (t->kind == 0xf) {
-            LmdInsertExitLiveOut(t);
-        } else if (t->kind == 0x17) {
-            entry = t;
-            LmdBeginHandleEntry(t);
-        } else if (t->flags & 1) {
-            Tuple *p = t->src;
-            int phase = 0;
-            for (;;) {
-                while (p && p->kind != 2)
-                    p = p->next;
-                if (p)
-                    break;
-                if (phase++)
-                    break;
-                p = t->dst;
-            }
-            if (!p)
-                continue;
-            tagSYM *sym = p->sym;
-            sym->field_a |= 0x80;
-            unsigned char kind = p->kind;
-            tagSYM *def = sym->field_c;
-            if (kind != 1 && kind == 2
-                && (NoCodeGenPass.value
-                        ? (sym->field_44 & 4) != 0
-                        : (def->field_10 == 0
-                           && (sym->field_8 == 4 || sym->field_8 == 5 || sym->field_8 == 3 || sym->field_8 == 6)))
-                && !((sym->field_9 & 2) && (sym->field_a & 0x80))
-                && kind != 1
-                && !SbvTestBit(bv, def->field_20)) {
-                SbvSetBit(bv, def->field_20);
-                Tuple *except = Tuple::MakeExcept(0x577, def->field_0);
-                Tuple *made = Tuple::MakeSym(0x4fc, def->field_0, def);
-                Tuple::AppendDst(except, made);
-                Tuple::InsertAfter(entry, except);
-            }
-        }
-    }
-    SbvFree(bv);
-}
+void __fastcall LmdBegin(tagFUNC *func, int flags);
 

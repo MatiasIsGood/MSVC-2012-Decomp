@@ -1,7 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101b8990  open  97% regalloc: with t forced into edi and live coloured after the masks, all instructions and the size agree; the original reloads live and prev at the two joins at the end of the walk, ours on the edges into them
-101b9d50  open  98% regalloc: after a split exit the original still tests the pending list, which here is known to be empty; pending = 0 is stored directly there and through eax here
-101ba150  open  98% regalloc: size exact and 164 of 184 blocks equal; the operand of the source walk is in esi and its register in ebx, the reverse of the original (reg _src$1#3 ebx; reg _omit$1 ebx: 169 blocks); left then: t->src loaded again after the test of the conflict set, needed in ecx, defs through esi
-10197a70  layout  -
 101bb100  open  97% regalloc: the original keeps the list node (ecx) and the saved next one (eax) apart; here they share eax, and the block is reloaded into eax at the head of the instruction loop, which swaps two stack slots
 101bc990  open  100% layout: byte-exact with the block order and three registers forced (reg s1638 dl; reg _p$1#2 edx; reg _t$1#1 ecx; the blocks from 119 on: 119-127,129,130,132,133,134,131,135-157); the order (158 blocks) is longer than the 255 characters c2scope reads
