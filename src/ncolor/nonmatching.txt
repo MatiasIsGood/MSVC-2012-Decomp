@@ -1,7 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10065930  open  83% layout: suffix scan, null names and parameter search have a different block order
 10066040  open  92% frame: missing stack realignment, dead cost sum and different live ranges across use and definition loops
-10066600  open  91% layout: the memory and subregister paths remain in the main body instead of a cold range
+10066600  open  94% regalloc: the loops over the definitions and the uses keep their instruction, position and register elsewhere, and the four parts that never ran stay in the main body
 10066cc0  open  87% frame: the build reserves 0x18 bytes for locals instead of 0x14 and keeps the copy checks inline
 10068d50  open  93% regalloc: definition loop now holds the state pointer, but the candidate set and both repeated-operand walks still spill differently
 100691f0  open  88% regalloc: different register assignments and block layout
