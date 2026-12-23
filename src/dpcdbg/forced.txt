@@ -1,10 +1,13 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 dpcdbg/library_containers.cpp  ??$?0PBEULocalSymInfo@@@?$pair@QBEULocalSymInfo@@@std@@QAE@$$QAU?$pair@PBEULocalSymInfo@@@1@PAPAX@Z  1023c6b0  frame align pad
 dpcdbg/allocate.cpp  ??$Allocate@$07VHLSLDbgInfo@DebugInfoClasses@@@@YIPAVHLSLDbgInfo@DebugInfoClasses@@XZ  1023c7c0  frame align pad
+dpcdbg/subq_1023d850.cpp  ??$insert@U?$pair@PBEPBUDATASYMHLSL@@@std@@@?$_Tree@V?$_Tmap_traits@PBEPBUDATASYMHLSL@@VCompareUTFStrings@@V?$UTCPoolAllocator@$07U?$pair@PBEPBUDATASYMHLSL@@@std@@@@$0A@@std@@@std@@QAE?AU?$pair@V?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QBEPBUDATASYMHLSL@@@std@@@std@@@std@@@std@@_N@1@$$QAU?$pair@PBEPBUDATASYMHLSL@@@1@@Z  1023d850  frame align pad
 dpcdbg/library_containers.cpp  ??0?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QBEULocalSymInfo@@@std@@V?$UTCPoolAllocator@$07U?$pair@PBEULocalSymInfo@@@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$07U?$pair@PBEULocalSymInfo@@@std@@@@@Z  1023d970  frame align pad
 dpcdbg/library_containers.cpp  ??0?$_Tree_alloc@$0A@U?$_Tree_base_types@UTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@V?$UTCPoolAllocator@$07UTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$07UTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@@@@Z  1023d990  frame align pad
 dpcdbg/ctor_hlsldbginfo.cpp  ??0HLSLDbgInfo@DebugInfoClasses@@QAE@XZ  1023dc60  conv ??B?$SingletonPtr@PAUD3DCompilerHandle@@$E?global_symtab_lock@@3PAVrwlock@@AUInitD3DCompilerHandle@@@@QAEPAUD3DCompilerHandle@@XZ dead=0
 dpcdbg/defrange.cpp  ?GenerateDefrangeSym@CDPCDbgInfoGenerator@DebugInfoClasses@@IAEXGPBUDEFRANGESYMHLSL@@@Z  1023eb90  frame align pad
 dpcdbg/memory_stream.cpp  ?QueryInterface@CMemoryIStream@@UAGJABU_GUID@@PAPAX@Z  1023fb30  0,1,3,2,4; speed off
 dpcdbg/memory_stream_read.cpp  ?Read@CMemoryIStream@@UAGJPAXKPAK@Z  1023fb80  0,1,2,3,4,8,5,6,7,9,10,11,12
+dpcdbg/subq_10240810.cpp  ?_Reserve@?$vector@PAUtagSYM@@V?$UTCPoolAllocator@$07PAUtagSYM@@@@@std@@IAEXI@Z  10240810  0,1,2,3,4; frame align pad
+dpcdbg/subq_10240850.cpp  ?_Reserve@?$vector@KV?$allocator@K@std@@@std@@IAEXI@Z  10240850  0,1,2,3,4
 dpcdbg/blob_functions.cpp  ?create_new_value@InitD3DCompilerBlobFuncsHandle@@SIPAUD3DCompilerBlobFuncsHandle@@XZ  10240a00  0,1,2,3,4,5,6,7; conv ??B?$SingletonPtr@PAUD3DCompilerHandle@@$E?global_symtab_lock@@3PAVrwlock@@AUInitD3DCompilerHandle@@@@QAEPAUD3DCompilerHandle@@XZ dead=0
