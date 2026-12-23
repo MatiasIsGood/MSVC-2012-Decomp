@@ -11,6 +11,7 @@
 1023ed90  open  other: needs alias tables and internal helpers
 1023ef00  open  type: needs tagFUNC/tagSYM internals, WideCharToMultiByte inlining and alloca
 1023f090  open  other: 1512-byte symbol emitter with many helper calls
+1023f700  open  88%
 1023f8b0  open  regalloc: needs /O2 for the right registers, but /O2 inserts a nop and uses mov esp,ebp; pop ebp where the original has leave.
 1023fbf0  open  type: PDB::OpenEx2W and DIA COM interfaces not available in source form
 1023fd20  open  other: PDB/DIA line-number reader
