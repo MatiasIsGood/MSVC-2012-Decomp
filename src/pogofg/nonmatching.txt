@@ -1,5 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 1020a3f0  open  92% regalloc: the zero that total starts from is also used for the test of body here, which needs edi early; with speed on forced only the zero of the high half and the loop entry differ
+1020b530  open  97% layout: byte-exact with five register lines and one block moved, an order too long for a marker
 1020bd20  open  94% regalloc: reg _probe$1 edi, reg _number$1 esi, prio _t$1 50 and prio _returned$1 last leave the constants of the intrinsics (edi in the original) and a slot they share with entered
 1020c430  open  98% other: the loop is entered in the middle
 1020d7c0  open  96% frame: with prio _hasOut$1 59; frame align pad one byte differs: the frame is rounded up (sub esp, 0x5c for 0x58), the original only aligns its 8-byte locals, as c2 does for a padded function without a callee that relies on it (call-graph flag 0x200000 clear); c2force's pad always rounds
