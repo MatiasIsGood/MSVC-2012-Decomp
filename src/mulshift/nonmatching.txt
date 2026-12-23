@@ -1,3 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 1004d9e0  open  89% regalloc: spill s257, recalc t195 on, reg t175 eax and reg s256 ebx leave only the block order and an empty push esi, push edi / pop edi, pop esi pair around the last or.
+1017f600  open  96% frame: only the 4 bytes of stack padding differ (frame:align=pad); layout otherwise identical
 10195d00  open  84% frame: original aligns ESP to eight; even with alignment forced the MsLookup call lacks the extra push/pop.
+10195df0  open  96% frame: only the 4 bytes of stack padding differ (frame:align=pad); registers and blocks are the original's
+101a4ff0  open  76% regalloc: value halves land in ecx/ebx the other way round, so bytes are shifted out instead of read as bl/bh

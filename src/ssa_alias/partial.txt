@@ -1,0 +1,3 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+1005c4a0  -  58% partial: the three per-class loops are laid out (SSACLASS_ONE and
+10169cc0  -  28% partial: the walk of each block's dominance-frontier bit vector and the

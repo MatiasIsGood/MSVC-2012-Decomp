@@ -1,0 +1,167 @@
+// warn.obj, except.obj and wpabu.obj pieces (batch 116).
+// build: ltcg
+#include "tuple.h"
+
+struct tagSYMBOL {
+    char field_0[0x34];
+    unsigned char kind;                             // 0x34
+};
+
+// A symbol of the compiler: its type, the full symbol it comes from, and the
+// symbol it is a part of (the root of its equivalence class; FindSrcSym calls
+// the same field `base`, wpautl's symbols.cpp `info`).
+struct tagSYM {
+    int type;                                       // 0x00
+    tagSYMBOL *symbol;                              // 0x04
+    unsigned char field_8;                          // 0x08
+    char field_9[3];
+    tagSYM *root;                                   // 0x0c
+    char field_10[8];
+    Tuple *definition;                              // 0x18
+    int field_1c;                                   // 0x1c
+    unsigned long field_20;                         // 0x20
+    int size;                                       // 0x24
+    int offset;                                     // 0x28
+};
+
+// ---------------------------------------------------------------------------
+// warn.obj
+// ---------------------------------------------------------------------------
+
+int __fastcall WrnIsMMIntrinApparentlyLegalUseBeforeDef(Tuple *t, Tuple *b);
+
+// @ 0x100fa060 open 96% regalloc: the original keeps b in ebx and the flag in edi, this build keeps the walked tuple in ebx and spills the flag; the first iteration's opcode test is peeled
+int __fastcall ApparentlyLegalUseBeforeDef(Tuple *a, Tuple *b)
+{
+    if (b->operandFlags & 0x80)
+        return 0;
+    tagSYM *sym = b->sym;
+    Tuple *use;
+    Tuple *t = a;
+    int assigned = 0;
+    if (t->opcode == 0x531 || t->opcode == 0x532 || t->opcode == 0x533)
+        assigned = 1;
+    for (;;) {
+        Tuple *dst = t->dst;
+        if (!dst)
+            break;
+        if (!((1 << dst->kind) & 6))
+            break;
+        if (!dst->sym->definition)
+            break;
+        t = Tuple::FindUse(t, &use);
+        if (t->opcode == 0x531 || t->opcode == 0x532 || t->opcode == 0x533)
+            assigned = 1;
+    }
+    if (assigned) {
+        Tuple *dst = t->dst;
+        if (dst && dst->kind == 2) {
+            tagSYM *s = dst->sym;
+            if (s->root == sym->root &&
+                (s == sym || (s->offset < sym->size + sym->offset && sym->offset < s->size + s->offset)))
+                return 1;
+        }
+    }
+    return WrnIsMMIntrinApparentlyLegalUseBeforeDef(a, b) != 0;
+}
+
+// ---------------------------------------------------------------------------
+// except.obj
+// ---------------------------------------------------------------------------
+
+void __fastcall SehSymAddFilterDef(tagSYM *sym);
+
+// @ 0x101a2260 open 90% layout: the original keeps the loop test at the top with 0x575 as an immediate; this build inverts the loop and holds the constant in a register. The original also has the 4-byte padding frame
+void __fastcall SehLookAssignsInFilter(Tuple *t)
+{
+    while (t->opcode != 0x575) {
+        if ((t->flags & TUPLE_IS_INSTR) && t->opcode != 0x573) {
+            for (Tuple *leaf = t->dst; leaf; leaf = leaf->next) {
+                switch (leaf->kind) {
+                case 2: {
+                    tagSYM *sym = leaf->sym;
+                    if (sym && sym->field_8 != 3)
+                        SehSymAddFilterDef(sym);
+                    break;
+                }
+                case 6: {
+                    tagSYM *sym = leaf->indirectSym;
+                    if (sym && sym->field_8 != 3)
+                        SehSymAddFilterDef(sym);
+                    break;
+                }
+                }
+            }
+            if (t->opcode == 0x50d || t->opcode == 0x524) {
+                Tuple *src = t->src;
+                if (src->kind == 3) {
+                    tagSYM *sym = src->sym;
+                    if (sym && sym->field_8 != 3)
+                        SehSymAddFilterDef(sym);
+                }
+            }
+        }
+        t = t->next;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// wpabu.obj
+// ---------------------------------------------------------------------------
+
+enum WPA_PHASE { WPAP_BEGIN, WPAP_BOTTOMUP = 2 };
+
+void __fastcall WpaBUAddDef(tagSYM *sym, Tuple *def);
+void __fastcall WpaBUAddUse(tagSYM *sym, Tuple *use);
+unsigned __fastcall SSSetIsWpaNoRestrict(tagSYMBOL *symbol, unsigned value);
+void __fastcall WpaBUMakeAsmConserv(Tuple *t, WPA_PHASE phase);
+Tuple *__fastcall EhFuncletTuples(Tuple *t);
+
+// The callee's body, so the whole-program link knows that the phase argument is never read
+// (docs/codegen.md, "Calls and the whole-program link").
+void __fastcall WpaSetSymNoRestrict(tagSYM *sym, WPA_PHASE)
+{
+    tagSYMBOL *symbol = sym->root->symbol;
+    if (symbol->kind == 1)
+        SSSetIsWpaNoRestrict(symbol, 1);
+}
+
+// @ 0x10099770 layout
+void __fastcall WpaBUEnterTupList(Tuple *t, WPA_PHASE phase)
+{
+    for (; t; t = t->next) {
+        if (!(t->flags & TUPLE_IS_INSTR))
+            continue;
+        switch (t->opcode) {
+        case 0x555:
+            for (Tuple *leaf = t->dst; leaf; leaf = leaf->next) {
+                if (leaf->kind != 2)
+                    continue;
+                tagSYM *sym = leaf->sym;
+                if (sym && sym->root->symbol)
+                    WpaSetSymNoRestrict(sym, phase);
+            }
+            WpaBUMakeAsmConserv((Tuple *)t->field_3c, phase);   // 0x3c: a nested tuple list
+            continue;
+        case 0x579:
+            WpaBUEnterTupList(EhFuncletTuples(t), phase);
+            continue;
+        }
+        for (Tuple *leaf = t->dst; leaf; leaf = leaf->next) {
+            if (leaf->kind != 2)
+                continue;
+            tagSYM *sym = leaf->sym;
+            if (sym->field_8 != 3)
+                continue;
+            WpaBUAddDef(sym, t);
+        }
+        for (Tuple *leaf = t->src; leaf; leaf = leaf->next) {
+            if (leaf->kind != 2)
+                continue;
+            tagSYM *sym = leaf->sym;
+            if (sym->field_8 != 3)
+                continue;
+            WpaBUAddUse(sym, t);
+        }
+    }
+}

@@ -1,3 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100f9730  open  87% layout: the profile keeps the match test at the loop top and the '*' arm in a cold piece; ours rotates the loop and keeps everything inline
+10187c20  open  62% layout: the profile's block order (the flags&2 arm out of line, the LibTd arm in a cold piece) and a speed build that keeps the string returns inline instead of sharing tails
 101edbc0  open  regalloc: the dest pointer wants edi and the source edx; the compiler picks edi for source
 101edc80  open  regalloc: the original compares the sentinel from a stack local, the build propagates zero

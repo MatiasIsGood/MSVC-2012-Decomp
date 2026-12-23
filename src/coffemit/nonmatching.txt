@@ -1,4 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100bfef0  open  91% frame: 8 bytes more stack in the original; a few register moves differ
+10105410  open  67% layout: the profile moved most of the body to cold blocks; the reconstructed control flow differs
+10122530  open  80% regalloc: the lock, BTree::Find and CoffCheckNumberOfSections are inlined in the original; register allocation and the flags test differ
 101b6640  open  frame: the original has a /GS cookie and an alloca probe frame
 101b6700  open  other: fwrite and a global pool account; not byte-exact yet
 101b67b0  open  other: closes or reopens the temporary file for every Ifile; not byte-exact yet

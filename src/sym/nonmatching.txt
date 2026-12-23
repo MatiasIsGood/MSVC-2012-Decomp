@@ -1,6 +1,12 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10060ef0  open  93% regalloc: kind stays in dl where the original has al, and the map removal keeps the hash in ebx with the TLS base spilled in eax, where the original has the base in ebx and the hash in eax; layout: the map removal is inline here and out of line in the original, which is also where its extra stack slot comes from
+1008bca0  open  79% regalloc: the tuple stack stays in a register where the original reloads it, and the early branch-already-made path is ordered differently; layout: the profile moved it
 100a8c60  open  53% inline: built with a profile, which inlined SbvSetBit into the frame and global cases and SbvAlloc into the frame case (forced inline lines and frame align pad give 87%); it also tests kind 3 ahead of the jump table, puts the block refills and the global reuse path out of line, and in the frame case keeps the thread context's address in ebx for every access where ours keeps the TLS block
 1011ab50  open  84% regalloc: forcing local to ebx, param to edi and the block and symbol to esi and edx recovers the frame; the two offset loops still allocate the adjustment differently
+1011d910  open  63% frame: the frame is 0x1bf4 against 0x1bfc, and the debug-info classes are approximations whose sizes come from the original's stack offsets (0x538 for DebugSSymbols, 0x1178 for DebugSLines)
+10122980  open  87% regalloc: the frame is 0x34 against 0x44 (values kept in registers where the original spills them)
+10148340  open  56% other: the gap-fill and equivalence-promotion blocks are only approximate; frame: the original's 8-aligned frame needs /Oy
+10182950  open  88% regalloc: state and target swap esi and edi, and the frame keeps two extra spills (0xc bytes against the original's 4)
 101e6720  open  other: the bitvector-copy and chunk-walk details have not been reconstructed byte-exactly
 101e6830  open  other: the 620-byte name-formatting decision tree has not been reconstructed
 101e6aa0  open  other: the iltype argument passing and newnametab argument list have not been reconstructed byte-exactly

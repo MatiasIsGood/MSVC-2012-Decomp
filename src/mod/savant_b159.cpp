@@ -1,0 +1,292 @@
+// Functions of mod.obj, coffemit.obj and misc.obj (batch 159).
+#include "mod.h"
+
+// ---- mod.obj ----
+
+extern "C" __declspec(dllimport) unsigned long __stdcall GetCurrentThreadId();
+extern "C" __declspec(dllimport) void __stdcall AcquireSRWLockShared(void *);
+extern "C" __declspec(dllimport) void __stdcall ReleaseSRWLockShared(void *);
+extern "C" __declspec(dllimport) void __stdcall ReleaseSRWLockExclusive(void *);
+extern "C" long _InterlockedIncrement(volatile long *);
+extern "C" long _InterlockedDecrement(volatile long *);
+#pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
+
+// A reader/writer lock: a bare SRW lock, the count of the readers (negative
+// while a writer holds it) and the thread that holds it for writing.
+class rwlock {
+    void *lock;                 // 0x0
+    long count;                 // 0x4
+    unsigned long owner;        // 0x8
+public:
+    __forceinline void AcquireShared()
+    {
+        unsigned long thread = GetCurrentThreadId();
+        if (count < 0 && owner == thread)
+            count--;
+        else {
+            AcquireSRWLockShared(&lock);
+            _InterlockedIncrement(&count);
+        }
+    }
+    __forceinline void Release()
+    {
+        if (count > 0) {
+            _InterlockedDecrement(&count);
+            ReleaseSRWLockShared(&lock);
+        } else if (++count == 0) {
+            owner = 0;
+            ReleaseSRWLockExclusive(&lock);
+        }
+    }
+};
+extern rwlock *SsrMapLock;
+
+// An entry of a module's SSR map: the L1 key with the bit that says whether
+// the L2 key has been resolved into a symbol, and the L2 key or the symbol.
+struct tagSSRMAP {
+    tagSSRMAP *next;                    // 0x0
+    unsigned long l1Key : 31;            // 0x4
+    unsigned long resolved : 1;          // 0x4
+    union { unsigned long l2Key; tagSYMBOL *symbol; }; // 0x8
+    __forceinline unsigned long GetL2Key() const;
+};
+
+__forceinline unsigned long tagSSRMAP::GetL2Key() const
+{
+    rwlock *lock = SsrMapLock;
+    lock->AcquireShared();
+    unsigned long key = resolved ? symbol->key : l2Key;
+    lock->Release();
+    return key;
+}
+
+// The thread state at offset 8: 0x440 is the free list of SSR map entries.
+struct ThreadState {
+    char field_0[0x440];
+    tagSSRMAP *freeSsrMap;      // 0x440
+};
+extern __declspec(thread) char tls_8[];
+
+struct tagL2SYMTAB {
+    tagSYMBOL *buckets[0x4000];
+};
+extern tagL2SYMTAB L2Symtab;
+
+// @ 0x10118420 open 82% frame: needs the 4-byte alignment padding and the entry saves; the original profile puts the lock owner check and the resolved-key release in the cold area
+void __fastcall ModDeleteSsrInL2Symtab(tagSYMBOL *sym)
+{
+    if (!g_103e81b4)
+        return;
+    unsigned index = sym->field_10[1] & 0x3ff;
+    tagMOD *module = sym->module;
+    tagSSRMAP *entry = module->ssrMap[index];
+    tagSSRMAP **prev = &module->ssrMap[index];
+    while (entry) {
+        if (entry->GetL2Key() == sym->key) {
+            *prev = entry->next;
+            ThreadState *state = (ThreadState *)tls_8;
+            __assume(state != 0);
+            entry->next = state->freeSsrMap;
+            state->freeSsrMap = entry;
+            tagSYMBOL **link = &L2Symtab.buckets[(sym->key ^ (sym->key >> 16)) & 0x3fff];
+            while (*link) {
+                if (*link == sym) {
+                    *link = sym->nextL2;
+                    break;
+                }
+                link = &(*link)->nextL2;
+            }
+            return;
+        }
+        prev = &entry->next;
+        entry = entry->next;
+    }
+}
+
+// ---- coffemit.obj ----
+
+struct tagCOFF_PHYSSECT;
+struct tagCOFF_VIRTSECT;
+
+char *__fastcall getmem(unsigned pool, unsigned size);
+
+// A B+ tree: nodes are arrays of `size` slots after a base index; a node of
+// height 1 holds the items, a higher node the children.
+template<int Pool, class T> class BTree {
+    void *root;                     // 0x0
+    unsigned count;                 // 0x4
+    unsigned shift;                 // 0x8: bits below the current level
+    unsigned height;                // 0xc
+    unsigned nodeSize;              // 0x10
+    unsigned leafSize;              // 0x14
+    unsigned leafBits;              // 0x18
+    unsigned nodeBits;              // 0x1c
+public:
+    unsigned limit;                 // 0x20
+private:
+    void Add(unsigned index, T *item);
+};
+
+// @ 0x10121510 open 86% regalloc: one more local slot than the original (the grow branch's parent spills here and stays in eax there) and the loop is rotated the other way by the profile
+template<int Pool, class T>
+void BTree<Pool, T>::Add(unsigned index, T *item)
+{
+    if (index >= count)
+        count = index + 1;
+    unsigned h = height;
+    unsigned s = shift;
+    T **node = (T **)root;
+    for (;;) {
+        unsigned i = (index - (unsigned)node[0]) >> s;
+        if (i < (h > 1 ? nodeSize : leafSize)) {
+            if (h <= 1) {
+                node[i + 1] = item;
+                limit++;
+                return;
+            }
+            T **slot = &node[i + 1];
+            T *child = *slot;
+            if (!child) {
+                child = (T *)getmem(Pool, (h > 2 ? nodeSize : leafSize) * 4 + 4);
+                *(unsigned *)child = (unsigned)node[0] + (i << s);
+                *slot = child;
+            }
+            node = (T **)child;
+            --h;
+            s -= h > 1 ? nodeBits : leafBits;
+        } else {
+            T **parent = (T **)getmem(Pool, nodeSize * 4 + 4);
+            parent[0] = node[0];
+            parent[1] = (T *)node;
+            s += h > 1 ? nodeBits : leafBits;
+            h = ++height;
+            root = parent;
+            node = parent;
+        }
+    }
+}
+
+template void BTree<10, tagCOFF_PHYSSECT>::Add(unsigned, tagCOFF_PHYSSECT *);
+template void BTree<10, tagCOFF_VIRTSECT>::Add(unsigned, tagCOFF_VIRTSECT *);
+
+// ---- misc.obj ----
+
+class TupleType {
+public:
+    unsigned bits;
+    static bool __fastcall EquivType(const TupleType &a, const TupleType &b);
+};
+
+enum tagMEMPOOL { MEMPOOL_DEFAULT = 0 };
+class Tuple;
+typedef void (__fastcall *InsCB)(Tuple *, Tuple *);
+
+struct tagSYM {
+    char field_0[0x18];
+    Tuple *field_18;            // 0x18: the list of tuples that define the symbol
+};
+
+struct tagFUNC {
+    char field_0[0x48];
+    int lineBase;               // 0x48
+};
+
+class Tuple {
+public:
+    void *vtable;               // 0x0
+    Tuple *next;                // 0x4
+    int opcode;                 // 0x8
+    unsigned char kind;         // 0xc
+    unsigned char flags;        // 0xd
+    unsigned char field_e;      // 0xe
+    unsigned char condition;    // 0xf
+    TupleType type;             // 0x10
+    int field_14;               // 0x14
+    Tuple *prev;                // 0x18
+    union { void *block; unsigned operandFlags; };      // 0x1c
+    unsigned short line;        // 0x20
+    unsigned short field_22;    // 0x22
+    union { int field_24; tagSYM *sym; };               // 0x24
+    union { int field_28; tagSYM *reg; };               // 0x28
+    int field_2c;               // 0x2c
+    Tuple *src;                 // 0x30
+    Tuple *dst;                 // 0x34
+    char field_38[5];           // 0x38
+    unsigned char field_3d;     // 0x3d
+    static Tuple *__fastcall ChangeLeafType(Tuple *t, TupleType type);
+    static Tuple *__fastcall Copy(Tuple *t, tagMEMPOOL pool);
+    static Tuple *__fastcall MakeTmpQuestion(unsigned long op, TupleType type, Tuple *a, Tuple *b, Tuple *cond,
+                                             unsigned char flag, InsCB fill, Tuple *arg);
+    static Tuple *__fastcall MakeUnary(unsigned long opcode, TupleType type, Tuple *a, Tuple *b, InsCB insert, Tuple *c);
+    static Tuple *__fastcall MakeReturn(unsigned long opcode, TupleType type, Tuple *a, Tuple *b, InsCB insert, Tuple *c);
+    static void __fastcall InsertBefore(Tuple *where, Tuple *t);
+    static void __fastcall InsertAfter(Tuple *where, Tuple *t);
+    static int __fastcall ReadsVolatile(Tuple *t);
+    static Tuple *__fastcall Volatilize(Tuple *t, int);
+};
+
+struct QuestionInfo {
+    char field_0[0x14];
+    Tuple *field_14;            // 0x14
+    Tuple *field_18;            // 0x18
+    Tuple *field_1c;            // 0x1c
+    Tuple *field_20;            // 0x20
+    Tuple *field_24;            // 0x24
+    unsigned char field_28;     // 0x28
+    char field_29[3];
+    char field_2c[8];
+};
+
+extern const unsigned char TupCCInverse[];
+extern __declspec(thread) int tls_dcbc;
+extern __declspec(thread) int tls_dcb0;
+
+int __fastcall MscIsQuestionable(TupleType type, Tuple *a, Tuple *b, Tuple *c, unsigned char d, int e, bool f);
+void __fastcall MscQuestionRemoveBranch(QuestionInfo &info);
+Tuple *__fastcall FindTreeRoot(Tuple *t);
+Tuple *__fastcall OptExpr(Tuple *t);
+
+// The source line of the tuple being worked on.
+static __forceinline void SetLine(Tuple *t, tagFUNC *func)
+{
+    tls_dcbc = t->line;
+    if (t->line)
+        tls_dcb0 = t->line + func->lineBase;
+}
+
+// @ 0x101815b0 open 79% layout: the original profile moves both EquivType failure arms to the cold area; the linked build also drops the dead arguments of MakeTmpQuestion and MakeReturn, which this build passes
+Tuple *__fastcall BuildQuestion(tagFUNC *func, QuestionInfo &info, int flag)
+{
+    Tuple *branch = *(Tuple **)info.field_0;
+    Tuple *a = info.field_20;
+    Tuple *b = info.field_24;
+    unsigned char cc = info.field_28;
+    Tuple *x = info.field_1c;
+
+    if (!TupleType::EquivType(a->type, b->type))
+        Tuple::ChangeLeafType(b, a->type);
+    SetLine(branch, func);
+    if (!TupleType::EquivType(a->type, b->type))
+        Tuple::ChangeLeafType(b, a->type);
+    SetLine(branch, func);
+
+    Tuple *def = branch->src->next->sym->field_18;
+    unsigned char inv = TupCCInverse[cc];
+    if (!MscIsQuestionable(a->type, def, a, b, inv, flag, (branch->condition >> 5) & 1))
+        return branch;
+    Tuple *copy = Tuple::Copy(b, MEMPOOL_DEFAULT);
+    copy->operandFlags &= 0xffffdfff;
+    Tuple *q = Tuple::MakeTmpQuestion(0x546, a->type, branch->src->next, a, copy, cc, Tuple::InsertBefore, branch);
+    q->field_3d = (branch->condition >> 5) & 1;
+    if (x) {
+        Tuple *y = Tuple::MakeUnary(0x510, a->type, x, q->dst, Tuple::InsertAfter, q);
+        if (Tuple::ReadsVolatile(x))
+            Tuple::Volatilize(y, 0);
+    } else {
+        Tuple::MakeReturn(0x528, a->type, 0, 0, 0, 0);
+    }
+    MscQuestionRemoveBranch(info);
+    if (flag && q->prev == q->src->sym->field_18)
+        OptExpr(FindTreeRoot(q));
+    return q;
+}
