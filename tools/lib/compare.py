@@ -328,6 +328,11 @@ def layout(image, f, code, own=None, limit=20000):
             else:
                 return [here + "%s / %s" % (x[3], y[3])]
             continue
+        if xb[0] == yb[0] == 0xE8 and not m.rels(a, x[1]):
+            tx, ty = int(x[4], 16), int(y[4], 16)                  # the block of a __finally, called from the main path
+            if 0 < tx < len(m.b) and t.inside(ty) and ty != f.va:
+                todo += [(tx, ty), (a + x[1], b + y[1])]
+                continue
         if len(xb) != len(yb):
             return [here + "%s %s / %s %s" % (x[3], x[4], y[3], y[4])]
         rx, ry = m.rels(a, x[1]), t.rels(b, y[1])
