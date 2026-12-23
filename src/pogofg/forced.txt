@@ -4,6 +4,7 @@ pogofg/pogo_s048.cpp  ?PogoFgConnectScaleBlock@@YIXPAUtagFUNC@@PAUtagBLOCK@@1@Z 
 pogofg/pogofgcreatezerocountprobabilities.cpp  ?PogoFgCreateZeroCountProbabilities@@YIXPAUtagFUNC@@PAUtagBLOCK@@1_J@Z  1020ae70  frame align pad
 pogofg/pogo_s048.cpp  ?PogoFgDisengageProbabilityMode@@YIXPAUtagFUNC@@@Z  1020af50  reg _t$1 ecx
 pogofg/pogo_s048.cpp  ?PogoFgExpandFlow@@YIHPAUtagFUNC@@@Z  1020b0a0  frame align pad
+pogofg/pogofginconsistencyabort.cpp  ?PogoFgInconsistencyAbort@@YIXPAUtagFUNC@@@Z  1020d1c0  conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1
 pogofg/pogofgprepforannotation.cpp  ?PogoFgPrepForAnnotation@@YIXPAUtagFUNC@@H@Z  1020d6d0  frame align pad
 pogofg/pogofgpropagatecounts.cpp  ?PogoFgPropagateCounts@@YIXPAUtagFUNC@@@Z  1020d760  conv ?PogoFgPropagateCountsRegion@@YIXPAUtagFLOWGRAPH@@PAUtagBLOCK@@1H@Z dead=0
 pogofg/pogofgremovedummyflow.cpp  ?PogoFgRemoveDummyFlow@@YIXPAUtagFUNC@@@Z  1020e020  conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; frame align pad; reg t208 edx

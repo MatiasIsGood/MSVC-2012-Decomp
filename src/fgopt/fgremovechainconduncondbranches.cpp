@@ -22,12 +22,15 @@ extern __declspec(thread) int tls_1073c;
 void __fastcall FgRemoveBranch(Tuple *);
 void __fastcall PogoTupCondToUncondBranch(Tuple *, int);
 
-static __forceinline S4 *TargetOf(Tuple *t)
+static __forceinline S4 *Owner(Tuple *t)
 {
-    return t->field_30->field_24->field_37;
+    S24 *block = t->field_30;
+    __assume(block != 0);
+    S37 *func = block->field_24;
+    __assume(func != 0);
+    return func->field_37;
 }
-
-// @ 0x100b34b0 open 89% regalloc: with speed off and counts the two target chains are left: the original finishes the one of t in ecx before it starts the other
+// @ 0x100b34b0 forced 0,16,17,1,2,14,15,21,22,3,4,5,11,12,13,18,20,19/6,7,8,9,10
 int __fastcall FgRemoveChainCondUncondBranches(Tuple *t)
 {
     Tuple *s = t->next;
@@ -35,14 +38,15 @@ int __fastcall FgRemoveChainCondUncondBranches(Tuple *t)
         unsigned char k = s->kind;
         if (k == 0x1a)
             return 0;
-        if (k != 0x11 && (s->flags & 1))
-            return 0;
         if (k == 0x11 && s->field_3c == 0) {
             unsigned long op = (unsigned long)s->opcode;
             if (op != 0x54d) {
-                bool branch = op <= 0x5bb || op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af;
-                if (branch && Tuple::HasBranchLabel(s) && !(s->flags & 8) &&
-                    TargetOf(t) == TargetOf(s)) {
+                bool valid = true;
+                if (op > 0x5bb)
+                    valid = op >= 0x71d || op == 0x627 || op == 0x63f ||
+                            op == 0x6ae || op == 0x6af;
+                if (valid && Tuple::HasBranchLabel(s) && !(s->flags & 8) &&
+                    Owner(t) == Owner(s)) {
                     if (tls_1073c)
                         PogoTupCondToUncondBranch(t, 0);
                     FgRemoveBranch(t);
@@ -50,6 +54,8 @@ int __fastcall FgRemoveChainCondUncondBranches(Tuple *t)
                 }
             }
         }
+        if (s->flags & 1)
+            return 0;
         s = s->next;
     }
     return 0;

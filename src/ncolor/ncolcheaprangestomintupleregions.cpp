@@ -10,20 +10,18 @@ struct tagNCOLRANGE {
 };
 char *getmem(unsigned, unsigned);
 
-// @ 0x100c9200 open 94% regalloc: the signed loop matches the nonpositive-count exit, but the build advances the address of count in eax and saves ebx late
+// @ 0x100c9200 forced 0,1,2,3,4,5,6,16,8,9,10,11,13,14,15,12,7; frame align pad
 tagNCOLTUPRGN *NColCheapRangesToMinTupleRegions(tagNCOLRANGE *ranges, int n, int one)
 {
     if (one) {
         unsigned count = 0;
         tagNCOLRANGE *best = 0;
-        if (n > 0) {
-            do {
-                if (ranges->count > count) {
-                    count = ranges->count;
-                    best = ranges;
-                }
-                ++ranges;
-            } while (--n);
+        for (int i = 0; i < n; i++, ranges++) {
+            unsigned c = ranges->count;
+            if (c > count) {
+                count = c;
+                best = ranges;
+            }
         }
         if (!best)
             return 0;

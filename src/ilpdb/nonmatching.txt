@@ -1,2 +1,0 @@
-# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101edd70  open  92% layout: with fatal declared noreturn in ilpdb.h, as in error/er.h, every instruction is there and only the place of the shared call of fatal differs

@@ -13,6 +13,3 @@ void __fastcall BreakBranchSDSU(Tuple *t) { (void)t; }
 
 // @ 0x101c5150 open other: body needs the exact list and SDSU walks
 Tuple *__fastcall BreakCallSDSU(Tuple *t) { return t; }
-
-// @ 0x101c5550 open other: body needs the exact intrinsic SDSU walks
-Tuple *__fastcall BreakIntrinsicSDSU(Tuple *t) { return t; }

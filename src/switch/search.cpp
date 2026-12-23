@@ -50,45 +50,6 @@ void __fastcall SwMakeCaseList(Tuple *, casenode_st *, long);
 
 #define INSERT InsertAfter2
 
-// @ 0x10167360 open layout: PogoSetSwitchBranchInfo and PogoAnnotateValueBranch sit in cold blocks that need proving.
-Tuple *__fastcall SwBinarySearch(casenode_st *node, Tuple **out, Tuple *a3, Tuple *a4)
-{
-    TupleType type;
-    type.bits = (unsigned)a4->f10;
-    int label = funcnewlabel(a4->f10);
-    Tuple *lab = MakeLabel(label);
-    *out = lab;
-
-    TupleType lowType;
-    lowType.bits = (unsigned)a4->f10;
-    Tuple *lo = MakeIntConst(lowType, node->f8);
-    TupleType cmpType;
-    cmpType.bits = (unsigned)a4->f10;
-    Tuple *cmp = MakeTmpCompare(0x53d, cmpType, a3, lo, INSERT, a4);
-    Tuple *branch = MakeBranch(0x546, cmp, (Tuple *)a4->f34, INSERT, label);
-
-    if (tls_1073c != 0) {
-        if (tls_1073c == 1)
-            PogoSetSwitchBranchInfo(branch);
-        else
-            PogoAnnotateValueBranch(branch, node->f28 + node->f20, node->f2c + node->f24,
-                                    node->f30, node->f34);
-    }
-
-    Tuple *hi = MakeIntConst(cmpType, node->fc);
-    Tuple *cmp2 = MakeTmpCompare(0x53d, cmpType, a3, hi, INSERT, a4);
-    int isSingle = (node->f10 == node->f8 && node->f14 == node->fc);
-    Tuple *branch2 = MakeBranch(0x546, cmp2, (Tuple *)node->t, INSERT, label);
-
-    if (tls_1073c != 0) {
-        if (tls_1073c == 1)
-            PogoSetSwitchBranchInfo(branch2);
-        else
-            PogoAnnotateValueBranch(branch2, node->f20, node->f24, node->f28, node->f2c);
-    }
-    return isSingle ? branch2 : branch;
-}
-
 // @ 0x10164fd0 open other: the long sequence of bound comparisons and MakeSwitch calls needs exact reconstruction.
 Tuple *__fastcall SwLinearSearch(casenode_st *node, Tuple *t, long a3, Tuple *a4, Tuple *a5,
                                  __int64 a6, __int64 a7)

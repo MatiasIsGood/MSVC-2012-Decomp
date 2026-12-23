@@ -14,8 +14,6 @@
 100869c0  open  other: needs the exact unroll-amount interface and the profiled block order
 10086ac0  open  other: the heuristic tree is reconstructed but its many
 10087170  open  other: the allocation and field stores are reproduced; the profile has placed the blocks differently
-100871f0  open  other: the original keeps the loop in edi and walks the sibling chain with esi, testing the head
-10087300  open  layout: profile moved the NoCodeGenPass and kind-2 checks into a cold block; this compiler keeps one body and also turns the final opcode test into branchless masking
 10087f90  open  other: the nested walks, opcode tables and the twelve
 100882d0  open  layout: the build shares the return epilogues and places the cold 0x528 block differently
 10088650  open  layout: the prefetch guards are profile-cold and moved to the far block in the original; the build
@@ -29,7 +27,6 @@
 1008a0f0  open  layout: the profiled build moves all but the TLS guard into a cold piece, keeps the worklist in a fixed 16-entry frame array and rotates several loops; this compiler lays the body out inline, so the block placement and the register assignment of the hot/cold paths cannot be reproduced without the profile
 1008a140  open  80%
 1008a3a0  open  94% regalloc: profiled build keeps t in esi and value in edi and moves the NoCodeGenPass kind checks to a cold area; the plain build swaps esi/edi, inlines those checks and keeps a zero register
-1008a4f0  open  regalloc: the original saves ecx/esi/edi and keeps t in esi, the loop in edi and the recursion element in ecx; this build saves ebx/esi/edi and keeps t in edi, the loop in ebx and the element in esi, with the mod-list call in a different block
 1008a5e0  open  layout: the build shares the two LurProcessIndirInterf calls and the prologue registers differ
 1008a910  open  frame: the build reserves one dword less and shares the two rename calls
 1008ac50  open  other: needs the exact type/opcode layout and the profiled block order

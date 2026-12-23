@@ -25,9 +25,7 @@ struct tagSYMBOL {
     char pad_2c[8];
     unsigned char kind;
     char pad_35[6];
-    unsigned field_3b : 15;
-    unsigned hasInfo : 1;
-    unsigned reserved : 16;
+    unsigned flags3b;
     char pad_3f[0x19];
     CallInfo *info;
 };
@@ -67,12 +65,19 @@ unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit);
 void __fastcall SbvFree(tagBV *bv);
 tagPAS *__fastcall AddToPas(tagPAS *pas, tagSYM *sym, int flag);
 
-// @ 0x101c9f90 open 87% frame: stack slots and register saves differ, bit test and address calculation are folded
+static __forceinline int Bit(unsigned bits, int at)
+{
+    int found = bits >> at & 1;
+    if (found)
+        found = 1;
+    return found;
+}
+// @ 0x101c9f90 forced frame align pad; reg t234 eax
 void __fastcall AdjustAsmInfoForCall(Tuple *t, tagASMINFO *info)
 {
     tagSYMBOL *sym;
     if (CGnodes.value && !tls_dd00 && (sym = Tuple::GetCallFeSym(t)) != 0 &&
-        sym->kind == 4 && sym->hasInfo &&
+        sym->kind == 4 && Bit(sym->flags3b, 15) &&
         Read_info(sym)->facts.get_ipSafeGlobalNotKilled()) {
         if (Read_info(sym)->facts.get_ipKilledSafeGlobs()) {
             tagBV *bv = BvAllocPbv(Pool8);

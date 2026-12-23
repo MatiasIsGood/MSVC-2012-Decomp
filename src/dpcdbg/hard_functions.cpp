@@ -16,9 +16,11 @@ class CDPCDbgInfoGenerator {
         unsigned int a, b, c;
         bool operator<(const TupleBytecodeInfo &) const;
     };
-unsigned long GetCrossScopeTI(tagSYMBOL *, tagLOCBLK *); };;
+    unsigned long GetCrossScopeTI(tagSYMBOL *, tagLOCBLK *);
+};
 struct DPCDebugSSymbols {
-void db_typedef(tagSYMBOL *, unsigned long); };;
+    void db_typedef(tagSYMBOL *, unsigned long);
+};
 }
 
 bool DebugInfoClasses::BytecodeRange::operator<(const BytecodeRange &o) const {
@@ -37,5 +39,6 @@ unsigned long DebugInfoClasses::CDPCDbgInfoGenerator::GetCrossScopeTI(tagSYMBOL 
 void DebugInfoClasses::DPCDebugSSymbols::db_typedef(tagSYMBOL *, unsigned long) {}
 
 struct CMemoryIStream {
-virtual unsigned long __stdcall Release(); };;
+    virtual unsigned long __stdcall Release();
+};
 unsigned long __stdcall CMemoryIStream::Release() { return 0; }

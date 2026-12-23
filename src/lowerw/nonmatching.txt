@@ -15,7 +15,6 @@
 101831a0  open  frame: the original homes a 4-byte local and aligns the stack; plain source has a different frame
 10183250  open  other: the original switches on t->opcode-0x52c through a 37-entry jump table; the cold cases pick their opcode from the type's high bits and report through a TLS bit vector
 10183f60  open  other: the original lowers a multi-byte unary through IsStatementRoot, allshl and WvmMakeUnaligned; the cold path handles 0xba5/0xba7 byref forms
-101a5390  open  85% layout: the kind dispatch has several cold blocks whose order follows the profile,
 101b15e0  open  layout: most of this function lives in the original's cold area
 101b1fe0  open  layout: the original moves rare blocks to the cold area; plain source keeps them inline
 101b27f0  open  other: the original switches on a metadata signature byte through a byte table and compares the result with the per-type table g_103f9c68; its rare blocks are moved to the cold area

@@ -36,6 +36,4 @@
 1019abf0  open  75% schedule: the TLS base is loaded after the early PAS check and the tail folds one return into a setcc
 101a7d60  open  85% layout: the original moves all the nonempty-list processing and the recursive tail into cold code
 101ab500  open  94% layout: the reverse walk, intrinsic tests and snapshot expansion have different block placement
-101c9f90  open  87% frame: stack slots and register saves differ, bit test and address calculation are folded
 101cc630  open  93% regalloc: whole body (406B vs 411B); identical sub esp, 0x10 frame and logic except esi=0 hoisted above t1->dst check and ebx/edi swap across WalkAddSub
-101cce10  open  89% frame: tuple save and TLS addressing differ in the two operand loops

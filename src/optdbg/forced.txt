@@ -4,7 +4,10 @@ optdbg/allocate.cpp  ??$Allocate@$07VCDbgInfoGenerator@OptDbg@@AAPAUtagFUNC@@QAV
 optdbg/subq_101daac0.cpp  ??$_Insert@ABQAUInlinedFrame@@@?$list@PAUInlinedFrame@@V?$UTCPoolAllocator@$07PAUInlinedFrame@@@@@std@@QAEXV?$_List_unchecked_const_iterator@V?$_List_val@U?$_List_simple_types@PAUInlinedFrame@@@std@@@std@@U_Iterator_base0@2@@1@ABQAUInlinedFrame@@@Z  101daac0  frame align pad
 optdbg/reaching.cpp  ??0ReachingNameAnalyzer@ReachingName@@QAE@PAUtagFUNC@@PAVCDbgInfoGenerator@OptDbg@@@Z  101dad00  frame align pad
 optdbg/symdefrange_s039.cpp  ??0SymDefRangeInfo@OptDbg@@QAE@PBDKUCV_LVARFLAGS@@@Z  101dad30  frame align pad
+optdbg/addline.cpp  ?AddLine@BinaryAnnotation@CodeViewInfo@@QAEXKKK@Z  101daf00  0,1,3,4,5,2; frame align pad; counts entry=160 fill; speed off
 optdbg/append.cpp  ?Append@?$GrowableBuffer@V?$PooledMemoryAllocator@$07@CPPCollectionClasses@@@CPPCollectionClasses@@QAEXPBXIPAPAX@Z  101db0f0  0,2,1,3,4,5
+optdbg/emitdebuginfo.cpp  ?EmitDebugInfo@CDbgInfoGenerator@OptDbg@@QAEXXZ  101db980  conv ?FgBuildFlowGraphMinimal@@YIXPAUtagFUNC@@_N@Z dead=1; frame align pad
+optdbg/emitenregglobalsandstatics.cpp  ?EmitEnregGlobalsAndStatics@CDbgInfoGenerator@OptDbg@@AAEXXZ  101dba70  frame align pad
 optdbg/emitsavedsepcodesyminfo.cpp  ?EmitSavedSepCodeSymInfo@CDbgInfoGenerator@OptDbg@@AAEXXZ  101dbbc0  frame align pad
 optdbg/generator.cpp  ?ExposeImplicitDefinition@CDbgInfoGenerator@OptDbg@@IAEXXZ  101dbeb0  conv ?ExposeImplicitDefinition@CDbgInfoGenerator@OptDbg@@IAEXPAVTuple@@@Z dead=0
 optdbg/generatefilestaticsym.cpp  ?GenerateFileStaticSym@CDbgInfoGenerator@OptDbg@@IAEXKUCV_LVARFLAGS@@PBD1@Z  101dc5d0  frame align pad

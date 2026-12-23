@@ -28,14 +28,14 @@ static __forceinline OpInfo *table()
 
 static __forceinline int ports(unsigned opcode)
 {
-    unsigned row = opcode * sizeof(OpInfo);
-    return ((OpInfo *)((char *)table() + row))->ports;
+    DecoderState *state = &tls_8;
+    __assume(state != 0);
+    return state->opInfo[opcode].ports;
 }
-
 int SchmdPortCallbacks(Tuple *atom);
 int SchmdHasMemoryAccesses(Tuple *atom, int scanDst, int scanSrc);
 
-// @ 0x10253ab0 open 86% schedule: the row multiply precedes the decoder-base add in five lookups. The DAG makes the add wait on the multiply.
+// @ 0x10253ab0 exact
 int __fastcall SchmdDagIssuePort(tagDAGNODE *node)
 {
     Tuple *atom = node->atom;

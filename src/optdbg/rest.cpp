@@ -1,9 +1,5 @@
 #include "fleet/optdbg_s039.h"
 
-// @ 0x101daf00 open
-// other: stub; the 100-byte AddLine uses the compiler's resume/append frame which is not reconstructed
-void CodeViewInfo::BinaryAnnotation::AddLine(unsigned long a, unsigned long b, unsigned long c) { (void)a;(void)b;(void)c; }
-
 namespace OptDbg {
 
 // @ 0x101dcbf0 open
@@ -37,14 +33,6 @@ void CDbgInfoGenerator::CollectDefRange(ReachingName::ReachingNamingDefInfo *a, 
 // @ 0x101db6b0 open
 // other: stub; not reconstructed
 void CDbgInfoGenerator::DiscoverTrackingLocalSyms() {}
-
-// @ 0x101db980 open
-// other: stub; not reconstructed
-void CDbgInfoGenerator::EmitDebugInfo() {}
-
-// @ 0x101dba70 open
-// other: stub; not reconstructed
-void CDbgInfoGenerator::EmitEnregGlobalsAndStatics() {}
 
 // @ 0x101dbd50 open
 // other: stub; not reconstructed
