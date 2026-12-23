@@ -1,0 +1,2 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+1012e490  -  24% partial: ilmap open/header, the UTF-16 name conversion and the obj header only; the il_file/CilToObj emission tail and the PCH path are not reconstructed

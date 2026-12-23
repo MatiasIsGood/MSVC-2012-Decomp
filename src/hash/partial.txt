@@ -1,0 +1,2 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+10138eb0  -  0% partial: only the entry field loads are sketched; the 2661-byte kill-vector update is not reconstructed 0%

@@ -1,5 +1,8 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100f16b0  open  89% regalloc: size and attributes trade registers, the entry spill moves past the loads and the linked TLS offset differs.
+100f1d30  open  97% layout: the profile-split block order and the br/lab register assignment differ; instructions, calls and rewrite sequence match
+10189cf0  open  73% regalloc: zero temp in edx there vs ebx here, Module kept in eax there; flags454 read at Module+0x398 with bits 2/1; the profile moved blocks
+101ace70  open  95%
 101f63a0  open  -
 101f6560  open  -
 101f6eb0  open  -

@@ -1,4 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10103750  open  92% regalloc: TLS base, function pointer and counter registers differ per pass; out-of-line handler-walk stubs are placed inline
 1021d990  open  other: the loop's block order and TLS lookup depend on the profile's register choices.
 1021da10  open  other: MakeInstr's opcode argument is stored through a pushed scratch slot in the original.
 1021dbb0  open  other: GetIndex is called on a copied TupleType through a hidden stack temporary.

@@ -1,0 +1,2 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+10132b20  -  0% partial: only the signature and a local work buffer are pinned; the type building is not reproduced

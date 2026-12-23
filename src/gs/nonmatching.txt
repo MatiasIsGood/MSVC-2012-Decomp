@@ -1,3 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 1005f060  open  67% regalloc: tests the backend pointer in memory rather than keeping it in esi across the hash walk
+10099dc0  open  26% other: no 2005 source exists for this function; only the tuple walk, the TLS line update and a rough dst/src scan with GSOptCheckUseIsSafe/GetParameterNumberFromSym/SbvTestBit/SbvSetBit are reproduced, the int64 offset comparisons and the parameter-word updates are not
+1009a610  open  91% regalloc: prologue keeps call/sym/index in esi/ebx/memory instead of ebx/edi/esi (frame 0x28 vs 0x20); the attributes test folds to a bit test; both tail copies' 64-bit compare sequence differs
+1016e610  open  61% regalloc: prologue registers differ (original: sym in ebx, leaf in esi), frame 4 bytes short, TLS reloaded per use there; the rare Intrinsic/alignment path is approximated from the listing
 101aee60  open  93% regalloc: with use in ebx and first in edi the a4 and a7 cases still compare in the opposite order, and the final tests use si directly instead of copying to ax.

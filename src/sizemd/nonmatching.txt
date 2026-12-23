@@ -1,0 +1,3 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10142330  open  46% other: the 2005 SmdResizeWorthIt body is ported to the 2012 Tuple offsets but the opcode numbers changed between the compilers (the original tests 0x32/0x13b/0x407/0x510/0x514/0x52b/0x52e/0x53d/0x537/0x530), and the profile build's cold blocks (241 bytes) could not be reconstructed.
+10143120  open  92%

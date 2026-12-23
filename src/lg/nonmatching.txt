@@ -1,3 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100496c0  open  94% other: written from the disassembly, every call and test in the original's order; spelling IsUncondBranch as separate early-return range checks (op <= 0x5bb, op >= 0x71d, then the four exceptions) stops c2 merging the two bounds into one lea/cmp 0x160 range and lifts 91% to 94%; 1547 bytes against the original's 1225 plus 475 in its cold area, so prove_layout cannot place it yet (the profile-only paths are inline here)
+10072360  open  65% other: ported from the 2005 source (lg.c:229) with the 2012 block/arc/loop layouts from src/lg/body_walk.cpp; the preheader-splitting block and the tuple/switch scan are left out and the loop flags are guessed
 101cd910  open  regalloc: the original keeps c in ecx, uses edx for the loop pointer and falls through a shared epilogue; the build keeps c in edi and returns 1 directly. Off by one byte in the loop tail.

@@ -1,5 +1,12 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10099770  open  90% regalloc: the body is complete; the profile splits the asm-opcode path into the cold piece (ours stays inline), the loop-entry jump and `lea ecx,[ecx]` pad differ, and before WpaSetSymNoRestrict ours reloads edx with the phase while the original still has it there
+100cf840  open  80%
+100cfc70  open  78%
+100cff20  open  54%
+1010dbb0  open  84% regalloc: the original keeps `mode` in its home slot (profile weights) while c2 promotes it to ebx here, which cascades into lflags/`checked` spills and flipped branches; the original also LTCG-partial-inlines the no-restrict setters and has an 8-aligned frame (`and esp,-8`).
+1010df20  open  49% layout: the opcode switch and the restrict-symbol walks are only partly reconstructed
 1010e740  open  87% regalloc: c2 keeps the shifted mask in EDI across both tests instead of spilling the kind and shifting again.
+10136540  open  79%
 1019ce90  open  97% schedule: guarding the inner loop hoists the condition byte but spills the argument addresses; loading it inside the loop restores the frame but repeats the load.
 101ecbf0  open  -
 101ecce0  open  -

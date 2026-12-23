@@ -1,2 +1,3 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+getattr/subq_10090550.cpp  ?iltype@@YIHVTupleType@@@Z  10090550  0,1,2,3,17,4,5,6,7,8,9,10,11,12,13,14/15,16
 getattr/pack.cpp  ?ParsePackLength@@YI?AVTupleType@@KGG@Z  101c2b90  conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3

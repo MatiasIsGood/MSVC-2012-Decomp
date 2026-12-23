@@ -1,0 +1,3 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+100aa060  -  30% partial: only the tuple-scan/free head, the flow-graph reallocation and the tail (FgBuildBasicBlocks/FgAddAllArcs/pogo annotate) are reconstructed; the per-thread memory-pool release walk is not 30%
+10108e80  -  19% partial: main loop skeleton from the 2005 source (fg.c:466); opcode switches and EH depth tracking not reconstructed, profile-ordered blocks differ

@@ -4,6 +4,7 @@
 10052430  open  78% regalloc: sparse insertion cursors and bit masks share the frame
 10052670  open  81% regalloc: sparse word search keeps the node in eax instead of edx and selects the matching word with a mask
 100561f0  open  87% layout: loop placement and cold paths in the inlined sparse copies
+1006fe90  open  60%
 100a49f0  open  80% layout: constant loads, negation and the reverse comparison have different fallthrough paths
 100b7e50  open  88% frame: local arrays and saved cursors are assigned different slots during sparse insertion
 100cc6d0  open  87% regalloc: end is kept on the stack and compared there in the original, this build reloads it into eax before the loop and after each Remove. The rest follows from forced lines: the block order, conv Remove dead=1, cse L15#4, L15#6 and L15#7 off (all three together), func, symbol and except in ebx, next in edi

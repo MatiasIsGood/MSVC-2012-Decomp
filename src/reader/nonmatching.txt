@@ -1,9 +1,21 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1008bee0  open  -
+100bce90  open  33% other: only the top-stack destination, the temporary-value redirect and the RdrAddCvts call are reconstructed from the 2005 RdrReturn (reader.c:1715) and the 17.00 listing; the struct-return half (MakeIndir/MakeIntConst/MakeReturn, RdrTupStackPush/RdrMemcpy) and the 176-byte cold area are approximated or missing, and the 2012 helper signatures differ from 2005.
+10112720  open  39% other: ported the first half of the 2005 source (reader.c:3604) with the 2012 helper names; the 2012 body is 3557 bytes and its relinking/else-arm half is condensed even in the 2005 reference, so the overlap is the arm handling, type unification and cheap-form question tuple
 101133e0  open  84% layout: speed on emits the indexed dispatch but changes the case table and duplicates the epilogue; the size build uses comparisons
+10113870  open  85%
+10148a80  open  52% inline: the original inlines MakeIndir/MakeTmpUnary/MakeSym and the tuple makers, ours keeps calls; profile block order; frame align on forceable
+10148f10  open  26% inline: the original is 3511 bytes because it inlines RdrTopStackMerge, type_aryth, RdrAppendTuple, RdrCheckBasedComp and the MakeTmp* tuple makers (operator new -> getmem); this attempt reproduces the 2005 RdrBinaryOp logic with the 2012 helper calls and only part of that inlining
+10149ae0  open  39% regalloc: the conversion ladder follows the 2005 reference but the 2012 narrowing/widening path and its many early exits are simplified (no jumps in source), so the block layout and register allocation differ
+1014a330  open  66% layout: profile block order (cold piece); the tail's inlined fix/hoist code is reconstructed from the listing and still differs
 10164be0  open  92% schedule: only the padding (forced: frame align pad) and the first load of *stack differ; it stays behind the store of the type argument, which the link knows not to alias (the one caller, RdrGetTuples, passes the address of a local)
+1016c9d0  open  83% layout: profile-moved cold blocks plus register/spill choices; calls, offsets and the hot-path structure match
+10176200  open  92% layout: the original is profile-built, so its ICONST arm sits cold after the epilogue (the plain build keeps it inline, which also changes the CSE of `mask << bitSize`); registers differ too (orig n=edi, pstk=ebx, ty=esi; ours n=esi, ty=ebx, pstk=edi) and the frame is 4 bytes smaller.
+10198e60  open  83% layout: the original keeps only the check chain hot (214 bytes) and the whole cmp-to-sub rewrite in the cold area; registers and some check shapes differ
 101a5670  open  94% regalloc: forcing t283 to ebx and lowering the priority of instr and active restores the 12-byte frame, but the source cursor test and spills still differ.
 101a6760  open  92% inline: counts entry=1000 bi@1.0=0:0:0 fill and speed off restore the bottom loop test but leave the TupleType copy out of line and drop the second null check.
 101a9b50  open  83% frame: whole body (206B vs 206B); every call and offset matches except two push ecx slots, kind tested via (1<<kind)&6 bitmask, and cold block placement
+101abf60  open  91% regalloc: the inlined byte compare of the cold name path, the Init argument arrangement (6 on the stack) and several register homes differ
 101b0f70  open  55% layout: frame align pad and an unreachable default recover the dispatch; the recorded range omits the nine cold cases and the checker stops at the jump table holes
 101e1de0  open  other: the exact sequence of Unlink/InsertListAfter calls and temporary slots does not match yet
 101e1e80  open  other: the by-value small-struct argument pushes of MakeUnary/MakeIndir do not match yet

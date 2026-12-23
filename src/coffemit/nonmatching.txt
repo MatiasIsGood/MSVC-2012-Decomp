@@ -1,4 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100f5e80  open  67%
+100f63f0  open  77%
+1011dcc0  open  -
+10120960  open  83% regalloc: the descent loop's per-level entry points are rotated in the original (it re-tests the height at each step and jumps back into the middle of the loop) while this source keeps one loop head; register homes of index/node/shift differ
+10121510  open  80%
 101b6640  open  frame: the original has a /GS cookie and an alloca probe frame
 101b6700  open  other: fwrite and a global pool account; not byte-exact yet
 101b67b0  open  other: closes or reopens the temporary file for every Ifile; not byte-exact yet

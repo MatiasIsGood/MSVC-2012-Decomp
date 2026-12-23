@@ -2,11 +2,19 @@
 100f77e0  open  88% inline: the original calls allocate, ours inlines getmem; frame align pad helps
 100f8ab0  open  88% frame: the original has no frame pointer, ours keeps one for the allocator temporary
 100fe6c0  open  93% inline: _List_alloc's constructor is inlined here, the original calls it
+100fed80  open  0%
 1010ae90  open  74% regalloc: spill k0 frees edx for the TLS base, but the safe bit is tested directly instead of shifted into eax
+101190a0  open  84% regalloc: fn kept in ebx instead of the argument slot, t->kind in al instead of bl, src->kind compared in memory; the winmd TLS access misses the add eax,8; the rare arms are not moved cold
+1011a000  open  65%
+1011a110  open  87% regalloc: CV_LineSection header + empty file block; layout and calls match, only the zero-value register choice (ecx/eax/ebx) and one AppendDWord inlining differ
 1018bd50  open  58% other: the original does not inline the std::less call in _Lbound, this STL does
 1018bf10  open  89%
+1018c220  open  87%
+1018c350  open  68%
 1018caf0  open  88% regalloc: frame align pad and layout 0,1,5,6,2,3,4 leave one byte at +38: the file bucket load uses ebx as base and eax as index instead of the reverse.
+1018d280  open  92% regalloc: the profile puts the *idx store, the found-copy and the loop back edge in other blocks; the original spills j into the idx argument slot and keeps rows.count out of a register
 1018d4a0  open  84% frame: 4 bytes of stack padding; the original keeps the stack 8-aligned before its calls
+101b29d0  open  88% layout: the profile moved the whole append section and the five conversion blocks to the cold area (the original's hot piece is 310 of 937 bytes), so branch polarity and order differ in the plain build; frame is also 4 bytes smaller (esp, 0x54 against 0x58) 88%
 101b3070  open  95% other: the comparator temporary is a stack slot here, the original passes `this`
 101bdfb0  open  98% regalloc: _Mylast/_Mysize kept in esi instead of ecx, so the esi save is shrink-wrapped and the in-place _Uninit_copy call needs an extra mov ecx,esi
 101be3a0  open  78% inline: iterator == and _Destroy_if_not_nil inlined; LTCG whole-program choices differ

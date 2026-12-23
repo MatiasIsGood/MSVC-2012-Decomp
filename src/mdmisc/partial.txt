@@ -1,0 +1,4 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+10075230  -  64% partial: opcode decision tree transcribed; the two jump tables are original data
+100922a0  -  1% partial: only the entry block/register-argument probe is reproduced; the entry/exit tuple construction is not
+100933b0  -  36% partial: entry flag extraction, the two register scans and the push/except tail are transcribed; the field_58/field_74/field_78 branches and most cold blocks are not reconstructed

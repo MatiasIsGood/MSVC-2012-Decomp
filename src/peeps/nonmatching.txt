@@ -3,12 +3,15 @@
 10080760  open  layout: the original moves a rare failure path into the cold area; the plain build leaves it in
 10080950  open  layout: the two long transform paths share a cold block in the original; the plain build lays
 10080a40  open  layout: the original shares several early-exit blocks under the profile's block placement;
+10080b40  open  1%
 10080f40  open  regalloc: the original spills t, b and the src head into three stack slots (sub esp,0xc) and loops from the flags test with t in eax/es; the build keeps t in esi and b in eax, reserves only two slots with push ecx/push ecx, and peels the first equality check into the prologue (88 bytes differ)
 10080fb0  open  layout: the original moves a rare tail block into the cold area and threads the use list through
 10081320  open  other: the two 16-entry jump tables of the original could not be read from the public data; a plain switch builds its own tables and the case-to-value assignment is not confirmed.
 10081650  open  other: the original splits the opcode rewrite by a 0x4f5 bound and has a separate 0x10/0x11/tls path, with profile-driven block order; this source covers all the paths but the compiler chooses a different layout
 10082390  open  other: the original threads several candidate lists through shared exit blocks; the structured
+100b17c0  open  84% layout: profile-split block order and 619 cold bytes; the whole body is reconstructed
 100e8410  open  regalloc: the original keeps the function pointer in ebx and shares the two instruction walks'
+10145190  open  21% regalloc: only the 2005 opcode-switch arms are ported, the 2012 switch has many more arms (jump tables g_10145680/g_1014578c/g_101458b4/g_10145984/g_10145a98) whose contents are not visible in the listing
 1017b110  open  regalloc: the original keeps func in esi and shares one exit between the two operand loops;
 10196070  open  other: the original counts trailing bits with a 64-bit shrd loop and keeps the shift count in ebx;
 10199810  open  regalloc: the original keeps t in esi and the second source in ebx; this build assigns those two

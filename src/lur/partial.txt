@@ -1,0 +1,2 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+1019c280  -  14% partial: first KindIn/reg checks and the Init/LurIsIvInstr/LurTryStrengthReduceVar calls only; the rest of the shift-to-rotate decision tree is not reconstructed

@@ -1,2 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100c0a30  open  39% other: the 2012 Encode is heavily reworked from the 2005 one (CoffGetDataBuffer/Write/memset/memcpy emitters, WvmEmitEHTable, PogoRecordSegmentSize, obj_entry function pointers, a 20-entry kind jump table); only the prologue, the line tracking, the decode loop and part of the symbol/label handling are reconstructed, the /GS cookie and 190-byte cold area are missing.
+1011b9b0  open  79% layout: profile block order and loop rotation; LTCG drops dead arguments (LiMdFuncInit, EncSetOffsets' third); frame align on is forceable
+1011bd10  open  32%
+1011ccc0  open  0% other: stub with the right signature only
 101c1e40  open  frame: the original reserves a 0x14-byte frame and saves ebx/esi/edi; the build keeps everything in registers

@@ -1,4 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100de940  open  95% regalloc: the original keeps next and the chain walk in stack slots (0x14-byte frame vs 0xc) and places the chain-flag loop before the newsym block
+10136ca0  open  67%
 10136d50  open  81% inline: _Distance2 stays a call in the original; the tag temporary takes _Num's slot there
 10136e40  open  76% inline: with /Ob1 operator!= is inlined, with /Ob0 the operator++ wrapper is not
 10136e70  layout  -

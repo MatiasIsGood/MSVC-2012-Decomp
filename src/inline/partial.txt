@@ -1,2 +1,4 @@
 # bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
 10083ba0  -  85% partial: cold profile paths and comparison costs need verification
+100a38c0  -  73% partial: the operand-cleanup and type-fixup paths are reconstructed approximately; the frame (and esp,-8 vs sub esp,0x30) and register allocation differ
+1010b440  -  36% partial: outer structure only; the 2012 candidate walk, the weight scaling and the symbol-table bookkeeping are not reconstructed, profile block order and frame differ

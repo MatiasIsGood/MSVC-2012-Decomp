@@ -1,5 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100f5450  open  71% other: the hot 40-byte part (g_103e7f64 guard, freemem(8)) is in place; the 328-byte cold body is an STL map<tagMOD*, set<LISTER_BUFFER*>> walk written with the real headers, but its exact pool allocator/comparator instantiations and the seg-end/virtual-call sequence are not reproduced
+100fbdb0  open  78%
+1011b3f0  open  25%
 101cda80  open  89% frame: the original has a 4-byte pad slot (push ecx/pop ecx) and calls _Min/_Max, whose COMDATs were folded with the unsigned long tree's in the original link; here they stay the LISTER_BUFFER instantiation (and the arg arrives in eax, one mov more)
+101cddb0  open  88% regalloc: 350/353 bytes; the remaining call targets are ICF-folded aliases (less<unsigned int> for less<tagMOD*>)
 101ce110  open  65% inline: c2 inlines the pair constructors
 101ce2f0  open  73% inline: the original's mix (lower_bound/end/_Key/_Getcomp inlined, ==/less/insert/_Tidy kept as calls) matches no /Ob setting; /Ob0 keeps the calls but misses the inlined ones
 101ce850  open  79% regalloc: the original works through eax and edx alone and reads both list pointers again at each step; this build saves esi and keeps the current node in ecx

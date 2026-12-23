@@ -1,0 +1,12 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10044c30  open  84% regalloc: original keeps f in ebx and t in [ebp-4] and caches src->last in [ebp+8]; ours swaps those and keeps the cold fall-through fixup inline
+100825e0  open  86% other: the 2005 source's `jump done` skips the second parameter check; without jump c2 merges the two checks, so the second shift sequence is lost. Registers also differ (no whole-program knowledge of the callees), and the InlBenefit third argument is f reloaded from the frame instead of the entry kept in ecx.
+1017d4f0  open  90%
+1017e0e0  open  93%
+1017e2c0  open  84% regalloc: the TLS base is loaded once at entry in the original (edx) and the branch/succ walk has different register homes; several rare blocks are placed out of line by the profile
+1017e380  open  86%
+1017e630  open  90% regalloc: f and list land in different registers, the TLS base is read in another form, and the profile block order differs
+1017e860  open  68% frame: the original has `and esp,-8` (8-byte aligned frame, a 64-bit temporary) plus profile-moved cold blocks; opcode switch, flag sets and operand rewrite are in place
+1017ec90  open  80% regalloc: the frame is 0x28 against 0x30 and the spill/register choices of the formals and sorted-symbol loops differ; the profile block order differs too
+1017f600  open  1%
+10180100  open  2% other: only the opening MakeCall block is ported from the 2005 source

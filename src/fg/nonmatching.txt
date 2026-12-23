@@ -7,6 +7,7 @@
 1006f750  open  82% frame: only push ecx and pop ecx around BvAllocPbv are missing; the callee has no stack parameter, and neither frame align pad nor on gives them
 100839d0  open  87% layout: rare lookup and linear search blocks are separated
 10085e60  open  other: the build folds the two bit-vector creation paths into one and iterates the block chain with a bottom test; the original's [ebp-0xc]/[ebp-4] worklist and the FbvAnd cold path are present
+100aa370  open  54% inline: reconstructed from the 2005 source (MSVC-2005-Decomp/c2/fg.c:256); the block-walk/unlink and the inlined pool flush (freememInl(3)/(2), same body as memallo/pool_cleanup.cpp freelst) match in shape, but the original also inlines FgInitialize/FgInsertBlock (getmem(3,0x34) graph + arc array, ~300 bytes) inside FgBuildNullFlowGraph while ours keeps a call to sub_101ae390, and register allocation/field offsets differ
 100b2b10  open  70% layout: the original places the flag-setting and NB-ref blocks after the loop; the build emits them in path order
 100b4840  open  87% frame: no EBP frame or push ecx/leave; the cold isBranch tests and the shared epilogue are placed differently.
 100b7280  open  85% layout: fresh allocation and profile restoration are cold in the original

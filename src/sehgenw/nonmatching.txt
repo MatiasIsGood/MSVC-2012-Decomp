@@ -1,4 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100c6160  open  92%
+10182c00  open  76% other: try/finally walk matches the 2005 shape; the 2012 catch-clause loop (nested label->tuple compares, kind guard) could not be fully recovered from the listing, and the profiled block order/registers differ
+10182ef0  open  95%
+101834f0  open  84% layout: whole body ported from the 2005 source with the 2012 opcodes recovered from the original's switch table; the profiled original moved its rare blocks to the cold piece, and register/slot assignment in the finally/except paths still differs
+10183b80  open  75% layout: ported from the 2005 source; the profiled original moved the catch-return body and shared state pops to the cold piece, has a wider frame and a TLS slot order this build does not pick
 10183de0  open  64% regalloc: after moving allocation last, the state store uses edx directly instead of copying the entry to eax
 101f9800  open  other: this function has many inlined STL/vector operations; source shape not recovered
 101f9890  open  92% frame: double alignment and cursor spills differ

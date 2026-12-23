@@ -1,6 +1,8 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10053490  open  67% regalloc: the rich-type search, the type-table append and the 0xc-byte node chain are reconstructed; the allocator instantiations and the exact iterator/chain forms differ (ours folds the chain walk into +4 pointer steps and uses a range iterator over the symbol vector)
 10053680  open  81% regalloc: type and bits occupy edi and ebx instead of esi and edi; the modifier and pointer tests share a byte load.
 100fc8a0  open  86%
+100fce10  open  65%
 100fd210  layout  -
 1018aa80  open  90% inline: c2force keeps the _List_alloc constructor out of line, but the allocator temporary then sits in the frame where the original has it in the argument slot
 101c0e60  open  -

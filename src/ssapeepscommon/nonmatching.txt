@@ -4,28 +4,37 @@
 10073580  open  other: the search chain and its 100-step bound are profile-laid out; the build's loop exits differ
 10074ed0  open  other: reconstructed body is ~288 bytes shorter than the original; the use loop and cold compare block differ
 100756b0  open  layout: the original splits the opcode range checks and the 0x13b/0xf5 operand comparisons into cold blocks; the build keeps one hot chain
+10075800  open  75% layout: profile-split block order, the deep EA-rewrite tail and one missing stack temp; the opcode dispatch, operand checks and SSA use walk match
 100762b0  open  other: the wide shift tests and the rewrite tail are profile-split; the build does not reproduce the cold block at 0x102cc904
 100763a0  open  other: the operand checks and the unlink/copy/retype rewrite are not reproduced byte for byte
 10077c70  open  other: the address-range and bit-test branches and the MakeEa rewrite are not reproduced
 10077f70  open  other: the operand-pair tests, cold tests and the definition-list rewrite are not reproduced byte for byte
+10078170  open  82%
 10078c20  open  other: the nested interference walks and opcode tests are not reproduced
 10078f20  open  other: the SSA/type decision chain and rewrite calls are reconstructed but the register allocation, stack frame and profiled block order are not
 100793c0  open  layout: the original places the PpSsaCanRewrite failure paths in a cold piece; the build keeps them inline
 10079530  open  regalloc: the original keeps t in edi, the caller's out-pointer in edx and the opcode dope in esi, with a 0xc-byte frame; the build moves the out-pointer and reserves a different frame
+1007cf10  open  42% regalloc: main walk and candidate handling reconstructed from the 2005 source and the 2012 helper calls; the profile layout, the opcode dispatch and the register choices differ
 1007d300  open  89% layout: with counts entry=1000 fill and speed off every instruction is there; the original tests the opcodes in the order of the profile (3, 0x75, 0xa), this build in ascending order
 1007d3b0  open  regalloc: the original keeps two full copies of the operand check; the build CSEs the constant 1 into ebx and shares the tail
 1007e8e0  open  regalloc: the original keeps the accumulated hi/lo pair in ebp-relative slots and a flag in ebx; the build uses a different register plan
+1007ec40  open  57% inline: whole body reconstructed from the listing (src1/src2 validation against PpSsaFindDef, opcode groups 0x15b-0x15d / 0x160-0x161, PpSsaDefInRange, dst defUses + CCPTupCondcode, Init/FixIval on the src2 ival, type stores, PpSsaTupReplaceSrc/PpSsaTupRemove), but the original's def-interplay and rewrite blocks (0xef21.., the two RegGetSubReg/MapOpcode cold tails) are only approximated and c2 tail-merges my two operand validations
 1007fc20  open  88% regalloc: operand masks merge, the recursive maximum is initialized early and costs an extra stack slot
 1007fd00  open  other: the opcode switch, condition-code table and forward-propagation rewrite are not reproduced
 10080510  open  other: the profile-built jump table for condition codes
 100814e0  open  layout: the original moves the chain-walking and the PpSsaTupRemove recursion into cold blocks; the build keeps them in the main chain
 1008f170  open  other: the opcode dispatch and both matching paths are profile-cold blocks at 0x102cd667 and 0x102cd6ee; the source form of the second path is not recovered.
 100a3060  open  frame: the original keeps a frame pointer and a stack slot and orders the four operand walks differently; the build folds them and uses different registers
+100dcb00  open  53% other: ported from the 2005 source (ssapeepscommon.c:835); the 2012 version has a def-opcode jump-table switch and EquivType checks that are only approximated, the post-color reg/kind branch is approximate, and the 467-byte cold area is not reproduced
+100dd320  open  32%
 100dd970  open  other: the opcode jump table and the reordered interf/range tests are not reproduced
 100e5300  open  95% schedule: after block placement the limit reload still precedes the tuple advance on the instruction path
+100e7380  open  79% regalloc: full body reconstructed from the listing, but c2 keeps the thread block and the constant 1 in registers where the original spills and reloads them, and the shared tails pick different operand shapes
+100e7920  open  15%
 100e7fc0  open  other: the opcode dispatch, 64-bit range tests and MakeEa rewrite sequence are not reproduced
 100e8cb0  open  other: reconstructed body is ~380 bytes shorter than the original; the retyping rewrite sequence differs
 10126750  open  frame: the original builds the bit-vector update through two 64-bit masks and keeps a rotated counter in ebx; the build does not reproduce that register layout
+1013ebb0  open  38%
 1013f570  open  regalloc: the original halves the two sets and compares their FixIval results in ebx/esi; the build uses a different register plan
 1016a200  open  71% regalloc: the original uses a 33-by-count nested copy loop and a conflict sentinel in edx; the build does not reproduce its register allocation
 10185610  open  other: reconstructed body is ~166 bytes shorter than the original, with a different prologue and rewrite sequence

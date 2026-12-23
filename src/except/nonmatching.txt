@@ -1,3 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+101a1890  open  10% other: ported the 2005 skeleton (except.c:746); the 2012 binary is 2128 bytes and dispatches differently (per-opcode MakeBranch/GetRegion/set_region blocks), so only the tuple loops and the try/filter/finally bookkeeping overlap
+101a2260  open  90%
 10225950  open  -
 10225cf0  open  -

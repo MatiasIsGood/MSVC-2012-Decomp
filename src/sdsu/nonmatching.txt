@@ -1,4 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1008d2d0  open  89%
+1015d730  open  82%
+10184a00  open  84% frame: the original has the 8-aligned frame (`and esp,-8`, esp-relative slots) that a one-file build does not produce (force frame:align=on), and the rest is register allocation plus the profile's cold-block split; the 2012 body follows the 2005 source adapted to the disassembly (early Remove for a non-tree t with no dst, ChangeToExtract/ChangeLeafType before SymMakeEquiv, SymSetSyDef on def->dst->sym)
 10184cf0  open  92% other: the switch comes out as a range check (mov al, cl; cmp al, 1; je; sub al, 0xa; cmp al, 1; jbe) where the original compares 0xb, 0xa and 1 one by one, and this build has no frame (speed on gives the frame)
 101e4680  open  other: 466-byte SDSU argument hoist with many nested tuple rewrites
 101e4860  open  other: 302-byte SDSU tree rewrite; too large to reconstruct from the disassembly

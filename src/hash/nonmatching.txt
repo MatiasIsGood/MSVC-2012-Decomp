@@ -4,6 +4,7 @@
 100cec40  open  92% cse: the two kind masks share one shift in this build (the original shifts the kind again for
 100d85a0  open  other: the original inlines the chunk allocator five times and repeats the sparse-BV merge loop four times with different live ranges; this source factors them into helpers, so the build is about a third of the size.
 100d8d20  open  92%
+101268a0  open  59% regalloc: table setup and the PAS walk reconstructed from the 2005 hash.c and the 2012 listing (TLS state offsets, inlined SbvGetOrAdd); the profile layout, the inlined node allocator and the register choices differ
 101399e0  open  83% layout: the original keeps the test of -1 after the inlined bit scan, reached from its failing path by or esi, -1, where ours jumps past it; esi and edi are saved at the start (shrinkwrap off); the refill of the node pool, the or and the copy of the tail are far blocks
 1015c000  open  other: the induction-variable loop's register allocation and the stack slots holding the current node do not match the original
 10164f30  open  other: register allocation differs for the address of the FindUseSym out-parameter and for the source list; the rare HshMakeSrcList arm also needs its block proving

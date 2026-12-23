@@ -1,5 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100592b0  open  other: the build keeps the TLS base in a stack slot and uses different registers for the two inner walks
+10059380  open  5%
+1005a0d0  open  12%
 1005a7a0  open  85% layout: the profile moved the compare, copy-propagation and switch paths and the map's end() cases elsewhere and aligned the loops; ours also keeps func in a register where the original pushes it from the frame (0x34 frame against 0x38). Built ltcg /O2 so lower_bound is in line; operator[] is written out, and the hinted insert stays a call as in the original
 1005aca0  open  87% layout: profile block order (post-loop code sits before the loop body), registers (t/src swapped), frame 0x18 for 0x1c, two bit tests read as test where the original shifts and masks. Built /O2: the original is compiled for speed. get_import_helper is passed 0 for its unread argument.
 10061080  open  78% regalloc: next occupies ebx throughout the inner loop; the original spills next at -0xc and reloads end into ebx, but forcing end there displaces next even before the loop
@@ -7,6 +9,8 @@
 100624b0  open  frame: the original aligns the stack to eight bytes and keeps the instruction and its operands in registers throughout; this build uses its own spills and cannot reproduce the cold-area layout
 10064210  open  81% other: the compiler keeps the source and destination in different registers and merges the two failure tails
 1009b790  open  other: the build keeps the bit-vector base in a stack slot and tail-merges the two free paths
+100a3260  open  50% other: the 2005 body adapted to the 2012 names covers the tuple walk, the 0x510/0x511 peephole and the leaf type fixes; the block-intrinsic, SDSU/SDMU merge and question-tuple paths are approximated
+100a5840  open  51%
 100a6240  open  other: the profiled build keeps `and eax,6` (this compiler emits `test al,6`), keeps ebx/edi live across the loop (this build spills fn to [ebp-4]) and does not tail-merge the three opcode branches
 100bd950  open  layout: the original has the side-effect and volatile arms in the cold area and keeps the summary in esi; this build keeps the arms inline and uses a frame slot
 100cee50  open  layout: the original moves the insertion of a fresh map entry to the cold area
@@ -17,6 +21,7 @@
 1010f280  open  85% layout: profile block order and its copied return paths; with the measured profile 117 of 173 blocks agree. There the original keeps alreadyUsed (1) in EDI through the first half and uses it for every constant 1, ours has a register for the constant
 10110030  open  92% regalloc: with a measured profile, six reads kept apart and five register choices 369 of 379 blocks are the original's; still left are the call at the end of the interior-pointer test (one for both operands there, two here), a copy of the constant's upper half in the power-of-two test and a reload in front of set_isGcPtrRef
 101119f0  open  89%
+10155b40  open  86% regalloc: prologue order and register roles differ, profile-driven block order
 10155fc0  open  91% layout: the profiled build moves the dst handling to a cold piece; the source differs in the dead-argument drop of Tuple::Remove and register choices for u and dst
 10156070  open  layout: the original places the wide-string branch in the cold area and keeps the result in a different register
 10156380  open  other: the original carries the small-loop flag and the two block pointers in registers and tail-merges the two data-flow calls; this build uses a larger frame and reloads them

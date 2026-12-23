@@ -5,6 +5,7 @@
 1007bb90  open  64% layout: the original is a profiled 828-byte pass whose cold blocks were moved to 0x102c94f5; plain compilation cannot reproduce its block placement or register allocation
 1007c0f0  open  other: the original's rare branches (the NoCodeGenPass case, the sym-set test and the kind-2 subtest) sit in the cold area; this source follows the same checks in one pass
 1007c520  open  layout: the profile moves the kind-dispatched Remove calls into the cold area, and the compiler keeps the loop condition and the field_24 test apart
+1019e9e0  open  4%
 101a7180  open  layout: the profile inverts the four FbvTestBit branches so the convert path falls out of the first test and the all-bits-set return sits in the cold tail; the compiler here keeps the return as the short jump
 101a7e70  open  other: the original aligns the stack to eight bytes and keeps the whole visit walk in one loop with the kind masks tested in separate cold blocks; this compiler spills the list pointer and splits the loop into two paths
 1021e6e0  open  87% regalloc: upper-bit loop, XMM size tests and repeated clear sequences

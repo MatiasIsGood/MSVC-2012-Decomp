@@ -1,3 +1,8 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10100610  layout  -
+10121620  open  85% layout: the original's profile order splits the section loop between the hot area and the cold pieces, and the inlined rwlock/btree/CoffGetOffset bodies pick different registers and a 0xc-byte frame; source structure (2 inlined align blocks, sectid + setsection + getoffset per segment) is otherwise reproduced from the 2005 coff_end
 101219c0  open  96% layout: whole body; original splits at 0x80 under PGO and assumes power-of-two in the 0x20/0x40 cold path; the reversed ternary (align != 0x1000 ? 0xe00000 : 0xd00000) gives the sete / and 0x100000 / add 0xd00000 tail
+10122350  open  74% regalloc: frame 0x14 against the original's 0xc (seg in ebx not edi, id spilled, comdat type kept in a stack byte instead of bl) plus the profile's block order; the alignment switch, comdat section creation and section registration logic are reconstructed
+101233a0  open  38%
+1013d7e0  open  75% inline: the original's inlined strcmp/strlen shapes and register homes differ; the list walk, the create path and the found path are reconstructed
+1013de10  open  66% regalloc: `and esp,-8` frame align missing (forceable to on), then the post-IMetaInit TLS block takes edi instead of ebx so the module is cached in a register instead of reloaded from [ebx+0x850]

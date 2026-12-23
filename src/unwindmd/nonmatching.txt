@@ -1,4 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10114940  open  62%
+10114d30  open  90%
+10114dd0  open  88% layout: the hot guard is followed by the profile-moved cold body in the original, and several references ([ebp-8]/[ebp-4]/[ebp-0xc]) are kept in different slots; the byte at rgn+0x2c is a flag byte
 10115000  open  94% regalloc: out spills at -12 instead of -8; LTCG preserves the descriptor in ecx but shrinks the frame
+10198560  open  86% layout: the profiled cold block is inline in this build and prove_layout cannot read the order ("not a layout function in this build"); the parent/insert tail also differs in registers and spills
+1019a440  open  92% regalloc: where (the initil** cursor) stays in its stack slot here while the original keeps it in esi; value gets edi here where the original keeps it in [ebp-4]; the original's push ecx (old tail as the 4th RgnMdEmitSehXdata argument) and add eax,8 TLS offset are not reproduced
 10254240  open  -
 10254430  open  -

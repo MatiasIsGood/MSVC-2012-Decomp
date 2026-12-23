@@ -1,4 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100fdad0  open  75%
+10116170  open  63%
+10116340  open  86% regalloc: 2005 logic adapted; the 2012 shares the SSMarkIsInstantiate/ModMarkExtEntryReferenced tail between the cls==4 and cls==1 paths, keeps ebx=1 and uses an 8-aligned frame, ours has a plain frame and a different first-difference order
+10120c40  open  53% other: the rekey block of the front-end map and the kind-9 jump-table switch are not reproduced; s moves from EDI to ESI
+10121000  open  0%
 1018e7b0  open  82% regalloc: ebx holds the lookup result instead of the resolved mask; sign test replaces test ebx, edx
 101d73f0  open  other: the switch over TypeInfo uses a jump table whose cases and the text of the ~30 format strings in read-only data are needed; the outline below is the part that is known from the disassembly.
 101d78a0  open  regalloc: the deltas and reloaded module pointer are assigned to different registers and stack slots; cl 17 spills one less local than the original.

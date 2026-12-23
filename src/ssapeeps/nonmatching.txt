@@ -1,9 +1,14 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100675b0  open  74% layout: profiled build, so the cold piece (0x102ce808) holds the rare paths and some code shared with neighbouring functions (the EquivType chain is dead here); the kind-mask tests come out `and eax, mask` in the original and `test al, mask` here (13 in the hot part), and the second opcode dispatch is a jump table in the original but a comparison tree here. Structure decoded from the 2012 listing and the 2005 ssapeeps.c.
+10073630  open  -
 100755c0  open  60% layout: the profiled build moves the register-class comparisons into a cold block at 0x102ceea0; ours keeps them inline
 10076110  open  layout: the profiled build moves the two opcode cases into cold blocks; ours evaluates them in line
+10077a30  open  73% other: the two rewrite paths and the mask check are reconstructed; the cold decision tree (the 0x60-class checks, the second-chance path) is not reproduced
+100816e0  open  45% regalloc: frame 0xc vs 0x20 (locals not spilled); opcode switch groups and the MapOpcode/RegGetSubReg rewrite path not fully reproduced
 10081a60  open  layout: the profiled build moves the exit and the second worklist into cold blocks at 0x102cee65; ours keeps the loops in line
 10081ba0  open  layout: the profiled build puts the kind-2 path in a cold block; ours evaluates it inline
 10081c60  open  layout: the profiled build moves the leaf-kind switches into cold blocks; ours keeps them inline
+1013f110  open  45% regalloc: opcode dispatch (0x13b mov, 0x154/0x159/0x33e/0x342 mov-like, 0x2b5 high half), the two equivalence loops and the replacement sequence are decoded from the listing and the 2005 ssapeeps.c; the TLS register-index table and the set helpers are guesses
 1013f7e0  open  74% other: the original's two TLS tables and shared cold return need whole-program knowledge of the callees
 1018b170  open  layout: the profiled build moves the condition-code rewrite into a cold block at 0x102ceb72 behind a jump table; ours keeps it in line
 10196500  open  layout: the profiled build moves the kind-2 and register-class paths into cold blocks; ours falls through
