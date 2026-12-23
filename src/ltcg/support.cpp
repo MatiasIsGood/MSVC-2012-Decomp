@@ -226,21 +226,20 @@ public:
 };
 extern AccessControlled<tagMOD *, ValidateNoWorkerWrite> ModListHead;
 
-extern AccessControlled<int, ValidateNoWorkerWrite> AllocationGranularity;
+extern AccessControlled<unsigned, ValidateNoWorkerWrite> AllocationGranularity;
 char *__fastcall FMapFile(unsigned *a1, int *a2, int a3, int a4);
 int __fastcall roundUp(int);
 void __fastcall LtcgCachePolicy(unsigned, int);
 void __fastcall LtcgAddToMappedILByteCount(unsigned);
 
-// @ 0x101d1800 open regalloc: the original keeps `mapped` in ebx (pushed in the prologue) and the out pointer at
-// [ebp-4], so it computes mapped-aligned directly; the build keeps `mapped` in ecx, spills it to [ebp-4] and saves
-// ebx only in the branch, changing the else-block register and stack-slot choices
+// @ 0x101d1800 open 91% regalloc: one byte: with frame align pad, prio _mapped$1 first, reg _mapped$1 ebx and reg _index$1 eax the roundUp argument is computed as (size - aligned) + mapped, in the original as size + (mapped - aligned); c2 regroups every spelling of it the same way
 char *__fastcall LtcgMapILSection(unsigned short *out, tagOBJMAPLIST *map, int index, int *p4)
 {
     int idx = index;
     index = 0;   // the argument's stack slot is reused as FMapFile's output
     int mapped = map->field_4c[idx];
-    *p4 = mapped;
+    int *__restrict result = p4;    // the original compares field_ac before this store: no list field is stored to
+    *result = mapped;
     if (map->field_ac[idx] == -1) {
         int other = LtcgFindMappingIndex(map, idx);
         if (other != idx) {
@@ -348,18 +347,13 @@ struct tagMSILSymbol {
 tagMOD *__fastcall ModNew(unsigned short *name, int);
 void __fastcall ModSetModuleFlags(tagMOD *);
 void __fastcall LtcgBuildSegments();
-void __fastcall MSILInit(tagMOD *mod, unsigned short *name, tagMSILSymbol **sym, unsigned short flag);
+void __fastcall MSILInit(tagMOD *mod, unsigned short *name, tagSYMBOL **sym, unsigned short flag);
 void __fastcall add_comment(int, char *);
 void __declspec(noreturn) __fastcall assert(const unsigned short *, int);
 extern "C" __declspec(dllimport) int __cdecl strcpy_s(char *dst, unsigned size, const char *src);
 extern "C" __declspec(dllimport) int __cdecl strcat_s(char *dst, unsigned size, const char *src);
-extern const unsigned short g_10028758[];
-extern const char g_100287ac[];
-extern const char g_100287b4[];
 
-// @ 0x101d1980 open regalloc: the original computes &sym in eax and pushes a dead ecx as MSILInit's flag before
-// loading the module into ecx; the build loads the module first, pushes the flag from the dead token-high stack
-// slot, and computes &sym afterwards, so the argument setup differs but the rest of the function is byte-identical
+// @ 0x101d1980 forced conv ?MSILInit@@YIXPAUtagMOD@@PAGPAPAUtagSYMBOL@@G@Z dead=3
 void *__fastcall LtcgProcessMSIlExe(unsigned short *name, unsigned long, unsigned long,
                                     unsigned __int64 token, unsigned short flag)
 {
@@ -375,18 +369,17 @@ void *__fastcall LtcgProcessMSIlExe(unsigned short *name, unsigned long, unsigne
     ((tagMOD *)tls_0.field_850)->flags_394 &= 0xfffbffff;
     LtcgBuildSegments();
     unsigned *slot = (unsigned *)&token + 1;  // the token's high half is dead, so its slot holds sym
-    int junk;
-    MSILInit((tagMOD *)tls_0.field_850, name, (tagMSILSymbol **)slot, junk);
+    MSILInit((tagMOD *)tls_0.field_850, name, (tagSYMBOL **)slot, flag);
     tagMSILSymbol *sym = *(tagMSILSymbol **)slot;
-    if (!sym)
-        assert(g_10028758, 0x2ce);
-    size_t len = strlen(sym->name);
-    if (len + 7 >= 0x1020)
-        assert(g_10028758, 0x2ce);
-    char *buf = tls_0.name_buf;
-    strcpy_s(buf, 0x1020, g_100287ac);
-    strcat_s(buf, 0x1020, sym->name);
-    add_comment(10, buf);
-    add_comment(4, (char *)g_100287b4);
+    if (sym) {
+        size_t len = strlen(sym->name);
+        if (len + 7 >= 0x1020)
+            assert((const unsigned short *)L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\ltcg.c", 0x2ce);
+        char *buf = tls_0.name_buf;
+        strcpy_s(buf, 0x1020, "-entry:");
+        strcat_s(buf, 0x1020, sym->name);
+        add_comment(10, buf);
+    }
+    add_comment(4, "mscoree.lib");
     return tls_0.field_850;
 }
