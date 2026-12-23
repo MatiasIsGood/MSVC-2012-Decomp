@@ -14,8 +14,7 @@ struct tagARC {
     tagBLOCK *destination;
     int field_10;
     int field_14;
-    int field_18;
-    int field_1c;
+    __int64 count;              // 0x18  (the profile's)
     unsigned char field_20;
     int field_24;
 };
@@ -69,38 +68,35 @@ void __fastcall LgUpdateTails(tagLOOP *, tagBLOCK *);
 __int64 __fastcall PogoNonReturnCount(Tuple *, Tuple *);
 int __fastcall FgNumberBlocksHelper(tagFLOWGRAPH *, tagSYMBOL *, int);
 
-// @ 0x10049be0 open 79% regalloc: stack slots for the saved profile data and the TLS base differ
+// @ 0x10049be0 forced 0,2,3,5,1/4
 void __fastcall FgChangeSource(tagARC *arc, tagBLOCK *block, tagFUNC *func)
 {
     int extra = arc->field_10;
     tagBLOCK *dest = arc->destination;
-    int low = 0, high = 0;
-    int profile = 0;
+    __int64 count;              // both are set, and used, only with a profile
+    int profile;
     if (tls_1073c == 2) {
-        low = arc->field_18;
-        high = arc->field_1c;
+        count = arc->count;
         profile = arc->field_20;
     }
     GrDeleteEdge((tagGRAPH *)func->graph, (tagGRAPHEDGE *)arc);
     tagARC *added = FgAddArc(func, block, dest);
     added->field_10 = extra;
     if (tls_1073c == 2) {
-        added->field_18 = low;
-        added->field_1c = high;
+        added->count = count;
         added->field_20 = (unsigned char)profile;
     }
 }
 
-// @ 0x100b7280 open 85% layout: fresh allocation and profile restoration are cold in the original
+// @ 0x100b7280 forced 0,2,3,4,6,8,1/5,7; reg _added$1 edx; reg _graph$1 ecx; reg t218 eax; reg t219 eax
 void __fastcall FgChangeSink(tagARC *arc, tagBLOCK *block, tagFUNC *func)
 {
     int extra = arc->field_10;
     tagBLOCK *src = arc->source;
-    int low = 0, high = 0;
-    int profile = 0;
+    __int64 count;              // both are set, and used, only with a profile
+    int profile;
     if (tls_1073c == 2) {
-        low = arc->field_18;
-        high = arc->field_1c;
+        count = arc->count;
         profile = arc->field_20;
     }
     GrDeleteEdge((tagGRAPH *)func->graph, (tagGRAPHEDGE *)arc);
@@ -118,12 +114,10 @@ void __fastcall FgChangeSink(tagARC *arc, tagBLOCK *block, tagFUNC *func)
     block->incoming = added;
     added->field_24 = -1;
     added->field_20 = 0;
-    added->field_18 = 0;
-    added->field_1c = 0;
+    added->count = 0;
     added->field_10 = extra;
     if (tls_1073c == 2) {
-        added->field_18 = low;
-        added->field_1c = high;
+        added->count = count;
         added->field_20 = (unsigned char)profile;
     }
 }

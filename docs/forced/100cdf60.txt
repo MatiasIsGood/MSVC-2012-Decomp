@@ -1,0 +1,3 @@
+# GrgAirlockEnterloads (src/globregs/airlock.cpp), for its marker's `lines`: counts of the helpers it has in line, measured in the
+# original (c2scope tools/c2count.py: branches taken / not taken while it compiles ordinary C++). A side that never ran is 0.
+counts ?FirstLabel@@YIPAVTuple@@PAUtagBLOCK@@@Z entry=4000 fill bi@5.0=0:0:0 @5=4000 @6=100

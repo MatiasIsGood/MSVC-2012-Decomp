@@ -1,0 +1,11 @@
+# GoptCopyPropagation (src/globopt/copypropagation.cpp). The profile is measured: how often each branch of the shipped c2.dll
+# went each way while it compiled 95 C++ files with /O1, /O2 and /GL (c2scope, tools/c2count.py); branches those files never
+# took have guessed weights. The counts of the inlined helpers are the sums over their copies.
+counts ?GoptCopyPropagation@@YIEPAVTuple@@@Z entry=2279702 fill @3=17561 @4=2262141 L9#1=170941/3895960 L118#1=2101927/160214 L12#1=136715/34226 L41#1=169417/46 L43#1=169463/0 L51#1=169463/0 L118#2=22603/137611 L119#1=4287/133324 L119#2=131121/2203 L127#1=131119/2 L136#1=129933/1186 L137#2=645/16 L62#1=159262/10201 L64#1=159463/10000 L71#1=167951/1512 L78#3=0/46 L80#1=169463/0 L91#1=136715/32748 L99#1=150378/20563 L101#1=2129/18434 L103#2=1763/0 L109#1=0/1763 L109#2=0/1763 L109#3=0/1763 L87#2=48201/29219 L12#2=32748/1478 L24#1=1478/0 L32#1=838/640 L64#3=1000/8000 L67#1=1000/7000 L122#1=6398/92 L124#1=72/20 L71#2=1512/0 L41#3=46/0 L124#2=20/0
+counts ?IsSymRef@@YIHPAVTuple@@@Z entry=1000 fill @5=411291 @6=15508
+counts ?NeedsMark@@YIHPAVTuple@@@Z entry=1000 fill @21=60370 @22=107581 @37=0 @38=107581 @57=365 @58=107216 @73=25580 @74=81636 @85=25945 @86=60370 @89=4 @90=60366 @93=59368 @94=998
+counts ?IsOperand@@YIHPAVTuple@@@Z entry=1000 fill @5=677852 @6=0
+counts ?InsertLeafAfter@@YIXPAVTuple@@00@Z entry=1000 fill @9=136715 @10=32748
+counts ?UnlinkSrcLeaf@@YIXPAVTuple@@0@Z entry=1000 fill @3=0 @4=169463 @5=169463 @6=49286 @9=120521 @10=48942 @1=0 @2=49286
+prio ?GoptCopyPropagation@@YIEPAVTuple@@@Z __tls_index$1 71
+prio ?GoptCopyPropagation@@YIEPAVTuple@@@Z __tls_array$1 79

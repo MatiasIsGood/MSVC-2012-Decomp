@@ -1,0 +1,20 @@
+# NColCombineLifetimes (src/ncolor/combine.cpp). The profile: mostly how often each branch of the shipped c2.dll went
+# each way while it compiled C++ files with /O2 and /GL (c2scope, tools/c2count.py), scaled by 100; some of the counts
+# (the operand search, the copy and temporary tests, the merge of field_2c) are guesses that bring the blocks into the
+# original's order. The inlined helpers have counts of their own, TransferSetBit one set for each of its two uses.
+reg ?NColCombineLifetimes@@YIXPAUtagNCOLLIFETIME@@0@Z _target$1 edi
+reg ?NColCombineLifetimes@@YIXPAUtagNCOLLIFETIME@@0@Z t1032 ecx
+reg ?NColCombineLifetimes@@YIXPAUtagNCOLLIFETIME@@0@Z t1004 edx
+reg ?NColCombineLifetimes@@YIXPAUtagNCOLLIFETIME@@0@Z t1034 ecx
+reg ?NColCombineLifetimes@@YIXPAUtagNCOLLIFETIME@@0@Z _node$1#1 edx
+reg ?NColCombineLifetimes@@YIXPAUtagNCOLLIFETIME@@0@Z _keep$1#2 edi
+recalcload ?NColCombineLifetimes@@YIXPAUtagNCOLLIFETIME@@0@Z s1262 off
+reg ?NColCombineLifetimes@@YIXPAUtagNCOLLIFETIME@@0@Z t1042 edx
+prio ?NColCombineLifetimes@@YIXPAUtagNCOLLIFETIME@@0@Z _gone$1 last
+prio ?NColCombineLifetimes@@YIXPAUtagNCOLLIFETIME@@0@Z _t$1 40
+reg ?NColCombineLifetimes@@YIXPAUtagNCOLLIFETIME@@0@Z _t$1 ebx
+counts ?NColCombineLifetimes@@YIXPAUtagNCOLLIFETIME@@0@Z entry=1948300 fill L2#1=1733600/214700 L9#1=64100/1884200 @19=86600 @20=1861700 @17=1861700 @18=4174300 @35=184500 @36=1763800 L37#1=3390200/36800 L50#1=2037000/1390000 @33=1763800 @34=1663200 @115=0 @116=1948300 @113=1948300 @114=2416800 L63#1=1286300/662000 L65#1=1948000/300 L13#1=64100/0 L66#1=200/100
+counts ?FindSrcOperand@@YIPAVTuple@@PAV1@PAUtagSYM@@@Z entry=100 fill @5=6591800 @6=2000000 @1=0 @2=2555800 @13=5491800 @14=1100000
+counts ?ReplaceLivenessBits@@YIXIIII@Z entry=10 fill @3=0 @4=436510 @1=436510 @2=921230
+counts ??$TransferSetBit@$0A@@@YIEPAUtagBV@@KK@Z entry=100 fill @5=77500 @6=31151600 @9=18569800 @10=12659300 @21=900 @22=12658400 @25=11457500 @26=1200900 @31=0 @32=11457500 @1=79700 @2=18490100 @33=9818000 @34=7428000 @41=442100 @42=9375900 @29=1639500 @30=5788500 @17=918100 @18=12659300 @37=1639500 @38=9818000
+counts ??$TransferSetBit@$00@@YIEPAUtagBV@@KK@Z entry=100 fill @5=88600 @6=31473100 @9=18501100 @10=13060600 @21=15800 @22=13044800 @25=11439900 @26=1604900 @31=0 @32=11439900 @1=50200 @2=18450900 @41=445600 @42=9359300 @29=1635000 @30=5803400 @17=516800 @18=13060600 @37=1635000 @38=9804900

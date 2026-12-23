@@ -9,7 +9,7 @@ Every file is compiled with BASE. `// build:` lines at the top of the file add t
 
 Nothing that comes out is ever run. Objects go to work/obj, keyed by the contents of everything they depend on.
 """
-import hashlib, os, re, struct, subprocess, tempfile
+import hashlib, os, posixpath, re, struct, subprocess, tempfile
 
 import coff
 from target import ROOT
@@ -62,18 +62,81 @@ def settings(text):
     return ltcg, opts
 
 
-_headers = {}
+INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*["<]([^">\n]+)[">]', re.M)
+ANY_INCLUDE = re.compile(r"^[^\n]*(?:#|%:|\?\?=)[^\n]*\binclude\b[^\n]*$", re.M)
+_tree, _names = {}, {}
 
 
-def headers_digest(root):
-    if root not in _headers:
-        h = hashlib.sha256(open(__file__, "rb").read())
-        for d, s, fs in os.walk(os.path.join(root, "src", "include")):
-            s.sort()
-            for f in sorted(fs):
-                h.update(f.encode()); h.update(open(os.path.join(d, f), "rb").read())
-        _headers[root] = h.hexdigest()
-    return _headers[root]
+def _sources(root):
+    """{path in lower case: path} of everything under src/: the compiler does not tell cases apart."""
+    if root not in _tree:
+        _tree[root] = {}
+        for d, _s, fs in os.walk(os.path.join(root, "src")):
+            r = os.path.relpath(d, root).replace(os.sep, "/")
+            for f in fs:
+                if not f.endswith(".txt"):
+                    _tree[root][(r + "/" + f).lower()] = r + "/" + f
+    return _tree[root]
+
+
+def _shipped():
+    """{name: path} of the compiler's own headers. src/include is searched before them, also for what they include."""
+    if "" not in _names:
+        d = os.path.join(WORK, "vc11", "include")
+        _names[""] = {os.path.relpath(os.path.join(b, f), d).replace(os.sep, "/").lower(): os.path.join(b, f)
+                      for b, _s, fs in os.walk(d) for f in fs}
+    return _names[""]
+
+
+def _included(root, path):
+    """The names a file includes, or None when a line includes something this cannot read (a macro, say)."""
+    k = (root, path)
+    if k not in _names:
+        raw = re.sub(r"\\\r?\n", "", open(os.path.join(root, path), encoding="utf-8", errors="replace").read())
+        got = set()
+        for text in (raw, re.sub(r"/\*.*?\*/", " ", raw, flags=re.S)):       # as written, and without comments
+            got.update(m.group(1) for m in INCLUDE.finditer(text))
+            text = re.sub(r"//[^\n]*", "", text)
+            if any(not INCLUDE.match(m.group(0)) for m in ANY_INCLUDE.finditer(text)):
+                got = None
+                break
+        _names[k] = got
+    return _names[k]
+
+
+def reach(path, root=ROOT):
+    """Every place under src/ (lower case) where the compiler may look for what `path` includes, directly or through
+    another header, whether a file stands there or not: a header that is added or removed there matters as well. None
+    when that cannot be told: then it may be any header."""
+    tree, shipped = _sources(root), _shipped()
+    dirs, names, seen, todo, places = {"src/include"}, set(), set(), [path], set()
+    while todo:
+        for p in todo:
+            seen.add(p.lower())
+            if not os.path.isabs(p):
+                dirs.add(posixpath.dirname(p).lower())
+            got = _included(root, p)
+            if got is None and os.path.isabs(p):         # a header of the compiler with a macro for a name: any of them
+                got = set(shipped)
+            if got is None:
+                return None
+            names |= {n.replace("\\", "/").lower() for n in got}
+        places = {posixpath.normpath(d + "/" + n) for d in dirs for n in names}      # an over-estimate: every folder on the way
+        todo = [f for f in [tree[q] for q in sorted(places) if q in tree] + [shipped[n] for n in sorted(names) if n in shipped]
+                if f.lower() not in seen]
+    return places
+
+
+def headers_digest(path, root=ROOT):
+    """Changes when something that `path` can include does."""
+    tree, places = _sources(root), reach(path, root)
+    if places is None:
+        places = [q for q in tree if not q.endswith((".cpp", ".c"))]
+    h = hashlib.sha256(open(__file__, "rb").read())
+    for q in sorted(places):
+        if q in tree:
+            h.update(tree[q].encode()); h.update(open(os.path.join(root, tree[q]), "rb").read())
+    return h.hexdigest()
 
 
 def win(p):
@@ -97,11 +160,7 @@ def build(path, ltcg=None, extra=()):
     want, opts = settings(text)
     ltcg = want if ltcg is None else ltcg
     opts = opts + list(extra)
-    near = hashlib.sha256()
-    for f in sorted(os.listdir(os.path.dirname(full))):             # files it may include from its own folder
-        if f.endswith((".h", ".inl", ".hpp")):
-            near.update(open(os.path.join(os.path.dirname(full), f), "rb").read())
-    key = hashlib.sha256("\0".join([path, text, headers_digest(ROOT), near.hexdigest(), repr(opts), repr(ltcg)]).encode()).hexdigest()[:24]
+    key = hashlib.sha256("\0".join([path, text, headers_digest(path), repr(opts), repr(ltcg and STUBS)]).encode()).hexdigest()[:24]
     d = os.path.join(WORK, "obj", key)
     obj = os.path.join(d, "a.obj")
     done = os.path.join(d, "ok")
@@ -119,12 +178,20 @@ def build(path, ltcg=None, extra=()):
     return coff.Object(obj)
 
 
+STUBS = 2                            # part of the cache key: change it with what _stub() writes
+
+
 def _stub(path, names):
     """An object that defines each name as 16 bytes of its own, so that a link with missing pieces still says which
-    name every reference meant."""
-    data, strings, syms = (b"\xc3" + b"\xcc" * 15) * len(names), b"", b""
-    for i, n in enumerate(names):
-        syms += struct.pack("<IIIhHBB", 0, 4 + len(strings), 16 * i, 1, 0x20, 2, 0)
+    name every reference meant. An array (`extern T name[]`) gets 256 bytes behind all the others, so that its later
+    entries are not taken for the next name; the others stay where they are, as thread-local offsets count on it."""
+    arrays = [n for n in names if re.match(r"\?(?!tls_)\w+@@3[PQ][AB]", n)]
+    place = {n: 16 * i for i, n in enumerate(names)}
+    place.update({n: 16 * len(names) + 256 * i for i, n in enumerate(arrays)})
+    data = (b"\xc3" + b"\xcc" * 15) * (len(names) + 16 * len(arrays))
+    strings, syms = b"", b""
+    for n in names:
+        syms += struct.pack("<IIIhHBB", 0, 4 + len(strings), place[n], 1, 0x20, 2, 0)
         strings += n.encode("latin1") + b"\0"
     head = struct.pack("<HHIIIHH", 0x14C, 1, 0, 60 + len(data), len(names), 0, 0)
     sec = b".stub\0\0\0" + struct.pack("<IIIIIIHHI", 0, 0, len(data), 60, 0, 0, 0, 0, 0x60500020)

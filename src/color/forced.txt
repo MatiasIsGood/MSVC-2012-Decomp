@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+color/globreghash.cpp  ?ColRemoveGlobregFromHashTable@@YIXPAUtagSYM@@H@Z  10197a70  0,2,5,8,9,6,10,12,7,1/3,4,11
 color/loops.cpp  ?BlockSplitsOne@@YIHPAUtagSYM@@PAUtagBLOCK@@PAUtagBV@@H2@Z  101b6cd0  speed off; reg s405 ecx; reg s412 eax; reg t784 eax; reg t785 eax; reg t788 eax; reg t790 eax
 color/choosephysreg.cpp  ?ChoosePhysReg@@YIXPAUtagSYM@@W4GLOBREGLASS_ENUM@@PAUtagBV@@@Z  101b7110  prio _d#1 first; reg _d#1 edi; swap 170; swap 171
 color/globregs.cpp  ?ColGetGlobreg@@YIPAUtagSYM@@K@Z  101b7460  0,1,2,3,4,5

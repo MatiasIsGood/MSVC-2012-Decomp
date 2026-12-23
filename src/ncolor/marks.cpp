@@ -30,7 +30,7 @@ extern __declspec(thread) tagBLOCK **tls_f64c;
 extern __declspec(thread) tagNCOLTUPRGN **tls_f678;
 extern __declspec(thread) BlockCluster *tls_f680;
 
-// @ 0x100c9060 open 95% schedule: c2 swaps the base and index in the cluster accesses and reverses the two spill stores. The isolated link also assigns placeholder offsets to the TLS externs and keeps the minimum update inline.
+// @ 0x100c9060 open 95% schedule: with counts entry=1000 fill and speed off only the block order is left, and that the original adds the offset to hot ([ecx+eax], ours [eax+ecx]) and spills it first; reading tls_f680 anew at each use gives [ecx+eax] at the first
 unsigned __fastcall NColMarkSuccessors(unsigned index, tagSYM *reg, unsigned skip, unsigned low, unsigned high)
 {
     unsigned result = index + 1;

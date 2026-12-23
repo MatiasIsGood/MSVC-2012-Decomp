@@ -1,30 +1,26 @@
-// build: ltcg /Ob1
+// build: ltcg /Ob1 /O2
 #include <float.h>
 #include "real.h"
 
 // Volatile temporaries reproduce the double stores and reloads that round
 // the x87 operands before arithmetic and comparison.
-// @ 0x100f5330 open frame: layout 0,1,2,3,6,7/4,5 leaves only the float spill at ebp-4 instead of the reused argument at ebp+8
-int __cdecl _FMcheck(double *value, short precision, int round)
+int ReportOverflow();
+
+// A stand-in for _FMcheck, which is in fmcheck.cpp: the link sees which registers a body leaves alone, and the original's
+// _FMput was compiled without knowing that of _FMcheck. The call to a function the link cannot see hides it here too.
+__declspec(noinline) int __cdecl _FMcheck(double *value, short precision, int round)
 {
-    int overflow = 0;
     if (precision == 4 && round) {
-        if (!(*value <= FLT_MAX && *value >= -FLT_MAX)) {
-            // Unordered comparisons take this path too. NaNs still narrow.
-            volatile double checked = *value;
-            double x = checked;
-            if (x == x)
-                overflow = 1;
-        }
-        if (!overflow) {
-            float narrowed = (float)*value;
-            *value = narrowed;
-        }
+        volatile double checked = *value;
+        double x = checked;
+        if (!(x <= FLT_MAX && x >= -FLT_MAX))
+            return ReportOverflow();
+        *value = (float)x;
     }
-    return overflow;
+    return 0;
 }
 
-// @ 0x100f52e0 open other: LTCG places value before round on the stack and keeps precision in edx across _FMcheck
+// @ 0x100f52e0 open 100% frame: with speed off only push ecx / pop ecx is too much: c2 orders the stack parameters as the original does only when it also pads this function (`c2's own: pad, all callers aligned`), and the original has no padding
 int __cdecl _FMput(s_realt *out, double value, short precision, int round)
 {
     int status = _FMcheck(&value, precision, round);
@@ -34,23 +30,6 @@ int __cdecl _FMput(s_realt *out, double value, short precision, int round)
 }
 
 extern "C" {
-int __cdecl _FMrt_r4(const s_realt *src, float *out);
-
-// @ 0x101afc50 open frame: the float occupies a four-byte frame instead of the original twelve bytes, and edi is saved only on the narrowing path
-int __cdecl _FMrt_trunc(s_realt *src, int precision)
-{
-    int status = 0;
-    if (precision == 8)
-        src->precision = 8;
-    else if (precision == 4) {
-        float value;
-        status = _FMrt_r4(src, &value);
-        src->value = value;
-        src->precision = 4;
-    }
-    return status;
-}
-
 // @ 0x100f3460 forced frame align pad; counts entry=1000 fill; speed off
 int __cdecl _FMneg(const s_realt *src, s_realt *out, int round)
 {
@@ -58,50 +37,60 @@ int __cdecl _FMneg(const s_realt *src, s_realt *out, int round)
     return _FMput(out, -value, src->precision, round);
 }
 
-// @ 0x1014e140 open regalloc: the relation occupies ecx instead of eax, spilling the mask to esi; both double slots are four bytes higher
+// @ 0x1014e140 forced 0,2,3,5,6,4,1; speed off; frame align pad; order 0 3 < 1
 int __cdecl _FMcompare(unsigned short mask, const s_realt *a, const s_realt *b)
 {
     volatile double x = a->value, y = b->value;
     double left = x, right = y;
     unsigned short relation = left == right ? 1 : left > right ? 2 : 4;
-    return (mask & relation) != 0;
+    if (mask & relation)
+        return 1;
+    return 0;
 }
 
-// @ 0x100f3860 open other: LTCG passes both inputs in registers rather than on the stack and omits the eight-byte frame alignment
+// @ 0x100f3860 forced 0,2/1; speed off
 int __cdecl _FMadd(const s_realt *a, const s_realt *b, s_realt *out, int round)
 {
     volatile double left = a->value, right = b->value;
-    short precision = a->precision < b->precision ? b->precision : a->precision;
+    short first = a->precision, second = b->precision;
+    short precision = first >= second ? first : second;
     return _FMput(out, left + right, precision, round);
 }
 
-// @ 0x100f6eb0 open other: as for addition, the input pointers arrive in ecx and edx and the frame is not realigned
+// @ 0x100f6eb0 forced 0,2/1; speed off
 int __cdecl _FMsub(const s_realt *a, const s_realt *b, s_realt *out, int round)
 {
     volatile double left = a->value, right = b->value;
-    short precision = a->precision < b->precision ? b->precision : a->precision;
+    short first = a->precision, second = b->precision;
+    short precision = first >= second ? first : second;
     return _FMput(out, left - right, precision, round);
 }
 
-// @ 0x100f38b0 open other: as for addition, LTCG changes the input convention and omits stack realignment
+// @ 0x100f38b0 forced 0,2/1; speed off
 int __cdecl _FMmul(const s_realt *a, const s_realt *b, s_realt *out, int round)
 {
     volatile double left = a->value, right = b->value;
-    short precision = a->precision < b->precision ? b->precision : a->precision;
+    short first = a->precision, second = b->precision;
+    short precision = first >= second ? first : second;
     return _FMput(out, left * right, precision, round);
 }
 
-// @ 0x100f3400 open frame: the original reuses one aligned double slot for both operands and reads the pointers from the stack
+// @ 0x100f3400 forced 0,1,3,5,2,4; speed off
 int __cdecl _FMdiv(const s_realt *a, const s_realt *b, s_realt *out, int round)
 {
     int status = 1;
     volatile double stored = b->value;
     double divisor = stored;
     if (divisor != 0) {
-        volatile double dividend = a->value;
-        short precision = a->precision < b->precision ? b->precision : a->precision;
-        status = _FMput(out, dividend / divisor, precision, round);
+        stored = a->value;
+        short first = a->precision, second = b->precision;
+        short precision = first >= second ? first : second;
+        status = _FMput(out, stored / divisor, precision, round);
     }
     return status;
 }
+
+// The three share a type and are called through pointers as well, which keeps their arguments on the stack.
+typedef int (__cdecl *RealOp)(const s_realt *, const s_realt *, s_realt *, int);
+extern const RealOp RealOps[] = { _FMadd, _FMsub, _FMmul, _FMdiv };
 }

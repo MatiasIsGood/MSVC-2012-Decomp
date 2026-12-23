@@ -7,6 +7,6 @@ class Tuple;
 typedef std::map<std::pair<unsigned long, __int64>, Tuple *, std::less<std::pair<unsigned long, __int64> >,
     UTCPoolAllocator<33, std::pair<std::pair<unsigned long, __int64>, Tuple *> > > IntervalMap;
 
-// @ 0x101a8af0 layout
+// @ 0x101a8af0 forced 0,4,5,1,3,2; shrinkwrap off
 template class std::map<std::pair<unsigned long, __int64>, Tuple *, std::less<std::pair<unsigned long, __int64> >,
     UTCPoolAllocator<33, std::pair<std::pair<unsigned long, __int64>, Tuple *> > >;

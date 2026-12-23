@@ -42,6 +42,20 @@ shows it.
 * With `ltcg /Ob1 /EHs-c-`, defining `_Tree_alloc`'s constructor inside the class inlined it into
   `WorkQueue::WorkQueue` (`0x100f2eb0`, 39 bytes). Moving the same definition outside the class, still in
   the same file, kept the call and gave the original 27 bytes, including `push ecx` for the unused allocator.
+* Library members (`set`, `map`, `vector`, `list`, `pair` from the compiler's own headers) that keep constructors,
+  `allocate`, `operator!=` or `less::operator()` as calls where the build inlines them, with `push ecx` for an argument:
+  the source is right. Keep the callee out of line (`inline:PATH=no`, the path from `inlinelog:`) and drop what it does
+  not read (`conv:CALLEE=dead=N`, the last part of that path; `this` is argument 0). About twenty functions are proven
+  that way, among them `make_pair` (0x10166d60), `set::insert` (0x1018bf10, `_Insert_nohint` with dead=2) and `distance`
+  (0x10136e40).
+  - A member called for a temporary that dies right after it (`_Tidy` in 0x10166d60) disappears although it is not
+    inlined, as c2 sees that the body does nothing else. Declare its specialisation without a body.
+* A function that takes its arguments from the stack where the link passes ours in registers: something calls it through
+  a pointer. Put its address into a table in the file (`_FMadd`, `_FMsub`, `_FMmul` and `_FMdiv`, 0x100f3860, 0x100f6eb0,
+  0x100f38b0, 0x100f3400).
+  - The same four push a later `int` parameter after the `double` before it, and align their frame. `// build: ltcg /O2`
+    gives both: the link orders the stack parameters of a callee (`_FMput`) when all its callers have an aligned frame.
+    `speed off` then brings back the short instructions.
 * `call dword ptr [...]` straight to an imported function such as `free`: the whole-program link does that; a plain
   compile calls a thunk.
 
@@ -218,6 +232,10 @@ The check compares mangled names, so a callee declared with other types is a dif
     field a function reads, one at a time, then together), it brought 200 closer, 122 of them by 2 points or more.
   - `volatile` gives the reads too, but in `LgoEvaluateZero`'s hot blocks the profile has put the `<= 0x7f` test before
     the `>= 0x70` one, which a compiler may not do with volatile reads.
+* `mov al, [m] / test al, al` where ours has `cmp byte ptr [m], 0`, or a `movzx` of its own before a shift or a test: an
+  `__assume` between the read and its use keeps c2 from folding them. In an accessor, `unsigned char mark = x->mark;
+  __assume(x != 0); return mark;` (0x100ed270); on the value itself, `unsigned bits = byte; __assume(bits < 256);`
+  (0x100fc8a0).
 
 ## The frame
 
@@ -305,6 +323,14 @@ The check compares mangled names, so a callee declared with other types is a dif
     `MSILReadU4`).
 
   Which of these the original had is not known; asserts that are `__assume` in a release build would explain all of them.
+* In a `// build: ltcg` file the offsets of `extern __declspec(thread)` variables come from the file's own link: each
+  name gets the next 16 bytes, in the order of the names, so `tls_ed24` is compared as `+0xf0` and fails. Declare one
+  struct for the whole state instead, padded so that its members land on the original's offsets when the struct starts
+  where the link puts it, and name it after that start: `struct ThreadState { char field_e0[0xdcbc - 0xe0]; int
+  field_dcbc; ... }; extern __declspec(thread) ThreadState tls_e0;`. The start is the lowest offset `check.py` shows for
+  the separate variables; it changes when the file calls more functions it does not define. Done in `LateGlobalOptimize`
+  (0x1007bac0), `Tuple::ReplaceSrcMemOpt` (0x1004d0b0), `FgRemoveDeadCodeAfterBranchOrReturn` (0x100b4030) and
+  `PogoOptTraceIsDead` (0x10216310): nothing else about the offsets was wrong.
 
 ## Open
 

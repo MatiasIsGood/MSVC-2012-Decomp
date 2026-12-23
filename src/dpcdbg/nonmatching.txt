@@ -1,4 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1023cea0  open  97%
+1023cf00  open  94% regalloc: c2 spills `this` to a second slot that lives
 1023d7f0  open  91%
 1023da00  open  type: constructor with inlined STL allocator calls
 1023df40  open  other: pool-allocator range iteration

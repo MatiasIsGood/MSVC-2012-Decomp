@@ -124,7 +124,7 @@ static __forceinline bool IsExtendedBranch(unsigned op)
     return op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af;
 }
 
-// @ 0x100b4140 open 94% layout: the extended opcode tests occupy a separate cold range
+// @ 0x100b4140 open 94% regalloc: with counts entry=1000 bi@1.0=0:0:0 bi@41.0=0:0:0 fill and speed off both loops have the original's shape; then 0 is in ebx from the start (the original: only after HasBranchLabel, pushed before its test) and the kind compared with 4 is not loaded into al
 int __fastcall FgFixInvertedBranches(Tuple *t)
 {
     Tuple *s = t->next;

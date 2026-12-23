@@ -18,6 +18,6 @@ typedef std::unordered_map<const char *, unsigned, Stl::ByteStringHash, Stl::Byt
     UTCPoolAllocator<4, std::pair<const char *, unsigned> > > StringOffsets;
 
 // The hash table constructor: the list and the bucket array of 8, with the maximum load factor 1.
-// @ 0x100fe6c0 open 93% inline: _List_alloc's constructor is inlined here, the original calls it
+// @ 0x100fe6c0 forced inline ??0?$list@U?$pair@QBDI@std@@V?$UTCPoolAllocator@$03U?$pair@PBDI@std@@@@@std@@QAE@ABV?$UTCPoolAllocator@$03U?$pair@PBDI@std@@@@@Z#1/??0?$_List_buy@U?$pair@QBDI@std@@V?$UTCPoolAllocator@$03U?$pair@PBDI@std@@@@@std@@QAE@ABV?$UTCPoolAllocator@$03U?$pair@PBDI@std@@@@@Z#1/??0?$_List_alloc@$0A@U?$_List_base_types@U?$pair@QBDI@std@@V?$UTCPoolAllocator@$03U?$pair@PBDI@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$03U?$pair@PBDI@std@@@@@Z no; conv ??0?$_List_alloc@$0A@U?$_List_base_types@U?$pair@QBDI@std@@V?$UTCPoolAllocator@$03U?$pair@PBDI@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$03U?$pair@PBDI@std@@@@@Z dead=1
 template class std::unordered_map<const char *, unsigned, Stl::ByteStringHash, Stl::ByteStringEqualTo,
     UTCPoolAllocator<4, std::pair<const char *, unsigned> > >;
