@@ -57,7 +57,7 @@ __declspec(noinline) void LurEndUnroll(tagFUNC *func, int, int unrolled)
         EndUnroll(func, 0);
 }
 
-// @ 0x100866b0 open 92% schedule: with layout:0,5,7,6,8/1,2,3,4 only the cleanup after the two memset calls differs: this build merges it into one `add esp, 0x18`, the original has `add esp, 0xc` after each, as the original does after consecutive memsets elsewhere too (only Globregs, 0x1016a6e0, merges it); a profile, `speed on`, /O2, /Oi and other shapes of the two calls don't separate them
+// @ 0x100866b0 open 92% schedule: with layout:0,5,7,6,8/1,2,3,4 only the cleanup after the two memset calls differs: one `add esp, 0x18` here, `add esp, 0xc` after each in the original. c2 keeps them apart in a function whose callees rely on its 8-byte alignment (call-graph flag 0x200000, set by a whole-program link); with that flag set by hand it is byte-exact, c2force has no line for it
 void LurUnroll(tagFUNC *func)
 {
     tls_90.hotCount = 0;

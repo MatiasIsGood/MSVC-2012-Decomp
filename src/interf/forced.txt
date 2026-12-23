@@ -38,6 +38,7 @@ interf/pasqueries.cpp  ?ItfIndirPasIsPtr@@YIEI@Z  100e5280  0,2,1
 interf/csekill.cpp  ?ItfCSETypeIsKilled@@YIHPAUtagSYM@@I@Z  100e53d0  0,1,3,5,6,4,2
 interf/itfinit.cpp  ?ItfInit@@YIXXZ  100fbe80  frame align on
 interf/dummydef.cpp  ?ItfGetDummyDefNo@@YIIPAUtagSYM@@@Z  1010e650  0,1,2,5,3,4; reg t143 eax
+interf/getinitvalues.cpp  ?ItfGetInitValues@@YIPAUtagBV@@PAUtagSYMBOL@@@Z  1012d2d0  0,1,2,3,6,8,4,5,7,9,10/11,12; speed off; counts entry=1000 fill; frame align pad
 interf/parsefield.cpp  ?ItfManagedParseObjectField@@YIHPAVTuple@@PAH1PAPAUtagMOD@@@Z  1013c400  0,1,3,4,5,6,8,2,7; order 4 3 < 2
 interf/a2_offset.cpp  ?ItfInterferenceOffset@@YIHPAVTuple@@0PAJ@Z  10155470  0,2,3,4,6,5,1
 interf/pasoffset.cpp  ?ItfPasInterferenceOffset@@YIHIIHHPAJ@Z  101554d0  0,1,8,2,3,4,6,7,5

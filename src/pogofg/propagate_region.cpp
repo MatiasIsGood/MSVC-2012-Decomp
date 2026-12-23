@@ -32,7 +32,7 @@ static __forceinline void CheckArc(tagARC *arc, int ignored)
 // first copied from stand on a multiple of 8, with 4 unused bytes above them. c2force's `frame align pad` does that but
 // also makes the whole frame 4 bytes larger, which the original does not. With `prio _hasOut$1 59` and a c2force changed
 // to leave the frame's size alone, the function is byte-exact.
-// @ 0x1020d7c0 open 96% frame: an 8-byte slot aligned to 8; prio _hasOut$1 59 gives the rest
+// @ 0x1020d7c0 open 98% frame: with prio _hasOut$1 59; frame align pad one byte differs: the frame is rounded up (sub esp, 0x5c for 0x58), the original only aligns its 8-byte locals, as c2 does for a padded function without a callee that relies on it (call-graph flag 0x200000 clear); c2force's pad always rounds
 void PogoFgPropagateCountsRegion(tagFLOWGRAPH *, tagBLOCK *first, tagBLOCK *last, int keepLoops)
 {
     unsigned size = last->number - first->number + 2;

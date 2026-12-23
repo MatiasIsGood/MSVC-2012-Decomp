@@ -12,7 +12,6 @@
 10150f00  open  12%
 10151120  open  67% regalloc: frame (0x4 vs 0x10) and the case-block order/layout differ; the profile moved most of the switch's return blocks cold
 10151710  open  78%
-10151930  open  85% layout: counts entry=1 fill and speed off recover idiv for the signed remainder but split off cold blocks; ordinary compilation expands the remainder.
 10152e80  open  47% frame: the original aligns the frame (and esp,-8) and keeps 0x1c bytes of locals; only the block-expansion dispatch skeleton (CgiBestBlockIntrinExpansionMethod cases, MakeUnary/MakeMultiSrc tails) is reconstructed
 10153860  open  66% regalloc: two locals and bytes in esi:edi in the original; ours spills differently (cold XMM/float-copy layout)
 10153c40  open  71% regalloc: the original aligns the frame (and esp,-8) for an 8-byte stack argument and

@@ -83,7 +83,7 @@ void PogoPrepDecideLtcgLevelCodegen()
     }
 }
 
-// @ 0x102187d0 open 96% schedule: only the stack clean-up differs: the original pops after each memcpy, this build once after the second
+// @ 0x102187d0 open 96% schedule: only the stack clean-up differs: the original pops after each memcpy, this build once after the second. Byte-exact with the call-graph flag 0x200000 set by hand (see LurUnroll, 0x100866b0)
 tagPOGODATASET *PogoPrepCopyDataSet(tagCALLGRAPHNODE *node, tagPOGODATASET *from, unsigned pool)
 {
     tagPOGODATASET *copy = PogoPrepAllocateDataSet(node, pool);
@@ -117,7 +117,7 @@ void PogoPrepUpdateDynInst(tagCALLGRAPHNODE *caller, tagCALLGRAPHNODE *callee, t
     }
 }
 
-// @ 0x10218870 open 95% schedule: the stack is popped after each memcpy in the original, once after the second here (as in PogoPrepCopyDataSet), and the reloads of from follow from that
+// @ 0x10218870 open 95% schedule: the stack is popped after each memcpy in the original, once after the second here; with the call-graph flag 0x200000 set by hand (see LurUnroll, 0x100866b0) that is right, and two reloads of from are left (from esi and eax, here once into ecx)
 tagPROBEINFO *PogoPrepCopyValueInfo(tagPROBEINFO *from)
 {
     tagPROBEINFO *copy = PogoAnnotateValueOpFromPool(0, 0, 1, 0x14);

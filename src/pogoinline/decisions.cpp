@@ -114,7 +114,7 @@ __declspec(noinline) int PogoInlineBusyTest(__int64 total, __int64 saved, double
 }
 
 // How much faster the program gets when the call is inlined, against how much larger; negative or 0: leave it.
-// @ 0x1020f7c0 open 95% frame: with registers forced only an unused slot between the locals and the 8-byte values is left
+// @ 0x1020f7c0 forced speed off; counts entry=0 fill; frame align pad; reg _calleeData$1#1 edi; reg _callee$1#1 edx; conv ?InlCheckInlineeAttribs@@YIHPAUtagFUNC@@PAUtagSYMBOL@@HHHH@Z dead=0; reg t393 ebx
 __int64 PogoInlineBenefit(tagPOGODATASET *data, tagCALLGRAPHNODE *caller, tagSYMBOL *symbol, tagCALLGRAPHCALLSITE *site,
                           tagPOGODATASET *calleeData, unsigned, int flags)
 {
