@@ -1,4 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1006f2d0  open  62% other: post-dominator fixed-point loop reconstructed from the listing; successor walk and bit-vector word counts approximate
 100831d0  open  67% layout: whole body; original uses two signed/unsigned comparisons for the opcode range instead of range-fold and keeps dead Opcode_dope mask test before returning -1
 10222db0  open  other: recursive switch on opcode with FindProperDefSymBBLimited does not match byte-exactly yet
 10222e70  open  other: large opcode switch with nested leaf/def walks does not match byte-exactly yet

@@ -1,3 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100f97e0  open  93% regalloc: one frame word short (original spills p2wcsdup result and d+1), row/kind registers differ, profile block order not reproducible 93%
 101edbc0  open  regalloc: the dest pointer wants edi and the source edx; the compiler picks edi for source
 101edc80  open  regalloc: the original compares the sentinel from a stack local, the build propagates zero

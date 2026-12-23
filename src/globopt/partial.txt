@@ -1,0 +1,2 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+100a6410  -  56% partial: 1886-byte function approximated path by path from the listing (SymTuple/OpTuple hash handling); several inlined blocks and the 8-aligned frame not reproduced 56%

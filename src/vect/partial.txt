@@ -1,0 +1,2 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+101749d0  -  32% partial: only the entry (two map allocations, promoted-bit vector 0x21, the f->field_3c chain limit) and the outer tuple loop with VECT_IsAddressInstruction / VECT_ScalarIsInvariantUserVar / SbvTestBit / exists are sketched; the opcode/kind gates, the map insert + VECT_CgVectorizeType + MakeTmpVar + SbvSetBit tail and the ISA_AVAILABILITY gate are not reconstructed

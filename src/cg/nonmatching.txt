@@ -1,0 +1,3 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10136640  open  94% layout: 0x547/0x528 branches and profiled block order differ; hot body otherwise matches instruction for instruction
+1013ad00  open  93% layout: every instruction is there; the profile put the Pogo blocks in the cold area, this build keeps them inline; prove_layout refused (not layout) and the forced order needs a cold-target inversion

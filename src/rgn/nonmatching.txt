@@ -1,5 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+101050b0  open  88% regalloc: the original keeps func in a local and fn2 in ebx across the loop; our block order and register choices for the exit-block walk differ
+101051e0  open  87% regalloc: prologue TLS hoist and frame (0x4 vs 0xc) differ; block order is profile-split
+10187770  open  86%
 101a7c60  open  72% frame: missing a stack word and the first-try check precedes the current-region store
+101b3420  open  90% regalloc: frame 2 slots vs the original's 3 ([ebp-4] list node, [ebp-8] second MakeIndir, one more), registers of the SEH tuple chain differ, profile block order 90%
 101e40f0  open  other: walks back from an instruction to a region tuple
 101e4160  open  other: walks back from a label through tuple and instruction trees
 101e41f0  open  other: removes a dead catch region from its parent

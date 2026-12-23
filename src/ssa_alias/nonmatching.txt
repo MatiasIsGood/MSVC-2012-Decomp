@@ -9,6 +9,7 @@
 1005df70  open  layout: the cold NoCodeGenPass and memory-operand paths are moved out of line
 1005e290  open  61% other: associative-definition check with its alias and range tests not yet reconstructed byte for byte
 1005e540  open  other: the walk over a tuple's source list and the SsaOptPushDefRename calls are reconstructed, but the two class branches and their cold opcode tests do not get the original's code
+1005e650  open  71% regalloc: the original is profile-split (the tls-table and RegAttrib checks sit in a cold area) and keeps the entry in edi and tls_index in ebx; ours keeps e in eax, rematerialises "push 4/pop ebx" for the RegAttrib scale and lays the two class loops out differently. Structure (entry search, formals loop, SsaOptPushDefRename call with tls_11488[defno>>2]) follows the 2005 source.
 1005ff00  open  78% regalloc: TLS base stays in ESI instead of spilling; the final call still clears EDX.
 1005ff90  open  regalloc: the build uses fs:[0] for the TLS base where the original uses fs:[0x2c], loads the 0x18 constant into a different register, and does not keep the ebp frame; the resets themselves are all present
 10065b40  open  other: top-level SSA driver not yet matched
@@ -17,6 +18,7 @@
 1007b6e0  open  schedule: the original walks the operand list through the `next` field, the build uses a plain array
 10084c10  open  schedule: the three allocations and the block walk are ordered differently in the original
 1008ea10  open  other: the recursive web walk and the two bit-vector tables are reconstructed, but the cold allocation path and the order of the bit tests differ
+1008eb30  open  58% other: the 2012 body is much bigger than the 2005 SsaGoptPartial (opcode map changed, WVM/TLS 0x114c0 gate, RegAttrib and SsaPotentialPRE paths); the outer block/tuple walk matches
 1008edb0  open  other: the original drives the walk from a handle in func->field_8 with several shared block ends, the build uses an ordinary pointer walk
 1008f070  open  layout: the two cold paths are moved to the end of the function in the original
 1008f1a0  open  other: the original has a cold block for the associate-def call and hoists the TLS flag read; the build keeps both in the main path

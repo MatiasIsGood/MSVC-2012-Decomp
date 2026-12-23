@@ -1,8 +1,14 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1005f0e0  open  87% layout: profiled block order; whole-program dead-this calls; frame 0xc larger
+1005f2d0  open  85%
+100bfef0  open  64% regalloc: the 2005 body is in the 2005 tree (dbg.c 10b1edb0); the 2012 flow is reconstructed (InitLineNumbersForCon, Wvm flag at tls+0x123f4, the first-line search through LinVirtualToLineRange, FindNextInstr/FindNext to fill an empty line, the interval-tree lookup at tls+0x11540/0x11548, LinVirtualToPhysicalExtended + StartNewFileBlock + Append of the {offset,line|0x80000000} record with field_d58/field_544, the 0x59f stop, and the final virtual call + section reset + AddSubsection), but the original keeps a 0x28 frame against our 0x1c and has 115 bytes of cold code, so registers and slots differ
 100f77e0  open  88% inline: the original calls allocate, ours inlines getmem; frame align pad helps
 100f8ab0  open  88% frame: the original has no frame pointer, ours keeps one for the allocator temporary
 100fe6c0  open  93% inline: _List_alloc's constructor is inlined here, the original calls it
 1010ae90  open  74% regalloc: spill k0 frees edx for the TLS base, but the safe bit is tested directly instead of shifted into eax
+10119d60  open  74% frame: the body is the 2005 AddSubsection (merge or start a subsection, then append the data and the relocations) and every Append call lines up; the original has the double-aligned frame (and esp,-8, 0x24) and 8 more bytes of locals, with self in esi and sub in ebx. Forcing frame:align=on gives 578 of the original's 580 bytes, but the frame is link-owned
+1011a330  open  82% regalloc: flag chain reconstructed from merge targets; the original has 0x18-byte frame (ours 0x14), keeps the entry flags in a temp and lays the or-blocks out of line; 466 vs 519 hot bytes
+1018b910  open  74% frame: the original 8-aligns its frame (and esp,-8; locals off esp), ours does not; registers and block order follow from that
 1018bd50  open  58% other: the original does not inline the std::less call in _Lbound, this STL does
 1018bf10  open  89%
 1018caf0  open  88% regalloc: frame align pad and layout 0,1,5,6,2,3,4 leave one byte at +38: the file bucket load uses ebx as base and eax as index instead of the reverse.

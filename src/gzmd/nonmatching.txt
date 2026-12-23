@@ -1,0 +1,2 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10196e10  open  78% regalloc: missing 8-byte frame alignment (and esp,-8), tuple helper argument order and register roles differ

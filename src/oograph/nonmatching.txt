@@ -1,0 +1,2 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1013c550  open  67% frame: the original has /GS (security cookie, sub esp,0x6c) but the project builds /GS-; plus profile block order, the IMADI vtable call offsets and the ooAddTypeFull 2nd argument (scope vs imd) are only partly read

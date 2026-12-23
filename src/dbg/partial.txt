@@ -1,0 +1,2 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+100feab0  -  58% partial: only the 2005-shape skeleton is reconstructed (walk of the lexical blocks, db_symbol loop, recursion); the 2012-only std::set<tagLOCBLK*> traversal and the LexicalBlockFindBinaryLocationByFunction guards are missing, and the frame is 0x18 vs 0x2c 58%

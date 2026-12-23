@@ -1,7 +1,25 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100e86c0  open  59% layout: profile block order and the whole-program frame alignment (`and esp,-8` is an LTCG link decision this standalone build does not make); the middle Make* argument interleaving is approximate
+100e8880  open  56% regalloc: helper call shapes (RegGetSubReg/MakeUnary/SymMakeTmpVar/MakeUserAddr) not yet matching; profiled block order
+1014d300  open  76% frame: the original aligns the frame (and esp,-8, 0x1c locals) and moves the non-constant path to the cold area; the 64-bit shift loop and the MakeBinary fixup chain are only approximate
+1014e600  open  81% other: reconstructed from the listing only (no 2005 reference); the aligned frame (and esp,-8) and the MakeBinary/MakeIntConst argument shapes in the middle still differ
 1014e870  open  regalloc: the low remainder stays in esi instead of edi and the last two additions regroup
 1014e8c0  open  91% regalloc: first and its successor reuse eax instead of retaining first in edx and reloading the successor after the kind test
+1014ee70  open  44%
+10150660  open  63%
+10150b40  open  85% regalloc: the original uses an 8-aligned esp frame (forceable: frame align on gives 384 of 420 bytes) and different registers; a few instructions still differ (the second dword of the packed value, the x87 double temp, a 16-bit mask). Body: packs constant args into one vector constant tuple.
+10150f00  open  12%
+10151120  open  67% regalloc: frame (0x4 vs 0x10) and the case-block order/layout differ; the profile moved most of the switch's return blocks cold
 10151930  open  85% layout: counts entry=1 fill and speed off recover idiv for the signed remainder but split off cold blocks; ordinary compilation expands the remainder.
+10152e80  open  47% frame: the original aligns the frame (and esp,-8) and keeps 0x1c bytes of locals; only the block-expansion dispatch skeleton (CgiBestBlockIntrinExpansionMethod cases, MakeUnary/MakeMultiSrc tails) is reconstructed
+10153860  open  66% regalloc: two locals and bytes in esi:edi in the original; ours spills differently (cold XMM/float-copy layout)
+10153c40  open  71% regalloc: the original aligns the frame (and esp,-8) for an 8-byte stack argument and
+10153e30  open  72% regalloc: the esp-aligned frame and block order are profile-decided; TupleType by-value slots, saved registers and the prologue order differ
+10155280  open  87%
+10155900  open  71% regalloc: the four flag branches and their helper calls are placed, but the original duplicates them per branch with its own registers and cold layout; the branch bodies are only partly decoded
+101a93e0  open  92% layout: 396 of 437 bytes are the profiled-cold body; with shrinkwrap:off the prologue matches, the remaining gap is block order and the global-reference offsets
+101ac9a0  open  69% regalloc: frame 0xc vs 0x1c (the original keeps owner, found, srcs, t and pas in slots), t/srcs stay in registers here, and the opcode range test folds to one compare instead of the original's two 69%
+101b35c0  open  82% other: reconstructed from the listing; the retype loop shape, the Init dead argument and the TLS base offset still differ
 10240e50  open  other: 32 KB static data initializer; not attempted
 10248e20  open  regalloc: `this` in ecx in the original; the build spills it into a callee-saved register.
 10248fb0  open  other: 747-byte expansion; requires the original's instruction selection

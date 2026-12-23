@@ -1,2 +1,5 @@
 # bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+10083710  -  15% partial: only the entry is reconstructed (tls_eba4 clear, pogoFlag==1 PogoCgInlBenefit path, SSGetEEAlwaysPartialInline/MscCheckNoReturn, the entry-flag guards with IsReadDeterministic/SSGetIsExpanding); the block-compare collection, size bookkeeping and register-pressure part are not.
 10083ba0  -  85% partial: cold profile paths and comparison costs need verification
+1010b9a0  -  37% partial: only the candidate/call setup, the InDPStubProcessing gate, ShouldInlineCallTuple/GetCandidateInsertionPoint/GetInlinee/ShouldInlineInlinee/InlineInlinee chain and the line-number release are sketched; most block conditions and the cold printf/log path are not
+101980b0  -  11% partial: only the head is reconstructed (count of t->kind-mask-6 source operands whose sym field_18 is set, (count + 2) * InliningVolume, the TLS 0xdd08 guard); the rest of the 702-byte body is not

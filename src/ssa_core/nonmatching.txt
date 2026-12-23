@@ -1,3 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10178fe0  open  84% layout: with shrinkwrap off, conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1 and reg _b$1 ecx only the block order is left, but the aligned loops keep the order search from lining the blocks up
+1017b3a0  open  72%
 1018a690  open  other: the profile rotates the tuple walks and moves the SsaRemoveAllUses/RemoveEx rewrite to a

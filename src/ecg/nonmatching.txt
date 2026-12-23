@@ -1,8 +1,12 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10053680  open  81% regalloc: type and bits occupy edi and ebx instead of esi and edi; the modifier and pointer tests share a byte load.
 100fc8a0  open  86%
+100fc9a0  open  73% frame: the original reserves 0x1c where this build reserves 0x18; the worklist loop is rotated here (the original tests list::empty() at the top) and the original's pop uses list<Tuple*>::erase with the pool-7 list, while this draft models the front item as an 8-byte WorkItem. The later passes (vftable candidate loop, UniqueizeVirtualCallees loop) are present but their register/section layout differs.
 100fd210  layout  -
+1013a5f0  open  70% regalloc: frame 0x14 vs 0x1c (the original spills all six bit vectors; here two stay in registers), the pool constant lives in ebx there but is re-materialized here, and tmp/changed are edi/esi here vs ebx/edi there 70%
+101875c0  open  84% layout: the profile's block order (the call block inlined instead of out-of-line), then regalloc (count in esi, t in ebx where the original has the reverse) and a 4-byte frame pad (0x14 vs 0x18)
 1018aa80  open  90% inline: c2force keeps the _List_alloc constructor out of line, but the allocator temporary then sits in the frame where the original has it in the argument slot
+10190010  open  80% regalloc: type spills to [ebp-0x1c] here vs [ebp-0x14] there, the generation stays in a stack slot instead of esi, and the list iterators land in different registers; block order follows the profile
 101c0e60  open  -
 101c1160  open  88% regalloc: argument and definition lifetimes differ
 101c1840  open  72% regalloc: the original keeps the symbol in esi and counts its result up in eax (inc eax; cmp edx, eax)

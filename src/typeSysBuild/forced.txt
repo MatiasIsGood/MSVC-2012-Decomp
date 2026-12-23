@@ -4,6 +4,7 @@ typeSysBuild/getsymbol.cpp  ?GetSymbol@Builder@TypeSystem@@QAEPAUtagSYMBOL@@PBD@
 typeSysBuild/symbol_hash.cpp  ?MemoizeSymbolInHashTables@Builder@TypeSystem@@QAEXPAUtagSYMBOL@@@Z  101186f0  0,2,1
 typeSysBuild/agentq06_containers.cpp  ?_Grow_to@?$vector@KV?$UTCPoolAllocator@$03K@@@std@@IBEII@Z  101188f0  0,2,3,5,4,1
 typeSysBuild/virtual_ssr.cpp  ?AddSSRMapForVirtualFunctionSymbol@Builder@TypeSystem@@QAEXPAUtagSYMBOL@@0PAUtagMOD@@@Z  1011a670  0,1,2,3,4,5,6,8,7; frame align on
+typeSysBuild/subq_1012e270.cpp  ??0?$_List_alloc@$0A@U?$_List_base_types@U?$pair@$$CBII@std@@V?$UTCPoolAllocator@$0CD@U?$pair@II@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$0CD@U?$pair@II@std@@@@@Z  1012e270  frame align pad
 typeSysBuild/appendfield.cpp  ?AppendField@LookupContext@TypeSystem@@AAEXPAUtagRICHTYPE@@0@Z  1012f240  0,1,3,2,4,6,5
 typeSysBuild/agentq06_containers.cpp  ?_Grow_to@?$vector@UMergedTR@TypeSystem@@V?$UTCPoolAllocator@$0CF@UMergedTR@TypeSystem@@@@@std@@IBEII@Z  1012f2d0  0,2,3,5,4,1
 typeSysBuild/agentq18_library_vector.cpp  ?_Reserve@?$vector@UOriginalTR@TypeSystem@@V?$UTCPoolAllocator@$0CG@UOriginalTR@TypeSystem@@@@@std@@IAEXI@Z  1012f300  inline ?_Xlen@?$vector@UOriginalTR@TypeSystem@@V?$UTCPoolAllocator@$0CG@UOriginalTR@TypeSystem@@@@@std@@IBEXXZ no; frame align pad
@@ -19,9 +20,11 @@ typeSysBuild/agentq07_library_lists.cpp  ?_Buynode0@?$_List_alloc@$0A@U?$_List_b
 typeSysBuild/records.cpp  ?GetTypeRecord@ILTRP@TypeSystem@@UAEPBUlfEasy@@IPAH@Z  10131d90  reg t135 esi
 typeSysBuild/read_unsigned.cpp  ?ReadUnsigned@TRReader@TypeSystem@@QAE_KXZ  10132060  0,1,13,14,2,3,4,5,6,8,10,9,11,12/7; reg this esi; reg leaf ecx; reg t231 ecx
 typeSysBuild/appendparameter.cpp  ?AppendParameterToFuncType@LookupContext@TypeSystem@@SIXPAUtagRICHTYPE@@0W4PARAMETERKIND@@@Z  101326c0  0,1,2,3,4,6,5
+typeSysBuild/subq_10133370.cpp  ?_End@?$_Hash@V?$_Umap_traits@IIV?$_Uhash_compare@IU?$hash@I@std@@U?$equal_to@I@2@@std@@V?$UTCPoolAllocator@$0CG@U?$pair@II@std@@@@$0A@@std@@@std@@IAE?AV?$_List_unchecked_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@$$CBII@std@@@std@@@std@@@2@I@Z  10133370  0,2,1
 typeSysBuild/table.cpp  ?CreateEmptyType@LookupContext@TypeSystem@@AAEPAUtagRICHTYPE@@XZ  101335c0  0,2,1; frame align pad
 typeSysBuild/agentq07_library_lists.cpp  ?_Buynode0@?$_List_alloc@$0A@U?$_List_base_types@U?$pair@$$CBII@std@@V?$UTCPoolAllocator@$0CG@U?$pair@II@std@@@@@std@@@std@@QAEPAU?$_List_node@U?$pair@$$CBII@std@@PAX@2@PAU32@0@Z  10133c20  0,2,3,4,5,6,7,1
 typeSysBuild/calling_convention.cpp  ?SetCallingConvention@LookupContext@TypeSystem@@AAEXPAUtagRICHTYPE@@W4CV_call_e@@@Z  10133cf0  0,10,11/1,2,3,4,5,6,7,8,9
+typeSysBuild/subq_101340d0.cpp  ??$_Insert@U?$pair@$$CBKU?$pair@PAUtagMOD@@PAUtagSYMBOL@@@std@@@std@@@?$list@U?$pair@$$CBKU?$pair@PAUtagMOD@@PAUtagSYMBOL@@@std@@@std@@V?$UTCPoolAllocator@$0CC@U?$pair@KU?$pair@PAUtagMOD@@PAUtagSYMBOL@@@std@@@std@@@@@std@@QAEXV?$_List_unchecked_const_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@$$CBKU?$pair@PAUtagMOD@@PAUtagSYMBOL@@@std@@@std@@@std@@@std@@U_Iterator_base0@2@@1@$$QAU?$pair@$$CBKU?$pair@PAUtagMOD@@PAUtagSYMBOL@@@std@@@1@@Z  101340d0  frame align pad
 typeSysBuild/agentq07_library_lists.cpp  ?_Buynode0@?$_List_alloc@$0A@U?$_List_base_types@U?$pair@$$CBKU?$pair@PAUtagMOD@@PAUtagSYMBOL@@@std@@@std@@V?$UTCPoolAllocator@$0CC@U?$pair@KU?$pair@PAUtagMOD@@PAUtagSYMBOL@@@std@@@std@@@@@std@@@std@@QAEPAU?$_List_node@U?$pair@$$CBKU?$pair@PAUtagMOD@@PAUtagSYMBOL@@@std@@@std@@PAX@2@PAU32@0@Z  10134140  0,2,3,4,5,6,7,1
 typeSysBuild/debug_il.cpp  ?WalkRecordsInDebugIL@Builder@TypeSystem@@QAEXPAUtagILMAP@@PAUtagMOD@@@Z  10134440  swap 2; swap 3
 typeSysBuild/reader_walks.cpp  ?ConnectVftablesWithTypes@Builder@TypeSystem@@QAEXXZ  101349c0  0,2,3,4,5,6,7,1; counts entry=1000 bi@9.0=0:0:0 fill; speed off; shrinkwrap off; reg reader ebx; reg t183 esi; slot _it$3043 -4; slot _end$3042 -8
@@ -36,6 +39,7 @@ typeSysBuild/agentq08_list_nodes.cpp  ?_Buynode0@?$_List_alloc@$0A@U?$_List_base
 typeSysBuild/records.cpp  ?EndReadingVftableRecords@ILTRP@TypeSystem@@UAEXXZ  10135d00  0,1,2,4,3
 typeSysBuild/vftable_streams.cpp  ?StartReadingVftableRecords@ILTRP@TypeSystem@@UAEXXZ  10135d30  0,1,2,4/3; frame align pad
 typeSysBuild/agentq19_vector_reserve.cpp  ?_Reserve@?$vector@UMergedTR@TypeSystem@@V?$UTCPoolAllocator@$0CF@UMergedTR@TypeSystem@@@@@std@@IAEXI@Z  1018f550  frame align pad; inline ?_Xlen@?$vector@UMergedTR@TypeSystem@@V?$UTCPoolAllocator@$0CF@UMergedTR@TypeSystem@@@@@std@@IBEXXZ#1 no
+typeSysBuild/subq_101915a0.cpp  ??$Allocate@$0CC@V?$unordered_multimap@KU?$pair@PAUtagMOD@@PAUtagSYMBOL@@@std@@U?$hash@K@2@U?$equal_to@K@2@V?$UTCPoolAllocator@$0CC@U?$pair@KU?$pair@PAUtagMOD@@PAUtagSYMBOL@@@std@@@std@@@@@std@@@@YIPAV?$unordered_multimap@KU?$pair@PAUtagMOD@@PAUtagSYMBOL@@@std@@U?$hash@K@2@U?$equal_to@K@2@V?$UTCPoolAllocator@$0CC@U?$pair@KU?$pair@PAUtagMOD@@PAUtagSYMBOL@@@std@@@std@@@@@std@@XZ  101915a0  0,1,3,2
 typeSysBuild/records.cpp  ?ReadString@TRReader@TypeSystem@@QAEPAGXZ  1019da00  0,1,2,4,3
 typeSysBuild/createtypesymbol.cpp  ?CreateTypeSymbol@LookupContext@TypeSystem@@AAEPAUtagSYMBOL@@PAG@Z  101a2830  0,4/1,2,3; frame align pad
 typeSysBuild/artificial_function.cpp  ?MakeArtificialFunctionSymbol@Builder@TypeSystem@@QAEPAUtagSYMBOL@@PBD@Z  101a44b0  0,4/1,2,3; frame align pad

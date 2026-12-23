@@ -1,4 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10184a00  open  65% frame: the original has an 8-aligned frame (`and esp,-8`, 0xc locals) that this source does not produce, so the prologue and every esp-relative slot differ; registers are assigned differently too and the profile's cold-block split is not reproduced
+10184b50  open  85% regalloc: the original is profile-split (175 hot + 249 cold) and keeps pstk in edi, the constant 1 in ebx and prev joined at [ebp-4]; ours is one hot region with pstk in ebx, no ebp frame, and rematerialises 1. Body follows the 2005 source with the 2012 helpers.
+10184c00  open  85% other: hot path follows the 2005 source (sdsu.c), but the profile moved blocks to the cold piece, the not-safe branch is laid out inline here, and the loop locals spill differently
 10184cf0  open  92% other: the switch comes out as a range check (mov al, cl; cmp al, 1; je; sub al, 0xa; cmp al, 1; jbe) where the original compares 0xb, 0xa and 1 one by one, and this build has no frame (speed on gives the frame)
 101e4680  open  other: 466-byte SDSU argument hoist with many nested tuple rewrites
 101e4860  open  other: 302-byte SDSU tree rewrite; too large to reconstruct from the disassembly

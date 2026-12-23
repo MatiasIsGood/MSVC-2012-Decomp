@@ -1,3 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+101a1db0  open  80% regalloc: locals use shifted stack slots (nx at -8 vs lastExit -0xc, pending -0x10, end -0x14, f -4) and the tuple stays in a register (edi) instead of [ebp-8] reloads; the profile also moves the end-of-list label block and several rare cases to a cold piece. The outer switch (branch/EH/label/exit) and the 0x56d..0x574 opcode dispatch match line by line
+101a1f40  open  80% other: profile-shaped block order and tail call; cold 0x54a handler path reconstructed approximately
 10225950  open  -
 10225cf0  open  -

@@ -3,6 +3,7 @@
 100eb2a0  open  52% frame: the original homes ECX and several locals in an EBP frame and passes a four-word argument
 100eb4c0  open  other: the original dispatches on Tuple::kind through a byte table and keeps the current line in TLS 0xdcbc/0xdcb0; its block order follows the profile
 100eb5d0  open  frame: the original keeps func in EBX and the tuple in EDI, homes func at [esp+0x10], and builds a
+100eb820  open  65% regalloc: the original 8-aligns its frame and keeps t/f in edi/esi with the base def in ebx; ours uses a push frame and other registers, and the indir case's block order differs
 100eba10  open  other: the original dispatches on t->opcode through a byte table of 13 handler classes; its blocks are reordered by the profile
 100ebbf0  open  other: the original chooses among 0x5c8/0x693 unary loads using FindPrevInstrBB and TLS 0x12430; the cold path builds 0x6aa/0x670/0x691 instructions
 100ebe60  open  other: the original builds a seven-argument MakeCall through a stack slot and homes the incoming opcode; no plain declaration reproduces the pushed argument order
@@ -10,11 +11,13 @@
 100efc60  open  84%
 100f0f80  open  regalloc: the original keeps the TLS block in ESI and homes ECX; plain source uses different registers
 100f1a50  open  layout: the opcode dispatch uses a jump table and most cases sit in the cold area;
+100f1c70  open  73% layout: the whole-body reconstruction follows the 2005 source of the same function (symref opcode dispatch 0x545/0x553/0x52c/0x52d/0x510/0x525, indir base/intrinsic check 0xba7/0xba5, CORSIG copy via getmem/memcpy, codeaddr IMetaGetTypeSigFromToken, dataaddr ModGetCorSig/WvmGetAddrOfSig); the original has 342 of 530 bytes in a profile cold area and an ebp frame with one local that our build does not create (ours 452 bytes all hot), and c2 assigns registers differently
 101819c0  open  layout: almost all of this function lives in the profile's cold area, with branches
 101830b0  open  regalloc: the original keeps the flag in ESI and homes the by-value TupleType with
 101831a0  open  frame: the original homes a 4-byte local and aligns the stack; plain source has a different frame
 10183250  open  other: the original switches on t->opcode-0x52c through a 37-entry jump table; the cold cases pick their opcode from the type's high bits and report through a TLS bit vector
 10183f60  open  other: the original lowers a multi-byte unary through IsStatementRoot, allshl and WvmMakeUnaligned; the cold path handles 0xba5/0xba7 byref forms
+10184170  open  68% frame: the original aligns the frame (`and esp,-8`) and splits 349 bytes cold; ours has no aligned frame and is missing several 2012-only blocks
 101a5390  open  85% layout: the kind dispatch has several cold blocks whose order follows the profile,
 101ae2e0  open  frame: C-linkage thread-local access goes through fs:[0] and loads __tls_index after
 101b15e0  open  layout: most of this function lives in the original's cold area

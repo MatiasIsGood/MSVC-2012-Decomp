@@ -1,8 +1,23 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1004e420  open  28% other: 2012-only question-building analysis; only the first half of the branch/label walk reconstructed, info fields mapped by offset
+1006d040  open  64% regalloc: original keeps sym in edi, flag in ebx, the scaled index in esi and the TLS block in edx; this build spills flag to [ebp-4] and reuses edi for the walk. volatile tls_113f4 reproduces the per-test reloads, but the walk block and the shared 0x80 constant still differ.
 10074e50  open  88% layout: the size switch shares the early success return instead of zeroing eax after the byte case and incrementing it locally.
+10096bd0  open  80%
+100974a0  open  83%
+100ccea0  open  86% regalloc: hot loop keeps cur/nxt/op on the stack; the original keeps them in edi/ebx/edx because its check blocks were profiled cold
+100f2430  open  75% regalloc: no frame here vs sub esp,0x10 in the original, tail lands in edi vs ebx, and the iconst/double paths spill differently (the original stores the double through a stack temp) 75%
+100f4c20  open  65% frame: the original aligns the frame (and esp, -8 = frame align on) and spills the tls base and guard; the tail's TK_INDIR/TK_INTRINSIC/TK_DATAADDR object hunt is only approximated here, and the pending-initializer arg-list loop of the 2005 source is not reconstructed
+100f4f70  open  75%
+10144aa0  open  74% other: 2012-only control flow reconstructed approximately; TLS access order, branch layout and some call shapes differ
+10153a30  open  71% other: the 2012 body is restructured against 2005 CgiCheckForLargeTypeCoverage (range-checked equiv chain, extra locals, profile block order)
+1016c410  open  93% regalloc: frame 0x1c, the dstArg/srcArg stack slots and the call-temp registers differ; instructions and calls match
 1016d460  open  97% frame: c2 hoists the node load before CanWriteRealValue and pushes &status, keeping one more frame slot; dead=3 for MscCollectRegsKilledByInstr, dead=0 for CanWriteRealValue, shrinkwrap off and layout 0,5,1,2,3,4 reach 103 bytes, not exact
 1016e290  open  92% frame: whole body; original checks kind via bitmask (1<<kind)&6, reserves two push ecx frame slots with leave, and stores t->offset to [ebp-4] before MakeIndir
+10189b30  open  65% regalloc: the body is reconstructed from the 2005 source plus the 2012 listing (thread-state fields 0xdca8..0xdd24 and 0x1073c/0x10740, PogoFlag/PogoMasterFlag/FPogoOverride/RTC_GZFlag/FWvmSafe, WvmMdInitEntry, PogoOverridePragStat, pragstat bit decode), reached with __readfsdword(0x2c); c2 keeps p and v in registers here where the original homes them in an ebp frame (push ecx; push ecx), and the profile's cold-block split is not reproduced
+1018e100  open  75% regalloc: frame 0x1c vs 0x24 (the original spills nx, cur, the type and the unlink arg), this=i in ebx vs ecx and l in edi vs ebx, the loop is rotated here and the at[] clamp is an index instead of a walking pointer 75%
 10193300  open  92% regalloc: with _last$1 in esi, _def$1 and k0 spilled and the padding forced, only the opcode compares differ (mov edx, [ecx+8]; cmp edx, imm where the original compares in memory twice) and the block order
+10193410  open  85% frame: the profile's double-aligned frame (and esp,-8; c2force frame align on gives it), then PGO block order and regalloc (instr spilled vs ebx, r in edi vs stack, align in cl vs bh)
+1019f8c0  open  69% regalloc: prologue scheduling and register homes differ; the three conversion variants and the tail block are not wired exactly. Profile-split block order
 101a7440  open  88% regalloc: after block order, swapping unary and multiply slots and forcing constant to ebx, the loop uses immediate zeros instead of keeping zero in edx and restoring it after recursion.
 101b59f5  open  other: a compiler-generated SEH epilogue, not expressible in C++
 101d5750  open  other: the 64-bit constant-range checks do not reproduce the exact code

@@ -1,0 +1,2 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+101b0ca0  -  33% partial: the first stub (ret type, newname/SymMakeUserVar, MakeReturn 0x621, MakeSym + MakeUnaryNoDst 0x5c8/0x5d5/0x5ce) is outlined; the list loop's branch/label rewrites and the cold EH paths are not

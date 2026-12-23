@@ -1,0 +1,2 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+1013f8b0  -  37% partial: only the entry (tls_123ec/tls_123e8 parent-set checks, the tls_11cd0 type comparison, the tls_123e4 kind-7 walk, the width tests and one FixIval) is reconstructed; the original's 615 bytes continue with a second FixIval, the cold block at 0x102cb617 and more set walks

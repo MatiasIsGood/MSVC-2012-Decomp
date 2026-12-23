@@ -1,5 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100981c0  open  71%
 10098370  open  56% other: signed bucket index uses shifts and masking instead of idiv by 32
+10098750  open  77% layout: profile-moved cold blocks (0x102d2d2f) and the pass-2 list surgery differ; pass-1 merge walk matches; TLS state pointer still folds
+10192db0  open  86% layout: profile block order (the sync/tmp-except path and the EH-state bookkeeping are cold in the original) plus register picks; frame and instruction set now match
+1019f110  open  53% other: 2012 EH data model differs from the 2005 reference; struct offsets and the catch/finally walk reconstructed from the listing
 101a2bc0  open  92% regalloc: spills the ExceptData pointer and rotates the loop test to the bottom; the original spills the prev address and keeps the test at the top
 101a4840  open  96% schedule: second line load precedes the TLS store; end-state arithmetic swaps ECX and EDX.
 10224f50  open  other: the loop over the nested try regions is not reconstructed; this is a body with the right name

@@ -1,5 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100f16b0  open  89% regalloc: size and attributes trade registers, the entry spill moves past the loads and the linked TLS offset differs.
+100f1d30  open  97% layout: instruction stream is right (ported from the 2005 source, opcodes renumbered); the remaining difference is block order/loop rotation (the profile keeps the br/lab assignment blocks and the second scan's loop-back out of line) and small register choices (the original loads p->src->kind into al before cmp al,4).
+101ad250  open  34% other: only the 2005 algorithm skeleton is in - the 2012 body is 714 bytes (568 cold) with a much larger intrinsic-number decision tree, a second Intrin table (g_102e767c), DeferredDiagnosticPragma / FWvmSafe / tls flag guards, and profile-moved cold blocks that are not yet reconstructed
 101f63a0  open  -
 101f6560  open  -
 101f6eb0  open  -

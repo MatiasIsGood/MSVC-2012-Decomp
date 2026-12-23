@@ -1,3 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10100610  layout  -
+10100a90  open  64%
 101219c0  open  96% layout: whole body; original splits at 0x80 under PGO and assumes power-of-two in the 0x20/0x40 cold path; the reversed ternary (align != 0x1000 ? 0xe00000 : 0xd00000) gives the sete / and 0x100000 / add 0xd00000 tail
+10122350  open  59% inline: the 2012 source inlines the section-node creation (allocator through g_103e6fb4, Add, comdat jump table) that we still write as calls; profile block order 59%

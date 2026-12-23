@@ -1,0 +1,2 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+101082b0  open  85% frame: the original reserves 0x2c where this build reserves 0x28 (4-byte pad), and the back-edge block creation keeps different registers (sum in ebx/edx vs edi/eax, h->has_count vs the local `all`); the parent-edge pass is otherwise in place.

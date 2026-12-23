@@ -3,6 +3,7 @@
 10048620  open  other: the full body is here; the two arc-rewiring paths and the profiled cold region have not been reproduced byte-exactly
 10048c20  open  93% layout: the kind switch and the cold segment cleanup are placed differently
 10049530  open  other: too few instructions; source structure and register allocation differ
+100b31b0  open  82% layout: profile block order (hot/cold split, extra jmps) and regalloc; the and esp,-8 frame comes from an align(8) local, frame 0x1c vs 0x14
 100b33f0  open  90% layout: profile predicate and cleanup stay inline, and the frame is four bytes smaller
 100b34b0  open  89% regalloc: with speed off and counts the two target chains are left: the original finishes the one of t in ecx before it starts the other
 100b3550  open  other: the full body is here; the large profiled cleanup region and the stack layout of FgDoLateFlowOptsOnce's arguments have not been reproduced byte-exactly
@@ -11,17 +12,21 @@
 100b4140  open  94% layout: the extended opcode tests occupy a separate cold range
 100b4240  open  schedule: complete body; profile-chosen block order and register choices are not proved
 100b4400  open  other: too few instructions; source structure and register allocation differ
+100b4540  open  92% regalloc: body follows the 2005 reference and the 2012 call list; prologue/local placement of merged and the ready-list register assignment differ (717 vs 762 bytes)
 100b4bb0  open  layout: profiled function with a cold area; whole body present, choices unproven
 100b4d10  open  93% regalloc: whole body, all but one jmp of the original's instructions. Left: ours pushes ebx and edi
 100b4e10  open  91% other: whole body; the walk, the size rule and the merge as the original. Left: the size
 100b6d60  open  other: full 782-byte body present (a state machine); the compiler's register allocation
+10166760  open  58% frame: the original 8-aligns its frame (and esp,-8, 0x5c) and addresses locals off esp; ours is 0x3c off ebp, and the map-walk blocks are only partly decoded
 10166c10  open  other: too many instructions; source structure and register allocation differ
 10166d60  open  60%
 10166e90  open  87% inline: pair converting constructor inlined here, a call in the original
 10167010  layout  -
+10167070  open  72% regalloc: frame is 0x10 vs the original's 0x14 (it spills the a/b parameters at entry); block order is profile-split
 10167260  open  other: the original shares bases in callee-saved registers and has no null checks at these points; source structure differs
 10177ff0  open  other: full 788-byte body present (a state machine); instruction selection, register
 10184900  open  91% frame: the original has an extra stack slot and separates register and SSA cleanup
+101892a0  open  84%
 10189450  open  other: loop structure and register allocation differ
 10197990  open  87% regalloc: whole body; with 7 registers forced (hops edx, p edi, t esi, t338 esi, t339 ecx, t342 ecx,
 1019d8f0  open  other: the full decision tree and the cold merge chain are present, but the 1016-byte profiled region with its many helpers has not been reproduced byte-exactly

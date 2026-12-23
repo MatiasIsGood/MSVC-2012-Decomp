@@ -7,7 +7,9 @@
 10086410  open  schedule: the XMM fallback and the two register-class tests are ordered differently
 100864f0  open  schedule: the XMM fallback and the two register-class tests are ordered differently
 1008fa80  open  other: the operand-chain walk and the two return blocks are placed differently in the original
+1008fc00  open  77% layout: profile block order plus c2 tail-merging the return epilogues here (original keeps four separate ret sequences); registers differ
 100b27d0  open  other: interleaved clamp/TLS arithmetic not reproduced byte-exactly
+100c0780  open  67% other: opcode-remap jump table cases guessed (table data not readable), VEX path and frame slots ([ebp-0x4c]/[ebp-0x50]) not reproduced; profile block order 67%
 100e8a90  open  82% frame: with `frame align on` only the padding of one call is missing: the original keeps the stack 8-aligned for MakeCodeAddr too (`sub esp, 0xc` and `pop ecx` for our two `push ecx`)
 101046e0  open  56% layout: the cold repair path and the 0x59f search were moved away by the profile
 10105020  open  other: the original's ud_link walk, spilled func and multi-entry cold area do not come out of the structured loop
@@ -20,6 +22,7 @@
 101416a0  open  other: opcode range/jump-table decisions and TLS register test not reproduced
 10141850  open  64% schedule: the 64-bit range test and the reg-class checks use different branch shapes
 1015d430  open  94% layout: with the padding, speed off and the profile counts entry=1000 bi@1.0=0:0:0 bi@73.0=0:0:0 fill forced the frame matches and both loops keep their test at the top; left: the first sym is read again there, and the search for the parameter stores found only when it ends
+1018b290  open  83% other: switch skeleton and the two register-fix helpers reconstructed from the listing; the common handler duplicates code (496 vs 413 hot bytes) and the cold cases 0x2f3/0x2fb are not reconstructed
 1018f410  open  layout: the rare opcode windows were moved to a cold block by the profile
 10191030  open  other: the modulo/sign-correction sequence and the list walk are not reproduced byte-for-byte
 101a0b20  open  100% regalloc: ecx holds 0xff instead of edx, and the two return paths are laid out differently.

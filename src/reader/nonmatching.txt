@@ -1,8 +1,20 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1004f200  open  72% other: the early kind checks, the vector length computation (allshl/MscGetMaximumVectorSize), the element-size division, the type dispatch to an opcode, the RdrConstantVectorInitHelper call and the MakeTmpReg/MakeIntrinsic/MakeSym/MakeUnary sequence are in place; the exact opcode chain and the final loop's bookkeeping differ
+1008bca0  open  81%
+1008c6d0  open  77% regalloc: block order and registers around the 2012-refactored peel/replicate paths (structure rebuilt from the 2005 source)
+1008c880  open  85% regalloc: profile block order and register allocation differ (pstk in esi not edi, no ebp frame/local, mask not kept in a register, and al not cl for the setcc); the body otherwise follows the 2005 source with the 2012 helpers.
 101133e0  open  84% layout: speed on emits the indexed dispatch but changes the case table and duplicates the epilogue; the size build uses comparisons
+10113550  open  78%
+10147fb0  open  52%
+10163160  open  87% regalloc: the profile build keeps the return slot in ebx and the arguments in edi/esi, hoists no constants (0xfff/0x1f000/0x5000 stay immediates), lays the FPM retry and the both-float size pick out cold, and keeps separate return stores where this build merges them; the EquivType shortcut, FPM guard and Init(&b,...) structure match
 10164be0  open  92% schedule: only the padding (forced: frame align pad) and the first load of *stack differ; it stays behind the store of the type argument, which the link knows not to alias (the one caller, RdrGetTuples, passes the address of a local)
+10177970  open  61% regalloc: 2012 call shapes (RdrTopStackDst/Extract, MakeIntrinsic) differ from the 2005 source; frame 8 bytes smaller
+10198e60  open  78% layout: profiled cold blocks (299 bytes) not split in ours; frame 4 bytes larger
+101a3390  open  63% regalloc: 2012 WVM and signed/unsigned shift paths differ from the 2005 source (extra RdrTopStackDst call, 0x537/0x531 with a mask); frame 0xc vs 0x18
 101a5670  open  94% regalloc: forcing t283 to ebx and lowering the priority of instr and active restores the 12-byte frame, but the source cursor test and spills still differ.
 101a6760  open  92% inline: counts entry=1000 bi@1.0=0:0:0 fill and speed off restore the bottom loop test but leave the TupleType copy out of line and drop the second null check.
+101a6810  open  95% regalloc: the original keeps the equivalent symbol in ebx and the third argument's value in the offset slot [ebp+0xc]; this build keeps type.bits in ebx, spills the equivalent symbol and reuses src->next in a register, and the profile-split cold piece is not reproduced
+101a9ad0  open  91% regalloc: the original keeps arg1/arg2/arg3 in stack slots (frame 0x1c, ours 0xc) and orders the cold blocks differently
 101a9b50  open  83% frame: whole body (206B vs 206B); every call and offset matches except two push ecx slots, kind tested via (1<<kind)&6 bitmask, and cold block placement
 101b0f70  open  55% layout: frame align pad and an unreachable default recover the dispatch; the recorded range omits the nine cold cases and the checker stops at the jump table holes
 101e1de0  open  other: the exact sequence of Unlink/InsertListAfter calls and temporary slots does not match yet

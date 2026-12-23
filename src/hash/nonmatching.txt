@@ -1,9 +1,11 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100a1f20  open  86%
+100a2cf0  open  50% inline: the original inlines HshFindEntry/HshInsertEntry and the whole sparse-BV bit insert (784 instructions, 0x24 frame); this source calls SbvGetOrAddNode/SbvAlloc/BvAllocPbv and the leaf-sum loop is not peeled at sources[2]
 100a4b80  open  86%
 100cec40  open  92% cse: the two kind masks share one shift in this build (the original shifts the kind again for
 100d85a0  open  other: the original inlines the chunk allocator five times and repeats the sparse-BV merge loop four times with different live ranges; this source factors them into helpers, so the build is about a third of the size.
 100d8d20  open  92%
+10138c60  open  57% inline: the original inlines HshUpdateKillLists (its tuple walk, HshInsertKill's getmem/SbvSetBit node creation and the PAS tree walk) and drives HshTable at tls+0xe0e8; ours keeps HshInsertKill out of line and does not rebuild the sparse-BV nodes, so it is 352 bytes against 590
 101399e0  open  83% layout: the original keeps the test of -1 after the inlined bit scan, reached from its failing path by or esi, -1, where ours jumps past it; esi and edi are saved at the start (shrinkwrap off); the refill of the node pool, the or and the copy of the tail are far blocks
 1015c000  open  other: the induction-variable loop's register allocation and the stack slots holding the current node do not match the original
 10164f30  open  other: register allocation differs for the address of the FindUseSym out-parameter and for the source list; the rare HshMakeSrcList arm also needs its block proving

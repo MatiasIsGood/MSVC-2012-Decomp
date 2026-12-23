@@ -2,10 +2,13 @@
 10042440  open  regalloc: the original spills the smaller operand to [ebp-4]/[ebp+0xc] and the shift to [ebp+0x14]; ours uses [ebp+0xc]/[ebp+0x14] and [ebp-4]
 10084600  open  other: the opcode dispatch table and the two recursive helper calls do not match byte-exactly
 10084790  open  layout: whole body present; the build keeps the candidate list in different registers and orders the two TLS tests differently
+1008ba80  open  53%
 10094e80  open  schedule: the frame, shifts and bit tests match; the original interleaves the two BaseType computations and keeps the low-bit compare out of line with a different mask idiom
+10094f00  open  90%
 10095a00  open  layout: profiled cold blocks and the base-block scan do not match byte-exactly
 100b8d10  open  regalloc: whole body present; the build recomputes the src list head where the original keeps it in a spilled slot
 100b99e0  open  87% regalloc: the original keeps the instruction in esi, each leaf in edx and the leaf that
+100ba1a0  open  64%
 100ba640  open  97% layout: the profiled cold blocks reorder the flag propagation tail and the frame differs
 100baf10  open  layout: the original walks the actual arguments and the source list together, with the rare
 100bb0d0  open  regalloc: whole body present; the build holds the walkers in esi/edi in the opposite order
@@ -23,6 +26,7 @@
 1016eb60  open  76% regalloc: with `speed on` and `shrinkwrap off` forced the instructions are the original's but for the enclosing scope, which the original keeps in edi over the loop and stores to its stack slot as well; no register or priority forced gave both
 1017c9f0  open  83%
 1018e810  open  layout: the profiled cold blocks and the TLS current-scope swap do not match byte-exactly
+10191ac0  open  65% regalloc: case bodies follow the 2005 source adapted to the 2012 helpers, so register roles, EquivType/SymMakeEquiv call shapes and the frame (0x10 here vs 0xc) differ; block order follows the profile
 10192070  open  94% regalloc: c2 keeps the callee, the argument and the loop tuple in other registers and slots (same frame); the profile block order and cold piece are not reproduced
 10192620  open  other: the tree-kill tests and the early-out flag checks do not match byte-exactly
 10193b00  open  layout: whole body present; the TLS-dependent compare and the tree-walk fallback live in cold blocks

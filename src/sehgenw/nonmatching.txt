@@ -1,4 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100c4c60  open  85% regalloc: profile-compiled; frame is 4 bytes larger (cur/nc not joined into one slot, f spills one slot lower), the EH list loop is rotated, the cold blocks are inline, and the 2012 _alloca calls __alloca_probe where the original calls __chkstk
+100c4df0  open  91% other: rebuilt from the 2005 source (sehgenw.c) and the 17.00 listing; remaining differences are profile block placement (the early return jumps to the shared epilogue here) and register allocation of the TLS/line bookkeeping
+10182670  open  86% other: rebuilt from the 2005 source (sehgenw.c) and the 17.00 listing; the EH state machine details, the opcode mapping and the profile block placement still differ
 10183de0  open  64% regalloc: after moving allocation last, the state store uses edx directly instead of copying the entry to eax
 101f9800  open  other: this function has many inlined STL/vector operations; source shape not recovered
 101f9890  open  92% frame: double alignment and cursor spills differ

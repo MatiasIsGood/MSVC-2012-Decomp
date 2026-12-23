@@ -1,4 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100f6680  open  37%
+101002a0  open  68% regalloc: prologue and register homes differ; the module-list flag walks and BTree allocations are not wired exactly. Profile-split block order
+1011c410  open  45% other: 2012-only buffer/segment attach reconstructed approximately; sort-insertion and cold allocation path simplified, struct offsets guessed
+1011c9d0  open  77%
+10122530  open  57%
 101b6640  open  frame: the original has a /GS cookie and an alloca probe frame
 101b6700  open  other: fwrite and a global pool account; not byte-exact yet
 101b67b0  open  other: closes or reopens the temporary file for every Ifile; not byte-exact yet

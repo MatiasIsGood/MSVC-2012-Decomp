@@ -1,0 +1,14 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10044c30  open  87%
+1017cf70  open  89% layout: profile-moved cold blocks; TLS base kept in edi instead of rematerialised; dead stack slot of set_ipPtlInlineeNoReturn not reproduced
+1017d2e0  open  75% frame: the original reserves 0x28 bytes of locals (0x10 more than ours) and keeps t in
+1017d5c0  open  93% layout: profile block order (rare blocks stay in the hot area unprofiled); prove_layout says not a layout function, order/tailmerge and regalloc differ
+1017d850  open  92% other: all three passes (per-block address sets, the reaching fixpoint with SbvOr/SbvCmp/SbvCopy, and the per-instruction local-memory sets) are in place; the remaining differences are the exact operand-kind tests in the third walk and the block layout (the original's rare blocks are in the cold area at 102b254b)
+1017da80  open  78% regalloc: first half reconstructed from the 2005 reference; the opcode range check, symbol kind tests and the tTrue/tFalse insertion differ in layout and registers (500 vs 522 hot bytes)
+1017e380  open  92% regalloc: frame 0x18 vs 0x14 and different slot assignment for list/f/tls (the original keeps list at [ebp-0x10], f at [ebp-8], tls at [ebp-0xc]), a/b land in ebx/edi here vs ebx/slot there, and the Pogo remap path is a guess 92%
+1017f150  open  72%
+1017f360  open  95% frame: the original has a 12-byte local frame (sub esp,0xc) and duplicated out-of-line fixpoint tails; ours uses 8 bytes of pushes. Loops match the 2005 reference structure (4 fixpoint loops over flags&2 backward / flags&1 forward)
+1017fc30  open  84% regalloc: the profile build pads the frame, keeps f in [ebp-4] with flag in edi and entry in ecx, and duplicates the call-handling block; our build keeps entry in edi, flag in ebx and merges the EH/tuple-list tail; the switch cases (branch 0x54e, EH opcodes, intrinsic attrs/0xd8/0xdb/0x11e/0x14c, call/Pogo/SSGetEEAlwaysPartialInline/PtInlCGCycle, tuple list 0x555) match
+10180510  open  85% frame: the original reserves 0x24 where this build reserves 0x2c, and the block layout differs (the original moves the class-6/7 formal path and several loop-back blocks out of line); the main 2005-source structure - formal walk, benefit processing, remainder loop and parameter map - is otherwise reproduced.
+101809b0  open  85%
+10180fb0  open  83% regalloc: frame not 8-aligned (original has and esp,-8 and a 0x1c frame with esp-relative locals); pred/tuple walks reconstructed from the 2005 reference and the listing, the src-leaf special cases only approximately
