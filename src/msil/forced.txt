@@ -1,5 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 msil/label.cpp  ?MSILAddLabelOffset@@YIPAUtagLABELOFFSETLIST@@PAU1@IPAUtagFUNC@@@Z  101f9ec0  frame align pad; copyprop L11#1 off
+msil/msilboolbranch.cpp  ?MSILBoolBranch@@YIPAVTuple@@PAV1@E00IPAUtagLABELOFFSETLIST@@PAPAUtag_TARGETFIXUPLIST@@@Z  101fa220  frame align pad
 msil/misc.cpp  ?MSILBuildLabelOffsetList@@YIPAUtagLABELOFFSETLIST@@PAUtagCILMETASCOPE@@PAUtagFUNC@@PAEI@Z  101fa440  frame align pad; swap 39
 msil/msilcreatesymbolname.cpp  ?MSILCreateSymbolName@@YIXQADKPAD1PBEK@Z  101fd070  0,1,2,3,4,5,8,6,7,9,11,12,10
 msil/helpers.cpp  ?MSILExceptSrc@@YIPAVTuple@@PAV1@K0@Z  101fd1a0  frame align pad
@@ -15,6 +16,7 @@ msil/msilloadobj.cpp  ?MSILLoadObj@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAV1@11@Z  1
 msil/intrinsic.cpp  ?MSILLoadStr@@YIPAVTuple@@PAV1@00@Z  101fed80  frame align pad
 msil/msilloadsym.cpp  ?MSILLoadSym@@YIPAVTuple@@PAV1@00@Z  101fee20  conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3; reg _result$1 ecx
 msil/intrinsic.cpp  ?MSILLoadToken@@YIPAVTuple@@PAV1@00@Z  101feed0  frame align pad
+msil/msilloadvirtfunc.cpp  ?MSILLoadVirtFunc@@YIPAVTuple@@PAV1@00@Z  101fef60  conv ?MakeIntrinsic@Tuple@@SIPAV1@KVTupleType@@PAV1@1111GP6IX11@Z1@Z dead=0; frame align pad; reg s29 ecx
 msil/intrinsic.cpp  ?MSILLocAlloc@@YIPAVTuple@@PAV1@0@Z  101ff020  frame align pad
 msil/branch_s025.cpp  ?MSILLoweredBranch@@YIPAVTuple@@KPAV1@0IPAUtagLABELOFFSETLIST@@@Z  101ff120  frame align pad
 msil/helpers.cpp  ?MSILLoweredUnary@@YIPAVTuple@@KPAV1@0H@Z  101ff4a0  frame align pad
