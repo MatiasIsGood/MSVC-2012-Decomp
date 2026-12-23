@@ -550,7 +550,7 @@ static __forceinline void QueueSuccessor(tagCOBLOCKLIST *&list, tagARC *edge, in
     edge->to->group = group;
 }
 
-// @ 0x101b9d50 open 98% regalloc: after a split exit the original still tests the pending list, which here is known to be empty; pending = 0 is stored directly there and through eax here
+// @ 0x101b9d50 exact
 void __fastcall InsertAdditionalSplitsOne(tagSYM *sym, tagBV *available)
 {
     int group = 0;
@@ -574,12 +574,12 @@ void __fastcall InsertAdditionalSplitsOne(tagSYM *sym, tagBV *available)
                 for (edge = block->succ; edge; edge = edge->nextSucc)
                     if (edge->to->group)
                         break;
-                if (edge) {
-                    SplitExit(block, sym);
-                } else {
+                if (!edge) {
                     for (edge = block->succ; edge; edge = edge->nextSucc)
                         if (SbvTestBit(edge->to->liveIn, sym->number))
                             QueueSuccessor(pending, edge, group);
+                } else {
+                    SplitExit(block, sym);
                 }
             }
 
