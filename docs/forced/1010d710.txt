@@ -1,0 +1,18 @@
+# GoptSingleUseCpropUse (src/globopt/singleusecpropuse.cpp). The profile is measured: how often each branch of the shipped c2.dll
+# went each way while it compiled 95 C++ files with /O1, /O2 and /GL (c2scope, tools/c2count.py). The counts of the inlined
+# helpers are the sums over their copies.
+speed ?GoptSingleUseCpropUse@@YIXPAUtagSYM@@PAVTuple@@1E@Z on
+frame ?GoptSingleUseCpropUse@@YIXPAUtagSYM@@PAVTuple@@1E@Z align pad
+counts ?GoptSingleUseCpropUse@@YIXPAUtagSYM@@PAVTuple@@1E@Z entry=6642011 fill @3=0 @4=7678817 L3#1=301584/7377233 L3#2=6444208/933025 L4#1=327093/6314918 L5#1=2786852/3528066 L5#2=2037681/1490385 @67=4142 @68=207731 @65=207731 @66=43781 L18#1=327093/0 L18#2=156143/170950 @91=0 @92=170950 @89=170950 @90=314527
+counts ?PushOnce@@YIPAUtagGOPTLIST@@PAU1@PAX@Z entry=1000 fill @3=2786852 @4=2037681 @5=1581773 @6=455908 @1=1581773 @2=0
+counts ?Push@@YIPAUtagGOPTLIST@@PAU1@PAX@Z entry=1000 fill @5=4808531 @6=2407
+counts ?Overlaps@@YIHPAUtagSYM@@0@Z entry=1000 fill @1=735222 @2=197803 @5=0 @6=197803 @9=0 @10=197803 @13=0 @14=197803
+counts ?ReplaceUse@@YIHPAUtagSYM@@PAVTuple@@1@Z entry=1000 fill @5=4142 @6=322951 @13=28526 @14=294425 @21=0 @22=294425 @29=141870 @30=152555 @53=115062 @54=158
+counts ?CanReplaceUse@@YIHPAVTuple@@000@Z entry=1000 fill @5=17447 @6=124423 @13=998 @14=123425 @25=123333 @26=92 @33=252 @34=123081 @41=123081 @42=0 @49=7861 @50=115220 @57=115220 @58=0 @65=115220 @66=0 @97=115220 @98=0 @129=115220 @130=0 @137=0 @138=115220 @141=0 @142=115220 @145=115220 @146=0 @153=115220 @154=0 @161=115220 @162=0 @169=115220 @170=0 @73=0 @74=0 @81=0 @82=0 @101=0 @102=0 @105=0 @106=0 @113=0 @114=0 @177=0 @178=0
+reg ?GoptSingleUseCpropUse@@YIXPAUtagSYM@@PAVTuple@@1E@Z _src$1#2 ecx
+recalcload ?GoptSingleUseCpropUse@@YIXPAUtagSYM@@PAVTuple@@1E@Z _dstType$1 off
+prio ?GoptSingleUseCpropUse@@YIXPAUtagSYM@@PAVTuple@@1E@Z _dst$1 last
+reg ?GoptSingleUseCpropUse@@YIXPAUtagSYM@@PAVTuple@@1E@Z _copy$1#3 ecx
+reg ?GoptSingleUseCpropUse@@YIXPAUtagSYM@@PAVTuple@@1E@Z _dst$1#2 ecx
+reg ?GoptSingleUseCpropUse@@YIXPAUtagSYM@@PAVTuple@@1E@Z s1116 ecx
+order ?GoptSingleUseCpropUse@@YIXPAUtagSYM@@PAVTuple@@1E@Z 11 6 < 5
