@@ -133,7 +133,7 @@ static __forceinline void copyOperand(Tuple *instruction, Tuple *&op, Tuple *sou
     }
 }
 
-// @ 0x100e5fa0 open 96% regalloc: the original keeps the edge in ecx while loading the two nodes, does not keep the constant 1 in a register across the switch, and has the rare address paths in a cold section
+// @ 0x100e5fa0 open 98% layout: every instruction is there but the profile's copies of small tails: it leaves most of the operand searches as loops tested at the top, and keeps the edge in ecx at the start
 int __fastcall SchmdBreakDep(tagDAGEDGE *edge)
 {
     tagDAGNODE *node = edge->producer;
@@ -214,13 +214,15 @@ int __fastcall SchmdBreakDep(tagDAGEDGE *edge)
     case 10: {
         Tuple *addr = findKind(producer->src, 5);
         mem->field_2c = addr->field_2c;
-        mem->displacement += addr->displacement * scale(mem);
+        mem->displacement += addr->displacement * (1 << Read_exponent(mem));
         if (addr->src) {
             mem->dst->sym = addr->src->sym;
             mem->dst->reg = addr->src->reg;
         } else {
-            mem->dst->sym = addr->dst->sym;
-            mem->dst->reg = addr->dst->reg;
+            tagSYM *sym = addr->dst->sym;
+            mem->dst->sym = sym;
+            tagSYM *reg = addr->dst->reg;
+            mem->dst->reg = reg;
             setExponent(mem, Read_exponent(mem) + Read_exponent(addr));
         }
         break;
@@ -228,9 +230,13 @@ int __fastcall SchmdBreakDep(tagDAGEDGE *edge)
     case 19:
         mem->displacement -= findKind(consumer->src, 5)->displacement;
         break;
-    case 20:
-        mem->displacement -= findKind(consumer->src, 5)->displacement * scale(mem);
+    case 20: {
+        Tuple *addr = findKind(consumer->src, 5);
+        int displacement = mem->displacement;
+        displacement -= (1 << Read_exponent(mem)) * addr->displacement;
+        mem->displacement = displacement;
         break;
+    }
     default:
         // Only the actions assigned by SchmdDepIsBreakable are dispatched here.
         __assume(0);
