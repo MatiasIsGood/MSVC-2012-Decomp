@@ -9,6 +9,7 @@ context/subq_101bd1a0.cpp  ??1?$basic_stringstream@GU?$char_traits@G@std@@V?$UTC
 context/library_sstream.cpp  ??_D?$basic_stringstream@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$0DA@G@@@std@@QAEXXZ  101bd1f0  ltcg /Zc:wchar_t-
 context/library_sstream.cpp  ??_E?$basic_stringstream@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$0DA@G@@@std@@$4PPPPPPPM@A@AEPAXI@Z  101bd204  ltcg /Zc:wchar_t-
 context/subq_101bd210.cpp  ??_E?$basic_stringbuf@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$0DA@G@@@std@@UAEPAXI@Z  101bd210  /EHs-c-
+context/subq_101bd240.cpp  ??_E?$basic_stringstream@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$0DA@G@@@std@@UAEPAXI@Z  101bd240  ltcg /Zc:wchar_t-
 context/library_sstream.cpp  ?_Add_vtordisp1@?$basic_istream@GU?$char_traits@G@std@@@std@@$4PPPPPPPM@FA@AEXXZ  101bd281  ltcg /Zc:wchar_t-
 context/library_sstream.cpp  ?_Add_vtordisp2@?$basic_ostream@GU?$char_traits@G@std@@@std@@$4PPPPPPPM@FA@AEXXZ  101bd28d  ltcg /Zc:wchar_t-
 context/subq_101bd2a0.cpp  ?_Tidy@?$basic_stringbuf@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$0DA@G@@@std@@IAEXXZ  101bd2a0  ltcg /Ob0 /Zc:wchar_t-
