@@ -87,10 +87,9 @@ static __forceinline unsigned FirstCounter(tagPROBEINFO *info)
 }
 
 // The block that branch counter `number` counts the entries of; 0 stands for the entry block.
-// @ 0x102105f0 open 96% layout: the original tests the first block before the loop with the result already 0
-tagBLOCK *PogoInlineEntryBlockFromBranchNum(tagBLOCK *block, unsigned number)
+static __forceinline tagBLOCK *Search(tagBLOCK *block, unsigned number)
 {
-    for (; block; block = block->next) {
+    do {
         if (!number && block->number == 1) {
             return block;
         }
@@ -115,8 +114,17 @@ tagBLOCK *PogoInlineEntryBlockFromBranchNum(tagBLOCK *block, unsigned number)
         if (arc) {
             return arc->sink;
         }
-    }
+    } while (block = block->next);
     return 0;
+}
+
+// @ 0x102105f0 forced prio _entry$1 last; reg _entry$1 eax; shrinkwrap off
+tagBLOCK *PogoInlineEntryBlockFromBranchNum(tagBLOCK *block, unsigned number)
+{
+    tagBLOCK *entry = 0;
+    if (block)
+        entry = Search(block, number);
+    return entry;
 }
 
 // Marks the blocks that run more often than `limit`, and collects the counters of the branches that leave them.
@@ -144,18 +152,17 @@ int PogoInlineMarkPtInlBlocks(tagFLOWGRAPH *graph, tagBLOCK *block, __int64 limi
     return 1;
 }
 
-static __forceinline int Walk(tagFUNC *func, tagBLOCK *block, tagBV *edges, tagBV *reached, tagBLOCKLIST *&worklist)
+static __forceinline int Walk(tagFUNC *func, tagBLOCK *block, tagBV *edges, tagBV *reached, tagBLOCKLIST *&worklist, int &calls)
 {
-    int calls = 0;
-    while (block) {
+    do {
         if (!block->isInlined) {
             block->isInlined = 1;
             for (Tuple *t = block->first->next; t != block->last; t = t->next)
                 if ((t->flags & TUPLE_IS_INSTR) && PtInlThwartedTup(func, t, &calls)) {
                     return 1;
                 }
-            Tuple *branch = block->last->prev;
             tagBLOCK *skipped = 0;
+            Tuple *branch = block->last->prev;
             if (branch->kind == KIND_BRANCH && IsConditional(branch) && branch->probe) {
                 tagPROBEINFO *probe = branch->probe;
                 tagPOGOBRANCHINFO *info = PogoLookupBranchInfo(probe);
@@ -190,15 +197,18 @@ static __forceinline int Walk(tagFUNC *func, tagBLOCK *block, tagBV *edges, tagB
             }
         }
         block = PogoInlinePickFromWorklist(&worklist);
-    }
+    } while (block);
     return 0;
 }
 // Whether something on the way that stays inlined keeps the function from being split.
-// @ 0x10211c00 open 93% regalloc: the constant 1 shares a register with the result; ecx and edx swapped in the release loop
+// @ 0x10211c00 forced prio _thwarted$1 last; reg _thwarted$1 eax; prio ?g_103fa220@@3PAUtagBLOCKLIST@@A$1 first; frame align pad
 int PogoInlineThwartedPath(tagFUNC *func, tagBLOCK *block, tagBV *edges, tagBV *reached)
 {
+    int calls = 0;
     tagBLOCKLIST *worklist = 0;
-    int thwarted = Walk(func, block, edges, reached, worklist);
+    int thwarted = 0;
+    if (block)
+        thwarted = Walk(func, block, edges, reached, worklist, calls);
     ReleaseList(worklist, &g_103fa220);
     return thwarted;
 }

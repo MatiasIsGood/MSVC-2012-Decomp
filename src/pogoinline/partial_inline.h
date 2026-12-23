@@ -47,8 +47,9 @@ public:
 };
 
 struct SymbolOwner {
-    char field_0[8];
-    unsigned field_8;                                   // 0x8
+    char field_0[0xb];
+    unsigned char field_b : 5;                          // 0xb
+    unsigned char isParameter : 1;
 };
 struct tagSYM {
     char field_0[4];

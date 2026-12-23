@@ -1,6 +1,7 @@
 // build: ltcg /Ob1
 // Finds the parameters that a function hands on unchanged to the functions it calls.
 #include "partial_inline.h"
+#include "accessors.h"
 
 int MscNumFormalParameters(tagSYMBOL *);
 tagSYM *SSGetBESym(tagSYMBOL *);
@@ -10,21 +11,20 @@ void PogoInlineSetParamMapping(tagCALLGRAPHNODE *, unsigned long, unsigned long,
 void PogoInlineMarkDataAddrParam(tagCALLGRAPHNODE *, unsigned long, unsigned long);
 
 enum { KIND_REGISTER = 1, KIND_VARIABLE = 2, KIND_DATAADDR = 3 };
-static __forceinline int IsKindIn(Tuple *t, int kinds) { return 1 << t->kind & kinds; }
-static __forceinline tagPROBEINFO *Kept(tagPROBEINFO *info) { __assume(info != 0); return info; }
+CHECKED_READ(definition)
+CHECKED_READ(kind)
+CHECKED_READ(sym)
+CHECKED_READ(node)
 
-// The called function, when it is known and its body can be read.
-static __forceinline tagCALLGRAPHNODE *CalledNode(tagCALLGRAPHNODE *caller, tagPROBEINFO *info)
+static __forceinline bool IsRegisterOrVariable(Tuple *t)
 {
-    if (info->callSiteId < 1 || info->callSiteId >= caller->data->callees)
-        return 0;
-    tagSYMBOL *symbol = caller->data->symbols[info->callSiteId - 1];
-    if (!symbol || !Bit(symbol->bits, 15))
-        return 0;
-    return symbol->node;
+    int found = 1 << Read_kind(t) & (1 << KIND_REGISTER | 1 << KIND_VARIABLE);
+    __assume(found <= 6);
+    return found != 0;
 }
+static __forceinline Tuple *Definition(Tuple *t) { return Read_definition(t->sym); }
 
-// @ 0x10211df0 open 91% regalloc: the node and the info stand in other registers and slots
+// @ 0x10211df0 forced prio _node$1 first; reg _node$1 ebx; frame align pad; reg s318 eax
 void PogoInlineTryDirectSubstParams(tagFUNC *func)
 {
     tagCALLGRAPHNODE *node = func->sym->node;
@@ -42,26 +42,26 @@ void PogoInlineTryDirectSubstParams(tagFUNC *func)
         if (!(t->flags & TUPLE_IS_INSTR) || t->kind != KIND_CALL)
             continue;
         tagPROBEINFO *info = t->probe;
-        if (!info)
+        if (!info || info->callSiteId < 1 || info->callSiteId >= node->data->callees)
             continue;
-        tagCALLGRAPHNODE *callee = CalledNode(node, info);
+        tagSYMBOL *symbol = node->data->symbols[info->callSiteId - 1];
+        if (!symbol || !Bit(symbol->bits, 15))
+            continue;
+        tagCALLGRAPHNODE *callee = symbol->node;
         if (!callee || (callee->field_fe & 1) || !(callee->flags & 0x2000))
             continue;
         int number = 0;
         for (Tuple *arg = t->src->next; arg; arg = arg->next) {
-            if (!IsKindIn(arg, 1 << KIND_REGISTER | 1 << KIND_VARIABLE) || !arg->sym->definition)
+            if (!IsRegisterOrVariable(arg) || !arg->sym->definition)
                 continue;
-            Tuple *definition = arg->sym->definition;
-            if (definition->opcode != OP_ASSIGN && definition->opcode != OP_CONVERT)
+            if (Definition(arg)->opcode != OP_ASSIGN && Definition(arg)->opcode != OP_CONVERT)
                 continue;
-            if (definition->src->kind == KIND_DATAADDR)
+            if (Read_kind(Definition(arg)->src) == KIND_DATAADDR)
                 PogoInlineMarkDataAddrParam(node, info->callSiteId - 1, number);
-            else if (node->data->first
-                && IsKindIn(arg->sym->definition->src, 1 << KIND_REGISTER | 1 << KIND_VARIABLE)) {
+            else if (node->data->first && IsRegisterOrVariable(Definition(arg)->src)) {
                 tagSYM *source;
                 int offset;
-                if (InlParamBasedSrc(arg->sym->definition->src, arg->sym->definition, &source, &offset)
-                    && (source->owner->field_8 & 0x20000000))
+                if (InlParamBasedSrc(Definition(arg)->src, Definition(arg), &source, &offset) && source->owner->isParameter)
                     PogoInlineSetParamMapping(node, info->callSiteId - 1, params, number,
                                               PogoInlineGetSymParamNumber(entry, source, result));
             }

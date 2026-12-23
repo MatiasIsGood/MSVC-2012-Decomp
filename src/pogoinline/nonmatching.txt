@@ -1,8 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10210360  open  schedule: /O1 coalesces the 64-bit count accumulation differently and caches the entry list pointer
-102105f0  open  96% layout: the original tests the first block before the loop with the result already 0
 10211050  open  86% regalloc: /O1 spills bv to a stack frame and keeps the block in ebx, the original uses edi and no frame
 10211320  open  schedule: /O1 merges the two list passes into one loop and spills the bv differently
 10211480  open  frame: /O1 rounds the FBVNEXTPOS local to a 0x10 or 0x18 frame, never 0x14; register order differs
-10211c00  open  93% regalloc: the constant 1 shares a register with the result; ecx and edx swapped in the release loop
-10211df0  open  91% regalloc: the node and the info stand in other registers and slots
