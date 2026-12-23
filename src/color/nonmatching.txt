@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10197a70  layout  -
-101b8990  open  97% regalloc: with `speed off; reg _t$1 edi; prio _live$1 32` 68 of 71 blocks agree, registers included. Left: the original loads live at the join behind the two operand loops, ours keeps it in ebx there, stores it before the second loop and loads it after Remove
 101bb100  open  97% regalloc: the original keeps the list node (ecx) and the saved next one (eax) apart; here they share eax, and the block is reloaded into eax at the head of the instruction loop, which swaps two stack slots
 101bc990  open  100% layout: byte-exact with the block order and three registers forced (reg s1638 dl; reg _p$1#2 edx; reg _t$1#1 ecx; the blocks from 119 on: 119-127,129,130,132,133,134,131,135-157); the order (158 blocks) is longer than the 255 characters c2scope reads
