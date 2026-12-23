@@ -1,3 +1,4 @@
+// build: ltcg
 enum tagMEMPOOL { MEMPOOL_DEFAULT = 0 };
 
 class TupleType {
@@ -9,7 +10,7 @@ public:
     int IsCompatibleWith(TupleType other) const;
 };
 
-// The strides of an unrolled loop (lur.obj): the step of an induction variable, and the code that adds n steps at once.
+// The strides of an unrolled loop (lur.obj): the code that adds n steps at once.
 class Tuple {
 public:
     typedef void (__fastcall *Insert)(Tuple *, Tuple *);
@@ -48,7 +49,9 @@ struct tagLUR {
 struct tagSEC {
     Tuple *iv;                      // 0x00
     Tuple *step;                    // 0x04
-    unsigned char field_8[0x14 - 8];
+    unsigned field_8;
+    unsigned field_c;               // 0x0c
+    unsigned field_10;              // 0x10
     tagSEC *next;                   // 0x14
 };
 
@@ -58,69 +61,26 @@ struct tagLOOP {
     tagSEC *secondary;              // 0x44
 };
 
-struct tagCONS_CELL {
-    Tuple *tuple;                   // 0x00
-    void *field_4;
-    tagCONS_CELL *next;             // 0x08
-};
-
-// The thread's state from offset 8 on.
-struct LurThreadState {
-    char field_0[0xf5a7];
-    unsigned char field_f5a7;       // 0xf5a7: a conversion may end the cycle
-};
-extern __declspec(thread) LurThreadState tls_8;
+// The line number of t. The assumption makes c2 read it as an unsigned (movzx), as the original does.
+static __forceinline unsigned LineOf(Tuple *t)
+{
+    unsigned line = t->line;
+    __assume(line <= 0xffff);
+    return line;
+}
 
 void LurRestoreIvStrides(tagLOOP *loop);
-int LurCanRenameSecondaryIV(tagSEC *sec);
-int LurAdmissibleConstIvInc(Tuple *t);
-__int64 LurObtainConstIvInc(Tuple *t, Tuple **constant);
-Tuple *LurNegate(Tuple *t);
 
-// The step of the induction variable whose cycle of definitions is given: the constant, and its value in *step.
-// @ 0x10089be0 open 78%
-Tuple *LurDeriveStep(tagCONS_CELL *cycle, __int64 *step)
+// The body src/lur/small.cpp matches: it leaves ecx alone, which the caller below relies on.
+__declspec(noinline) int LurCanRenameSecondaryIV(tagSEC *sec)
 {
-    int phis = 0;
-    Tuple *constant = 0;
-    Tuple *increment = 0;
-    *step = 0;
-    for (; cycle; cycle = cycle->next) {
-        LurThreadState *state = &tls_8;
-        if (state->field_f5a7 && cycle->tuple->opcode == 0x514 && !cycle->next)
-            break;
-        Tuple *t = cycle->tuple;
-        if (t->opcode != 0x510 && t->opcode != 0x529 && t->opcode != 0x52c && t->opcode != 0x52d)
-            return 0;
-        if (t->opcode == 0x529) {
-            if (++phis > 2)
-                return 0;
-        }
-        if (t->opcode == 0x52c || t->opcode == 0x52d) {
-            if (increment || (increment = t, !LurAdmissibleConstIvInc(t))) {
-                *step = 0;
-                return 0;
-            }
-            if (t->opcode == 0x52c) {
-                *step += LurObtainConstIvInc(t, &constant);
-            } else {
-                if (t->src->next->kind != 7)
-                    return 0;
-                *step -= LurObtainConstIvInc(t, &constant);
-            }
-        }
-    }
-    if (*step == 0 || *step != (int)*step) {
-        *step = 0;
-        return 0;
-    }
-    if (increment->opcode == 0x52c)
-        return constant;
-    return LurNegate(constant);
+    if (sec->field_c || sec->field_10)
+        return 1;
+    return 0;
 }
 
 // Adds n steps to the induction variable after `where`, and to every secondary one that may be renamed.
-// @ 0x10173850 open 93%
+// @ 0x10173850 forced 0,4,5,1,2,3; swap 3; reg t320 ecx
 Tuple *LurGenerateNewStrideCode(tagLOOP *loop, int n, Tuple *stride, Tuple *, Tuple *where)
 {
     LurRestoreIvStrides(loop);
@@ -128,17 +88,18 @@ Tuple *LurGenerateNewStrideCode(tagLOOP *loop, int n, Tuple *stride, Tuple *, Tu
     __int64 step = loop->lur->step->ival;
     Tuple *sum = Tuple::MakeTmpBinary(0x52c, iv->type, Tuple::Copy(iv, MEMPOOL_DEFAULT),
                                       Tuple::MakeIntConst(iv->type, n * step), Tuple::InsertAfter, where);
-    sum->line = stride->line;
+    sum->line = LineOf(stride);
     Tuple *dst = sum->dst;
     Tuple *move = Tuple::MakeUnary(0x510, dst->type, Tuple::Copy(iv, MEMPOOL_DEFAULT), dst, Tuple::InsertAfter, sum);
-    move->line = sum->line;
+    move->line = LineOf(sum);
     for (tagSEC *sec = loop->secondary; sec; sec = sec->next) {
         if (LurCanRenameSecondaryIV(sec)) {
             iv = sec->iv;
+            step = sec->step->ival;
             sum = Tuple::MakeTmpBinary(0x52c, iv->type, Tuple::Copy(iv, MEMPOOL_DEFAULT),
-                                       Tuple::MakeIntConst(iv->type, n * sec->step->ival), Tuple::InsertBefore,
+                                       Tuple::MakeIntConst(iv->type, n * step), Tuple::InsertBefore,
                                        move->prev);
-            sum->line = move->line;
+            sum->line = LineOf(move);
             dst = sum->dst;
             Tuple::MakeUnary(0x510, dst->type, Tuple::Copy(iv, MEMPOOL_DEFAULT), dst, Tuple::InsertAfter, sum)->line =
                 sum->line;

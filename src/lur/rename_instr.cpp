@@ -1,3 +1,6 @@
+// build: /Zc:wchar_t-
+#include "accessors.h"
+
 enum tagMEMPOOL { MEMPOOL_DEFAULT = 0 };
 
 class TupleType {
@@ -59,44 +62,56 @@ public:
     static void InsertBefore(Tuple *where, Tuple *t);
 };
 
-extern int NoCodeGenPass;
-void assert(const wchar_t *file, int line);
+class ValidateNoWorkerWrite;
+template<class T, class Validate> class AccessControlled { public: T value; };
+extern AccessControlled<int, ValidateNoWorkerWrite> NoCodeGenPass;
+__declspec(noreturn) void assert(const unsigned short *file, int line);
 Tuple *LurGenBinary(unsigned long opcode, Tuple *dst, Tuple *a, Tuple *b, Tuple *where);
 Tuple *LurInsertIntermediateIv(Tuple *instr, Tuple *iv, Tuple *src, __int64 delta);
 int LurSymsEqual(tagSYM *a, tagSYM *b);
+
+// The line number of t. The assumption makes c2 read it as an unsigned (movzx), as the original does.
+static __forceinline unsigned LineOf(Tuple *t)
+{
+    unsigned line = t->line;
+    __assume(line <= 0xffff);
+    return line;
+}
+
+CHECKED_READ(storage)
 
 // Whether the symbol may live in a register.
 static __forceinline int IsRegisterSymbol(tagSYM *sym)
 {
     if (sym->base->field_10)
         return 0;
-    if (sym->storage == 4 || sym->storage == 5 || sym->storage == 3 || sym->storage == 6)
+    if (Read_storage(sym) == 4 || Read_storage(sym) == 5 || Read_storage(sym) == 3 || Read_storage(sym) == 6)
         return !(sym->field_9 & 2) || !(sym->field_a & 0x80);
     return 0;
 }
 
 static __forceinline int IsRegisterLeaf(Tuple *t)
 {
-    if (NoCodeGenPass)
+    if (NoCodeGenPass.value)
         return t->kind == 1 || (t->kind == 2 && (t->sym->field_44 & 4));
     return t->kind == 1 || (t->kind == 2 && IsRegisterSymbol(t->sym));
 }
 
 // Whether the increment t adds a positive constant to a leaf with a known definition.
-// @ 0x10089d70 open 83%
+// @ 0x10089d70 open 86%
 int LurAdmissibleConstIvInc(Tuple *t)
 {
     Tuple *a = t->src;
     Tuple *b = a->next;
-    if ((IsRegisterLeaf(b) || b->kind == 2) && b->udLink && a->kind == 7 && a->ival > 0)
+    if ((IsRegisterLeaf(b) || b->kind == 2) && b->udLink && a->kind == 7 && a->ival >= 1)
         return 1;
-    if ((IsRegisterLeaf(a) || a->kind == 2) && b->kind == 7 && a->udLink && b->ival > 0)
+    if ((IsRegisterLeaf(a) || a->kind == 2) && b->kind == 7 && a->udLink && b->ival >= 1)
         return 1;
     return 0;
 }
 
 // Puts iv + n * stride in the place of every source of t that is iv; the last instruction made, or 0.
-// @ 0x1008a9f0 open 94%
+// @ 0x1008a9f0 forced 0,1,2,3,8,9,10,11,15,18,22,23,27,21,24,26,19,20,12,13,14,17~,16/4,5,6,7,25; frame align pad; reg t320 eax
 Tuple *LurRenameInstr(Tuple *t, Tuple *iv, int n, __int64 stride)
 {
     tagSYM *sym = iv->sym;
@@ -120,13 +135,17 @@ Tuple *LurRenameInstr(Tuple *t, Tuple *iv, int n, __int64 stride)
 }
 
 // Puts iv + delta, calculated before instr, in the place of its source src (or of the base of the memory src).
-// @ 0x1008ab40 open 88%
+// @ 0x1008ab40 forced 0,1,2,4,6,7,8,9,11,12,13,15,10,3,14/5
 Tuple *LurInsertIntermediateIv(Tuple *instr, Tuple *iv, Tuple *src, __int64 delta)
 {
-    TupleType type = src->kind == 6 || src->kind == 5 ? src->src->type : src->type;
+    TupleType type;
+    if (src->kind == 6 || src->kind == 5)
+        type.bits = src->src->type.bits;
+    else
+        type.bits = src->type.bits;
     if (!iv->type.IsCompatibleWith(type)) {
         Tuple *convert = Tuple::MakeTmpUnary(0x514, type, Tuple::Copy(iv, MEMPOOL_DEFAULT), Tuple::InsertBefore, instr);
-        convert->line = instr->line;
+        convert->line = LineOf(instr);
         iv = convert->dst;
         type = iv->type;
     }
@@ -135,12 +154,14 @@ Tuple *LurInsertIntermediateIv(Tuple *instr, Tuple *iv, Tuple *src, __int64 delt
         sum = LurGenBinary(0x52c, 0, Tuple::Copy(iv, MEMPOOL_DEFAULT), Tuple::MakeIntConst(type, delta), instr);
     else
         sum = LurGenBinary(0x52d, 0, Tuple::Copy(iv, MEMPOOL_DEFAULT), Tuple::MakeIntConst(type, -delta), instr);
-    sum->line = instr->line;
-    if (src->kind == 6 || src->kind == 5)
-        Tuple::ReplaceSrc(instr, src, Tuple::MakeIndir(0x4fe, src->type, 0, src->offset,
-                                                       Tuple::Copy(sum->dst, MEMPOOL_DEFAULT), 0, src->align,
-                                                       src->field_3c));
-    else
+    sum->line = LineOf(instr);
+    if (src->kind == 6 || src->kind == 5) {
+        unsigned char flag = src->field_3c;
+        long offset = src->offset;
+        Tuple::ReplaceSrc(instr, src, Tuple::MakeIndir(0x4fe, src->type, 0, offset,
+                                                       Tuple::Copy(sum->dst, MEMPOOL_DEFAULT), 0, src->align, flag));
+    } else {
         Tuple::ReplaceSrc(instr, src, Tuple::Copy(sum->dst, MEMPOOL_DEFAULT));
+    }
     return sum;
 }
