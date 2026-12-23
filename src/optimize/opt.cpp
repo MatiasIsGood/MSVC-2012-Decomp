@@ -145,13 +145,6 @@ Tuple *__fastcall OptTreeToTuples(Tuple *t)
     return instr;
 }
 
-// @ 0x101dd9e0 open other: jump table through g_101ddae8 / g_101ddaf8 needs the table data
-Tuple *__fastcall OptLengthenShorten(Tuple *instr, Tuple *a)
-{
-    (void)instr; (void)a;
-    return 0;
-}
-
 // @ 0x101dd6a0 open other: TLS state and several chained symbol rewrites
 void __fastcall OptEliminateFloatIntrinCvts(Tuple *instr)
 {

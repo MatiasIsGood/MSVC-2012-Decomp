@@ -44,6 +44,7 @@ ssa_alias/ssa_t152.cpp  ?SsaVisitExpressionTree@@YIXPAVTuple@@@Z  1019df60  0,3,
 ssa_alias/ssa_t154.cpp  ?SsaRealloc@@YIXHH@Z  101ae450  0,2,1; reg _total$1 eax; order 0 12 < 8; order 0 10 < 13; order 0 11 < 13; order 0 12 < 13
 ssa_alias/peepholes.cpp  ?SsaGoptRenameOperation@@YIXPAVTuple@@PAUtagBLOCK@@@Z  101e57b0  shrinkwrap off
 ssa_alias/ssaloptrenameinstroperation.cpp  ?SsaLoptRenameInstrOperation@@YIXPAVTuple@@PAUtagBLOCK@@H@Z  101e5950  conv ?SsaOptKillReaching@@YIXPAVTuple@@PAUtagBLOCK@@W4SSACLASS@@@Z dead=1; conv ?SsaLoptRenameLval@@YIXPAVTuple@@0PAUtagBLOCK@@H@Z dead=3
+ssa_alias/ssaoptincludeallunaliaseduses.cpp  ?SsaOptIncludeAllUnaliasedUses@@YIXPAUtagFUNC@@@Z  101e5e20  frame align pad; reg _t$1 edi
 ssa_alias/peepholes.cpp  ?SsaOptKillRegSetElement@@YIXPAUtagSYM@@PAVTuple@@1PAUtagBLOCK@@@Z  101e5f90  frame align pad
 ssa_alias/peepholes.cpp  ?SsaOptKillWithRegSet@@YIXPAVTuple@@0PAUtagBLOCK@@@Z  101e5ff0  conv ?SsaOptKillRegSetElement@@YIXPAUtagSYM@@PAVTuple@@1PAUtagBLOCK@@@Z dead=1,2,3; frame align pad
 ssa_alias/peepholes.cpp  ?SsaOptRenameOperation@@YIXPAVTuple@@PAUtagBLOCK@@@Z  101e6040  shrinkwrap off

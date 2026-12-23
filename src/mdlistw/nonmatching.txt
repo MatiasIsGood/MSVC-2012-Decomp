@@ -1,7 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101f4370  open  other: the function is too large to reproduce byte-exactly from plain source
 101f4650  open  regalloc: the build reloads the current-symbol pointer from TLS at each use; the original keeps it in a register
-101f4ce0  open  regalloc: the build reloads the current symbol and type bits; the original keeps them in registers
 101f4e20  open  other: large initializer formatter, not reproduced byte-exactly
 101f55e0  open  other: large instruction formatter, not reproduced byte-exactly
 101f5930  open  schedule: conditions and output order differ from the compiled source

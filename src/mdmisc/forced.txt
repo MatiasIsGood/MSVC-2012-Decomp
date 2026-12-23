@@ -45,6 +45,7 @@ mdmisc/callee_regs.cpp  ?MdmSaveFloatReg@@YIPAVTuple@@PAUtagFUNC@@KPAV1@H@Z  101
 mdmisc/replace_reg_with_immed.cpp  ?MdmCanReplaceRegWithImmed@@YIHPAVTuple@@00@Z  101a5250  0,1,2,3,4,5,6,7,8,9,10,11,12,21,35,36,17,18,19,22,23,24,25,26,28,13,14,15,16,27,20/29,30,31,32,33,34~
 mdmisc/matches.cpp  ?alloalign@@YIJJ@Z  101aa340  0,3,4,5,1,2,8,6,7
 mdmisc/mdmgsoptcheckintrinuseissafe.cpp  ?MdmGSOptCheckIntrinUseIsSafe@@YIHPAVTuple@@@Z  101aef20  0,1,2,17,18/3,4,5,6,7,8,9,10,11,12,13,14,15,16
+mdmisc/mdmccused.cpp  ?MdmCCUsed@@YIPAVTuple@@PAV1@@Z  101b1ab0  0,1,11,12,13,2,3,4,5,6,7,15,16,14/8,9,10; reg _label$1 ecx; blockmove L0#3 off
 mdmisc/mdcreatereg.cpp  ?md_create_scratch_thunk_reg@@YIPAVTuple@@XZ  101b3810  frame align pad
 mdmisc/fixup.cpp  ?FixX8664Offset@DATABUF@@QAEXKPAUtagSYMBOL@@@Z  10252b20  order 0 2 < 3; order 0 4 < 3
 mdmisc/mdmdeletetmpvardef.cpp  ?MdmDeleteTmpVarDef@@YIXPAUtagSYM@@PAVTuple@@H@Z  10252be0  conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; frame align on

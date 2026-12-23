@@ -1,3 +1,4 @@
+// Whether the values computed bottom-up may be read for this function.
 #include "bottomup.h"
 #include <symtab.h>
 #include <stddef.h>
@@ -30,7 +31,8 @@ static __forceinline FESYMMAP::MapEntry *Lookup(tagSYMBOL *sym)
     return entry;
 }
 
-// @ 0x1010ae90 open 82% regalloc: spill k0 frees edx for the TLS base; the bit is now shifted out as in the original, but its variable brings an ebp frame the original does not have
+static __forceinline int GetIsBottomUpSafe(tagSYMBOL *sym) { FESYMMAP::MapEntry *entry = Lookup(sym); return entry ? entry->isBottomUpSafe : 0; }
+// @ 0x1010ae90 forced 0,1,2,3,4,5,6,7,10,11,12,8,9,13,14; speed on
 bool BottomUpInformation::CanReadRealValue()
 {
     if (!CGnodes.value || tls_dd00)
@@ -39,13 +41,7 @@ bool BottomUpInformation::CanReadRealValue()
     tagSYMBOL *sym = info->symbol;
     tagTLS8 *state = (tagTLS8 *)(tls_0 + 8);
     if (!state || !state->field_6e4 ||
-        (g_MTDependencyGraph.value->field_8 && (tls_dd24->flags & 0x400000)))
-        return true;
-    FESYMMAP::MapEntry *entry = Lookup(sym);
-    int safe = 0;
-    if (entry)
-        safe = entry->isBottomUpSafe;
-    if (safe)
+        (g_MTDependencyGraph.value->field_8 && (tls_dd24->flags & 0x400000)) || GetIsBottomUpSafe(sym))
         return true;
     return false;
 }

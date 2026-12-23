@@ -37,5 +37,4 @@
 101ad000  open  61% other: forward rewrite/store not yet matched
 101e5640  open  other: the two walks over a tuple's sources and its dst, and the SsaGoptPopDef calls, are reconstructed, but the kind/opcode tables and the carry of the returned value differ
 101e5b10  open  other: large instruction hash function with many opcode cases not yet reconstructed
-101e5e20  open  other: unaliased-use inclusion walk not yet reconstructed
 101e60f0  open  other: thread-kill-actions walk not yet reconstructed

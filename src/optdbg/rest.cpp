@@ -10,10 +10,6 @@ void CDbgInfoGenerator::AddDefRangeForParamAtEntry(Tuple *t) { (void)t; }
 // other: stub; the 67-byte AddReachingNameRanges is not reconstructed
 void SymDefRangeInfo::AddReachingNameRanges(SYM_ENUM_e a, unsigned int b, unsigned int c, tagSYMBOL *d, unsigned int e, unsigned int f, RangeAttrib g) { (void)a;(void)b;(void)c;(void)d;(void)e;(void)f;(void)g; }
 
-// @ 0x101dadd0 open
-// other: stub; the 171-byte ReachingNameRange::operator< is not reconstructed
-bool ReachingNameRange::operator<(const ReachingNameRange &o) const { (void)o; return false; }
-
 // (also written as 0x101db1f0 in src/optdbg/collect.cpp, open there; that one counts)
 // other: stub; not reconstructed
 void BinaryAnnotationEmitter::CollectBinaryAnnotation(bool a) { (void)a; }

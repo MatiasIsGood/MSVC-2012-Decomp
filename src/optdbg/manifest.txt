@@ -17,6 +17,7 @@ optdbg/binary.cpp  ??0BinaryAnnotation@CodeViewInfo@@QAE@XZ  101dac60
 optdbg/emitter.cpp  ??0BinaryAnnotationEmitter@OptDbg@@QAE@PAUtagFUNC@@HPAUInlinedFrame@@@Z  101dac80
 optdbg/ctor_cdbginfogenerator.cpp  ??0CDbgInfoGenerator@OptDbg@@QAE@PAUtagFUNC@@PAVDebugSOptimizedCodeSymbols@DebugInfoClasses@@@Z  101dacb0
 optdbg/ranges.cpp  ??8ReachingNameRange@OptDbg@@QBE_NABU01@@Z  101dad90
+optdbg/mreachingnamerange.cpp  ??MReachingNameRange@OptDbg@@QBE_NABU01@@Z  101dadd0
 optdbg/symdefrange.cpp  ?AddReachingNameRanges@SymDefRangeInfo@OptDbg@@QAEXW4SYM_ENUM_e@@IIPAUtagSYMBOL@@IIW4RangeAttrib@2@@Z  101daf70
 optdbg/growable.cpp  ?AllocBuffer@?$GrowableBuffer@V?$PooledMemoryAllocator@$07@CPPCollectionClasses@@@CPPCollectionClasses@@IAEXI_N0@Z  101dafc0  ltcg
 optdbg/alloc.cpp  ?AllocBytes@?$PooledMemoryAllocator@$07@CPPCollectionClasses@@KIPAXI@Z  101db010

@@ -357,9 +357,6 @@ __declspec(noinline) int SsaOptHshInstr(Tuple *t) { return 0; }
 
 // 0x101e5640 SsaGoptPopTup: not yet reconstructed (MSVC name-compression mismatch prevents declaring the exact symbol)
 
-// @ 0x101e5e20 open other: unaliased-use inclusion walk not yet reconstructed
-void SsaOptIncludeAllUnaliasedUses(tagFUNC *func) {}
-
 // @ 0x101e60f0 open other: thread-kill-actions walk not yet reconstructed
 // Not under its name: c2 would see the empty body and drop the calls to SsaThreadKillActions above.
 void sub_101e60f0(Tuple *t, tagOPTRENAME *ren, int flag) {}

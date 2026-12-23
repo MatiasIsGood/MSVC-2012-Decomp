@@ -10,7 +10,15 @@ struct SrcSym {
 };
 #pragma pack(pop)
 
-// @ 0x101b1ab0 open 90% layout: with cse L13#3 off (the table is read once per test) only the loop rotation and the register of src differ
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+// Whether the opcode's table entry has the effect.
+static __forceinline bool Has(unsigned op, int effect)
+{
+    _ReadWriteBarrier();
+    return ((unsigned __int64)Opcode_dope[op] & effect) != 0;
+}
+// @ 0x101b1ab0 forced 0,1,11,12,13,2,3,4,5,6,7,15,16,14/8,9,10; reg _label$1 ecx; blockmove L0#3 off
 Tuple *__fastcall MdmCCUsed(Tuple *t)
 {
     int count = 0;
@@ -20,17 +28,17 @@ Tuple *__fastcall MdmCCUsed(Tuple *t)
         if (!(t->flags & 1))
             continue;
         unsigned op = t->opcode;
-        if (op == 0 || op >= 0x4f5)
+        if (!op || op >= 0x4f5)
             continue;
-        if (Opcode_dope[op] & 4)
+        if (Has(op, 4))
             return t;
-        if (Opcode_dope[op] & 2)
+        if (Has(op, 2))
             return 0;
         if (op == 0x103) {
-            Tuple *src = t->src;
-            if (src->kind != 4 || src->opcode != 0x506)
+            Tuple *label = t->src;
+            if (label->kind != 4 || label->opcode != 0x506)
                 return 0;
-            t = ((SrcSym *)src->field_24)->tuple;
+            t = ((SrcSym *)label->field_24)->tuple;
             if (++count > 3)
                 return t;
         }

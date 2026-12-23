@@ -3,13 +3,6 @@
 
 struct tagSYMBOL;
 
-// @ 0x1021cc90 open other: the original builds a case tree from profile data with several helper calls
-casenode_st *__fastcall PogoSwUseProfileInfo(tagPOGOVALUEPROBE *probe, Tuple *t)
-{
-    (void)probe; (void)t;
-    return 0;
-}
-
 // @ 0x1021be70 open other: the original prunes redundant value probes from a function
 void __fastcall PogoOptimizeValueProbes(tagFUNC *func)
 {
