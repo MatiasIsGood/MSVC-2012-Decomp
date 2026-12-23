@@ -35,7 +35,8 @@ class Image:
                          if 0 < int(n, 16) <= len(self._bounds)}
         for m in re.finditer(r"^ [0-9a-f]{4}:[0-9a-f]{8} {7}(\S+) +([0-9a-f]{8}) (f?)", text, re.M):
             va = int(m.group(2), 16)
-            if va >= self.base + 0x1000:
+            # the map also lists the labels of switch tables ($LN12): they stand inside a function and do not end it
+            if va >= self.base + 0x1000 and not re.match(r"\$LN\d+(@|$)", m.group(1)):
                 self.names.setdefault(va, (m.group(1), m.group(3) == "f"))
         self.starts = sorted(self.names)
         self.symbols = {}
