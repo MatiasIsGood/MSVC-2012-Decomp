@@ -14,6 +14,8 @@
 10071950  open  94% layout: the frame size matches but spill slots and branches ranking gap costs differ
 1008fed0  open  93% regalloc: with a profile 106 of 130 blocks have the original's instructions without a forced register; still left are the replacement table kept in edx, the flag kept in eax and the registers of the split definition
 100c6830  open  91% regalloc: the second argument to NColMdGetSubreg is dead in the original. Forcing that convention alone leaves differences in the reference walk
+1008fed0  open  87% frame: 0x28 local bytes instead of 0x2c and no split for the definition chain
+100b98f0  open  86% regalloc: thread state and the source loop use different registers
 100c6940  open  88% regalloc: life stays in ebx and the requested size spills, the failure path also differs
 100c6a40  open  89% regalloc: the original reads blockOf[gapStart] and the block list again at each use; ours keeps them in registers
 100c6e50  open  90% frame: the original spills the thread-local base and next load, and splits the no-reload transfer call into a cold block.

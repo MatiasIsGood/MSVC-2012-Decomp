@@ -33,6 +33,7 @@
 1018e100  open  75% regalloc: frame 0x1c vs 0x24 (the original spills nx, cur, the type and the unlink arg), this=i in ebx vs ecx and l in edi vs ebx, the loop is rotated here and the at[] clamp is an index instead of a walking pointer 75%
 1019f8c0  open  69% regalloc: prologue scheduling and register homes differ; the three conversion variants and the tail block are not wired exactly. Profile-split block order
 101a4350  open  89% regalloc: the original keeps 0 in esi and reloads field_18 where ours caches it, and uses and/mask where ours tests the low byte
+10193300  open  92% regalloc: with _last$1 in esi, _def$1 and k0 spilled and the padding forced, only the opcode compares differ (mov edx, [ecx+8]; cmp edx, imm where the original compares in memory twice) and the block order
 101a7440  open  88% regalloc: after block order, swapping unary and multiply slots and forcing constant to ebx, the loop uses immediate zeros instead of keeping zero in edx and restoring it after recursion.
 101a7d20  open  90%
 101abcc0  open  -

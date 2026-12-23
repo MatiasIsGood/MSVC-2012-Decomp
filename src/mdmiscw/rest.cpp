@@ -534,23 +534,28 @@ tagSYMBOL *WvmMdMapSsrEntry(tagSYMBOL *sym, tagFUNC *func)
     return formal;
 }
 
-// @ 0x101f7e60 open 95% regalloc: the original loads the local's type again at the loop bottom, this build spills it
+// @ 0x101f7e60 open 100% regalloc: sig is loaded into ecx on its way to its slot in the original, into eax here; no reg or prio line tried changes only that
 int WvmOverlayOneLocal(tagWVMOVERLAY *overlay, tagSYM *local)
 {
-    tagCORSIG *sig = CorSigOf(local); unsigned type = local->type.bits;
-    for (; overlay; overlay = overlay->next) {
-        tagSYM *first = overlay->first;
-        if (first->type.bits == type && first->size == local->size
-            && !SbvTestBit(first->conflicts, local->index) && !SbvAnyCommon(overlay->members, local->conflicts)) {
-            if (SameCorSig(sig, CorSigOf(first))) {
-                SbvOr(first->conflicts, local->conflicts);
-                SbvSetBit(overlay->members, local->index);
-                while (first->nextInOverlay)
-                    first = first->nextInOverlay;
-                first->nextInOverlay = local;
-                return 1;
+    tagCORSIG *sig = CorSigOf(local);
+    if (overlay) {
+        unsigned type = local->type.bits;
+        do {
+            tagSYM *first = overlay->first;
+            if (first->type.bits == type) {
+                if (first->size == local->size && !SbvTestBit(first->conflicts, local->index)
+                    && !SbvAnyCommon(overlay->members, local->conflicts) && SameCorSig(sig, CorSigOf(first))) {
+                    SbvOr(first->conflicts, local->conflicts);
+                    SbvSetBit(overlay->members, local->index);
+                    while (first->nextInOverlay)
+                        first = first->nextInOverlay;
+                    first->nextInOverlay = local;
+                    return 1;
+                }
+                type = local->type.bits;
             }
-        }
+            overlay = overlay->next;
+        } while (overlay);
     }
     return 0;
 }

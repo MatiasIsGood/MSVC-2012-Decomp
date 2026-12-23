@@ -1,0 +1,98 @@
+// build: ltcg
+// Scales the counts of a region of the flow graph so that they fit the count of the block before it.
+#include "flow_counts.h"
+
+__declspec(thread) ThreadBlock tls_0;
+void PogoFgCreateScaledZeroCounts(tagFUNC *, tagBLOCK *, tagBLOCK *, __int64);
+void PogoFgCreateZeroCountProbabilities(tagFUNC *, tagBLOCK *, tagBLOCK *, __int64);
+
+// Marked in other files; the linker needs to see here which registers they leave alone.
+__declspec(noinline) __int64 PogoNonReturnCount(Tuple *first, Tuple *last)
+{
+    __int64 count = 0;
+    for (Tuple *t = first; t != last->next; t = t->next)
+        if (t->flags & TUPLE_IS_INSTR) {
+            tagPROBEINFO *probe = t->probe;
+            if (probe && probe->kind == PROBE_INTRINSIC && !probe->simulated)
+                count += probe->notTaken;
+        }
+    return count;
+}
+__declspec(noinline) int PogoMdIntrinIsCall(unsigned short intrinsic)
+{
+    int n = intrinsic;
+    return n == 0xd8 || n == 0xdb || n == 0x11e || n == 0x12b || (n > 0x150 && n <= 0x152);
+}
+
+CHECKED_READ(count)
+CHECKED_READ(intrinsic)
+CHECKED_READ(blockLost)
+CHECKED_READ(blockLeft)
+
+// `count` times `to` / `from`, rounded.
+static __forceinline __int64 Scale(__int64 count, __int64 to, __int64 from)
+{
+    return (__int64)(((double)count * ((double)to * 1000.0) / (double)from + 500.0) / 1000.0);
+}
+
+static __forceinline __int64 ScaleTo(__int64 *count, __int64 to, __int64 from)
+{
+    __int64 scaled = Scale(*count, to, from);
+    *count = scaled;
+    return scaled;
+}
+
+// Scales the counts of the blocks between `before` and `after`.
+// @ 0x1020e5d0 open 97% frame: with order 17 10 < 11 only an unused slot is left, above the 8-byte value, which stands at a multiple of 8 from ebp
+void PogoFgScaleRegion(tagFUNC *func, tagBLOCK *before, tagBLOCK *after)
+{
+    __int64 to = before->count - PogoNonReturnCount(before->first, before->last);
+    tagBLOCK *block = before->next;
+    __int64 from = block->count;
+    if (from == to)
+        return;
+    if (!from) {
+        if (!tls_0.state.keepRegions)
+            PogoFgCreateScaledZeroCounts(func, block, after->prev, to);
+        else
+            PogoFgCreateZeroCountProbabilities(func, block, after->prev, to);
+        return;
+    }
+    for (; block != after; block = block->next) {
+        block->count = Scale(Read_count(block), to, from);
+        int number = block->number;
+        if (tls_0.state.blockHasCalls[number])
+            tls_0.state.blockLost[number] = Scale(Read_blockLost(&tls_0.state)[number], to, from);
+        else if (tls_0.state.blockEntered[number])
+            tls_0.state.blockLeft[number] = Scale(Read_blockLeft(&tls_0.state)[number], to, from);
+        for (Tuple *t = block->first->next; t != block->last; t = t->next) {
+            if (t->kind == KIND_CALL && t->probe && t->probe->filled) {
+                tagPROBEINFO *probe = t->probe;
+                probe->notTaken = Scale(probe->notTaken, to, from);
+            } else if (t->kind == KIND_INTRINSIC && PogoMdIntrinIsCall(Read_intrinsic(t))) {
+                tagPROBEINFO *probe = t->probe;
+                probe->notTaken = Scale(probe->notTaken, to, from);
+            } else if (t->kind == KIND_SWITCH) {
+                tagPROBEINFO *probe = t->probe;
+                if (probe->switchKind == SWITCH_CASES_ONLY)
+                    continue;
+                __int64 total = ScaleTo(&probe->defaultCount, to, from);
+                for (SwitchCase *item = t->cases; item; item = item->next) {
+                    item->counts->count = Scale(item->counts->count, to, from);
+                    total += item->counts->count;
+                }
+                *probe->total = total;
+                for (unsigned i = 0; i < *probe->valueCount; i++) {
+                    __int64 *counts = *probe->valueCounts;
+                    counts[i] = Scale(counts[i], to, from);
+                }
+            } else if (t->kind == KIND_BRANCH && MayFallThrough(t) && t->opcode != OP_JUMP_IF) {
+                tagPROBEINFO *probe = t->probe;
+                probe->taken = Scale(probe->taken, to, from);
+                probe->notTaken = Scale(probe->notTaken, to, from);
+            }
+        }
+        for (tagARC *arc = block->succs; arc; arc = arc->nextSucc)
+            arc->count = Scale(arc->count, to, from);
+    }
+}

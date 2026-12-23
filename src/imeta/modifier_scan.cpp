@@ -4,7 +4,7 @@
 unsigned long CorSigUncompressToken(const unsigned char *, unsigned *);
 enum { Modifier = 0x40, Pinned = 0x45 };
 
-// @ 0x100ee120 open 98% layout: with size in EDI and n in EBX the first iteration still jumps past mov ecx,esi.
+// @ 0x100ee120 forced 0,1,7,11,12,19,6,13,18,8,17/9,15,14,16,2,3,4,10,5; speed off; counts entry=1000 bi@5.0=0:0:0 fill
 int IMetaFindPinnedInSigModifier(const unsigned char *sig, unsigned long size,
                                 const unsigned char **pinned, unsigned long *length)
 {

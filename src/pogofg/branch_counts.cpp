@@ -1,0 +1,194 @@
+// build: ltcg
+// The counts of branches: what an arc or a function ran, and what moves when branches are changed.
+#include "flow_counts.h"
+
+extern AccessControlled<wchar_t *, ValidateNoWorkerWrite> PogoLogFilename;
+__declspec(thread) ThreadBlock tls_0;
+extern AccessControlled<int, ValidateNoWorkerWrite> PogoUsingSweepDataOrPGCSpaceOverflowed;
+
+// The next ones are marked in other files; the linker needs to see here which registers they leave alone.
+__declspec(noinline) Tuple *Tuple::FindPrevInstrBB(Tuple *t)
+{
+    for (t = t->prev; t; t = t->prev) {
+        if (t->flags & TUPLE_IS_INSTR)
+            return t;
+        if (t->kind == KIND_BLOCK)
+            break;
+    }
+    return 0;
+}
+__declspec(noinline) Tuple *Tuple::FindNextLabelOrInstrBB(Tuple *t)
+{
+    for (t = t->next; t; t = t->next) {
+        if ((t->flags & TUPLE_IS_INSTR) || t->kind == KIND_LABEL)
+            return t;
+        if (t->kind == KIND_BLOCK)
+            break;
+    }
+    return 0;
+}
+__declspec(noinline) void Tuple::Remove(Tuple *t, int)
+{
+    t->prev->next = t->next;
+    t->next->prev = t->prev;
+    Free(t);
+}
+__declspec(noinline) int PogoCollectStatistics()
+{
+    return PogoLogFilename || (tls_0.state.options->flags & 2);
+}
+
+// How often the arc ran that leaves `block`, which has a branch or a switch at its end.
+// @ 0x1020a070 exact
+__int64 PogoFgAirlockCount(tagARC *arc, tagBLOCK *block)
+{
+    Tuple *last = Tuple::FindPrevInstrBB(block->last);
+    if (IsJump(last))
+        return block->count;
+    if (IsConditional(last)) {
+        if (last->opcode == OP_JUMP_IF)
+            return block->count;
+        tagPROBEINFO *probe = last->probe;
+        return FgIsTakenArc(arc, block) ? probe->taken : probe->notTaken;
+    }
+    tagPROBEINFO *probe = last->probe;
+    if (!probe)
+        return arc->count;
+    __int64 count = 0;
+    Tuple *other = Tuple::FindPrev(last->condition, KIND_BLOCK);
+    tagBLOCK *to = arc->to;
+    if (to == other->block)
+        count = probe->defaultCount;
+    for (SwitchCase *item = last->cases; item; item = item->next)
+        if (to == Tuple::FindPrev(item->label, KIND_BLOCK)->block)
+            count += item->counts->count;
+    return count;
+}
+
+// The number of instructions the function ran, without jumps to the next instruction or to another function.
+// @ 0x1020af90 exact
+__int64 PogoFgDynamicInstrCount(tagFUNC *func)
+{
+    if (!PogoCollectStatistics())
+        return 0;
+    __int64 count = 0;
+    for (tagBLOCK *block = func->graph->first; block; block = block->next) {
+        for (Tuple *t = block->first->next; t != block->last; t = t->next) {
+            if (!(t->flags & TUPLE_IS_INSTR) || t->kind == KIND_PRAGMA)
+                continue;
+            if (t->kind == KIND_BRANCH && (t->flags & TUPLE_FLAG_8))
+                continue;
+            if (IsJump(t) && Tuple::HasBranchLabel(t)) {
+                Tuple *next = Tuple::FindNextLabelOrInstr(t);
+                if (next && next->kind == KIND_LABEL && t->label->symbol->label == next)
+                    continue;
+                if (t->label->symbol->label->next->kind == 0x18)
+                    continue;
+            }
+            count += block->count;
+        }
+    }
+    return count;
+}
+
+// `branch` now jumps where a chain of branches to `target` went (`chain`), or over the branch `target`.
+// @ 0x1020b300 forced reg t158 eax
+void PogoFgFixJccToJcc(Tuple *branch, Tuple *target, int chain)
+{
+    tagPROBEINFO *probe = branch->probe;
+    if (chain) {
+        do {
+            branch = Tuple::FindNextLabelOrInstrBB(branch->label->symbol->label);
+            tagPROBEINFO *other = branch->probe;
+            if (other->taken < probe->taken) {
+                if (other->merged == 3) {
+                    Tuple *t = branch;
+                    do {
+                        other->notTaken -= probe->taken;
+                        t = Tuple::FindNext(t, KIND_BRANCH);
+                        other = t ? t->probe : 0;
+                    } while (other->merged == 3);
+                    if (other->taken >= probe->taken) {
+                        other->taken -= probe->taken;
+                        continue;
+                    }
+                }
+                probe->notTaken = other->notTaken;
+                probe->taken = other->taken;
+                other->taken = 0;
+            } else {
+                other->taken -= probe->taken;
+            }
+        } while (branch->label->symbol->label != target);
+    } else {
+        tagPROBEINFO *other = target->probe;
+        if (State()->probabilities && other->notTaken < probe->taken)
+            other->notTaken = 0;
+        else
+            other->notTaken -= probe->taken;
+    }
+}
+
+static __forceinline void CheckCount(__int64 &count)
+{
+    if (!tls_0.state.probabilities && !PogoUsingSweepDataOrPGCSpaceOverflowed) {
+        if (count < 0)
+            tls_0.state.inconsistent = 1;
+    } else if (count < 0) {
+        count = 0;
+    }
+}
+
+// The code before `t` runs `count` times more: up to the branch before it, which jumps so many times less.
+// @ 0x1020dd20 exact
+void PogoFgPushCountsUp(Tuple *t, __int64 count)
+{
+    for (; t; t = t->prev) {
+        if (t->kind == KIND_BLOCK) {
+            t->block->count += count;
+        } else if (t->kind == KIND_BRANCH && (t->condition || IsConditionalOpcode(t)) && !(t->flags & TUPLE_FLAG_8)) {
+            tagPROBEINFO *probe = t->probe;
+            probe->notTaken += count;
+            CheckCount(probe->notTaken);
+            probe->taken -= count;
+            CheckCount(probe->taken);
+            return;
+        } else if (t->kind == KIND_LABEL ||
+                   (t->kind == KIND_BRANCH && !(t->condition || IsConditionalOpcode(t)))) {
+            return;
+        }
+    }
+}
+
+enum POGOCALLPROBETYPES { CALL_COUNT };
+int PogoGetCallInfoCount(tagPROBEINFO *, POGOCALLPROBETYPES, __int64 *);
+int PogoGetProfileCount(unsigned, __int64 *);
+int PogoInsertCallProbe(Tuple *, Tuple *, POGOCALLPROBETYPES);
+
+// The recursive call `call` at the end of `block` becomes a jump: its count leaves the function's entry count.
+// @ 0x1020d030 forced 0,1,4,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28; reg _branch$1 edx; reg _next$1 ecx; reg t398 ecx; reg t399 edx; order 1 17 < 14; order 1 16 < 12
+void PogoFgHandleTRE(tagBLOCK *block, Tuple *call, Tuple *)
+{
+    tagPROBEINFO *probe = call->probe;
+    if (tls_0.state.pass == 2) {
+        __int64 calls, entries;
+        tls_0.state.current = probe->counters;
+        PogoGetCallInfoCount(probe, CALL_COUNT, &calls);
+        tls_0.state.current = &tls_0.state.entry;
+        PogoGetProfileCount(0, &entries);
+        *tls_0.state.current->values = entries - calls;
+        PogoInsertCallProbe(call, call, CALL_COUNT);
+        for (;;) {
+            Tuple *next = call->next;
+            if (next->kind != KIND_PRAGMA || next->opcode != OP_PROBE)
+                break;
+            Tuple::Remove(next);
+        }
+    }
+    Tuple *branch = Tuple::FindPrevInstr(block->last);
+    if (IsConditional(branch) && branch->opcode == OP_JUMP_IF && !(branch->flags & TUPLE_FLAG_8))
+        branch = Tuple::FindNextInstr(branch);
+    if (IsConditional(branch) && branch->opcode != OP_JUMP_IF)
+        branch->probe->flags |= 0x40;
+    call->probe = 0;
+}

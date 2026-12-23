@@ -18,7 +18,15 @@ struct EHMarker {
 };
 enum { EH_TRY, EH_FILTER, EH_CATCH = 3, EH_FAULT, EH_HANDLER, EH_FINALLY, EH_END, EH_TRY_END };
 
-// @ 0x101ee530 open 95% other: only the flag byte differs: the original loads it, inverts it and then widens it (mov al / not al / movsx), here it is widened first
+// The flag byte with its bits inverted; the assertion after the read keeps the value a byte.
+static __forceinline char Inverted(EHClause *clause)
+{
+    char flags = ~(char)clause->flags;
+    __assume(clause != 0);
+    return flags;
+}
+
+// @ 0x101ee530 forced reg t989 edx; reg _i$1 ebx; prio _count$1 last; swap 136
 void IMetaBuildEHMarkers(unsigned short clauseCount, void *clauseList, unsigned *markerCount, void **out, int)
 {
     int count = clauseCount;
@@ -49,7 +57,7 @@ void IMetaBuildEHMarkers(unsigned short clauseCount, void *clauseList, unsigned 
             marker[0].tryLength = clause->tryLength;
             marker[0].kind = EH_TRY;
             marker[1].offset = clause->handlerOffset;
-            marker[1].kind = ((char)clause->flags & (char)2) == 0 ? EH_FINALLY : EH_FAULT;
+            marker[1].kind = Inverted(clause) & 2 | EH_FAULT;                  // without bit 2: EH_FINALLY
             marker[2].offset = clause->handlerOffset + clause->handlerLength;
             marker[2].kind = EH_END;
             marker += 3;
@@ -60,10 +68,11 @@ void IMetaBuildEHMarkers(unsigned short clauseCount, void *clauseList, unsigned 
                 marker->offset = clause->tryOffset;
                 marker->tryLength = clause->tryLength;
                 marker->kind = EH_TRY;
-                ++*markerCount;
                 marker++;
-                if (clause->tryOffset + clause->tryLength != clause->handlerOffset) {
-                    marker->offset = clause->tryOffset + clause->tryLength;
+                unsigned end = clause->tryOffset + clause->tryLength;
+                ++*markerCount;
+                if (end != clause->handlerOffset) {
+                    marker->offset = end;
                     marker->kind = EH_TRY_END;
                     marker++;
                     ++*markerCount;

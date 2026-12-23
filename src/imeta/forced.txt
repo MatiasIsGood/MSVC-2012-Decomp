@@ -5,6 +5,7 @@ imeta/pretty_name.cpp  ?IMetaMakePrettyName@@YIPADPBG0@Z  100c6390  0,2,4/1,3
 imeta/members.cpp  ?IMetaGetMSCorLibScope@@YIIPAUtagCILMETASCOPE@@@Z  100c6490  0,2/1
 imeta/token_kinds.cpp  ?IMetaIsMethodToken@@YIHPAUtagCILMETASCOPE@@K@Z  100ee010  0,1,2,4,6,8,9,3,7/5
 imeta/type_signature.cpp  ?IMetaGetTypeSig@@YIKPBEKPAPAUtagCORSIG@@H@Z  100ee080  0,2,3,5/1,4; prio total first; reg total ebx; reg t190 edx; reg t191 ecx; reg t192 ecx; reg pinSize ecx; speed off
+imeta/modifier_scan.cpp  ?IMetaFindPinnedInSigModifier@@YIHPBEKPAPBEPAK@Z  100ee120  0,1,7,11,12,19,6,13,18,8,17/9,15,14,16,2,3,4,10,5; speed off; counts entry=1000 bi@5.0=0:0:0 fill
 imeta/global_field.cpp  ?IMetaMakeGlobal@@YIKPAUtagCILMETASCOPE@@PBDPAEHH@Z  100ee810  0,1,2,5,6,7,9,8/3,4
 imeta/peek.cpp  ?IMetaPeekElementType@@YI?AW4CorElementType@@PBEKPAK@Z  100eeba0  0,2/1; reg total edi
 imeta/modifier_scan.cpp  ?IMetaSkipSigModifier@@YIKPBEK@Z  100eecb0  0,5,6,7,11,8,10/1,4,2,9,3
@@ -50,6 +51,7 @@ imeta/members.cpp  ?IMetaTokenIsDefOfMethodSpec@@YIHPAUtagCILMETASCOPE@@KK@Z  10
 imeta/uniq_struct.cpp  ?IMetaAddCustomAttribute@@YIKPAUtagCILMETASCOPE@@IPAIPADPBGH@Z  101ee320  frame align pad
 imeta/imeta.cpp  ?IMetaAddNewMemberDef@@YIKPAUtagCILMETASCOPE@@PADKEPAUtagCORSIG@@2KEI@Z  101ee400  conv ?IMetaGetNewCorsigBuilder@@YIPAUtagCORSIGBUILDER@@KH@Z dead=0,1; conv ?IMetaDefineMemberDef@@YIKPAUtagCILMETASCOPE@@PADKPBEKI@Z dead=2
 imeta/new_member_ref.cpp  ?IMetaAddNewMemberRef@@YIKPAUtagCILMETASCOPE@@PADKKPAUtagCORSIG@@2PAPAU2@PAIEEI@Z  101ee460  conv ?IMetaGetTypeRefToken@@YIIPAUtagCILMETASCOPE@@PAIPBGH@Z dead=3; conv ?IMetaGetNewCorsigBuilder@@YIPAUtagCORSIGBUILDER@@KH@Z dead=0,1; shrinkwrap off
+imeta/eh_markers.cpp  ?IMetaBuildEHMarkers@@YIXGPAXPAIPAPAXH@Z  101ee530  reg t989 edx; reg _i$1 ebx; prio _count$1 last; swap 136
 imeta/member_queries.cpp  ?IMetaCanInlineSecurity@@YIHPAUtagCILMETASCOPE@@I0I@Z  101ee6e0  0,6,1,2,3,4,5,7
 imeta/imeta.cpp  ?IMetaCopyCorSigToScope@@YIPAUtagCORSIG@@PAUtagCILMETASCOPE@@0PAU1@H@Z  101ee810  frame align pad
 imeta/imetacopyelementtype.cpp  ?IMetaCopyElementType@@YIKPAUtagCILMETASCOPE@@0PBE1KPAKPAW4CorElementType@@@Z  101ee860  frame align pad; prio _signature$1 first

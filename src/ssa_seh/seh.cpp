@@ -100,13 +100,14 @@ void __fastcall SsaAccumulate(Tuple *t, tagTUPLELIST **list, int *count)
         node->next = old;
 }
 
-// @ 0x101e4ee0 open 98% regalloc: the first zero goes through eax into ebx and [ebp-0xc], and the last test has jne/jmp for je
+// @ 0x101e4ee0 forced 0,1,2,3,4,5,6,20,21,12,7,8,9,10,11~,13,14,15,16,17,18,19; copyprop L6#1 off
 int __fastcall SsaDefReachesAsynchronously(Tuple *def, Tuple *unused, Tuple *use)
 {
+    int result = 0;
+    tagREGION *seenFinally = 0;
     tagREGION *except = 0;
-    tagREGION *seenFinally = except;
-    tagREGION *finally = seenFinally;
     tagREGION *defRegion = (tagREGION *)def->prev->block;
+    tagREGION *finally = seenFinally;
     tagREGION *useRegion = (tagREGION *)use->block;
     tagREGION *r = SsaFindContainingSehTry(def->prev);
     do {
@@ -120,7 +121,7 @@ int __fastcall SsaDefReachesAsynchronously(Tuple *def, Tuple *unused, Tuple *use
             } else {
                 if (SsaDefIsTryWithExcept(r, &except)) {
                     if (!RgnIs1DominatedBy2(useRegion, r) || SsaReachesThroughHandler(defRegion, useRegion, except))
-                        return 1;
+                        result = 1;
                 } else {
                     if (!RgnIs1DominatedBy2(useRegion, r))
                         return 1;
@@ -129,7 +130,7 @@ int __fastcall SsaDefReachesAsynchronously(Tuple *def, Tuple *unused, Tuple *use
                             return 1;
                     }
                 }
-                return 0;
+                return result;
             }
         }
         r = r->parent;

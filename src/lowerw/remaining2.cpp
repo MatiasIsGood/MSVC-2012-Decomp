@@ -367,7 +367,7 @@ static __forceinline void updateUses(tagBLOCK *b, tagBV *live, tagBV *tracked)
     }
 }
 
-// @ 0x101f2390 open 98% frame: 0x20 local bytes instead of 0x24 and different offset reuse in the overlapping symbol checks
+// @ 0x101f2390 forced frame align pad; cse L5#12 off; cse L5#33 off; cse L25#9 off
 void __fastcall WvmCanonLiveness(tagFUNC *func, tagBV *tracked)
 {
     tagBV *live = newLiveSet();

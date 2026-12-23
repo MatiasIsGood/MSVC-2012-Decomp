@@ -10,3 +10,14 @@
 101f7e60  open  95% regalloc: the original loads the local's type again at the loop bottom, this build spills it
 101f8f30  open  94% regalloc: the original keeps 0 in edi over the second loop, here the constant is used in place
 101f90c0  open  99% regalloc: position is in ebx and block in memory in the original, the other way round here
+101f7c10  open  -
+101f7e60  open  100% regalloc: sig is loaded into ecx on its way to its slot in the original, into eax here; no reg or prio line tried changes only that
+101f7f50  open  -
+101f8640  open  -
+101f88c0  open  97% regalloc: the original keeps the tuple in edx over WvmUndoGetUndoInfo, which the link knows to leave edx alone
+101f89b0  open  -
+101f8ca0  open  -
+101f8f30  open  -
+101f90c0  open  -
+101f9470  open  68%
+101f9640  open  97% regalloc: 0x114 is in edi in the original, in ebx here

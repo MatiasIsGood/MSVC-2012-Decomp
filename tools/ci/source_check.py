@@ -11,6 +11,7 @@ together by a macro, or hidden in a header, is found as well.
   source_check.py --only-comments REF FILE...     exit 0 when the files differ from REF in comments and spacing alone
 """
 import os, re, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
 import build, markers
@@ -78,13 +79,14 @@ def only_comments(ref, paths):
 def main():
     if sys.argv[1:2] == ["--only-comments"]:
         return 0 if only_comments(sys.argv[2], sys.argv[3:]) else 1
-    bad = []
-    for p in sys.argv[1:]:
-        if os.path.exists(os.path.join(ROOT, p)):
-            try:
-                bad += check(p)
-            except build.BuildError as e:
-                bad.append("%s does not compile:\n%s" % (p, e))
+
+    def one(p):
+        try:
+            return check(p)
+        except build.BuildError as e:
+            return ["%s does not compile:\n%s" % (p, e)]
+    with ThreadPoolExecutor(4) as ex:
+        bad = [b for bs in ex.map(one, [p for p in sys.argv[1:] if os.path.exists(os.path.join(ROOT, p))]) for b in bs]
     print("\n".join(sorted(set(bad))) or "sources are fine")
     return 1 if bad else 0
 

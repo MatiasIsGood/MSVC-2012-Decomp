@@ -12,3 +12,5 @@
 10211480  open  frame: /O1 rounds the FBVNEXTPOS local to a 0x10 or 0x18 frame, never 0x14; register order differs
 10211a30  open  82% frame: the original has the double-aligned frame (and esp,-8), which /Oy- never gives; the two SplitCountsBlock calls are cross-jumped here and not there, and node and ds are mirrored.
 10211c00  open  93% regalloc: b stays in esi and the tuple in edi where the original has b in edi, the tuple in ebx and the worklist in esi; frame 0x20 against 0x24
+1020f7c0  open  95% frame: with registers forced only an unused slot between the locals and the 8-byte values is left
+10211050  open  86% regalloc: /O1 spills bv to a stack frame and keeps the block in ebx, the original uses edi and no frame
