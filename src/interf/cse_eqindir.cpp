@@ -49,7 +49,7 @@ static __forceinline int IsSymOrReg(Tuple *t)
     return mask;
 }
 
-// @ 0x100a4850 open
+// @ 0x100a4850 forced 0,1,2,3,4,5,6,27,28,29,31,30,7,8,9,10,11,26,12,13,14,15,18,19,20,21,22,16,17,23,24,25; order 17 1 < 2
 void ItfCSERememberEqIndir(Tuple *first, Tuple *last)
 {
     for (Tuple *t = first;; t = t->next) {
