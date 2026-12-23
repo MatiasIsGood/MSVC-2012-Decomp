@@ -61,9 +61,9 @@ struct ThreadBlock {
     unsigned char field_0[8];
     ThreadState state;
 };
-extern __declspec(thread) ThreadBlock tls_0;
+__declspec(thread) ThreadBlock tls_block;
 
-// @ 0x1018acd0 open
+// @ 0x1018acd0 open 90% regalloc: a guessed profile (counts, with the main loop left unrotated by bi@9.0=0:0:0), speed off, scopes in ecx and depth in eax give the original's head and tail of the loop; what is left is that the original loads last again only after the dst loop and after the call, ours at every step, and the block order
 void ProcessEhAliasing(Tuple *first, Tuple *last, int, int reads, int keepBase, int scoped)
 {
     tagUSERSCOPELIST *scopes = 0;
@@ -109,7 +109,7 @@ void ProcessEhAliasing(Tuple *first, Tuple *last, int, int reads, int keepBase, 
                     SymSetAddrTaken(sym);
                 sym->flags |= 2;
                 if (!keepBase) {
-                    ThreadState *state = &tls_0.state;
+                    ThreadState *state = &tls_block.state;
                     __assume(state != 0);
                     SbvSetBit(state->field_ec10, sym->base->index);
                 }

@@ -120,7 +120,7 @@ static __forceinline void Or(tagBV *dst, tagBV *src)
     }
 }
 
-// @ 0x101399e0 open
+// @ 0x101399e0 open 83% layout: the original keeps the test of -1 after the inlined bit scan, reached from its failing path by or esi, -1, where ours jumps past it; esi and edi are saved at the start (shrinkwrap off); the refill of the node pool, the or and the copy of the tail are far blocks
 void HshInjectMassiveData(tagPASBVPAIR *pair)
 {
     for (; pair; pair = pair->next) {

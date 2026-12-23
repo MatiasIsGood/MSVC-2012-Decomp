@@ -58,7 +58,7 @@ static __forceinline tagPAS *Add(tagPAS *list, tagSYM *sym, int pool)
     return node;
 }
 
-// @ 0x10052240 open
+// @ 0x10052240 open 82% other: every address of the table is [table + index] in the original and [index + table] here (here a function with one table access has it the right way round, one with several has not); pass in ecx gives the original's first 17 instructions, cse off on the sources loads its second read of the table; then the block order
 void ComputeDefAliasesClosure(unsigned first, unsigned end)
 {
     int pass = 0;
@@ -95,7 +95,8 @@ void ComputeDefAliasesClosure(unsigned first, unsigned end)
         pass++;
     } while (changed);
     for (unsigned i = first; i < end; i++)
-        for (tagPAS *p = tls_ec28[i].taken; p; p = p->next)
-            if (p->sym->flags & 2)
-                p->sym->flags |= 4;
+        if (tls_ec28[i].taken)
+            for (tagPAS *p = tls_ec28[i].taken; p; p = p->next)
+                if (p->sym->flags & 2)
+                    p->sym->flags |= 4;
 }
