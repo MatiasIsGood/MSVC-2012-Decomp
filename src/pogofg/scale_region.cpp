@@ -43,7 +43,7 @@ static __forceinline __int64 ScaleTo(__int64 *count, __int64 to, __int64 from)
 }
 
 // Scales the counts of the blocks between `before` and `after`.
-// @ 0x1020e5d0 open 97% schedule: the original has one more slot in its frame, and schedules the loop over the cases of a switch differently
+// @ 0x1020e5d0 open 97% frame: with order 17 10 < 11 only an unused slot is left, above the 8-byte value, which stands at a multiple of 8 from ebp
 void PogoFgScaleRegion(tagFUNC *func, tagBLOCK *before, tagBLOCK *after)
 {
     __int64 to = before->count - PogoNonReturnCount(before->first, before->last);

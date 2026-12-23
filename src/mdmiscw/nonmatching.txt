@@ -8,7 +8,7 @@
 101f75d0  open  -
 101f7b20  open  88% regalloc: with conv dead=1 of CiGetFormalDescrSym the original still keeps sym in a spill slot and reads nativeEntry twice
 101f7c10  open  -
-101f7e60  open  95% regalloc: the original loads the local's type again at the loop bottom, this build spills it
+101f7e60  open  100% regalloc: sig is loaded into ecx on its way to its slot in the original, into eax here; no reg or prio line tried changes only that
 101f7f50  open  -
 101f8640  open  -
 101f88c0  open  97% regalloc: the original keeps the tuple in edx over WvmUndoGetUndoInfo, which the link knows to leave edx alone

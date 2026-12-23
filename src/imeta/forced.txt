@@ -49,6 +49,7 @@ imeta/members.cpp  ?IMetaTokenIsDefOfMethodSpec@@YIHPAUtagCILMETASCOPE@@KK@Z  10
 imeta/uniq_struct.cpp  ?IMetaAddCustomAttribute@@YIKPAUtagCILMETASCOPE@@IPAIPADPBGH@Z  101ee320  frame align pad
 imeta/imeta.cpp  ?IMetaAddNewMemberDef@@YIKPAUtagCILMETASCOPE@@PADKEPAUtagCORSIG@@2KEI@Z  101ee400  conv ?IMetaGetNewCorsigBuilder@@YIPAUtagCORSIGBUILDER@@KH@Z dead=0,1; conv ?IMetaDefineMemberDef@@YIKPAUtagCILMETASCOPE@@PADKPBEKI@Z dead=2
 imeta/new_member_ref.cpp  ?IMetaAddNewMemberRef@@YIKPAUtagCILMETASCOPE@@PADKKPAUtagCORSIG@@2PAPAU2@PAIEEI@Z  101ee460  conv ?IMetaGetTypeRefToken@@YIIPAUtagCILMETASCOPE@@PAIPBGH@Z dead=3; conv ?IMetaGetNewCorsigBuilder@@YIPAUtagCORSIGBUILDER@@KH@Z dead=0,1; shrinkwrap off
+imeta/eh_markers.cpp  ?IMetaBuildEHMarkers@@YIXGPAXPAIPAPAXH@Z  101ee530  reg t989 edx; reg _i$1 ebx; prio _count$1 last; swap 136
 imeta/member_queries.cpp  ?IMetaCanInlineSecurity@@YIHPAUtagCILMETASCOPE@@I0I@Z  101ee6e0  0,6,1,2,3,4,5,7
 imeta/imeta.cpp  ?IMetaCopyCorSigToScope@@YIPAUtagCORSIG@@PAUtagCILMETASCOPE@@0PAU1@H@Z  101ee810  frame align pad
 imeta/copy_signatures.cpp  ?IMetaCopySig@@YIKPAUtagCILMETASCOPE@@0PBEPAPBEKPAK@Z  101eeae0  frame align pad

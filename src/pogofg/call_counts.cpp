@@ -154,16 +154,18 @@ static __forceinline int IsNoReturnCall(Tuple *t)
 {
     if (Read_kind(t) == KIND_CALL) {
         Tuple *callee = t->label;
-        if (Read_kind(callee) == 4 && SymbolOf(callee) &&
-            ((SymbolOf(callee)->flags & 0x80) || (ClassOf(SymbolOf(callee)) == 4 && MayNotReturn(SymbolOf(callee)) &&
-                                                  NeverReturns(SymbolOf(callee)->node))))
-            return 1;
+        if (Read_kind(callee) == 4 && SymbolOf(callee)) {
+            tagSYMBOL *symbol = SymbolOf(callee);
+            if ((symbol->flags & 0x80) || (ClassOf(symbol) == 4 && MayNotReturn(SymbolOf(callee)) &&
+                                           NeverReturns(SymbolOf(callee)->node)))
+                return 1;
+        }
     }
     return 0;
 }
 
 // Reads what the profile counted at `t`, a call or an intrinsic, and gives it to the block.
-// @ 0x1020bd20 open 94% regalloc: with probe in edi the original compares the high halves of the two counts first and keeps the constants of the intrinsics in edi
+// @ 0x1020bd20 open 94% regalloc: reg _probe$1 edi, reg _number$1 esi, prio _t$1 50 and prio _returned$1 last leave the constants of the intrinsics (edi in the original) and a slot they share with entered
 void PogoFgGatherCallIntrinCounts(tagBLOCK *block, Tuple *t, tagPROBEINFO *probe)
 {
     int number = block->number;
