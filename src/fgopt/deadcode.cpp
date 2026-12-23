@@ -45,11 +45,20 @@ struct Options {
     unsigned flags;
 };
 
-extern __declspec(thread) Options *tls_850;
-extern __declspec(thread) int tls_dcf4;
-extern __declspec(thread) int tls_1073c;
-extern __declspec(thread) int tls_107fc;
-extern __declspec(thread) int tls_123f4;
+// The thread's block, at the offsets of its fields.
+struct ThreadBlock {
+    char field_0[0x850];
+    Options *options;                                   // 0x850
+    char field_854[0xdcf4 - 0x854];
+    int field_dcf4;
+    char field_dcf8[0x1073c - 0xdcf8];
+    int field_1073c;
+    char field_10740[0x107fc - 0x10740];
+    int segments;                                       // 0x107fc
+    char field_10800[0x123f4 - 0x10800];
+    int field_123f4;
+};
+__declspec(thread) ThreadBlock tls_0;
 int FgPretendToRemoveExitGoto(Tuple *);
 unsigned char FgRemoveLabelIfUnused(Tuple *);
 
@@ -81,7 +90,7 @@ __declspec(noinline) Tuple *Tuple::FindNextInstrSegment(Tuple *t)
 unsigned FgRemoveDeadCodeAfterBranchOrReturn(tagFUNC *f, Tuple *t)
 {
     unsigned removed = 0;
-    if (!tls_123f4 && !tls_dcf4)
+    if (!tls_0.field_123f4 && !tls_0.field_dcf4)
         return 0;
 
     Tuple *segment = 0;
@@ -107,7 +116,7 @@ unsigned FgRemoveDeadCodeAfterBranchOrReturn(tagFUNC *f, Tuple *t)
                 int op = n->opcode;
                 if (op == 0x56d || op == 0x57d)
                     break;
-                if (tls_123f4 && (tls_850->flags & 4) && (op == 0x56e || op == 0x57f))
+                if (tls_0.field_123f4 && (tls_0.options->flags & 4) && (op == 0x56e || op == 0x57f))
                     break;
                 Tuple::Remove(n, 0);
                 ++removed;
@@ -115,7 +124,7 @@ unsigned FgRemoveDeadCodeAfterBranchOrReturn(tagFUNC *f, Tuple *t)
         } else {
             switch (kind) {
             case 0x16:
-                if ((tls_1073c == 2 && t->kind == 0xf && n->opcode != 0x59f) || n->opcode == 0x59e) {
+                if ((tls_0.field_1073c == 2 && t->kind == 0xf && n->opcode != 0x59f) || n->opcode == 0x59e) {
                     Tuple::Remove(n, 0);
                     ++removed;
                 } else if (n->opcode == 0x59f) {
@@ -132,7 +141,7 @@ unsigned FgRemoveDeadCodeAfterBranchOrReturn(tagFUNC *f, Tuple *t)
     }
     if (segment && !Tuple::FindNextInstrSegment(segment)) {
         Tuple::Remove(segment, 0);
-        --tls_107fc;
+        --tls_0.segments;
         ++removed;
     }
     return removed;
@@ -143,7 +152,7 @@ static __forceinline bool ExtendedBranch(unsigned op)
     return op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af;
 }
 
-// @ 0x10048c20 open 93% layout: the kind switch and the cold segment cleanup are placed differently
+// @ 0x10048c20 forced 0,1,2,3,4,5,6,7,28,29,30,14,15,16,17,23,25,26,27,8,9,10,11,24/12,13,18,19,20,21,22; frame align pad
 void FgRemoveAllDeadCodeAfterBranchOrReturn(tagFUNC *f)
 {
     int changed;
@@ -155,6 +164,8 @@ void FgRemoveAllDeadCodeAfterBranchOrReturn(tagFUNC *f)
             Tuple *next = t->next;
             switch (t->kind) {
             case 0xe:
+                next = t->next;                         // nothing to remove behind this kind
+                break;
             case 0x11:
                 if (t->kind != 0x11 || t->field_3c || t->opcode == 0x54d)
                     break;
@@ -177,7 +188,7 @@ void FgRemoveAllDeadCodeAfterBranchOrReturn(tagFUNC *f)
                 break;
             case 0x16:
                 if (t->opcode == 0x59f && !Tuple::FindNextInstrSegment(t)) {
-                    --tls_107fc;
+                    --tls_0.segments;
                     Tuple::Remove(t, 0);
                 }
                 break;

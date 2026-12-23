@@ -9,11 +9,7 @@ struct InitMod {
     unsigned char flags_398;
 };
 
-struct InitTlsState {
-    char pad[0x854];
-    void *field_854;
-};
-extern "C" __declspec(thread) InitTlsState tls_0;
+extern __declspec(thread) void *tls_854;
 
 void __fastcall WvmSetReferenceOpcodes();
 void __fastcall WvmCreateIndirCallSymbol();
@@ -21,36 +17,39 @@ unsigned long __fastcall newkey();
 tagSYMBOL *__fastcall newseg(const char *, char *, unsigned long, int, int);
 tagSYMBOL *__fastcall seginit(tagSYMBOL *);
 
-extern "C" InitMod *ModListHead;
-extern "C" int FWvmAmbientManaged;
-extern "C" unsigned long WvmFuncPtrRelocsKey;
-extern "C" int FWvmMbRequiresIndir;
+struct tagMOD;
+class ValidateNoWorkerWrite;
+template <class T, class V> class AccessControlled {
+public:
+    T value;
+};
+extern AccessControlled<tagMOD *, ValidateNoWorkerWrite> ModListHead;
+extern AccessControlled<int, ValidateNoWorkerWrite> FWvmAmbientManaged;
+extern AccessControlled<unsigned long, ValidateNoWorkerWrite> WvmFuncPtrRelocsKey;
+extern AccessControlled<int, ValidateNoWorkerWrite> FWvmMbRequiresIndir;
 extern "C" const char g_1001661c[];
 extern "C" char g_1001ac30[];
 
-// @ 0x10197400 open layout: the compiler moves the rare module-list blocks after the return, and the
-// direct TLS access (fs:[0x2c] then __tls_index) cannot be written with __declspec(thread).
+// @ 0x10197400 forced 0,1,2,3,4,5,7,6; shrinkwrap off
 void __fastcall WvmInit()
 {
     WvmSetReferenceOpcodes();
 
-    bool needIndirect = false;
-    InitMod *mod = ModListHead;
-    if (mod) {
-        tls_0.field_854 = mod->field_4;
+    // Up to the first module with flag 2; each one passed on the way is stored in the thread block.
+    InitMod *mod;
+    for (mod = (InitMod *)ModListHead.value; mod; mod = mod->next_0) {
+        tls_854 = mod->field_4;
         if (mod->flags_398 & 2)
-            needIndirect = true;
-        else if (mod->next_0)
-            needIndirect = true;
+            break;
     }
-    if (!needIndirect && !FWvmAmbientManaged)
+    if (!mod && !FWvmAmbientManaged.value)
         return;
 
     WvmCreateIndirCallSymbol();
     unsigned long key = newkey();
-    WvmFuncPtrRelocsKey = key;
+    WvmFuncPtrRelocsKey.value = key;
     tagSYMBOL *seg = newseg(g_1001661c, g_1001ac30, key, 0x18, 1);
     seginit(seg);
-    *(unsigned char *)((char *)seg + 0x43) = 4;
-    FWvmMbRequiresIndir = 0;
+    *(int *)((char *)seg + 0x43) = 4;
+    FWvmMbRequiresIndir.value = 0;
 }
