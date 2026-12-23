@@ -10,26 +10,29 @@ extern AccessControlled<int, ValidateNoWorkerWrite> UseNewColor;
 
 struct tagFUNC;
 
-extern __declspec(thread) unsigned char tls_state[0xdd04];
-#define DA24   (*(int *)(tls_state + 0xda24))
-#define DCF4   (*(void **)(tls_state + 0xdcf4))
-#define DD00   (*(int *)(tls_state + 0xdd00))
+struct ColorState {
+    void *snapshot;
+    int field_4[2];
+    int noSnapshot;
+};
+extern __declspec(thread) int tls_da24;
+extern __declspec(thread) ColorState tls_dcf4;
 
 void __fastcall RegSimpleAssignBody(tagFUNC *);
 void __fastcall NColor(tagFUNC *);
 
-// @ 0x10225010 open regalloc: the original keeps the TLS index in ebx and reloads the TLS base after the call
+// @ 0x10225010 forced shrinkwrap off
 void __fastcall EhgColor(tagFUNC *func)
 {
     if (!UseNewColor) {
         RegSimpleAssignBody(func);
-        return;
+    } else {
+        void *saved = tls_dcf4.snapshot;
+        tls_dcf4.noSnapshot = 1;
+        tls_dcf4.snapshot = 0;
+        NColor(func);
+        tls_dcf4.noSnapshot = (saved == 0);
+        tls_dcf4.snapshot = saved;
     }
-    void *saved = DCF4;
-    DD00 = 1;
-    DCF4 = 0;
-    NColor(func);
-    DD00 = (saved == 0);
-    DCF4 = saved;
-    DA24 = 1;
+    tls_da24 = 1;
 }
