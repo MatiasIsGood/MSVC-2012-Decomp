@@ -117,14 +117,13 @@ void PogoPrepUpdateDynInst(tagCALLGRAPHNODE *caller, tagCALLGRAPHNODE *callee, t
     }
 }
 
-// @ 0x10218870 open 95% regalloc: with `frame align pad+callee; reg _from$1#2 edi` (see LurUnroll, 0x100866b0) only the register of one reload of from is left, esi in the original
+// @ 0x10218870 open 96% frame: byte-exact with `frame align pad+callee` (NoahBPeterson/c2scope#32)
 tagPROBEINFO *PogoPrepCopyValueInfo(tagPROBEINFO *from)
 {
     tagPROBEINFO *copy = PogoAnnotateValueOpFromPool(0, 0, 1, 0x14);
-    if (from->info->count) {
+    if (from->info->count)
         AllocateValues(copy, from->info->count);
-        CopyValues(copy, from);
-    }
+    CopyValues(copy, from);
     return copy;
 }
 

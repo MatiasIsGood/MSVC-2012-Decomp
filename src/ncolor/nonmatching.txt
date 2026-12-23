@@ -14,7 +14,7 @@
 10071950  open  94% layout: the frame size matches but spill slots and branches ranking gap costs differ
 1008fed0  open  93% regalloc: with a profile 106 of 130 blocks have the original's instructions without a forced register; still left are the replacement table kept in edx, the flag kept in eax and the registers of the split definition
 100c6940  open  88% regalloc: life stays in ebx and the requested size spills, the failure path also differs
-100c6a40  open  89% regalloc: the original reads blockOf[gapStart] and the block list again at each use; ours keeps them in registers
+100c6a40  open  90% regalloc: the reload of end in the zone loop follows the first branch
 100c6e50  open  90% frame: the original spills the thread-local base and next load, and splits the no-reload transfer call into a cold block.
 100c7120  open  85% frame: the original reserves a padding slot. With frame align pad the save of last in ebx and the split of the clamp tests still differ
 100c78d0  open  93% regalloc: the original keeps pos in edi and the TLS base in ebx. With p set inside `if (extra && reg->kind == 1)` and the base coloured after the offsets (prio t282 16) only the null test of extra differs, a register for the memory operand
