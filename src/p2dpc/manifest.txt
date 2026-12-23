@@ -21,6 +21,7 @@ p2dpc/memory.cpp  ??$GenMemoryOp@$04@DPCCodeEmitter@@IAEXIABUptrInfo@@PAVTuple@@
 p2dpc/noop0.cpp  ??$GenNoOp@$03@DPCCodeEmitter@@IAEHIABUptrInfo@@PAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227d80
 p2dpc/sizecheck.cpp  ??$GenSizeCheck@$03@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  102281b0  ltcg
 p2dpc/library_map_ltcg.cpp  ??$_Buynode@U?$pair@IUptrInfo@@@std@@@?$_Tree_buy@U?$pair@$$CBIUptrInfo@@@std@@V?$UTCPoolAllocator@$0A@U?$pair@IUptrInfo@@@std@@@@@std@@QAEPAU?$_Tree_node@U?$pair@$$CBIUptrInfo@@@std@@PAX@1@$$QAU?$pair@IUptrInfo@@@1@@Z  10228330  ltcg
+p2dpc/subq_102283c0.cpp  ??$_Cmp_chrange@PBDPBDU?$_Cmp_cs@V?$regex_traits@D@std@@@std@@@std@@YIPBDPBD000U?$_Cmp_cs@V?$regex_traits@D@std@@@0@_N@Z  102283c0  ltcg
 p2dpc/library_regex.cpp  ??$_Fill_n@PAIII@std@@YIPAIPAIIABI@Z  10228690
 p2dpc/library_vector_extra.cpp  ??$_Find@PBDD@std@@YIPBDPBD0ABD@Z  102286b0
 p2dpc/assigntag.cpp  ??$_Fn@V?$UTCPoolAllocator@$0A@U?$_Tree_node@U?$pair@$$CBIUptrInfo@@@std@@PAX@std@@@@U?$pair@$$CBIUptrInfo@@@std@@U?$pair@IUptrInfo@@@3@@_Alloc_construct@std@@SIXU_Wrap_int@1@AAV?$UTCPoolAllocator@$0A@U?$_Tree_node@U?$pair@$$CBIUptrInfo@@@std@@PAX@std@@@@PAU?$pair@$$CBIUptrInfo@@@1@$$QAU?$pair@IUptrInfo@@@1@@Z  102286d0  /GS

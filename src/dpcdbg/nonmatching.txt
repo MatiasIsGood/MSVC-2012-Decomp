@@ -19,3 +19,4 @@
 102402f0  open  frame: Release calls [imp_??3@YAXPAX@Z], which cannot be declared dllimport without a C2375 redefinition.
 10240340  open  other: 64-bit seek with overflow checks
 10240b10  open  regalloc: db_typedef register allocation differs; /O2 swaps the wrong registers back.
+10240bb0  open  96% frame: 4-byte dead slot at [ebp-12]; frame:align=pad puts it at the top instead
