@@ -11,10 +11,18 @@ typedef std::vector<tagILTREE *, UTCPoolAllocator<28, tagILTREE *> > Vtn;
 typedef std::vector<char, std::allocator<char> > Vc;
 typedef std::vector<unsigned long, std::allocator<unsigned long> > Vui;
 
+namespace std {
+// The original keeps _Xlen out of line.
+template<> __declspec(noreturn, noinline) void Vc::_Xlen() const
+{
+    _Xlength_error("vector<T> too long");
+}
+}
+
 struct XlenChar : Vc { void Xlen() { _Xlen(); } };
 struct GrowUint : Vui { unsigned long GrowTo(unsigned int n) { return _Grow_to(n); } };
 
-// @ 0x101d7ae0 open 88% layout: _Xlen call block placed after the epilogue
+// @ 0x101d7ae0 forced 0,1,2,3,4; frame align pad
 template <>
 void Vtn::_Reserve(unsigned int _Count)
 {

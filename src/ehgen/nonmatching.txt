@@ -1,2 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101167f0  open  80% frame: layout 0,1,2,4,6,11,5,8,9,10,7/3 with frame align on and dead singleton this leaves only push ecx and pop ecx around add_sect_completer missing
+101167f0  open  80% frame: with layout 0,1,2,4,6,11,5,8,9,10,7/3, frame align on and the singleton's dead this only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)

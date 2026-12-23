@@ -12,4 +12,3 @@
 101f0410  open  -
 101f0ec0  open  other: a large switch over token types with COM interface calls; exact reproduction needs the original struct layouts and call order
 101f1560  open  77% inline: the original inlines the constructor of the deque and calls pop_back and _Free_proxy, here it is the other way round
-101f1f70  open  93%

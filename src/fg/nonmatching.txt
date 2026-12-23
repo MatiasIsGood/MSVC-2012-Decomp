@@ -2,7 +2,7 @@
 100470c0  open  layout: the original moves the transfer-target, new-label and jump blocks into the cold area; the build keeps them inline
 100471f0  open  82% regalloc: the profile count uses different stack slots and transfer-mask tests use different registers
 1006ebd0  open  inline: the original inlines a variable-size memcpy as rep movsd and profile-places its cold blocks; this build emits a memcpy call and keeps source order
-1006f750  open  82% frame: only push ecx and pop ecx around BvAllocPbv are missing; the callee has no stack parameter, and neither frame align pad nor on gives them
+1006f750  open  82% frame: with order:1:11<12 only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 100839d0  open  87% layout: rare lookup and linear search blocks are separated
 10085e60  open  other: the build folds the two bit-vector creation paths into one and iterates the block chain with a bottom test; the original's [ebp-0xc]/[ebp-4] worklist and the FbvAnd cold path are present
 100b2b10  open  70% layout: the original places the flag-setting and NB-ref blocks after the loop; the build emits them in path order

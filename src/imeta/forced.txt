@@ -67,3 +67,4 @@ imeta/method_info.cpp  ?IMetaGetMethodInfo@@YIPADPAUtagCILMETASCOPE@@KPAI1PAPAUt
 imeta/member_queries.cpp  ?IMetaGetMethodType@@YIDPAUtagCILMETASCOPE@@K@Z  101f0a20  0,1,2,3,4,5,6,7,8,20,9,10,11,12,13,14,15,16,17,18,19
 imeta/names.cpp  ?IMetaGetName@@YIPADPAUtagCILMETASCOPE@@KPAPAD@Z  101f0b60  0,1,2,3,4,5,6,33,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32; frame align on
 imeta/imeta.cpp  ?IMetaIsByRefOrPinned@@YIHPAUtagCORSIG@@@Z  101f16c0  swap 4
+imeta/subq_101f1f70.cpp  ?_Tidy@?$deque@IV?$allocator@I@std@@@std@@IAEXXZ  101f1f70  0,1,6,2,4,5,10,3,7,8,9; counts entry=1000 bi@5.0=0:0:0 fill; speed off

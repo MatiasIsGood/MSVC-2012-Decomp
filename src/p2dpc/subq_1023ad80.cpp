@@ -1,6 +1,6 @@
 // build: ltcg /Zc:wchar_t-
 // Library string members from p2dpc.obj.
-// @ 0x1023ad80 open 98% other: erase's dead _Off argument is materialized as push 0 instead of a dead register, and the folded _Xran call is placed in a cold block with an inverted branch
+// @ 0x1023ad80 forced 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16; conv ?erase@?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAEAAV12@II@Z dead=1
 #include <string>
 #include "pool.h"
 

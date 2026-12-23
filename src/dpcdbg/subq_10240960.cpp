@@ -1,4 +1,4 @@
-// @ 0x10240960 open 98% layout: the _Xlen call sits inline in the original, at the end in ours
+// @ 0x10240960 forced 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
 // build: ltcg
 // std::basic_string<char, std::char_traits<char>, std::allocator<char> >::append(const char *, unsigned)
 // from dpcdbg.obj: the whole-program clone where _Ptr is the constant g_1001b198.

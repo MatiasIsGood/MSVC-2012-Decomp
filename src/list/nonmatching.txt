@@ -12,5 +12,4 @@
 101d0130  open  -
 101d0400  open  -
 101d0610  open  -
-101d0fb0  open  97% layout: _Xlen call block sunk to the end, the original keeps it inline
 101d1030  open  92% regalloc: _Xlen call sunk to a cold block and _Mysize not spilled before _Grow

@@ -290,7 +290,7 @@ static __forceinline int Log2(unsigned size)
     return log2;
 }
 
-// @ 0x101d7c20 open 93% frame: the original pads each nested call (push ecx, OmpLibHelper, MakeUserAddr, pop ecx) to keep the stack 8-aligned, which only the whole-program link decides; and it leaves out the unread second argument of Remove
+// @ 0x101d7c20 open 93% frame: with Remove's dead argument 1 only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 Tuple *OmpDoAtomic(Tuple *t)
 {
     Tuple *next = t->next;
@@ -313,7 +313,7 @@ Tuple *OmpDoAtomic(Tuple *t)
     return next;
 }
 
-// @ 0x101d8b30 open 96% frame: the original pads each nested call (push ecx, OmpLibHelper, MakeUserAddr, pop ecx) to keep the stack 8-aligned, which only the whole-program link decides
+// @ 0x101d8b30 open 96% frame: only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 Tuple *OmpDoReduction(Tuple *t)
 {
     OMPHELPER_ENUM helper;
@@ -347,7 +347,7 @@ tagSYMBOL *OmpGetCallSymbolInfo(OMPHELPER_ENUM helper)
     return sym;
 }
 
-// @ 0x101d9890 open 86% frame: the original pads each nested call (push ecx, OmpLibHelper, MakeUserAddr, pop ecx) to keep the stack 8-aligned, which only the whole-program link decides; and it leaves out the unread first argument of MakeIntrinsic
+// @ 0x101d9890 open 86% frame: with MakeIntrinsic's dead argument 0 only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 Tuple *OmpMakeHelperCall(OMPHELPER_ENUM helper, void (__fastcall *insert)(Tuple *, Tuple *), Tuple *where)
 {
     Tuple *call = Tuple::MakeCall(0x545, g_103e81e0, 0, Tuple::MakeUserAddr(OmpLibHelper(helper, 0)), 0, insert, where);

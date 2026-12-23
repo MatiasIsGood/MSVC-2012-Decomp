@@ -21,7 +21,10 @@ p2dpc/sizecheck.cpp  ??$GenSizeCheck@$0A@@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_
 p2dpc/subq_10228480.cpp  ??$_Compare@PBDPBDV?$regex_traits@D@std@@@std@@YIPBDPBD000ABV?$regex_traits@D@0@W4syntax_option_type@regex_constants@0@_N@Z  10228480  frame align pad
 p2dpc/subq_10228650.cpp  ??$_Fill@V?$_Vb_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@_N@std@@YIXV?$_Vb_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@0@0AB_N@Z  10228650  0,2,1,3; inline ??9?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QBE_NABV01@@Z no; inline ?_Inc@?$_Vb_const_iterator@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QAEXXZ no
 p2dpc/subq_10228e30.cpp  ??$_Regex_search@PBDV?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@DV?$regex_traits@D@std@@PBD@std@@YI_NPBD0PAV?$match_results@PBDV?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@@0@ABV?$basic_regex@DV?$regex_traits@D@std@@@0@W4match_flag_type@regex_constants@0@0@Z  10228e30  frame align pad
+p2dpc/subq_102290c0.cpp  ??$_Uninit_copy@V?$_String_iterator@V?$_String_val@U?$_Simple_types@D@std@@@std@@@std@@PADV?$allocator@D@2@@std@@YIPADV?$_String_iterator@V?$_String_val@U?$_Simple_types@D@std@@@std@@@0@0PADAAU?$_Wrap_alloc@V?$allocator@D@std@@@0@U_Nonscalar_ptr_iterator_tag@0@@Z  102290c0  counts entry=1000 bi@9.0=0:0:0 fill; speed off
+p2dpc/subq_10229130.cpp  ??$_Uninit_copy@V?$_Vector_const_iterator@V?$_Vector_val@U?$_Simple_types@U_Grp_t@?$_Tgt_state_t@PBD@std@@@std@@@std@@@std@@PAU_Grp_t@?$_Tgt_state_t@PBD@2@V?$allocator@U_Grp_t@?$_Tgt_state_t@PBD@std@@@2@@std@@YIPAU_Grp_t@?$_Tgt_state_t@PBD@0@V?$_Vector_const_iterator@V?$_Vector_val@U?$_Simple_types@U_Grp_t@?$_Tgt_state_t@PBD@std@@@std@@@std@@@0@0PAU120@AAU?$_Wrap_alloc@V?$allocator@U_Grp_t@?$_Tgt_state_t@PBD@std@@@std@@@0@U_Nonscalar_ptr_iterator_tag@0@@Z  10229130  0,1,3,2; counts entry=1000 bi@5.0=0:0:0 fill; speed off
 p2dpc/subq_102292e0.cpp  ??$insert@U?$pair@IUptrInfo@@@std@@@?$_Tree@V?$_Tmap_traits@IUptrInfo@@U?$less@I@std@@V?$UTCPoolAllocator@$0A@U?$pair@IUptrInfo@@@std@@@@$0A@@std@@@std@@QAE?AU?$pair@V?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIUptrInfo@@@std@@@std@@@std@@@std@@_N@1@$$QAU?$pair@IUptrInfo@@@1@@Z  102292e0  frame align pad
+p2dpc/subq_10229320.cpp  ??$insert@U?$pair@PAEPAUtagSYM@@@std@@@?$_Tree@V?$_Tmap_traits@PBEPAUtagSYM@@VCompareUTFStrings@@V?$UTCPoolAllocator@$0A@U?$pair@PBEPAUtagSYM@@@std@@@@$0A@@std@@@std@@QAE?AU?$pair@V?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QBEPAUtagSYM@@@std@@@std@@@std@@@std@@_N@1@$$QAU?$pair@PAEPAUtagSYM@@@1@@Z  10229320  frame align pad
 p2dpc/subq_10229360.cpp  ??$insert@U?$pair@II@std@@@?$_Tree@V?$_Tmap_traits@IIU?$less@I@std@@V?$UTCPoolAllocator@$0A@U?$pair@II@std@@@@$0A@@std@@@std@@QAE?AU?$pair@V?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBII@std@@@std@@@std@@@std@@_N@1@$$QAU?$pair@II@1@@Z  10229360  frame align pad
 p2dpc/subq_102295f0.cpp  ??$use_facet@V?$collate@D@std@@@std@@YAABV?$collate@D@0@ABVlocale@0@@Z  102295f0  frame align pad
 p2dpc/library_map.cpp  ??0?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@$$CBIUptrInfo@@@std@@V?$UTCPoolAllocator@$0A@U?$pair@IUptrInfo@@@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$0A@U?$pair@IUptrInfo@@@std@@@@@Z  10229930  frame align pad
@@ -37,6 +40,7 @@ p2dpc/library_map.cpp  ??0?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@$$CBII@s
 p2dpc/subq_10229a30.cpp  ??0?$basic_string@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@QAE@PBDI@Z  10229a30  frame align pad
 p2dpc/subq_10229b50.cpp  ??0?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAE@PBGI@Z  10229b50  frame align pad
 p2dpc/textbufctor.cpp  ??0TextBuffer@DPCCodeEmitter@@QAE@XZ  1022a080  frame align pad; conv ??0?$basic_stringstream@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@QAE@H@Z dead=1,2
+p2dpc/subq_1022a640.cpp  ??4?$vector@IV?$allocator@_N@std@@@std@@QAEAAV01@ABV01@@Z  1022a640  ftail L10 off; recalc t279 on
 p2dpc/compiler_handles.cpp  ??B?$SingletonPtr@PAUD3DCompilerHandle@@$E?global_symtab_lock@@3PAVrwlock@@AUInitD3DCompilerHandle@@@@QAEPAUD3DCompilerHandle@@XZ  1022a890  frame align on; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 p2dpc/compiler_handles.cpp  ??B?$SingletonPtr@PAUDpcmiHandle@@$E?global_symtab_lock@@3PAVrwlock@@AUInitDpcmiHandle@@@@QAEPAUDpcmiHandle@@XZ  1022a8e0  conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 p2dpc/literal.cpp  ?AppendStringLiteral@TextBuffer@DPCCodeEmitter@@QAEXPBD@Z  1022c040  frame align pad
@@ -101,6 +105,7 @@ p2dpc/dword.cpp  ?UseDwordType@DPCCodeEmitter@@KIHVTupleType@@@Z  10237930  reg 
 p2dpc/analyze.cpp  ?WalkMBAssignSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@0@Z  10237990  0,3,1,2,4,5; frame align on
 p2dpc/passes.cpp  ?WalkSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@PAVTuple@@HH@Z  102379c0  0,1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,14; frame align pad; reg t301 ecx; reg t297 eax; conv ?WalkMBAssignSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@0@Z dead=0
 p2dpc/walksrcs.cpp  ?WalkSrcs@PointsToAnalysis@@AAEXPAUtagSYM@@PAVTuple@@HH@Z  10237ac0  frame align on; reg _sym$1 edi; prio _target$1 first; prio _p$1 first; prio _sym$1 first; reg _op$1 esi; reg t354 eax; reg _found$1 edx; reg s21 ecx
+p2dpc/subq_102385e0.cpp  ?_Begin_assert_group@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEPAV_Node_base@2@_N@Z  102385e0  order 3 6 < 1
 p2dpc/subq_10238690.cpp  ?_Begin_if@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEPAV_Node_base@2@PAV32@@Z  10238690  spill _this$1
 p2dpc/subq_10238700.cpp  ?_Better_match@?$_Matcher@PBDDV?$regex_traits@D@std@@PBD@std@@AAE_NXZ  10238700  frame align pad
 p2dpc/subq_10238790.cpp  ?_Buy@?$vector@IV?$allocator@_N@std@@@std@@IAE_NI@Z  10238790  0,1,2,3,4,5
@@ -116,13 +121,19 @@ p2dpc/subq_10238f20.cpp  ?_Disjunction@?$_Parser@PBDDV?$regex_traits@D@std@@@std
 p2dpc/subq_10239320.cpp  ?_Do_if@?$_Matcher@PBDDV?$regex_traits@D@std@@PBD@std@@AAE_NPAV_Node_if@2@@Z  10239320  frame align pad
 p2dpc/subq_10239570.cpp  ?_Do_rep@?$_Matcher@PBDDV?$regex_traits@D@std@@PBD@std@@AAE_NPAV_Node_rep@2@_NH@Z  10239570  frame align pad
 p2dpc/subq_102399a0.cpp  ?_Grow@?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAE_NI_N@Z  102399a0  0,1,2,3,4,5,6,7,8; frame align pad
+p2dpc/subq_10239f80.cpp  ?_Lbound@?$_Tree@V?$_Tmap_traits@IJU?$less@I@std@@V?$UTCPoolAllocator@$07U?$pair@IJ@std@@@@$0A@@std@@@std@@IAEPAU?$_Tree_node@U?$pair@$$CBIJ@std@@PAX@2@ABI@Z  10239f80  conv ??R?$less@I@std@@QBE_NABI0@Z dead=0
 p2dpc/subq_1023a5d0.cpp  ?_Reallocate@?$vector@V?$sub_match@PBD@std@@V?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@@std@@IAEXI@Z  1023a5d0  frame align pad
 p2dpc/subq_1023a630.cpp  ?_Reserve@?$vector@U_Loop_vals_t@std@@V?$allocator@U_Loop_vals_t@std@@@2@@std@@IAEXI@Z  1023a630  0,1,2,3,4; inline ?_Xlen@?$vector@U_Loop_vals_t@std@@V?$allocator@U_Loop_vals_t@std@@@2@@std@@IBEXXZ no
+p2dpc/subq_1023a680.cpp  ?_Reserve@?$vector@V?$sub_match@PBD@std@@V?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@@std@@IAEXI@Z  1023a680  conv ?_Xlen@?$vector@DV?$allocator@D@std@@@std@@IBEXXZ dead=0
 p2dpc/subq_1023abb0.cpp  ?_Trim@?$vector@_NV?$allocator@_N@std@@@std@@QAEXI@Z  1023abb0  0,1,2,3,4,5,6
 p2dpc/subq_1023ac30.cpp  ?_Wrapped_disjunction@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_NXZ  1023ac30  frame align pad
+p2dpc/subq_1023ace0.cpp  ?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ID@Z  1023ace0  0,1,2,3,4,5,6,7,8,9; conv ?_Xlen@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEXXZ dead=0
+p2dpc/subq_1023ad80.cpp  ?assign@?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAEAAV12@ABV12@II@Z  1023ad80  0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16; conv ?erase@?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAEAAV12@II@Z dead=1
 p2dpc/subq_1023ae10.cpp  ?assign@?$basic_string@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@QAEAAV12@PBGI@Z  1023ae10  frame align pad
 p2dpc/created3d.cpp  ?create_new_value@InitD3DCompilerHandle@@SIPAUD3DCompilerHandle@@XZ  1023af70  0,1,2,3,4,5,6,7
 p2dpc/newvalue.cpp  ?create_new_value@InitDpcmiHandle@@SIPAUDpcmiHandle@@XZ  1023afe0  0,1,2,3,4
+p2dpc/subq_1023b330.cpp  ?find@?$_Tree@V?$_Tmap_traits@IJU?$less@I@std@@V?$UTCPoolAllocator@$07U?$pair@IJ@std@@@@$0A@@std@@@std@@QAE?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIJ@std@@@std@@@std@@@2@ABI@Z  1023b330  conv ??R?$less@I@std@@QBE_NABI0@Z dead=0
+p2dpc/subq_1023b9b0.cpp  ?push_back@?$vector@PAVTuple@@V?$UTCPoolAllocator@$07PAVTuple@@@@@std@@QAEX$$QAPAVTuple@@@Z  1023b9b0  frame align pad; conv ?construct@?$allocator@I@std@@QAEXPAIABI@Z dead=0
 p2dpc/subq_1023baf0.cpp  ?resize@?$vector@V?$sub_match@PBD@std@@V?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@@std@@QAEXI@Z  1023baf0  frame align pad
 p2dpc/subq_10239420.cpp  ?_Do_rep0@?$_Matcher@PBDDV?$regex_traits@D@std@@PBD@std@@AAE_NPAV_Node_rep@2@_N@Z  10239420  frame align pad
 p2dpc/created3d.cpp  ?create_new_value@InitD3DCompilerHandle@@SIPAUD3DCompilerHandle@@XZ  1023af70  0,1,2,3,4,5,6,7

@@ -1,0 +1,3 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+node/subq_101d7a80.cpp  ?_Reallocate@?$vector@PAUtagILTREE@@V?$UTCPoolAllocator@$0BM@PAUtagILTREE@@@@@std@@IAEXI@Z  101d7a80  frame align pad; conv ??$_Umove@PAK@?$vector@KV?$UTCPoolAllocator@$03K@@@std@@IAEPAKPAK00@Z dead=0
+node/subq_101d7ae0.cpp  ?_Reserve@?$vector@PAUtagILTREE@@V?$UTCPoolAllocator@$0BM@PAUtagILTREE@@@@@std@@IAEXI@Z  101d7ae0  0,1,2,3,4; frame align pad

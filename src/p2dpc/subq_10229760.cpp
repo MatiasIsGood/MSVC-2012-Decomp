@@ -1,4 +1,4 @@
-// @ 0x10229760 open 97%
+// @ 0x10229760 exact
 // std::_Matcher<const char *, char, std::regex_traits<char>, const char *>::_Matcher
 // from p2dpc.obj.
 // Hand-declared: the original's STL differs from the VC11 headers (it stores 0 in
@@ -30,6 +30,14 @@ struct _Loop_vals_t {
 };
 
 enum _Node_flags { _Fl_longest = 8 };
+// The mask and the shift both show in the original: the assumption keeps c2 from folding them into one bit test.
+static __forceinline bool _Is_longest(int _Flags)
+{
+    unsigned int _Bit = _Flags & _Fl_longest;
+    __assume(_Bit <= _Fl_longest);
+    unsigned char _Set = _Bit >> 3;
+    return (bool &)_Set;
+}
 
 class _Root_node {
 public:
@@ -66,7 +74,7 @@ public:
         regex_constants::syntax_option_type _Sf, regex_constants::match_flag_type)
         : _First(_Pfirst), _End(_Plast), _Traits(_Tr), _Rep(_Re),
           _Sflags(_Sf), _Mflags((regex_constants::match_flag_type)0), _Matched(false),
-          _Ncap(_Nx), _Longest(!!(_Re->_Flags & _Fl_longest))
+          _Ncap(_Nx), _Longest(_Is_longest(_Re->_Flags))
     {
         _Loop_vals.resize(_Re->_Loops);
     }

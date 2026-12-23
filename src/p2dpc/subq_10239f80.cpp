@@ -1,4 +1,4 @@
-// @ 0x10239f80 open 100% regalloc: the empty comparator base's address is kept in ebx across the less call; the original passes it in ecx without preserving it (c2 there knew the callee never reads the address)
+// @ 0x10239f80 forced conv ??R?$less@I@std@@QBE_NABI0@Z dead=0
 // std::_Tree<_Tmap_traits<unsigned int, long, std::less<unsigned int>,
 // UTCPoolAllocator<8, std::pair<unsigned int, long> >, false> >::_Lbound, reached
 // from map::lower_bound. Walks left while the node's key is not less than the key,

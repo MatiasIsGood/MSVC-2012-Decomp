@@ -1,4 +1,4 @@
-// @ 0x101dd570 open 89%
+// @ 0x101dd570 forced ftail L9 off; frame align pad
 // build: ltcg
 // std::vector<unsigned char, UTCPoolAllocator<8, unsigned char> >::push_back from optdbg.obj.
 // The original link folded this member with other vectors' members: the calls below go to the
@@ -48,17 +48,15 @@ void vector<unsigned char, UTCPoolAllocator<8, unsigned char> >::push_back(const
         unsigned _Idx = (unsigned char *)&_Val - this->_Myfirst;
         if (this->_Mylast == this->_Myend)
             _Reserve(1);
-        allocator<char> _A;
-        _A.construct((char *)this->_Mylast, (char &)this->_Myfirst[_Idx]);
-        ++this->_Mylast;
+        ((allocator<char> *)this)->construct((char *)this->_Mylast, (char &)this->_Myfirst[_Idx]);
     }
     else
     {
         if (this->_Mylast == this->_Myend)
             _Reserve(1);
         ((allocator<char> *)this)->construct((char *)this->_Mylast, (char &)_Val);
-        ++this->_Mylast;
     }
+    ++this->_Mylast;
 }
 
 }

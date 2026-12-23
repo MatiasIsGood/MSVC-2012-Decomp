@@ -28,9 +28,9 @@ public:
 
     _Vector_const_iterator(value_type *_Ptr) : _Ptr(_Ptr) {}
     _Vector_const_iterator(const _Vector_const_iterator &_Right) : _Ptr(_Right._Ptr) {} // nontrivial: passed in memory
-    _Vector_const_iterator &operator++() { ++_Ptr; return *this; }
-    value_type &operator*() const { return *_Ptr; }
-    bool operator!=(const _Vector_const_iterator &_Right) const;
+    __forceinline _Vector_const_iterator &operator++() { ++_Ptr; return *this; }
+    __forceinline value_type &operator*() const { return *_Ptr; }
+    __declspec(noinline) bool operator!=(const _Vector_const_iterator &_Right) const { return _Ptr != _Right._Ptr; }
 private:
     value_type *_Ptr;
 };
@@ -99,4 +99,4 @@ std::_Uninit_copy(std::_Vector_const_iterator<
     std::_Wrap_alloc<std::allocator<std::_Tgt_state_t<const char *>::_Grp_t> > &,
     std::_Nonscalar_ptr_iterator_tag);
 
-// @ 0x10229130 open 91% schedule: loop rotated (the != test duplicated) and the _First copy reloaded after the call; shrinkwrap off fixes only the prologue
+// @ 0x10229130 forced 0,1,3,2; counts entry=1000 bi@5.0=0:0:0 fill; speed off

@@ -1,5 +1,5 @@
 // build: ltcg
-// @ 0x10229320 open 91% other: the _Buynode call went to the map<unsigned, unsigned> tree's node buy (identical body, one COMDAT kept by the original build); a single-file LTCG link keeps this tree's COMDAT, and MSVC 2012 rejects an explicit insert/_Buynode specialization (C2768)
+// @ 0x10229320 forced frame align pad
 // std::_Tree<std::_Tmap_traits<const unsigned char *, tagSYM *, CompareUTFStrings,
 //     UTCPoolAllocator<0, std::pair<const unsigned char *, tagSYM *> >, false> >::insert
 // <std::pair<unsigned char *, tagSYM *> > from p2dpc.obj.

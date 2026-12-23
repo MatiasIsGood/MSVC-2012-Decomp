@@ -1,5 +1,5 @@
 // build: ltcg
-// @ 0x10240de0 open 89% inline: ftail merged the two construct calls (original keeps both); frame pad
+// @ 0x10240de0 forced ftail L7 off; frame align pad
 // std::vector<tagSYM *, UTCPoolAllocator<8, tagSYM *> >::push_back(const T &) from dpcdbg.obj.
 // The std pieces are declared by hand so the calls keep the original's ICF-folded names:
 // vector<unsigned long>::_Inside, vector<tagSYM *>::_Reserve, allocator<unsigned int>::construct.

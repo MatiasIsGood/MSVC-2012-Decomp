@@ -335,6 +335,13 @@ The check compares mangled names, so a callee declared with other types is a dif
 * A `static inline` helper called twice is not inlined at `/O1`; `__forceinline` gives the original's reuse of one
   constant register (`SchmdAgiStall`).
 * `jmp Callee` at the end: `if (...) return Callee(a, b);` as the first statement (`SchmdAgiStall`).
+* A call that never returns (`_Xlen`, `_Xran`) stands in the middle of the original, with the branch jumping over it, where
+  this build moves it behind the `ret` and turns the branch round: the source is right, and the original's profile kept
+  the source order. Force that order in full (`layout:0,1,2,3,4`; `blocks:` gives the count). Proven in the `_Reserve` of
+  two vectors (0x101dd450, 0x101d7ae0) and in string members (0x1023ace0, 0x101c0320), the last two with a dead argument.
+* Two calls of `construct` in the original's `push_back` where this build shares one: `ftail:L7=off`, with the label that
+  `flowlog:` prints with `call 1`. Proven in three vectors (0x10240de0, 0x101dd570, 0x10240d20). Both branches have to
+  write the call the same way, with one `++_Mylast` after them.
 
 ## Thread-local state
 

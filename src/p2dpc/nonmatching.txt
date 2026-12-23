@@ -21,7 +21,6 @@
 10229270  open  90% inline: the 3-arg _Copy_backward forwarder is inlined here, so our call carries the dead _Nonscalar tag (7 pushes, original 6); the result copy is also ordered differently
 10229a90  open  94% regalloc: the count is reloaded from [ebp+8] after the _Tidy call; the original pushes it from ecx
 10229e90  open  other: constructor copies fields from tagFUNC; helper layout not reconstructed
-1022a640  open  95% other: original headers keep _Orphan_all imported (direct IAT call each time) and pass a dead allocator slot to _Uninit_copy; these headers CSE the IAT load into esi (early push esi) and merge the empty-branch store into the tail
 1022acc0  open  other: needs the array allocations and the AddressOfPhase1 calls
 1022afd0  open  other: needs the thread-local state and symbol-table walk
 1022b360  open  96% regalloc: set iterator homes and the dependency and tag walks differ
@@ -49,7 +48,7 @@
 10233250  open  other: needs texture-index helpers and exact Format calls
 10233640  open  88% frame: real temporaries use eight bytes and signed division becomes a shift
 10233860  open  other: needs the double-use helper and the exact format string
-10233cc0  open  82% frame: frame align on and stream constructor dead=1,2 leave a missing push ecx/pop ecx around the module name insertion after pushing the line number.
+10233cc0  open  82% frame: with frame align on and the stream's ??_D not inlined only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 10234c90  open  other: large intrinsic switch with exact opcode constants
 102356d0  open  other: needs the thread-local list walk and symbol flag updates
 10235be0  open  type: the nested TAddrOf* parameter's tag cannot be reproduced by a C++ declaration
@@ -61,14 +60,9 @@
 10238430  open  93%
 102385e0  open  95% schedule: the _Node_back vptr store is ordered after the field stores (original: first)
 102389c0  open  100% other: redundant movzx eax,al after and al,1 before push eax
-10238fd0  open  94%
+10238fd0  open  94% frame: only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 10239c40  open  -
-10239f80  open  100% regalloc: the empty comparator base's address is kept in ebx across the less call; the original passes it in ecx without preserving it (c2 there knew the callee never reads the address)
 1023a570  open  89% other: _Uninit_move is kept out of line by an explicit noinline specialization, but the original headers had _Container_base0::_Orphan_all out of line (its imported call cannot come from these headers), the dead _Allocate hint is not dropped without whole-program inlining (extra xor edx), and the empty-allocator/null-tag argument slots differ
-1023a680  open  100% regalloc: extra mov ecx, esi before the _Xlen call (the original link dropped the unused this argument)
-1023ace0  open  100% layout: the original profiled build keeps the noreturn _Xlen call block inline without setting up ecx; without a profile FgCodeMotion moves it to the end and passes this
-1023ad80  open  98% other: erase's dead _Off argument is materialized as push 0 instead of a dead register, and the folded _Xran call is placed in a cold block with an inverted branch
-1023b330  open  97%
 1023b860  open  81% regalloc: c2 caches the __imp_?gptr address in ebx, the original keeps _Meta there (same wall as subq_1023b900)
 1023b900  open  89% regalloc: with the streambuf members dllimport c2 keeps
 1023b9b0  open  94%
