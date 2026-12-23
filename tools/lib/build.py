@@ -101,7 +101,7 @@ def build(path, ltcg=None, extra=()):
     for f in sorted(os.listdir(os.path.dirname(full))):             # files it may include from its own folder
         if f.endswith((".h", ".inl", ".hpp")):
             near.update(open(os.path.join(os.path.dirname(full), f), "rb").read())
-    key = hashlib.sha256("\0".join([path, text, headers_digest(ROOT), near.hexdigest(), repr(opts), repr(ltcg)]).encode()).hexdigest()[:24]
+    key = hashlib.sha256("\0".join([path, text, headers_digest(ROOT), near.hexdigest(), repr(opts), repr(ltcg and STUBS)]).encode()).hexdigest()[:24]
     d = os.path.join(WORK, "obj", key)
     obj = os.path.join(d, "a.obj")
     done = os.path.join(d, "ok")
@@ -119,12 +119,20 @@ def build(path, ltcg=None, extra=()):
     return coff.Object(obj)
 
 
+STUBS = 2                            # part of the cache key: change it with what _stub() writes
+
+
 def _stub(path, names):
     """An object that defines each name as 16 bytes of its own, so that a link with missing pieces still says which
-    name every reference meant."""
-    data, strings, syms = (b"\xc3" + b"\xcc" * 15) * len(names), b"", b""
-    for i, n in enumerate(names):
-        syms += struct.pack("<IIIhHBB", 0, 4 + len(strings), 16 * i, 1, 0x20, 2, 0)
+    name every reference meant. An array (`extern T name[]`) gets 256 bytes behind all the others, so that its later
+    entries are not taken for the next name; the others stay where they are, as thread-local offsets count on it."""
+    arrays = [n for n in names if re.match(r"\?(?!tls_)\w+@@3[PQ][AB]", n)]
+    place = {n: 16 * i for i, n in enumerate(names)}
+    place.update({n: 16 * len(names) + 256 * i for i, n in enumerate(arrays)})
+    data = (b"\xc3" + b"\xcc" * 15) * (len(names) + 16 * len(arrays))
+    strings, syms = b"", b""
+    for n in names:
+        syms += struct.pack("<IIIhHBB", 0, 4 + len(strings), place[n], 1, 0x20, 2, 0)
         strings += n.encode("latin1") + b"\0"
     head = struct.pack("<HHIIIHH", 0x14C, 1, 0, 60 + len(data), len(names), 0, 0)
     sec = b".stub\0\0\0" + struct.pack("<IIIIIIHHI", 0, 0, len(data), 60, 0, 0, 0, 0, 0x60500020)
