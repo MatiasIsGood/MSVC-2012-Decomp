@@ -6,23 +6,6 @@ CHECKED_READ(field_22)
 
 extern unsigned g_103fa5bc, g_103fa5d8, g_103fa5dc, g_103fa5e4;
 
-// @ 0x1024ff40 open 62% regalloc: the original computes the opcode with a branch and keeps the register in edi
-Tuple *CgiWriteFSGSBase(Tuple *instr, Tuple **args)
-{
-    int reg = (Read_field_22(instr) > 0x91d) ? 0x473 : 0x472;
-    Tuple *p = MakePhysReg((reg == 0x473) ? 0x4a : 0x49, *(TupleType *)&g_103fa5c8);
-    return MakeUnary(reg, *(TupleType *)&g_103fa5c8, args[0], p, InsertBefore, instr);
-}
-
-// @ 0x1024b150 open other: the compiler materializes the constant differently
-Tuple *CgiInvlpg(Tuple *instr, Tuple **args)
-{
-    Tuple *t = MakeUnaryNoDst(0x119, *(TupleType *)&g_103fa5c4, args[0], InsertBefore, instr);
-    if (tls_dcfc == 0 && FWvmSafe == 0)
-        AppendSrc(t, MakeSymSet(MscGetSrcPasIndex(instr)));
-    return t;
-}
-
 // @ 0x102492a0 open regalloc: the original keeps the opcode in a different register across the call
 Tuple *CgiBinaryImmInstr(Tuple *instr, Tuple **args, unsigned long opcode)
 {
@@ -105,14 +88,4 @@ Tuple *CgiMemcmpReturnZero(Tuple *instr)
 Tuple *CgiWriteDR(Tuple *instr, Tuple **args)
 {
     return CgiWriteCR(instr, args);
-}
-
-// @ 0x10248dc0 open other: the compiler clears the flags byte of the symbol differently
-void CgiAddMask(Tuple *instr, tagSYMBOL *sym, Tuple **result)
-{
-    tagSYM *v = SymMakeUserVar(sym);
-    SymMakeEquiv(v, v, instr->type, 0, 0);
-    Tuple *t = MakeSym(0x4fd, instr->type, v);
-    AppendSrc(instr, t);
-    *result = t;
 }
