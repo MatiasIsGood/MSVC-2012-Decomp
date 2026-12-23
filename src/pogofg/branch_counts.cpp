@@ -61,7 +61,7 @@ __int64 PogoFgAirlockCount(tagARC *arc, tagBLOCK *block)
         count = probe->defaultCount;
     for (SwitchCase *item = last->cases; item; item = item->next)
         if (to == Tuple::FindPrev(item->label, KIND_BLOCK)->block)
-            count += *item->count;
+            count += item->counts->count;
     return count;
 }
 
@@ -92,7 +92,7 @@ __int64 PogoFgDynamicInstrCount(tagFUNC *func)
 }
 
 // `branch` now jumps where a chain of branches to `target` went (`chain`), or over the branch `target`.
-// @ 0x1020b300 open 97% order: the original stores the high half of the new count before the low one, and tests jl before jg in the second compare
+// @ 0x1020b300 open 97% schedule: the original stores the high half of the new count before the low one
 void PogoFgFixJccToJcc(Tuple *branch, Tuple *target, int chain)
 {
     tagPROBEINFO *probe = branch->probe;
@@ -110,12 +110,12 @@ void PogoFgFixJccToJcc(Tuple *branch, Tuple *target, int chain)
                 } while (other->merged == 3);
                 taken = other->taken;
             }
-            if (taken < probe->taken) {
+            if (taken >= probe->taken) {
+                other->taken = taken - probe->taken;
+            } else {
                 probe->notTaken = other->notTaken;
                 probe->taken = other->taken;
                 other->taken = 0;
-            } else {
-                other->taken = taken - probe->taken;
             }
         } while (branch->label->symbol->label != target);
     } else {

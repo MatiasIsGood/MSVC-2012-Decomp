@@ -6,6 +6,8 @@ __declspec(thread) ThreadBlock tls_0;
 void PogoFgPropagateCountsRegion(tagFLOWGRAPH *, tagBLOCK *, tagBLOCK *, int);
 void PogoFgGenCountsRegion(tagBLOCK *, tagBLOCK *, __int64);
 void PogoFgConnectScaleBlock(tagFUNC *, tagBLOCK *, tagBLOCK *);
+void FgWeightFlowGraph(tagFUNC *);
+void FgDeleteBlock(tagFUNC *, tagBLOCK *);
 void PogoFgScaleRegion(tagFUNC *, tagBLOCK *, tagBLOCK *);
 
 // Marked in another file; the linker needs to see here which registers it leaves alone.
@@ -22,6 +24,19 @@ __declspec(noinline) void Tuple::Remove(Tuple *t, int)
     t->prev->next = t->next;
     t->next->prev = t->prev;
     Free(t);
+}
+
+__declspec(noinline) void FgTakenNotTaken(tagBLOCK *block, tagARC **taken, tagARC **notTaken)
+{
+    tagARC *first = block->succs;
+    tagARC *second = first->nextSucc;
+    *taken = first;
+    tagBLOCK *to = second->to;
+    *notTaken = second;
+    if (to != block->next) {
+        *taken = second;
+        *notTaken = first;
+    }
 }
 
 // Cuts the region that `start` opens at the end of `block` out of the graph and puts it into the list of regions.
@@ -156,4 +171,93 @@ void PogoFgScaleCountsProbability(tagFUNC *func)
 tagBLOCK *CutScaleRegion(tagFUNC *func, tagBLOCK *block, Tuple *start)
 {
     return PogoFgGetScaleRegion(func, block, start, 1);
+}
+
+static __forceinline __int64 Scaled(__int64 count, __int64 scale) { return count * scale / 100000000; }
+CHECKED_READ(count)
+// The assertion after the read keeps the block in a register.
+static __forceinline tagBLOCK *BlockOf(Tuple *t)
+{
+    tagBLOCK *block = t->block;
+    __assume(t != 0);
+    return block;
+}
+static __forceinline tagARC *NextArcTo(tagBLOCK *block, Tuple *label)
+{
+    Tuple *target = Tuple::FindPrev(label, KIND_BLOCK);
+    tagARC *arc;
+    for (arc = block->succs; arc; arc = arc->nextSucc)
+        if (!(arc->flags & ARC_SEEN) && arc->to == BlockOf(target))
+            break;
+    arc->flags |= ARC_SEEN;
+    return arc;
+}
+
+// Gives the blocks from `first` to `last`, which the profile never saw running, the counts that c2 guesses without a
+// profile, scaled by `scale` in units of 1/100000000.
+// @ 0x1020ab80 forced frame align pad; reg _t$1 edi
+void PogoFgCreateScaledZeroCounts(tagFUNC *func, tagBLOCK *first, tagBLOCK *last, __int64 scale)
+{
+    tagBLOCK *graphFirst = func->graph->first;
+    tagBLOCK *graphLast = func->graph->last;
+    tagBLOCK *before = first->prev;
+    if (before) {
+        func->graph->first = FgSplitBlock(func, before, first->first);
+        func->graph->first->number = 0;
+        FgAddArc(func, func->graph->first, first);
+        func->graph->first->prev = 0;
+    } else {
+        func->graph->first = first;
+    }
+    tagBLOCK *after = last->next;
+    if (after) {
+        func->graph->last = FgSplitBlock(func, last, after->first);
+        func->graph->last->number = after->number;
+        FgAddArc(func, last, func->graph->last);
+        func->graph->last->next = 0;
+    } else {
+        func->graph->last = last;
+    }
+    for (tagBLOCK *block = func->graph->first; block; block = block->next) {
+        block->counted = 0;
+        for (tagARC *arc = block->succs; arc; arc = arc->nextSucc)
+            arc->counted = 0;
+    }
+    int saved = tls_0.state.field_10744;
+    tls_0.state.field_10744 = 0;
+    FgWeightFlowGraph(func);
+    tls_0.state.field_10744 = saved;
+    if (before) {
+        func->graph->first->prev = before;
+        FgDeleteBlock(func, func->graph->first);
+    }
+    func->graph->first = graphFirst;
+    if (after) {
+        func->graph->last->next = after;
+        FgDeleteBlock(func, func->graph->last);
+    }
+    func->graph->last = graphLast;
+
+    tagBLOCK *end = last->next;
+    for (tagBLOCK *block = first; block != end; block = block->next) {
+        block->count = Scaled(Read_count(block), scale);
+        for (tagARC *arc = block->succs; arc; arc = arc->nextSucc)
+            arc->count = Scaled(scale, arc->count);
+        Tuple *t = block->last->prev;
+        if (t->kind == KIND_BRANCH && MayFallThrough(t) && t->opcode != OP_JUMP_IF) {
+            tagPROBEINFO *probe = t->probe;
+            tagARC *taken;
+            tagARC *notTaken;
+            FgTakenNotTaken(block, &taken, &notTaken);
+            probe->taken = taken->count;
+            probe->notTaken = notTaken->count;
+        } else if (t->kind == KIND_SWITCH) {
+            for (tagARC *arc = block->succs; arc; arc = arc->nextSucc)
+                arc->flags &= ~ARC_SEEN;
+            for (SwitchCase *item = t->cases; item; item = item->next)
+                item->counts->probability = NextArcTo(block, item->label)->count;
+            if (t->condition)
+                t->probe->defaultProbability = NextArcTo(block, t->condition)->count;
+        }
+    }
 }

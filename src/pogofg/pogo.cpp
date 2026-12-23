@@ -22,171 +22,18 @@ void __fastcall PogoFgCreateZeroCountProbabilities(tagFUNC *, tagBLOCK *, tagBLO
 int __fastcall PogoFgFixInfiniteLoops(tagBLOCK *blk, tagBLOCK *last);
 int __fastcall PogoFgSimulateSEHFlow(tagFUNC *func);
 void __fastcall PogoFgGatherCallIntrinCounts(tagBLOCK *blk, Tuple *t, tagPROBEINFO *probe);
-// @ 0x1020ed70 open other: threshold computation over buckets; stack layout differs
-void __fastcall PogoFgThresholdComputation(tagFUNC *func)
-{
-    char buckets[0x3fc];
-    memset(buckets, 0, sizeof buckets);
-    int n = pogo.fdc50 * 16;
-    void *mem = getmem(8, n);
-
-    __int64 total = 0;
-    int count = 0;
-    for (tagBLOCK *b = func->blocks; b; b = b->next) {
-        if (!b->counted)
-            continue;
-        if (b->count > total) {
-            total = b->count;
-            count = 1;
-        }
-    }
-    if (count > 1)
-        PogoFgQSortBuckets(mem, count - 1);
-
-    pogo.f10860 = ((int *)mem)[0];
-    pogo.f10864 = ((int *)mem)[1];
-    int limit = pogo.fdc50;
-    if (pogo.fdc50 > limit)
-        limit = pogo.fdc50;
-    __int64 q = alldiv(limit, pogo.f10864, pogo.f10860, 0);
-    __int64 acc = 0;
-    for (int i = 0; i < limit; i++) {
-        __int64 v = ((__int64 *)mem)[i];
-        if (acc + v > q)
-            break;
-        acc += v;
-    }
-    pogo.f10820[0] = acc;
-    pogo.f10858 = 1;
-}
+void __fastcall PogoFgThresholdComputation(tagFUNC *func);
 
 void __fastcall PogoFgCheckCountsAux(tagFUNC *func, int arg);
 int __fastcall PogoFgGatherCounts(tagFUNC *func);
 
-// @ 0x1020ab80 open other: scaled zero-count construction; block order differs
-void __fastcall PogoFgCreateScaledZeroCounts(tagFUNC *func, tagBLOCK *b2, tagBLOCK *b3, __int64 scale)
-{
-    tagBLOCK *first = (tagBLOCK *)func->blocks->tuples;
-    tagBLOCK *second = (tagBLOCK *)func->blocks->nextAlt;
-    if (second) {
-        tagBLOCK *split = (tagBLOCK *)FgSplitBlock(func, second, second->lastTuple);
-        func->blocks->tuples = (Tuple *)split;
-        first->index = 0;
-    }
-    if (b2) {
-        tagBLOCK *split = (tagBLOCK *)FgSplitBlock(func, b2, b2->lastTuple);
-        func->blocks->nextAlt = split;
-    }
-    int saved = pogo.f10744;
-    pogo.f10744 = 0;
-    FgWeightFlowGraph(func);
-    pogo.f10744 = saved;
+void __fastcall PogoFgCreateScaledZeroCounts(tagFUNC *func, tagBLOCK *b2, tagBLOCK *b3, __int64 scale);
 
-    __int64 scaled = alldiv(b2->count, scale, 0, 100000000);
-    b2->count = scaled;
-    for (Tuple *t = b2->tuples; t; t = t->next) {
-        __int64 c = alldiv(*(__int64 *)&t->field_28, scale, 0, 100000000);
-        *(__int64 *)&t->field_28 = c;
-    }
-    tagPROBEINFO *pi = (tagPROBEINFO *)b2->branchTuple->field_28;
-    FgTakenNotTaken(func, &pi, &b2->branchTuple);
-}
+int __fastcall PogoFgCheckZeroTripTestsAndCalls(tagFUNC *func, int arg);
 
-// @ 0x1020a780 open other: zero-trip test check; register allocation differs
-int __fastcall PogoFgCheckZeroTripTestsAndCalls(tagFUNC *func, int arg)
-{
-    int result = 1;
-    for (tagBLOCK *b = func->blocks; b; b = b->next) {
-        for (Tuple *t = b->tuples; t; t = t->next) {
-            if (t->kind != 0x11)
-                continue;
-            tagPROBEINFO *pi = (tagPROBEINFO *)t->field_28;
-            if (!pi || pi->field_20)
-                continue;
-            pogo.f107c0 = (void *)pi->pad_0;
-            void *info = PogoLookupBranchInfo(pi);
-            if (info) {
-                if ((int)pi->field_24 == 1)
-                    ((tagPROBEINFO *)info)->field_24 = 1;
-                continue;
-            }
-            info = PogoLookupBranchInfoFromData(pi, pi->field_28, 1, pi->field_20);
-            if (!info)
-                return 0;
-            if (((tagPROBEINFO *)info)->field_24)
-                continue;
-            int status = PogoGetBranchStatus(pi);
-            if (!PogoBranchStatusIsLive(status))
-                continue;
-            __int64 c = 0;
-            PogoGetProfileCount(pi, t->field_48, &c);
-            c += *(__int64 *)&pi->field_20;
-            PogoSetBranchInfoCount(pi, t->field_48, c);
-        }
-    }
-    return result;
-}
+void __fastcall PogoFgGenProbabilities(tagFUNC *func);
 
-// @ 0x1020cb20 open other: label probability generation; register allocation differs
-void __fastcall PogoFgGenProbabilities(tagFUNC *func)
-{
-    for (tagBLOCK *b = func->blocks; b; b = b->next) {
-        if (!b->counted)
-            continue;
-        __int64 c = b->count;
-        if (!c)
-            continue;
-        __int64 p = alldiv(100000000, 0, c, 0);
-        PogoSetLabelInfo(b, b->index, p);
-        for (Tuple *t = b->tuples; t; t = t->next) {
-            if (!(t->field_28))
-                continue;
-            tagPROBEINFO *pi = (tagPROBEINFO *)t->field_28;
-            __int64 local = alldiv(100000000, 0, *(__int64 *)&pi->field_28, 0);
-            pi->field_30 = (int)local;
-            pi->field_34 = (int)(local >> 32);
-            if (t->kind == 0x11)
-                PogoSetBranchProb(t);
-        }
-    }
-    if (pogo.f10774)
-        PogoFgInconsistencyAbort(func);
-}
-
-// @ 0x1020e5d0 open other: region scaling with x87 arithmetic; register allocation differs
-void __fastcall PogoFgScaleRegion(tagFUNC *func, tagBLOCK *b2, tagBLOCK *b3)
-{
-    __int64 nonret = PogoNonReturnCount(b2, b2->branchTuple);
-    __int64 total = b2->count - nonret;
-    __int64 firstCount = ((tagBLOCK *)b2->tuples)->count;
-    if (total == firstCount)
-        return;
-    if (!total && firstCount) {
-        if (!pogo.f1075c)
-            PogoFgCreateScaledZeroCounts(func, b2, b3, total);
-        else
-            PogoFgCreateZeroCountProbabilities(func, b2, b3, total);
-        return;
-    }
-    if (b2 == b3)
-        return;
-    double factor = (double)firstCount / (double)total * 100000000.0;
-    __int64 scaled = ftol2(factor);
-    b2->count = scaled;
-    if (pogo.f1086c[b2->index])
-        pogo.f10878[b2->index] = ftol2((double)pogo.f10878[b2->index] * factor / 100000000.0);
-    else if (pogo.f10868[b2->index])
-        pogo.f10874[b2->index] = ftol2((double)pogo.f10874[b2->index] * factor / 100000000.0);
-    for (Tuple *t = b2->tuples; t; t = t->next) {
-        tagPROBEINFO *pi = (tagPROBEINFO *)t->field_28;
-        if (t->kind == 0x13) {
-            if (!pi)
-                continue;
-            pi->field_30 = (int)ftol2((double)pi->field_30 * factor / 100000000.0);
-            pi->field_34 = (int)(ftol2((double)pi->field_34 * factor / 100000000.0) >> 32);
-        }
-    }
-}
+void __fastcall PogoFgScaleRegion(tagFUNC *func, tagBLOCK *b2, tagBLOCK *b3);
 
 // @ 0x1020b9a0 open other: branch count gathering; register allocation differs
 void __fastcall PogoFgGatherBranchCounts(tagBLOCK *blk, Tuple *t, tagPROBEINFO *probe)

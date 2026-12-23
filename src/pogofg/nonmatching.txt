@@ -1,18 +1,14 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 1020a3f0  open  -
-1020a780  open  other: zero-trip test check; register allocation differs
 1020aaa0  open  -
-1020ab80  open  other: scaled zero-count construction; block order differs
-1020b300  open  97% order: the original stores the high half of the new count before the low one, and tests jl before jg in the second compare
+1020b300  open  97% schedule: the original stores the high half of the new count before the low one
 1020b440  open  -
 1020b530  open  other: redirected compare repair; block order differs
 1020b9a0  open  other: branch count gathering; register allocation differs
 1020bd20  open  94% regalloc: with probe in edi the original compares the high halves of the two counts first and keeps the constants of the intrinsics in edi
 1020c430  open  92% regalloc: region and edge counters spill differently
-1020cb20  open  other: label probability generation; register allocation differs
 1020d1c0  open  -
 1020d7c0  open  other: region count propagation; block order differs
-1020dea0  open  88% regalloc: the original tests the loops at their top and computes &buckets[high] again for the last swap
-1020e5d0  open  other: region scaling with x87 arithmetic; register allocation differs
-1020ed70  open  other: threshold computation over buckets; stack layout differs
+1020dea0  open  89% regalloc: the original tests the loops at their top and computes &buckets[high] again for the last swap
+1020e5d0  open  97% schedule: the original has one more slot in its frame, and schedules the loop over the cases of a switch differently
 1020f010  open  88% frame: group counters and switch cursor spills differ

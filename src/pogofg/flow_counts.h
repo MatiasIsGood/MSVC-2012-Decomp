@@ -17,12 +17,14 @@ public:
 class ValidateNoWorkerWrite {};
 
 // Tuple::kind
-enum { KIND_CALL = 0x0e, KIND_BRANCH = 0x11, KIND_SWITCH = 0x13, KIND_PRAGMA = 0x14, KIND_BLOCK = 0x19, KIND_LABEL = 0x1a };
+enum { KIND_CALL = 0x0e, KIND_BRANCH = 0x11, KIND_INTRINSIC = 0x12, KIND_SWITCH = 0x13, KIND_PRAGMA = 0x14, KIND_BLOCK = 0x19, KIND_LABEL = 0x1a };
 enum { TUPLE_IS_INSTR = 1, TUPLE_FLAG_8 = 8 };          // Tuple::flags
 enum { OP_JUMP_IF = 0x54d, OP_PROBE = 0x58f };          // Tuple::opcode
 // tagPROBEINFO::kind of the pragmas that stand for a probe or for the ends of a region that is scaled
 enum { PROBE_CALL = 4, PROBE_SPLIT = 5, PROBE_REGION_START = 0xf, PROBE_REGION_END = 0x10, PROBE_INTRINSIC = 0x12,
        PROBE_BRANCH = 0x13, PROBE_SWITCH = 0x14, PROBE_SWITCH_VALUES = 0x15, PROBE_FIXED = 0xc };
+
+enum { SWITCH_CASES_ONLY = 4 };                         // the cases are counted, the switch itself is not
 
 struct ProbeCounters {
     char field_0[0x1c];
@@ -36,17 +38,28 @@ struct tagPROBEINFO {
     int kind;                                           // 0x4
     int id;                                             // 0x8
     int field_c;
-    int merged;                                         // 0x10: 3 for a branch whose counts were put together
-    unsigned short field_14;
+    union {
+        int merged;                                     // 0x10: 3 for a branch whose counts were put together
+        unsigned *valueCount;                           //       of a switch: how many values were counted
+    };
+    unsigned char copy;                                 // 0x14: which copy of the branch it is
+    unsigned char field_15;
     unsigned short flags;                               // 0x16
     union {
         int field_18;
         __int64 fixedCount;                             // 0x18: of a probe that needs no counter
+        struct {
+            __int64 **valueCounts;                      // 0x18: how often each of the values came
+            __int64 *total;                             // 0x1c: how often a switch ran
+        };
     };
-    __int64 taken;                                      // 0x20
+    union {
+        __int64 taken;                                  // 0x20
+        int switchKind;                                 //       SWITCH_CASES_ONLY or another number
+    };
     __int64 notTaken;                                   // 0x28
     __int64 defaultCount;                               // 0x30: of a switch
-    int field_38[2];
+    __int64 defaultProbability;                         // 0x38
     __int64 field_40;
     unsigned char field_48;
     unsigned char filled : 1;                           // 0x49: notTaken holds the count of the calls that left
@@ -85,13 +98,18 @@ struct tagSYMBOL {
 };
 #pragma pack(pop)
 
+struct CaseCounts {
+    __int64 count;
+    __int64 field_8[2];
+    __int64 probability;                                // 0x18: in units of 1/100000000
+};
 struct SwitchCase {
     int field_0;
     SwitchCase *next;                                   // 0x4
     char field_8[0x10];
     Tuple *label;                                       // 0x18
     int field_1c;
-    __int64 *count;                                     // 0x20
+    CaseCounts *counts;                                 // 0x20
 };
 
 class Tuple {
@@ -141,7 +159,7 @@ public:
     static tagSYMBOL *GetCallFeSym(Tuple *);
 };
 
-enum { ARC_IGNORED = 0x40 };                            // tagARC::flags
+enum { ARC_SEEN = 1, ARC_IGNORED = 0x40 };                            // tagARC::flags
 struct tagARC {
     tagARC *nextSucc;
     tagARC *nextPred;                                   // 0x4
@@ -158,7 +176,9 @@ struct tagBLOCK {
     tagBLOCK *prev;                                     // 0x4
     tagARC *preds;                                      // 0x8
     tagARC *succs;                                      // 0xc
-    int field_10[3];
+    int field_10[2];
+    unsigned char flags;                                // 0x18
+    char field_19[3];
     Tuple *first;                                       // 0x1c
     Tuple *last;                                        // 0x20
     char field_24[0x78];
@@ -172,6 +192,7 @@ struct tagBLOCK {
 
 struct tagFLOWGRAPH {
     tagBLOCK *first;
+    tagBLOCK *last;                                     // 0x4
 };
 
 struct tagFUNC {
@@ -214,7 +235,8 @@ struct ThreadState {
     struct Options *options;                            // 0x850
     char field_854[0xd3a0];
     struct Scope *scopes;                               // 0xdbf4
-    char field_dbf8[0x5c];
+    char field_dbf8[0x58];
+    unsigned blockCount;                                // 0xdc50
     int field_dc54;                                     // 0xdc54
     char field_dc58[0x58];
     int field_dcb0;                                     // 0xdcb0: the line that the function's counts were read at
@@ -226,7 +248,9 @@ struct ThreadState {
     int field_dd30;                                     // 0xdd30
     char field_dd34[0x2a08];
     int pass;                                           // 0x1073c
-    char field_10740[0x1c];
+    int field_10740;
+    int field_10744;                                    // 0x10744
+    char field_10748[0x14];
     int keepRegions;                                    // 0x1075c
     int probabilities;                                  // 0x10760: counts are probabilities now
     int approximate;                                    // 0x10764: some counts do not add up, and may
@@ -243,7 +267,11 @@ struct ThreadState {
     int field_107f4;                                    // 0x107f4
     char field_107f8[0x18];
     int field_10810;                                    // 0x10810
-    char field_10814[0x54];
+    char field_10814[0xc];
+    __int64 thresholds[7];                              // 0x10820: counts that split the blocks into equal parts
+    int thresholdCount;                                 // 0x10858
+    int field_1085c;
+    __int64 maximum;                                    // 0x10860: the highest count of a block
     // By block number: what the calls in the block say.
     int *blockEntered;                                  // 0x10868
     int *blockHasCalls;                                 // 0x1086c
