@@ -1,4 +1,11 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10099770  open  90%
+100cf840  open  77%
+10101f00  open  76%
+1010df20  open  -
+1010e1e0  open  80% regalloc: the original keeps the TLS state in ebx and the pool in [ebp-4], walks the symbol pool with the pool/slot loop rotated, and has a null check on the TLS pointer before each Ltcg read; ours spills state to [ebp-4] and swaps esi/edi for s and the symbol
+1010e740  open  87% regalloc: c2 keeps the shifted mask in EDI across both tests instead of spilling the kind and shifting again.
+10136540  open  49%
 1019ce90  open  97% schedule: guarding the inner loop hoists the condition byte but spills the argument addresses; loading it inside the loop restores the frame but repeats the load.
 101ecbf0  open  -
 101ecce0  open  -

@@ -1,0 +1,3 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+10131f10  -  25% partial: the outer dispatch on the record's 16-bit tag and the tail calls
+10134200  -  30% partial: only the module/symbol fallback tail is reconstructed;

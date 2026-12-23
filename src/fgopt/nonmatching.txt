@@ -5,6 +5,7 @@
 10049530  open  other: too few instructions; source structure and register allocation differ
 100aa060  open  72% other: the full body is here; the inlined pool allocator and the profile's block order differ
 100b31b0  open  81%
+100b2a00  open  85% regalloc: the original spills f to [ebp-4] (push ecx frame) and rotates the p/ref loops its own way; ours keeps f in ebx, has no frame, and duplicates the IS_GOTO walks
 100b33f0  open  90% layout: profile predicate and cleanup stay inline, and the frame is four bytes smaller
 100b3550  open  other: the full body is here; the large profiled cleanup region and the stack layout of FgDoLateFlowOptsOnce's arguments have not been reproduced byte-exactly
 100b3fc0  open  other: the full body is here, but the PGO loop shape and the separate opcode comparisons have not been reproduced byte-exactly

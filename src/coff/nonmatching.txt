@@ -7,3 +7,8 @@
 10122350  open  87% regalloc: the early return takes eax instead of ebx, so ebx is saved late and the epilogue is not shared; the switch cases are laid out before the shared alignment store, and the TLS byte is compared in memory where the original loads it into al
 1013de10  open  71% regalloc: TLS array and index sit in edi/ebx where the original has ebx/edi, the Basename load follows ModGetILMap instead of preceding it, and the aligned frame (and esp,-8 with a 4-byte padding slot) is not there
 10183390  open  88% frame: the 8-aligned frame is reproduced with #pragma optimize("y") and an align(8) local, but it is 4 bytes larger because the level stays in the parameter slot instead of ebx; registers rotate and the kind mask is test where the original has and
+10116ce0  open  68%
+101219c0  open  96% layout: whole body; original splits at 0x80 under PGO and assumes power-of-two in the 0x20/0x40 cold path; the reversed ternary (align != 0x1000 ? 0xe00000 : 0xd00000) gives the sete / and 0x100000 / add 0xd00000 tail
+1013d7e0  open  95% regalloc: original keeps prev, name and out in four stack slots; ours keeps prev in a register and schedules the AssemblyList load later
+1013de10  open  51% frame: our link gives no aligned frame/prologue (original: and esp,-8 + push ecx up front); with --force frame:align=on it is 215/220 bytes but the TLS loads and Basename/g_100163f4 immediates still differ
+101b63a0  open  90% regalloc: off lands in edi and tls_index in esi, the original has the opposite (c2force prio _off\ first fixes it, then only one instruction order differs)

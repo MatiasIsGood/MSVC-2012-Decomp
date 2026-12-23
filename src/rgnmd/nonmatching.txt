@@ -1,2 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10106070  open  16%
+101147c0  open  77%
 102537a0  open  other: the original walks a tuple chain, splitting the state map at each function-location change and building a symbolic subrecord; reproducing the exact 236-byte body needs the full initil layout and loop structure.

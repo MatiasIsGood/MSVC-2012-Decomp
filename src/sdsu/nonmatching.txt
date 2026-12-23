@@ -5,6 +5,11 @@
 1008cdc0  open  93% frame: the original's 8-aligned frame comes from the whole-program link; an align(8) local gives the same esp-relative layout with a 4-byte larger frame, and the SymMakeEquiv call reuses one argument slot because its 4th argument is dead in the original
 10118780  open  86% regalloc: the lock stays in ebx in the original and is spilled here, and the name and type live in the outgoing argument slots there. The frame is not 8-aligned: and esp,-8 is decided by the whole-program link
 10128440  open  84% regalloc: h stays folded into thread-block base + pool*0x14 and the popped pool spills to the frame here, where the original materialises h in esi and keeps the pool in ecx; the original frame is 8-aligned with an unused 4-byte slot, and its block order follows the profile
+1005fd90  open  90% regalloc: TLS index and `first` swap ecx/edx, and the inlined removesym is rotated (ours branches from p->next, the original tests p first then loops)
+1008cba0  open  89%
+1008cdc0  open  79%
+1008d2d0  open  90%
+1015d730  open  75%
 10184cf0  open  92% other: the switch comes out as a range check (mov al, cl; cmp al, 1; je; sub al, 0xa; cmp al, 1; jbe) where the original compares 0xb, 0xa and 1 one by one, and this build has no frame (speed on gives the frame)
 10197b00  open  95% regalloc: the original saves esi/edi in the prologue and keeps the 0x525 block out of line; this build shrink-wraps the saves and inlines the block, and the walk keeps its result in ebx instead of [ebp-4]
 101e4680  open  other: 466-byte SDSU argument hoist with many nested tuple rewrites

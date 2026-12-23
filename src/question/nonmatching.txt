@@ -1,0 +1,2 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10045050  open  79% regalloc: TLS access order differs (tls_index before fs:[0x2c] in the original), the pattern loop is a pointer walk instead of an index, and the [t+0x3c] / tls 0x123f4 tests are ordered after the leaf-kind tests

@@ -1,0 +1,2 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+10068180  -  58% partial: the dispatch and the symbol/size walk are reconstructed, the exact constant-size checks and the YMM copy paths are not

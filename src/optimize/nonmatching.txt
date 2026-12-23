@@ -2,6 +2,7 @@
 1004beb0  open  82% regalloc: type stays in [ebp+8] instead of esi (the leaf FixIval and OptPopCvt take it from memory), the paren branch keeps its own copy of the leaf handling, and TupleType::Init gets push 0 where the original pushes ecx; layout: the profiled block order
 1004c1f0  open  59% inline: the original inlines the OPMUL call to OptDistrib (profile); its bit tests use and where ours use test; it keeps more values in memory (one more slot), its block order is the profile's and its table has an entry for OPCMP
 1004cd70  open  70% regalloc: the original keeps t in esi with a stack home and v in a stack home of its own (eight more bytes of frame); with v in registers ours shares the two paths' last FixIval call and compare, which the original has twice
+1004d4d0  open  75%
 10061980  open  96% layout: byte-exact with frame:align=pad and the block order 0,3,4,5,7,8,9,11,2,44,6~,10~,12,15,16,23,24,13,14,1~,21,20,43,19,37,38,26,18,33,34,35,25,27,39,22,17,29,30,31,32,36/28,40,41,42 forced, checked against a copy of data/functions.csv that gives the function its cold piece 102ae72e (42 bytes: the xor and range-check folds); the table lists that piece as a function of its own, so check.py cannot pair the jump table and the forced build has a cold piece the original lacks
 10061bc0  open  84% regalloc: the original's switch indexes a byte table (many opcode aliases) where ours compares case by case, and its handler-table walk keeps the entry in eax only after the loop; the kind loads and _FMcompare's mask take other registers
 10098c80  open  89% regalloc: the fourth argument lives in ebx in the original and the saved inlining mode reuses its argument slot; ours swaps them, keeps a second local and 7 blocks stand elsewhere (profile layout)
@@ -18,6 +19,9 @@
 10126580  open  74% other: the tls_8+0x2871 name buffer, the $ and __imp_ prefixes and the pool copy are reconstructed; the symbol-kind adjustment chain is simplified
 1013e0b0  open  82% regalloc: path and the enum handle land in different slots and the inline name compare is not unrolled by two; schedule: the profile moves the retry and the fatal blocks out of line
 10170130  open  80% other: the original takes value / 8 and value % 8 from one __alldvrm call (ours: __alldiv and __allrem) and lowers (int)value / 8 to idiv (ours: a shift); the rest is the profile's register allocation and block order
+100f70c0  open  88%
+10170130  open  80% regalloc: the 64-bit shift division is not shared (allrem + alldiv instead of one alldvrm), the frame is 0x10 where the original has 0x1c, and the rare blocks are not split to the cold area
+10170ba0  open  80% regalloc: OptFixup is inlined here (FactUnary / OptDistrib / OptFoldConvert / OptPopShortenConvert) and the WVM checks are split cold in the original; ours keeps parent in a third slot ([ebp-0xc]) where the original spills it to [ebp-4] (push ecx, push ecx) and keeps t in esi
 101a86d0  open  91% regalloc: keeps the parent in ebx and the temporary destination in esi rather than esi and edx
 101ac070  open  91% frame: shift#1 in ebx and shift#2 in ecx recover the comparison, but the original spills the high word before allshl and loads it before the low word
 101ad250  open  64% regalloc: the intrinsic classification is computed once and kept in ebx where the original reloads Intrin_attrs at each site; schedule: the FWvmSafe and TLS cases fold into one switch tree

@@ -1,0 +1,3 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1011b890  open  61%
+101c1e40  open  frame: the original reserves a 0x14-byte frame and saves ebx/esi/edi; the build keeps everything in registers

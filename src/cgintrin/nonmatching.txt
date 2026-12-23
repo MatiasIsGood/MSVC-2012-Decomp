@@ -2,7 +2,12 @@
 1014e870  open  regalloc: the low remainder stays in esi instead of edi and the last two additions regroup
 1014e8c0  open  91% regalloc: first and its successor reuse eax instead of retaining first in edx and reloading the successor after the kind test
 10151710  open  73% other: the entry's 4-byte padding and a placeholder push around MakeUserAddr are missing (neither
+1014f120  open  92% layout: the profile keeps the loop-entry test, moves the cc!=2 block to a cold piece and orders the && blocks; the rest is close
+10150e10  open  91% frame: our frame is 4 bytes larger (sub esp,0x18 vs 0x14) and the block order differs
+10151710  open  78%
 10151930  open  85% layout: counts entry=1 fill and speed off recover idiv for the signed remainder but split off cold blocks; ordinary compilation expands the remainder.
+101ac5e0  open  92% regalloc: the sibling cgilockcmpxchg.cpp declarations give every helper,
+101b0660  open  59% other: body reconstructed from the listing only (no reference source); helper signatures guessed from registers, so call names and the size/shift chain differ
 10240e50  open  other: 32 KB static data initializer; not attempted
 10248e20  open  78% regalloc: with frame align on and Remove's second argument dead (conv), the original does the 64-bit addition in registers and stores the sum, ours adds to memory; two stack slots are not shared
 10248fb0  open  other: 747-byte expansion; requires the original's instruction selection

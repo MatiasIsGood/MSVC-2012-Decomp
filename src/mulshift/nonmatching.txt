@@ -4,3 +4,7 @@
 10195d00  open  84% frame: original aligns ESP to eight; even with alignment forced the MsLookup call lacks the extra push/pop.
 10195df0  open  96% frame: only the 4 bytes of stack padding differ (frame:align=pad); registers and blocks are the original's
 101a4ff0  open  76% regalloc: value halves land in ecx/ebx the other way round, so bytes are shifted out instead of read as bl/bh
+10195970  open  86% frame: original aligns ESP to eight (and esp,-8) and keeps only s, the quotient and s+1 in 5 dwords; ours has no alignment and spills the quotient high half and k (sub esp,0x1c); block order follows the profile
+10195b80  open  85% other: reconstructed from the 2005 reference plus the 2012 helper names; the 2012 case set and the shared tails differ (ours 596 bytes, original 384)
+10195d00  open  84% frame: original aligns ESP to eight; even with alignment forced the MsLookup call lacks the extra push/pop.
+10195df0  open  96% frame: the original frame is 0x10, ours 0xc, so the address &src->type is kept in a local and reloaded through it; the MakeTmpVar cold block also stays inline in ours

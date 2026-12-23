@@ -1,0 +1,2 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+100eaec0  -  34% partial: the entry picks the upper/lower IV list (VectInfo +0xac / +0xa8), walks

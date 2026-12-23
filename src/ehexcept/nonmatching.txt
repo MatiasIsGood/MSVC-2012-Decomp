@@ -4,6 +4,12 @@
 101082b0  open  86% regalloc: the original saves ebx/esi at the entry where ours shrink-wraps them, and has one more frame slot (0x2c against 0x28); the first walk's bit test is inlined in both, the later ones call FbvTestBit in both
 10117830  open  72% other: the original keeps an empty 8-byte frame and shares the keep/store tails of the case-4 paths; our switch structure gives separate copies and a shorter dispatch
 10192db0  open  90% regalloc: the original homes info at [ebp-8] and keeps the kept-states list in ebx; ours keeps info in ebx, spills the list and needs one more frame slot (0x24 against 0x20)
+1007c690  open  1%
+1007cbf0  open  97% regalloc: the how==2 while loop keeps u in esi (original: ecx with an explicit u==root test) and c2 narrows `and eax,7`/`and edx,6` to `and al,7`/`test dl,6` for size
+10085130  open  60%
+10098370  open  56% other: signed bucket index uses shifts and masking instead of idiv by 32
+100988b0  open  77%
+10098b90  open  89% regalloc: the original zeroes prev at the entry and keeps a second local ([ebp-8] for t), while this build sinks the zeroing into the loop preheader and keeps t in esi; the cold list-fix block is not split
 101a2bc0  open  92% regalloc: spills the ExceptData pointer and rotates the loop test to the bottom; the original spills the prev address and keeps the test at the top
 10224f50  open  other: the loop over the nested try regions is not reconstructed; this is a body with the right name
 101a4840  open  96% schedule: second line load precedes the TLS store; end-state arithmetic swaps ECX and EDX.

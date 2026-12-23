@@ -4,4 +4,6 @@
 100faa00  open  88% layout: the original's rare blocks are moved to a cold piece and its prologue saves every register; this build keeps them in line and puts the first use in edi
 10195970  open  81% frame: the original aligns esp to eight (and esp,-8), which this compiler only does with /Oy from a whole-program decision; the divisor loop and register homes differ too
 100c44b0  open  91% regalloc: with src ebx, known esi, offset edi, direct#1 edx and layout 0,1,2,4,5,6,7,9,10,12,13,15,8,3,11,14 forced only two tests differ: the original reloads direct into eax, this build compares it in memory
+100c4940  open  81% regalloc: prologue saves edi/esi/ebx in another order and the two branches of the clause loop are interleaved differently; the record arguments are reconstructed from the disassembly and the 2005 reference (MSVC-2005-Decomp c2/codew.c)
+101a6670  open  87% other: the WvmOpFlags/WvmOpClass operands are unnamed data (address vs number never matches), and c2 folds the opcode-flag test to `test byte [mem],1` where the original loads with movzx first
 101f2210  open  other: walks exception scopes and emits EIT records; not reproduced

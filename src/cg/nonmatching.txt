@@ -2,3 +2,4 @@
 100ee1e0  open  81% frame: the original pads the frame (push ecx) and keeps the name buffer in ebp-8; it also extracts the attribute bits with shr/and where the build folds them into test
 10136260  open  85% regalloc: block layout and register reuse in the entry-list walk differ; the cold append path is inline in the build
 101ae9f0  open  81% frame: the original reserves 0xdc bytes of frame and reaches the shared message block from two places
+10195f40  open  57% other: first pass loop is right, the rawCalls pass is only guessed from the 2005 source

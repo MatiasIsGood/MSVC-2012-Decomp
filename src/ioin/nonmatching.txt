@@ -2,3 +2,4 @@
 10090610  open  81% regalloc: the TLS block sits in esi where the original has it in ebx (frame 0x14, not 0x18) and the switch is a compare tree where the original has a jump table
 100f5450  open  75% inline: the STL constructors and destructors inline differently (_Buyheadnode and erase where the original calls _Tree_alloc and _Tidy), the frame is not 8-aligned, and the set iterator comparison is inlined
 100fbb50  open  87% layout: the profile moved the retry loop and the error blocks to the cold area and the plain build keeps them inline, so the walk pairs the int3 after ilmap_error with the retry head; the instructions themselves match
+100fbb50  open  83% regalloc: name/hFile/size registers and slots differ (orig ebx=name, hFile spilled at [ebp-8]); cold error/retry blocks are inline here (profile)

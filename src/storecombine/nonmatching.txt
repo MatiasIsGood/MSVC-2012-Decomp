@@ -1,2 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1007db50  open  97% regalloc: forcing kind to bl saves ebx at entry instead of after the two leaf checks; the indirect tests issue in reverse order
+10171e80  open  88% layout: the profile puts the float-constant path after the epilogue and the uses loop first, and the frame is 4 bytes bigger (padding); registers also differ (total stays in edx in the original)
+101a3550  open  -
+101a4a40  open  81%
+10220330  open  86% regalloc: the original keeps ebx=1 across the early checks and reserves a 0x14-byte frame; the build materialises the 1 at the mask test and reserves 0x10
 10220500  open  other: the original is an 1186-byte pattern matcher walking a tuple DAG for VMOVHP store forms; reproducing it byte-exactly needs the full tuple opcode table and helper set.

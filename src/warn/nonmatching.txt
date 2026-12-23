@@ -3,6 +3,14 @@
 100fa060  open  96% regalloc: the original keeps b in ebx and the flag in edi, this build keeps the walked tuple in ebx and spills the flag; the first iteration's opcode test is peeled
 101029b0  open  96% layout: with counts entry=1000 bi@1.0=0:0:0 bi@29.0=0:0:0 bi@61.0=0:0:0 fill, speed off and headmerge L8#1 off the loops stay top-tested and every instruction of the entry and of the first two masks stands as in the original; what is left: under that profile c2 folds the null test of at on the path that found the destination and sends the label exit straight to the return, where the original shares one block with a redundant `test edx, edx`; the plain build rotates the loops, copies the literal test to the back edge and pads the frame
 101a2260  open  90% layout: the original keeps the loop test at the top with 0x575 as an immediate; this build inverts the loop and holds the constant in a register. The original also has the 4-byte padding frame
+100f9ed0  open  82% regalloc: TLS array access differs (fs:[0x2c]+0x11550 vs our tls_11558 at fs:[0]) and the profile rotated the block loop
+100f9fd0  open  94%
+100fa060  open  95% regalloc: leaf/t/found live ranges pick ebx for t instead of leaf, so one extra frame slot and the loop condition is hoisted differently
+100faa00  open  81%
+101010a0  open  78% regalloc: the original is profile-compiled, so its block order and register picks differ (it keeps b in esi, never in edi and second in ebx; this build swaps b and never and keeps second in memory), which also flips the class==1 materialization (sete vs sbb) and the frame reservation (sub esp, 8 vs push ecx); c2scope says "not a layout function" and speed:on is worse (449 bytes)
+101029b0  open  96% layout: with counts entry=1000 bi@1.0=0:0:0 bi@29.0=0:0:0 bi@61.0=0:0:0 fill, speed off and headmerge L8#1 off the loops stay top-tested and every instruction of the entry and of the first two masks stands as in the original; what is left: under that profile c2 folds the null test of at on the path that found the destination and sends the label exit straight to the return, where the original shares one block with a redundant `test edx, edx`; the plain build rotates the loops, copies the literal test to the back edge and pads the frame
+10104da0  open  65% other: the 2012 source adds the WrnLookforCrossPtrSuccessPath slow path (fresh BVs and out-of-line SbvSetBit/SbvClrBit over the chain) which is only partly reconstructed, and the bit-vector node walk is not shaped as the original's
+10188160  open  91%
 101ebe70  open  other: emits 4701/4703 with a BV and a symbol table, not byte-exact
 101ebf70  open  other: recursive use search with nesting depth, not byte-exact
 101ec340  open  other: finds multiple uses of a symbol, not byte-exact
