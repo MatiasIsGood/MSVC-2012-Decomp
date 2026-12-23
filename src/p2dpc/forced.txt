@@ -107,6 +107,8 @@ p2dpc/passes.cpp  ?WalkSDSU@PointsToAnalysis@@AAEXPAUtagSYM@@PAVTuple@@HH@Z  102
 p2dpc/walksrcs.cpp  ?WalkSrcs@PointsToAnalysis@@AAEXPAUtagSYM@@PAVTuple@@HH@Z  10237ac0  frame align on; reg _sym$1 edi; prio _target$1 first; prio _p$1 first; prio _sym$1 first; reg _op$1 esi; reg t354 eax; reg _found$1 edx; reg s21 ecx
 p2dpc/subq_102385e0.cpp  ?_Begin_assert_group@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEPAV_Node_base@2@_N@Z  102385e0  order 3 6 < 1
 p2dpc/subq_10237f40.cpp  ?_Add_equiv@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEXPBD0H@Z  10237f40  frame align pad; inline ??$transform_primary@PBD@?$_Regex_traits@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@PBD0@Z no; inline ??$transform_primary@PAD@?$_Regex_traits@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@PAD0@Z no; inline ??$?8DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YI_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z no
+p2dpc/subq_10238160.cpp  ?_Add_rep@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEXHH_N@Z  10238160  frame align pad
+p2dpc/subq_102384d0.cpp  ?_AtomEscape@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  102384d0  shrinkwrap off
 p2dpc/subq_10238690.cpp  ?_Begin_if@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEPAV_Node_base@2@PAV32@@Z  10238690  spill _this$1
 p2dpc/subq_10238700.cpp  ?_Better_match@?$_Matcher@PBDDV?$regex_traits@D@std@@PBD@std@@AAE_NXZ  10238700  frame align pad
 p2dpc/subq_10238790.cpp  ?_Buy@?$vector@IV?$allocator@_N@std@@@std@@IAE_NI@Z  10238790  0,1,2,3,4,5

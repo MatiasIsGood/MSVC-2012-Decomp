@@ -14,6 +14,7 @@
 1010ae90  open  74% regalloc: spill k0 frees edx for the TLS base, but the safe bit is tested directly instead of shifted into eax
 1018caf0  open  88% regalloc: frame align pad and layout 0,1,5,6,2,3,4 leave one byte at +38: the file bucket load uses ebx as base and eax as index instead of the reverse.
 101bdfb0  open  98% regalloc: _Mylast/_Mysize kept in esi instead of ecx, so the esi save is shrink-wrapped and the in-place _Uninit_copy call needs an extra mov ecx,esi
+101be1b0  open  94% regalloc: _this and the node pointer swap registers (original this=ebx, node=edi; ours this=edi, node=ebx); reg forcing is refused for interference
 101be3a0  open  78% inline: iterator == and _Destroy_if_not_nil inlined; LTCG whole-program choices differ
 101be660  open  -
 101be6c0  open  88% inline: _Tidy, operator!=, assign and _Assign_rv stay out of line in the original; its allocator temporaries are free (no lea) and one 4-byte local is zeroed
