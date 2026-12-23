@@ -15,7 +15,7 @@
 1010d710  open  other: a 946-byte profile-driven function; the original keeps the list nodes in its TLS free pool and places the equivable/interference checks in a cold piece, and the rebuild of the use chain differs
 1010da20  open  79% layout: the empty group and completed list share an exit in this build. The original gives the empty group a separate tail
 1010f280  open  79% layout: profile block order and its copied return paths (ours is 333 bytes shorter), registers, stack slots. Built /O2: the original is compiled for speed.
-10110030  open  91% regalloc: with the branch counts of a measured run the block order is nearly the original's; still left are the registers of the symbols (edx there, edi here), the frame (0x24 against 0x28) and a few tails that are merged differently
+10110030  open  92% regalloc: with a measured profile, six reads kept apart and five register choices 369 of 379 blocks are the original's; still left are the call at the end of the interior-pointer test (one for both operands there, two here), a copy of the constant's upper half in the power-of-two test and a reload in front of set_isGcPtrRef
 101119f0  open  89%
 10155fc0  open  91% layout: the profiled build moves the dst handling to a cold piece; the source differs in the dead-argument drop of Tuple::Remove and register choices for u and dst
 10156070  open  layout: the original places the wide-string branch in the cold area and keeps the result in a different register

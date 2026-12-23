@@ -119,7 +119,10 @@ struct tagSYM {
     unsigned char field_10[8];
     Tuple *def;                                 // 0x18
     tagHASHENTRY *hash;                         // 0x1c
-    unsigned char field_20[0x1c];
+    unsigned char field_20[4];
+    int size;                                   // 0x24
+    int offset;                                 // 0x28  in the storage that `info` stands for
+    unsigned char field_2c[0x10];
     struct tagBLOCKINFO *defBlock;              // 0x3c
     struct tagBLOCKINFO *useBlock;              // 0x40
     unsigned char field_44[0x20];
@@ -281,9 +284,15 @@ void __cdecl warning(unsigned level, int number, ...);
 char *__fastcall getmem(unsigned pool, unsigned size);
 tagBV *__fastcall BvAllocPbv(tagMEMPOOL pool);
 unsigned long __fastcall MapOpcode(unsigned long opcode);
-// Computes on its own argument only and touches no memory, so the compiler may keep loaded values over the call. The link
-// knows this from the callee's body (src/misc/intrinsics.cpp).
-__declspec(noalias) __int64 __fastcall our_abs64(__int64 value);
+// The bodies of a few small callees: the compiler then knows which registers and which memory they leave alone, as it does
+// when it sees the whole program.
+__declspec(noinline) __int64 __fastcall our_abs64(__int64 value)
+{
+    if (value >= 0)
+        return value;
+    return -value;
+}
+
 unsigned short *__fastcall und_namew(tagSYMBOL *sym, int how);
 tagSYM *__fastcall SymMakeTmpReg(TupleType type);
 void __fastcall SymSetSyDef(tagSYM *sym, Tuple *def);
@@ -329,6 +338,12 @@ unsigned char __fastcall FPMOperationIsAllowed(FPMOperation operation);
 unsigned char __fastcall FPMIsPowTwo(Tuple *t);
 unsigned char __fastcall GCAddIsInteriorPointer(Tuple *t);
 unsigned char __fastcall GCHashEntryIsInteriorPointer(tagHASHENTRY *entry);
+
+__declspec(noinline) unsigned char Tuple::get_kind()
+{
+    return kind;
+}
+
 int __fastcall SduWalkTree(Tuple *tree, unsigned char (__fastcall *visit)(Tuple *, int *));
 void __fastcall SduMoveTreeBefore(Tuple *where, Tuple *tree);
 Tuple *__fastcall SduRemoveNoEffect(Tuple *t, int how);
@@ -345,7 +360,6 @@ extern AccessControlled<tagCALLGRAPHNODE *, ValidateNoWorkerWrite> CGnodes;
 CHECKED_READ(src)
 CHECKED_READ(dst)
 CHECKED_READ(next)
-CHECKED_READ(flags)
 CHECKED_READ(line)
 CHECKED_READ(funcInfo)
 CHECKED_READ(kind)
@@ -423,19 +437,21 @@ static __forceinline int IsIntegerType(TupleType type)
     return mask;
 }
 
-static __forceinline bool IsPowerOfTwo(__int64 value)
+static __forceinline unsigned HasInfo(const tagSYMBOL *symbol)
 {
-    return ((our_abs64(value) - 1) & our_abs64(value)) == 0;
+    unsigned value = symbol->hasInfo;
+    __assume(value <= 1);
+    return value;
 }
 
+#define IS_POWER_OF_TWO(value) (((our_abs64(value) - 1) & our_abs64(value)) == 0)
+
 // Put the symbol on the list of those with something recorded, once.
-static __forceinline void Touch(tagSYMINFO *info)
-{
-    if (!info->nextTouched) {
-        info->nextTouched = tls_0.state.touchedSyms;
-        tls_0.state.touchedSyms = info;
+#define TOUCH(info)                                         \
+    if (!(info)->nextTouched) {                             \
+        (info)->nextTouched = tls_0.state.touchedSyms;      \
+        tls_0.state.touchedSyms = (info);                   \
     }
-}
 
 // Move a memory operand's displacement into a register of its own.
 static __forceinline void FoldDisplacement(Tuple *t, Tuple *mem)
@@ -459,21 +475,22 @@ static __forceinline bool IsInteriorPointerAdd(Tuple *t)
 {
     if (t->opcode != 0x52c)
         return false;
-    if (IsReg(t->src) && (Read_sym(t->src)->flagsA & 0x40))
+    Tuple *left = t->src;
+    if (IsReg(left) && (Read_sym(left)->flagsA & 0x40))
         return true;
-    if (IsReg(t->src->next) && (Read_sym(t->src->next)->flagsA & 0x40))
+    if (IsReg(left->next) && (Read_sym(left->next)->flagsA & 0x40))
         return true;
-    if (HAS_DEF(t->src)) {
-        if ((Read_sym(t->src)->def->flags & 0x80) || GCAddIsInteriorPointer(Read_sym(t->src)->def))
+    if (HAS_DEF(left)) {
+        if ((Read_sym(left)->def->flags & 0x80) || GCAddIsInteriorPointer(Read_sym(left)->def))
             return true;
-    } else if (HAS_HASH(t->src)) {
-        return GCHashEntryIsInteriorPointer(Read_sym(t->src)->hash) != 0;
+    } else if (HAS_HASH(left)) {
+        return GCHashEntryIsInteriorPointer(Read_sym(left)->hash) != 0;
     }
-    if (HAS_DEF(t->src->next)) {
-        if ((Read_sym(t->src->next)->def->flags & 0x80) || GCAddIsInteriorPointer(Read_sym(t->src->next)->def))
+    if (HAS_DEF(left->next)) {
+        if ((Read_sym(left->next)->def->flags & 0x80) || GCAddIsInteriorPointer(Read_sym(left->next)->def))
             return true;
-    } else if (HAS_HASH(t->src->next)) {
-        return GCHashEntryIsInteriorPointer(Read_sym(t->src->next)->hash) != 0;
+    } else if (HAS_HASH(left->next)) {
+        return GCHashEntryIsInteriorPointer(Read_sym(left->next)->hash) != 0;
     }
     return false;
 }
@@ -536,17 +553,47 @@ static __forceinline bool IsDefinedMemory(const Tuple *t)
 // Does something in the tree that computes this condition have to stay?
 static __forceinline bool HasEffect(Tuple *condition)
 {
-    if (HAS_DEF(condition)) {
-        if (!SduWalkTree(condition->sym->def, GoptCheckAssumeNoevalExpr))
-            return true;
-    } else if (IsDefinedMemory(condition)) {
-        if (!SduWalkTree(condition->src->sym->def, GoptCheckAssumeNoevalExpr))
-            return true;
-    }
-    return false;
+    tagSYM *sym;
+    if (HAS_DEF(condition))
+        sym = condition->sym;
+    else if (IsDefinedMemory(condition))
+        sym = condition->src->sym;
+    else
+        return false;
+    return !SduWalkTree(sym->def, GoptCheckAssumeNoevalExpr);
 }
 
-// @ 0x10110030 open 91% regalloc: with the branch counts of a measured run the block order is nearly the original's; still left are the registers of the symbols (edx there, edi here), the frame (0x24 against 0x28) and a few tails that are merged differently
+// Do two symbols name the same storage, in whole or in part?
+static __forceinline bool Overlaps(const tagSYM *a, const tagSYM *b)
+{
+    return a == b || (a->info == b->info && a->offset < b->offset + b->size && b->offset < a->offset + a->size);
+}
+
+// The next instruction that uses what `t` defines; `*out` is the operand that names it. The compiler has to see that `out`
+// is not kept anywhere.
+__declspec(noinline) Tuple *__fastcall Tuple::FindUse(Tuple *t, Tuple **out)
+{
+    tagSYM *sym = t->dst->sym;
+    for (Tuple *use = t->next; use; use = use->next) {
+        if (use->flags & 1) {
+            Tuple *s = use->src;
+            while (s && !(IsReg(s) && Overlaps(s->sym, sym)))
+                s = s->next;
+            if (s) {
+                if (out)
+                    *out = s;
+                return use;
+            }
+        } else if (((1 << use->kind) & 0xffe) && IsReg(use) && Overlaps(use->sym, sym)) {
+            if (out)
+                *out = use;
+            break;
+        }
+    }
+    return 0;
+}
+
+// @ 0x10110030 open 92% regalloc: with a measured profile, six reads kept apart and five register choices 369 of 379 blocks are the original's; still left are the call at the end of the interior-pointer test (one for both operands there, two here), a copy of the constant's upper half in the power-of-two test and a reload in front of set_isGcPtrRef
 void __fastcall GoptCanonicalize(tagFUNC *func, unsigned char optimize)
 {
     tagBLOCKINFO *block = 0;
@@ -615,7 +662,9 @@ void __fastcall GoptCanonicalize(tagFUNC *func, unsigned char optimize)
                     if (!sym->useBlock)
                         sym->useBlock = block;
                     else if (t->get_kind() != 0x13) {
-                        if (sym->useBlock != block || (sym->defBlock && sym->defBlock != block))
+                        if (sym->useBlock != block)
+                            sym->flagsB |= 4;
+                        else if (sym->defBlock && sym->defBlock != block)
                             sym->flagsB |= 4;
                     }
                 }
@@ -657,7 +706,7 @@ void __fastcall GoptCanonicalize(tagFUNC *func, unsigned char optimize)
         if (IsIntegerType(type) && t->opcode == 0x535) {
             if (!HAS_DEF(Read_src(t)) && IsConstant(Read_src(t)->next)) {
                 if ((our_abs64(((tagCONSTTUPLE *)Read_src(t)->next)->value) <= 0 ||
-                     !IsPowerOfTwo(((tagCONSTTUPLE *)Read_src(t)->next)->value)) &&
+                     !IS_POWER_OF_TWO(((tagCONSTTUPLE *)t->src->next)->value)) &&
                     !Read_src(t)->next->next) {
                     Tuple *divisor = Read_src(t)->next;
                     Tuple *quotient = Tuple::MakeTmpBinary(0x534, type, Read_src(t), divisor, Tuple::InsertBefore, t);
@@ -692,7 +741,7 @@ void __fastcall GoptCanonicalize(tagFUNC *func, unsigned char optimize)
                     Tuple::MakeTmpUnary(0x512, src->type, src, Tuple::InsertBefore, t), 0);
                 if (Read_cseState(t) == 0x12)
                     load->cseState = 0x12;
-                if (Read_flags(src) & 0x80)
+                if (src->flags & 0x80)
                     load->set_isGcPtrRef(1);
                 Tuple::ReplaceSrcMemOpt(t, src, load->dst);
                 GoptCheckTooCheapCse(load);
@@ -707,13 +756,13 @@ void __fastcall GoptCanonicalize(tagFUNC *func, unsigned char optimize)
                     tagSYMINFO *dstInfo = 0;
                     if (IS_TEMP_REG(t->dst) && !HAS_DEF(t->dst)) {
                         dstInfo = t->dst->sym->info;
-                        Touch(dstInfo);
+                        TOUCH(dstInfo);
                         dstInfo->defs = GoptListPush(dstInfo->defs, t);
                     }
                     tagSYMINFO *srcInfo = 0;
                     if (IS_TEMP_REG(t->src) && !HAS_DEF(t->src)) {
                         srcInfo = t->src->sym->info;
-                        Touch(srcInfo);
+                        TOUCH(srcInfo);
                         srcInfo->uses = GoptListPush(srcInfo->uses, t);
                     }
                     if (dstInfo && srcInfo)
@@ -755,7 +804,7 @@ void __fastcall GoptCanonicalize(tagFUNC *func, unsigned char optimize)
                 Tuple *tmp = Tuple::MakeTmpReg(sType);
                 Tuple *copy = Tuple::MakeUnary(0x510, sType, tmp, s, Tuple::InsertBefore, t);
                 tagSYMINFO *info = s->sym->info;
-                Touch(info);
+                TOUCH(info);
                 info->uses = GoptListPush(info->uses, copy);
                 if (Read_cseState(t) == 0x12)
                     copy->cseState = 0x12;
@@ -822,11 +871,10 @@ void __fastcall GoptCanonicalize(tagFUNC *func, unsigned char optimize)
             if (!(dst && Tuple::CallReferenceTooBigPasIndex(t)) &&
                 !(dst && (!HAS_DEF(dst) || Tuple::QuerySideEffectDst(dst)))) {
                 tagSYMBOL *callee = Tuple::GetCallFeSym(t);
-                int hasInfo;
-                if (callee && callee != func->symbol && (hasInfo = callee->hasInfo) != 0 && !(callee->flags & 0x80) &&
-                    !(callee->symbolClass == 4 && hasInfo &&
+                if (callee && callee != func->symbol && HasInfo(callee) && !(callee->flags & 0x80) &&
+                    !(callee->symbolClass == 4 && HasInfo(callee) &&
                       callee->funcInfo->bottomUp.get_ipIsNoReturn())) {
-                    if (!t->dst) {
+                    if (!Read_dst(t)) {
                         // nothing uses what the call computes
                         if (Read_funcInfo(callee)->bottomUp.get_ipRecursive())
                             warning(4, 0x2ce, und_namew(callee, 0));
@@ -836,7 +884,7 @@ void __fastcall GoptCanonicalize(tagFUNC *func, unsigned char optimize)
                         continue;
                     }
                     bool hasMemory = false;
-                    for (Tuple *d = t->dst; d; d = d->next) {
+                    for (Tuple *d = Read_dst(t); d; d = d->next) {
                         if (Read_kind(d) == 0xb)
                             hasMemory = true;
                     }
@@ -853,8 +901,13 @@ void __fastcall GoptCanonicalize(tagFUNC *func, unsigned char optimize)
 
         switch (t->kind) {
         case 0x12:
-            if (optimize && t->kind == 0x12 && (unsigned)t->intrinNum - 0xac <= 1)
-                LoptAppendBlockMoveInitType(t, g_103e7924, 1);
+            if (optimize && t->kind == 0x12) {
+                switch (t->intrinNum) {
+                case 0xac:
+                case 0xad:
+                    LoptAppendBlockMoveInitType(t, g_103e7924, 1);
+                }
+            }
             break;
         case 0x14:
             switch (t->opcode) {
