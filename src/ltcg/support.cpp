@@ -4,7 +4,8 @@ char *getmem(unsigned pool, unsigned size);
 
 struct tagSymbolData;
 struct tagSYMBOL {
-    char field_0[8];
+    char field_0[4];
+    char *name;            // 0x4
     tagSymbolData *data;   // 0x8: the module this symbol belongs to
 };
 struct tagSymbolData {
@@ -340,15 +341,11 @@ struct tagMOD {
     char field_39c[0x14bc]; // 0x39c
     char name_buf[0x1020];  // 0x1858
 };
-struct tagMSILSymbol {
-    char field_0[4];
-    char *name;             // 4
-};
 
 tagMOD *__fastcall ModNew(unsigned short *name, int);
 void __fastcall ModSetModuleFlags(tagMOD *);
 void __fastcall LtcgBuildSegments();
-void __fastcall MSILInit(tagMOD *mod, unsigned short *name, tagMSILSymbol **sym, unsigned short flag);
+void __fastcall MSILInit(tagMOD *mod, unsigned short *name, tagSYMBOL **sym, unsigned short flag);
 void __fastcall add_comment(int, char *);
 void __declspec(noreturn) __fastcall assert(const unsigned short *, int);
 extern "C" __declspec(dllimport) int __cdecl strcpy_s(char *dst, unsigned size, const char *src);
@@ -357,9 +354,7 @@ extern const unsigned short g_10028758[];
 extern const char g_100287ac[];
 extern const char g_100287b4[];
 
-// @ 0x101d1980 open regalloc: the original computes &sym in eax and pushes a dead ecx as MSILInit's flag before
-// loading the module into ecx; the build loads the module first, pushes the flag from the dead token-high stack
-// slot, and computes &sym afterwards, so the argument setup differs but the rest of the function is byte-identical
+// @ 0x101d1980 forced conv ?MSILInit@@YIXPAUtagMOD@@PAGPAPAUtagSYMBOL@@G@Z dead=3
 void *__fastcall LtcgProcessMSIlExe(unsigned short *name, unsigned long, unsigned long,
                                     unsigned __int64 token, unsigned short flag)
 {
@@ -375,18 +370,17 @@ void *__fastcall LtcgProcessMSIlExe(unsigned short *name, unsigned long, unsigne
     ((tagMOD *)tls_0.field_850)->flags_394 &= 0xfffbffff;
     LtcgBuildSegments();
     unsigned *slot = (unsigned *)&token + 1;  // the token's high half is dead, so its slot holds sym
-    int junk;
-    MSILInit((tagMOD *)tls_0.field_850, name, (tagMSILSymbol **)slot, junk);
-    tagMSILSymbol *sym = *(tagMSILSymbol **)slot;
-    if (!sym)
-        assert(g_10028758, 0x2ce);
-    size_t len = strlen(sym->name);
-    if (len + 7 >= 0x1020)
-        assert(g_10028758, 0x2ce);
-    char *buf = tls_0.name_buf;
-    strcpy_s(buf, 0x1020, g_100287ac);
-    strcat_s(buf, 0x1020, sym->name);
-    add_comment(10, buf);
+    MSILInit((tagMOD *)tls_0.field_850, name, (tagSYMBOL **)slot, flag);
+    tagSYMBOL *sym = *(tagSYMBOL **)slot;
+    if (sym) {
+        size_t len = strlen(sym->name);
+        if (len + 7 >= 0x1020)
+            assert(g_10028758, 0x2ce);
+        char *buf = tls_0.name_buf;
+        strcpy_s(buf, 0x1020, g_100287ac);
+        strcat_s(buf, 0x1020, sym->name);
+        add_comment(10, buf);
+    }
     add_comment(4, (char *)g_100287b4);
     return tls_0.field_850;
 }
