@@ -3,7 +3,6 @@
 101b6cd0  open  92% regalloc: the compiler keeps the result in edi instead of a fifth local and merges repeated symbol-kind loads
 101b7860  open  93% regalloc: sym stays in edi across the split walk. The original reloads it from the frame and drops arguments 2 and 4 of ReplaceDstVolatile
 101b8990  open  94% regalloc: the instructions agree, but t and the operand have each other's register and live and ended each other's slot; with those forced, one reload of block and the store of t stand elsewhere, and the block order
-101b9970  open  98% regalloc: in the second loop total gets ebx for itself, where the original starts it on the stack and keeps regs in ebx; the first half differs in stack slots only
 101b9d50  open  98% regalloc: after a split exit the original still tests the pending list, which here is known to be empty; pending = 0 is stored directly there and through eax here
 101ba150  open  95% regalloc: the source walk has the operand in esi and its register in ebx, the reverse of the original, and pseudos instead of uses in edx
 101bb100  open  97% regalloc: the original keeps the list node (ecx) and the saved next one (eax) apart; here they share eax, and the block is reloaded into eax at the head of the instruction loop, which swaps two stack slots

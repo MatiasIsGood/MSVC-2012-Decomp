@@ -915,6 +915,12 @@ static __forceinline void SplitExit(tagBLOCK *block, tagBV *regs)
         ColMakeSplitPoint(PrevOf(block->last), 0, 0, regs);
 }
 
+static __forceinline int GroupOf(tagBLOCK *block)
+{
+    __assume(block != 0);
+    return block->group;
+}
+
 // Groups are numbered from one and linked in reverse creation order.
 static __forceinline tagDEFLIST *FindGroup(tagDEFLIST *groups, int count, int group)
 {
@@ -957,7 +963,7 @@ static __forceinline bool JoinNeighbour(tagBLOCK *block, tagDEFLIST *groups, int
     return false;
 }
 
-// @ 0x101b9970 open 98% regalloc: in the second loop total gets ebx for itself, where the original starts it on the stack and keeps regs in ebx; the first half differs in stack slots only
+// @ 0x101b9970 forced 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,21,22,23,24,25,26,27,28,29,20,30,31,32,33,34,35,36,37,38,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,39,40,41,42,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86; corder _regs$1$4535 < _block$1$4546 < _block$1$4556 < _count$1$4541 < _groups$1$4539 < _bv$1$4560
 void __fastcall InsertAdditionalSplits(tagFUNC *func, tagBV *regs, tagBV *available)
 {
     tagDEFLIST *groups = 0;
@@ -1007,7 +1013,7 @@ void __fastcall InsertAdditionalSplits(tagFUNC *func, tagBV *regs, tagBV *availa
         int same = 0, total = 0;
         for (tagARC *arc = block->pred; arc; arc = arc->nextPred) {
             ++total;
-            if (arc->from->group == group)
+            if (GroupOf(arc->from) == group)
                 ++same;
         }
         if (same < total) {
@@ -1023,10 +1029,11 @@ void __fastcall InsertAdditionalSplits(tagFUNC *func, tagBV *regs, tagBV *availa
                 }
             }
         }
-        same = total = 0;
+        same = 0;
+        total = 0;
         for (tagARC *arc = block->succ; arc; arc = arc->nextSucc) {
             ++total;
-            if (arc->to->group == group)
+            if (GroupOf(arc->to) == group)
                 ++same;
         }
         if (same < total) {
