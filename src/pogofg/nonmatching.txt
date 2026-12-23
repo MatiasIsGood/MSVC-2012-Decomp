@@ -3,4 +3,4 @@
 1020bd20  open  94% regalloc: reg _probe$1 edi, reg _number$1 esi, prio _t$1 50 and prio _returned$1 last leave the constants of the intrinsics (edi in the original) and a slot they share with entered
 1020c430  open  98% other: the loop is entered in the middle
 1020d7c0  open  98% frame: with prio _hasOut$1 59; frame align pad one byte differs: the frame is rounded up (sub esp, 0x5c for 0x58), the original only aligns its 8-byte locals, as c2 does for a padded function without a callee that relies on it (call-graph flag 0x200000 clear); c2force's pad always rounds
-1020f010  open  96% regalloc: the probe of a switch in edi; block order
+1020f010  open  98% regalloc: the reload of branch in the first loop of WriteSwitch; block order
