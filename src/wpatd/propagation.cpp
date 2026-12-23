@@ -111,12 +111,12 @@ int WpaTDCollectSSAConstInfoInstr(Tuple *instr, int mode)
     return changed;
 }
 
-// @ 0x1007afc0 open regalloc: the original reads the operand type first and reuses edx for 0x5000, avoiding the ebx save
+// @ 0x1007afc0 open 100% regalloc: with counts entry=1000 fill the loads and registers are the original's (layout), but the switch goes to the cold area; without a profile instr's type is read first
 int WpaSSAConstPropOptOnFlyIsUseless(Tuple *instr, Tuple *operand)
 {
     if (operand->operandFlags & 0x80)
         return 1;
-    if ((instr->type.BaseType() == 5) != (operand->type.BaseType() == 5))
+    if (((operand->type.bits & 0x1f000) == 0x5000) != ((instr->type.bits & 0x1f000) == 0x5000))
         return 1;
     if (instr->kind != 0xc)
         return 1;
@@ -127,15 +127,6 @@ int WpaSSAConstPropOptOnFlyIsUseless(Tuple *instr, Tuple *operand)
         return 1;
     }
     return 0;
-}
-
-// @ 0x101384e0 open regalloc: the original keeps entry and almost in ecx and edx across calls instead of saving them in esi and ebx
-void WpaFinalizeRestrictParamInfo(tagSYMBOL *entry)
-{
-    tagBV *params = WpaEntryRestrictParamInfo(entry);
-    tagBV *almost = WpaEntryAlmostRestrictParamInfo(entry);
-    if (almost && WpaEntryIsTrackable(entry) && MscCanReorderParams(entry) && params)
-        SbvAnd(params, almost);
 }
 
 // @ 0x101b3a80 forced conv ?WpaTDCollectSSABasedInfo@@YIXPAUtagFUNC@@HHHH@Z dead=1,3

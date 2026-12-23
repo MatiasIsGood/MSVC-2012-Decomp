@@ -42,7 +42,10 @@ bool BottomUpInformation::CanReadRealValue()
         (g_MTDependencyGraph.value->field_8 && (tls_dd24->flags & 0x400000)))
         return true;
     FESYMMAP::MapEntry *entry = Lookup(sym);
-    if (entry && entry->isBottomUpSafe)
+    int safe = 0;
+    if (entry)
+        safe = entry->isBottomUpSafe;
+    if (safe)
         return true;
     return false;
 }

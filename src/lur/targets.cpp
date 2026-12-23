@@ -297,21 +297,4 @@ int __fastcall LurAddressExpressionOfOperandIsLinear(tagLOOP *loop, Tuple *t, __
     return 1;
 }
 
-// @ 0x1004b920 open  other: both the plain-instruction and intrinsic paths are reproduced; the argument setup differs
-Tuple *__fastcall LurStrengthReductionNewInstr(Tuple *base, TupleType type, enum SR_Action action)
-{
-    int opcode = base->opcode;
-    if (!type.bits) {
-        static void (__fastcall *const nothing)(Tuple *, Tuple *) = 0;
-        return Tuple::MakeInstr(opcode, type, nothing, base);
-    }
-    if (opcode == 0x529 || opcode == 0x510) {
-        int rot = LurGetRotateOpcode(*(int *)((char *)base + 0x28),
-                                     *(int *)((char *)base + 0x2c));
-        return Tuple::MakeIntrinsic((unsigned short)rot, type, (Tuple *)action, 0, 0);
-    }
-    (void)action;
-    return 0;
-}
-
 // LurInvariantDst (0x1004a570) is in lur/invariantdst.cpp (it uses the real RegAttrib word table).

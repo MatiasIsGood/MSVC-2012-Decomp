@@ -292,15 +292,15 @@ int SsaOptHshRegOrUnaliasedSym(tagSYM *sym)
 
 struct tagSBVNEXTPOS { int field_0, field_4, field_8; };
 struct tagBV { int field_0[9]; };
-unsigned SbvNextEx(tagBV *bv, tagSBVNEXTPOS *pos);
+unsigned long SbvNextEx(tagBV *bv, tagSBVNEXTPOS *pos);
 extern __declspec(thread) char *tls_113f4;
 
-// @ 0x101e5ff0 open regalloc: the original passes stale registers as the last three call arguments, the build reloads them
+// @ 0x101e5ff0 forced conv ?SsaOptKillRegSetElement@@YIXPAUtagSYM@@PAVTuple@@1PAUtagBLOCK@@@Z dead=1,2,3; frame align pad
 void SsaOptKillWithRegSet(Tuple *t1, Tuple *t2, tagBLOCK *block)
 {
     tagBV *bv = (tagBV *)t1->field_24;
     tagSBVNEXTPOS pos;
-    unsigned idx = SbvNextEx(bv, &pos);
+    unsigned long idx = SbvNextEx(bv, &pos);
     while (idx != -1) {
         tagSYM *sym = (tagSYM *)(tls_113f4 + idx * 100);
         SsaOptKillRegSetElement(sym, t1, t2, block);
