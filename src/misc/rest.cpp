@@ -46,8 +46,5 @@ Tuple *__fastcall MscStringLen(tagFUNC *f, Tuple *src) { (void)f; (void)src; ret
 // @ 0x101d69f0 open other: the string-set lowering sequence does not reproduce the exact code
 Tuple *__fastcall MscStringSet(tagFUNC *f, Tuple *src, int arg) { (void)f; (void)src; (void)arg; return 0; }
 
-// @ 0x101d6440 open other: the string-cat lowering sequence does not reproduce the exact code
-Tuple *__fastcall MscStringCat(tagFUNC *f, Tuple *src) { (void)f; (void)src; return 0; }
-
 // @ 0x101d5980 open other: the compare lowering sequence does not reproduce the exact code
 Tuple *__fastcall MscCompare(tagFUNC *f, Tuple *src) { (void)f; (void)src; return 0; }

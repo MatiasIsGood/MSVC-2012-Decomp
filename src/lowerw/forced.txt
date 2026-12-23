@@ -45,6 +45,7 @@ lowerw/remaining2.cpp  ?WvmCanonLiveness@@YIXPAUtagFUNC@@PAUtagBV@@@Z  101f2390 
 lowerw/expr.cpp  ?WvmDeleteExpression@@YIXPAVTuple@@K@Z  101f2c50  0,1,5,6,7,8,9,10,2,3,4; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; counts entry=1000 bi@1.0=0:0:0 fill; speed off
 lowerw/wvm.cpp  ?WvmEmitVerifiableByrefError@@YIXPBGH@Z  101f2cf0  frame align pad
 lowerw/remaining2.cpp  ?WvmGenerateRotate@@YIPAVTuple@@PAV1@00H@Z  101f2d10  conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; frame align on
+lowerw/wvmgetcorsigfromleaftuple.cpp  ?WvmGetCorsigFromLeafTuple@@YIPAUtagCORSIG@@PAVTuple@@@Z  101f2fe0  conv ?WvmWriteCEEType@@YIHPAEHVTupleType@@@Z dead=1; reg _isAddress$1 al
 lowerw/corsig.cpp  ?WvmGetRetTypeFromFnptrSig@@YIPAUtagCORSIG@@PAU1@@Z  101f3130  0,1,2,9,10,3,4,5,6,7,8,12,11,13,14; frame align on; counts entry=0 bi@5.0=0:0:0 fill; speed off
 lowerw/wvm.cpp  ?WvmGetTypeFromNewArray@@YIPAUtagCORSIG@@PAVTuple@@@Z  101f31f0  frame align pad
 lowerw/remaining2.cpp  ?WvmLoGetFuncDescrSym@@YIPAUtagSYMBOL@@PAU1@E@Z  101f3270  frame align on; conv ?CiGetFormalDescrSym@@YIPAUtagSYMBOL@@PAU1@H@Z dead=1

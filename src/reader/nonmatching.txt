@@ -11,7 +11,6 @@
 10112720  open  39% other: ported the first half of the 2005 source (reader.c:3604) with the 2012 helper names; the 2012 body is 3557 bytes and its relinking/else-arm half is condensed even in the 2005 reference, so the overlap is the arm handling, type unification and cheap-form question tuple
 101133e0  open  84% layout: speed on emits the indexed dispatch but changes the case table and duplicates the epilogue; the size build uses comparisons
 10113550  open  78%
-10113870  open  85%
 10123280  open  80% regalloc: the profile's block order repeats the kind dispatch (kind 1 body shared) and picks other registers; the symbol's flags are kept in a register here. Found on an earlier version (79%): shrinkwrap off, spill k0x1e0 and reg k0x2000 edi recover the masks
 1012d5b0  open  80% layout: the profile splits the range checks away and the original spells several kind masks as and where ours uses test
 1012d7c0  open  85% frame: 4 bytes of alignment padding (frame align pad), and the profile-ordered blocks and switch dispatch differ
@@ -26,7 +25,6 @@
 1016c9d0  open  85% layout: the profile moves the conversion tail into a cold piece and the original keeps a 0x14 frame with separate slots for the stack pointer
 10176200  open  92% layout: the original is profile-built, so its ICONST arm sits cold after the epilogue (the plain build keeps it inline, which also changes the CSE of `mask << bitSize`); registers differ too (orig n=edi, pstk=ebx, ty=esi; ours n=esi, ty=ebx, pstk=edi) and the frame is 4 bytes smaller.
 10176540  open  65%
-10177970  open  90% regalloc: the stack parameter and the new list head stay in registers in the original, 4 bytes of frame padding
 1017fc30  open  89% regalloc: 4 bytes of stack padding (frame:align=pad), the inline-data flag tests kept as two memory tests, and the intrinsic-attribute test branchy instead of shr/not; the profile's block order differs
 10198e60  open  83% layout: the original keeps only the check chain hot (214 bytes) and the whole cmp-to-sub rewrite in the cold area; registers and some check shapes differ
 101a3390  open  63% regalloc: 2012 WVM and signed/unsigned shift paths differ from the 2005 source (extra RdrTopStackDst call, 0x537/0x531 with a mask); frame 0xc vs 0x18

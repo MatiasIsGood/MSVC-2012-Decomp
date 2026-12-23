@@ -13,5 +13,4 @@
 10219670  open  -
 10219be0  open  -
 1021a000  open  81% other: the original compares valueProbes in memory three times and falls through after fatal, which it knows does not return; this build keeps the value in a register and moves the call to the end
-1021a0f0  open  -
 1021a3b0  open  -

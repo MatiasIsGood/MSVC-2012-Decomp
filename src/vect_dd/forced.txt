@@ -24,6 +24,7 @@ vect_dd/parse_statements.cpp  ?DD_ParseStmt@DataDependence@@CIXPAUtagBLOCK@@@Z  
 vect_dd/parse_statements.cpp  ?DD_ParseAssignStmt@DataDependence@@CIXPAVTuple@@PAUtagBLOCK@@@Z  1015f700  0,1,2,3,4,7,10,11,8,9,5,6; shrinkwrap off
 vect_dd/parse_statements.cpp  ?DD_ParseIndir@DataDependence@@CIHPAVTuple@@0PAUtagBLOCK@@@Z  1015f790  0,1,2,10,11,13,14,12,3,4,6,7,8,5,9; reg stmt esi; reg def edi; frame align pad; shrinkwrap off; conv ?DD_CreateEquations@DataDependence@@CIPAVTuple@@PAV2@00PAUtagBLOCK@@@Z dead=3; cse L4#5 off; speed off
 vect_dd/loops.cpp  ?DD_CreateNPushSubscript@DataDependence@@CIPAUSubscript@@PAVTuple@@@Z  10160330  0,2,1; frame align pad
+vect_dd/dd_convertpointerstoarrays.cpp  ?DD_ConvertPointersToArrays@DataDependence@@CIPAVTuple@@PAUtagFUNC@@PAV2@@Z  101646d0  0,1,25,2,3,4,5,11,17,18,19,21,22,23,24,12,13,14,15,16,6,7,8,9,10/20
 vect_dd/secondary_iv.cpp  ?DD_MarkSecondaryIVCode@DataDependence@@CI_NPAUtagBLOCK@@PAVTuple@@@Z  10164b30  0,1,8,9,12,13,2,3,7,4,5,6,10,11; reg count ebx; speed off
 vect_dd/strides.cpp  ?DD_SecondaryIVInializedProperly@DataDependence@@CI_NPAVTuple@@0@Z  10165c60  0,1,2,3,4,9,10,5,6,7,11,13,12,8
 vect_dd/referenceinloop.cpp  ?DD_SomeReferenceAppearsInLoop@@YI_NPAVTuple@@AAUtagDDSortedReferences@@@Z  10167e20  0,2,3,4,6,1,5

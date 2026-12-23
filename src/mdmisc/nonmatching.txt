@@ -14,7 +14,6 @@
 100b2560  open  84% layout: profiled loop rotation and block placement; the shared list-add tail is duplicated
 100e8a90  open  82% frame: with `frame align on` only the padding of one call is missing: the original keeps the stack 8-aligned for MakeCodeAddr too (`sub esp, 0xc` and `pop ecx` for our two `push ecx`)
 101046e0  open  56% layout: the cold repair path and the 0x59f search were moved away by the profile
-1011b7e0  open  56% regalloc: the 64-bit displacement test and the many early exits use different registers
 10122c70  open  84%
 10140f10  open  93% layout: the profiled hot/cold split and the chain's shared blocks differ
 101414d0  open  88% regalloc: the original spills sym and keeps t in ebx, dst in edi and sym->size in esi; a cold branch to the opcode 3 case (counts L10#1=99/1, speed off) gives its block order

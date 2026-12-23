@@ -208,38 +208,3 @@ static __forceinline void SetUnionAccessBit(Tuple *t, tagSYM *sym)
     t->operandFlags = (t->operandFlags & ~0x40000u)
                       | ((sym->symbol->storageFlags << 12) & 0x40000u);
 }
-
-// @ 0x100b8920 open 97% regalloc: the second union-access attempt keeps src->kind in bl (pushing ebx) where the original reloads it, and the bit-set blocks merge differently
-void __fastcall RdrSetUnionAccess(Tuple *t)
-{
-    if (t->kind == 0x12) {
-        int field, offset;
-        tagMOD *mod;
-        if (ItfManagedParseObjectField(t, &field, &offset, &mod)) {
-            if (IMetaIsSafeLayout((tagCILMETASCOPE *)((char *)mod + 0x2f4), (unsigned long)field))
-                return;
-            t->dst->operandFlags |= 0x40000;
-            return;
-        }
-    }
-    tagSYM *s;
-    if (t->flags & 1) {
-        Tuple *dst = t->dst;
-        if (t->opcode == 0x52c) {
-            Tuple *src = t->src;
-            s = UnionAccessSym(src, src->next);
-            if (!s)
-                s = UnionAccessSym(src->next, src);
-            if (s)
-                SetUnionAccessBit(dst, s);
-            else
-                dst->operandFlags |= 0x40000;
-        } else {
-            dst->operandFlags |= 0x40000;
-        }
-    } else if (t->kind == 2 && (s = t->sym)->field_c->field_4 && s->symbol) {
-        SetUnionAccessBit(t, s);
-    } else {
-        t->operandFlags |= 0x40000;
-    }
-}
