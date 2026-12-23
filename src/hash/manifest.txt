@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+hash/source_list.cpp  ?HshGetKey@@YIIKVTupleType@@@Z  100a57e0  ltcg
 hash/kill_t095.cpp  ?HshRebuildAllAliasIndirKillVector@@YIXXZ  10139940
 hash/initializers.cpp  sub_102570a0  102570a0
 hash/initializers.cpp  sub_102570b0  102570b0
