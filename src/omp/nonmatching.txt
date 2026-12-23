@@ -13,7 +13,6 @@
 101d90c0  open  other: dynamic schedule expression tree not yet reproduced
 101d9680  open  other: alloca/sprintf_s/newname name construction not yet reproduced
 101d9720  open  other: metadata builder (WvmEncodeOmpArg/IMeta...) not yet reproduced
-101d9800  open  other: the build emits a relocatable __tls_index reference and a different helper-info addressing mode
 101d9890  open  other: MakeCall/MakeIntrinsic sequence not yet reproduced
 101d9920  open  other: except/question construction not yet reproduced
 101d9a50  open  90% frame: aligned frame and temporary homes differ
