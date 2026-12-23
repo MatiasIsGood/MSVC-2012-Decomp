@@ -69,33 +69,20 @@ __declspec(noinline) tagDAGEDGE *DagBackwardDep(tagDAGNODE *on, tagDAGNODE *node
     return e;
 }
 
-static __forceinline bool usesStackPointer(Tuple *operand)
-{
-    return Read_kind(operand) == KIND_REG && operand->reg->field_20 == 5;
-}
+// The tests are macros: the profile of the original knows each use of them apart, which a shared inline function does not.
+#define USES_STACK_POINTER(op) (Read_kind(op) == KIND_REG && (op)->reg->field_20 == 5)
 
-static __forceinline Tuple *addressOperand(Tuple *instruction)
-{
-    Tuple *op = instruction->src;
-    while (op && op->kind != 5)
-        op = op->next;
-    return op;
-}
+// The first operand of kind k in the list that starts at first.
+#define FIND_OPERAND(op, first, k) \
+    for (op = (first); op && op->kind != (k); op = op->next)
 
 static __forceinline unsigned exponent(Tuple *op)
 {
     return op->operandFlags & 15;
 }
 
-static __forceinline bool simpleAddress(Tuple *op)
-{
-    return op->opcode == 0x4fe || (op->opcode == 0x501 && !exponent(op));
-}
-
-static __forceinline bool validScale(int n)
-{
-    return n == 1 || n == 2 || n == 4 || n == 8;
-}
+#define IS_SIMPLE_ADDRESS(op) ((op)->opcode == 0x4fe || ((op)->opcode == 0x501 && !exponent(op)))
+#define IS_VALID_SCALE(n) ((n) == 1 || (n) == 2 || (n) == 4 || (n) == 8)
 
 // The original computes a sum again for each use of it, as a macro does.
 #define MAGNITUDE(n) ((n) < 0 ? -(n) : (n))
@@ -106,7 +93,7 @@ static __forceinline int rejectRewrite(tagDAGEDGE *edge)
     return 0;
 }
 
-// @ 0x100e67b0 open 94% layout: compiled with a profile (cold pieces, shared tails laid out by frequency); one constant is kept in edi where the original has a pointer there
+// @ 0x100e67b0 open 95% layout: with a guessed profile and nine forced registers every block has the original instructions and registers; the order of the blocks is still c2's own
 int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
 {
     int delta = 0;
@@ -116,8 +103,8 @@ int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
     if ((edge->producer->flags & 0x20) || (consumer->flags & 0x20))
         return 0;
     tagSYM *reg;
-    if (!edge->flow) {
-        if (!edge->anti)
+    if (!(edge->flags & 1)) {
+        if (!(edge->flags & 2))
             return 0;
         // Only the address calculation is eligible with the generic stall model.
         if ((tls_0.sched.global->flags_398 & 0x40) && consumerOp->opcode != 0x114)
@@ -127,7 +114,7 @@ int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
         switch (consumerOp->opcode) {
         case 3:
             mem = SchmdFindAGI(consumerOp, producerOp, &reg);
-            if (!mem || usesStackPointer(consumerOp->dst) || Read_kind(Read_next(consumerOp->src)) != 7)
+            if (!mem || USES_STACK_POINTER(consumerOp->dst) || Read_kind(Read_next(consumerOp->src)) != 7)
                 return 0;
             edge->action = 16;
             delta = (int)(0u - Read_next(consumerOp->src)->field_28);
@@ -141,7 +128,7 @@ int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
             break;
         case 0xf7:
             mem = SchmdFindAGI(consumerOp, producerOp, &reg);
-            if (!mem || usesStackPointer(consumerOp->dst))
+            if (!mem || USES_STACK_POINTER(consumerOp->dst))
                 return 0;
             edge->action = 21;
             delta = -1;
@@ -150,7 +137,9 @@ int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
             mem = SchmdFindAGI(consumerOp, producerOp, &reg);
             if (!mem)
                 return 0;
-            Tuple *addr = addressOperand(consumerOp);
+            Tuple *op;
+            FIND_OPERAND(op, consumerOp->src, 5);
+            Tuple *addr = op;
             if (!addr || addr->field_2c)
                 return 0;
             if (!(addr->opcode == 0x4fe && addr->src->reg == reg) &&
@@ -208,15 +197,17 @@ int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
             edge->action = 1;
             delta = Read_next(producerOp->src)->field_28;
         } else {
-            if (Read_kind(Read_next(producerOp->src)) != KIND_REG || !simpleAddress(mem))
+            if (Read_kind(Read_next(producerOp->src)) != KIND_REG)
+                return 0;
+            delta = 0;
+            if (!IS_SIMPLE_ADDRESS(mem))
                 return 0;
             edge->action = 2;
-            delta = 0;
         }
         break;
     case 0x75:
         mem = SchmdFindAGI(producerOp, consumerOp, &reg);
-        if (!mem || usesStackPointer(producerOp->dst))
+        if (!mem || USES_STACK_POINTER(producerOp->dst))
             return 0;
         edge->action = 12;
         delta = -1;
@@ -232,24 +223,27 @@ int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
         mem = SchmdFindAGI(producerOp, consumerOp, &reg);
         if (!mem || mem->field_2c)
             return 0;
-        Tuple *addr = addressOperand(producerOp);
+        Tuple *op;
+        FIND_OPERAND(op, producerOp->src, 5);
+        Tuple *addr = op;
         if (!addr || !State()->favourSpeed)
             return 0;
-        if (addr->src && usesStackPointer(addr->src) && !addr->dst)
+        if (addr->src && USES_STACK_POINTER(addr->src) && !addr->dst)
             return 0;
-        if (simpleAddress(mem)) {
+        if (IS_SIMPLE_ADDRESS(mem)) {
             if ((MAGNITUDE(mem->field_38) < 128 || MAGNITUDE(addr->field_38) < 128) &&
                 MAGNITUDE(mem->field_38 + Read_field_38(addr)) > 128)
                 return 0;
             edge->action = 5;
-        } else if (mem->src && mem->src->kind == KIND_REG && mem->src->reg == reg) {
-            if (!simpleAddress(addr))
+        } else if (mem->src && Read_kind(mem->src) == KIND_REG && mem->src->reg == reg) {
+            if (!IS_SIMPLE_ADDRESS(addr))
                 return 0;
             edge->action = 7;
         } else {
             unsigned shift = addr->opcode == 0x4fe ? 0 :
                              addr->opcode == 0x501 ? exponent(addr) : 99;
-            if (shift + exponent(mem) > 3)
+            shift += exponent(mem);
+            if (shift > 3)
                 return 0;
             edge->action = 9;
         }
@@ -261,20 +255,21 @@ int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
         if (!mem || Read_kind(Read_next(producerOp->src)) != 7)
             return 0;
         int factor = Read_next(producerOp->src)->field_28;
-        if (!mem->dst && validScale(factor))
+        if (!mem->dst && IS_VALID_SCALE(factor))
             edge->action = 4;
         else {
             if (mem->src)
                 return 0;
             // An unsupported product leaves the old action intact here.
-            if (validScale((int)((1u << exponent(mem)) * factor)))
+            int product = (int)((1u << exponent(mem)) * factor);
+            if (IS_VALID_SCALE(product))
                 edge->action = 4;
         }
         break;
     }
     case 0x29e:
         mem = SchmdFindAGI(producerOp, consumerOp, &reg);
-        if (!mem || usesStackPointer(producerOp->dst) || Read_kind(Read_next(producerOp->src)) != 7)
+        if (!mem || USES_STACK_POINTER(producerOp->dst) || Read_kind(Read_next(producerOp->src)) != 7)
             return 0;
         edge->action = 3;
         delta = (int)(0u - Read_next(producerOp->src)->field_28);
@@ -283,13 +278,12 @@ int __fastcall SchmdDepIsBreakable(tagDAGEDGE *edge)
         return 0;
     }
 
-    // The register-add action is recognized above, then explicitly rejected.
-    if (edge->action == 2)
-        return rejectRewrite(edge);
-    if (!mem->field_2c && !State()->favourSpeed && !mem->field_38 && delta)
-        return rejectRewrite(edge);
-    if (MAGNITUDE(mem->field_38) < 128 &&
-        MAGNITUDE(mem->field_38 + delta) >= 128)
+    // The register-add action is recognized above, then explicitly rejected. So is a displacement that appears, or
+    // that outgrows its signed byte.
+    if (edge->action == 2 ||
+        (!mem->field_2c && !State()->favourSpeed && !mem->field_38 && delta) ||
+        (MAGNITUDE(Read_field_38(mem)) < 128 &&
+         MAGNITUDE(Read_field_38(mem) + delta) >= 128))
         return rejectRewrite(edge);
 
     edge->removeNode = 0;
