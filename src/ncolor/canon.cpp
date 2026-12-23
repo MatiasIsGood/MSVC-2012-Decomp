@@ -243,16 +243,16 @@ static __forceinline void makeTemporary(Tuple *source, tagSYM *reg)
 {
     Tuple *def = source->sym->definition;
     unsigned width = source->type.size();
-    for (;;) {
-        Tuple *dst = Tuple::FindReg(def->dst, reg);
-        if (width < dst->type.size())
-            width = dst->type.size();
-        Tuple *src = Tuple::FindReg(def->src, reg);
-        if (!src)
-            break;
-        if (width < src->type.size())
+    Tuple *dst = Tuple::FindReg(def->dst, reg);
+    if (dst->type.size() > width)
+        width = dst->type.size();
+    while (Tuple *src = Tuple::FindReg(def->src, reg)) {
+        if (src->type.size() > width)
             width = src->type.size();
         def = src->sym->definition;
+        dst = Tuple::FindReg(def->dst, reg);
+        if (dst->type.size() > width)
+            width = dst->type.size();
     }
     reg->replacement = SymMakeTmpVar(TupleType((TyBaseType)((reg->type.bits >> 12) & 31),
                                               (unsigned short)width));
@@ -325,7 +325,7 @@ static __forceinline void countMemory(Tuple *leaf)
     }
 }
 
-// @ 0x1008fed0 open 92% regalloc: with a measured profile 108 of 130 blocks have the original's instructions; still left are the flag kept in eax, the registers of the copied symbols and of the split definition
+// @ 0x1008fed0 open 93% regalloc: with a profile 106 of 130 blocks have the original's instructions without a forced register; still left are the replacement table kept in edx, the flag kept in eax and the registers of the split definition
 void NColCanon(tagFUNC *func)
 {
     tagSYM **replacements;
@@ -364,7 +364,7 @@ void NColCanon(tagFUNC *func)
             if (KindOf(dst) != 1 || !RegOf(dst))
                 continue;
             tagSYM *reg = RegOf(dst);
-            if (reg->kind == 3) {
+           if (reg->kind == 3) {
                 if (reg->definition)
                     replaceTemporary(dst, reg);
                 else
