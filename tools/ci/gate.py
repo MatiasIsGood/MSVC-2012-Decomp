@@ -46,7 +46,7 @@ def main():
         bad += ["%s: out of date with the markers: run python3 tools/manifests.py" % p for p in sorted(
             [p for p in manifests.existing() if p not in want] +
             [p for p, t in want.items() if not os.path.exists(os.path.join(target.ROOT, p))
-             or open(os.path.join(target.ROOT, p), encoding="utf-8").read() != t]) if os.path.dirname(p) not in moved]
+             or open(os.path.join(target.ROOT, p), encoding="utf-8").read() != t])]
     if a.list:
         with open(a.list, "w") as f:
             json.dump({"%08x" % va: m[0] + (" " + m[1] if m[0] == "forced" else "") + (
