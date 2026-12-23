@@ -1,6 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100592b0  open  other: the build keeps the TLS base in a stack slot and uses different registers for the two inner walks
-1005a7a0  open  85% layout: the profile moved the compare, copy-propagation and switch paths and the map's end() cases elsewhere and aligned the loops; ours also keeps func in a register where the original pushes it from the frame (0x34 frame against 0x38). Built ltcg /O2 so lower_bound is in line; operator[] is written out, and the hinted insert stays a call as in the original
+1005a7a0  open  88% layout: the profile moves the compare, copy-propagation and switch paths behind the loop and decides which values are spilled. With measured counts the block order and most registers follow; the pieces of t behind the loop are still open
 1005aca0  open  87% layout: profile block order (post-loop code sits before the loop body), registers (t/src swapped), frame 0x18 for 0x1c, two bit tests read as test where the original shifts and masks. Built /O2: the original is compiled for speed. get_import_helper is passed 0 for its unread argument.
 10061080  open  78% regalloc: next occupies ebx throughout the inner loop; the original spills next at -0xc and reloads end into ebx, but forcing end there displaces next even before the loop
 100623b0  open  67% other: the compiler merges the two copy-opcode checks and keeps the sentinel in a different register
@@ -12,7 +12,6 @@
 100cee50  open  layout: the original moves the insertion of a fresh map entry to the cold area
 100cf160  open  other: the original hoists the two source/destination chains into one loop with the constant and hash calls shared; this build keeps the duplicated tails and spills the instruction to its frame slot
 1010c770  open  89% frame: 0x44 bytes against 0x4c, inLoop and isSingleDef kept in memory; the operand switches start with a test for < 2; profile block order
-1010d710  open  other: a 946-byte profile-driven function; the original keeps the list nodes in its TLS free pool and places the equivable/interference checks in a cold piece, and the rebuild of the use chain differs
 1010da20  open  79% layout: the empty group and completed list share an exit in this build. The original gives the empty group a separate tail
 1010f280  open  85% layout: profile block order and its copied return paths; with the measured profile 117 of 173 blocks agree. There the original keeps alreadyUsed (1) in EDI through the first half and uses it for every constant 1, ours has a register for the constant
 10110030  open  92% regalloc: with a measured profile, six reads kept apart and five register choices 369 of 379 blocks are the original's; still left are the call at the end of the interior-pointer test (one for both operands there, two here), a copy of the constant's upper half in the power-of-two test and a reload in front of set_isGcPtrRef

@@ -17,7 +17,6 @@
 100fa420  open  layout: whole body present; the warning path is in the original's cold area
 10100f60  open  other: the recursive scope walk and the comparison helper do not match byte-exactly
 10109450  open  regalloc: the original keeps the tuple in esi and the node in edi; the build swaps them
-10109c00  open  78% layout: the profile put the pogo loop (not rotated) and the result-compare part in the cold piece and inlined WpaWpaParamIsConst at the other site (inline forces); here the loop stays hot and rotated, so sav is spilled (frame 0x42c with the forces); the original's nargs % 2 is a signed division by a 2 kept in a stack slot, which no /O or speed setting gives
 1010af20  open  regalloc: the original keeps the node in ecx and the TLS base in edx; the build swaps them
 1010bc30  open  layout: 301 bytes of rare blocks were moved away; the decision chain does not match byte-exactly
 101369b0  open  76% layout: every instruction is there (crossjump L17#1 off for the shared -3); the original has the constants copy right after the fourth range and tests PogoMasterFlag inside it
