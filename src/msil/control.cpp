@@ -1,121 +1,275 @@
+// build: ltcg /Ob1
 // MSIL lowering: control flow, stack operations and token translation.
-#include "msil.h"
+struct tagSYM;
+struct tagSYMBOL;
+struct tagLABELOFFSETLIST;
 
-void Tuple::InsertBefore(Tuple *, Tuple *) {}
-void TupleType::Init(TyBaseType, unsigned short, TyFEAlign) {}
+enum tagMEMPOOL { MEMPOOL_DEFAULT = 0 };
+enum TyBaseType { TYBT_UNKNOWN = 0 };
+enum TyFEAlign { TYFEA_DEFAULT = 0 };
+enum { KIND_REG = 1, KIND_MEMREF = 2, KIND_INSTR = 6, KIND_EH_MARKER = 0x16 };
 
-extern char *__fastcall getmem(unsigned, unsigned);
-extern tagSYMBOL *__fastcall funcnewlabel(tagFUNC *);
-extern Tuple *__fastcall MSILLoweredBranch(unsigned long, Tuple *, Tuple *, unsigned int, tagLABELOFFSETLIST *);
-extern void __fastcall p2type(TupleType *, tagFUNC *, unsigned int *);
-extern tagSYM *__fastcall SymMakeUserVar(tagSYMBOL *);
+class TupleType {
+public:
+    unsigned bits;                                  // bits 12..16: the base type
+    TupleType() : bits(0) {}
+    TupleType(const TupleType &other) : bits(other.bits) {}
+    TupleType(TyBaseType base, unsigned short size, TyFEAlign align) { Init(base, size, align); }
+    TyBaseType BaseType() const { return (TyBaseType)((bits >> 12) & 0x1f); }
+private:
+    void Init(TyBaseType base, unsigned short size, TyFEAlign align);
+};
 
-struct tagFUNC { char pad[0xe4]; unsigned flags; void *first; void *last; };
-struct RVAMapStruct { unsigned field_0; char pad[0x14]; unsigned flags; };
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    int opcode;
+    unsigned char kind, flags, field_e, condition;
+    TupleType type;
+    int field_14;
+    Tuple *link;                                    // the operand below on the stack, or the previous instruction
+    int field_1c;
+    int field_20;
+    tagSYM *sym;
+    int field_28;
+    int field_2c;
+    Tuple *src;
+    Tuple *dst;
 
-// @ 0x101fe720 open
-// other: original calls TupleType::Init with a stack-based temporary produced from t->type.
-Tuple *__fastcall MSILLengthenOpr(Tuple *t, Tuple *other)
+    static Tuple *Copy(Tuple *, tagMEMPOOL);
+    static Tuple *ChangeToSym(Tuple *);
+    static void Remove(Tuple *, int);
+    static void MoveRangeBefore(Tuple *, Tuple *, Tuple *);
+    static void InsertBefore(Tuple *, Tuple *);
+    static Tuple *AppendSrc(Tuple *, Tuple *);
+    static Tuple *MakeIntConst(TupleType, __int64);
+    static Tuple *MakeUnaryNoDst(unsigned long, TupleType, Tuple *, void (*)(Tuple *, Tuple *), Tuple *);
+    static Tuple *MakeBranch(unsigned long, unsigned char, Tuple *, Tuple *, Tuple *, void (*)(Tuple *, Tuple *),
+                             Tuple *);
+    static Tuple *MakeReturn(unsigned long, TupleType, Tuple *, Tuple *, void (*)(Tuple *, Tuple *), Tuple *);
+};
+
+struct tagSYM {
+    char field_0[0x18];
+    Tuple *def;                                         // the one instruction that sets this temporary
+};
+
+// Read again for every use, as the original does.
+static __forceinline Tuple *DefOf(tagSYM *sym)
 {
-    int saved = *(int *)&t->prev;
-    TupleType ty;
-    ty.Init((TyBaseType)t->type.BaseType(), 0, (TyFEAlign)4);
-    t->RdrAddCvts(t, &ty);
-    Tuple *r = Tuple::Copy(t, (tagMEMPOOL)0);
-    *(int *)&r->prev = saved;
-    return r;
+    return *(Tuple *volatile *)&sym->def;
 }
 
-// @ 0x101fd110 open
-// regalloc: original uses `push 0; pop ebx` and keeps the kind in dl; our compiler differs.
-Tuple *__fastcall MSILDup(Tuple *t)
+struct Block {
+    char field_0[0x1c];
+    Tuple *first, *last;
+};
+struct Graph {
+    Block *entry, *exit;
+};
+#pragma pack(push, 1)
+struct tagSYMBOL {
+    char field_0[0x3b];
+    unsigned returnType : 5;
+    unsigned field_3b : 27;
+    char field_3f[5];
+    int returnSize;
+};
+#pragma pack(pop)
+struct tagFUNC {
+    tagSYMBOL *symbol;
+    int field_4;
+    Graph *graph;
+};
+
+struct RVAMapStruct;
+struct RVAMapElem {
+    RVAMapElem *next;
+    unsigned long rva;
+    RVAMapStruct *section;
+    int field_c;
+    int token;
+};
+extern RVAMapElem *g_103fa174;                      // the tokens with an RVA, by RVA
+extern RVAMapElem *g_103fa178;                      // the last of them
+extern TupleType g_103fa180;
+extern TupleType g_103fa184;
+
+struct tagCOMEHMARKER {
+    unsigned start;
+    unsigned length;
+    Tuple *region;
+    int field_c;
+};
+
+TupleType p2type(unsigned base, unsigned long size, unsigned short, unsigned short);
+char *getmem(unsigned, unsigned);
+RVAMapStruct *MSILGetRvaMapElem(unsigned long);
+Tuple *RdrAddCvts(Tuple **, TupleType, Tuple **);
+Tuple *MSILLoweredBranch(unsigned long, Tuple *, Tuple *, unsigned, tagLABELOFFSETLIST *);
+
+// Whether the operand is a register or a memory reference.
+static __forceinline int HasSym(Tuple *leaf)
+{
+    int mask = (1 << leaf->kind) & (1 << KIND_REG | 1 << KIND_MEMREF);
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x101fe720 forced conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3
+Tuple *MSILLengthenOpr(Tuple *t, Tuple *other)
+{
+    Tuple *below = t->link;
+    Tuple *last = other->link;
+    Tuple *source = t;
+    RdrAddCvts(&source, TupleType(source->type.BaseType(), 4, TYFEA_DEFAULT), &last);
+    Tuple *copy = Tuple::Copy(source, MEMPOOL_DEFAULT);
+    copy->link = below;
+    return copy;
+}
+
+// @ 0x101fd110 forced reg _src$1 edi; reg _def$1#2 ebx
+Tuple *MSILDup(Tuple *t)
 {
     unsigned char kind = t->kind;
-    Tuple *src = t->src;
-    if (src) {
-        Tuple::ChangeToSym(t);
-        Tuple::ChangeToSym(src);
-    }
-    Tuple *r = Tuple::Copy(t, (tagMEMPOOL)0);
-    *(int *)&r->prev = (int)t;
-    return r;
-}
-
-// @ 0x101f9f20 open
-// other: original walks a chained list of RVA map elements with a specific register allocation.
-void __fastcall MSILAddRVA(unsigned long rva, int token)
-{
-    RVAMapStruct *m = MSILGetRvaMapElem(rva);
-    if (!m) {
-        m = (RVAMapStruct *)getmem(0x14, 1);
-        m->flags = rva;
-        m->field_0 = token;
-    }
-}
-
-// @ 0x101ff400 open
-// other: original builds a switch chain with a counted loop and specific register reuse.
-Tuple *__fastcall MSILLoweredSwitch(Tuple *t, Tuple *where, tagFUNC *func,
-                                    unsigned count, tagLABELOFFSETLIST *labels)
-{
-    Tuple *head = 0, *tail = 0;
-    unsigned n = 0;
-    for (Tuple *p = t; p; p = (Tuple *)p->next) {
-        n++;
-        Tuple *c = Tuple::MakeIntConst(g_103fa184.type, n);
-        Tuple *b = MSILLoweredBranch(0x66f, c, where, n, labels);
-        Tuple::AppendSrc(b, c, 0);
-        if (!head)
-            head = b;
-        tail = b;
-    }
-    return head;
-}
-
-// @ 0x102008e0 open
-// other: original calls p2type and RdrAddCvts to build the return tuple.
-Tuple *__fastcall MSILReturn(Tuple *t, Tuple *where, tagFUNC *func)
-{
-    TupleType ty;
-    unsigned int kind = 0;
-    p2type(&ty, func, &kind);
-    Tuple *r = Tuple::MakeReturn(0x528, ty, t, where, Tuple::InsertBefore, where);
-    Tuple::MakeBranch(0x547, 0, r, 0, 0, Tuple::InsertBefore, where);
-    return r;
-}
-
-// @ 0x10200850 open
-// other: original walks a tuple chain removing and moving EH markers with specific locals.
-void __fastcall MSILReorderEh(tagFUNC *func)
-{
-    Tuple *t = (Tuple *)func->first;
-    Tuple *end = (Tuple *)func->last;
-    Tuple *first = 0;
-    while (t && t != end) {
-        Tuple *next = (Tuple *)t->next;
-        if (t->opcode == 0x5b6) {
-            first = t;
-            Tuple::Remove(t, 0);
-        } else if (t->opcode == 0x5b7) {
-            Tuple *p = (Tuple *)t->prev;
-            Tuple::Remove(t, 0);
-            Tuple::MoveRangeBefore(first, p, t);
+    tagSYM *sym;
+    if (HasSym(t) && DefOf(sym = t->sym)) {
+        Tuple *def = DefOf(sym);
+        sym->def = 0;
+        if (t->kind == KIND_REG) {
+            Tuple::ChangeToSym(t);
+            Tuple::ChangeToSym(def->dst);
         }
-        t = next;
+    } else if (kind == KIND_INSTR) {
+        Tuple *src = t->src;
+        if (HasSym(src) && DefOf(sym = src->sym)) {
+            Tuple *def = DefOf(sym);
+            sym->def = 0;
+            if (t->src->kind == KIND_REG) {
+                Tuple::ChangeToSym(t->src);
+                Tuple::ChangeToSym(def->dst);
+            }
+        }
+    }
+    Tuple *copy = Tuple::Copy(t, MEMPOOL_DEFAULT);
+    copy->link = t;
+    return copy;
+}
+
+// @ 0x101f9f20 open 88%
+void MSILAddRVA(unsigned long rva, int token)
+{
+    RVAMapElem *prev = g_103fa178;
+    if (!prev || rva < prev->rva) {
+        for (prev = (RVAMapElem *)&g_103fa174; prev->next && rva > prev->next->rva; prev = prev->next)
+            ;
+    }
+    if (prev->next && rva == prev->next->rva)
+        return;
+    RVAMapElem *elem = (RVAMapElem *)getmem(0, sizeof(RVAMapElem));
+    elem->rva = rva;
+    elem->section = MSILGetRvaMapElem(rva);
+    elem->token = token;
+    elem->next = prev->next;
+    prev->next = elem;
+    if (!elem->next)
+        g_103fa178 = elem;
+}
+
+// @ 0x101ff400 exact
+Tuple *MSILLoweredSwitch(Tuple *targets, Tuple *where, tagFUNC *func, unsigned offset, tagLABELOFFSETLIST *labels)
+{
+    int count = 0;
+    for (Tuple *t = targets; t; t = t->next)
+        ++count;
+    Tuple *result = Tuple::MakeUnaryNoDst(0x66e, g_103fa180, Tuple::MakeIntConst(g_103fa184, count),
+                                          Tuple::InsertBefore, where);
+    for (; count > 0; --count) {
+        Tuple *target = targets;
+        targets = targets->next;
+        Tuple *branch = MSILLoweredBranch(0x66f, target, where, offset, labels);
+        Tuple::AppendSrc(branch, Tuple::MakeIntConst(g_103fa184, count));
+    }
+    return result;
+}
+
+// @ 0x102008e0 forced conv ?MakeReturn@Tuple@@SIPAV1@KVTupleType@@PAV1@1P6IX11@Z1@Z dead=2; conv ?p2type@@YI?AVTupleType@@IKGG@Z dead=3,4
+Tuple *MSILReturn(Tuple *value, Tuple *where, tagFUNC *func)
+{
+    if (value) {
+        Tuple *source = value;
+        Tuple *last;
+        TupleType type;
+        unsigned base = func->symbol->returnType;
+        type = p2type(base, func->symbol->returnSize, 0, 0);
+        if (type.bits != source->type.bits) {
+            last = where->link;
+            RdrAddCvts(&source, type, &last);
+        }
+        Tuple::MakeReturn(0x528, type, 0, source, Tuple::InsertBefore, where);
+    }
+    Tuple::MakeBranch(0x547, 0, where, 0, 0, Tuple::InsertBefore, where);
+    return 0;
+}
+
+// @ 0x10200850 forced shrinkwrap off; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1
+void MSILReorderEh(tagFUNC *func)
+{
+    Tuple *last = func->graph->exit->last;
+    Tuple *before = last->link->link;
+    int depth = 0;
+    Tuple *start = 0;
+    Tuple *next;
+    for (Tuple *t = func->graph->entry->first->next; t != last; t = next) {
+        next = t->next;
+        if (t->kind == KIND_EH_MARKER && t->opcode == 0x5b6) {
+            if (!depth) {
+                start = next;
+                Tuple::Remove(t, 0);
+            }
+            ++depth;
+        } else if (t->kind == KIND_EH_MARKER && t->opcode == 0x5b7) {
+            if (depth == 1) {
+                Tuple *end = t->link;
+                Tuple::Remove(t, 0);
+                Tuple::MoveRangeBefore(before, start, end);
+                start = 0;
+            }
+            --depth;
+        }
     }
 }
 
-// @ 0x101fe6c0 open
-// frame: original takes six stack/register args and returns int with a `ret 0x10`.
-int __fastcall MSILLeaveTargetToStartOfParentTry(int a1, unsigned a2, unsigned a3,
-                                                 unsigned long a4, unsigned long a5,
-                                                 tagCOMEHMARKER *markers)
+// @ 0x101fe6c0 exact
+int MSILLeaveTargetToStartOfParentTry(int offset, unsigned end, unsigned size, unsigned long, unsigned long count,
+                                      tagCOMEHMARKER *markers)
 {
-    int start = a1 + (int)a2;
-    if (start == 0)
+    offset += size;
+    if (offset == 0)
         return 0;
-    int target = start - (int)a2;
-    if (a4 == 0)
-        return 0;
-    return target;
+    end -= size;
+    unsigned target = offset + end;
+    if (offset < 0) {
+        unsigned i = 0;
+        if (i < count) {
+            tagCOMEHMARKER *m = markers - 1;
+            do {
+                if (m->start < target)
+                    break;
+                if (m->start == target) {
+                    switch (m->region->opcode) {
+                    case 0x56d:
+                    case 0x57d:
+                        if (end < target + m->length)
+                            return 1;
+                    }
+                }
+                --m;
+                ++i;
+            } while (i < count);
+        }
+    }
+    return 0;
 }

@@ -25,11 +25,13 @@ msil/argloc.cpp  ?MSILGenLocNum3@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  10
 msil/misc_s025.cpp  ?MSILGetSegType@@YIHPAURVAMapStruct@@@Z  101fda80  ltcg
 msil/helpers.cpp  ?MSILGetTargetLabel@@YIPAVTuple@@PAUtagLABELOFFSETLIST@@I@Z  101fdad0  ltcg
 msil/helpers.cpp  ?MSILJmpI@@YIPAVTuple@@PAV1@0@Z  101fe5f0  ltcg
+msil/control.cpp  ?MSILLeaveTargetToStartOfParentTry@@YIHHIIKKPAUtagCOMEHMARKER@@@Z  101fe6c0  ltcg /Ob1
 msil/helpers.cpp  ?MSILLoadElemA@@YIPAVTuple@@PAV1@00@Z  101fe8d0  ltcg
 msil/intrinsic.cpp  ?MSILLoadLen@@YIPAVTuple@@PAV1@0@Z  101feae0  ltcg
 msil/intrinsic.cpp  ?MSILLoadNull@@YIPAVTuple@@PAV1@@Z  101feb60  ltcg
 msil/lower.cpp  ?MSILLower@@YIXPAUtagFUNC@@@Z  101ff0c0  ltcg
 msil/misc_s025.cpp  ?MSILLoweredLoadStoreAddr@@YIPAVTuple@@KPAV1@0@Z  101ff3b0  ltcg
+msil/control.cpp  ?MSILLoweredSwitch@@YIPAVTuple@@PAV1@0PAUtagFUNC@@IPAUtagLABELOFFSETLIST@@@Z  101ff400  ltcg /Ob1
 msil/helpers.cpp  ?MSILReadAnnPhi@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  101ffa20  ltcg
 msil/helpers.cpp  ?MSILReadArgNum@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  101ffa50  ltcg
 msil/helpers.cpp  ?MSILReadArgNum_S@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  101ffa70  ltcg
