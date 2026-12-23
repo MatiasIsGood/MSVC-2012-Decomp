@@ -1,6 +1,7 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 pogoinline/inline2.cpp  ??$MscListNew@UtagBLOCKLIST@@@@YIPAUtagBLOCKLIST@@HPAPAU0@@Z  1020f6e0  frame align pad
 pogoinline/pogoinlinedecisions.cpp  ?PogoInlineDecisions@@YIXPAUtagCALLGRAPHNODE@@@Z  1020fc40  frame align pad
+pogoinline/remainder.cpp  ?PogoInlineDecodeAllEntries@@YIXPAUtagFUNC@@PAPAUtagBLOCKLIST@@PAK@Z  10210360  prio _seen$1 last; prio _partial$1 last; prio _total$1 last; prio _list$1 last; prio t286 last; reg t277 eax; frame align pad
 pogoinline/pogoinlinedecodeinlineeshape.cpp  ?PogoInlineDecodeInlineeShape@@YIHPAUtagFUNC@@PAUtagPROBEINFO@@PAPAUtagBLOCKLIST@@PAK@Z  10210480  0,1,2,3,4,5,6,7,9,8,10,11,12,13,14,15,16,17,18,19; frame align pad; order 0 22 < 20
 pogoinline/partial_inlinee.cpp  ?PogoInlineEntryBlockFromBranchNum@@YIPAUtagBLOCK@@PAU1@I@Z  102105f0  prio _entry$1 last; reg _entry$1 eax; shrinkwrap off
 pogoinline/split_dataset.cpp  ?PogoInlineFindPartialInlinee@@YIHPAUtagFUNC@@PAUtagPOGODATASET@@@Z  10210700  frame align on; reg _size$1 eax

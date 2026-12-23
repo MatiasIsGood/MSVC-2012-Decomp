@@ -62,7 +62,8 @@ struct tagSYM {
 };
 #pragma pack(push, 1)
 struct tagSYMBOL {
-    char field_0[8];
+    char field_0[4];
+    unsigned long id;                                   // 0x4
     struct tagMOD *module;                              // 0x8
     char field_c[0x14];
     unsigned field_20;                                  // 0x20
@@ -114,7 +115,8 @@ struct tagARC {
     __int64 count;                                      // 0x18
 };
 struct BlockEnd {
-    char field_0[8];
+    unsigned short tuples;                              // 0x0  in the block
+    char field_2[6];
     tagPROBEINFO *branch;                               // 0x8
     char field_c[0xc];
     int kind;                                           // 0x18  0: a conditional branch, 4: the end of the function
@@ -135,7 +137,8 @@ struct tagBLOCK {
     Tuple *first;                                       // 0x1c
     Tuple *last;                                        // 0x20
     BlockEnd *end;                                      // 0x24
-    char field_28[0x80];
+    char field_28[0x7c];
+    tagBV *dominated;                                   // 0xa4
     tagBV *dominators;                                  // 0xa8
     char field_ac[0xc];
     unsigned long number;                               // 0xb8

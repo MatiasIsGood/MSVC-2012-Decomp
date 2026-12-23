@@ -49,7 +49,7 @@ CHECKED_READ(number)
 CHECKED_READ(site)
 CHECKED_READ(id)
 
-// Marked in inline7.cpp; the linker needs to see here that it does not keep the address of the list.
+// Marked in inline2.cpp; the linker needs to see here that it does not keep the address of the list.
 __declspec(noinline) tagBLOCK *PogoInlinePickFromWorklist(tagBLOCKLIST **list)
 {
     tagBLOCKLIST *previous = 0;
