@@ -7,6 +7,8 @@
 101c0a10  open  83% regalloc: _this$GSCopy gets ebx and the return slot is spilled; original keeps the return slot in ebx and this in edi, and does not hoist the import addresses
 101bf3d0  open  89% inline: the sentry destructor stays a call to ??1sentry; the original's LTCG expands it into _Osfx + ~_Sentry_base
 101bf5c0  open  92% regalloc: the dead _Wrap_int stack argument is filled with [ebp+8] while the original pushes the leftover ecx
+101bfc40  open  65%
+101c0320  open  98% other: erase's dead _Off argument is materialized as push 0 instead of a dead register, and the folded _Xran call is placed in a cold block with an inverted branch
 101c0430  open  other: STL stream iteration and comparison; source shape not recovered
 101c04d0  open  63% regalloc: frame align on still lacks the shared zero in edi for the stream conversion and terminator test; reg k0 edi is not reached
 101c0660  open  schedule: with frame align pad every instruction is there; the original pops the argument of the first fflush before the second __iob_func call, ours pops both together

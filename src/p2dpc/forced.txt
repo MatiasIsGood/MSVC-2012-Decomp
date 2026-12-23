@@ -145,3 +145,5 @@ p2dpc/created3d.cpp  ?create_new_value@InitD3DCompilerHandle@@SIPAUD3DCompilerHa
 p2dpc/newvalue.cpp  ?create_new_value@InitDpcmiHandle@@SIPAUDpcmiHandle@@XZ  1023afe0  0,1,2,3,4
 p2dpc/subq_1023b420.cpp  ?name@locale@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ  1023b420  frame align pad
 p2dpc/subq_1023c4e0.cpp  ?underflow@?$basic_stringbuf@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@MAEHXZ  1023c4e0  recalc t196 on; recalc t177 on
+p2dpc/subq_1023c230.cpp  ?str@?$basic_stringbuf@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@2@XZ  1023c230  frame align pad
+p2dpc/subq_1023c590.cpp  ?underflow@?$basic_stringbuf@GU?$char_traits@G@std@@V?$UTCPoolAllocator@$07G@@@std@@MAEGXZ  1023c590  recalc * on
