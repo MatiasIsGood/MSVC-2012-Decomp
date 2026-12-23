@@ -13,4 +13,3 @@
 101915d0  open  93% inline: _List_alloc constructor inlined here, a call in the original
 101af330  open  93% inline: _List_alloc constructor inlined here, a call in the original
 101af750  open  84% frame: 4 bytes of stack padding; the original keeps the stack 8-aligned before its calls
-101b3f10  open  86% frame: layout 0,2,3,4/1 and frame align pad recover the locals but not the argument order (age at +8, signature at +0xc) or the separate cold return

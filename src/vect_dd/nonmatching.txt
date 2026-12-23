@@ -15,5 +15,4 @@
 10168df0  open  93% frame: 4-byte pad, needs frame:align=pad
 10168e60  open  91% frame: 4-byte pad, needs frame:align=pad
 101a4c60  open  71% inline: the original repeats the kind mask at each definition lookup; this build shares it and saves edi for the second operand
-101a8af0  layout  -
 101a9030  open  71% other: the duplicated kind mask collapses and the physical register test stays in the main body

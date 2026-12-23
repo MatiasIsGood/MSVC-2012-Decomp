@@ -36,7 +36,7 @@ void __fastcall SsaSehMarkWriteThru(unsigned long bit, tagREGION *r)
         SsaSehMarkWriteThru(bit, p->region);
 }
 
-// @ 0x101e5320 open 94% regalloc: the original saves ecx and ebx, keeps the region in edi
+// @ 0x101e5320 open 94% regalloc: with the dead second argument of SsaDefReachesAsynchronously, the padding, prev in ebx, both webs of r in edi and order 4 3 < 2 forced only the parent differs: the original loads it into eax and copies it to edi after the kind test, here it is loaded into edi
 int __fastcall SsaOptimizeWriteThru(Tuple *t, Tuple *unused, Tuple *arg, int flag)
 {
     Tuple *prev = t->prev;
@@ -52,9 +52,9 @@ int __fastcall SsaOptimizeWriteThru(Tuple *t, Tuple *unused, Tuple *arg, int fla
         Tuple *p = Tuple::FindPrev(r->field_8, 0x19);
         if (p->field_28->field_ac == 0)
             return 0;
-        r = r->parent;
-        if (r->kind == 2)
+        if (r->parent->kind == 2)
             return 0;
+        r = r->parent;
     }
     SsaSehMarkWriteThru((unsigned long)t->field_24->field_20, r);
     return 1;
