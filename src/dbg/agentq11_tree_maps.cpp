@@ -16,7 +16,7 @@ public:
     };
 };
 
-// @ 0x1018bd50 open 58% other: the original does not inline the std::less call in _Lbound, this STL does
+// @ 0x1018bd50 forced 0,4,5,1,3,2; inline ??R?$less@PAUtagMOD@@@std@@QBE_NABQAUtagMOD@@0@Z no; conv ??R?$less@PAUtagMOD@@@std@@QBE_NABQAUtagMOD@@0@Z dead=0
 template class std::_Tree<std::_Tmap_traits<tagMOD *, unsigned long, std::less<tagMOD *>,
                                            UTCPoolAllocator<4, std::pair<tagMOD *, unsigned long> >, false> >;
 

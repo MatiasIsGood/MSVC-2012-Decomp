@@ -2,6 +2,7 @@
 vect_vnf/construct.cpp  ?VNF_ConstructDoLoopGraphHelper@@YIXPAVTuple@@@Z  10104f60  reg t161 ecx
 vect_vnf/parse.cpp  ?VNF_ShouldParseStatement@@YIEPAUtagBLOCK@@@Z  1015f6d0  0,1,3,4,5,2
 vect_vnf/stride.cpp  ?VNF_IsStrideNegative@@YI_NPAVTuple@@@Z  10164690  0,2,3,4,5/1
+vect_vnf/init.cpp  ?VNF_Init@@YIXPAUtagFUNC@@@Z  10164c60  frame align pad; conv ?GdfCalcUserNonEquivBaseSyms@@YIPAUtagBV@@W4tagMEMPOOL@@@Z dead=0; order 0 7 < 8
 vect_vnf/intrinsic.cpp  ?VNF_IsAllowableStmtFormIntrinsic@@YI_NPAVTuple@@@Z  10177600  0,3,4/1,2
 vect_vnf/tripcount_t199.cpp  ?VNF_GenerateTripCount@@YIPAVTuple@@PAV1@VTupleType@@_N0@Z  101a6e90  0,1,2,4,3; frame align on
 vect_vnf/loops.cpp  ?VNF_RepairDoLoops@@YIXPAUtagFUNC@@@Z  101ebca0  frame align pad

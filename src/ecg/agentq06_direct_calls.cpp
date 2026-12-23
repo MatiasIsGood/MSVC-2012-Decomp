@@ -1,4 +1,4 @@
-// @ 0x100fc8a0 open 86%
+// @ 0x100fc8a0 forced frame align pad
 // Process the direct calls of a call graph node into the work list (ecg.obj).
 #include "pool.h"
 #include <list>
@@ -36,6 +36,8 @@ void ECGProcessDirectCalls(tagCALLGRAPHNODE *node, std::list<WorkItem, UTCPoolAl
 {
     for (DirectCall *call = node->calls; call; call = call->next) {
         unsigned char indirect = ~call->flags;
-        ECGAddToWorkList(worklist, call->edge->symbol, (indirect >> 2) & 1);
+        unsigned bits = indirect;
+        __assume(bits < 256);           // keeps the zero extension apart from the shift (docs/codegen.md)
+        ECGAddToWorkList(worklist, call->edge->symbol, (bits >> 2) & 1);
     }
 }

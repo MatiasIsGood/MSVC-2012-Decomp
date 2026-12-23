@@ -6,5 +6,4 @@
 10163c40  open  regalloc: the original keeps p1 in esi and p2 in edi; this build assigns the opposite registers, and the first difference is at +6.
 10164450  open  92% regalloc: the mask test loads t->type into dx and the argument into eax in the original, but the build loads the second argument into ax and xors with t->type; the early-return epilogue is shared at the end rather than inline
 101644c0  open  regalloc: the original keeps the loop tuple in esi and reuses ebx for the zero count; this build keeps them in other registers and the first difference is in the prologue.
-10164c60  open  other: the build emits a relocatable __tls_index reference (shown as [0]) that cannot bind to the original's tls_index; it also schedules the f5ac store after the call and each BvAllocPbv pool store after the following call
 101a6f10  open  regalloc: the original's 826-byte body keeps ebx/esi/edi differently across the calls; the first difference is in the prologue at +6.

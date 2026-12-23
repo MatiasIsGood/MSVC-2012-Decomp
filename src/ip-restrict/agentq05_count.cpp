@@ -1,4 +1,4 @@
-// @ 0x10136d50 open 81% inline: _Distance2 stays a call in the original; the tag temporary takes _Num's slot there
+// @ 0x10136d50 forced frame align pad
 // The standard library's tree, as far as count uses it. What is a call in the original is declared here without a body.
 template<int Pool, class T> class UTCPoolAllocator;
 namespace std {
@@ -26,11 +26,15 @@ public:
     typedef _Tree_const_iterator<_Tree_val<_Tree_simple_types<typename Traits::value_type> > > const_iterator;
     typedef pair<const_iterator, const_iterator> _Paircc;
     _Paircc equal_range(const key_type &) const;
-    size_type count(const key_type &key) const {
-        _Paircc ans = equal_range(key);
+    // The distance between the two ends of a range.
+    static __forceinline size_type CountRange(const _Paircc &range) {
         size_type num = 0;
-        _Distance2(ans.first, ans.second, num, bidirectional_iterator_tag());
+        bidirectional_iterator_tag category;
+        _Distance2(range.first, range.second, num, category);
         return num;
+    }
+    size_type count(const key_type &key) const {
+        return CountRange(equal_range(key));
     }
 };
 }
