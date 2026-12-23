@@ -15,3 +15,5 @@ list/comment.cpp  ?LiPrintBeSym@@YIXPAUtagSYM@@@Z  101cef20  0,1,2,3,5,6,4; fram
 list/comment.cpp  ?LiPrintFeSym@@YIXPAUtagSYMBOL@@@Z  101cf270  frame align pad
 list/undnamecomment.cpp  ?LiUndnameComment@@YIHPAUtagSYMBOL@@H@Z  101d0960  frame align pad; reg _flag$GSCopy$1 edi; reg t206 esi
 list/methods.cpp  ?Spill@LISTER_BUFFER@@QAEXXZ  101d0ac0  conv ?resize@?$basic_string@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$0DA@D@@@std@@QAEXID@Z dead=2
+list/subq_101d0bc0.cpp  ?_Buyheadnode@?$_Tree_alloc@$0A@U?$_Tree_base_types@PAVLISTER_BUFFER@@V?$UTCPoolAllocator@$07PAVLISTER_BUFFER@@@@@std@@@std@@QAEPAU?$_Tree_node@PAVLISTER_BUFFER@@PAX@2@XZ  101d0bc0  frame align pad
+list/subq_101d0c30.cpp  ?_Buynode0@?$_Tree_buy@UTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@V?$UTCPoolAllocator@$07UTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@@@@std@@QAEPAU?$_Tree_node@UTupleBytecodeInfo@CDPCDbgInfoGenerator@DebugInfoClasses@@PAX@2@XZ  101d0c30  frame align pad
