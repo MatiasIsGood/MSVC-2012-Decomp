@@ -18,29 +18,25 @@ struct tagSYMBOL {
     unsigned long flags;                     // at +0x20
 };
 
-extern int tls_index;
-extern int __tls_index;
+extern __declspec(thread) int tls_123f4; // set: the managed (metadata) helpers
 
 tagSYMBOL *__fastcall libentry(const char *name, int len, unsigned long pool);
 void __fastcall OmpGetLibHelperMetadata(tagSYMBOL *sym, OMPHELPER_ENUM helper, unsigned long flags, tagCORSIG *sig);
 
-// @ 0x101d9800 open other: the build emits a relocatable __tls_index reference and a different helper-info addressing mode
-tagSYMBOL *__fastcall OmpLibHelper(OMPHELPER_ENUM helper, unsigned long flags)
+// @ 0x101d9800 exact
+tagSYMBOL *OmpLibHelper(OMPHELPER_ENUM helper, unsigned long flags)
 {
-    char *base = *(char **)(__readfsdword(0x2c) + __tls_index * 4);
-    int configured = *(int *)(base + 0x123f4);
-    const tagOMPHELPER *info = &OmpHelperArray[helper];
-    const char *name = configured ? info->name : info->field_0;
-    tagSYMBOL *sym = libentry(name, 0, 0);
-    if (!configured)
-        return sym;
-    if ((sym->flags & 0x200000) != 0) {
-        if (!info->is_metadata)
-            return sym;
-        sym->flags |= 0x40;
-        return sym;
+    const char *name;
+    if (tls_123f4)
+        name = OmpHelperArray[helper].name;
+    else
+        name = OmpHelperArray[helper].field_0;
+    tagSYMBOL *sym = libentry(name, 0, flags);
+    if (tls_123f4) {
+        if (!(sym->flags & 0x200000) && !OmpHelperArray[helper].is_metadata)
+            OmpGetLibHelperMetadata(sym, helper, 0, 0);
+        else if (OmpHelperArray[helper].is_metadata)
+            sym->flags |= 0x40;
     }
-    if (!info->is_metadata)
-        OmpGetLibHelperMetadata(sym, helper, 0, 0);
     return sym;
 }

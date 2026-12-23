@@ -39,3 +39,12 @@ void __cdecl print(const unsigned short *fmt, ...)
     do_format(buf, 256, fmt, 0, (char *)args);
     OutputToStdErr(buf);
 }
+
+// @ 0x10193ff0 exact
+void __cdecl format(unsigned short *buffer, int capacity, const unsigned short *pattern, ...)
+{
+    va_list args;
+    va_start(args, pattern);
+    do_format(buffer, capacity, pattern, 0, args);
+    va_end(args);
+}

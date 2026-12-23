@@ -1,11 +1,7 @@
 // Find a tuple that uses a condition code.
 #include "tuple.h"
 
-struct OpcodeDope {
-    int flags;
-    int field_4;
-};
-extern OpcodeDope Opcode_dope[];
+extern const __int64 Opcode_dope[];
 
 #pragma pack(push, 1)
 struct SrcSym {
@@ -14,39 +10,30 @@ struct SrcSym {
 };
 #pragma pack(pop)
 
-// @ 0x101b1ab0 open regalloc: opcode sits in edx in the original but eax here, and the hot/cold block order differs
+// @ 0x101b1ab0 open 90% regalloc: opcode sits in edx in the original but eax here, and the hot/cold block order differs
 Tuple *__fastcall MdmCCUsed(Tuple *t)
 {
     int count = 0;
-    Tuple *p = t;
-    if (p->opcode != 0x103)
-        p = p->next;
-    for (;;) {
-        if (!p)
-            return 0;
-        if (!(p->flags & 1)) {
-            p = p->next;
+    if (t->opcode != 0x103)
+        t = t->next;
+    for (; t; t = t->next) {
+        if (!(t->flags & 1))
             continue;
-        }
-        int op = p->opcode;
-        if (op == 0 || (unsigned)op >= 0x4f5) {
-            p = p->next;
+        unsigned op = t->opcode;
+        if (op == 0 || op >= 0x4f5)
             continue;
-        }
-        int dope = Opcode_dope[op].flags;
-        if (dope & 4)
-            return p;
-        if (dope & 2)
+        if (Opcode_dope[op] & 4)
+            return t;
+        if (Opcode_dope[op] & 2)
             return 0;
         if (op == 0x103) {
-            Tuple *s = p->src;
-            if (s->kind != 4 || s->opcode != 0x506)
+            Tuple *src = t->src;
+            if (src->kind != 4 || src->opcode != 0x506)
                 return 0;
-            p = ((SrcSym *)s->field_24)->tuple;
+            t = ((SrcSym *)src->field_24)->tuple;
             if (++count > 3)
-                return p;
-            continue;
+                return t;
         }
-        p = p->next;
     }
+    return 0;
 }

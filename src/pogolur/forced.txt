@@ -1,0 +1,2 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+pogolur/guard.cpp  ?PogoLurGuardAndPeel@@YIXPAUtagLOOP@@HPAVTuple@@@Z  10213500  shrinkwrap off; reg t129 edx; reg t77 ecx; reg t78 ecx; reg t79 eax

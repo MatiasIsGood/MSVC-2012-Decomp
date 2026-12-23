@@ -4,7 +4,8 @@ char *getmem(unsigned pool, unsigned size);
 
 struct tagSymbolData;
 struct tagSYMBOL {
-    char field_0[8];
+    char field_0[4];
+    char *name;            // 0x4
     tagSymbolData *data;   // 0x8: the module this symbol belongs to
 };
 struct tagSymbolData {
@@ -226,22 +227,25 @@ public:
 };
 extern AccessControlled<tagMOD *, ValidateNoWorkerWrite> ModListHead;
 
-extern AccessControlled<int, ValidateNoWorkerWrite> AllocationGranularity;
-char *__fastcall FMapFile(unsigned *a1, int *a2, int a3, int a4);
-int __fastcall roundUp(int);
+extern AccessControlled<unsigned, ValidateNoWorkerWrite> AllocationGranularity;
+char *__fastcall FMapFile(unsigned short *name, unsigned *handle, unsigned offset, unsigned size);
+unsigned __fastcall roundUp(unsigned);
 void __fastcall LtcgCachePolicy(unsigned, int);
 void __fastcall LtcgAddToMappedILByteCount(unsigned);
 
-// @ 0x101d1800 open regalloc: the original keeps `mapped` in ebx (pushed in the prologue) and the out pointer at
-// [ebp-4], so it computes mapped-aligned directly; the build keeps `mapped` in ecx, spills it to [ebp-4] and saves
-// ebx only in the branch, changing the else-block register and stack-slot choices
+// @ 0x101d1800 forced reg _aligned$1 eax; reg _index$1 eax; frame align pad; reg t261 ebx; order 0 10 < 8
+// Both arms store the size through p4: c2 merges the two heads between the compare and its jump, as in the original.
 char *__fastcall LtcgMapILSection(unsigned short *out, tagOBJMAPLIST *map, int index, int *p4)
 {
     int idx = index;
     index = 0;   // the argument's stack slot is reused as FMapFile's output
-    int mapped = map->field_4c[idx];
-    *p4 = mapped;
-    if (map->field_ac[idx] == -1) {
+    int mapped;
+    if (map->field_ac[idx] != -1) {
+        mapped = map->field_4c[idx];
+        *p4 = mapped;
+    } else {
+        mapped = map->field_4c[idx];
+        *p4 = mapped;
         int other = LtcgFindMappingIndex(map, idx);
         if (other != idx) {
             unsigned base = map->field_6c[other] - map->field_c[other] + map->field_2c[other];
@@ -251,11 +255,13 @@ char *__fastcall LtcgMapILSection(unsigned short *out, tagOBJMAPLIST *map, int i
         } else {
             unsigned size = map->field_6c[idx];
             unsigned aligned = size - size % AllocationGranularity.ptr;
-            char *addr = FMapFile((unsigned *)out, &index, (int)aligned, roundUp((int)size + (mapped - (int)aligned)));
+            mapped -= aligned;
+            __assume(mapped != 0);  // keeps the subtraction apart from the addition in roundUp's argument
+            char *addr = FMapFile(out, (unsigned *)&index, aligned, roundUp(size + mapped));
             if (idx != 7)
                 LtcgCachePolicy(index, 0);
             map->field_2c[idx] = (unsigned)addr;
-            map->field_c[idx] = (unsigned)addr - (int)aligned + size;
+            map->field_c[idx] = (unsigned)addr - aligned + size;
             map->field_ac[idx] = idx;
             map->field_8c[idx] = index;
             LtcgAddToMappedILByteCount(index);
@@ -340,15 +346,11 @@ struct tagMOD {
     char field_39c[0x14bc]; // 0x39c
     char name_buf[0x1020];  // 0x1858
 };
-struct tagMSILSymbol {
-    char field_0[4];
-    char *name;             // 4
-};
 
 tagMOD *__fastcall ModNew(unsigned short *name, int);
 void __fastcall ModSetModuleFlags(tagMOD *);
 void __fastcall LtcgBuildSegments();
-void __fastcall MSILInit(tagMOD *mod, unsigned short *name, tagMSILSymbol **sym, unsigned short flag);
+void __fastcall MSILInit(tagMOD *mod, unsigned short *name, tagSYMBOL **sym, unsigned short flag);
 void __fastcall add_comment(int, char *);
 void __declspec(noreturn) __fastcall assert(const unsigned short *, int);
 extern "C" __declspec(dllimport) int __cdecl strcpy_s(char *dst, unsigned size, const char *src);
@@ -357,9 +359,7 @@ extern const unsigned short g_10028758[];
 extern const char g_100287ac[];
 extern const char g_100287b4[];
 
-// @ 0x101d1980 open regalloc: the original computes &sym in eax and pushes a dead ecx as MSILInit's flag before
-// loading the module into ecx; the build loads the module first, pushes the flag from the dead token-high stack
-// slot, and computes &sym afterwards, so the argument setup differs but the rest of the function is byte-identical
+// @ 0x101d1980 forced conv ?MSILInit@@YIXPAUtagMOD@@PAGPAPAUtagSYMBOL@@G@Z dead=3
 void *__fastcall LtcgProcessMSIlExe(unsigned short *name, unsigned long, unsigned long,
                                     unsigned __int64 token, unsigned short flag)
 {
@@ -375,18 +375,17 @@ void *__fastcall LtcgProcessMSIlExe(unsigned short *name, unsigned long, unsigne
     ((tagMOD *)tls_0.field_850)->flags_394 &= 0xfffbffff;
     LtcgBuildSegments();
     unsigned *slot = (unsigned *)&token + 1;  // the token's high half is dead, so its slot holds sym
-    int junk;
-    MSILInit((tagMOD *)tls_0.field_850, name, (tagMSILSymbol **)slot, junk);
-    tagMSILSymbol *sym = *(tagMSILSymbol **)slot;
-    if (!sym)
-        assert(g_10028758, 0x2ce);
-    size_t len = strlen(sym->name);
-    if (len + 7 >= 0x1020)
-        assert(g_10028758, 0x2ce);
-    char *buf = tls_0.name_buf;
-    strcpy_s(buf, 0x1020, g_100287ac);
-    strcat_s(buf, 0x1020, sym->name);
-    add_comment(10, buf);
+    MSILInit((tagMOD *)tls_0.field_850, name, (tagSYMBOL **)slot, flag);
+    tagSYMBOL *sym = *(tagSYMBOL **)slot;
+    if (sym) {
+        size_t len = strlen(sym->name);
+        if (len + 7 >= 0x1020)
+            assert(g_10028758, 0x2ce);
+        char *buf = tls_0.name_buf;
+        strcpy_s(buf, 0x1020, g_100287ac);
+        strcat_s(buf, 0x1020, sym->name);
+        add_comment(10, buf);
+    }
     add_comment(4, (char *)g_100287b4);
     return tls_0.field_850;
 }

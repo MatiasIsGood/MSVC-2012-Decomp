@@ -82,27 +82,3 @@ int __fastcall sub_10250aa0(Tuple *t, char *out, unsigned char *p, int len)
     (void)t; (void)out; (void)p; (void)len;
     return 0;
 }
-
-struct DATABUF_SELF;
-extern __declspec(thread) long tls_115c4;
-extern __declspec(thread) DATABUF *tls_115dc;
-void __fastcall Fixup(DATABUF *, unsigned long, tagSYMBOL *, unsigned long);
-void __fastcall value(unsigned long, unsigned long);
-
-// Emit the relocation span between two symbols.
-// @ 0x10250fc0 open other: the Fixup call sequence and the value() difference computation have not been reconstructed byte-exactly
-void __fastcall sub_10250fc0(tagSYMBOL *a, tagSYMBOL *b, int x)
-{
-    (void)x;
-    if (tls_115c4) {
-        Fixup(tls_115dc, 0, a, 0xe);
-        if (*(long *)((char *)a + 0xc) != *(long *)((char *)b + 0xc)) {
-            Fixup(tls_115dc, 0, a, 0x10);
-            Fixup(tls_115dc, 0, b, 0xf);
-        }
-    }
-    if (*(long *)((char *)a + 0xc) == *(long *)((char *)b + 0xc)) {
-        unsigned long diff = *(unsigned long *)((char *)a + 0x18) - *(unsigned long *)((char *)b + 0x18);
-        value(diff, 0);
-    }
-}

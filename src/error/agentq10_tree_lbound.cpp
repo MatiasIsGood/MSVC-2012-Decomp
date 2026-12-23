@@ -22,5 +22,5 @@ tagLOCBLK *lookup(LocBlockSet &blocks, tagLOCBLK *const &key)
     return *blocks.find(key);
 }
 
-// @ 0x100fa710 open 91% layout: loop rotated to a bottom test, and the comparator copy sits in a stack local
+// @ 0x100fa710 forced 0,4,1,3,5,2; conv ??R?$less@PAUtagLOCBLK@@@std@@QBE_NABQAUtagLOCBLK@@0@Z dead=0
 template class std::set<tagLOCBLK *, std::less<tagLOCBLK *>, UTCPoolAllocator<0, tagLOCBLK *> >;
