@@ -2,6 +2,7 @@
 1005b4e0  open  layout: the aliased-rename-candidate tests (QuerySideEffectHelper, the opcode sets and the cold RegAttrib case) are reconstructed, but the tail test and the hot/cold block order differ
 1005bb60  open  other: the Lopt rename walk with its many opcode cases not yet reconstructed byte for byte
 1005bf80  open  layout: profiled and split; the state-machine body covers every block and call but its instructions, registers and cold block order are not the original's
+1005c4a0  open  26% inline: the 2012 build inlines the SSA rename helpers (pool allocation, associate-set maintenance, bit-vector insert) into this function; this port of the 2005 body keeps them as the 2005 shape, so most of the 1115-byte hot original is not reproduced
 1005c900  open  layout: profiled and split; the state-machine body covers every block and call but its instructions, registers and cold block order are not the original's
 1005d5c0  open  other: phi renaming walk with cold alias-test blocks not yet reconstructed
 1005d820  open  other: leaf hash function with the two hash chains not yet reconstructed byte for byte

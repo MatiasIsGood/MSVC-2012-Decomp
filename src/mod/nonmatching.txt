@@ -8,6 +8,11 @@
 10121510  open  86% regalloc: one more local slot than the original (the grow branch's parent spills here and stays in eax there) and the loop is rotated the other way by the profile
 10136540  open  88% frame: ebx is saved late (shrink-wrapped) where the original saves it in the prologue; the pogo flag's block order differs too
 101815b0  open  79% layout: the original profile moves both EquivType failure arms to the cold area; the linked build also drops the dead arguments of MakeTmpQuestion and MakeReturn, which this build passes
+100fdad0  open  75%
+10116170  open  63%
+10116340  open  86% regalloc: 2005 logic adapted; the 2012 shares the SSMarkIsInstantiate/ModMarkExtEntryReferenced tail between the cls==4 and cls==1 paths, keeps ebx=1 and uses an 8-aligned frame, ours has a plain frame and a different first-difference order
+10120c40  open  53% other: the rekey block of the front-end map and the kind-9 jump-table switch are not reproduced; s moves from EDI to ESI
+10121000  open  0%
 1018e7b0  open  82% regalloc: ebx holds the lookup result instead of the resolved mask; sign test replaces test ebx, edx
 10194800  open  72% layout: the PchList and PdbList record loops are merged in the original (shared body, kind differs) and its block order is profiled; register roles differ
 101b13d0  open  86% frame: ours has an ebp frame (push ebp/mov ebp,esp) where the original uses only ebx/esi/edi; block order differs

@@ -1,66 +1,84 @@
-// @ 0x10131f10 open 25% partial: the outer dispatch on the record's 16-bit tag and the tail calls
-// are read off the listing; the tag -> handler mapping of the byte table and jump table is
-// not fully reconstructed (the function is 2012-only, no reference source).
+// Dispatches a CodeView type record to its dependency walker by leaf kind.
+
+#pragma pack(push, 1)
 struct lfEasy {
-    unsigned short tag;     // +0
-    unsigned short field_2; // +2
-    unsigned long field_4;  // +4
+    unsigned short leaf;
+    unsigned char rest[12];
 };
-struct lfVBClass;
+struct lfModifier { unsigned short leaf; unsigned long type; };
+struct lfVBClass { unsigned short leaf, attributes; unsigned long baseType; };
+struct lfFieldAt6 { unsigned short leaf; unsigned long field_2; unsigned long field_6; };
+#pragma pack(pop)
 
 namespace TypeSystem {
 
-class TIDependencyVisitor;
-struct lfArray;
-struct lfClass;
-struct lfEnum;
-struct lfMFunc;
-struct lfProc;
-struct lfPointer;
-struct lfArgList;
+class TransitiveClosure;
+class TIDependencyVisitor { public: void *field_0; TransitiveClosure *field_4; };
 
-template<class _Record> void WalkDependenciesOfVirtualBaseClassLeaf(const _Record *, TIDependencyVisitor &);
-template<class _Record> void WalkDependenciesOfArrayRecord(const _Record *, TIDependencyVisitor &);
-template<class _Record> void WalkDependenciesOfClassRecord(const _Record *, TIDependencyVisitor &);
-template<class _Record> void WalkDependenciesOfEnumRecord(const _Record *, TIDependencyVisitor &);
-template<class _Record> void WalkDependenciesOfMemberFunctionRecord(const _Record *, TIDependencyVisitor &);
-template<class _Record> void WalkDependenciesOfProcedureRecord(const _Record *, TIDependencyVisitor &);
-template<class _Record> void WalkDependenciesOfPointerRecord(const _Record *, TIDependencyVisitor &);
-template<class _Record> void WalkDependenciesOfFunctionArgumentList(const _Record *, TIDependencyVisitor &);
-void AddToWorkList(unsigned);
+template<typename T, typename V> void WalkDependenciesOfTypeRecord(T *, V &);
 
-template<class _Record, class _Visitor>
-void WalkDependenciesOfTypeRecord(const _Record *record, _Visitor &visitor)
+class TransitiveClosure {
+    void AddToWorkList(unsigned);
+    template<typename T, typename V> friend void WalkDependenciesOfTypeRecord(T *, V &);
+};
+
+template<typename T, typename V> void WalkDependenciesOfEnumRecord(T *, V &);
+template<typename T, typename V> void WalkDependenciesOfArrayRecord(T *, V &);
+template<typename T, typename V> void WalkDependenciesOfVirtualBaseClassLeaf(T *, V &);
+template<typename T, typename V> void WalkDependenciesOfProcedureRecord(T *, V &);
+template<typename T, typename V> void WalkDependenciesOfClassRecord(T *, V &);
+template<typename T, typename V> void WalkDependenciesOfMemberFunctionRecord(T *, V &);
+template<typename T, typename V> void WalkDependenciesOfFunctionArgumentList(T *, V &);
+template<typename T, typename V> void WalkDependenciesOfPointerRecord(T *, V &);
+
+struct lfPointer; struct lfProc; struct lfMFunc; struct lfArgList;
+struct lfArray; struct lfClass; struct lfEnum;
+
+// @ 0x10131f10 open 72% other: the original lowers the sparse switch to a two-level jump table (byte map + table) with a profile-ordered compare chain for the low leaves; ours is a plain compare chain, so the dispatch and case order differ. The arm bodies (AddToWorkList tail, template tail calls) match.
+template<typename T, typename V>
+void WalkDependenciesOfTypeRecord(T *p, V &v)
 {
-    switch (record->tag) {
+    switch (p->leaf) {
     case 0x1001:
-        WalkDependenciesOfPointerRecord(record, visitor);
+        v.field_4->AddToWorkList(((lfModifier *)p)->type);
         break;
     case 0x1002:
-        WalkDependenciesOfProcedureRecord(record, visitor);
+        WalkDependenciesOfPointerRecord((const lfPointer *)p, v);
         break;
     case 0x1008:
-        WalkDependenciesOfMemberFunctionRecord(record, visitor);
+        WalkDependenciesOfProcedureRecord((const lfProc *)p, v);
+        break;
+    case 0x1009:
+        WalkDependenciesOfMemberFunctionRecord((const lfMFunc *)p, v);
+        break;
+    case 0x1201:
+        WalkDependenciesOfFunctionArgumentList((const lfArgList *)p, v);
         break;
     case 0x1205:
-        AddToWorkList(record->field_2);
+        v.field_4->AddToWorkList(((lfModifier *)p)->type);
         break;
     case 0x1400:
-        AddToWorkList(record->field_4);
+        v.field_4->AddToWorkList(((lfVBClass *)p)->baseType);
+        break;
+    case 0x1401:
+        WalkDependenciesOfVirtualBaseClassLeaf((const lfVBClass *)p, v);
         break;
     case 0x1402:
-        WalkDependenciesOfVirtualBaseClassLeaf(record, visitor);
+        v.field_4->AddToWorkList(((lfFieldAt6 *)p)->field_6);
         break;
     case 0x1503:
-        WalkDependenciesOfArrayRecord(record, visitor);
+        WalkDependenciesOfArrayRecord((const lfArray *)p, v);
         break;
-    default:
-        WalkDependenciesOfFunctionArgumentList(record, visitor);
+    case 0x1504:
+    case 0x1505:
+    case 0x1506:
+        WalkDependenciesOfClassRecord((const lfClass *)p, v);
+        break;
+    case 0x1507:
+        WalkDependenciesOfEnumRecord((lfEnum *)p, v);
         break;
     }
 }
+template void WalkDependenciesOfTypeRecord(const lfEasy *, TIDependencyVisitor &);
 
-template void WalkDependenciesOfTypeRecord<lfEasy const, TIDependencyVisitor>(lfEasy const *, TIDependencyVisitor &);
-
-} // namespace TypeSystem
-
+}

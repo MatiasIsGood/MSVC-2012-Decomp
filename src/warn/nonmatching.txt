@@ -10,6 +10,13 @@
 10104da0  open  65% other: the 2012 source adds the WrnLookforCrossPtrSuccessPath slow path (fresh BVs and out-of-line SbvSetBit/SbvClrBit over the chain) which is only partly reconstructed, and the bit-vector node walk is not shaped as the original's
 10104ea0  open  91% regalloc: frame 0x2c vs 0x1c and out kept in edi instead of a stack slot; cold body reconstructed from the listing only
 101a2260  open  90% layout: the original keeps the loop test at the top with 0x575 as an immediate; this build inverts the loop and holds the constant in a register. The original also has the 4-byte padding frame
+10070e00  open  23%
+100f8690  open  90% regalloc: the prologue saves ebx early (original: `and [ebp-0x14],0` first, ebx/edi pushed after the null test), func/flags/line live in different slots and the operand walk around t->get_kind() has another shape (the dst pass is duplicated); the line scan, kind filter and inlined SbvSetBit blocks are reproduced
+100f9ed0  open  90%
+100fa060  open  95% regalloc: leaf/t/cur have different register homes (original: leaf ebx, t [ebp-8], cur in eax) and the profile block order differs
+101029b0  open  96% layout: with counts entry=1000 bi@1.0=0:0:0 bi@29.0=0:0:0 bi@61.0=0:0:0 fill, speed off and headmerge L8#1 off the loops stay top-tested and every instruction of the entry and of the first two masks stands as in the original; what is left: under that profile c2 folds the null test of at on the path that found the destination and sends the label exit straight to the return, where the original shares one block with a redundant `test edx, edx`; the plain build rotates the loops, copies the literal test to the back edge and pads the frame
+101047b0  open  38%
+101057b0  open  89% inline: profile-driven LTCG inlining mix and block order differ
 101ebe70  open  other: emits 4701/4703 with a BV and a symbol table, not byte-exact
 101ebf70  open  other: recursive use search with nesting depth, not byte-exact
 101ec340  open  other: finds multiple uses of a symbol, not byte-exact

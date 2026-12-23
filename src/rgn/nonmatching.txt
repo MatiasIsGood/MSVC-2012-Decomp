@@ -7,6 +7,10 @@
 10106290  open  91% layout: profile-split; the hot blocks are ordered differently and end is compared in memory
 10115bb0  open  80% frame: the link pads 4 bytes (sub esp,0x1c against 0x18); the TLS base stays in ebx across the node loop in the original, and LTCG drops the unused pool argument of MscListNew at the call
 10187770  open  86%
+10096cf0  open  57%
+100fe1b0  open  71% regalloc: TLS block offset (tls_8 lands at 0x20 in this link, the original reads 0xdcf4 from offset 0), 0x18 vs 0xc frame, and the set-construction registers
+10103950  open  58% regalloc: switch case opcode mapping guessed (jump table not readable), frame 8 vs 0x10, block order differs
+10105410  open  80% layout: profile-moved blocks and register allocation differ
 101a7c60  open  72% frame: missing a stack word and the first-try check precedes the current-region store
 101b3420  open  90% regalloc: frame 2 slots vs the original's 3 ([ebp-4] list node, [ebp-8] second MakeIndir, one more), registers of the SEH tuple chain differ, profile block order 90%
 101e40f0  open  other: walks back from an instruction to a region tuple

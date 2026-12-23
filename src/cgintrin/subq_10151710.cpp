@@ -1,77 +1,76 @@
-// CgiChangeToCall from cgintrin.obj: turns an intrinsic with no inline expansion into a call of
-// its library function (2005: c2/cgintrin.c line 3708).
-#include "pool.h"
+// @ 0x10151710 open 79%
+// Changes a floating-point intrinsic tuple into a call of its library function:
+// picks the library name by intrinsic number and lowers the new call.
 
-struct tagSYM;
-class Tuple;
-
+struct SSR;
 class Tuple {
 public:
-    void *field_0;                  // 0x00
-    Tuple *next;                    // 0x04
-    int opcode;                     // 0x08
-    unsigned char kind;             // 0x0c
-    unsigned char flags;            // 0x0d
-    unsigned char field_e;          // 0x0e
-    unsigned char condition;        // 0x0f
-    int type;                       // 0x10
-    int field_14;                   // 0x14
-    Tuple *prev;                    // 0x18
-    void *block;                    // 0x1c
-    int line;                       // 0x20
-    int field_24;                   // 0x24
-    int field_28;                   // 0x28
-    int field_2c;                   // 0x2c
-    Tuple *src;                     // 0x30
-    Tuple *dst;                     // 0x34
+    void *field_0;                                 // 0x00
+    Tuple *next;                                   // 0x04
+    int opcode;                                    // 0x08
+    unsigned char kind;                            // 0x0c
+    unsigned char flags;                           // 0x0d
+    char field_e[2];
+    unsigned type;                                 // 0x10
+    char field_14[4];
+    Tuple *prev;                                   // 0x18
+    char field_1c[0x14];
+    Tuple *src;                                    // 0x30
+    Tuple *dst;                                    // 0x34
     char field_38[0x10];
-    unsigned short intrin;          // 0x48
-    static Tuple *MakeUserAddr(tagSYM *);
-    static Tuple *ChangeToCall(Tuple *, int, Tuple *);
+    unsigned short intrinNum;                      // 0x48
 };
 
-struct MathIncludeEntry {
-    char *name;                     // 0x00
-    char pad_04[0x14];
-};
+extern char g_102e7684[];
+extern SSR g_1003ee14, g_1003ee1c, g_1003ee24, g_1003ee2c, g_1003ee34;
+extern SSR g_1001b2c0, g_1001b2c8;
+extern SSR *g_1001cd00, *g_1001cd18;
 
-extern MathIncludeEntry g_102e7684[];
-extern char g_1001b2c0[];
-extern char g_1001b2c8[];
-extern char g_1003ee14[];
-extern char g_1003ee1c[];
-extern char g_1003ee24[];
-extern char g_1003ee2c[];
-extern char g_1003ee34[];
-extern char *g_1001cd00;
-extern char *g_1001cd18;
+Tuple *__fastcall ReverseList(Tuple *list);
+SSR *__fastcall libentry(SSR *lib, int, unsigned long);
+Tuple *__fastcall MakeUserAddr(SSR *lib);
+Tuple *__fastcall ChangeToCall(Tuple *t, unsigned long kind, Tuple *addr, unsigned char);
+Tuple *__fastcall LoLowerCall(Tuple *t);
 
-tagSYM *__fastcall libentry(char *, int, int);
-Tuple *__fastcall ReverseList(Tuple *);
-Tuple *__fastcall LoLowerCall(Tuple *);
-
-// @ 0x10151710 open 78%
 Tuple *__fastcall CgiChangeToCall(Tuple *t)
 {
-    unsigned short intr = t->intrin;
-    char *name;
-    switch (intr) {
-    case 0xa4: name = g_1003ee14; break;
-    case 0xa5: name = g_1001b2c0; break;
-    case 0xa7: name = g_1003ee24; break;
-    case 0xaa: name = g_1001b2c8; break;
-    case 0x34c: name = g_1003ee1c; break;
-    case 0x34d: name = g_1003ee34; break;
-    case 0x34f: name = g_1003ee2c; break;
-    case 0x5fd: name = g_1001cd18; break;
-    case 0xbb2: name = g_1001cd00; break;
+    SSR *lib;
+    switch (t->intrinNum) {
+    case 0xa4:
+        lib = &g_1003ee14;
+        break;
+    case 0xa5:
+        lib = &g_1001b2c0;
+        break;
+    case 0xa7:
+        lib = &g_1003ee24;
+        break;
+    case 0xaa:
+        lib = &g_1001b2c8;
+        break;
+    case 0x34c:
+        lib = &g_1003ee1c;
+        break;
+    case 0x34d:
+        lib = &g_1003ee34;
+        break;
+    case 0x34f:
+        lib = &g_1003ee2c;
+        break;
+    case 0x5fd:
+        lib = g_1001cd18;
+        break;
+    case 0xbb2:
+        lib = g_1001cd00;
+        break;
     default:
-        t->src = ReverseList(t->src);
-        name = g_102e7684[intr].name;
+        lib = *(SSR **)(g_102e7684 + t->intrinNum * 0x18);
         break;
     }
-    tagSYM *lib = libentry(name, 0, 0);
-    Tuple *c = Tuple::ChangeToCall(t, 0x18, Tuple::MakeUserAddr(lib));
-    LoLowerCall(c);
-    return c;
+    t->src = ReverseList(t->src);
+    SSR *entry = libentry(lib, 0, 0);
+    Tuple *ua = MakeUserAddr(entry);
+    Tuple *call = ChangeToCall(t, 0x18, ua, 0);
+    LoLowerCall(call);
+    return call;
 }

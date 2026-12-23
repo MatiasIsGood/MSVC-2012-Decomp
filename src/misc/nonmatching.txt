@@ -36,6 +36,34 @@
 101a7d20  open  90%
 101abcc0  open  -
 101afb30  open  93% regalloc: frame is 0x10 smaller (buffer at -0x24 not -0x28), t is kept in ebx instead of spilled to -0x2c, count/type/size rotate through esi/edi/ecx differently, float path branches the other way and the switch case order differs
+10046c80  open  84% regalloc: original spills more values and caches the TLS base differently
+1004e330  open  84%
+100640c0  open  81%
+10064dc0  open  75%
+10074bf0  open  68% other: opcode set of the decision tree transcribed from the compares; handler groups and return values guessed, profile block order and register homes differ
+10074e50  open  88% layout: the size switch shares the early success return instead of zeroing eax after the byte case and incrementing it locally.
+10085b30  open  72% regalloc: the original rematerializes the spIn bit at each of 6 uses (frame 0x1c); ours CSEs it (frame 0x10), plus profile block order
+100865c0  open  66% other: the TLS base load form and the register-bit computation c2 duplicates in the original differ
+100975f0  open  81%
+100b57d0  open  67%
+100b5d80  open  65% layout: profile-split original; the 2012 register loop (1..0x9e, RegAttrib & 3 == 1, bit from tls_113f4 table) and the MscAddSWLocToList call shape are reconstructed from the disassembly, frame and block order differ
+100cc9a0  open  8% other: only the prologue's EquivType chain and the first symbol/equiv walk are reproduced; the bit extraction body (MakeReg/MakeTmpReg/MakeUnary/MakeBinary/LoMoveOpcode/Sbv* paths and the 672-byte cold area) is not
+100ccf80  open  55%
+100f4f70  open  86% regalloc: size tests mix 16/32-bit forms, the dv slot is -0x18 vs -0x20, the profile moves the r4/assert/warning blocks to the cold area and _FMrt_r4 uses the LTCG register convention
+100f54c0  open  35% other: only the bottom-up summary merge of the two symbols is reconstructed (BV unions, flag ANDs, SSRTREE merges); the original's two-getter-per-property flow, its shared zero-everything tail and the 604-byte cold area are not recovered, and only the 2008 compiler has this function by name.
+1016d460  open  97% frame: c2 hoists the node load before CanWriteRealValue and pushes &status, keeping one more frame slot; dead=3 for MscCollectRegsKilledByInstr, dead=0 for CanWriteRealValue, shrinkwrap off and layout 0,5,1,2,3,4 reach 103 bytes, not exact
+1016e290  open  92% frame: whole body; original checks kind via bitmask (1<<kind)&6, reserves two push ecx frame slots with leave, and stores t->offset to [ebp-4] before MakeIndir
+10179160  open  65% regalloc: hot scan loop reconstructed; the AVX/SSE cold decision path (Opcode_dope bit test, EquivType chain, warnings 0x2ef/0x2f0) is approximated because the original is a jump net
+10179940  open  0%
+10187c20  open  64%
+1018d5f0  open  72%
+1018ed30  open  72% regalloc: profile-moved cold blocks and register/spill assignment; the question/negation pattern, CmpLeafs/CmpInstrs checks and intrinsic paths are in place
+10193300  open  92% regalloc: with _last$1 in esi, _def$1 and k0 spilled and the padding forced, only the opcode compares differ (mov edx, [ecx+8]; cmp edx, imm where the original compares in memory twice) and the block order
+101a2330  open  89% regalloc: t is kept in ebx across calls where the original reloads it into edx; the case-3 body is not moved out of line
+101a4350  open  87%
+101a7440  open  88% regalloc: after block order, swapping unary and multiply slots and forcing constant to ebx, the loop uses immediate zeros instead of keeping zero in edx and restoring it after recursion.
+101a77d0  open  88% layout: profiled original moved its rare blocks to the cold area and shares tails across the tree; without the profile c2 keeps them inline, inverts branches and rematerializes the 0x14c pivot (mov eax, 0x14c) where the original adds -0x5d to eax=0x1a9
+101abcc0  open  86%
 101b59f5  open  other: a compiler-generated SEH epilogue, not expressible in C++
 101d5750  open  other: the 64-bit constant-range checks do not reproduce the exact code
 101d5980  open  other: the compare lowering sequence does not reproduce the exact code

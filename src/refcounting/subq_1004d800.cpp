@@ -1,4 +1,4 @@
-// @ 0x1004d800 open 88% type: the opcode switch (0x521 empty, 0x510/0x520/0x522 shared, default notMerged), the dst/src trackability tests, the lifetime map lookup, DefinedBySingleLifetime and the bv bit are placed right, but the original's two nested link scans (0x521 use reached by t, then 0x522/leaf/post-dominate) keep their own register state and locals ([ebp+0xf], [ebp+0xb], [ebp+8]) that this spelling reconstructs differently
+// @ 0x1004d800 open 91% type: the opcode switch (0x521 empty, 0x510/0x520/0x522 shared, default notMerged), the dst/src trackability tests, the lifetime map lookup, DefinedBySingleLifetime and the bv bit are placed right, but the original's two nested link scans (0x521 use reached by t, then 0x522/leaf/post-dominate) keep their own register state and locals ([ebp+0xf], [ebp+0xb], [ebp+8]) that this spelling reconstructs differently
 // build: /Ob1 /EHs-c-
 #include "tuple.h"
 #include "pool.h"
@@ -28,6 +28,8 @@ struct RefLifetimeInfo {
     void *states;
     bool notMerged, merged;
     tagBV *field_1c;
+    char field_20[8];
+    int field_28, field_2c;
 };
 typedef UTCPoolAllocator<8, std::pair<int, RefLifetimeInfo *> > LifetimeAllocator;
 typedef std::map<int, RefLifetimeInfo *, std::less<int>, LifetimeAllocator> LifetimeMap;
@@ -52,12 +54,10 @@ int SsaCmpOpLeafs(Tuple *, Tuple *);
 // instructions that reach it.
 void RefCountingOpt::MergeLifetime(Tuple *t, RefLifetimeInfo *info, int lifetime)
 {
-    switch (t->opcode) {
-    case 0x521:
-        break;
-    case 0x510:
-    case 0x520:
-    case 0x522: {
+    unsigned op = t->opcode;
+    if (op == 0x521)
+        return;
+    if (op == 0x510 || op == 0x520 || op == 0x522) {
         if (!IsTrackableLifetimeInSsa(t->dst)) {
             info->notMerged = true;
             return;
@@ -91,12 +91,16 @@ void RefCountingOpt::MergeLifetime(Tuple *t, RefLifetimeInfo *info, int lifetime
             return;
         }
         RefLifetimeInfo *info2 = lifetimes[lt];
-        if (info2->field_4 || info2->field_10) {
+        if (info2->field_4) {
             MergeLifetimesByExtension(t);
             return;
         }
         Tuple *d = DefinedBySingleLifetime(src, info2);
         if (!d) {
+            MergeLifetimesByExtension(t);
+            return;
+        }
+        if (info->field_10) {
             MergeLifetimesByExtension(t);
             return;
         }
@@ -135,10 +139,7 @@ void RefCountingOpt::MergeLifetime(Tuple *t, RefLifetimeInfo *info, int lifetime
             info->field_1c = bv;
         }
         SbvSetBit(info->field_1c, lt);
-        break;
-    }
-    default:
-        info->notMerged = true;
         return;
     }
+    info->notMerged = true;
 }

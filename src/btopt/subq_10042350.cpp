@@ -1,41 +1,47 @@
-// @ 0x10042350 open 56%
-// btopt::BtFindMissingFloret: the first floret index between two bitmap positions that is missing.
-struct btopt {
-    char pad[0x40];
-    unsigned long field_40;    // 0x40
-    unsigned long field_44;    // 0x44
-    char pad2[0x1abc];
-    unsigned long field_1b00;  // 0x1b00
-    unsigned long field_1b04;  // 0x1b04
-    unsigned long field_1b08;  // 0x1b08
-    unsigned long field_1b0c;  // 0x1b0c
-    unsigned long field_1b10;  // 0x1b10
-    unsigned long field_1b14;  // 0x1b14
+// Finding the first missing bit of a floret (a word of the branch bitmap).
+class btopt {
+    char field_0[0x40];
+    unsigned __int64 field_40;      // 0x40: mask of the bits in use
+    char field_48[0x1b00 - 0x48];
+    unsigned __int64 field_1b00;    // 0x1b00: floret bitmap
+    unsigned __int64 field_1b08;    // 0x1b08: result
+    unsigned __int64 field_1b10;    // 0x1b10: base
 private:
     int BtFindMissingFloret(unsigned __int64 a, unsigned __int64 b);
 };
-int PosOfHighBit(unsigned long, unsigned long);
-unsigned long leftShiftOne(unsigned long);
 
+unsigned __fastcall PosOfHighBit(unsigned __int64 v);
+unsigned __int64 __fastcall leftShiftOne(unsigned short n);
+
+// @ 0x10042350 open 79% regalloc: the floret halves, `this` and the 64-bit temporaries have different register homes and the frame holds one extra temporary; the algorithm itself is fully reconstructed
 int btopt::BtFindMissingFloret(unsigned __int64 a, unsigned __int64 b)
 {
-    unsigned long alo = (unsigned long)a, ahi = (unsigned long)(a >> 32);
-    unsigned long blo = (unsigned long)b, bhi = (unsigned long)(b >> 32);
-    if (alo == blo && ahi == bhi)
-        return 0;
-    unsigned long mlo = field_1b00 & blo;
-    unsigned long mhi = field_1b04 & bhi;
-    if (mlo | mhi) {
-        unsigned long sh = leftShiftOne(PosOfHighBit(mlo, mhi));
-        alo |= (unsigned long)(sh - 1);
-        ahi |= (unsigned long)((sh ? (sh - 1) >> 32 : 0));
-        blo &= ~field_1b00;
-        bhi &= ~field_1b04;
-        if (bhi < ahi || (bhi == ahi && blo < alo))
-            return 0;
+    if (a == b) {
+        field_1b08 = (field_1b10 + a) & field_40;
+        return 1;
     }
-    field_1b08 = field_1b10 + blo;
-    field_1b0c = (field_1b14 + bhi) & field_44;
-    field_1b08 &= field_40;
-    return 1;
+
+    unsigned __int64 t = field_1b00 & b;
+    if (t == 0) {
+        field_1b08 = (field_1b10 + a) & field_40;
+        return 1;
+    }
+
+    int k = PosOfHighBit(t);
+    unsigned __int64 q = ~field_1b00 & (b | (leftShiftOne(k) - 1));
+    unsigned qHi = (unsigned)(q >> 32), aHi = (unsigned)(a >> 32);
+    unsigned qLo = (unsigned)q, aLo = (unsigned)a;
+
+    if (qHi == aHi) {
+        if (qLo < aLo)
+            return 0;
+    } else if (qHi < aHi) {
+        field_1b08 = (field_1b10 + q) & field_40;
+        return 1;
+    }
+    if ((field_1b00 & a) == 0) {
+        field_1b08 = (field_1b10 + a) & field_40;
+        return 1;
+    }
+    return 0;
 }

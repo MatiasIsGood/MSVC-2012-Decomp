@@ -1,0 +1,3 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+10076630  -  2% partial: only the source kind/register checks are reproduced; the move folding rewrites are not
+10076bf0  -  13% partial: skeleton only (block/tuple walk, per-opcode dispatch, a few PpSsa* calls); the hundreds of peephole cases and the jump-table dispatch are not reconstructed 13%

@@ -14,3 +14,12 @@
 10180fb0  open  89% frame: the original aligns the frame (and esp,-8) and addresses its locals from esp; layout: the block order differs
 1019f110  open  93% regalloc: the original pushes esi/ebx at the entry (ours shrink-wraps them) and keeps the list-walk flag in bl; the region loop uses another register
 101abe30  open  92%
+10079b10  open  89%
+1007a310  open  86% regalloc: the structure (prepare calls, two loops, `x = call(...) || x` flags, the
+1007a4f0  open  8%
+1007afc0  open  100% regalloc: with counts entry=1000 fill the loads and registers are the original's (layout), but the switch goes to the cold area; without a profile instr's type is read first
+1007b060  open  71% regalloc: parameter-info indexing and the align-flag stores reconstructed in one pass; several block and register choices differ
+1007b220  open  88%
+10107230  open  81% regalloc: both tuple loops are rotated the other way, the inner loop stays inline instead of moving out of line, and the tail keeps f in a different register
+10107bb0  open  80%
+101ed140  open  regalloc: the original saves edi first and uses esi for the inner operand, the build spills ebx as well

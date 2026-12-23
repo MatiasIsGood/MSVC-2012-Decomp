@@ -1,3 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+101023f0  open  37% other: the 2012 body is much smaller than the 2005 one (1334 vs 3392 bytes) and its data flow was not re-derived; inlined tuple makers stay calls; profile block order
 10155690  open  other: the helper calls and the rare blocks at 0x102e014a/0x102e0160/0x102e0174/0x102e01a9 are not in the same order or registers as the original
 10165bb0  open  regalloc: the original keeps the case value in esi and prev in ebx with only two stack slots; this build puts the value in ebx and prev on the stack, reloads node->lo in the byte test, and uses a 32-bit compare of the type bits instead of cmp ax,8; test edx,edx is also placed after that check

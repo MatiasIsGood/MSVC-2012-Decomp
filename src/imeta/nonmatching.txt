@@ -13,6 +13,17 @@
 1013dbe0  open  77% regalloc: original uses esi=key, edi=token, ebx=cbKey and spills key/token to the incoming slots; old path keeps hr in edi and re-tests it after Release; frame 0x18 vs 0x1c
 1013e440  open  75% frame: the original's 0x434 frame holds two 0x100-wchar buffers and more locals than this reconstruction (0x22c), the COM vtable argument setup and the runtime-release section are only approximated, and the block order is profile-driven (382 of 527 bytes are cold)
 1013e740  open  84% other: rebuilt from the 2005 source (imeta.c) and the 17.00 listing; the TypeSpec withPrefix tail, the vtable access shape and the profile block placement still differ
+100c6390  open  72% regalloc: TLS base and tail share EBX instead of reusing the stack slot at ebp-4.
+100ee120  open  98% layout: with size in EDI and n in EBX the first iteration still jumps past mov ecx,esi.
+100ee9e0  open  85%
+100eebe0  open  82%
+100eedf0  open  95%
+1013d410  open  87% regalloc: the original keeps token in esi, scope in ebx and len in edi (esi reused for 0x1000), and has no /GS GSCopy slot for scope; mine spills scope to a GSCopy slot, which shifts every stack slot by 8. Block order is profile-driven (hot/cold split, 137 cold bytes).
+1013db90  open  86% frame: with the fallback cold the holder starts at ebp-20 rather than ebp-16 and the name pointer is above it; GS prevents a slot swap
+1013dbe0  open  62%
+1013e740  open  81% regalloc: rebuilt from the 2005 IMetaGetTypeSigFromToken; the 2012 dispatch (TypeSpec tested first, then TypeRef/TypeDef, FieldDef/MethodDef/MemberRef in the cold chain), the import calls (0xb0 4 args, 0x7c 8 args, 0xe4 12 args) and the signature tail are reconstructed, but the profiled build's block order, register allocation (metadata scope kept in ecx, mod spilled at [ebp-0xc]) and stack slots differ
+101ee530  open  95% other: only the flag byte differs: the original loads it, inverts it and then widens it (mov al / not al / movsx), here it is widened first
+101ee860  open  97% regalloc: the original keeps the signature in esi, the size used in edi and the count in ebx, here ebx, esi and edi
 101ee8d0  open  93% regalloc: the original keeps the signature in esi and reads its size from the argument each time
 101eecb0  open  regalloc: the original keeps pbSig in ebx, the running offset in esi and pcch in edi and uses a 0x14-byte frame; this build spills them differently and shares the element type with the loop count
 101ef710  open  other: COM interface calls and security-cookie code need the exact source layout to match; this reconstruction differs in register allocation

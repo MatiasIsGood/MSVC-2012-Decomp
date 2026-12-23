@@ -1,89 +1,101 @@
-// POGO machine-description LEA fixup: numbers labels and rewrites LEA sources
-// whose temporary already has a definition.
-struct tagSYM;
+// pogomd.obj: fix the LEA/label tuples of a function (and of the functions its
+// handler chain reaches) before PGO instrumentation code is generated.
+#include "tuple.h"
+#include "sym.h"
 
-struct TupleType {
-    unsigned bits;
+struct Handler;
+struct HandlerList {
+    HandlerList *next;              // +0
+    Handler *handler;               // +4
 };
-
-class Tuple {
-public:
-    char pad_00[4];
-    Tuple *next;             // 0x04
-    unsigned long opcode;    // 0x08
-    unsigned char kind;      // 0x0c
-    char pad_0d[0x17];
-    unsigned short field_24; // 0x24
-    char pad_26[0x0a];
-    Tuple *src;              // 0x30
+struct Handler {
+    char pad_0[4];
+    int kind;                       // +4
+    char pad_8[0x40];
+    tagFUNC *func;                  // +0x48
 };
-
-struct tagFLOWGRAPH {
-    struct tagBLOCK *first;
-    struct tagBLOCK *last;
-};
-struct tagBLOCK {
-    char pad_00[0x1c];
-    Tuple *marker;           // 0x1c
+struct tagFUNCBody {
+    char pad_0[0x1c];
+    Tuple *first;                   // +0x1c
 };
 struct tagFUNC {
-    char pad_00[8];
-    tagFLOWGRAPH *graph;     // 0x08
-    char pad_0c[0x24];
-    Tuple *field_30;         // 0x30
+    char pad_0[8];
+    struct { tagFUNCBody *body; } *field_8;   // +8
+    char pad_c[0x24];
+    HandlerList *handlers;          // +0x30
 };
 
-struct tagSYM {
-    char pad_00[0x34];
-    unsigned char storage;   // 0x34
-    char field_35[2];
-    struct tagSYM2 *field_37; // 0x37
-};
-struct tagSYM2 {
-    char pad_00[0x1c];
-    void *field_1c;          // 0x1c
-    char pad_20[4];
-    unsigned short field_24; // 0x24
-};
+extern __declspec(thread) unsigned char tls_0[0x13000];
+#define tls_dccc  (*(tagFUNC **)(tls_0 + 0xdccc))
+#define tls_123f4 (*(int *)(tls_0 + 0x123f4))
 
-extern __declspec(thread) void *tls_dccc;
-extern __declspec(thread) void *tls_123f4;
+unsigned long __fastcall MapOpcode(unsigned long);
 
-unsigned long __fastcall MapOpcode(unsigned long op);
+// One walk of the handler chain: the next function to look at, or 0.
+static __forceinline tagFUNC *PogoNextFunc(tagFUNC *f, tagFUNC *func, HandlerList **entry)
+{
+    HandlerList *e = *entry;
+    do {
+        if (func == f)
+            func = 0;
+        else
+            e = e->next;
+        if (tls_123f4 || !e)
+            break;
+        int kind = e->handler->kind;
+        if (kind == 7 || kind == 8 || kind == 6 || kind == 5)
+            break;
+    } while (1);
+    *entry = e;
+    return e && !tls_123f4 ? e->handler->func : 0;
+}
 
-// @ 0x10103750 open 50%
+// @ 0x10103750 open 92% regalloc: TLS base, function pointer and counter registers differ per pass; out-of-line handler-walk stubs are placed inline
 void __fastcall PogoMdLEAFixup(tagFUNC *f)
 {
-    void *saved = tls_dccc;
-    Tuple *list = f->field_30;
-    int number = 1;
-    tls_dccc = f;
-    for (Tuple *t = f->graph->first->marker; t != 0; t = t->next) {
-        if (t->kind == 0x16) {
-            if (t->opcode == 0x59f)
-                number++;
-        } else if (t->kind == 0x1a) {
-            t->field_24 = (unsigned short)number;
-        }
-    }
-    for (Tuple *u = list; u != 0; u = u->next) {
-        int count = 1;
-        for (Tuple *t = f->graph->first->marker; t != 0; t = t->next) {
+    tagFUNC *saved = tls_dccc;
+    HandlerList *entry = f->handlers;
+    tagFUNC *func = f;
+    int count = 0;
+
+    do {
+        tls_dccc = func;
+        ++count;
+        for (Tuple *t = func->field_8->body->first; t; t = t->next) {
             if (t->kind == 0x16) {
                 if (t->opcode == 0x59f)
-                    count++;
+                    ++count;
+            } else if (t->kind == 0x1a) {
+                t->rangeNumber = (unsigned short)count;
+                break;
+            }
+        }
+        func = PogoNextFunc(f, func, &entry);
+    } while (func);
+
+    tls_dccc = saved;
+    entry = f->handlers;
+    func = f;
+    do {
+        tls_dccc = func;
+        ++count;
+        for (Tuple *t = func->field_8->body->first; t; t = t->next) {
+            if (t->kind == 0x16) {
+                if (t->opcode == 0x59f)
+                    ++count;
             } else if (t->opcode == 0x114) {
                 Tuple *src = t->src;
                 if (src->kind == 4) {
-                    tagSYM *sym = (tagSYM *)(void *)src;
-                    if (sym->storage == 3) {
-                        tagSYM2 *owner = sym->field_37;
-                        if (owner->field_1c != 0 && owner->field_24 != count)
+                    tagSYM *sym = src->sym;
+                    if (sym->kind == 3) {
+                        Tuple *label = sym->label.target;
+                        if (label->block && (unsigned short)label->field_24 != count)
                             src->opcode = MapOpcode(0x506);
                     }
                 }
             }
         }
-    }
+        func = PogoNextFunc(f, func, &entry);
+    } while (func);
     tls_dccc = saved;
 }

@@ -1,3 +1,17 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10103750  open  50%
 1021e160  open  90% regalloc: with frame align on the original keeps `args` in ebx, `t` in edi and `next` in memory, and tests the region loop at its top
+10103750  open  92% regalloc: TLS base, function pointer and counter registers differ per pass; out-of-line handler-walk stubs are placed inline
+1021d990  open  other: the loop's block order and TLS lookup depend on the profile's register choices.
+1021da10  open  other: MakeInstr's opcode argument is stored through a pushed scratch slot in the original.
+1021dbb0  open  other: GetIndex is called on a copied TupleType through a hidden stack temporary.
+1021dc20  open  other: MakeDataAddr's opcode comes from SymAddressOpcode through a moved index.
+1021dc80  open  other: the many helper calls need the profile's register allocation to line up.
+1021ddc0  open  other: the original keeps several probe values in callee-saved registers across calls.
+1021e000  open  other: the outgoing arguments for MakeIntConst and MakeUnary are shared through one stack area.
+1021e050  open  other: MakeSym's TupleType argument is stored through a pushed scratch slot in the original.
+1021e160  open  other: PogoEmitTemplateData's result is kept live in a specific register across calls.
+1021e240  open  other: MakeIndir's eight outgoing arguments are staged in the original's stack area.
+1021e380  open  other: the probe values are kept in callee-saved registers across MakeUnary.
+1021e4a0  open  other: MapOpcode and LoFinalXorRegReg use the profile's register assignment.
+1021e580  open  other: the 64-bit counter addition is staged through specific registers by the profile.

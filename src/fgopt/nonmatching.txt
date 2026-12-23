@@ -13,9 +13,12 @@
 100b4540  open  92% regalloc: body follows the 2005 reference and the 2012 call list; prologue/local placement of merged and the ready-list register assignment differ (717 vs 762 bytes)
 100b48c0  open  93% other: the full body is here; register allocation and the profile's block order differ
 100b4910  open  80% layout: profile-chosen block order and register choices; whole body
+100b48c0  open  87% layout: the profile moved the whole body cold, so only the 66-byte early-exit piece is scored; its return block is laid out first here and the two PogoFlag/Speed branches invert
+100b4910  open  49% layout: the 2012 body is larger than the 2005 source (IsSttniCmp, FindSrcRegInterf, extra branch checks) and the profile moved 474 bytes to the cold area; my port keeps the 2005 flow and only approximates the new middle 49%
 100b4bb0  open  layout: profiled function with a cold area; whole body present, choices unproven
 100b4d10  open  93% regalloc: whole body, all but one jmp of the original's instructions. Left: ours pushes ebx and edi
 100b4e10  open  91% other: whole body; the walk, the size rule and the merge as the original. Left: the size
+100b58e0  open  44%
 100b6d60  open  other: full 782-byte body present (a state machine); the compiler's register allocation
 1010af70  open  90% layout: profile-chosen block order and register choices; whole body
 101665a0  open  89% layout: the profile's cold piece (38 B) is not reproduced; our build merges the inside-branch construct tail into the hot path. With frame:align=pad the check says LAYOUT, but the order search stops at "a cold piece of 30 bytes, the original's has 38"
@@ -32,6 +35,16 @@
 101892a0  open  84%
 10189530  open  86% layout: profile-chosen block order (cold area) and register choices; whole body
 1018e9a0  layout  -
+10166d60  open  60%
+10166e90  open  87% inline: pair converting constructor inlined here, a call in the original
+10167010  layout  -
+10167260  open  other: the original shares bases in callee-saved registers and has no null checks at these points; source structure differs
+1016b3f0  open  88% regalloc: full body reconstructed from the 2005 fgopt.c source; the original is a profiled build
+10177ff0  open  other: full 788-byte body present (a state machine); instruction selection, register
+10184900  open  91% frame: the original has an extra stack slot and separates register and SSA cleanup
+10186020  open  94% regalloc: the dense setcc jump tables' opcode-to-body assignment cannot be read from the binary (bodies kept from the observed set); t lands in ebp against the original's edi, an extra push ecx slot, and the second Opcode_dope load is CSEd into edi
+10189450  open  other: loop structure and register allocation differ
+10189530  open  76% regalloc: whole body adapted from the 2005 fgopt.c with the 2012 calls (MakeTmpVar, MakeUnary/MakeMbUnary, FgMakeLabelInBlock, MakeBranch, FgAddArc); struct offsets beyond the known ones are guesses and the profile layout differs
 10197990  open  87% regalloc: whole body; with 7 registers forced (hops edx, p edi, t esi, t338 esi, t339 ecx, t342 ecx,
 101980b0  open  81% other: the full body is here; the profile's block order and some inlined condition checks differ
 1019d8f0  open  other: the full decision tree and the cold merge chain are present, but the 1016-byte profiled region with its many helpers has not been reproduced byte-exactly

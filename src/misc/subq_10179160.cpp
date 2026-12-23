@@ -1,73 +1,99 @@
-// Warns when a function mixes AVX (VEX) and SSE instructions.
-#include "tuple.h"
+// build: /Zc:wchar_t-
+// MscWrnAvxSseMixing from misc.obj: warn when AVX and SSE instructions are mixed.
+
+struct tagBLOCK;
+
+class TupleType {
+public:
+    unsigned bits;
+    static bool __fastcall EquivType(const TupleType &a, const TupleType &b);
+};
+
+class Tuple {
+public:
+    char pad_0[4];
+    Tuple *next;                                   // 0x04
+    unsigned opcode;                               // 0x08
+    char pad_c[0x10 - 0xc];
+    TupleType type;                                // 0x10
+    char pad_14[0x30 - 0x14];
+    Tuple *src;                                    // 0x30
+    Tuple *dst;                                    // 0x34
+};
 
 struct tagBLOCK {
-    char field_0[0x1c];
-    Tuple *first;
+    char pad_0[0x1c];
+    Tuple *first;                                  // 0x1c
 };
-struct tagGRAPH {
-    tagBLOCK *first;
-    tagBLOCK *last;
-};
-struct tagFUNC {
-    char field_0[8];
-    tagGRAPH *graph;
-};
-struct tagMOD {
-    char field_0[0x364];
-    unsigned char vex;
-};
-struct TLSSTATE {
-    char field_0[0x848];
-    tagMOD *module;
-};
-extern __declspec(thread) TLSSTATE tls_8;
-extern const unsigned __int64 Opcode_dope[];
-extern const int Vex_Opcodes[];
-extern TupleType g_103e8184, g_103e8188, g_103e818c;
-void __fastcall MscEmitWarning(tagFUNC *f, Tuple *t, unsigned long level);
 
-// @ 0x10179160 open
-int __fastcall MscWrnAvxSseMixing(tagFUNC *func)
+struct tagGRAPH {
+    tagBLOCK *first;                               // 0x00
+};
+
+struct tagFUNC {
+    char pad_0[8];
+    tagGRAPH *graph;                               // 0x08
+};
+
+struct OpcodeDope {
+    unsigned field_0;
+    unsigned flags;                                // 0x04
+};
+
+extern "C" unsigned long __readfsdword(unsigned long);
+extern "C" int tls_index;
+extern OpcodeDope Opcode_dope[];
+extern unsigned Vex_Opcodes[];
+extern TupleType g_103e8184, g_103e8188, g_103e818c;
+int __fastcall MscEmitWarning(int code);
+
+// @ 0x10179160 open 65% regalloc: hot scan loop reconstructed; the AVX/SSE cold decision path (Opcode_dope bit test, EquivType chain, warnings 0x2ef/0x2f0) is approximated because the original is a jump net
+int __fastcall MscWrnAvxSseMixing(tagFUNC *f)
 {
-    int sse = 0;
-    int vex = 0;
-    for (Tuple *t = func->graph->first->first; t; t = t->next) {
+    Tuple *t;
+    int found = 0;
+    unsigned mask = 0;
+
+    for (t = ((tagBLOCK *)f->graph->first)->first; t; t = t->next) {
         unsigned op = t->opcode;
-        if (!op || op >= 0x4f5)
+        unsigned dope;
+        if (op == 0 || op >= 0x4f5)
             continue;
-        if (Opcode_dope[op] & 0x4000000) {
-            if (op == 0x3ea || op == 0x3eb)
-                return 0;
-            Tuple *p = t->dst;
-            int useSrc = 0;
-            for (;;) {
-                if (!p) {
-                    if (useSrc)
-                        break;
-                    useSrc = 1;
-                    p = t->src;
+        dope = Opcode_dope[op].flags & 0x4000000;
+        if (dope != 0) {
+            if (op != 0x3ea && op != 0x3eb) {
+                Tuple *d = t->dst;
+                unsigned first = 1;
+                while (d) {
+                    if (!first) {
+                        Tuple *s = t->src;
+                        if (s == 0)
+                            break;
+                        if (TupleType::EquivType(*(TupleType *)&s->type, g_103e8184) ||
+                            TupleType::EquivType(*(TupleType *)&s->type, g_103e8188) ||
+                            TupleType::EquivType(*(TupleType *)&s->type, g_103e818c))
+                            found = 1;
+                        d = (Tuple *)*(unsigned *)&s->next;
+                    }
+                    first = 0;
+                    d = (Tuple *)*(unsigned *)&d->next;
                 }
-                if (!p)
-                    break;
-                if (TupleType::EquivType(p->type, g_103e8184)
-                    || TupleType::EquivType(p->type, g_103e8188)
-                    || TupleType::EquivType(p->type, g_103e818c)) {
-                    sse = 1;
-                    break;
-                }
-                p = p->next;
             }
         }
-        if (op != (unsigned)Vex_Opcodes[op])
+        if (op != Vex_Opcodes[op])
             return 1;
-        vex |= (unsigned)(Opcode_dope[op] & 0x4000000);
-        if (sse) {
-            if (!vex)
-                continue;
-            MscEmitWarning(func, t, tls_8.module->vex ? 0x2ef : 0x2f0);
+        mask |= dope;
+        if (found) {
+            if (mask == 0)
+                break;
+            {
+                char *p = (char *)((void **)__readfsdword(0x2c))[tls_index];
+                unsigned char vex = *(unsigned char *)(*(void **)(p + 0x850) ? ((char *)*(void **)(p + 0x850) + 0x364) : 0);
+            }
             return 1;
         }
     }
-    return sse;
+    return found;
 }
+
+

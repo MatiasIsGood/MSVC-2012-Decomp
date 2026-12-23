@@ -1,50 +1,80 @@
-// @ 0x100fe1b0 open 50%
-// RgnSetParentLocBlkSet(tagFUNC *, tagLOCBLK *, short) from rgn.obj: put the chain of
-// enclosing blocks of a block into the region's parent set.
-// partial: only the guard and the chain walk are approximated; the set construction is a
-// stand-in and the struct offsets are read off the disassembly but unverified.
-struct tagLOCBLK {
-    short field_0;                           // 0x00
-    char field_2[6];
-    tagLOCBLK *field_8;                      // 0x08
-};
-struct tagFUNC {
-    void *field_0;                           // 0x00
-    char field_4[8];
-    void *field_c;                           // 0x0c
-};
-struct RegionState {
-    char field_0[0xdcec];
-    int field_dcec;
-    char field_dcf0[0x113f4 - 0xdcf0];
-    void *field_113f4;                       // 0x113f4 of InlineState? (tls_8 at +8)
-};
-extern __declspec(thread) RegionState tls_8;
-extern int FWvmSafe;
-extern "C" void *__fastcall getmem(unsigned pool, unsigned size);
-void __fastcall RgnSetParentLocBlkSetInit(void *);
+// @ 0x100fe1b0 open 71% regalloc: TLS block offset (tls_8 lands at 0x20 in this link, the original reads 0xdcf4 from offset 0), 0x18 vs 0xc frame, and the set-construction registers
+// Sets the parent region's block set: builds the set of lexical blocks that
+// belong to the region opened for `parent`, walking the block chain.
+// build: ltcg /EHs-c-
+#include "pool.h"
+#include <set>
 
-void __fastcall RgnSetParentLocBlkSet(tagFUNC *func, tagLOCBLK *block, short level)
+struct tagLOCBLK {
+    short id;                        // 0x00
+    char field_2[6];
+    tagLOCBLK *next;                 // 0x08
+};
+struct tagREGIONLIST;
+struct HandlerInfo;
+struct tagREGION {
+    int id;                          // 0x00
+    int kind;                        // 0x04
+    void *start;                     // 0x08
+    tagREGIONLIST *children;         // 0x0c
+    tagREGION *parent;               // 0x10
+    unsigned attributes;             // 0x14
+    char field_18[8];                // 0x18
+    HandlerInfo *info;               // 0x20
+    int field_24;                    // 0x24
+    int field_28;                    // 0x28
+    unsigned field_2c;               // 0x2c
+    unsigned field_30;               // 0x30
+    char field_34[0x10];             // 0x34
+    unsigned flags;                  // 0x44
+    char field_48[0x0c];             // 0x48
+    std::set<tagLOCBLK *, std::less<tagLOCBLK *>, UTCPoolAllocator<0, tagLOCBLK *> > *locBlks; // 0x54
+};
+struct Graph;
+struct tagFUNC {
+    char field_0[8];
+    Graph *graph;
+    char field_c[0x20];
+    tagREGION *root;
+    tagREGIONLIST *regions;
+    char field_34[0xb0];
+    unsigned flags;
+};
+struct ThreadState {
+    char pad_0[0xdcf4];
+    int wvm;                                        // 0xdcf4
+    char pad_dcf8[0x113f8 - 0xdcf8];
+    void *rgnGraph;                                 // 0x113f8
+    tagREGION *rgnCurrentParent;                    // 0x113fc
+};
+extern __declspec(thread) ThreadState tls_8;
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<int, ValidateNoWorkerWrite> FWvmSafe;
+
+char *getmem(unsigned pool, unsigned size);
+
+void RgnSetParentLocBlkSet(tagFUNC *func, tagLOCBLK *locBlk, short parent)
 {
-    RegionState *state = &tls_8;
-    if (block == 0)
+    typedef std::set<tagLOCBLK *, std::less<tagLOCBLK *>, UTCPoolAllocator<0, tagLOCBLK *> > LocBlkSet;
+    if (!locBlk)
         return;
-    if (state->field_dcec == 0)
+    if (tls_8.wvm && !FWvmSafe.value)
         return;
-    if (FWvmSafe != 0)
+    if (!(*(unsigned *)(*(char **)(*(char **)func + 8) + 0x394) & 0x1000))
         return;
-    if ((*(unsigned *)((char *)func->field_0 + 8) & 0x400) == 0)
+    LocBlkSet *set = new (getmem(0, sizeof(LocBlkSet))) LocBlkSet;
+    if (!set)
         return;
-    void *set = getmem(0, 8);
-    if (set == 0)
-        return;
-    RgnSetParentLocBlkSetInit(set);
-    *(void **)((char *)state->field_113f4 + 0x54) = set;
-    tagLOCBLK *p = block;
-    while (p->field_0 != level)
-        p = p->field_8;
-    // the set insert of each enclosing block
-    for (p = p; p != 0; p = p->field_8)
-        if (p->field_0 >= level)
-            break;
+    tls_8.rgnCurrentParent->locBlks = set;
+    tagLOCBLK *p = locBlk;
+    while (p->id != parent)
+        p = p->next;
+    set->insert(p);
+    for (p = p->next; p; p = p->next) {
+        if (p->id >= parent) {
+            set->insert(p);
+            parent = p->id;
+        }
+    }
 }

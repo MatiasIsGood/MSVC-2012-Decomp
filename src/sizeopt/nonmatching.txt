@@ -14,4 +14,6 @@
 10144020  open  73%
 10144250  open  79%
 101ad8f0  open  75%
+10143670  open  72%
+10143870  open  94% regalloc: the TLS base takes ebx where the original keeps tls_index, and the profile moves the resize tails to the cold area
 101e4990  open  other: not attempted; 579-byte rewrite with many helper calls

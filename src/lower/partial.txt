@@ -1,0 +1,5 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+100464e0  -  26% partial: only the first type/register checks and the alignment-marking path are reproduced; the inlined type-size walk in the cold area is not
+10147180  -  45% partial: main path only (src walk, def move before call, LoLoadArgIntoReg); the small-MB, indirect-operand and SymSetSyDef blocks are not reconstructed
+10147ae0  -  35% partial: no 2005 reference for this one; the main path is transcribed from the listing, the class-5/0xd/0xe branches and the Vex/reg-home cold blocks are not reconstructed
+1014d5f0  -  0% partial: entry guard only; the power-of-two divide/remainder lowering is not reconstructed

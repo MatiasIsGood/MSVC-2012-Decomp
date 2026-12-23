@@ -1,48 +1,59 @@
+// vect_diagnostic.obj: print the vectorizer's collected diagnostics.
+struct tagFUNC {
+    void *symbol;   // 0x00
+};
 
-// @ 0x101a4d40 open 73%
-// VectorizerDiagnosticManager::EmitAllDiagnostics(): dumps the vectorizer diagnostic
-// list under the debug-output lock (see the listing).
-struct rwlock;
-struct tagSYM;
-extern rwlock *DbLogOutputLock;
-extern wchar_t *g_1002d3ec;
+// The list of queued messages, as the class constructor lays it out.
+struct ListNode {
+    ListNode *next;         // 0x00
+    ListNode *prev;         // 0x04
+    unsigned short *value;  // 0x08
+};
+struct MessageList {
+    ListNode *head;         // 0x00
+    unsigned size;          // 0x04
+    ListNode *begin() const { return head->next; }
+    ListNode *end() const { return head; }
+};
 
+class rwlock {
+public:
+    void Release();
+};
 class AutoWriteLock {
 public:
+    rwlock *lock;           // 0x00
+    bool held;              // 0x04
     AutoWriteLock(rwlock *, char *, int);
-    ~AutoWriteLock();
+    ~AutoWriteLock() { if (held) lock->Release(); }
 };
-wchar_t *__NMSG_TEXT(int);
-wchar_t *und_namew(tagSYM *, int);
-void dbprintw(const wchar_t *, ...);
-void dbprint_flush();
-void Release(rwlock *);
 
-struct DiagNode {
-    DiagNode *next;     // +0
-    int field_4;        // +4
-    wchar_t *text;      // +8
-};
 class VectorizerDiagnosticManager {
-    DiagNode *head;     // +0
-    int field_4;        // +4
-    tagSYM **field_8;   // +8
-    int field_c;        // +0xc
-    int field_10;       // +0x10
 public:
+    MessageList messages;   // 0x00
+    tagFUNC *fn;            // 0x08
+    unsigned field_c;       // 0x0c
+    unsigned enabled;       // 0x10
+
     void EmitAllDiagnostics();
 };
 
+extern rwlock *DbLogOutputLock;
+extern unsigned short *g_1002d3ec;
+unsigned short *__fastcall __NMSG_TEXT(unsigned);
+int und_namew(void *, int);
+int __cdecl dbprintw(unsigned short *const, ...);
+void __fastcall dbprint_flush();
+
+// @ 0x101a4d40 open 78%
 void VectorizerDiagnosticManager::EmitAllDiagnostics()
 {
-    if (field_c == 0 && field_10 == 0)
+    if (field_c == 0 && enabled == 0)
         return;
-    AutoWriteLock lock(DbLogOutputLock, 0, 0);
-    if (field_4 != 0) {
-        wchar_t *msg = __NMSG_TEXT(0x11d);
-        dbprintw(g_1002d3ec, msg, und_namew(*field_8, 1));
-    }
-    for (DiagNode *n = head->next; n != head; n = n->next)
-        dbprintw(n->text);
+    AutoWriteLock guard(DbLogOutputLock, 0, 0);
+    if (messages.size != 0)
+        dbprintw(g_1002d3ec, __NMSG_TEXT(0x11d), und_namew(fn->symbol, 1));
+    for (ListNode *n = messages.begin(); n != messages.end(); n = n->next)
+        dbprintw(n->value);
     dbprint_flush();
 }

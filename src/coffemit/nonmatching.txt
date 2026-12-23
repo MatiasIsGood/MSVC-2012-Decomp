@@ -12,3 +12,13 @@
 10122530  open  80% regalloc: the lock, BTree::Find and CoffCheckNumberOfSections are inlined in the original; register allocation and the flags test differ
 101a9320  open  97% layout: profile block placement
 101b6930  open  97% schedule: only the pop of `push 3; pop ebx` differs, which stands after the store of done in the original; no order line reaches it
+100f5e80  open  67%
+100f63f0  open  77%
+1011dcc0  open  -
+10120960  open  83% regalloc: the descent loop's per-level entry points are rotated in the original (it re-tests the height at each step and jumps back into the middle of the loop) while this source keeps one loop head; register homes of index/node/shift differ
+10121510  open  80%
+101b6640  open  frame: the original has a /GS cookie and an alloca probe frame
+101b6700  open  other: fwrite and a global pool account; not byte-exact yet
+101b67b0  open  other: closes or reopens the temporary file for every Ifile; not byte-exact yet
+101b68a0  open  other: two linked-list walks with a shared offset; not byte-exact yet
+101b6930  open  other: walks the data buffer and patches each segment; not byte-exact yet

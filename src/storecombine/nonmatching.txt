@@ -9,4 +9,13 @@
 10171e80  open  88% layout: the profile puts the float-constant path after the epilogue and the uses loop first, and the frame is 4 bytes bigger (padding); registers also differ (total stays in edx in the original)
 101a3550  open  -
 101a4a40  open  81%
+1007db50  open  97% regalloc: forcing kind to bl saves ebx at entry instead of after the two leaf checks; the indirect tests issue in reverse order
+1007e0e0  open  50% regalloc: the main chain scan and packed-instruction build are transcribed, the packed-leaf rewrite tail and the profile block order are not reproduced
+10171be0  open  75%
+10171fd0  open  4%
+10172560  open  85% regalloc: the frame is 0x28 instead of 0x18 (SsaDef temporaries spill), b lives in ebx where the original spills it to the stack, and the profile's cold blocks are not reproduced
+101a3550  open  78% regalloc: body reconstructed from the listing (chain-table search for the store chain, symref/memref leaf checks, use-count times element size against the table total, ItfPartialInterf); the original jumps straight out of the search to the hit path (jump) so our flag-based loops and registers differ
+101a4a40  open  83%
+101b4380  open  2% other: 1729 of the 1822 bytes are cold; only the hot prologue/call sequence (PpSsaFindDef, PpSsaIsBroadcast, early return) is reproduced, the whole broadcast-rewrite body is not
+10220330  open  86% regalloc: the original keeps ebx=1 across the early checks and reserves a 0x14-byte frame; the build materialises the 1 at the mask test and reserves 0x10
 10220500  open  other: the original is an 1186-byte pattern matcher walking a tuple DAG for VMOVHP store forms; reproducing it byte-exactly needs the full tuple opcode table and helper set.

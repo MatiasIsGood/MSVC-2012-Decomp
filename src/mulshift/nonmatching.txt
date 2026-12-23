@@ -7,3 +7,7 @@
 10195b80  open  85% other: reconstructed from the 2005 reference plus the 2012 helper names; the 2012 case set and the shared tails differ (ours 596 bytes, original 384)
 10195d00  open  84% frame: original aligns ESP to eight; even with alignment forced the MsLookup call lacks the extra push/pop.
 10195df0  open  96% frame: only the 4 bytes of stack padding differ (frame:align=pad); registers and blocks are the original's
+10158aa0  open  47% other: adapted from the 2005 source (MSVC-2005-Decomp/c2/mulshift.c:703) to the 2012 magic-64 and tuple-builder calls; the mulhi fix-up and shortening-convert branches differ, and the original is profile-split
+10194fe0  open  51% other: ported from the 2005 source (mulshift.c:804); the 2012 version reworks the register/convert handling (CanEnreg, Volatilize, SymSetSyDef, shortening converts) and is profile-split, so only the magic/mulhi/shift skeleton overlaps
+10195d00  open  84% frame: original aligns ESP to eight; even with alignment forced the MsLookup call lacks the extra push/pop.
+10195df0  open  89%

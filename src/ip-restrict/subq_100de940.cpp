@@ -1,86 +1,74 @@
-// ChangeAddrSrcToSymSrc: replace an address source operand by a symbol source (ip-restrict.obj).
+// Turning an "address of symbol" source operand into a plain symbol source.
 #include "tuple.h"
 
-#pragma pack(push, 1)
+struct tagSYMBOL;
+
+// The symbol fields this walk reads (offsets from the listing).
 struct tagSYM {
-    int field_0;              // 0x00
-    struct tagSYM *field_4;   // 0x04
-    unsigned char field_8;    // 0x08
-    unsigned char field_9;
-    unsigned char field_a;    // 0x0a
-    unsigned char field_b;    // 0x0b
-    tagSYM *field_c;          // 0x0c
-    tagSYM *field_10;         // 0x10
+    TupleType type;            // 0x0
+    void *field_4;             // 0x4: points at a record with a byte at 0x40
+    unsigned char field_8;     // 0x8
+    char field_9[3];
+    tagSYM *field_c;           // 0xc: base symbol
+    tagSYM *field_10;          // 0x10: chain
     char field_14[8];
-    int field_1c;             // 0x1c
-    char field_20[4];
-    unsigned short field_24;  // 0x24
-    char field_26[0x12];
-    tagSYM *field_38;         // 0x38
-    int field_3b;             // 0x3b
-    unsigned char field_3f;   // 0x3f
-    Tuple *field_40;          // 0x40
+    int field_1c;              // 0x1c
+    char field_20[0x18];       // 0x20
+    tagSYM *field_38;          // 0x38
+    char field_3c[3];          // 0x3c: the flag word at 0x3b overlaps 0x3b..0x3e
+    unsigned char field_3f;    // 0x3f
+    tagSYM *field_40;          // 0x40
 };
 
-struct tagSYMAUX {
-    char field_0[0x40];
-    unsigned char field_40;   // 0x40
-};
-#pragma pack(pop)
+// Enumerator values not yet named; the call passes 1 and 0 (from the listing).
+enum tagSSR_TYPE { SSR_UNNAMED };
+enum tagMEMPOOL { POOL_UNNAMED };
 
-// The 4-byte local whose Init is called before the type bits are merged into the tuple.
-struct tagTYPETMP {
-    int field_0;
-    void __fastcall Init(int, int, int);
-};
-
-tagSYM *__fastcall newsym(int, int);
-int __fastcall newkey();
-void __fastcall SSSetKey(tagSYM *, int);
-Tuple *__fastcall SymMakeUserVar(tagSYM *);
-Tuple *__fastcall MakeSym(unsigned long op, TupleType type, Tuple *t);
-void __fastcall ReplaceSrc(Tuple *t, Tuple *old, Tuple *nw);
+tagSYMBOL *newsym(tagSSR_TYPE, tagMEMPOOL);
+unsigned long newkey();
+unsigned long SSSetKey(tagSYMBOL *, unsigned long);
+tagSYM *SymMakeUserVar(tagSYMBOL *);
+Tuple *__fastcall Init(int *p, int a, int b, int c);
+void __fastcall ReplaceSrc(Tuple *t, Tuple *oldSrc, Tuple *newSrc);
 
 namespace InterProceduralRestrictAnalysis {
-// @ 0x100de940 open 88% regalloc: frame 0x8 vs 0x14, p kept in edi instead of ebx, the Init local is not a
-// named class here
-void __fastcall ChangeAddrSrcToSymSrc(Tuple *t)
+void __fastcall ChangeAddrSrcToSymSrc(Tuple *t);
+}
+
+// @ 0x100de940 open 95% regalloc: the original keeps next and the chain walk in stack slots (0x14-byte frame vs 0xc) and places the chain-flag loop before the newsym block
+void __fastcall InterProceduralRestrictAnalysis::ChangeAddrSrcToSymSrc(Tuple *t)
 {
-    Tuple *p = t->src;
-    while (p) {
-        Tuple *next = p->next;
-        if (p->kind == 3) {
-            tagSYM *sym = (tagSYM *)p->sym;
-            if (sym != 0 && sym->field_c == sym && sym->field_4 != 0 && sym->field_8 == 4
-                && (((tagSYMAUX *)sym->field_4)->field_40 & 1) == 0) {
-                tagSYM *var = sym->field_38;
-                if (var == 0) {
-                    tagSYM *q;
-                    for (q = sym; q != 0; q = q->field_10)
-                        q->field_a |= 0x80;
-                    var = newsym(1, 0);
-                    sym->field_38 = var;
-                    SSSetKey(var, newkey());
-                    var->field_3b = (var->field_3b & ~0x1c) | 3;
-                    var->field_3f = (var->field_3f & ~0xc) | 2;
-                    var->field_1c = 8;
+    Tuple *src = t->src;
+    while (src) {
+        Tuple *next = src->next;
+        if (src->kind == 3) {
+            tagSYM *sym = (tagSYM *)src->sym;
+            if (sym && sym->field_c == sym && sym->field_c->field_4 != 0 && sym->field_8 == 4 &&
+                (((unsigned char *)sym->field_4)[0x40] & 1) == 0) {
+                tagSYM *s = sym->field_38;
+                if (!s) {
+                    s = (tagSYM *)newsym((tagSSR_TYPE)1, (tagMEMPOOL)0);                    sym->field_38 = s;
+                    SSSetKey((tagSYMBOL *)s, newkey());
+                    s->field_1c = 8;
+                    *(unsigned int *)((char *)s + 0x3b) =
+                        (*(unsigned int *)((char *)s + 0x3b) & ~0x1cu) | 3;
+                    s->field_3f = (s->field_3f & ~0xcu) | 2;
                 }
-                Tuple *userVar = SymMakeUserVar(var);
-                tagTYPETMP tmp;
-                tmp.Init(2, userVar->field_24, userVar->field_24);
-                userVar->field_40 = (int)sym;
-                int bits = (int)userVar->vtable ^ tmp.field_0;
-                bits &= 0x1ffff;
-                userVar->vtable = (void *)((int)userVar->vtable ^ bits);
-                int op = userVar->opcode;
-                *(unsigned char *)((char *)userVar + 0xb) |= 0x20;
-                TupleType type;
-                type.bits = *(unsigned *)&userVar->vtable;
-                Tuple *leaf = MakeSym(0x4fc, type, userVar);
-                ReplaceSrc(t, p, leaf);
+                for (tagSYM *q = s; q; q = q->field_10)
+                    *(unsigned char *)((char *)q + 0xa) |= 0x80;
+
+                tagSYM *uv = SymMakeUserVar((tagSYMBOL *)s);
+                int tmp;
+                Init(&tmp, 2, *(unsigned short *)((char *)uv + 0x24),
+                     *(unsigned short *)((char *)uv + 0x24));
+                uv->field_40 = sym;
+                int mask = *(int *)uv ^ tmp;
+                *(int *)uv ^= mask & 0x1ffff;
+                *((unsigned char *)uv + 0xb) |= 0x20;
+                ReplaceSrc(t, src,
+                           Tuple::MakeSym(0x4fc, *(TupleType *)uv, uv));
             }
         }
-        p = next;
+        src = next;
     }
 }
-} // namespace InterProceduralRestrictAnalysis
