@@ -50,7 +50,7 @@ TupleType p2type(unsigned kind, unsigned long size, unsigned short, unsigned sho
     return type;
 }
 
-// @ 0x100f16b0 open 89% other: 0,2,3,4,5,6,7,9,10,12,1,8/11 forced gives the original, but the check reads the cold piece without its last byte, the int3 behind assert (pull request 519)
+// @ 0x100f16b0 forced 0,2,3,4,5,6,7,9,10,12,1,8/11
 void WvmAllocParams(tagFUNC *func)
 {
     int slot = 0;
