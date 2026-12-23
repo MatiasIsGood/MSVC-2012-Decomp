@@ -1,10 +1,15 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100b8920  open  97% regalloc: the second union-access attempt keeps src->kind in bl (pushing ebx) where the original reloads it, and the bit-set blocks merge differently
 100f77e0  open  88% inline: the original calls allocate, ours inlines getmem; frame align pad helps
 100f8ab0  open  88% frame: the original has no frame pointer, ours keeps one for the allocator temporary
+100fbdf0  open  76% frame: 8-byte frame where the original has 12, ebx is saved late (shrink-wrapped), and the loop test loads the field instead of comparing it in memory
 100fe6c0  open  93% inline: _List_alloc's constructor is inlined here, the original calls it
 1010ae90  open  74% regalloc: spill k0 frees edx for the TLS base, but the safe bit is tested directly instead of shifted into eax
+1011a000  open  72% regalloc: the TLS base spills where the original keeps it in edi, sym and this swap registers, and the frame is 8 bytes where the original has 16
+1011a110  open  89% frame: the link pads 4 bytes (push ecx); the tls_123f4 branch is a profile-cold block
 1018bd50  open  58% other: the original does not inline the std::less call in _Lbound, this STL does
 1018bf10  open  89%
+1018c220  open  87% frame: the link pads the frame by 4 (the object size past next is a guess); the destructor owns checks are profile-cold blocks
 1018caf0  open  88% regalloc: frame align pad and layout 0,1,5,6,2,3,4 leave one byte at +38: the file bucket load uses ebx as base and eax as index instead of the reverse.
 1018d4a0  open  84% frame: 4 bytes of stack padding; the original keeps the stack 8-aligned before its calls
 101b3070  open  95% other: the comparator temporary is a stack slot here, the original passes `this`

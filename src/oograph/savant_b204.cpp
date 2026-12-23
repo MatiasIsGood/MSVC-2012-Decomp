@@ -1,0 +1,276 @@
+// Three functions of the metadata/flow side of the compiler, from oograph.obj, warn.obj and sym.obj.
+// build: ltcg /GS
+#include "tuple.h"
+#include "flowblocks.h"
+
+// ---- oograph.obj -----------------------------------------------------------------------------------------
+
+struct tagOONODE;
+struct tagGRAPH;
+struct tagOOHASH;
+class NoValidation;
+template <class T, class Policy> class AccessControlled { public: T value; };
+
+// A loaded assembly: the list is threaded through `next` and `token` is reset before the type graph is built.
+struct tagASSEMBLYLIST {
+    char field_0[0xc];
+    unsigned token;                 // +0x0c
+    char field_10[0x38];
+    tagASSEMBLYLIST *next;          // +0x48
+};
+extern AccessControlled<tagASSEMBLYLIST *, NoValidation> AssemblyList;
+
+// The metadata interface of the scope at tagMOD+0x2f4. Its methods are __stdcall and take the
+// interface as their first argument.
+struct MetaIntf;
+struct MetaIntfVtbl {
+    char field_0[0xc];
+    int (__stdcall *method_c)(MetaIntf *self, unsigned x);                                        // +0x0c
+    char field_10[8];
+    int (__stdcall *method_18)(MetaIntf *self, unsigned *x, void *buf, unsigned size, unsigned *count);  // +0x18
+    int (__stdcall *method_1c)(MetaIntf *self);                                                   // +0x1c
+    int (__stdcall *method_20)(MetaIntf *self, unsigned *x, void *buf, unsigned size, unsigned *count);  // +0x20
+    char field_24[0xa4];
+    int (__stdcall *method_c8)(MetaIntf *self, unsigned *x, void *buf, unsigned size, unsigned *count);  // +0xc8
+};
+struct MetaIntf {
+    MetaIntfVtbl *vtbl;             // +0x00
+};
+struct tagCILMETASCOPE {
+    char field_0[0x18];
+    MetaIntf *intf;                 // +0x18
+};
+struct tagMOD {
+    char field_0[0x2f4];
+    tagCILMETASCOPE scope;          // +0x2f4
+    char field_310[0x18];
+    tagOOHASH *typeHash;            // +0x328
+};
+
+struct tagGRAPH {
+    char field_0[0x34];
+    void *root;                     // +0x34
+};
+struct tagOOHASH {
+    tagOONODE *buckets[1000];
+    tagGRAPH *graph;                // +0xfa0
+};
+
+tagOOHASH *__fastcall sub_1013dae0();
+// The linked ooCreateGraph (0x1013dae0) reads nothing of its argument: defining it here keeps the call
+// and lets the link drop the argument, as it did in the original.
+__declspec(noinline) tagOOHASH *__fastcall ooCreateGraph(int)
+{
+    return sub_1013dae0();
+}
+void __fastcall sub_1013c750(tagOOHASH *graph, tagCILMETASCOPE *scope, unsigned token);
+void __fastcall sub_1013d940(tagGRAPH *graph);
+void __fastcall sub_1013d8d0(void *node, int a, int b);
+void __fastcall assert(const unsigned short *text, int line);
+extern const unsigned short g_1003abb0[];
+
+// Builds the inheritance graph of a module: for every type the metadata interface enumerates, the
+// type and its base types become nodes of the graph.
+// @ 0x1013c550 open 94% layout: the profile moves the assert path to a cold piece and orders the loops differently; the frame is 0x2c against 0x6c because the original spills mod, scope and the interface to stack homes
+void __fastcall ooBuildInheritanceGraph(tagMOD *mod)
+{
+    unsigned x = 0;
+    unsigned count;
+    unsigned buf[5];
+    tagCILMETASCOPE *scope = &mod->scope;
+    MetaIntf *intf = scope->intf;
+    for (tagASSEMBLYLIST *entry = AssemblyList.value; entry; entry = entry->next)
+        entry->token = 0;
+    tagOOHASH *graph = ooCreateGraph(0);
+    mod->typeHash = graph;
+    sub_1013c750(graph, scope, 0x2000000);
+    sub_1013c750(graph, scope, 0x2000001);
+    if (intf->vtbl->method_20(intf, &x, buf, sizeof(buf), &count) < 0)
+        assert(g_1003abb0, 0x69);
+    while (count) {
+        for (int i = 0; i < count; i++)
+            sub_1013c750(graph, scope, buf[i]);
+        if (intf->vtbl->method_20(intf, &x, buf, sizeof(buf), &count) < 0)
+            assert(g_1003abb0, 0x6f);
+    }
+    intf->vtbl->method_c(intf, x);
+    x = 0;
+    if (intf->vtbl->method_18(intf, &x, buf, sizeof(buf), &count) < 0)
+        assert(g_1003abb0, 0x76);
+    while (count) {
+        for (int i = 0; i < count; i++)
+            sub_1013c750(graph, scope, buf[i]);
+        if (intf->vtbl->method_18(intf, &x, buf, sizeof(buf), &count) < 0)
+            assert(g_1003abb0, 0x7c);
+    }
+    intf->vtbl->method_c(intf, x);
+    x = 0;
+    if (intf->vtbl->method_c8(intf, &x, buf, sizeof(buf), &count) < 0)
+        assert(g_1003abb0, 0x83);
+    while (count) {
+        for (int i = 0; i < count; i++)
+            sub_1013c750(graph, scope, buf[i]);
+        if (intf->vtbl->method_c8(intf, &x, buf, sizeof(buf), &count) < 0)
+            assert(g_1003abb0, 0x89);
+    }
+    intf->vtbl->method_c(intf, x);
+    sub_1013d940(graph->graph);
+    sub_1013d8d0(graph->graph->root, 0, 0);
+}
+
+// ---- sym.obj ---------------------------------------------------------------------------------------------
+
+// The symbol of the table, as the comparison in sym.obj reads it: the offset counts from `root`, and the
+// symbol's segment descriptor is root->symbol.
+struct tagSYMBOL {
+    char field_0[0x18];
+    long offset;                    // +0x18
+    char field_1c[0xc];
+    long field_28;                  // +0x28
+    long field_2c;                  // +0x2c
+};
+
+struct tagSYM {
+    TupleType type;                 // +0x00
+    tagSYMBOL *symbol;              // +0x04
+    unsigned char storage;          // +0x08: the storage class
+    unsigned char flags_9;          // +0x09
+    char field_a[2];
+    tagSYM *root;                   // +0x0c: what the offset counts from
+    char field_10[0x10];
+    unsigned long field_20;         // +0x20
+    long size;                      // +0x24
+    long offset;                    // +0x28
+    union { long field_2c; Tuple *leaf; };   // +0x2c: an offset, or a leaf for the 0xd storage class
+};
+
+// tagFUNC's bytes 0x54 and 0x55: a base offset of the code and of the data.
+struct tagSYMFUNC {
+    char field_0[0x54];
+    signed char field_54;           // +0x54
+    signed char field_55;           // +0x55
+    char field_56[2];
+};
+extern __declspec(thread) tagSYMFUNC *tls_dccc;
+
+// @ 0x100a28c0 open 84% frame: the original pads its frame by 4 (push ecx) so every return gets its own epilogue where ours merges them into one tail; the profile also puts several compare tails and the 0xd case out of line
+int __fastcall SymCmpSym(tagSYM *a, tagSYM *b)
+{
+    if (a == b)
+        return 0;
+    if (!a)
+        return -1;
+    if (!b)
+        return 1;
+    unsigned char ak = a->storage;
+    if (ak == 0xd) {
+        if (b->storage != 0xd)
+            return -1;
+        return Tuple::CmpLeafs(a->leaf, b->leaf);
+    }
+    unsigned char bk = b->storage;
+    if (bk == 0xd)
+        return 1;
+    if (ak == 3 || ak == 1) {
+        if (bk != 3 && bk != 1)
+            return -1;
+        return a->field_20 >= b->field_20 ? 1 : -1;
+    }
+    if (bk == 3 || bk == 1)
+        return 1;
+    if (a->size != b->size)
+        return a->size >= b->size ? 1 : -1;
+    if (!a->type.IsCompatibleWith(b->type))
+        return a->type.bits >= b->type.bits ? 1 : -1;
+    if ((ak == 6) != (bk == 6))
+        return ak == 6 ? -1 : 1;
+    if (ak == 6) {
+        if (!a->offset || !b->offset)
+            return a->offset ? 1 : -1;
+        if (a->offset == b->offset)
+            return 0;
+        return a->offset >= b->offset ? 1 : -1;
+    }
+    if ((ak == 4 || ak == 5 || ak == 3) && (a->root->flags_9 & 0x20) &&
+        (bk == 4 || bk == 5 || bk == 3 || bk == 6) && (b->root->flags_9 & 0x20)) {
+        long ao = a->offset + ((ak == 4 || ak == 5) ? a->root->symbol->offset : a->root->field_2c);
+        long bo = b->offset + ((bk == 4 || bk == 5) ? b->root->symbol->offset : b->root->field_2c);
+        tagSYMFUNC *func = tls_dccc;
+        ao += ak == 5 ? func->field_55 : func->field_54;
+        bo += bk == 5 ? func->field_55 : func->field_54;
+        return ao == bo ? 0 : (ao < bo ? -1 : 1);
+    }
+    if (a->offset != b->offset)
+        return a->offset >= b->offset ? 1 : -1;
+    long ae = a->root->symbol->field_28, be = b->root->symbol->field_28;
+    if (ae == be)
+        return 0;
+    return ae >= be ? 1 : -1;
+}
+
+void Tuple::InsertBefore(Tuple *where, Tuple *t)
+{
+    t->prev = where->prev;
+    where->prev = t;
+    t->next = where;
+    t->prev->next = t;
+}
+
+void Tuple::InsertAfter(Tuple *where, Tuple *t)
+{
+    t->next = where->next;
+    where->next = t;
+    t->prev = where;
+    t->next->prev = t;
+}
+
+// Put the matching pragma pair around a warning-related tuple: a 0x5a4 before a 0x5a3 after while one
+// 0x5a3 is open, a 0x5a8/0x5a7 pair while one 0x5a7 is open, and a 0x5ae pair while one 0x5ae with a
+// non-zero field_28 is open.
+// @ 0x100977a0 open 51% inline: the original inlines MakePragma and InsertBefore/InsertAfter at the first pragma pair (and the counters then live in memory), it lowers the switch to a jump table, and the profile moves the 0x5ae case to a cold piece
+void __fastcall WrnInsertWarnPragmas(tagFUNC *func)
+{
+    Tuple *end = func->graph->last->last;
+    int warnDepth = 0, otherDepth = 0, last = 0;
+    Tuple *next;
+    for (Tuple *t = func->graph->first->marker->next; t != end; t = next) {
+        next = t->next;
+        switch (t->opcode) {
+        case 0x5a3:
+            ++warnDepth;
+            break;
+        case 0x5a4:
+            warnDepth = 0;
+            break;
+        case 0x5a7:
+            ++otherDepth;
+            break;
+        case 0x5a8:
+            otherDepth = 0;
+            break;
+        case 0x5ae:
+            if (t->field_28)
+                ++last;
+            else
+                last = 0;
+            break;
+        default:
+            if (!((1u << t->kind) & 0xa0000) && t->kind != 0x1a)
+                break;
+            if (warnDepth == 1) {
+                Tuple::InsertBefore(t, Tuple::MakePragma(0x5a4));
+                Tuple::InsertAfter(t, Tuple::MakePragma(0x5a3));
+            } else if (otherDepth == 1) {
+                Tuple::InsertBefore(t, Tuple::MakePragma(0x5a8));
+                Tuple::InsertAfter(t, Tuple::MakePragma(0x5a7));
+            } else if (last == 1) {
+                Tuple *p = Tuple::MakePragma(0x5ae);
+                p->field_28 = 0;
+                Tuple::InsertBefore(t, p);
+                p = Tuple::MakePragma(0x5ae);
+                p->field_28 = 1;
+                Tuple::InsertAfter(t, p);
+            }
+        }
+    }
+}

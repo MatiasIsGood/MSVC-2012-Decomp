@@ -1,4 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100884b0  open  94%
 100eb110  open  other: the original uses a 0x546/0x547 opcode test and builds either a 0x627 branch or a 0x628/0x61f call; the cold path uses TLS 0x12438 for insertion
 100eb2a0  open  52% frame: the original homes ECX and several locals in an EBP frame and passes a four-word argument
 100eb4c0  open  other: the original dispatches on Tuple::kind through a byte table and keeps the current line in TLS 0xdcbc/0xdcb0; its block order follows the profile

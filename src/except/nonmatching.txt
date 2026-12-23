@@ -1,3 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1005e990  open  83% layout: the profile's block order; the frame is 8 bytes smaller and the TLS base is loaded fewer times
+1013b700  open  79% layout: the profile's block order; the saved thread state stays in registers where the original spills it (frame 0x18 against 0x1c)
+101a1db0  open  89% layout: the profile's block order (rare blocks moved to the cold area); the thread block is reached through different offsets and the allocator keeps other values in registers
 10225950  open  -
 10225cf0  open  -

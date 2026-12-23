@@ -1,4 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10079a20  open  91% frame: shift result spills at -8 rather than reusing the type argument, and the size mask is materialized differently
+1007ae20  open  86% regalloc: the TLS base and the loop index swap registers and the base gets a frame slot; frame: the original frame is 4 bytes larger (padding); layout: the block order
 1007afc0  open  100% regalloc: with counts entry=1000 fill the loads and registers are the original's (layout), but the switch goes to the cold area; without a profile instr's type is read first
+100ce7e0  open  89% regalloc: the original keeps t in esi and func in edx (ours swaps them into edi/ebx) and lays the dst/src operand loops out cold; layout: the cold blocks stand elsewhere
+101078a0  open  93% regalloc: the original still passes the symbol to WpaEntryConstGlobInfo in ecx after the previous call, which the whole-program link knew is preserved; the build reloads it from a callee-saved register; layout: the block order
+10180fb0  open  89% frame: the original aligns the frame (and esp,-8) and addresses its locals from esp; layout: the block order differs
+1019f110  open  93% regalloc: the original pushes esi/ebx at the entry (ours shrink-wraps them) and keeps the list-walk flag in bl; the region loop uses another register
 101ed140  open  regalloc: the original saves edi first and uses esi for the inner operand, the build spills ebx as well

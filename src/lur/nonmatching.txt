@@ -7,6 +7,7 @@
 1004ab70  open  layout: the action switch and the range check live in a cold block in the original; the build keeps
 1004ac50  open  other: needs the exact opcode/kind tables and the profiled block order
 1004ad50  open  other: needs the TLS hash layout and the profiled block order
+1004ae50  open  86% layout: profile moves the constant-source block out of line and orders the append/tmp tails differently; this build also keeps the constant value in edi:esi (the original ebx:edi) and duplicates the shared SSA tail
 1004b070  open  other: the kind dispatch and the two invariant helpers are reproduced, but the rare-block layout and register choices differ
 1004b920  open  -
 100866b0  open  92% schedule: with layout:0,5,7,6,8/1,2,3,4 only the cleanup after the two memset calls differs: this build merges it into one `add esp, 0x18`, the original has `add esp, 0xc` after each
@@ -24,6 +25,7 @@
 100889c0  open  73% layout: the prologue register and TLS form differ, and the dispatch blocks are cold
 10088a90  open  other: the reduction discovery loop is reproduced; the counter and block placement differ
 100896a0  open  other: the dispatch and the two helper calls are reproduced; the cold block is inline here
+10089790  open  78% regalloc: the original keeps NoCodeGenPass in esi across the whole function and the source pointers in esi/edi; this build reloads it and merges the redundant kind-2 chains
 10089ad0  open  layout: the profiled compiler moved the NoCodeGenPass and byte_8 blocks to a cold area
 10089b90  open  60% schedule: whole body; with layout:0,3,4,1,2 and ftail:L10#1=off every instruction matches except pop esi hoisted before loading tls_efcc instead of repeated before each ret
 10089d70  open  92% regalloc: with a, b, both kinds and noCodeGen forced into esi, edi, bl, dl and eax, what is left is the constant 2 kept in edx (noCodeGen is spilled for it), the last test of each kind, which the original makes on the register, and the block order
@@ -35,6 +37,10 @@
 1008a910  open  frame: the build reserves one dword less and shares the two rename calls
 1008ac50  open  other: needs the exact type/opcode layout and the profiled block order
 1009b6f0  open  42% frame: ftail L25#1 off and layout 0,1,2,4,6,3,5 recover both zero returns but esi is saved before the guards and popped on the early exit too
+100c0780  open  71%
+100eb820  open  76% frame: the original aligns the frame (and esp,-8) and splits its cold blocks; ours is ebp-based with the hot path only
+101023f0  open  70% other: the case-list walks and the branch/label-ref fixups are outlined from the disassembly, but the cold paths (FindNextOpcode, the mode-2 Unlink branch) and the index loops are not reproduced, and several Make* argument sources are guessed
+101674f0  open  87% layout: profiled block order, register allocation and the sort loop's pointer walking differ; the case-range split and the merge limit are reproduced
 101728a0  open  other: the guard/peel helper-call sequence and its cold blocks are not reproduced
 10172e90  open  other: the copy chain, SSA list walks and frame shape are
 101730e0  open  89% other: profile-moved cold blocks plus idiv-by-64 (build emits shift strength reduction) and an early push edi; candidate scan and SduRemoveTree paths are complete
@@ -43,6 +49,8 @@
 10173320  open  other: the tuple-construction sequence and its cold blocks
 101739c0  open  64%
 10173b10  open  92% layout: the loop duplicates the null test at entry instead of jumping to the latch; assert moves to the end and gains an int3
+101783d0  open  85%
+10184170  open  73% frame: the original aligns the frame (and esp,-8) and splits its cold blocks; ours is ebp-based with the hot path only
 1019b930  open  other: the SSA temporaries, Make* call sequence and cold
 101a0170  open  layout: the out-parameter order and shared success epilogues differ
 101a0240  open  87% layout: the CountTuples statistics, complete-unroll call and divisor search are reproduced, but the profiled build swaps the first two count locals, pushes edi only after the count call, and moves the tls/a>=2 fallback to a cold area
@@ -52,6 +60,7 @@
 101a8610  open  other: the NoCodeGenPass guard and kind dispatch are reproduced; the cold block is inline here
 101aa560  open  layout: this function has cold blocks moved to the far area; the build keeps the flag in a register
 101ac190  open  frame: the build pushes ecx instead of reserving 0xc and shares the two leaf walks
+101ad630  open  86% regalloc: the profile's block order and register choices are not reproduced; the stride multiply keeps amount in esi and pushes the constant's fields from memory
 101b1860  open  other: the TLS tables are cleared and the expression parsed, but the exact stores differ
 101b18f0  open  92% regalloc: t in edi and layout 0,1,2,3,4,33,34,5/6 through 32 recover the hot switch; the cold shift seed stays in ebx and the byte test excludes esi
 101b1930  open  88% regalloc: original keeps the constant one in ebx across the calls; this build keeps it in edx and rematerialises it, with a frame and different instruction scheduling

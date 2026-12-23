@@ -1,0 +1,2 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+100dd320  -  34% partial: the setup, the first block scan and the start of the merge are written; the SbvAlloc merge loops and the indir-compatibility search are missing

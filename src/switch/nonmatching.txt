@@ -1,7 +1,10 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10048120  open  layout: the loop over nodes and the PogoAnnotateCase call live in cold blocks that need proving.
+1008a6f0  open  84% frame: the original keeps three locals (sub esp,0xc), this build keeps two of them in registers, and the cold walks assign differently
+100f1c70  open  86% regalloc: several cold blocks assign registers differently and share their tails differently, and the original pads its frame by 4
 10164fd0  open  other: the long sequence of bound comparisons and MakeSwitch calls needs exact reconstruction.
 101655d0  open  layout: the profile block that adjusts the case range has to be placed by c2force.
+10165660  open  89% layout: the profile moved the cold blocks; the merge tails are shared and the registers differ
 10165a40  open  layout: the comparison of the two size estimates sits in a cold block that needs proving.
 10165ad0  open  schedule: the running total and the 64-bit range subtraction are ordered differently in the build.
 101662b0  open  layout: the search over nodes and the pogo annotation blocks need their placement proven.

@@ -1,3 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100c44b0  open  62% other: the unused call-info kind test disappears; spilling direct restores a stack slot but not the missing test
+100c4940  open  88% regalloc: the original keeps the thread state in esi and shares one slot between two record arguments; this build has a 4-byte larger frame
+100faa00  open  88% layout: the original's rare blocks are moved to a cold piece and its prologue saves every register; this build keeps them in line and puts the first use in edi
+10195970  open  81% frame: the original aligns esp to eight (and esp,-8), which this compiler only does with /Oy from a whole-program decision; the divisor loop and register homes differ too
 101f2210  open  other: walks exception scopes and emits EIT records; not reproduced

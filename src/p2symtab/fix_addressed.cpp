@@ -45,12 +45,3 @@ static __forceinline bool NeedsAddress(tagSYMBOL *s)
         return true;
     return s->kind == 4 && (s->attributes & 0x1e0) != 0x60;
 }
-
-// @ 0x10123280 open 79% layout: shrinkwrap off, spill k0x1e0 and reg k0x2000 edi recover the masks, but the two flag tests share one conditional jump.
-void SsrFixAaAddressed(tagSYMBOL *s)
-{
-    if (s->flags & 0x2000)
-        return;
-    if (!g_103ea430 || ((s->kind == 1 || s->kind == 4) && NeedsAddress(s)))
-        s->flags |= 0x2000;
-}
