@@ -1,4 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100487a0  open  90% regalloc: with the calls' dead arguments, the slots, the block order and four registers forced, one jump differs: the original also reloads the loop counter when dst is no register
 100489b0  open  97% regalloc: byte-exact but for a second `xor edx, edx` in front of the copy and of MakeEa, with the profile `counts entry=1000 fill L8#1=99/1 L18#1=99/1 L27#1=99/1`, `speed off` and `reg own ecx`: the original keeps the zero of log2 in edx for all three. `reg k0 edx` with `recalc k0 off` does not give that
 10064da0  open  84% regalloc: the aligned offset spills instead of staying in EBX and STls leaves EAX.
 1006c270  open  57% other: register-class walks and save scheduling not reproduced byte-exactly
@@ -21,6 +22,7 @@
 101414d0  open  88% regalloc: the original spills sym and keeps t in ebx, dst in edi and sym->size in esi; a cold branch to the opcode 3 case (counts L10#1=99/1, speed off) gives its block order
 101416a0  open  other: opcode range/jump-table decisions and TLS register test not reproduced
 10141850  open  64% schedule: the 64-bit range test and the reg-class checks use different branch shapes
+1015d430  open  94% layout: with the padding, speed off and the profile counts entry=1000 bi@1.0=0:0:0 bi@73.0=0:0:0 fill forced the frame matches and both loops keep their test at the top; left: the first sym is read again there, and the search for the parameter stores found only when it ends
 1018f410  open  layout: the rare opcode windows were moved to a cold block by the profile
 10191030  open  other: the modulo/sign-correction sequence and the list walk are not reproduced byte-for-byte
 101a0b20  open  100% regalloc: ecx holds 0xff instead of edx, and the two return paths are laid out differently.
