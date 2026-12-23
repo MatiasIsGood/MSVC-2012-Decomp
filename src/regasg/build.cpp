@@ -277,7 +277,14 @@ static __forceinline void usePhysical(Tuple *u, unsigned long r, tagBV *physical
     }
 }
 
-// @ 0x101e3400 open 90% frame: the stack is kept 8-aligned; with that forced, base and index of two addresses are exchanged and one edge reloads its registers elsewhere
+// Does t copy a physical register that is not excluded into d?
+static __forceinline bool isPhysicalCopy(Tuple *t, Tuple *d)
+{
+    return MscIsTupCopy(t, 0) && isReg(t->src) && regOf(t->src)->kind == 1 && typeOf(t->src).IsCompatibleWith(d->type) &&
+        !excluded(regOf(t->src)->base->base->number);
+}
+
+// @ 0x101e3400 forced frame align on; speed off; prio _t$1 65; swap 439; swap 441
 void __fastcall RegBuildGlobalConflict(tagFUNC *func)
 {
     tagBV *physical = BvAllocPbv(Temp);
@@ -311,9 +318,7 @@ void __fastcall RegBuildGlobalConflict(tagFUNC *func)
                                 byteSymbol(sym);
                             if (!RegFindInSrcList(sym, t)) {
                                 SbvClrBit(live, sym->number);
-                                if (MscIsTupCopy(t, 0) && isReg(t->src) &&
-                                    regOf(t->src)->kind == 1 && typeOf(t->src).IsCompatibleWith(d->type) &&
-                                    !excluded(regOf(t->src)->base->base->number))
+                                if (isPhysicalCopy(t, d))
                                     sym->preferred = regOf(t->src)->base;
                             }
                         }

@@ -3,8 +3,10 @@
 
   python3 tools/site/build.py --out _site [--pulls PULLS.json]
 
-PULLS.json is `gh pr list --state merged --json number,author,mergeCommit`; each merged pull request's author is
-credited with the functions it added, from main before it to its merge commit (base_of: also "Rebase and merge"). The page holds counts and Microsoft's public function names, no code.
+PULLS.json is `gh pr list --state merged --json number,author,mergeCommit,headRefOid`; each merged pull request's
+author is credited with the functions it added, from main before it to its merge commit (landed: also "Rebase and
+merge"). A pull request that was merged as part of another one counts for its own author, not for the one that carried
+it. The page holds counts and Microsoft's public function names, no code.
 """
 import argparse, collections, csv, html, io, json, os, re, subprocess, sys, tarfile
 
@@ -258,8 +260,8 @@ def main():
         merge commit (c is the last rebased commit): walk back over the commits with c's author, stopping at another
         pull request's merge commit or a merge, so the whole pull request is counted, not only its last commit.
         A squash merge is one commit, so the walk stops at once."""
-        if len(git("rev-list", "--parents", "-n", "1", c).split()) > 2:
-            return c + "^1"
+        if len(parents[c]) > 1:
+            return parents[c][0]
         who = git("log", "-1", "--format=%ae", c).strip()
         k = 1
         for line in git("log", "--first-parent", "--format=%H %P|%ae", c + "~1").splitlines():
@@ -272,16 +274,41 @@ def main():
 
     pulls = json.load(open(a.pulls)) if a.pulls else []
     merges = {(p.get("mergeCommit") or {}).get("oid", "") for p in pulls}
+    parents = {c: ps for c, *ps in (l.split() for l in git("rev-list", "--parents", "HEAD").splitlines())}
+    on_main = set(git("rev-list", "--first-parent", "HEAD").split())
+    joined = collections.defaultdict(list)                   # commit: the merge commits that brought it in
+    for c, ps in parents.items():
+        for q in ps if len(ps) > 1 else ():
+            joined[q].append(c)
+
+    def landed(p):
+        """(merge commit, what was there before it) of a pull request, or None. Its last commit is looked up first: that
+        also finds a pull request merged inside another one, on either side of the merge, and one whose merge commit
+        GitHub remembers from before main was rewritten. Squashed and rebased ones have only the commit GitHub names."""
+        head, c = p.get("headRefOid"), (p.get("mergeCommit") or {}).get("oid")
+        if head in joined:
+            c = next((m for m in joined[head] if m in on_main), joined[head][-1])
+            return c, next(q for q in parents[c] if q != head)
+        return (c, base_of(c, merges)) if c in parents else None
+
     credit, credit_bytes = collections.Counter(), collections.Counter()
     size = {f.va: f.total for f in every}
+    added = []                                               # (author, merge commit, what was before it, functions)
     for p in pulls:
-        c = (p.get("mergeCommit") or {}).get("oid", "")
-        if re.fullmatch(r"[0-9a-f]{40}", c) and git("cat-file", "-t", c).strip() == "commit":
-            now, was = states(c), states(base_of(c, merges))
-            who = (p.get("author") or {}).get("login") or "unknown"
-            new = [va for va, s in now.items() if s in DONE and was.get(va) not in DONE]
-            credit[who] += len(new)
-            credit_bytes[who] += sum(size.get(va, 0) for va in new)
+        at = landed(p)
+        if at:
+            now, was = states(at[0]), states(at[1])
+            new = {va for va, s in now.items() if s in DONE and was.get(va) not in DONE}
+            # "123, rebased: what it does (@author)": somebody else's work, squashed by a maintainer
+            again = re.match(r"\d+, rebased: .*\(@([\w-]+)\)", git("log", "-1", "--format=%s", at[0]))
+            who = again.group(1) if again else (p.get("author") or {}).get("login") or "unknown"
+            added.append((who, *at, new))
+    for who, c, base, new in added:
+        # what came in with a pull request merged inside this one is its own author's
+        inside = set(git("rev-list", c, "^" + base).split()) - {c} if new else ()
+        new = new.difference(*(theirs for _who, m, _base, theirs in added if m in inside))
+        credit[who] += len(new)
+        credit_bytes[who] += sum(size.get(va, 0) for va in new)
     e, p, l = (sum(1 for f in own if done.get(f.va) == s) for s in ("exact", "forced", "layout"))
     total, bytes_all = len(own), sum(f.total for f in own)
     bytes_done = sum(f.total for f in own if done.get(f.va) in DONE)

@@ -1,5 +1,5 @@
-// @ 0x10166ad0 open 92% inline: the original passes the dead deleting-destructor flag in ecx, ours pushes 0
 // @ 0x10167010 forced 0,1,5,3,4,6,7,2; frame align pad
+// @ 0x10166ad0 forced 0,2,1~; conv ??_G?$pair@QAVTuple@@V?$vector@PAVTuple@@V?$UTCPoolAllocator@$07PAVTuple@@@@@std@@@std@@QAEPAXI@Z dead=1
 // Library map members from fgopt.obj: the destructor map of Tuple* to its vectors.
 #include "tuple.h"
 #include "pool.h"

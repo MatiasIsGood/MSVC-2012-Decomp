@@ -13,3 +13,4 @@
 101915d0  open  93% inline: _List_alloc constructor inlined here, a call in the original
 101af330  open  93% inline: _List_alloc constructor inlined here, a call in the original
 101af750  open  84% frame: 4 bytes of stack padding; the original keeps the stack 8-aligned before its calls
+101e6d90  open  58% inline: the original's older STL kept _End, operator!=, _Uhash_compare::operator() and erase as calls (two are ICF-merged names); /Ob0 is closest, it also loses the tiny accessors the original inlined

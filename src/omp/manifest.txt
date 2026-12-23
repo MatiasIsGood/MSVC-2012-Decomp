@@ -2,4 +2,6 @@
 omp/args.cpp  ?OmpAddSymArg@@YIXPAVTuple@@PAUtagSYM@@@Z  101d7be0
 omp/doordered_ltcg.cpp  ?OmpDoOrdered@@YIPAVTuple@@PAV1@@Z  101d86d0  ltcg
 omp/instr.cpp  ?OmpFindNextInstr@@YIPAVTuple@@PAV1@@Z  101d9660
+omp/omp.cpp  ?OmpGetCallSymbolInfo@@YIPAUtagSYMBOL@@W4OMPHELPER_ENUM@@@Z  101d9680  /GS
+omp/helpers.cpp  ?OmpLibHelper@@YIPAUtagSYMBOL@@W4OMPHELPER_ENUM@@K@Z  101d9800
 omp/args.cpp  ?OmpReductionDeadAssign@@YIXPAVTuple@@0@Z  101d9a00

@@ -5,6 +5,12 @@
 
 extern const __int64 Opcode_dope[];
 
+// The base type, read in place: with a profile the member function of the class would be called.
+static __forceinline unsigned BaseTypeOf(const TupleType &type)
+{
+    return (type.bits >> 12) & 0x1f;
+}
+
 static __forceinline bool IsCandidate(Tuple *leaf, tagSYM *candidate)
 {
     return leaf->kind == KIND_REG && leaf->sym->field_c == candidate;
@@ -12,12 +18,12 @@ static __forceinline bool IsCandidate(Tuple *leaf, tagSYM *candidate)
 
 // The refused opcodes are three lists: the original tests 0x11 and 0x15, and 0x162 and 0x163, one after the other,
 // which the compiler does only for neighbouring cases with bodies of their own.
-// @ 0x100caee0 open 93% layout: the instructions are the original's; its profile moves blocks and a cold area, and at 0x2a4 it tests je before ja (the hotter jump of a pair goes first)
+// @ 0x100caee0 forced speed off; counts entry=35386 fill L2#1=0/1 L2#2=1/0 L4#1=35386/8000 L6#1=35386/8000 v@1=1:100,2:100,5:100,6:100,12:5000,19:5000,20:111,52:2600,112:100,129:100,139:19140,185:246,223:524,224:726,227:100 bi@45.0=0:0:0 L38#1=1/0 L48#1=1/0 L51#1=1/2 L52#2=1/0 L58#1=1/6
 int __fastcall NColCanReplaceCandWithImmed(Tuple *t, tagSYM *candidate)
 {
     if (!t->opcode || (unsigned)t->opcode >= 0x4f5)
         return 0;
-    if (t->type.BaseType() == 5)
+    if (BaseTypeOf(t->type) == 5)
         return 0;
     if (t->kind == 0xe)
         return 0;

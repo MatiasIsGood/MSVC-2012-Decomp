@@ -31,9 +31,9 @@ void __fastcall SsaRemoveAllUses(Tuple *);
 void __fastcall SsaAddAllUses(Tuple *);
 void __fastcall PpAddCcDst(Tuple *);
 int __fastcall PpCcLiveAtTuple(Tuple *);
-unsigned __fastcall MapOpcode(unsigned);
+unsigned long __fastcall MapOpcode(unsigned long);
 
-// @ 0x10076230 open layout: the profile moved the rewrite block into the cold area; this build also merges the early returns into one epilogue, uses ecx rather than edx as the persistent zero, and reloads the source from t instead of keeping it in edi
+// @ 0x10076230 forced 0,11,12,1,2,3,4,5,6,7,8/9,10; reg dst ecx
 int __fastcall PpSsaMovZero(Tuple *t, Tuple **out)
 {
     Tuple *src = t->src;
@@ -41,22 +41,25 @@ int __fastcall PpSsaMovZero(Tuple *t, Tuple **out)
         return 0;
     if (1 == (t->type & 0xfff))
         return 0;
-    if (tls_8.strictChecks != 0) {
-        if (t->dst->kind != 1)
+    ThreadState *state = &tls_8;
+    __assume(state != 0); // keeps the pointer to the state in a register of its own
+    if (state->strictChecks != 0) {
+        Tuple *dst = t->dst;
+        if (dst->kind != 1)
             return 0;
-        void *reg = *(void **)((char *)t->dst + 0x28);
-        if (!reg || *(unsigned char *)((char *)reg + 8) != 1)
-            return 0;
-        if (src->field_28 != 0 || src->field_2c != 0)
-            return 0;
-        if (PpCcLiveAtTuple(t))
+        void *reg = *(void **)&dst->field_28;
+        if (!reg || *((unsigned char *)reg + 8) != 1)
             return 0;
     }
+    if (src->field_28 != 0 || src->field_2c != 0)
+        return 0;
+    if (PpCcLiveAtTuple(t))
+        return 0;
     if ((t->dst->field_1c & 0x100) != 0)
         return 0;
     SsaRemoveAllUses(t);
     Tuple::PrependSrc(t, t->dst);
-    src->field_18 = 0;
+    t->src->field_18 = 0;
     PpAddCcDst(t);
     SsaAddAllUses(t);
     t->opcode = MapOpcode(0xa);
