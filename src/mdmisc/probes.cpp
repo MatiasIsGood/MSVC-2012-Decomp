@@ -24,12 +24,6 @@ void __fastcall MdmInsertProfileEntry(tagFUNC *, Tuple *) {}
 // @ 0x10252be0 open other: symbol walk not yet reconstructed
 void __fastcall MdmDeleteTmpVarDef(tagSYM *, Tuple *, int) {}
 
-// @ 0x10253610 open layout: branch order and byte-range idiom not reproduced
-unsigned __fastcall MdmOprEncodeCost(Tuple *) { return 0; }
-
-// @ 0x10253690 open other: function walk not yet reconstructed
-void __fastcall MdmPatchSetJmps(tagFUNC *) {}
-
 // @ 0x10253490 open other: profile exit insertion not yet reconstructed
 void __fastcall MdmInsertProfileExit(tagFUNC *, Tuple *) {}
 
