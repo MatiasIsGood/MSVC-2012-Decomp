@@ -1,0 +1,2 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+1008c590  -  38% partial: the hot path follows the 2005 source with the 2012 helpers, but the 367-byte cold shift/copy path (allshl, MakeTmpBinary 0x530, Copy/Free) is not reconstructed and the TUPSTACK list surgery is approximated 38%

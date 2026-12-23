@@ -9,6 +9,7 @@ dbg/agentq01_tree.cpp  ?_Buyheadnode@?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pa
 dbg/subq_100f8a90.cpp  ??0?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@$$CBU?$pair@PAUtagMOD@@K@std@@K@std@@V?$UTCPoolAllocator@$03U?$pair@U?$pair@PAUtagMOD@@K@std@@K@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$03U?$pair@U?$pair@PAUtagMOD@@K@std@@K@std@@@@@Z  100f8a90  frame align pad
 dbg/id_scope.cpp  ??0IdScopeManager@@QAE@PAUtagMOD@@@Z  100f8af0  frame align pad
 dbg/subq_100f8b70.cpp  ??0?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagMOD@@K@std@@V?$UTCPoolAllocator@$03U?$pair@PAUtagMOD@@K@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$03U?$pair@PAUtagMOD@@K@std@@@@@Z  100f8b70  frame align pad
+dbg/subq_100f8b50.cpp  ??0?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@V?$UTCPoolAllocator@$03U?$pair@PAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$03U?$pair@PAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@@@@Z  100f8b50  frame align pad
 dbg/agentq04_tree.cpp  ?_Buyheadnode@?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagMOD@@K@std@@V?$UTCPoolAllocator@$03U?$pair@PAUtagMOD@@K@std@@@@@std@@@std@@QAEPAU?$_Tree_node@U?$pair@QAUtagMOD@@K@std@@PAX@2@XZ  100f8b90  frame align pad
 dbg/register_file.cpp  @DbgInitIdScopeManager@4  100f8cf0  0,1,3/2
 dbg/locations.cpp  ??$HeapAllocate@Vrwlock@@@@YIPAVrwlock@@XZ  100fab00  0,1,3,2
@@ -99,6 +100,7 @@ dbg/subsections.cpp  ?LastSubsectionLength@V7DebugSSectionWriter@DebugInfoClasse
 dbg/db_globsym.cpp  ?db_globsym@DebugSSymbols@DebugInfoClasses@@AAEXPAUtagSYMBOL@@0J@Z  101b1960  0,1,2,3,5,8,4,9/6,7; frame align on; reg _kind$1 ecx
 dbg/subq_101b21d0.cpp  ?_Buynode0@?$_Tree_buy@U?$pair@$$CBU_GUID@@PAUtagMOD@@@std@@V?$UTCPoolAllocator@$03U?$pair@U_GUID@@PAUtagMOD@@@std@@@@@std@@QAEPAU?$_Tree_node@U?$pair@$$CBU_GUID@@PAUtagMOD@@@std@@PAX@2@XZ  101b21d0  frame align pad
 dbg/subq_101b26d0.cpp  @DbgEmitBuildInfo@4  101b26d0  0,1,2,5,8,11,14,6,7/3,4,9,10,12,13; shrinkwrap off
+dbg/subq_101b2080.cpp  ??$insert@U?$pair@U_GUID@@PAUtagMOD@@@std@@@?$_Tree@V?$_Tmap_traits@U_GUID@@PAUtagMOD@@ULessGuid@IdScopeManager@@V?$UTCPoolAllocator@$03U?$pair@U_GUID@@PAUtagMOD@@@std@@@@$0A@@std@@@std@@QAE?AU?$pair@V?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBU_GUID@@PAUtagMOD@@@std@@@std@@@std@@@std@@_N@1@$$QAU?$pair@U_GUID@@PAUtagMOD@@@1@@Z  101b2080  frame align pad
 dbg/section_writer_delete.cpp  ??_GV7DebugSSectionWriter@DebugInfoClasses@@QAEPAXI@Z  101b2dc0  0,3,6/1,2,4,5
 dbg/agentq11_tree_maps.cpp  ?_Lbound@?$_Tree@V?$_Tmap_traits@U_GUID@@PAUtagMOD@@ULessGuid@IdScopeManager@@V?$UTCPoolAllocator@$03U?$pair@U_GUID@@PAUtagMOD@@@std@@@@$0A@@std@@@std@@IAEPAU?$_Tree_node@U?$pair@$$CBU_GUID@@PAUtagMOD@@@std@@PAX@2@ABU_GUID@@@Z  101b3070  0,4,5,1,3,2; conv ??RLessGuid@IdScopeManager@@QBE_NABU_GUID@@0@Z dead=0
 dbg/db_locsym.cpp  ?db_locsym@DebugSSymbols@DebugInfoClasses@@AAEXPAUtagSYMBOL@@0J@Z  101b3120  0,1,2,3,4,5,8,9,10,11/6,7; frame align on

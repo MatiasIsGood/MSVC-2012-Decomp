@@ -1,2 +1,5 @@
 # bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
 10068180  -  58% partial: the dispatch and the symbol/size walk are reconstructed, the exact constant-size checks and the YMM copy paths are not
+100ce380  -  56% partial: only the head of the 2012 body is reconstructed (class tests, EquivType guards, CmpLeafs check, the MakeTmpQuestion/Copy/QuesNoJumpsNeeded tail); the zero-constant compare handling and the cold class 0xc/0xd/0xe paths are not
+10122980  -  17% partial: only the entry (MscListGetTail), the per-segment alignment/gap test loop skeleton and the ToBeAllocatedSegs drain are sketched; the sorted-SSR bookkeeping, the merge sort and most block conditions are missing
+101a9410  -  44% partial: the entry switch (0x345/0x346/0x69a/0x69e -> 0x6a3/0x6a2/0x61d/0x61c) and the first half of the dependence checks are reconstructed; the CmpLeafs/ItfPartialInterf/ItfKilledInRange chain and the final RemoveSrc/SzoRetypeLeaf/PrependSrc rewrite are approximate. 617 of the original's 712 bytes are cold (profile)

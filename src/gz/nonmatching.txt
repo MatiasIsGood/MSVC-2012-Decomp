@@ -5,4 +5,6 @@
 10123080  open  71% frame: the link's and esp,-8 and the four-byte TLS base add are missing; regalloc: the ssr kind tests fold to one and/cmp mask; the import and global references differ in form
 101a9cb0  open  90% layout: the profile moved the whole body to a cold piece; regalloc: InsertBefore is kept in a register where the original pushes it, and next lives in a register instead of [ebp-4]
 1018dec0  open  2%
+101156c0  open  85% regalloc: the original keeps the string in ebx/edi, made in [ebp-4] and the tls base in [ebp-8] with an ebp-relative 0xc frame; ours keeps made in ebx, the tls base in [ebp-4] and uses a 0x10 frame. The strlen shape and the init-list chain otherwise line up; the original's two rare blocks (tls table choice) are cold in the original only.
+101a9cb0  open  87% regalloc: TLS block base gets edi instead of the original's esi; zero stores and a few call-setup orders differ; profile block order (body entirely cold) 87%
 101c99e0  open  regalloc: the original pushes InsertBefore before MakeIntConst and keeps ecx for the second call's hidden return slot; the build pushes ecx first and needs an extra ebx. Same calls otherwise.

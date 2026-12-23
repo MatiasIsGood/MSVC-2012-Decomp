@@ -6,6 +6,8 @@
 100839d0  open  87% layout: rare lookup and linear search blocks are separated
 10085e60  open  other: the build folds the two bit-vector creation paths into one and iterates the block chain with a bottom test; the original's [ebp-0xc]/[ebp-4] worklist and the FbvAnd cold path are present
 100b2b10  open  70% layout: the original places the flag-setting and NB-ref blocks after the loop; the build emits them in path order
+100b2c30  open  59% other: the 2005 body is in the 2005 tree (fg.c 10b26e50) but is written with jumps; this is the jump-free restructure of the same run-merging algorithm (inRun/allPinned/runStart/keep/lastc, FgCantCoalesceLabel, FgCoalesceLabelGroup, pragma opcodes 0x597/0x59f and PogoFlag==1 && 0x5b8), so the block layout around the run end differs from the original's jump-shaped code and the frame is 0x18 vs 0x1c
+100b4840  open  87% frame: no EBP frame or push ecx/leave; the cold isBranch tests and the shared epilogue are placed differently.
 100b7280  open  85% layout: fresh allocation and profile restoration are cold in the original
 100b4840  open  87% frame: no EBP frame or push ecx/leave; the cold isBranch tests and the shared epilogue are placed differently.
 101070e0  open  92% layout: uncommon instruction checks are in a separate cold range

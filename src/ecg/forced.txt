@@ -67,6 +67,7 @@ ecg/queries.cpp  ?ECGGetInvadingTypesFromCatch@@YIXPAVTuple@@PAUtagBV@@@Z  101ac
 ecg/subq_101acbf0.cpp  ?_Lrotate@?$_Tree@V?$_Tset_traits@U?$pair@PAUtagCALLGRAPHNODE@@PAUtagSYMBOL@@@std@@VCallGraphNodeSymbolPairLess@@V?$UTCPoolAllocator@$07U?$pair@PAUtagCALLGRAPHNODE@@PAUtagSYMBOL@@@std@@@@$0A@@std@@@std@@IAEXPAU?$_Tree_node@U?$pair@PAUtagCALLGRAPHNODE@@PAUtagSYMBOL@@@std@@PAX@2@@Z  101acbf0  0,2,4,5,7,3,6,1
 ecg/copyinstr.cpp  ?ECGIsCopyInstruction@@YIHPAVTuple@@@Z  101ae420  conv ?MscIsTupCopy@@YIHPAVTuple@@H@Z dead=1
 ecg/subq_101b2980.cpp  ??$Allocate@$0CJ@V?$list@UWorkItem@@V?$UTCPoolAllocator@$0CJ@UWorkItem@@@@@std@@@@YIPAV?$list@UWorkItem@@V?$UTCPoolAllocator@$0CJ@UWorkItem@@@@@std@@XZ  101b2980  0,1,3,2
+ecg/subq_101b29b0.cpp  ??0?$_List_alloc@$0A@U?$_List_base_types@UWorkItem@@V?$UTCPoolAllocator@$0CJ@UWorkItem@@@@@std@@@std@@QAE@ABV?$UTCPoolAllocator@$0CJ@UWorkItem@@@@@Z  101b29b0  frame align pad
 ecg/queries.cpp  ?ECGTypeIsPointerOrReferenceType@@YIHPAUtagRICHTYPE@@@Z  101b2f80  0,6,7,9,10,1,4,2,3,5,8
 ecg/queries.cpp  ?ECGComplexityExceedsThreshold@@YIHXZ  101b3100  0,1,3,2
 ecg/ltcgshouldspeculativeinline.cpp  ?LTCGShouldSpeculativeInline@@YIHPAUtagCALLGRAPHNODE@@@Z  101c1840  reg t192 esi

@@ -2,6 +2,7 @@
 100816e0  open  78% regalloc: the opcode/type flow and both rewrites are reproduced; the build folds the kind==1 facts that the original re-tests (no (1<<kind)&6 test, cmp reg->kind,1 where the original compares with cl), and tls_index goes into the other register
 10084cf0  open  69%
 100e7920  open  50% other: only the entry checks and the MakeUnary/MakeEa/ReplaceSrc rewrite blocks are reproduced; the two operand paths (src opcode 0x500 or not) and the SSA def-use fixups are approximated, and several of the original branches are missing
+10141c00  open  73% regalloc: 2012 split body differs from the 2005 source around SmdBestType; frame 4 bytes larger
 10142070  open  other: 255 bytes; Init/SzoRetypeLeaf/SzoResetLeafHiZero sequence
 10142170  open  type: cl 17 mangles the by-value TupleType parameter with an extra hidden argument, so this definition cannot carry the public name; named by address instead
 101422a0  open  other: 176 bytes with a cold piece; rewrites a convert leaf through SzoFindHighZero
@@ -16,4 +17,7 @@
 10144250  open  79%
 10158800  open  85% other: the original reads the symbol table as `add 8` then `[tls_11480]`; here the TLS load folds into one operand, and the frame is 8 bytes against 0xc
 101ad8f0  open  75%
+10143670  open  72%
+10143870  open  73% regalloc: whole loop and both dst resize checks in place; the original has an ebp frame with the 0x10/8 size limits in two stack slots and puts SmdResizeWorthIt/SzoResizeInstr (cold) in separate blocks, this build keeps the limits as immediates and inlines the calls
+10144020  open  67% other: 2012 rewrite with a dense opcode jump table; case set and jump-table order unknown, register roles and block layout differ
 101e4990  open  other: not attempted; 579-byte rewrite with many helper calls

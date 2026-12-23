@@ -10,6 +10,7 @@
 10061080  open  78% regalloc: next occupies ebx throughout the inner loop; the original spills next at -0xc and reloads end into ebx, but forcing end there displaces next even before the loop
 10061140  open  93% other: profiled block order, shared tails as jumps, and a few inlined-helper shapes
 10061da0  open  76% regalloc: the original keeps the comparison results in registers where this build spills them to nine extra stack slots, and it tests the condition chain with dec where this build compares
+10061da0  open  74%
 100623b0  open  67% other: the compiler merges the two copy-opcode checks and keeps the sentinel in a different register
 100624b0  open  frame: the original aligns the stack to eight bytes and keeps the instruction and its operands in registers throughout; this build uses its own spills and cannot reproduce the cold-area layout
 10064210  open  81% other: the compiler keeps the source and destination in different registers and merges the two failure tails
@@ -23,6 +24,7 @@
 100a3260  open  80% layout: the original's profile-ordered blocks and its cold piece run in a different order than this build's, and the source chain keeps more values in registers
 100a3fc0  open  67% inline: without LTCG the build does not inline SbvTestBit and HshGetKey the way the original does, so it is 556 bytes against 768
 100a5840  open  74% frame: the original aligns the frame and splits the leaf-selection and assertion paths into blocks this build merges; the hash-chain walk and the node pools are reproduced but the profile's block placement is not
+100a3fc0  open  70% regalloc: the 2005 body (SbvTestBit on s->key, then the true/false assertion-table loops with HshMakeSrcList(2,a,b) and HshFindEntry(HshGetKeyDet(op,ty),op,ty)) is reproduced with the 2012 inline key helper walking tls_e2b4; the original keeps h/ty/a/b in ebx/esi/edx and spills more locals (frame 0x2c vs our 0x20), so registers and slots differ
 100a6240  open  other: the profiled build keeps `and eax,6` (this compiler emits `test al,6`), keeps ebx/edi live across the loop (this build spills fn to [ebp-4]) and does not tail-merge the three opcode branches
 100a6410  open  74% frame: the original aligns the frame with and esp,-8 and keeps the tuple, symbol and hash temporaries in different stack slots; this build keeps them in registers and places the profile's cold blocks differently
 100a6240  open  87% regalloc: this build moves the TLS index out of the second loop into ebx and spills fn; the original reads it again in each pass, keeps fn in ebx and spills end
@@ -47,6 +49,7 @@
 10138eb0  open  64% regalloc: the sparse merge is one inline helper at the same four call sites and the PAS walk is there; the node index and the free-list bookkeeping around it are not the original's
 1014c640  open  86% regalloc: the two cursors and the pool bookkeeping spill differently from the original; the inlined bit-vector walks are reconstructed
 10155b40  open  80% regalloc: the shape of the two compares is there, but the original keeps the 64-bit operands in memory ([ebp-8]/[ebp-0xc] and [ebp-0x14]/[ebp-0x18]) where this build keeps them in registers, the frame is one dword smaller, and the original shares one epilogue
+1012d020  open  81% regalloc: frame 0x28 vs 0x24 and registers differ; the shared `found` block and the /GS cookie path are shaped differently (no jump statement in our source)
 10155fc0  open  91% layout: the profiled build moves the dst handling to a cold piece; the source differs in the dead-argument drop of Tuple::Remove and register choices for u and dst
 10156070  open  layout: the original places the wide-string branch in the cold area and keeps the result in a different register
 10156380  open  other: the original carries the small-loop flag and the two block pointers in registers and tail-merges the two data-flow calls; this build uses a larger frame and reloads them

@@ -1,0 +1,2 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+100f4610  -  41% partial: only the outer module-list walk (TLS save/restore of tls_850, per-module init list, sorted getmem(8,0xc) nodes, inlined ModRemoveFromEeList/Eentry append and strcmp) is reconstructed; the second half of the original (0x100f4704..) is not

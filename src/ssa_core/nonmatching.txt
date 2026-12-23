@@ -3,4 +3,5 @@
 1007cf10  open  78% layout: the profiled original moves the interference filter and the type tests into cold
 10143220  open  79% layout: the profiled original reorders the type and opcode tests and keeps 8, 0x10 and 0xfff
 10178fe0  open  84% layout: with shrinkwrap off, conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1 and reg _b$1 ecx only the block order is left, but the aligned loops keep the order search from lining the blocks up
+1017b3a0  open  72%
 1018a690  open  other: the profile rotates the tuple walks and moves the SsaRemoveAllUses/RemoveEx rewrite to a

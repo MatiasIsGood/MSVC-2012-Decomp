@@ -6,6 +6,7 @@
 100aa060  open  72% other: the full body is here; the inlined pool allocator and the profile's block order differ
 100b31b0  open  81%
 100b2a00  open  85% regalloc: the original spills f to [ebp-4] (push ecx frame) and rotates the p/ref loops its own way; ours keeps f in ebx, has no frame, and duplicates the IS_GOTO walks
+100b31b0  open  82% layout: profile block order (hot/cold split, extra jmps) and regalloc; the and esp,-8 frame comes from an align(8) local, frame 0x1c vs 0x14
 100b33f0  open  90% layout: profile predicate and cleanup stay inline, and the frame is four bytes smaller
 100b3550  open  other: the full body is here; the large profiled cleanup region and the stack layout of FgDoLateFlowOptsOnce's arguments have not been reproduced byte-exactly
 100b3fc0  open  other: the full body is here, but the PGO loop shape and the separate opcode comparisons have not been reproduced byte-exactly
@@ -14,6 +15,7 @@
 100b4400  open  other: too few instructions; source structure and register allocation differ
 100b48c0  open  93% other: the full body is here; register allocation and the profile's block order differ
 100b4910  open  80% layout: profile-chosen block order and register choices; whole body
+100b4540  open  92% regalloc: body follows the 2005 reference and the 2012 call list; prologue/local placement of merged and the ready-list register assignment differ (717 vs 762 bytes)
 100b4bb0  open  layout: profiled function with a cold area; whole body present, choices unproven
 100b4d10  open  93% regalloc: whole body, all but one jmp of the original's instructions. Left: ours pushes ebx and edi
 100b4e10  open  91% other: whole body; the walk, the size rule and the merge as the original. Left: the size
@@ -23,6 +25,7 @@
 101665a0  open  89% layout: the profile's cold piece (38 B) is not reproduced; our build merges the inside-branch construct tail into the hot path. With frame:align=pad the check says LAYOUT, but the order search stops at "a cold piece of 30 bytes, the original's has 38"
 10166660  open  93% regalloc: this and the new node take ebx/edi swapped from the original, plus profile block order
 10166ba0  open  90% layout: profile-driven block order (loop body after the return); forced layout 0,2,3,4,5,7,1,6 plus reg p eax gives 110/109 bytes, only the entry store order and the pop esi placement are left
+10166760  open  58% frame: the original 8-aligns its frame (and esp,-8, 0x5c) and addresses locals off esp; ours is 0x3c off ebp, and the map-walk blocks are only partly decoded
 10166c10  open  other: too many instructions; source structure and register allocation differ
 10166d60  open  60%
 10166dd0  open  93% layout: profile-rotated block order (loop body after the exit path); registers and joins differ
@@ -31,10 +34,12 @@
 10166fb0  open  92%
 10167010  layout  -
 10167070  open  91% regalloc: whole body present; c2 holds the inner tuple in ebx, the path anchor in a stack slot and the flag in al, while this source spills the inner tuple and keeps the flag in bl
+10167070  open  72% regalloc: frame is 0x10 vs the original's 0x14 (it spills the a/b parameters at entry); block order is profile-split
 10167260  open  other: the original shares bases in callee-saved registers and has no null checks at these points; source structure differs
 10175100  open  75% regalloc: whole body present; c2 keeps a, b and the subscript list in stack slots and returns through the coefficient-loop advance; this source keeps them in registers and merges the leaf cases
 10177ff0  open  other: full 788-byte body present (a state machine); instruction selection, register
 10184900  open  91% frame: the original has an extra stack slot and separates register and SSA cleanup
+101892a0  open  84%
 10189450  open  other: loop structure and register allocation differ
 10189530  open  86% layout: profile-chosen block order (cold area) and register choices; whole body
 1018e9a0  layout  -

@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+threadpool/subq_100f2300.cpp  ?_Tidy@?$vector@PAUThread@ThreadPool@@V?$UTCPoolAllocator@$0DA@PAUThread@ThreadPool@@@@@std@@IAEXXZ  100f2300  ltcg
 threadpool/workers.cpp  ??0ThreadPool@@QAE@XZ  100f23c0  /EHs-c-
 threadpool/workers.cpp  ??0Thread@ThreadPool@@QAE@PAV1@H@Z  100f2580  /EHs-c-
 threadpool/agentq03_uninit_move.cpp  ??$_Uninit_move@PAKPAKV?$UTCPoolAllocator@$03K@@K@std@@YIPAKPAK00AAU?$_Wrap_alloc@V?$UTCPoolAllocator@$03K@@@0@0U_Nonscalar_ptr_iterator_tag@0@@Z  100f25e0

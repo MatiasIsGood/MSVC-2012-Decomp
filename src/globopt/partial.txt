@@ -3,3 +3,4 @@
 100c0280  -  15% partial: only the tuple walk and the operand search are written; the assertion insertion after the interference check is not
 100d2990  -  59% partial: the block/instruction walks and their bit-vector sets are written; the opcode cases and the symbol range test are simplified
 10162520  -  50% partial: the label search, the branch redirect and the arc replacement are written; the backward walk over the branch chain and the opcode cases are simplified
+100a6410  -  56% partial: 1886-byte function approximated path by path from the listing (SymTuple/OpTuple hash handling); several inlined blocks and the 8-aligned frame not reproduced 56%

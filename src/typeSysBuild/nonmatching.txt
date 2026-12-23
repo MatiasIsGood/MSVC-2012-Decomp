@@ -39,6 +39,9 @@
 10133f10  open  53% inline: the original keeps _Hashval, _End, the iterator comparisons, _Uhash_compare and list::_Insert out of line under ICF-folded names; the real headers inline them
 10134000  open  96% layout: the build rotates the loop (profile kept the test at the top) and reloads ecx for the first key compare; the original's _End leaves the hasher in ecx
 101344e0  open  2%
+101303b0  open  23% inline: only the LF field-list loop skeleton, the TRReader SkipString/SkipPadding/ReadUnsigned calls and the virtual GetTypeRecord read are reconstructed; the _Hash::lower_bound lookups, Type1DerivesType2/AppendBaseType/AppendDerivedType chains, the 0x1404 recursion and most case targets are missing
+10131710  open  36% inline: inlining lower_bound and _Hashval with reg __Where$1 ecx and block order recovers all but the iterator store to the flags slot before loading second.
+10132570  open  78% regalloc: the whole flow is reconstructed (parameter appends, type array scan, map lower_bound loop, ellipsis tail), but c2 rotates one/idx/func through esi/edi/ebx differently and inlines the list-iterator comparison the original calls; the profile's block order is also not reproduced
 10134bd0  open  90% regalloc: map in esi instead of edi; key/mod reloaded from the frame; loop-condition block duplicated
 10134d00  open  87% layout: profile moved the _Inside arm to the cold area and merged the two _Reserve/construct tails; forcing the block order plus ftail/headmerge off did not reproduce it byte-exactly
 101350a0  open  89% frame: with AddEllipsisParameter dead=0 (it never reads this) and layout 0,1,2,11,3,6,7,9,10,12,13,14,4,5,8 every instruction matches but the ebp frame and its unused word (push ebp / mov ebp, esp / push ecx / leave). Not frame align pad: that saves esi at the entry, the original after the early exit. Unused, dead and address-taken locals leave no slot here
@@ -53,6 +56,9 @@
 101a8cd0  open  87% layout: the original's profile keeps the two construct calls apart (ours tail-merges the shared push/call, 8 bytes) and has a 4-byte frame pad; ftail/tailmerge forces could not reach the site
 10191670  open  76% other: the original's profile build dropped the try/catch EH prolog of _Insert_n; the real header keeps it (LTCG does not remove it) 76%
 1019d9a0  open  86%
+1013beb0  open  69%
+101915d0  open  93% inline: _List_alloc constructor inlined here, a call in the original
+101abdd0  open  92% regalloc: the original keeps _p in ebx and the two pointer args in edi/esi; store order differs too (profile build)
 101af330  open  93% inline: _List_alloc constructor inlined here, a call in the original
 101af3f0  open  88% layout: block placement only (error path, the two size_t->float sign-fixup blocks and the final rehash branch are cold/shared differently); prove_layout cannot map the blocks (158 vs 136 hot bytes)
 101af4c0  open  76%

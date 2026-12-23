@@ -6,6 +6,7 @@
 1004ac50  open  other: needs the exact opcode/kind tables and the profiled block order
 1004ad50  open  other: needs the TLS hash layout and the profiled block order
 1004ae50  open  86% layout: profile moves the constant-source block out of line and orders the append/tmp tails differently; this build also keeps the constant value in edi:esi (the original ebx:edi) and duplicates the shared SSA tail
+1004ae50  open  63% other: 2008-only function reconstructed from the listing; missing paths (hash tuple match, SSA temp chain) and register allocation differ
 1004b070  open  other: the kind dispatch and the two invariant helpers are reproduced, but the rare-block layout and register choices differ
 1004b920  open  -
 100866b0  open  92% schedule: with layout:0,5,7,6,8/1,2,3,4 only the cleanup after the two memset calls differs: this build merges it into one `add esp, 0x18`, the original has `add esp, 0xc` after each
@@ -13,6 +14,7 @@
 10086940  open  other: the guard and the per-tuple rewrite call are reproduced, but the TLS test and block order differ
 100869c0  open  other: needs the exact unroll-amount interface and the profiled block order
 10086ac0  open  other: the heuristic tree is reconstructed but its many
+10086d00  open  85% regalloc: iv/ty swap stack slots and the zero register (esi vs edi), the retype mask is kept in a register here, and the profile orders the blocks differently
 10087170  open  other: the allocation and field stores are reproduced; the profile has placed the blocks differently
 100871f0  open  other: the original keeps the loop in edi and walks the sibling chain with esi, testing the head
 10087300  open  layout: profile moved the NoCodeGenPass and kind-2 checks into a cold block; this compiler keeps one body and also turns the final opcode test into branchless masking
@@ -31,6 +33,8 @@
 1008a140  open  80%
 1008a3a0  open  94% regalloc: profiled build keeps t in esi and value in edi and moves the NoCodeGenPass kind checks to a cold area; the plain build swaps esi/edi, inlines those checks and keeps a zero register
 1008a5e0  open  layout: the build shares the two LurProcessIndirInterf calls and the prologue registers differ
+1008a6f0  open  66% regalloc: the 2005-source port matches the overall PAS/indirect-reference logic, but the frame is 0xc vs 0x10, the two LurBaseValue branches and the conservative/realIndex tails keep different registers, and the original's cold blocks (0x102a89dd/0x102a89e8/0x102a890f) carry the CmpLeafs cross-check that this draft inlines.
+1008a910  open  frame: the build reserves one dword less and shares the two rename calls
 1008ac50  open  other: needs the exact type/opcode layout and the profiled block order
 1009b6f0  open  42% frame: ftail L25#1 off and layout 0,1,2,4,6,3,5 recover both zero returns but esi is saved before the guards and popped on the early exit too
 100c0780  open  71%
@@ -42,6 +46,7 @@
 101730e0  open  89% other: profile-moved cold blocks plus idiv-by-64 (build emits shift strength reduction) and an early push edi; candidate scan and SduRemoveTree paths are complete
 10173250  open  layout: the build shares the two CopyUniqueList paths and reserves the wrong frame
 10173320  open  other: the tuple-construction sequence and its cold blocks
+101735e0  open  42% other: the 2008-only body is a state machine over three tuples (35+ interleaved blocks) that could not be recovered from the listing; the entry block, kind/size dispatch and 64-bit term arithmetic follow the original, the term assignments per path do not
 101739c0  open  64%
 10173b10  open  92% layout: the loop duplicates the null test at entry instead of jumping to the latch; assert moves to the end and gains an int3
 101783d0  open  85%

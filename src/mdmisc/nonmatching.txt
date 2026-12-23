@@ -13,7 +13,9 @@
 1008fc00  open  78%
 100922a0  open  86% layout: the profile moved the rare prolog/epilog blocks to a cold area; the frame-offset computation and the symbol-table walks are ordered differently
 100b2560  open  84% layout: profiled loop rotation and block placement; the shared list-add tail is duplicated
+1008fc00  open  77% layout: profile block order plus c2 tail-merging the return epilogues here (original keeps four separate ret sequences); registers differ
 100b27d0  open  other: interleaved clamp/TLS arithmetic not reproduced byte-exactly
+100c0780  open  67% other: opcode-remap jump table cases guessed (table data not readable), VEX path and frame slots ([ebp-0x4c]/[ebp-0x50]) not reproduced; profile block order 67%
 100e8a90  open  82% frame: with `frame align on` only the padding of one call is missing: the original keeps the stack 8-aligned for MakeCodeAddr too (`sub esp, 0xc` and `pop ecx` for our two `push ecx`)
 101046e0  open  56% layout: the cold repair path and the 0x59f search were moved away by the profile
 10105020  open  other: the original's ud_link walk, spilled func and multi-entry cold area do not come out of the structured loop
@@ -28,6 +30,7 @@
 10165880  open  62% layout: the case-count and split out-parameters, the probe arguments and the pogo blocks are not reconstructed exactly
 1016d6d0  open  86% layout: profiled block placement; the pushes are shrink-wrapped and the frame is 8 bytes larger
 1018b290  open  91%
+1018b290  open  83% other: switch skeleton and the two register-fix helpers reconstructed from the listing; the common handler duplicates code (496 vs 413 hot bytes) and the cold cases 0x2f3/0x2fb are not reconstructed
 1018f410  open  layout: the rare opcode windows were moved to a cold block by the profile
 10191030  open  other: the modulo/sign-correction sequence and the list walk are not reproduced byte-for-byte
 101aa4d0  open  regalloc: the original keeps an index in ecx and reloads it into esi with mov esi,[edi+ecx*4]; the build strength-reduces the index into a moving edi and loses the xor ecx,ecx and the trailing jmp

@@ -1,5 +1,8 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100b8920  open  97% regalloc: the second union-access attempt keeps src->kind in bl (pushing ebx) where the original reloads it, and the bit-set blocks merge differently
+1005f0e0  open  87% layout: profiled block order; whole-program dead-this calls; frame 0xc larger
+1005f2d0  open  85%
+100bfef0  open  64% regalloc: the 2005 body is in the 2005 tree (dbg.c 10b1edb0); the 2012 flow is reconstructed (InitLineNumbersForCon, Wvm flag at tls+0x123f4, the first-line search through LinVirtualToLineRange, FindNextInstr/FindNext to fill an empty line, the interval-tree lookup at tls+0x11540/0x11548, LinVirtualToPhysicalExtended + StartNewFileBlock + Append of the {offset,line|0x80000000} record with field_d58/field_544, the 0x59f stop, and the final virtual call + section reset + AddSubsection), but the original keeps a 0x28 frame against our 0x1c and has 115 bytes of cold code, so registers and slots differ
 100f77e0  open  88% inline: the original calls allocate, ours inlines getmem; frame align pad helps
 100f8ab0  open  88% frame: the original has no frame pointer, ours keeps one for the allocator temporary
 100fbdf0  open  76% frame: 8-byte frame where the original has 12, ebx is saved late (shrink-wrapped), and the loop test loads the field instead of comparing it in memory
@@ -17,6 +20,9 @@
 1018b560  open  94% layout: the _Lrotate/_Rrotate calls keep this map's COMDAT name instead of the map<unsigned int, long> / set<unsigned long> folded ones (instantiating the donors did not flip the kept name), and the profile moved the whole rebalance loop to the cold area
 1018b700  open  78% inline: _Uninitialized_copy/_Uninitialized_move wrappers stayed out of line and _Orphan_all was inlined away (real headers at debug level 0); frame needs align pad
 1018bc00  open  93% layout: the _Lrotate/_Rrotate calls keep this map's COMDAT name instead of set<unsigned long>'s folded one, the _Xlen throw block is placed inline instead of after the epilogue, and the profile moved the rebalance loop to the cold area
+10119d60  open  74% frame: the body is the 2005 AddSubsection (merge or start a subsection, then append the data and the relocations) and every Append call lines up; the original has the double-aligned frame (and esp,-8, 0x24) and 8 more bytes of locals, with self in esi and sub in ebx. Forcing frame:align=on gives 578 of the original's 580 bytes, but the frame is link-owned
+1011a330  open  82% regalloc: flag chain reconstructed from merge targets; the original has 0x18-byte frame (ours 0x14), keeps the entry flags in a temp and lays the or-blocks out of line; 466 vs 519 hot bytes
+1018b910  open  74% frame: the original 8-aligns its frame (and esp,-8; locals off esp), ours does not; registers and block order follow from that
 1018bd50  open  58% other: the original does not inline the std::less call in _Lbound, this STL does
 1018bdd0  open  89% layout: profile moved the inside branch to the cold area; our cold piece is 29 bytes, the original's 37
 1018be70  open  64% regalloc: loop rotated (test copied to the bottom) and _Dest in esi with _First kept in memory; the original keeps the test at the top, _Dest in edi and *_First in esi

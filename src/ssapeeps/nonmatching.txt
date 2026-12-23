@@ -7,6 +7,7 @@
 10081ba0  open  layout: the profiled build puts the kind-2 path in a cold block; ours evaluates it inline
 10081c60  open  layout: the profiled build moves the leaf-kind switches into cold blocks; ours keeps them inline
 100e7380  open  79% regalloc: reconstructed from the control flow; locals, spills and the cold split differ
+1013e950  open  56% regalloc: the original inlines CleanSsaProveDef1Eq2/Copy/PpSsaTupReplaceSrc with a 0x14 frame and 187 cold bytes; the type-equivalence sub-block is only approximated here
 1013f7e0  open  74% other: the original's two TLS tables and shared cold return need whole-program knowledge of the callees
 1018b170  open  layout: the profiled build moves the condition-code rewrite into a cold block at 0x102ceb72 behind a jump table; ours keeps it in line
 1019a1c0  open  layout: the profiled build moves the opcode switch and the propagation path into cold blocks at 0x102cf1ce; ours keeps them inline

@@ -1,2 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10187e80  open  88% regalloc: first draft from the 2005 source adapted to the 2012 helpers; remaining differences are register choice/order in the prologue and the recycle-list inline (struct size fixed: tagNATURALLOOP is 0x1c)
+101082b0  open  85% frame: the original reserves 0x2c where this build reserves 0x28 (4-byte pad), and the back-edge block creation keeps different registers (sum in ebx/edx vs edi/eax, h->has_count vs the local `all`); the parent-edge pass is otherwise in place.

@@ -14,6 +14,7 @@
 10174fa0  open  58% other: the original does not inline the std::less call in _Lbound, this STL does
 10175100  open  77% other: the access-record walk, the opcode switch and the type-class filter are reconstructed from the listing; the original's second symbol-compare loop and its 0xfff/0x10 mask spills are not matched
 101a3fa0  open  regalloc: the original keeps the target block in edx across FindBlock; ours spills it to a second stack slot
+101aa110  open  81% layout: the profile's block order (the f_c copy out-of-line, the deep-copy cold), then regalloc (src/dst in edi/esi here vs edx/edi) and a 4-byte frame pad (sub esp,8 vs 0xc); /O2 is the build that matches best
 101afdf0  open  other: the rebuilt branch/compare chain uses a different frame and register assignment than the profiled original
 101b1280  open  layout: rare blocks were moved away; the TLS flags and inline constants also differ
 101e88c0  open  other: std::string with UTCPoolAllocator cannot be reproduced with the public headers
