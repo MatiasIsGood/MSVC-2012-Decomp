@@ -10,11 +10,9 @@
 100f0f80  open  regalloc: the original keeps the TLS block in ESI and homes ECX; plain source uses different registers
 100f1a50  open  layout: the opcode dispatch uses a jump table and most cases sit in the cold area;
 101819c0  open  layout: almost all of this function lives in the profile's cold area, with branches
-10181a50  open  other: the original reads the TLS array through fs:[0x2c] and branches to its two return-1 blocks; ours uses fs:[0] and a sete
 101831a0  open  frame: the original homes a 4-byte local and aligns the stack; plain source has a different frame
 10183250  open  other: the original switches on t->opcode-0x52c through a 37-entry jump table; the cold cases pick their opcode from the type's high bits and report through a TLS bit vector
 10183f60  open  other: the original lowers a multi-byte unary through IsStatementRoot, allshl and WvmMakeUnaligned; the cold path handles 0xba5/0xba7 byref forms
-10197400  open  layout: the compiler moves the rare module-list blocks after the return, and the
 101a5390  open  85% layout: the kind dispatch has several cold blocks whose order follows the profile,
 101ae2e0  open  frame: C-linkage thread-local access goes through fs:[0] and loads __tls_index after
 101b15e0  open  layout: most of this function lives in the original's cold area

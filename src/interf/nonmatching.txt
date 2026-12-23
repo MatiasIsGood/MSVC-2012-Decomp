@@ -1,10 +1,12 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10051fc0  open  94% layout: the reference-only tree checks are in a separate cold block in the original
+10052240  open  82% other: every address of the table is [table + index] in the original and [index + table] here (here a function with one table access has it the right way round, one with several has not); pass in ecx gives the original's code up to the first table access; cse off at both reads of sources together brings back its second load of the table; then the block order
 10052430  open  78% regalloc: sparse insertion cursors and bit masks share the frame
 10052670  open  81% regalloc: sparse word search keeps the node in eax instead of edx and selects the matching word with a mask
 100561f0  open  87% layout: loop placement and cold paths in the inlined sparse copies
 100a49f0  open  80% layout: constant loads, negation and the reverse comparison have different fallthrough paths
 100b7e50  open  88% frame: local arrays and saved cursors are assigned different slots during sparse insertion
+100cc6d0  open  87% regalloc: end is kept on the stack and compared there in the original, this build reloads it into eax before the loop and after each Remove. The rest follows from forced lines: the block order, conv Remove dead=1, cse L15#4, L15#6 and L15#7 off (all three together), func, symbol and except in ebx, next in edi
 100cf330  open  87% regalloc: the two read/write decisions and the PAS index share different registers
 100d07a0  open  89% layout: shared recursive paths and the special intrinsic branch have different placement
 100d0ba0  open  89% layout: intrinsic source recursion and the restrict checks have different placement
@@ -24,8 +26,10 @@
 10103220  open  92% layout: slot recycling and default PAS assignment
 1012d2d0  open  90% regalloc: saved lock and symbol, traversal order and cold recursive union
 101722e0  open  91% frame: loop level, instruction and value cursors spill across the PAS updates
+1017a100  open  85% regalloc: one reload is all that is left when frame align on, the block order, cse L6#4 and L6#5 off (both together, one alone does nothing), prev and op#1 in ecx, scope in ebx and the slots of outer and the thread base exchanged are forced: the original reloads edi (the thread base) at the end of both arms that used it for owner, this build once where they join
 10180d60  open  84% layout: existing-value and capacity branches, definition-set spills
 10189880  open  91% layout: tag eligibility tests and recursion over the definition vector branch differently
+1018acd0  open  90% regalloc: a guessed profile (counts, with the main loop left unrotated by bi@9.0=0:0:0), speed off, scopes in ecx and depth in eax give the original's head and tail of the loop; what is left is that the original loads last again only after the dst loop and after the call, ours at every step, and the block order
 10191810  open  67% layout: the EH-scope and alternative-scope branches are cold blocks in the original
 101919b0  open  95% layout: label chain matching and the definition loop have different cold placement
 1019abf0  open  75% schedule: the TLS base is loaded after the early PAS check and the tail folds one return into a setcc
