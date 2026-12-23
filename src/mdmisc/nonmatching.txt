@@ -8,6 +8,7 @@
 100864f0  open  schedule: the XMM fallback and the two register-class tests are ordered differently
 1008fa80  open  other: the operand-chain walk and the two return blocks are placed differently in the original
 100b27d0  open  other: interleaved clamp/TLS arithmetic not reproduced byte-exactly
+100e8a90  open  82% frame: with `frame align on` only the padding of one call is missing: the original keeps the stack 8-aligned for MakeCodeAddr too (`sub esp, 0xc` and `pop ecx` for our two `push ecx`)
 100f6960  open  regalloc: delta in esi and useSym in eax only with a short-circuit &&; room stays in eax, not edi, and the and-6 idiom is missed
 101046e0  open  56% layout: the cold repair path and the 0x59f search were moved away by the profile
 10105020  open  other: the original's ud_link walk, spilled func and multi-entry cold area do not come out of the structured loop
