@@ -4,11 +4,12 @@
 
 struct tagSYM;
 struct tagSYMBOL;
+struct tagWVMUNDOINFO;
 struct tagMOD;
 struct tagBV;
 struct tagFLOWGRAPH;
-struct tagWVMOVERLAY;
-struct tagWVMUNDOINFO;
+struct tagCALLGRAPHNODE;
+struct tagCALLGRAPHEDGE;
 
 enum tagMEMPOOL { MEMPOOL_DEFAULT = 0 };
 
@@ -23,6 +24,10 @@ enum { ELEMENT_TYPE_VOID = 1, ELEMENT_TYPE_PTR = 0xf };
 struct SymbolModule {
     char field_0[4];
     int field_4;
+};
+struct SymbolScope {
+    char field_0[0x14];
+    unsigned char field_14;
 };
 struct FunctionInfo {
     char field_0[0xf3];
@@ -40,17 +45,29 @@ struct tagSYMBOL {
     char field_36[0x3b - 0x36];
     unsigned baseType : 5;                           // +0x3b
     unsigned storage : 4;
-    unsigned field_3c_1 : 23;
+    unsigned field_3c_1 : 1;
+    unsigned field_3c_2 : 1;
+    unsigned field_3c_3 : 4;
+    unsigned managed : 1;                            // bit 15
+    unsigned field_3d_0 : 1;
+    unsigned field_3d_1 : 1;
+    unsigned field_3d_2 : 14;
     unsigned char field_3f_0 : 6;
     unsigned char field_3f_6 : 1;
     unsigned char field_3f_7 : 1;
-    char field_40[0x55 - 0x40];
+    char field_40[0x54 - 0x40];
     union {
-        tagCORSIG *corsig;                           // +0x55
-        struct { char field_55[3]; FunctionInfo *info; } function;
-        struct { char field_55[4]; tagSYMBOL *typeSig; } data;
+        struct { char field_54; tagCORSIG *corsig; };    // +0x55
+        struct { SymbolScope *scope; union { FunctionInfo *info; tagCALLGRAPHNODE *node; }; } function;
+        struct { char field_54[5]; tagSYMBOL *typeSig; } data;
     };
-    char field_5d[0xb2 - 0x5d];
+    char field_5d[0x8c - 0x5d];
+    unsigned char field_8c_0 : 4;
+    unsigned char field_8c_4 : 1;
+    unsigned char field_8c_5 : 3;
+    char field_8d[0x9a - 0x8d];
+    tagSYMBOL *nativeEntry;                          // +0x9a
+    char field_9e[0xb2 - 0x9e];
     SymbolModule *field_b2;
 };
 #pragma pack(pop)
@@ -102,15 +119,35 @@ public:
 
 struct tagSYM {
     TupleType type;
-    int field_4;
+    union { int field_4; tagSYMBOL *local; };
     unsigned char kind;                              // +8
     unsigned char field_9;
     unsigned char field_a;
     char field_b;
     union { tagSYM *field_c; tagSYMBOL *symbol; };
-    char field_10[0x38 - 0x10];
-    void *undoInfo;                                  // +0x38
-    char field_3c[0x64 - 0x3c];
+    int field_10;
+    int field_14;
+    Tuple *field_18;
+    char field_1c[0x24 - 0x1c];
+    int size;                                        // +0x24
+    char field_28[0x34 - 0x28];
+    tagSYM *nextInOverlay;                           // +0x34
+    union { tagWVMUNDOINFO *undoInfo; tagBV *conflicts; };
+    unsigned long index;                             // +0x3c
+    char field_40[0x64 - 0x40];
+};
+struct tagWVMOVERLAY {
+    tagWVMOVERLAY *next;
+    tagSYM *first;
+    tagSYM *field_8;
+    tagBV *members;
+};
+struct tagWVMUNDOINFO {
+    char field_0[0x1c];
+    unsigned field_1c;
+    int field_20;
+    char field_24[0x2c - 0x24];
+    unsigned flags;                                  // +0x2c
 };
 
 struct tagBLOCK {
@@ -168,8 +205,50 @@ void WvmUndoAddrCSEs(tagFUNC *f);
 void WvmUndoRecalcs(tagFUNC *f);
 void WvmUndoBreakupLEA(Tuple *t);
 void MscVolatileCleanup(tagFUNC *f);
+unsigned char SbvTestBit(tagBV *bv, unsigned long bit);
+unsigned char SbvAnyCommon(tagBV *a, tagBV *b);
+void SbvOr(tagBV *dst, tagBV *src);
+void SbvSetBit(tagBV *bv, unsigned long bit);
+tagWVMUNDOINFO *WvmUndoGetUndoInfo(tagSYM *sym, Tuple *t);
+void WvmUndoAttemptUndo(tagSYM *sym, Tuple *t, tagWVMUNDOINFO *undo, int);
+tagSYMBOL *CiGetFormalDescrSym(tagSYMBOL *sym, int);
+tagSYMBOL *get_nonimport(tagSYMBOL *sym);
+unsigned short *und_namew(tagSYMBOL *sym, int);
+void __cdecl warning(unsigned level, int number, ...);
+bool CgRemoveCallee(tagCALLGRAPHNODE *node, tagSYMBOL *callee);
+tagCALLGRAPHEDGE *CgAddCallee(tagCALLGRAPHNODE *node, tagSYMBOL *callee, unsigned);
+void WvmMdMakeUnmanagedThunkNativeEntry(tagSYMBOL *sym);
 int WvmGetUnsupportedMSIL(tagFUNC *f);
 int WvmGetUnsupportedNativeFromMSIL(tagFUNC *f);
+
+static __forceinline unsigned Bit3c_2Of(tagSYMBOL *s) { unsigned v = s->field_3c_2; __assume(s != 0); return v; }
+static __forceinline tagSYMBOL *NativeEntryOf(tagSYMBOL *s) { tagSYMBOL *v = s->nativeEntry; __assume(s != 0); return v; }
+static __forceinline unsigned char KindOf(Tuple *t) { unsigned char v = t->kind; __assume(t != 0); return v; }
+static __forceinline unsigned IsManaged(tagSYMBOL *s) { unsigned v = s->managed; __assume(s != 0); return v; }
+static __forceinline unsigned Bit3d_1Of(tagSYMBOL *s) { unsigned v = s->field_3d_1; __assume(s != 0); return v; }
+static __forceinline unsigned char Bit8c_4Of(tagSYMBOL *s) { unsigned char v = s->field_8c_4; __assume(s != 0); return v; }
+
+static __forceinline tagCORSIG *CorSigOf(tagSYM *sym)
+{
+    if (sym->local && (sym->local->flags & SYMBOL_HAS_CORSIG))
+        return sym->local->corsig;
+    return 0;
+}
+
+static __forceinline int SameCorSig(tagCORSIG *a, tagCORSIG *b)
+{
+    if (a) { if (b && a->length == b->length && !memcmp(a->bytes, b->bytes, a->length)) return 1; return 0; }
+ if (b) return 0; return 1;
+}
+
+// A test for one of two kinds that keeps its mask in a local (docs/codegen.md).
+static __forceinline int IsSymOrReg(Tuple *t)
+{
+    int mask = (1 << t->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
 
 // @ 0x101f62c0 forced conv ?p2type@@YI?AVTupleType@@IKGG@Z dead=3,4; conv ?WvmWriteCEEType@@YIHPAEHVTupleType@@@Z dead=1
 void WvmAttachTypeSigSym(tagSYMBOL *sym)
@@ -301,7 +380,7 @@ void WvmCastArgumentFromVoidPtr(Tuple **list, tagSYMBOL *symbol, tagSYM *from, t
         Tuple::MakeUnary(OP_CAST, to->type, Tuple::MakeSymSimple(to), src, Tuple::InsertListAfter, *list);
 }
 
-// @ 0x101f6a80 open 98%
+// @ 0x101f6a80 exact
 void WvmCollectDirectSubstCandidates(tagFUNC *func)
 {
     FunctionInfo *info = func->symbol->function.info;
@@ -328,7 +407,7 @@ void WvmCollectDirectSubstCandidates(tagFUNC *func)
                 i++;
             else {
                 i = func->field_4 != 0;
-                for (Tuple *p = entry->parameters; i++, p; p = p->next) {
+                i++; for (Tuple *p = entry->parameters; p; p = p->next, i++) {
                     if (base == p->sym->field_c)
                         break;
                     if (i == 8)
@@ -377,6 +456,8 @@ unsigned char WvmComputeMaxLifeTimes(tagFUNC *func)
 struct RpState {
     char field_0[0xdcec];
     int flag_dcec;
+    char field_dcf0[0xdd28 - 0xdcf0];
+    int flag_dd28;
 };
 extern __declspec(thread) RpState tls_8;
 void WvmRPComputeLocalLiveness(tagFUNC *f, void *buf);
@@ -403,18 +484,45 @@ int WvmGetUnsupportedNativeFromMSIL(tagFUNC *func)
     return flags;
 }
 
-// @ 0x101f7b20 open other: the original needs the exact SSR descriptor layout
-tagSYMBOL *WvmMdMapSsrEntry(tagSYMBOL *a, tagFUNC *func)
+// @ 0x101f7b20 open 88% regalloc: with conv dead=1 of CiGetFormalDescrSym the original still keeps sym in a spill slot and reads nativeEntry twice
+tagSYMBOL *WvmMdMapSsrEntry(tagSYMBOL *sym, tagFUNC *func)
 {
-    (void)func;
-    return a;
+    tagSYMBOL *formal = CiGetFormalDescrSym(sym, 0);
+    if (sym->function.scope->field_14 == 7) {
+        RpState *state = &tls_8;
+        __assume(state != 0); // Keeps the address of the state apart from its use, as in the original.
+        if (!state->flag_dd28)
+            warning(3, 0x318, und_namew(Bit3c_2Of(sym) ? get_nonimport(sym) : sym, 0));
+    }
+    if (func->symbol->function.node && IsManaged(formal) && CgRemoveCallee(func->symbol->function.node, sym))
+        CgAddCallee(func->symbol->function.node, formal, 0);
+    if (IsManaged(formal) && Bit3d_1Of(formal) && Bit8c_4Of(formal)) {
+        if (!NativeEntryOf(formal))
+            WvmMdMakeUnmanagedThunkNativeEntry(formal);
+        formal = NativeEntryOf(formal);
+    }
+    return formal;
 }
 
-// @ 0x101f7e60 open other: the original tests and merges bit vectors
-int WvmOverlayOneLocal(tagWVMOVERLAY *ov, tagSYM *sym)
+// @ 0x101f7e60 open 95% regalloc: the original loads the local's type again at the loop bottom, this build spills it
+int WvmOverlayOneLocal(tagWVMOVERLAY *overlay, tagSYM *local)
 {
-    (void)sym;
-    return ov != 0;
+    tagCORSIG *sig = CorSigOf(local); unsigned type = local->type.bits;
+    for (; overlay; overlay = overlay->next) {
+        tagSYM *first = overlay->first;
+        if (first->type.bits == type && first->size == local->size
+            && !SbvTestBit(first->conflicts, local->index) && !SbvAnyCommon(overlay->members, local->conflicts)) {
+            if (SameCorSig(sig, CorSigOf(first))) {
+                SbvOr(first->conflicts, local->conflicts);
+                SbvSetBit(overlay->members, local->index);
+                while (first->nextInOverlay)
+                    first = first->nextInOverlay;
+                first->nextInOverlay = local;
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
 
 // The nodes of the two use lists walked when symbols are renumbered.
@@ -488,12 +596,30 @@ void WvmReplaceSyms(tagFUNC *func, tagSYM **syms)
     }
 }
 
-// @ 0x101f88c0 open other: the original walks the tuple list undoing address CSEs
+// @ 0x101f88c0 open 97% regalloc: the original keeps the tuple in edx over WvmUndoGetUndoInfo, which the link knows to leave edx alone
 __declspec(noinline) void WvmUndoAddrCSEs(tagFUNC *func)
 {
-    (void)func;
-    static volatile int never_read;
-    never_read = 0;
+    Tuple *prev;
+    for (Tuple *t = func->graph->lastBlock->last; t; t = prev) {
+        prev = t->prev;
+        if (!(t->flags & TUPLE_IS_INSTR) || t->opcode == OP_PHI)
+            continue;
+        Tuple *dst = t->dst;
+        if (!dst || dst->kind != 2 || !((1 << dst->type.BaseType()) & 0x1e))
+            continue;
+        tagSYM *sym = dst->sym;
+        if (sym->kind != 3 && sym->kind != 4 && sym->kind != 5 && sym->kind != 6)
+            continue;
+        if ((sym->field_9 & 2) || sym->field_c->field_10)
+            continue;
+        tagWVMUNDOINFO *undo = WvmUndoGetUndoInfo(sym, t);
+        if (undo->field_1c < 2 || undo->field_20 || (undo->flags & 1))
+            continue;
+        tls_0.field_dcbc = t->line;
+        if (t->line)
+            tls_0.field_dcb0 = t->line + func->firstLine;
+        WvmUndoAttemptUndo(sym, t, undo, 0);
+    }
 }
 
 // @ 0x101f8e40 forced conv ?FgBuildFlowGraph@@YIXPAUtagFUNC@@H@Z dead=1; conv ?SsaOptimize@@YIXPAUtagFUNC@@HHH@Z dead=1
@@ -559,9 +685,41 @@ __declspec(noinline) void WvmUndoRemoveDeadPhis(tagFUNC *func)
     } while (changed);
 }
 
-// @ 0x101f9640 open other: the original walks uses through FindUse
-int WvmUndoUsedInAddr(Tuple *a, Tuple *b, tagWVMUNDOINFO *u)
+// @ 0x101f9640 open 97% regalloc: 0x114 is in edi in the original, in ebx here
+int WvmUndoUsedInAddr(Tuple *t, Tuple *leaf, tagWVMUNDOINFO *undo)
 {
-    (void)b; (void)u;
-    return a != 0;
+    unsigned char kind; Tuple *use = 0;
+    Tuple *src;
+    switch (t->opcode) {
+    case 0x52d:
+        src = t->src;
+        if (leaf == src && KindOf(src->next) == 7)
+            break;
+        return 0;
+    case 0x52c:
+        src = t->src;
+        if (leaf == src) {
+            if (KindOf(src->next) == 7) break; kind = KindOf(src->next); } else { kind = KindOf(src); if (kind == 7) break; } if (kind == 3) break;
+        undo->flags |= 2;
+        break;
+    case OP_LEA:
+        src = t->src;
+        if (leaf == src->src) {
+            if (src->dst)
+                undo->flags |= 2;
+        } else if (src->src)
+            undo->flags |= 2;
+        if (src->operandFlags & 0xf)
+            undo->flags |= 4;
+        break;
+    default:
+        return 0;
+    }
+    Tuple *dst = t->dst;
+    if (dst && IsSymOrReg(dst) && dst->sym->field_18) {
+        Tuple *user = Tuple::FindUse(t, &use);
+        if ((use->operandFlags & 0x80) && user->opcode != OP_LEA)
+            return 1;
+    }
+    return 0;
 }

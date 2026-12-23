@@ -2,23 +2,22 @@
 100f16b0  open  89% regalloc: size and attributes trade registers, the entry spill moves past the loads and the linked TLS offset differs.
 101f63a0  open  -
 101f6560  open  -
-101f6a80  open  98%
 101f6e20  open  other: the original has a branch between the symlook and direct-symbol paths
 101f6eb0  open  -
 101f70d0  open  -
 101f7310  open  -
 101f74e0  open  75%
 101f75d0  open  -
-101f7b20  open  other: the original needs the exact SSR descriptor layout
+101f7b20  open  88% regalloc: with conv dead=1 of CiGetFormalDescrSym the original still keeps sym in a spill slot and reads nativeEntry twice
 101f7c10  open  -
-101f7e60  open  other: the original tests and merges bit vectors
+101f7e60  open  95% regalloc: the original loads the local's type again at the loop bottom, this build spills it
 101f7f50  open  -
 101f84c0  open  regalloc: the original keeps the overlay pointer in a callee-saved register
 101f8640  open  -
-101f88c0  open  other: the original walks the tuple list undoing address CSEs
+101f88c0  open  97% regalloc: the original keeps the tuple in edx over WvmUndoGetUndoInfo, which the link knows to leave edx alone
 101f89b0  open  -
 101f8ca0  open  -
 101f8f30  open  -
 101f90c0  open  -
 101f9470  open  68%
-101f9640  open  other: the original walks uses through FindUse
+101f9640  open  97% regalloc: 0x114 is in edi in the original, in ebx here
