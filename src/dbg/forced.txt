@@ -25,6 +25,7 @@ dbg/db_label.cpp  ?db_label@DebugSSymbols@DebugInfoClasses@@AAEXPAUtagSYMBOL@@@Z
 dbg/records.cpp  ?ResetFileBlock@DebugSLines@DebugInfoClasses@@IAEXK@Z  10119150  0,2/1
 dbg/db_entry.cpp  ?db_entry@DebugSSymbols@DebugInfoClasses@@QAEXPAUtagFUNC@@_N@Z  10119210  0,1,2,3,4,5,7,8,9,12,14,15,17,18,20,13,10,11,6/16,19; frame align pad; conv ?db_framecookie@DebugSSymbols@DebugInfoClasses@@AAEXPAUtagSYMBOL@@J@Z dead=2; conv ?db_sepstart@DebugSSymbols@DebugInfoClasses@@AAEXPAUtagSYMBOL@@0JJ@Z dead=3
 dbg/file_blocks.cpp  ?FlushFileBlock@DebugSLines@DebugInfoClasses@@MAEXXZ  10119350  0,3,1/2; frame align pad
+dbg/section_writer.cpp  ?AppendWriterToDebugList@V7DebugSSectionWriter@DebugInfoClasses@@QAEIPAUtagFUNC@@@Z  10119850  0,2,4,5,6,3,1; frame align pad
 dbg/subsections.cpp  ?PadLastSubsection@V7DebugSSectionWriter@DebugInfoClasses@@AAEXXZ  10119a10  frame align pad; reg _padding$1 edi; reg _buffer$1 esi
 dbg/db_stacksym.cpp  ?db_stacksym@DebugSSymbols@DebugInfoClasses@@AAEXPAUtagSYMBOL@@0H@Z  10119b60  0,2,3,4,5,6,8,9,10,7/1; frame align pad
 dbg/append.cpp  ?Append@?$GrowableBuffer@V?$PooledMemoryAllocator@$0A@@CPPCollectionClasses@@@CPPCollectionClasses@@QAEXPBXIPAPAX@Z  10119fb0  0,2,3,5,1,4; frame align on
