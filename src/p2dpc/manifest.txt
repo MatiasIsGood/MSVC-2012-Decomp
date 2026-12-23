@@ -59,6 +59,7 @@ p2dpc/library_regex.cpp  ??0_Node_if@std@@QAE@PAV_Node_base@1@@Z  1022a220
 p2dpc/library_regex.cpp  ??0_Node_rep@std@@QAE@_NHHPAV_Node_end_rep@1@H@Z  1022a250
 p2dpc/library_regex.cpp  ??0_Root_node@std@@QAE@XZ  1022a2a0
 p2dpc/library_regex.cpp  ??0locale@std@@QAE@ABV01@@Z  1022a310
+p2dpc/subq_1022a420.cpp  ??1?$basic_stringstream@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$07D@@@std@@UAE@XZ  1022a420  ltcg
 p2dpc/library_regex_ob0.cpp  ??1?$collate@D@std@@MAE@XZ  1022a4c0  ltcg /Ob0
 p2dpc/library_regex.cpp  ??1_Node_assert@std@@UAE@XZ  1022a4e0
 p2dpc/library_regex.cpp  ??1_Node_if@std@@UAE@XZ  1022a500
@@ -134,6 +135,7 @@ p2dpc/trackdep.cpp  ?TrackDep@PointsToAnalysis@@AAEHPAUtagSYM@@0@Z  102371c0  lt
 p2dpc/tupletype.cpp  ?UseDwordType@DPCCodeEmitter@@KIHPAVTuple@@@Z  10237920
 p2dpc/bytecode.cpp  ?WriteHLSLByteCode@@YIXPAUtagFUNC@@@Z  10237c30
 p2dpc/library_regex.cpp  ?_Add_char@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEXD@Z  10237d10
+p2dpc/subq_10237de0.cpp  ?_Add_char_to_bitmap@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@AAEXD@Z  10237de0  /Oi
 p2dpc/library_regex.cpp  ?_Add_coll@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEXPBD0H@Z  10237eb0
 p2dpc/library_sstream.cpp  ?_Add_vtordisp1@?$basic_istream@DU?$char_traits@D@std@@@std@@$4PPPPPPPM@FA@AEXXZ  10238246  ltcg
 p2dpc/library_sstream.cpp  ?_Add_vtordisp2@?$basic_ostream@DU?$char_traits@D@std@@@std@@$4PPPPPPPM@FA@AEXXZ  10238252  ltcg
@@ -150,6 +152,7 @@ p2dpc/library_regex_ltcg.cpp  ?_Do_digits@?$_Parser@PBDDV?$regex_traits@D@std@@@
 p2dpc/library_regex.cpp  ?_Do_ffn@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_ND@Z  102392a0
 p2dpc/library_regex.cpp  ?_Do_ffnx@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAE_ND@Z  10239300
 p2dpc/library_regex.cpp  ?_Do_noncapture_group@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXXZ  102393f0
+p2dpc/subq_10239760.cpp  ?_End_group@?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAEXPAV_Node_base@2@@Z  10239760  ltcg
 p2dpc/library_regex.cpp  ?_Expand@?$_Buf@D@std@@AAEXH@Z  102397c0
 p2dpc/library_regex.cpp  ?_Expect@?$_Parser@PBDDV?$regex_traits@D@std@@@std@@AAEXW4_Meta_type@2@W4error_type@regex_constants@2@@Z  102397f0
 p2dpc/library_regex.cpp  ?_Getfacet@locale@std@@QBEPBVfacet@12@I@Z  10239950
