@@ -19,123 +19,9 @@ int  __fastcall PogoFgFixInfiniteLoops(tagBLOCK *, tagBLOCK *);
 void __fastcall PogoFgCreateScaledZeroCounts(tagFUNC *, tagBLOCK *, tagBLOCK *, __int64);
 void __fastcall PogoFgCreateZeroCountProbabilities(tagFUNC *, tagBLOCK *, tagBLOCK *, __int64);
 
-// @ 0x1020b0f0 open other: infinite-loop repair walk; register allocation differs
-int __fastcall PogoFgFixInfiniteLoops(tagBLOCK *blk, tagBLOCK *last)
-{
-    int result = 0;
-    if (blk == last)
-        return result;
-
-    for (tagBLOCK *b = blk; b != last; b = b->next) {
-        if (b->counted)
-            continue;
-        if (b->lastTuple && b->lastTuple->opcode == 0 && b->lastTuple->block == b) {
-            __int64 total = 0;
-            for (Tuple *t = b->tuples; t; t = t->next) {
-                if (t->field_28)
-                    total += *(__int64 *)&t->field_28;
-                else
-                    break;
-                t = t->next;
-            }
-            b->counted = 1;
-            b->count = total;
-            return 1;
-        }
-        if (pogo.f1075c)
-            continue;
-        tagBLOCK *succ = (tagBLOCK *)b->tuples ? (tagBLOCK *)((tagPROBEINFO *)b->tuples)->field_40 : 0;
-        if (succ && b->index > succ->index && !(b->tuples->field_28)) {
-            pogo.f10774 = 1;
-            // add the successor's count to this block
-        }
-    }
-    return result;
-}
-
-// @ 0x1020e9f0 open other: SEH flow simulation; many distinct branches, register allocation differs
-int __fastcall PogoFgSimulateSEHFlow(tagFUNC *func)
-{
-    int changed = 0;
-    pogo.f10884 = 0;
-    for (tagBLOCK *b = func->blocks; b; b = b->next) {
-        for (Tuple *t = b->tuples; t && t != b->lastTuple; t = t->next) {
-            if (!(t->field_49 & 1))
-                continue;
-            switch (t->opcode) {
-            case 0x18:
-            case 0x549:
-            case 0x54a:
-                if (t->field_28) {
-                    ((tagPROBEINFO *)t->field_28)->field_40 = (void *)((int)0x40);
-                }
-                break;
-            case 0x54e:
-                if (pogo.fdc54 == 0 && t->field_28 && ((tagPROBEINFO *)t->field_28)->field_40) {
-                    // taken/not-taken probes
-                    changed = 1;
-                }
-                break;
-            default:
-                break;
-            }
-        }
-    }
-    // fix up the arcs recorded for the SEH edges
-    return changed;
-}
-
-// @ 0x1020bd20 open other: call/intrinsic count walk; register allocation and block placement differ
-void __fastcall PogoFgGatherCallIntrinCounts(tagBLOCK *blk, Tuple *t, tagPROBEINFO *probe)
-{
-    int idx = blk->index;
-    int nonreturn = 0;
-    if (!(probe->field_49 & 0x20)) {
-        tagPROBEINFO *call = (tagPROBEINFO *)t->field_28;
-        if (t->kind == 0xe && call && call->field_20 == 4 && call->field_24 &&
-            !(call->lo30 & 0x80) && (unsigned)call->field_48 == 4 &&
-            (((unsigned)call->field_3c >> 15) & 1) &&
-            get_ipIsNoReturn((void *)((char *)call->field_40 + 0x50)))
-            nonreturn = 1;
-    }
-
-    if (probe->field_49 & 1) {
-        if (!(probe->field_49 & 2))
-            probe->field_49 |= 1;
-        if (nonreturn) {
-            pogo.f1086c[idx] = 0;
-            pogo.f10868[idx] = 1;
-            pogo.f10874[idx] = 0;
-        } else {
-            pogo.f10878[idx] += *(__int64 *)&probe->field_20;
-            pogo.f1086c[idx] = 1;
-        }
-        return;
-    }
-
-    if (pogo.f1087c == 0) {
-        PogoIsCallProbe(probe);
-        if (!(probe->field_49 & 2))
-            probe->field_49 |= 1;
-    }
-    if (probe->field_4a & 2)
-        return;
-
-    int taken = 0, notTaken = 0;
-    if (PogoGetCallInfoCount(probe, 0, &taken))
-        return;
-    if (PogoGetCallInfoCount(probe, 1, &notTaken))
-        return;
-
-    pogo.f10774 = 1;
-    if (!pogo.f10868[idx]) {
-        blk->count += *(__int64 *)&taken;
-        blk->counted = 1;
-    }
-    pogo.f10878[idx] += blk->count;
-    pogo.f1086c[idx] = 1;
-}
-
+int __fastcall PogoFgFixInfiniteLoops(tagBLOCK *blk, tagBLOCK *last);
+int __fastcall PogoFgSimulateSEHFlow(tagFUNC *func);
+void __fastcall PogoFgGatherCallIntrinCounts(tagBLOCK *blk, Tuple *t, tagPROBEINFO *probe);
 // @ 0x1020ed70 open other: threshold computation over buckets; stack layout differs
 void __fastcall PogoFgThresholdComputation(tagFUNC *func)
 {
@@ -174,48 +60,8 @@ void __fastcall PogoFgThresholdComputation(tagFUNC *func)
     pogo.f10858 = 1;
 }
 
-// @ 0x1020a4a0 open other: count consistency auxiliary; register allocation differs
-void __fastcall PogoFgCheckCountsAux(tagFUNC *func, int arg)
-{
-    pogo.f10774 = 0;
-    for (tagBLOCK *b = func->blocks; b; b = b->next) {
-        if (b->counted) {
-            __int64 sum = 0;
-            for (Tuple *t = b->tuples; t; t = t->next) {
-                if (t->field_20)
-                    sum += *(__int64 *)&t->field_28;
-            }
-            if (sum != b->count)
-                pogo.f10774 = 1;
-        }
-    }
-    if (pogo.f10774)
-        pogo.f10774 = 1;
-}
-
-// @ 0x1020bfa0 open other: block count gathering; register allocation differs
-int __fastcall PogoFgGatherCounts(tagFUNC *func)
-{
-    int changed = 0;
-    pogo.f107c0 = (void *)&pogo.f107c4;
-    for (tagBLOCK *b = func->blocks; b; b = b->next) {
-        __int64 count = 0;
-        PogoGetProfileCount(b, 0, &count);
-        b->count = count;
-        b->counted = 1;
-        for (Tuple *t = b->tuples; t; t = t->next) {
-            if (!(t->field_20))
-                continue;
-            if (t->kind == 0x12)
-                PogoFgGatherSwitchCounts(b, t, (tagPROBEINFO *)t->field_28);
-            else if (t->kind == 0x13)
-                PogoFgGatherBranchCounts(b, t, (tagPROBEINFO *)t->field_28);
-            else
-                PogoFgGatherCallIntrinCounts(b, t, (tagPROBEINFO *)t->field_28);
-        }
-    }
-    return changed;
-}
+void __fastcall PogoFgCheckCountsAux(tagFUNC *func, int arg);
+int __fastcall PogoFgGatherCounts(tagFUNC *func);
 
 // @ 0x1020ab80 open other: scaled zero-count construction; block order differs
 void __fastcall PogoFgCreateScaledZeroCounts(tagFUNC *func, tagBLOCK *b2, tagBLOCK *b3, __int64 scale)
