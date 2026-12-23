@@ -131,7 +131,15 @@ void __fastcall PogoDuplicateBranch(Tuple *from, Tuple *to, int noCounts)
     }
 }
 
-// @ 0x102039f0 open 89% other: the original stores the masked noCounts back before testing it (and, not test)
+static __forceinline int SkipsCounts(int noCounts)
+{
+    int skips = tls_107d0 ? 0 : noCounts;
+    if (!skips)
+        return 0;
+    return skips;
+}
+
+// @ 0x102039f0 forced frame align pad
 void __fastcall PogoDuplicateCallIntrin(Tuple *from, Tuple *to, int noCounts)
 {
     tagPROBEINFO *old = ProbeOf(from);
@@ -143,13 +151,13 @@ void __fastcall PogoDuplicateCallIntrin(Tuple *from, Tuple *to, int noCounts)
     copy->call.flag_4 = old->call.flag_4;
     if (tls_1073c == 1) {
         unsigned char kind = from->kind;
-        if (kind == KIND_INTRINSIC || kind == KIND_INTRINSIC) {
+        __assume(kind < 0x20);
+        if (kind == KIND_INTRINSIC) {
             copy->call.noProbes = 1;
             old->call.noProbes = 1;
         }
     } else {
-        int skip = tls_107d0 ? 0 : noCounts;
-        if (!skip) {
+        if (!SkipsCounts(noCounts)) {
             copy->call.flag_1 = old->call.flag_1;
             copy->call.flag_2 = old->call.flag_2;
             copy->call.count = old->call.count;

@@ -3,16 +3,13 @@
 10201b30  open  91% regalloc: the whole body. Ours reads tls_index once before the loop and keeps it in ebx, so the
 10201dc0  open  other: not yet reconstructed byte-exact; the per-tuple walk still differs
 102024e0  open  other: walks a tagBLOCK's instructions to bind a call probe; not reconstructed
-102025a0  open  other: not yet reconstructed byte-exact; the binding walk still differs
 10202830  open  other: not yet reconstructed byte-exact; the binding walk still differs
 10202c30  open  other: not yet reconstructed byte-exact; the pass calls many other Pogo entry points
 10202e80  open  other: needs the call-tuple predicates; not reconstructed
 10203050  open  other: not yet reconstructed byte-exact; the arc walk and switch still differ
 102032d0  open  87% regalloc: the whole body. The original keeps the inlinee in esi from PogoAnnotateTuples on (here
 10203650  open  other: not yet reconstructed byte-exact; the graph walk still differs
-102039f0  open  89% other: the original stores the masked noCounts back before testing it (and, not test)
 10203ad0  open  other: not yet reconstructed byte-exact; the symbol-emission call sequence still differs
-10203d20  open  other: rewrites OPEXITGOTO tuples; not reconstructed
 10203ec0  open  other: not yet reconstructed byte-exact; the initialisation sequence still differs
 10204170  open  other: builds the profile entry tuple; not reconstructed
 10204260  open  98% regalloc: the temporaries of the probe fields are in edx, ours in ecx
@@ -26,13 +23,13 @@
 10205750  open  other: needs PogoDb* imports and the override struct; not reconstructed
 10205870  open  other: not yet reconstructed byte-exact; the per-tuple probe sequence still differs
 10205ab0  open  other: places path probes over a function; not reconstructed
-10205dd0  open  other: not yet reconstructed byte-exact; call order and register choices still differ
+10205dd0  open  93% schedule: the original loads end->next before sink->prev, ours after it; one register differs
 10205f90  open  other: probes all branches of a function; not reconstructed
 102060b0  open  other: inserts a call probe in a tagBLOCK; not reconstructed
 10206190  open  other: inserts the entry probe of a function; not reconstructed
 10206380  open  other: not yet reconstructed byte-exact; the tuple walk and probe calls still differ
 10206760  open  other: needs tagPROBEINFO of an intrinsic function; not reconstructed
-10206840  open  other: not yet reconstructed byte-exact; loop walk and call sequence still differ
+10206840  open  97% regalloc: the halves of the count are in esi and ebx the other way round
 10206aa0  open  94% regalloc: the whole body. The original keeps branch in edi and its probe in ebx, ours the other way
 10206d30  open  other: quicksorts arcs by count; not reconstructed
 10206e00  open  other: the bucket sort and comparison order of the original are not reproduced

@@ -1,9 +1,15 @@
 // The probe information of a tuple (Tuple::field_28) and the compiler structures the probe code reads, for the pogo.obj
 // functions in probe_info.cpp and probe_place.cpp. Offsets are read off the code of 17.00.61030.
 #pragma once
-#include "tuple.h"
 #include "accessors.h"
 
+struct tagSYM;
+struct tagSYMBOL;
+struct tagBLOCK;
+struct tagFUNC;
+struct tagREGION;
+struct tagBV;
+enum tagMEMPOOL;
 struct tagLOOP;
 struct tagPOGOCALLSITE;
 struct tagPOGOBRANCHINFO;
@@ -16,12 +22,67 @@ enum {
     KIND_VALUEOP = 0x13,
     KIND_PRAGMA = 0x14,
     KIND_SWITCH = 0x17,
+    KIND_BLOCK = 0x19,          // start of a basic block
+    KIND_LABEL = 0x1a,
     KIND_CODEADDR = 0x1d
 };
+enum { TUPLE_IS_INSTR = 1 };    // in Tuple::flags
 enum {
-    OP_EXITGOTO = 0x548,
+    OP_CATCHRET = 0x548,
     OP_BRANCH = 0x54d,          // an unconditional jump
+    OP_EXITGOTO = 0x54e,
     OP_PROBE = 0x58f            // a KIND_PRAGMA tuple that stands for a probe
+};
+
+// The members of Tuple that the probe code uses.
+class TupleType {
+public:
+    unsigned bits;
+    TupleType() : bits(0) {}
+    TupleType(const TupleType &other) : bits(other.bits) {}
+};
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;                                        // 0x4
+    int opcode;                                         // 0x8
+    unsigned char kind;                                 // 0xc
+    unsigned char flags;
+    unsigned char field_e;
+    unsigned char condition;
+    TupleType type;                                     // 0x10
+    int field_14;
+    union { Tuple *prev; Tuple *ud_link; };             // 0x18
+    tagBLOCK *block;                                    // 0x1c
+    unsigned short line;                                // 0x20
+    unsigned short field_22;
+    union { int field_24; tagSYM *sym; };
+    int field_28;                                       // a tagPROBEINFO, or the tagBLOCK of a KIND_BLOCK tuple
+    int field_2c;
+    Tuple *src;                                         // 0x30
+    Tuple *dst;
+    int field_38;
+    int field_3c;
+
+    static Tuple *FindNextInstr(Tuple *t);
+    static Tuple *FindNextLabelOrInstr(Tuple *t);
+    static Tuple *FindPrev(Tuple *t, unsigned char kind);
+    static Tuple *FindPrevLabelOrInstr(Tuple *t);
+    static tagREGION *GetRegion(Tuple *t);
+    static void InsertAfter(Tuple *where, Tuple *t);
+    static void InsertBefore(Tuple *where, Tuple *t);
+    static Tuple *Copy(Tuple *t, enum tagMEMPOOL pool);
+    static Tuple *MakeBranch(unsigned long opcode, unsigned char cond, Tuple *a, Tuple *b, Tuple *c,
+                             void (__fastcall *fn)(Tuple *, Tuple *), Tuple *extra);
+    static Tuple *MakeCodeAddr(unsigned long op, tagSYMBOL *sym);
+    static Tuple *MakeEntry(tagFUNC *func);
+    static Tuple *MakeExit(tagFUNC *func);
+    static Tuple *MakeLabel(tagSYMBOL *sym);
+    static Tuple *MakeProbeWithInfo(struct tagPROBEINFO *info);
+    static void Remove(Tuple *t, int how);
+    static void RemoveLabel(Tuple *t);
+    static void ReplaceBranchTarget(Tuple *t, Tuple *dest, int);
+    void set_region(tagREGION *region);
 };
 
 enum _pogo_probe_type {
@@ -31,6 +92,7 @@ enum _pogo_probe_type {
     PROBE_MULTI = 5,
     PROBE_PATH = 0xb,
     PROBE_COUNT = 0xc,
+    PROBE_ASSIGNED = 0xd,       // its counter is also bumped by the assignments of a loop branch
     PROBE_SCALE_BEGIN = 0xf,
     PROBE_SCALE_END = 0x10,
     PROBE_INFO_CALL = 0x12,     // the information of a call or intrinsic
@@ -62,7 +124,8 @@ struct BranchProbe {
     unsigned char condition;                            // 0x15  the condition code the branch had
     unsigned short bits_0 : 4;                          // 0x16
     unsigned short hasCounts : 1;
-    unsigned short bits_5 : 2;
+    unsigned short wasSplit : 1;
+    unsigned short bits_6 : 1;
     unsigned short isLoopBranch : 1;
     unsigned short bits_8 : 8;
     int field_18[2];
@@ -108,9 +171,15 @@ struct PlacedProbe {
         __int64 count;                                  //       of a PROBE_COUNT
         struct {
             int field_18;
-            int isEntry;                                // 0x1c  of a PROBE_PATH
+            union {
+                int isEntry;                            // 0x1c  of a PROBE_PATH
+                Tuple *branch;                          //       the branch whose late copies the probe serves
+            };
             int field_20;
-            int functionId;                             // 0x24
+            union {
+                int functionId;                         // 0x24
+                unsigned short number;                  //       of a PROBE_ASSIGNED
+            };
         } path;
     };
 };
@@ -162,22 +231,28 @@ struct tagSYMBOL {
 #pragma pack(pop)
 
 struct tagARC {
-    int field_0;
-    tagARC *next;                                       // 0x4
-    tagBLOCK *dest;                                     // 0x8
-    int field_c[6];
+    tagARC *nextSucc;                                   // 0x0   in the source's list
+    tagARC *nextPred;                                   // 0x4   in the sink's list
+    tagBLOCK *source;                                   // 0x8
+    tagBLOCK *sink;                                     // 0xc
+    int field_10[2];
+    __int64 count;                                      // 0x18
+    unsigned char counted;                              // 0x20
     int index;                                          // 0x24
 };
 struct tagBLOCK {
     tagBLOCK *next;                                     // 0x0
-    int field_4;
-    tagARC *succs;                                      // 0x8
-    int field_c[4];
+    tagBLOCK *prev;                                     // 0x4
+    tagARC *preds;                                      // 0x8
+    tagARC *succs;                                      // 0xc
+    int field_10[2];
+    unsigned flags;                                     // 0x18
     Tuple *first;                                       // 0x1c
     Tuple *last;                                        // 0x20
     int field_24[0x21];
     tagBV *dominators;                                  // 0xa8
-    int field_ac[3];
+    tagLOOP *loop;                                      // 0xac
+    int field_b0[2];
     int dfoNumber;                                      // 0xb8
     int field_bc[5];
     __int64 count;                                      // 0xd0
@@ -248,9 +323,12 @@ static __forceinline PogoState *State()
     __assume(state != 0);
     return (PogoState *)state;
 }
+extern __declspec(thread) unsigned tls_dcb0;            // line of the tuple at work, counted from the file's start
+extern __declspec(thread) int tls_dcbc;                 // the same line, counted from the function's
 extern __declspec(thread) int tls_dcf4;
 extern __declspec(thread) int tls_1073c;                // the same mode, read directly
 extern __declspec(thread) int tls_10744;
+extern __declspec(thread) int tls_1074c;
 extern __declspec(thread) int tls_10754;
 extern __declspec(thread) int tls_1075c;
 extern __declspec(thread) int tls_10760;
@@ -326,6 +404,29 @@ tagPGDSIMPLEPROBERECORD *__fastcall PogoReadSimpleProbe(tagPGDSIMPLEPROBERECORD 
 void __fastcall PogoSetBranchStatusDammit(tagPROBEINFO *, POGOBRANCHSTATUS);
 tagPROBEINFO *__fastcall PogoSetCallIntrInfo(Tuple *, unsigned);
 void __fastcall PogoSetDontExpandIntrin(tagFUNC *);
+
+struct tagGRAPHNODE;
+struct tagGRAPHEDGE;
+struct tagPROBELABELINFO;
+enum POGOARCTYPES { ARC_TAKEN = 0, ARC_FALLTHROUGH = 1 };
+enum LG_OPTIONS { LG_NONE = 0 };
+tagGRAPHEDGE *__fastcall GrFindEdge(tagGRAPHNODE *, tagGRAPHNODE *);
+void __fastcall FgChangeSink(tagARC *, tagBLOCK *, tagFUNC *);
+unsigned __fastcall FgRemoveDeadCodeAfterBranchOrReturn(tagFUNC *, Tuple *);
+void __fastcall FgRemoveAllDeadCodeAfterBranchOrReturn(tagFUNC *);
+unsigned char __fastcall FgCanRemoveLabel(Tuple *);
+void __fastcall FgBuildFlowGraph(tagFUNC *, int);
+void __fastcall FgFindDominatorsGraph(tagFLOWGRAPH *);
+Tuple *__fastcall FgMakeGoto(Tuple *target, Tuple *where);
+void __fastcall LgBuildLoopGraph(tagFUNC *, LG_OPTIONS);
+Tuple *__fastcall PogoMdFallThroughProbeLoc(Tuple *);
+void __fastcall PogoPlaceMultiProbeAssignments(tagLOOP *, Tuple *, Tuple *, Tuple *);
+void __fastcall PogoSetBranchProb(Tuple *);
+tagPROBELABELINFO *__fastcall PogoSetLabelInfo(Tuple *, __int64);
+
+static __forceinline tagBLOCK *BlockOf(Tuple *t) { return *(tagBLOCK **)&t->field_28; }
+// The label a branch goes to.
+static __forceinline Tuple *TargetOf(Tuple *branch) { return ((tagSYMBOL *)branch->src->sym)->label; }
 
 // Defined in probe_info.cpp and probe_place.cpp.
 void __fastcall PogoEngageProbabilityMode(tagFUNC *, int);

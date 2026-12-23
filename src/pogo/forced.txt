@@ -4,9 +4,12 @@ pogo/pogoprepencode.cpp  ?PogoPrepEncode@@YIXPAUtagFUNC@@@Z  1011ac10  0,4/1,2,3
 pogo/probe_place.cpp  ?PogoAnnotateCatchRet@@YIXPAVTuple@@@Z  10201cf0  reg _branch$1 edx; reg _ref$1 ecx; frame align pad
 pogo/probe_info.cpp  ?PogoAnnotateValueBranch@@YIXPAVTuple@@_J1@Z  10202320  frame align pad
 pogo/probe_info.cpp  ?PogoAnnotateValueOpFromPool@@YIPAUtagPROBEINFO@@PAVTuple@@_JIH@Z  102023a0  frame align pad
+pogo/probe_branches.cpp  ?PogoBindLateBranchProbes@@YIXPAUtagFUNC@@@Z  102025a0  0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,49,39,40,41,42,43,44,45,46,47,48,50,51,52; headmerge L22#3 off; frame align pad
 pogo/probe_place.cpp  ?PogoCanBindProbesInLoops@@YIHPAUtagLOOP@@PAUtagFUNC@@@Z  10202f20  conv ?LgCanMakeLandingPad@@YIHPAUtagLOOP@@PAUtagFUNC@@@Z dead=1
 pogo/probe_info.cpp  ?PogoCheckBranches@@YIXPAUtagFUNC@@@Z  10202fa0  frame align pad
+pogo/probe_info.cpp  ?PogoDuplicateCallIntrin@@YIXPAVTuple@@0H@Z  102039f0  frame align pad
 pogo/probe_place.cpp  ?PogoEngageProbabilityMode@@YIXPAUtagFUNC@@H@Z  10203c80  conv ?FgBuildFlowGraphMinimal@@YIXPAUtagFUNC@@_N@Z dead=1; frame align pad
+pogo/probe_branches.cpp  ?PogoFixOPEXITGOTOs@@YIXPAUtagFUNC@@@Z  10203d20  reg t311 eax; conv ?FgBuildFlowGraph@@YIXPAUtagFUNC@@H@Z dead=1
 pogo/lookup.cpp  ?PogoGetCallInfoCount@@YIHPAUtagPROBEINFO@@W4POGOCALLPROBETYPES@@PA_J@Z  10204390  0,2,3,4,5,1,6
 pogo/probe_place.cpp  ?PogoInsertCallProbe@@YIHPAVTuple@@0W4POGOCALLPROBETYPES@@@Z  102045f0  frame align pad
 pogo/module.cpp  ?PogoLabelNeedsExceptProbe@@YIHPAVTuple@@@Z  10204c10  reg u ecx; reg v edx; reg w eax

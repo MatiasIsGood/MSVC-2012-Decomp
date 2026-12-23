@@ -274,9 +274,4 @@ public:
     static Tuple *FindDefSymBBLimited(Tuple *t, tagSYM *sym, Tuple **out, int limit);
     static Tuple *MakeLabelRef(Tuple *label, int);
     static void ReplaceSwitchCaseTarget(Tuple *branch, Tuple *target, int index);
-
-    // What pogo.obj's PogoGenerateThunk calls to build a function of one jump. Declarations only, as above.
-    static Tuple *MakeEntry(tagFUNC *func);
-    static Tuple *MakeExit(tagFUNC *func);
-    static Tuple *MakeCodeAddr(unsigned long op, tagSYMBOL *sym);
 };

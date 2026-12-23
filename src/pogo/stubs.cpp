@@ -9,9 +9,6 @@ void PogoBindCallProbe(tagBLOCK *, Tuple *) {}
 // @ 0x10202e80 open other: needs the call-tuple predicates; not reconstructed
 int PogoCallNeedsProbes(Tuple *) { return 0; }
 
-// @ 0x10203d20 open other: rewrites OPEXITGOTO tuples; not reconstructed
-void PogoFixOPEXITGOTOs(tagFUNC *) {}
-
 // @ 0x10204170 open other: builds the profile entry tuple; not reconstructed
 void PogoGenEntry(tagFUNC *, Tuple *) {}
 

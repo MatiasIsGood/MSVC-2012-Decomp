@@ -41,13 +41,13 @@ void __fastcall PogoAnnotateCatchRet(Tuple *t)
 {
     Tuple *label = ((tagSYMBOL *)t->src->sym)->label;
     for (Tuple *ref = label->src; ref; ref = ref->next) {
-        if (BranchOf(ref)->opcode != OP_EXITGOTO) {
+        if (BranchOf(ref)->opcode != OP_CATCHRET) {
             Tuple *own = Tuple::MakeLabel(newlabel());
             Tuple::InsertBefore(label, own);
             for (Tuple *p = label->src, *next; p; p = next) {
                 next = p->next;
                 Tuple *branch = BranchOf(p);
-                if (branch->opcode == OP_EXITGOTO)
+                if (branch->opcode == OP_CATCHRET)
                     Tuple::ReplaceBranchTarget(branch, own, 0);
             }
             label = own;
@@ -116,7 +116,7 @@ void __fastcall PogoGenerateThunk(tagFUNC *func)
 // @ 0x102044b0 exact
 void __fastcall PogoHandleTrivialCycle(tagARC *arc, POGOARCPROBE_ENUM *probes)
 {
-    tagBLOCK *block = arc->dest;
+    tagBLOCK *block = arc->source;
     Tuple *last = block->last;
     Tuple *t = last->prev;
     if (t->kind == KIND_BRANCH && IsRealBranch(t) && t->opcode != OP_BRANCH) {
@@ -133,7 +133,7 @@ void __fastcall PogoHandleTrivialCycle(tagARC *arc, POGOARCPROBE_ENUM *probes)
     for (Tuple *p = block->first->next; p != last; p = p->next)
         if (IsProbe(p))
             return;
-    for (tagARC *a = block->succs; a; a = a->next)
+    for (tagARC *a = block->preds; a; a = a->nextPred)
         PogoHandleTrivialCycle(a, probes);
 }
 
