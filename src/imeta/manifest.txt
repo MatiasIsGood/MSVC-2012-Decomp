@@ -25,6 +25,7 @@ imeta/deque_uint.cpp  ??4_Iterator_base12@std@@QAEAAU01@ABU01@@Z  101c9a60
 imeta/library_vector.cpp  ??$_Uninit_copy@II@std@@YIPAIPAI00AAU?$_Wrap_alloc@V?$allocator@I@std@@@0@U_Scalar_ptr_iterator_tag@0@@Z  101ee0f0
 imeta/deque_uint.cpp  ??0?$_Deque_const_iterator@V?$_Deque_val@U?$_Deque_simple_types@I@std@@@std@@@std@@QAE@ABV01@@Z  101ee120
 imeta/deque_uint.cpp  ??0?$_Deque_const_iterator@V?$_Deque_val@U?$_Deque_simple_types@I@std@@@std@@@std@@QAE@IPBU_Container_base12@1@@Z  101ee150
+imeta/subq_101ee180.cpp  ??G?$_Deque_iterator@V?$_Deque_val@U?$_Deque_simple_types@I@std@@@std@@@std@@QBE?AV01@H@Z  101ee180
 imeta/imeta.cpp  ?CorSigCompressToken@@YIKIPAX@Z  101ee1b0  /Zc:wchar_t-
 imeta/imeta.cpp  ?CorSigUncompressSignedInt@@YIKPBEPAH@Z  101ee200  /Zc:wchar_t-
 imeta/sections.cpp  ?DataSize@COR_ILMETHOD_SECT@@QBEIXZ  101ee250
@@ -64,6 +65,7 @@ imeta/imeta.cpp  ?IsTiny@tagCOR_ILMETHOD_TINY@@QBE_NXZ  101f1d60  /Zc:wchar_t-
 imeta/imeta.cpp  ?MSILEHClauseSort@@YAHPBX0@Z  101f1d70  /Zc:wchar_t-
 imeta/imeta.cpp  ?MSILEHMarkerSort@@YAHPBX0@Z  101f1da0  /Zc:wchar_t-
 imeta/imeta.cpp  ?Next@COR_ILMETHOD_SECT@@QBEPBU1@XZ  101f1df0  /Zc:wchar_t-
+imeta/subq_101f1e10.cpp  ?_Alloc_proxy@?$_Deque_alloc@$0A@U?$_Deque_base_types@IV?$allocator@I@std@@@std@@@std@@QAEXXZ  101f1e10  ltcg
 imeta/subq_101f1e40.cpp  ?_Free_proxy@?$_Deque_alloc@$0A@U?$_Deque_base_types@IV?$allocator@I@std@@@std@@@std@@QAEXXZ  101f1e40
 imeta/deque_uint.cpp  ?_Xlen@?$deque@IV?$allocator@I@std@@@std@@IBEXXZ  101f1fc0
 imeta/deque_uint.cpp  ?pop_back@?$deque@IV?$allocator@I@std@@@std@@QAEXXZ  101f2020
