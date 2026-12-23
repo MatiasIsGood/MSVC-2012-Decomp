@@ -25,17 +25,18 @@ protected:
 #pragma warning(disable: 4483)
 extern "C" __declspec(dllimport) void __cdecl __identifier("??3@YAXPAX@Z")(void *);
 
-// @ 0x101f1f70 open 93%
+// @ 0x101f1f70 forced 0,1,6,2,4,5,10,3,7,8,9; counts entry=1000 bi@5.0=0:0:0 fill; speed off
 void std::deque<unsigned int, std::allocator<unsigned int> >::_Tidy()
 {	// free all storage
     while (!empty())
         pop_back();
-    for (unsigned int _Block = _Mapsize; 0 < _Block; )
+    unsigned int _Block;
+    for (_Block = _Mapsize; 0 < _Block; )
         {	// free storage for a block
         if (_Map[--_Block] != 0)
             __identifier("??3@YAXPAX@Z")(_Map[_Block]);
         }
-    if (_Map != 0)
+    if ((unsigned int)_Map != _Block)	// _Block is 0 here; the original compares with its register
         __identifier("??3@YAXPAX@Z")(_Map);
     _Mapsize = 0;
     _Map = 0;

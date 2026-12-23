@@ -1,4 +1,4 @@
-// @ 0x1023a680 open 100% regalloc: extra mov ecx, esi before the _Xlen call (the original link dropped the unused this argument)
+// @ 0x1023a680 forced conv ?_Xlen@?$vector@DV?$allocator@D@std@@@std@@IBEXXZ dead=0
 // std::vector<sub_match<const char *>, UTCPoolAllocator<8, ...>>::_Reserve from p2dpc.obj.
 // Hand-declared vector: the original keeps size/_Unused_capacity/_Grow_to/_Reallocate as
 // calls. The original link kept vector<char>'s _Xlen as the name of the folded body.
@@ -36,10 +36,10 @@ public:
     __declspec(noinline) size_type size() const;
     __declspec(noinline) size_type capacity() const;
     __declspec(noinline) size_type _Unused_capacity() const;
-    __declspec(noinline) size_type _Grow_to(size_type) const;
-    __declspec(noinline) void _Reallocate(size_type);
 
 protected:
+    __declspec(noinline) void _Reallocate(size_type);
+    __declspec(noinline) size_type _Grow_to(size_type) const;
     __declspec(noinline) void _Xlen() const;
     __declspec(noinline) void _Reserve(size_type);
 

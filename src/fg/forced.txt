@@ -6,6 +6,7 @@ fg/transfer_t192.cpp  ?FgIsTransferTarget@@YIPAVTuple@@PAV1@0@Z  100485d0  0,9,1
 fg/removelabel.cpp  ?FgRemoveLabelIfUnused@@YIEPAVTuple@@@Z  10048d00  0,1,2,3,6,7,8,9,4,5
 fg/moveblock.cpp  ?FgMoveBlock@@YIXPAUtagBLOCK@@0PAUtagFUNC@@@Z  1004b190  0,1,2,3,11,4,5,6,7,8/9,10
 fg/dfo_t194.cpp  ?FgCorrectPostDominators2@@YIXPAUtagFUNC@@@Z  1006f5c0  0,1,2,3,4,7,9,10,12,13,14,15,5,6,11,8; frame align pad; reg t295 esi
+fg/postdom_t193.cpp  ?FgFindPostDominators2@@YIXPAUtagFUNC@@@Z  1006f750  order 1 11 < 12
 fg/loops.cpp  ?FgLoopRecog@@YIXPAUtagFUNC@@H@Z  10081e10  frame align pad
 fg/duplicate_arcs.cpp  ?FgRemoveDuplicateArcs@@YIXPAUtagFUNC@@@Z  10081fc0  0,1,2,3,4,14,15,16,17,18,5,6,7,8,9,13/10,11,12
 fg/dominator.cpp  ?FgFreeDomInfoGraph@@YIXPAUtagFLOWGRAPH@@@Z  10083950  0,1,2,3,4,6,7,8,5

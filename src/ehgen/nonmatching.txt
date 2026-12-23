@@ -1,2 +1,0 @@
-# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101167f0  open  80% frame: layout 0,1,2,4,6,11,5,8,9,10,7/3 with frame align on and dead singleton this leaves only push ecx and pop ecx around add_sect_completer missing

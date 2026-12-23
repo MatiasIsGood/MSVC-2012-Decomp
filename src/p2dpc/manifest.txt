@@ -48,6 +48,7 @@ p2dpc/library_string.cpp  ??$rotate@PAD@std@@YIPADPAD00@Z  10229440  ltcg
 p2dpc/points_to_s015.cpp  ??$sprintf_s@$0EA@@@YAHAAY0EA@DPBDZZ  10229470  ltcg /O2
 p2dpc/subq_10229670.cpp  ??$use_facet@V?$ctype@D@std@@@std@@YAABV?$ctype@D@0@ABVlocale@0@@Z  10229670  ltcg /EHs-c-
 p2dpc/subq_10229710.cpp  ??0?$_Builder@PBDDV?$regex_traits@D@std@@@std@@QAE@ABV?$regex_traits@D@1@W4syntax_option_type@regex_constants@1@@Z  10229710  ltcg
+p2dpc/subq_10229760.cpp  ??0?$_Matcher@PBDDV?$regex_traits@D@std@@PBD@std@@QAE@PBD0ABV?$regex_traits@D@1@PAV_Root_node@1@HW4syntax_option_type@regex_constants@1@W4match_flag_type@51@@Z  10229760
 p2dpc/library_regex_ltcg.cpp  ??0?$_Node_class@DV?$regex_traits@D@std@@@std@@QAE@W4_Node_type@1@W4_Node_flags@1@@Z  102297d0  ltcg
 p2dpc/library_regex_ltcg.cpp  ??0?$_Node_str@D@std@@QAE@W4_Node_flags@1@@Z  10229810  ltcg
 p2dpc/subq_10229840.cpp  ??0?$_Parser@PBDDV?$regex_traits@D@std@@@std@@QAE@ABV?$regex_traits@D@1@PBD1W4syntax_option_type@regex_constants@1@@Z  10229840  ltcg /EHs-c-
