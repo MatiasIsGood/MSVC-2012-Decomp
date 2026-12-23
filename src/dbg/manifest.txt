@@ -30,11 +30,14 @@ dbg/section_writer.cpp  ?AppendDWord@?$SymbolBuffer@$0EAA@@DebugInfoClasses@@QAE
 dbg/words.cpp  ?AppendWord@?$SymbolBuffer@$0EAA@@DebugInfoClasses@@QAEXG@Z  1011a540
 dbg/freelist.cpp  ?GetFreeListInstance@?$PooledMemoryAllocator@$0A@@CPPCollectionClasses@@SIPAUPooledMemoryAllocatorFreelist@@W4tagMEMPOOL@@@Z  1011da80
 dbg/library_pair.cpp  ??$?MPAUtagMOD@@K@std@@YI_NABU?$pair@PAUtagMOD@@K@0@0@Z  1018bbc0
+dbg/subq_1018beb0.cpp  ??$_Buynode@U?$pair@PAUtagSYMBOL@@U?$pair@KK@std@@@std@@@?$_Tree_buy@U?$pair@QAUtagSYMBOL@@U?$pair@KK@std@@@std@@V?$UTCPoolAllocator@$03U?$pair@PAUtagSYMBOL@@U?$pair@KK@std@@@std@@@@@std@@QAEPAU?$_Tree_node@U?$pair@QAUtagSYMBOL@@U?$pair@KK@std@@@std@@PAX@1@$$QAU?$pair@PAUtagSYMBOL@@U?$pair@KK@std@@@1@@Z  1018beb0  ltcg
+dbg/subq_1018bee0.cpp  ?insert@?$set@KU?$less@K@std@@V?$UTCPoolAllocator@$03K@@@std@@QAE?AU?$pair@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@K@std@@@std@@@std@@_N@2@ABK@Z  1018bee0
 dbg/regex_vector_size.cpp  ?size@?$vector@V?$sub_match@PBD@std@@V?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@@std@@QBEIXZ  1018c680
 dbg/agentq06_containers.cpp  ??$insert@V?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@K@std@@@std@@@std@@@?$vector@KV?$UTCPoolAllocator@$07K@@@std@@QAE?AV?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@K@std@@@std@@@1@V?$_Vector_const_iterator@V?$_Vector_val@U?$_Simple_types@K@std@@@std@@@1@V21@1@Z  1018c710
 dbg/library_container_ops.cpp  ??$_Uninit_def_fill_n@PAV?$vector@KV?$UTCPoolAllocator@$03K@@@std@@IV?$UTCPoolAllocator@$03V?$vector@KV?$UTCPoolAllocator@$03K@@@std@@@@V12@@std@@YIXPAV?$vector@KV?$UTCPoolAllocator@$03K@@@0@IAAU?$_Wrap_alloc@V?$UTCPoolAllocator@$03V?$vector@KV?$UTCPoolAllocator@$03K@@@std@@@@@0@0U_Nonscalar_ptr_iterator_tag@0@@Z  1018c780
 dbg/subq_1018c820.cpp  ??$_Umove@PAV?$vector@KV?$UTCPoolAllocator@$03K@@@std@@@?$vector@V?$vector@KV?$UTCPoolAllocator@$03K@@@std@@V?$UTCPoolAllocator@$03V?$vector@KV?$UTCPoolAllocator@$03K@@@std@@@@@std@@IAEPAV?$vector@KV?$UTCPoolAllocator@$03K@@@1@PAV21@00@Z  1018c820  ltcg
 dbg/subq_1018c9e0.cpp  ??$_Umove@PAUtagLocalIdAndGlobalIdPair@CodeViewInfo@@@?$vector@UtagLocalIdAndGlobalIdPair@CodeViewInfo@@V?$UTCPoolAllocator@$07UtagLocalIdAndGlobalIdPair@CodeViewInfo@@@@@std@@IAEPAUtagLocalIdAndGlobalIdPair@CodeViewInfo@@PAU23@00@Z  1018c9e0  ltcg
+dbg/subq_1018c890.cpp  ??$_Buynode@U?$pair@PAUtagMOD@@H@std@@@?$_Tree_buy@U?$pair@QAUtagMOD@@K@std@@V?$UTCPoolAllocator@$03U?$pair@PAUtagMOD@@K@std@@@@@std@@QAEPAU?$_Tree_node@U?$pair@QAUtagMOD@@K@std@@PAX@1@$$QAU?$pair@PAUtagMOD@@H@1@@Z  1018c890  ltcg
 dbg/regex_vector_size.cpp  ?capacity@?$vector@V?$sub_match@PBD@std@@V?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@@std@@QBEIXZ  1018ca30
 dbg/regex_vector_size.cpp  ?_Unused_capacity@?$vector@V?$sub_match@PBD@std@@V?$UTCPoolAllocator@$07V?$sub_match@PBD@std@@@@@std@@QBEIXZ  1018ca80
 dbg/agentq05_hash_insert.cpp  ?insert@?$_Hash@V?$_Umap_traits@PBDIV?$_Uhash_compare@PBDVByteStringHash@Stl@@UByteStringEqualTo@2@@std@@V?$UTCPoolAllocator@$03U?$pair@PBDI@std@@@@$0A@@std@@@std@@QAE?AU?$pair@V?$_List_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@QBDI@std@@@std@@@std@@@std@@_N@2@$$QAU?$pair@QBDI@2@@Z  1018cbb0
@@ -42,6 +45,7 @@ dbg/stringoffsetmap_lookup.cpp  ?Lookup@StringOffsetMap@@QBEIPBD@Z  1018d0d0  lt
 dbg/subq_1018d190.cpp  ??R?$_Uhash_compare@PBDVByteStringHash@Stl@@UByteStringEqualTo@2@@std@@QBE_NABQBD0@Z  1018d190  ltcg /EHs-c-
 dbg/arrays.cpp  ?Append@?$Array@E$0BAAA@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@QAEXABE@Z  1018d370
 dbg/subq_1018d390.cpp  ??$_Buynode_if_nil@U?$pair@QBDI@std@@@?$_Hash@V?$_Umap_traits@PBDIV?$_Uhash_compare@PBDVByteStringHash@Stl@@UByteStringEqualTo@2@@std@@V?$UTCPoolAllocator@$03U?$pair@PBDI@std@@@@$0A@@std@@@std@@IAE?AV?$_List_unchecked_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@QBDI@std@@@std@@@std@@@1@$$QAU?$pair@QBDI@1@U_Nil@1@@Z  1018d390
+dbg/subq_1018d4e0.cpp  ??$_Buynode@U?$pair@QBDI@std@@@?$_List_buy@U?$pair@QBDI@std@@V?$UTCPoolAllocator@$03U?$pair@PBDI@std@@@@@std@@QAEPAU?$_List_node@U?$pair@QBDI@std@@PAX@1@PAU21@0$$QAU?$pair@QBDI@1@@Z  1018d4e0  ltcg
 dbg/arrays.cpp  ?Append@?$Array@UCV_Line_t@@$0BAA@V?$PooledMemoryAllocator@$0A@@CPPCollectionClasses@@@CPPCollectionClasses@@QAEXABUCV_Line_t@@@Z  101a05b0
 dbg/records.cpp  ?db_typedef@DebugSSymbols@DebugInfoClasses@@AAEXPAUtagSYMBOL@@@Z  101a3020  /Ob1 /EHs-c- /Oi
 dbg/poolzero.cpp  ?Grow@?$GrowableBuffer@V?$PooledMemoryAllocator@$0A@@CPPCollectionClasses@@@CPPCollectionClasses@@IAEXI@Z  101a5460  ltcg /Ob1

@@ -28,7 +28,10 @@
 100a6240  open  87% regalloc: this build moves the TLS index out of the second loop into ebx and spills fn; the original reads it again in each pass, keeps fn in ebx and spills end
 100bd950  open  layout: the original has the side-effect and volatile arms in the cold area and keeps the summary in esi; this build keeps the arms inline and uses a frame slot
 100bf0f0  open  56% other: the tuple fields of the assertion path are only partly understood (the tables at 0x100025a4 and the two vtables are written as constants), so the long list walks differ from the original
+100ced90  open  72% layout: the original's rare blocks are moved to a cold area (120 of 305 bytes) and its frame is 12 bytes; ours keeps the extra iterator path inline with an 8-byte frame
 100cee50  open  layout: the original moves the insertion of a fresh map entry to the cold area
+100cef40  open  94%
+100cf070  open  91% regalloc: _Lbound/_Buynode are inlined as in the original, but the key pointer is hoisted to ebx and constants use mov/lea instead of the push/pop pairs
 100cf160  open  other: the original hoists the two source/destination chains into one loop with the constant and hash calls shared; this build keeps the duplicated tails and spills the instruction to its frame slot
 100d5210  open  53% frame: the block walk, the copy/and of the availability sets and the in-place minus/union merges are there; several of the original's node-pool loops are only approximated, and it keeps different values in the frame
 100d59e0  open  30% other: the block live/dead pass is reconstructed at a high level; its inlined bit-vector merges and node bookkeeping are not

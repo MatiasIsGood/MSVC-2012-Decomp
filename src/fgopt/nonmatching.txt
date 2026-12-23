@@ -19,9 +19,15 @@
 100b6d60  open  other: full 782-byte body present (a state machine); the compiler's register allocation
 1010af70  open  90% layout: profile-chosen block order and register choices; whole body
 10166760  open  80% frame: whole body present; the original aligns the stack with and esp,-8 for an 8-byte-aligned local and calls make_pair out of line, here the map insert and pair are inlined
+101665a0  open  89% layout: the profile's cold piece (38 B) is not reproduced; our build merges the inside-branch construct tail into the hot path. With frame:align=pad the check says LAYOUT, but the order search stops at "a cold piece of 30 bytes, the original's has 38"
+10166660  open  93% regalloc: this and the new node take ebx/edi swapped from the original, plus profile block order
+10166ba0  open  90% layout: profile-driven block order (loop body after the return); forced layout 0,2,3,4,5,7,1,6 plus reg p eax gives 110/109 bytes, only the entry store order and the pop esi placement are left
 10166c10  open  other: too many instructions; source structure and register allocation differ
 10166d60  open  60%
+10166dd0  open  93% layout: profile-rotated block order (loop body after the exit path); registers and joins differ
 10166e90  open  87% inline: pair converting constructor inlined here, a call in the original
+10166f60  open  83% inline: insert and pair ctor are calls in the original, vector ctor inlined; this whole-program LTCG build inlines insert and _Buynode instead
+10166fb0  open  92%
 10167010  layout  -
 10167070  open  91% regalloc: whole body present; c2 holds the inner tuple in ebx, the path anchor in a stack slot and the flag in al, while this source spills the inner tuple and keeps the flag in bl
 10167260  open  other: the original shares bases in callee-saved registers and has no null checks at these points; source structure differs
