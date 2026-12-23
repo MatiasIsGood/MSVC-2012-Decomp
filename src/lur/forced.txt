@@ -62,6 +62,7 @@ lur/canremove.cpp  ?LurCanRemoveEntireLoop@@YIHPAUtagLOOP@@@Z  10172da0  0,5,6,7
 lur/stride_t113.cpp  ?LurLinearStrideOverhead@@YIHPAVTuple@@PAUtagLOOP@@@Z  10172e00  0,1,2,6,7,9,3,4,5,8
 lur/divisable.cpp  ?LurDivisableFixedTrip@@YIHPAUtagLOOP@@H@Z  10172e60  copyprop L4#1 off; copyprop L4#5 off
 lur/small.cpp  ?LurTieDupToOriginal@@YIXPAVTuple@@0@Z  101730c0  0,4,1,2,3,5
+lur/removeprefetch.cpp  ?LurRemoveExtraPrefetches@@YIXPAUtagLOOP@@PAVTuple@@HH@Z  101730e0  0,1,2,3,15,16,4/5,6,7,8,9,10,11,12,13,14; speed off; counts entry=0 fill; shrinkwrap off
 lur/copy.cpp  ?LurDeriveBottomOfCopy@@YIPAVTuple@@PAV1@@Z  10173130  0,2,1,3
 lur/exitlabel.cpp  ?LurDeriveExitLabel@@YIPAVTuple@@PAUtagLOOP@@@Z  10173140  0,6,7,8,9,10,1,5,2,3,4
 lur/worth.cpp  ?LurWorthGeneratingRemLoop@@YIHPAUtagLOOP@@@Z  10173230  0,1,3,4,5,2

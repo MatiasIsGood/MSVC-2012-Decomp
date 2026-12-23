@@ -1,2 +1,0 @@
-# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10213640  open  77% other: with `frame align pad; reg _inner$1 eax` one instruction is missing: the original loads tls_10898 again right after storing it

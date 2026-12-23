@@ -9,7 +9,7 @@ static __forceinline unsigned short SizeOfBits(unsigned bits)
     return size;
 }
 
-// @ 0x1019b270 open 100% regalloc: with `headmerge L3#1 off; prio _bits$1 first; reg _bits$1 eax; 0,1,3,5,4/2; reg t162 edx` only two bytes differ: the second mask is `and ax, dx` where the original has `and dx, ax`
+// @ 0x1019b270 forced 0,1,3,5,4/2; speed off; counts entry=0 fill; prio _bits$1 1; reg t161 edx
 Tuple *__fastcall LoMul(Tuple *t)
 {
     unsigned bits = t->type.bits;

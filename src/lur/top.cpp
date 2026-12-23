@@ -57,7 +57,7 @@ __declspec(noinline) void LurEndUnroll(tagFUNC *func, int, int unrolled)
         EndUnroll(func, 0);
 }
 
-// @ 0x100866b0 open 92% schedule: with layout:0,5,7,6,8/1,2,3,4 only the cleanup after the two memset calls differs: this build merges it into one `add esp, 0x18`, the original has `add esp, 0xc` after each
+// @ 0x100866b0 open 92% frame: byte-exact with `0,5,7,6,8/1,2,3,4; frame align pad+callee`; waits for c2force to learn the `frame align pad+callee` / `pad-callee` line (NoahBPeterson/c2scope#32)
 void LurUnroll(tagFUNC *func)
 {
     tls_90.hotCount = 0;

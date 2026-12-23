@@ -12,7 +12,7 @@ extern "C" void _ReadWriteBarrier();
 int CgiBlkMovToCallLegal(Tuple *, Tuple **const);
 int CgiFindMemIntrinAlignmentInBytes(unsigned short, Tuple *, Tuple **const);
 
-// @ 0x10151930 open 85% layout: counts entry=1 fill and speed off recover idiv for the signed remainder but split off cold blocks; ordinary compilation expands the remainder.
+// @ 0x10151930 forced 0,2,3,4,5,9,10,11,12,13,14,15,1,16,17,18,19,20,8~,6,7; speed off; counts entry=0 fill
 int CgiGcpuBlockIntrinBreakAlignOracle(Tuple *instr, Tuple **const args)
 {
     if (tls_850->flags & 0x10000000)

@@ -29,7 +29,7 @@ struct tagNCOLREGION {
 
 tagNCOLTUPNUMLIST *NColReverseTupNumList(tagNCOLTUPNUMLIST *);
 
-// @ 0x10222880 open 100% regalloc: 407B exact size, 7 bytes differ at +80: the reload of the spilled &r->end for the first maximum takes edx, not ebx, and so stands after the store to n->start; no reg, prio or unspill line tried moves it
+// @ 0x10222880 forced spill t437#2
 tagNCOLREGION *NColSplitRegion(tagNCOLREGION *a, unsigned pos)
 {
     tagNCOLREGION *res = (tagNCOLREGION *)getmem(8, 0x40);

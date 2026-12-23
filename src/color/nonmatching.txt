@@ -1,3 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101bb100  open  97% regalloc: the original keeps the list node (ecx) and the saved next one (eax) apart; here they share eax, and the block is reloaded into eax at the head of the instruction loop, which swaps two stack slots
-101bc990  open  100% layout: byte-exact with the block order and three registers forced (reg s1638 dl; reg _p$1#2 edx; reg _t$1#1 ecx; the blocks from 119 on: 119-127,129,130,132,133,134,131,135-157); the order (158 blocks) is longer than the 255 characters c2scope reads

@@ -140,7 +140,10 @@ static __forceinline int SbvTest(tagBV *bv, unsigned long bit)
 static __forceinline void HoistDefinitions(Tuple *t)
 {
     for (Tuple *s = t->src; s; s = s->next) {
-        if (IsSymRef(s) && s->sym->definition) {
+        if (!IsSymRef(s))
+            continue;
+        Tuple *const volatile &definition = s->sym->definition;
+        if (definition) {
             Tuple::Unlink(s->sym->definition);
             Tuple::InsertBefore(tls_de54, s->sym->definition);
         }
@@ -148,7 +151,7 @@ static __forceinline void HoistDefinitions(Tuple *t)
 }
 
 // Returns null when t was moved (or copied) out of the loop, and t itself when it has to stay.
-// @ 0x1015c7c0 open 89% layout: block order follows the profile (the assignment path and the invariance tests lie elsewhere); the original also has a 0x28 frame against 0x24, rotates the operand walks differently, and reads s->sym->definition twice in the hoisting loops; it calls MscCanCSEIntrin without the unused tuple argument
+// @ 0x1015c7c0 open 90% layout: block order follows the profile (the assignment path and the invariance tests lie elsewhere); the original also has a 0x28 frame against 0x24, rotates the operand walks differently, and reads s->sym->definition twice in the hoisting loops; it calls MscCanCSEIntrin without the unused tuple argument
 Tuple *__fastcall GoptInvariantCodeMotion(Tuple *t, tagLOOP *loop, unsigned char dominates)
 {
     Tuple *dst = t->dst;

@@ -83,7 +83,7 @@ void PogoPrepDecideLtcgLevelCodegen()
     }
 }
 
-// @ 0x102187d0 open 96% schedule: only the stack clean-up differs: the original pops after each memcpy, this build once after the second
+// @ 0x102187d0 open 96% frame: byte-exact with `frame align pad+callee`; waits for c2force to learn the `frame align pad+callee` / `pad-callee` line (NoahBPeterson/c2scope#32)
 tagPOGODATASET *PogoPrepCopyDataSet(tagCALLGRAPHNODE *node, tagPOGODATASET *from, unsigned pool)
 {
     tagPOGODATASET *copy = PogoPrepAllocateDataSet(node, pool);
@@ -117,14 +117,13 @@ void PogoPrepUpdateDynInst(tagCALLGRAPHNODE *caller, tagCALLGRAPHNODE *callee, t
     }
 }
 
-// @ 0x10218870 open 95% schedule: the stack is popped after each memcpy in the original, once after the second here (as in PogoPrepCopyDataSet), and the reloads of from follow from that
+// @ 0x10218870 open 96% frame: byte-exact with `frame align pad+callee` (NoahBPeterson/c2scope#32)
 tagPROBEINFO *PogoPrepCopyValueInfo(tagPROBEINFO *from)
 {
     tagPROBEINFO *copy = PogoAnnotateValueOpFromPool(0, 0, 1, 0x14);
-    if (from->info->count) {
+    if (from->info->count)
         AllocateValues(copy, from->info->count);
-        CopyValues(copy, from);
-    }
+    CopyValues(copy, from);
     return copy;
 }
 
@@ -154,7 +153,7 @@ void PogoPrepMergeValueInfo(tagPROBEINFO *into, tagPROBEINFO *from)
     }
 }
 
-// @ 0x10219530 open 96% regalloc: only the reload of data at the end of the loop differs: the original has it after those of at and i, this build before the flag test
+// @ 0x10219530 exact
 void PogoPrepOutputValueData(tagPGDVALUECOUNTRECORD *counts, tagPGDVALUEDATARECORD *data,
                              tagPGDFUNCRECORD *function, unsigned long offset)
 {
@@ -179,8 +178,8 @@ void PogoPrepOutputValueData(tagPGDVALUECOUNTRECORD *counts, tagPGDVALUEDATARECO
         if (counts->packed & 1) {
             counts->packed &= ~1;
             free((void *)counts->packed);
+            counts->packed = (counts->packed & 1) | n * 2;
         }
-        counts->packed = (counts->packed & 1) | n * 2;
         counts->offset = at >> 4;
     }
 }

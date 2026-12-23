@@ -83,7 +83,7 @@ void WvmDeleteExpression(Tuple *t, unsigned long consumer)
     tls_12438 = 0;
 }
 
-// @ 0x101f2760 open 86% frame: the original has push ecx / pop ecx around the call of MakeCodeAddr, which nothing forces
+// @ 0x101f2760 open 86% frame: byte-exact with `conv ?MakeCodeAddr@Tuple@@SIPAV1@KPAUtagSYMBOL@@@Z align; frame align pad`; waits for c2force to learn the `conv CALLEE align` line
 Tuple *WvmChangeIntrinToCall(Tuple *t, unsigned char)
 {
     tagSYMBOL *symbol = t->function;

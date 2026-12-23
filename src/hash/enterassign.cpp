@@ -352,7 +352,7 @@ __forceinline tagSYM *SourceSym(Tuple *t)
     return 0;
 }
 
-// @ 0x100d8d20 open 92%
+// @ 0x100d8d20 open 92% frame: the original aligns esp and reserves 0x54 bytes, ours reserves 0x40. With frame align on ours reserves 0x44. All four SbvFreeNode calls lie in a separate cold piece in the original.
 tagSYM *HshEnterAssign(Tuple *t, unsigned char recordCopy)
 {
     Tuple *target = t->dst;

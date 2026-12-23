@@ -18,6 +18,7 @@ stackpack/stkallocatelocals.cpp  ?StkAllocateLocals@StackPack@@AAEXPAUtagFUNC@@H
 stackpack/instrlocals.cpp  ?StkAllocateInstrLocals@StackPack@@AAEXPAVTuple@@H@Z  1017c890  0,1,2,3,4,5,7,8,9,21,22,11,12,14,15,17,18,19,20,6,10,16,13; conv ?StkAllocateAutomatic@StackPack@@AAEXPAUtagSYMBOL@@@Z dead=0; conv ?StkAllocateTemp@StackPack@@AAEXPAUtagSYM@@@Z dead=0
 stackpack/allocation.cpp  ?StkAllocateTemp@StackPack@@AAEXPAUtagSYM@@@Z  1017c940  0,1,3,7,2/4,5,6
 stackpack/allocation.cpp  ?DetectCantPack@StackPack@@QAEXPAUtagFUNC@@@Z  10185320  0,1,2,3,12,13,14,4,11,5,10,6,9,7,8
+stackpack/sortcolors.cpp  ?QSortColors@StackPack@@IAEXHHH@Z  101884a0  0,15,16,1,2,3,4,6,12,13,14,5~,10,11,7,8,9; frame align pad; prio _first$1 25; reg t303#2 edi
 stackpack/clean_symbol.cpp  ?initSymbolForCleanStackAlloc@StackPack@@AAEXPAUtagSYMBOL@@@Z  10192000  0,1,2,3,4,5,6,7,10/8,9
 stackpack/allocation.cpp  ?StkGSBufferLevel@StackPack@@IAEEPAUtagSYMBOL@@@Z  101a70d0  0,1,2,3,13,4,6,9,10,7,8,12,11,5
 stackpack/allocation.cpp  ?EhCatchObjectAlloc@StackPack@@IAEXPAUtagFUNC@@@Z  101a7af0  0,1,2,7,3,6,8,9,10,4,5

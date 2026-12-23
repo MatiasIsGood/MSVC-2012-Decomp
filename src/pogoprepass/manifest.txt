@@ -19,6 +19,7 @@ pogoprepass/dataset.cpp  ?PogoPrepLocateDataSet@@YIPAUtagPOGODATASET@@PAUtagCALL
 pogoprepass/datasets.cpp  ?PogoPrepMassageSwitchInfo@@YIHPAUtagFLOWGRAPH@@@Z  10218fe0
 pogoprepass/merge.cpp  ?PogoPrepMergeSimpleProbes@@YIXGPAUtagPGDSIMPLECOUNTRECORD@@0PAPATtagPGDVALUECOUNTRECORD@@1@Z  10219150
 pogoprepass/datasets.cpp  ?PogoPrepMergeValueInfo@@YIXPAUtagPROBEINFO@@0@Z  10219190
+pogoprepass/datasets.cpp  ?PogoPrepOutputValueData@@YIXPATtagPGDVALUECOUNTRECORD@@PAUtagPGDVALUEDATARECORD@@PAUtagPGDFUNCRECORD@@K@Z  10219530
 pogoprepass/postread.cpp  ?PogoPrepPostRead@@YIHPAUtagFLOWGRAPH@@@Z  10219600
 pogoprepass/counts.cpp  ?PogoPrepReadCounts@@YIHPAUtagCALLGRAPHNODE@@PAUtagFLOWGRAPH@@@Z  10219640
 pogoprepass/value.cpp  ?PogoPrepReadValueCountAux@@YIPAUtagPGDVALUEDATARECORD@@PATtagPGDVALUECOUNTRECORD@@PAI@Z  10219fe0

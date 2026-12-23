@@ -33,10 +33,18 @@ static __forceinline __int64 immediate(Tuple *op)
     return value;
 }
 
+static __forceinline unsigned isAddress(Tuple *op)
+{
+    unsigned mask = (1u << op->kind) & 0x18;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
 // Kind 2 is a direct reference. Kinds 5 and 6 use addressing operands.
 static __forceinline bool isMemory(Tuple *op)
 {
-    return op->kind == 2 || ((1u << (op->kind & 31)) & 0x60) != 0;
+    return op->kind == 2 || ((1u << op->kind) & 0x60) != 0;
 }
 
 static __forceinline bool isCandidate(Tuple *op, tagSYM *candidate)
@@ -50,23 +58,23 @@ static __forceinline bool canPair(Tuple *first, Tuple *operand)
            (operand == first->next && first->kind == KIND_REG);
 }
 
-// @ 0x100cb900 open 88% regalloc: destination spills and shared exits differ around the 18-way opcode dispatch
+// @ 0x100cb900 open 89% regalloc: destination spills and shared exits differ around the 18-way opcode dispatch
 int NColMdCanReplaceCandWithMem(Tuple *t, tagSYM *candidate)
 {
     Tuple *op = Tuple::FindSrcSym(t, candidate);
-    Tuple *dst = t->dst;
+    Tuple *dst;
     if (op) {
         if (op->operandFlags & 0x80)
             return 0;
         for (Tuple *p = op->next; p; p = p->next)
             if (isCandidate(p, candidate))
                 return 0;
-        if (isCandidate(dst, candidate)) {
+        if (isCandidate(t->dst, candidate)) {
             if (op != t->src || !(Opcode_dope[t->opcode] & 0x40) || isVectorType(op->type))
                 return 0;
         }
     } else {
-        op = dst;
+        op = t->dst;
         if (!isCandidate(op, candidate))
             return 0;
         if (op->type.BaseType() == 5 && t->opcode != 0x154 && t->opcode != 0x159)
@@ -75,6 +83,7 @@ int NColMdCanReplaceCandWithMem(Tuple *t, tagSYM *candidate)
 
     // Each family either answers directly or restricts one operand and
     // then falls back to the shared encoding checks below.
+    dst = t->dst;
     switch (t->opcode) {
     case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9:
     case 0xb: case 0xc: case 0xd: case 0xe: case 0x33: case 0x34:
@@ -185,7 +194,7 @@ int NColMdCanReplaceCandWithMem(Tuple *t, tagSYM *candidate)
     case 0x13b:
         if (op == t->src && isCandidate(dst, candidate))
             return 0;
-        if ((1u << (t->src->kind & 31)) & 0x18)
+        if (isAddress(t->src))
             return 0;
         if (width(t->type) == 8 && t->src->kind == 7 &&
             (immediate(t->src) > 0x7fffffff || immediate(t->src) < -0x80000000LL))

@@ -1,15 +1,14 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10217580  open  97% schedule: with frame align pad only the stack clean-up differs: the original pops after each memcpy, this build once after the second
+10217580  open  97% frame: byte-exact with `frame align pad+callee`; waits for c2force to learn the `frame align pad+callee` / `pad-callee` line (NoahBPeterson/c2scope#32)
 10217710  open  -
 10217a30  open  -
 10217eb0  open  -
 10218630  open  -
-102187d0  open  96% schedule: only the stack clean-up differs: the original pops after each memcpy, this build once after the second
-10218870  open  95% schedule: the stack is popped after each memcpy in the original, once after the second here (as in PogoPrepCopyDataSet), and the reloads of from follow from that
+102187d0  open  96% frame: byte-exact with `frame align pad+callee`; waits for c2force to learn the `frame align pad+callee` / `pad-callee` line (NoahBPeterson/c2scope#32)
+10218870  open  96% frame: byte-exact with `frame align pad+callee` (NoahBPeterson/c2scope#32)
 102189b0  open  -
 10218ce0  open  -
 10219290  open  -
-10219530  open  96% regalloc: only the reload of data at the end of the loop differs: the original has it after those of at and i, this build before the flag test
 10219670  open  -
 10219be0  open  -
 1021a000  open  81% other: the original compares valueProbes in memory three times and falls through after fatal, which it knows does not return; this build keeps the value in a register and moves the call to the end

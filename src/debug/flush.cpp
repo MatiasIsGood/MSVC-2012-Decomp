@@ -12,7 +12,7 @@ extern __declspec(thread) void *tls_6e8;            // secondary stream
 
 void __fastcall dbflushbuffers(void);
 
-// @ 0x101c0660 open schedule: with frame align pad every instruction is there; the original pops the argument of the first fflush before the second __iob_func call, ours pops both together
+// @ 0x101c0660 open frame: byte-exact with `frame align pad+callee`; waits for c2force to learn the `frame align pad+callee` / `pad-callee` line (NoahBPeterson/c2scope#32)
 void __fastcall dbprint_flush(void)
 {
     DbState *state = &tls_8;

@@ -108,7 +108,7 @@ void LurRemoveExtraPrefetches(tagLOOP *, Tuple *t, int i, int)
         return;
     while (t) {
         Tuple *next = t->next;
-        if ((t->flags & TUPLE_IS_INSTR) ? t->kind == 0x12 : t->intrinNum == 0x20b) {
+        if (t->flags & TUPLE_IS_INSTR && t->kind == 0x12 && t->intrinNum == 0x20b) {
             if (i == -1) {
                 SduRemoveTree(t);
             } else {

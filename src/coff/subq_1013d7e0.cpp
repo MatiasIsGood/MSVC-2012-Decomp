@@ -1,4 +1,4 @@
-// @ 0x1013d7e0 open 95% regalloc: original keeps prev, name and out in four stack slots; ours keeps prev in a register and schedules the AssemblyList load later
+// @ 0x1013d7e0 forced 0,10,11,1,2,3,4,5,6,8,9,15,16,17,18,20,21,22,23,12,14,19,7,13; shrinkwrap off
 // build: /Oi ltcg
 // int __fastcall CoffAddAssembly(char *name, tagASSEMBLYLIST **out) from coff.obj:
 // find the assembly by its UTF-8 name, else widen the name and append a new entry.
@@ -15,7 +15,9 @@ struct tagASSEMBLYLIST {
     tagASSEMBLYLIST *next;       // 0x48
 };
 
-tagASSEMBLYLIST *AssemblyList;
+class NoValidation;
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<tagASSEMBLYLIST *, NoValidation> AssemblyList;
 
 char *__fastcall getmem(unsigned pool, unsigned size);
 extern "C" __declspec(dllimport) int __stdcall MultiByteToWideChar(
@@ -24,10 +26,10 @@ extern "C" __declspec(dllimport) int __stdcall MultiByteToWideChar(
 
 int __fastcall CoffAddAssembly(char *name, tagASSEMBLYLIST **out)
 {
-    tagASSEMBLYLIST *prev = 0;
+    tagASSEMBLYLIST *prev;
     tagASSEMBLYLIST *p;
 
-    for (p = AssemblyList; p; prev = p, p = p->next) {
+    for (p = AssemblyList.value, prev = 0; p; prev = p, p = p->next) {
         if (strcmp(p->name8, name) == 0) {
             if (out)
                 *out = p;
@@ -45,7 +47,7 @@ int __fastcall CoffAddAssembly(char *name, tagASSEMBLYLIST **out)
         a->next = 0;
         a->f44 = 0;
         if (!prev)
-            AssemblyList = a;
+            AssemblyList.value = a;
         else
             prev->next = a;
         if (out)
