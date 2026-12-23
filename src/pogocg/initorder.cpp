@@ -1,54 +1,95 @@
 // Order-list initialization (pogocg.obj).
-#include "pogocg.h"
+extern "C" long __cdecl _InterlockedExchangeAdd(volatile long *, long);
+#pragma intrinsic(_InterlockedExchangeAdd)
 
-// @ 0x10209330 open regalloc: original assigns ebx=0 at entry and uses it for mov [PogoStaInstLiveCount]/[g_103fa20c]/[+0xdf], ours folds zeros to `and dword [..],0`; 277 vs 276 bytes
-void __fastcall PogoCgInitOrderList()
+class ValidateNoWorkerWrite {};
+template <class T, class Validator> class AccessControlled { public: T value; };
+template <class T> class InterlockedCounter {
+public:
+    void operator=(T count) { value = count; }
+    void operator+=(T count) { _InterlockedExchangeAdd((volatile long *)&value, count); }
+    T value;
+};
+
+struct tagMOD {
+    char field_0[0x3c];
+    unsigned functions;
+};
+struct tagPGDFUNCRECORD {
+    char field_0[0x18];
+    unsigned short order; // place in the list; 0: none
+    char field_1a[0x2a];
+    unsigned liveCount;
+};
+struct tagSYMBOL {
+    char field_0[8];
+    tagMOD *module;
+};
+#pragma pack(push, 1)
+struct tagCALLGRAPHNODE {
+    tagCALLGRAPHNODE *next;
+    tagSYMBOL *sym;
+    char field_8[0xb7];
+    unsigned order;       // 0xbf
+    char field_c3[0x18];
+    unsigned liveCount;   // 0xdb
+    unsigned field_df;
+    char field_e3[0x1b];
+    unsigned char field_fe;
+};
+#pragma pack(pop)
+
+extern InterlockedCounter<int> PogoStaInstLiveCount;
+extern AccessControlled<int, ValidateNoWorkerWrite> PogoPagePacker;
+extern AccessControlled<int, ValidateNoWorkerWrite> FPogoSkipPGOPT;
+extern AccessControlled<tagCALLGRAPHNODE *, ValidateNoWorkerWrite> CGnodes;
+extern tagMOD *g_103fa244;
+extern tagCALLGRAPHNODE **g_103fa204; // the nodes by their place in the order list
+extern unsigned g_103fa208;           // its length
+extern unsigned g_103fa20c;           // the highest place in use
+extern unsigned g_103fa210, g_103fa214;
+extern __declspec(thread) tagPGDFUNCRECORD *tls_10814;
+
+char *getmem(unsigned pool, unsigned size);
+tagPGDFUNCRECORD *PogoLocateFunction(tagSYMBOL *, int, tagMOD *);
+void PogoCgAddToOrderList(tagSYMBOL *, unsigned);
+extern "C" __declspec(dllimport) void __stdcall PogoDbCloseFunction();
+
+// @ 0x10209330 forced 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,17,19,20; frame align pad; prio t269 last; copyprop L32#4 off
+void PogoCgInitOrderList()
 {
-    unsigned zero = 0;
-    PogoStaInstLiveCount.value = zero;
-    if (PogoPagePacker.value != zero)
+    PogoStaInstLiveCount = 0;
+    if (PogoPagePacker.value)
         return;
-    tagFUNC *fn = (tagFUNC *)g_103fa244;
-    unsigned n = *(unsigned *)((char *)fn+0x3c) + 1;
-    g_103fa208 = n;
-    g_103fa204 = (unsigned *)getmem(n * 4, 5);
-    g_103fa20c = zero;
-    tagCALLGRAPHNODE *node = CGnodes.value;
-    if (node) {
-        for (; node; node = node->next) {
-            if (*(unsigned char *)((char *)node+0xfe) & 1)
-                continue;
-            tagSYMBOL *sym = node->sym;
-            tagSYMBOL *found = PogoLocateFunction(sym, 0, (char *)sym->field_8);
-            if (!found) {
-                *(unsigned *)((char *)node+0xbf) &= 0;
-                continue;
-            }
-            if (FPogoSkipPGOPT != 0) {
-                tagSYMBOL *t = tls_10814;
-                unsigned short w = *(unsigned short *)((char *)t+0x18);
-                *(unsigned *)((char *)node+0xbf) = w;
-                void *p = *(void **)((char *)t+0x44);
-                *(unsigned *)((char *)node+0xdb) = (unsigned)p;
-            } else {
-                unsigned d = *(unsigned *)((char *)node+0xbf);
-                if (d != 0) {
-                    unsigned a = *(unsigned *)((char *)node+0xdb);
-                    _InterlockedExchangeAdd((volatile long *)&PogoStaInstLiveCount.value, a);
-                    if (d > g_103fa20c) {
-                        g_103fa20c = d;
-                        PogoCgAddToOrderList(node->sym, d);
-                    }
-                }
-            }
-            PogoDbCloseFunction();
+    unsigned length = g_103fa244->functions + 1;
+    g_103fa208 = length;
+    g_103fa204 = (tagCALLGRAPHNODE **)getmem(5, length * sizeof(tagCALLGRAPHNODE *));
+    g_103fa20c = 0;
+    for (tagCALLGRAPHNODE *node = CGnodes.value; node; node = node->next) {
+        if (node->field_fe & 1)
+            continue;
+        if (!PogoLocateFunction(node->sym, 0, node->sym->module)) {
+            node->order = 0;
+            continue;
         }
-        unsigned i = 1;
-        for (; i <= g_103fa20c; i++) {
-            unsigned *slot = (unsigned *)g_103fa204[i];
-            *(unsigned *)((char *)slot+0xdf) = zero;
+        unsigned order;
+        if (FPogoSkipPGOPT.value) {
+            order = tls_10814->order;
+            node->order = order;
+            node->liveCount = tls_10814->liveCount;
+        } else {
+            order = node->order;
         }
+        if (order) {
+            PogoStaInstLiveCount += node->liveCount;
+            if (order > g_103fa20c)
+                g_103fa20c = order;
+            PogoCgAddToOrderList(node->sym, order);
+        }
+        PogoDbCloseFunction();
     }
-    g_103fa210 = zero;
-    g_103fa214 = zero;
+    for (unsigned i = 1; i <= g_103fa20c; ++i)
+        g_103fa204[i]->field_df = 0;
+    g_103fa210 = 0;
+    g_103fa214 = 0;
 }
