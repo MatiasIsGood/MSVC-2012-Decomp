@@ -27,7 +27,7 @@ KINDS = ("reg", "slot", "spill", "unspill", "swap", "order", "hold", "prio", "co
          "copyprop", "cse", "counts", "conv", "lines", "recalc", "recalcload")
 # whole lines that count, where other lines of the same kind do not: the stack kept 8-aligned (4 unused bytes, or
 # `and esp, -8`), and every callee-saved register saved at the entry
-WHOLE = ("frame align pad", "frame align on", "shrinkwrap off")
+WHOLE = ("frame align pad", "frame align pad+callee", "frame align pad-callee", "frame align on", "shrinkwrap off")
 
 
 # `lines docs/forced/X.txt`: c2force lines too many for the marker, in a file under docs/forced/ (one `KIND FUNC ARGS`

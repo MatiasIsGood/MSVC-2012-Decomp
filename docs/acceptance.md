@@ -117,9 +117,13 @@ alone cannot show them:
   placed and what is kept where.
 * `frame align on`: the stack 8-aligned with `and esp, -8`, which the link decides from the call graph, as it does the
   padding of `frame align pad`. Nothing the function reads or writes changes.
+* `frame align pad+callee` and `frame align pad-callee` set or clear the linker's mark that a callee relies on
+  the caller's stack alignment. With the mark, c2 can pop arguments after each call. Without it, c2 can keep the
+  frame size unchanged when the function has no 8-byte data.
 * `conv`: the calling convention the link gives a callee whose callers it all knows (an argument nobody reads left out,
   float arguments in xmm registers). The callers and the callee change together, as they did in the original; the
-  source of both stays the same.
+  source of both stays the same. With `conv CALLEE align`, the caller keeps the stack 8-aligned at each call to
+  `CALLEE`. This can give `push ecx` and `pop ecx` around a call in another call's arguments.
 
 `recalc` and `recalcload` (whether a spilled value is computed again at each use or kept in a register) and lines on
 constants (`reg k0x54d ebx`, `spill k0`) count as the register lines do: they choose between versions of the code that
