@@ -12,7 +12,7 @@ static __forceinline void SetLine(tagFUNC *func, Tuple *t)
     if (LineOf(t))
         tls_0.state.line = LineOf(t) + func->firstLine;
 }
-// @ 0x101a0110 open 75% registers: with frame align pad; reg _t$1 edi; reg t171 esi; reg t176 esi and the order 0,2,4,3/1 every byte is the original's up to the int3 behind the last call of the cold piece, which the checker trims from a linked build (tools/lib/linked.py) and compare.py only puts back for a function in one piece
+// @ 0x101a0110 forced 0,2,4,3/1; frame align pad; reg _t$1 edi; reg t171 esi; reg t176 esi
 void HshMarkAsConvertedFromSDSU(Tuple *t)
 {
     if (t->kind != 2)
