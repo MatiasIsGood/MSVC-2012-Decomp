@@ -5,13 +5,7 @@
 #define RgnDeadCatch sub_101e41f0
 #define RgnMakeReturnStubForLocalUnwind sub_101e4300
 
-// @ 0x101e4160 open other: walks back from a label through tuple and instruction trees
-void* __fastcall RgnBacktrackFromLabelForRgnTup(void* t)
-{
-    (void)t;
-    return 0;
-}
-
+void* __fastcall RgnBacktrackFromLabelForRgnTup(void* t);
 // @ 0x101e40f0 open other: walks back from an instruction to a region tuple
 void* __fastcall RgnBacktrackFromInstrForRgnTup(void* t)
 {
@@ -19,12 +13,7 @@ void* __fastcall RgnBacktrackFromInstrForRgnTup(void* t)
     return 0;
 }
 
-// @ 0x101e41f0 open other: removes a dead catch region from its parent
-void __fastcall RgnDeadCatch(void* r)
-{
-    (void)r;
-}
-
+void __fastcall RgnDeadCatch(void* r);
 // @ 0x101e4300 open other: builds a return stub for local unwind (large switch on iltype)
 void* __fastcall RgnMakeReturnStubForLocalUnwind(void* a, void* b, void* c, void* d)
 {

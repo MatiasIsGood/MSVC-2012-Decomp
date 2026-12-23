@@ -106,24 +106,7 @@ void GSMarkPtrSym(Tuple *t)
     }
 }
 
-// @ 0x1005f060 open 67% regalloc: tests the backend pointer in memory rather than keeping it in esi across the hash walk
-void GSLookForUnsafeBuffersHelper(void *context, tagSYMBOL *sym)
-{
-    if (tls_f5ec)
-        return;
-    tagSYM *backend = 0;
-    SymEntry *entry = tls_858[sym->number & 0x3ff];
-    while (entry && entry->symbol != sym)
-        entry = entry->next;
-    if (entry)
-        backend = entry->backend;
-    if (backend && sym->kind == 1) {
-        unsigned char storage = (sym->storage >> 1) & 7;
-        if ((storage == 1 || storage == 3) && GSBufferCandidate((tagFUNC *)context, sym))
-            tls_f5ec = 1;
-    }
-}
-
+void GSLookForUnsafeBuffersHelper(void *context, tagSYMBOL *sym);
 // @ 0x1019efa0 forced 0,2,3,4,6,7,1,5
 int GSIsPtrParamCandidateFunction(tagFUNC *func)
 {

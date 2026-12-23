@@ -22,23 +22,6 @@ tagREGION *RgnMakeRegion(REGIONKIND kind, Tuple *start, int id, tagREGION *paren
     return region;
 }
 
-// @ 0x101a7c60 open 72% frame: missing a stack word and the first-try check precedes the current-region store
-void RgnCreateAndPushTry(int id, Tuple *start)
-{
-    tls_113fc = RgnMakeRegion(RK_TRY, start, id, tls_113fc);
-    if (!tls_113f8)
-        tls_113f8 = tls_113fc;
-    if (start->opcode == 0x56d) {
-        tls_113fc->info = (HandlerInfo *)start->inlineList;
-        if (((HandlerInfo *)start->inlineList)->kind == 1)
-            tls_113fc->tryKind = 1;
-        else
-            tls_113fc->tryKind = 0;
-    } else {
-        tls_113fc->tryKind = 2;
-    }
-}
-
 // @ 0x101b42d0 forced frame align pad
 void RgnCreateAndPushFilter(int id, Tuple *start)
 {

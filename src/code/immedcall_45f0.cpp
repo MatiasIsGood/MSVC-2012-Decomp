@@ -7,19 +7,28 @@ public:
     tagSYMBOL *sym;        // 0x24
 };
 
-extern __declspec(thread) int tls_115bc;
-extern __declspec(thread) int tls_115c0;
-extern __declspec(thread) int tls_115c4;
+struct ThreadState {
+    char field_0[0x115bc - 0x0];
+    int field_115bc;
+    int field_115c0;
+    int field_115c4;
+};
+extern __declspec(thread) ThreadState tls_0;
 
 void __fastcall code_fixrelative(unsigned long off, tagSYMBOL *sym);
 void __fastcall value(__int64 val, int size);
 
-// @ 0x100c45f0 open 80% layout: whole body; original hoists tls_115bc - tls_115c0 and t->sym before the tls_115c4 check and places the size==6 branch in cold
+static __forceinline void Fix(unsigned long offset, tagSYMBOL *sym)
+{
+    __assume(sym != 0);
+    if (tls_0.field_115c4)
+        code_fixrelative(offset, sym);
+}
+// @ 0x100c45f0 forced 0,1,2,4,5/3
 void __fastcall immedcall(Tuple *t, int size, int disp)
 {
-    unsigned long off = (unsigned long)(tls_115bc - tls_115c0);
-    if (tls_115c4)
-        code_fixrelative(off, t->sym);
+    tagSYMBOL *sym = t->sym;
+    Fix(tls_0.field_115bc - tls_0.field_115c0, sym);
     if (size == 6) {
         value(0, 2);
         value((__int64)disp, 4);

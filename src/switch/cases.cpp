@@ -49,23 +49,6 @@ int __fastcall InDPStubProcessing();
 unsigned long __fastcall SwMdJumpTableSize(long, unsigned long, unsigned int);
 unsigned long __fastcall SwMdLinearSearchSize(casenode_st *, int);
 
-// @ 0x10048120 open layout: the loop over nodes and the PogoAnnotateCase call live in cold blocks that need proving.
-void __fastcall SwMakeCaseList(Tuple *t, casenode_st *node, long count)
-{
-    if (!node || !count)
-        return;
-    casenode_st *p = node;
-    long left = count - 1;
-    do {
-        MakeCaseListNext(t, p->t, p->f10, p->f8, t->f40);
-        if (tls_1073c == 2)
-            PogoAnnotateCase(p->f28, p->f24, p->f2c, p->f20, p->f30, p->f34);
-        if (p == node)
-            break;
-        p = p->next;
-    } while (left-- > 0);
-}
-
 // @ 0x10165830 forced 0,1,2,4,5,14,15,3,6/7,8,9,13,10,11,12
 int __fastcall SwNoDefault(casenode_st *node)
 {

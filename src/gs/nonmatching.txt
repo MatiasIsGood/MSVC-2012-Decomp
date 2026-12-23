@@ -1,6 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10051840  open  79% regalloc: whole body in place (374 vs 371 bytes, every call and offset right); the original keeps base in ebx and spills eq to the [ebp+8] slot with inDst at [ebp-4], this build keeps eq in ebx, spills base, puts inDst in [ebp+8] and hoists the tls_10730 read above SymMakeEquiv
-1005f060  open  67% regalloc: tests the backend pointer in memory rather than keeping it in esi across the hash walk
 10099dc0  open  26% other: no 2005 source exists for this function; only the tuple walk, the TLS line update and a rough dst/src scan with GSOptCheckUseIsSafe/GetParameterNumberFromSym/SbvTestBit/SbvSetBit are reproduced, the int64 offset comparisons and the parameter-word updates are not
 1009a350  open  65% regalloc: the operand-flag/memref path, the 0x50d call/intrinsic dispatch, 0x514 success, the 0x52c recursion with GSOptCheckOffsetAndScale + allmul + FixIval are reconstructed; the original reuses its parameter slots for the locals (frame 0x14 vs our 0x20), keeps the memref and dst in registers, and has 67 bytes of cold code
 1009a610  open  91% regalloc: prologue keeps call/sym/index in esi/ebx/memory instead of ebx/edi/esi (frame 0x28 vs 0x20); the attributes test folds to a bit test; both tail copies' 64-bit compare sequence differs

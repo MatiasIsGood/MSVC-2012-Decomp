@@ -21,6 +21,7 @@ list/liprint.cpp  ?LiPrint@@YAHPBDZZ  101cee10  frame align pad
 list/liprintassocsrclines.cpp  ?LiPrintAssocSrcLines@@YIXK@Z  101ceee0  frame align pad
 list/comment.cpp  ?LiPrintBeSym@@YIXPAUtagSYM@@@Z  101cef20  0,1,2,3,5,6,4; frame align pad
 list/comment.cpp  ?LiPrintFeSym@@YIXPAUtagSYMBOL@@@Z  101cf270  frame align pad
+list/liprintfloatobject.cpp  ?LiPrintFloatObject@@YIXHPADJ@Z  101cf2a0  frame align pad
 list/setcolumn.cpp  ?LiSetColumn@@YIXH@Z  101d0570  copyprop L9#1 off; shrinkwrap off; order 2 4 < 3
 list/undnamecomment.cpp  ?LiUndnameComment@@YIHPAUtagSYMBOL@@H@Z  101d0960  frame align pad; reg _flag$GSCopy$1 edi; reg t206 esi
 list/methods.cpp  ?Spill@LISTER_BUFFER@@QAEXXZ  101d0ac0  conv ?resize@?$basic_string@DU?$char_traits@D@std@@V?$UTCPoolAllocator@$0DA@D@@@std@@QAEXID@Z dead=2

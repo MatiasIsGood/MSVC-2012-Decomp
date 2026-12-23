@@ -11,7 +11,6 @@
 10064210  open  81% other: the compiler keeps the source and destination in different registers and merges the two failure tails
 1007c220  open  77% regalloc: the thread base stays in ebx where the original keeps the value table address, and c2 merges the two kind-mask shifts into one
 1008b100  open  85% layout: the profile's cold piece holds the constant-type path that the build keeps in line, and the list-masking loops are restructured
-1009b790  open  other: the build keeps the bit-vector base in a stack slot and tail-merges the two free paths
 1009ea20  open  91% other: zero-store idiom and inferred loop data-flow update
 100a0490  open  66% other: inlined bit-vector helpers and the profile block layout
 100a2cf0  open  80% regalloc: the frame is 0x18 where the original has 0x24, and the key loop keeps an index where the original walks a byte offset
@@ -41,7 +40,6 @@
 1014c640  open  86% regalloc: the two cursors and the pool bookkeeping spill differently from the original; the inlined bit-vector walks are reconstructed
 10155b40  open  86% regalloc: prologue order and register roles differ, profile-driven block order
 10155fc0  open  91% layout: the profiled build moves the dst handling to a cold piece; the source differs in the dead-argument drop of Tuple::Remove and register choices for u and dst
-10156070  open  layout: the original places the wide-string branch in the cold area and keeps the result in a different register
 10156380  open  other: the original carries the small-loop flag and the two block pointers in registers and tail-merges the two data-flow calls; this build uses a larger frame and reloads them
 101564e0  open  75% other: the build assigns the loop's bit sets to different registers and merges the allocation blocks
 101568c0  open  schedule: 635 bytes with a deeply nested chain walk and two interleaved leaf comparisons; the original tests kind bits with 1 << kind & 6 and keeps the chain pointer and availability flag in registers across calls, while this compiler recomputes them and splits the cold paths differently; the profile block placement is not reproducible without PGO

@@ -2,10 +2,6 @@
 // build: ltcg
 #include "fleet/bgi_main.h"
 
-// @ 0x101c81e0 open other: needs the write-check library walk
-void __fastcall InsertWriteCheckLib(tagFUNC *fn, Tuple *t, Tuple *t2, Tuple *t3)
-{ (void)fn; (void)t; (void)t2; (void)t3; }
-
 // @ 0x101c7e80 open other: needs the BLK intrinsic walk
 void __fastcall InsertWriteCheckBeforeBLKIntrinsic(tagFUNC *fn, Tuple *t) { (void)fn; (void)t; }
 

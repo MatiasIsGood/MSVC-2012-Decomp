@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10048b10  open  90% regalloc: label stays in esi and branch in edi instead of edi and edx
 1004b6b0  open  81% inline: SetRenameTmpSym is inlined at one call site in the original (SymMakeEquiv visible) and called at the others; registers and frame slots differ
 100621d0  open  76% layout: loop rotation and block order of the profiled original differ; the two match paths are merged by our build
 100643e0  open  89%
@@ -8,7 +7,6 @@
 100a2480  open  9%
 100a7260  open  90%
 100b55e0  open  89%
-100bb8e0  open  regalloc: the free list head uses esi instead of edi and the recycled path precedes getmem
 100bcd90  open  93% layout: the original was built with a profile, so its memref handler is split into a
 100bebc0  open  54% regalloc: the list walk that finds the insert point is not reconstructed; the original links b after the last register leaf and relinks the rest
 100bfc70  open  44% other: reconstructed from the listing only; the auxiliary-tail walk, the t->kind==0xe path and the opcode-specific gc-ref updates are simplified, and the profile moved 94 bytes to the cold area
