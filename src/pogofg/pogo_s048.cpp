@@ -40,44 +40,6 @@ long __fastcall PogoFgComputeChecksum(tagFUNC *func)
     return func->checksum;
 }
 
-// Recursive checksum over the tuples of a block chain.
-// @ 0x1020aaa0 open
-// regalloc: the original carries the walker in esi and hash in edi; ours differs.
-long __fastcall PogoFgComputeChecksumHelper(long seed, Tuple *tuple)
-{
-    PogoTuple *t = (PogoTuple *)tuple;
-    long h = seed;
-    if (!t)
-        return h;
-    do {
-        if (!PogoTupNeedsSimpleProbe(tuple) && !PogoTupNeedsValueProbe(tuple)) {
-            if (t->kind == 0x1a) {
-                PogoCounts *c = t->counts;
-                tagPROBEINFO *p = c ? (tagPROBEINFO *)((char *)c + 0x2c) : 0;
-                // The probe pointer is at +0x2c of the tuple, not the counts.
-                p = t->probe;
-                if (p && p->kind35 == 0x1f && t->opcode != 0x579 && t->opcode != 0x57b) {
-                    if (t->opcode == 0x57b) {
-                        h = (h << 5) | (unsigned)h >> 27;
-                        h ^= t->kind;
-                        if (t->opcode == 0x545) {
-                            PogoTuple *s = t->src;
-                            int eq = (s && s->kind == 4);
-                            h = (h << 5) | (unsigned)h >> 27;
-                            h ^= eq;
-                        }
-                    }
-                }
-            }
-            if (t->opcode == 0x579) {
-                h = PogoFgComputeChecksumHelper(h, (Tuple *)*(PogoTuple **)t->field_3c);
-            }
-        }
-        t = (PogoTuple *)t->next;
-    } while (t);
-    return h;
-}
-
 // Connect a scale block to its successor.
 // @ 0x1020ab30 forced frame align pad
 void __fastcall PogoFgConnectScaleBlock(tagFUNC *func, tagBLOCK *from, tagBLOCK *to)

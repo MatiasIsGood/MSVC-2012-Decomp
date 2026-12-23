@@ -3,60 +3,20 @@
 1014e8c0  open  91% regalloc: first and its successor reuse eax instead of retaining first in edx and reloading the successor after the kind test
 10151930  open  85% layout: counts entry=1 fill and speed off recover idiv for the signed remainder but split off cold blocks; ordinary compilation expands the remainder.
 10240e50  open  other: 32 KB static data initializer; not attempted
-10248e20  open  regalloc: `this` in ecx in the original; the build spills it into a callee-saved register.
+10248e20  open  78% regalloc: with frame align on and Remove's second argument dead (conv), the original does the 64-bit addition in registers and stores the sum, ours adds to memory; two stack slots are not shared
 10248fb0  open  other: 747-byte expansion; requires the original's instruction selection
-10249320  open  type: the unsigned immediate needs the original's register assignment; const by-value type differences remain.
-10249400  open  86% regalloc: whole body (648B vs 635B); every call, flag, offset, and SymExtractOpcode lookup matches; only ebx/esi/edi register choices and TLS add edx,8 struct offset differ
-10249690  open  other: the CRC32 expansion chain needs exact helper call order; the build schedules it differently.
-10249770  open  other: 620-byte expansion; requires the original's instruction scheduling
-10249af0  open  regalloc: the bswap expansion uses `esi` for self in the original; the build uses `edi`.
-10249cc0  open  other: 390-byte expansion; the build keeps temporaries in different registers
-10249e50  open  regalloc: the build keeps the LWPVAL operands in different registers than the original.
-10249f00  open  regalloc: the build uses different registers across the MMPrefetch helper calls.
-1024a1e0  open  regalloc: the build assigns the two Tuple operands differently across MakePhysReg and MakeUnary.
-1024a3c0  open  other: 599-byte expansion; temporary lifetime and register allocation differ
-1024a620  open  regalloc: the build keeps self in a different register than the original's `esi`.
-1024a6f0  open  other: 431-byte expansion; switch lowering and temporaries differ
-1024a8a0  open  regalloc: the TupleType by-value argument needs a different register in the build.
-1024aab0  open  regalloc: the build uses different registers for the two Tuple pointers in the MakePhysReg call.
-1024ab60  open  type: the TupleType argument is `const` by value, which 17.00 mangles differently; use an address-based name.
-1024ac10  open  regalloc: the input-port operands need the original's register assignment.
-1024ad20  open  regalloc: the TupleType argument by value changes the register allocation in the build.
-1024ae30  open  other: 737-byte expansion; temporaries and register allocation differ
-1024b1d0  open  regalloc: the two Tuple pointers are allocated differently across the MakePhysReg call.
-1024b2f0  open  regalloc: the large helper chain needs the original's callee-saved register assignment.
-1024b430  open  regalloc: `this` in ecx, `args` in edx; the build keeps different callee-saved registers across MakeInstr.
-1024b4e0  open  regalloc: `type` is passed in ecx, `p` in edx; the build spills the second Tuple* differently.
-1024b580  open  regalloc: the const Tuple* first argument forces a different stack slot in the build.
+10249400  open  88% regalloc: with `cse L26#1 off; frame align pad` only two register choices of the kind == 3 branch are left (args[0] in eax for ecx, and the size computed in edx, not in ecx and copied); the build shares the size of the two SymMakeEquiv calls, the original computes it twice
+10249690  open  94% regalloc: with frame align pad only the temporary for the data differs: the original stores it on the stack before it goes to esi
 1024b630  open  other: 955-byte expansion; requires the original's register allocation
 1024bd80  open  other: 992-byte expansion with stack arguments; frame layout differs
 1024c160  open  other: 591-byte expansion with stack arguments; frame layout differs
-1024c400  open  other: 545-byte expansion; conditionals and temporaries differ
-1024c950  open  regalloc: the build picks different registers for the fence opcode and Tuple pointer.
+1024c400  open  96% other: with `frame align pad; reg _low$1 ecx; reg _leaf$1 ecx` only the null test of the symbol set found by DestinationPas is missing
 1024ca20  open  other: 1092-byte expansion; requires the original's temporaries and scheduling
 1024ce70  open  other: 1912-byte loop unroller; requires the original's control-flow layout
-1024d5f0  open  other: the loop walks a TLS list of symbols; the build cannot reproduce the exact branch order and register assignment.
-1024d720  open  regalloc: the build picks different registers for the two Tuple operands across the CgiLoadPrecolored calls.
-1024d870  open  type: the first Tuple* is `const`, changing the mangled name; address-based name used.
-1024dad0  open  other: 384-byte expansion; frame layout and helper-call argument interleaving differ
-1024dc50  open  layout: the loop's branch order differs; block placement needs c2force to prove.
+1024dc50  open  94% schedule: with `frame align pad; order 0 14 < 19` only 2 bytes differ: the original loads dst back into eax, which c2 refuses here because the flags operand is still in it when registers are chosen
 1024e0a0  open  other: large intrinsic expansion; the build spills ecx/edx in the prologue and sets up the
-1024e1f0  open  regalloc: the build chooses a different register for the result across the ReadEflags chain.
-1024e360  open  regalloc: the build picks different registers for the GS-index and Tuple pointer.
-1024e660  open  other: 409-byte expansion; TLS base computation and temporaries differ
-1024e800  open  other: 770-byte expansion; requires the original's register allocation
-1024eca0  open  regalloc: the build picks different registers for the unsigned count and the Tuple pointer array.
-1024edf0  open  regalloc: `this` lives in ecx in the original, but the build keeps it in a callee-saved register; the two shifts use a different temporary.
-1024ef00  open  regalloc: the build saves self in esi, the original in edi and ecx; stack layout of CgiLoadPrecolored also differs.
-1024f030  open  regalloc: the build keeps `self` in a different register across the StoreRel helper calls.
-1024f2a0  open  other: 633-byte expansion; requires the original's register allocation
-1024f520  open  regalloc: the unsigned immediate and Tuple operands need the original's register assignment.
-1024f5e0  open  other: 502-byte expansion; va_arg lowering needs the original's register allocation
-1024f7e0  open  regalloc: the build uses different callee-saved registers across the VaEnd helper calls.
-1024f950  open  other: 430-byte expansion; the build's register assignment differs
-1024fd10  open  type: the first Tuple* is `const`, which changes the mangled name; address-based name used.
+1024f2a0  open  90% regalloc: the original keeps three copies of the size (ebx, edi, ecx) and spills the symbol in the kind == 3 branch; the build has one, in edi
+1024f7e0  open  82% regalloc: with frame align on, the original reads the type of the list pointer and args[0] once, before the test, for both branches; ours reads the type in each
 1024fdd0  open  74% type: the original reads both halves of the value again for each comparison, against a zero in eax
-1024fe30  open  regalloc: the build picks different registers for the WriteEflags operands.
-1024ffa0  open  type: the first Tuple* is `const`, changing the mangled name; address-based name used.
-10250090  open  regalloc: the build keeps the WriteMSR operands in different registers than the original.
+10250090  open  82% regalloc: with frame align on and arguments 5 to 7 of MakeMultiSrc dead (conv), the original keeps the address of InsertBefore in esi and args only on the stack
 102501e0  open  other: 1843-byte expansion; requires the original's temporaries and scheduling

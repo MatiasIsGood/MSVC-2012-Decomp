@@ -1,4 +1,4 @@
-// build: /GS /Oi
+// build: ltcg /Ob1 /Oy /GS /Oi
 // Read a managed image and construct the module's metadata and RVA maps.
 #include <string.h>
 
@@ -69,11 +69,14 @@ struct Header32 {
     Dword dataBase;
     ImageOptions<Dword> options;
 };
+struct OptionalHeader64 {
+    OptionalPrefix prefix;
+    ImageOptions<unsigned __int64> options;
+};
 struct _IMAGE_NT_HEADERS64 {
     Dword signature;
     FileHeader file;
-    OptionalPrefix prefix;
-    ImageOptions<unsigned __int64> options;
+    OptionalHeader64 optional;
 };
 
 struct CliHeader {
@@ -109,8 +112,12 @@ void MSILInitRvaMapElem(tagCILMETASCOPE *);
 void MSILAddRVA(Dword, int);
 void IMetaExeReadInit(tagCILMETASCOPE *, Word *, void *, Dword);
 char *getmem(unsigned, unsigned);
-extern Dword P2_Start_Key, Key;
-extern int MSILDebug, LongTypeIndex, FWvmSafe;
+class ValidateNoWorkerWrite;
+template <class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<Dword, ValidateNoWorkerWrite> P2_Start_Key;
+template <class T> class InterlockedCounter { public: T value; };
+extern InterlockedCounter<Dword> Key;
+extern AccessControlled<int, ValidateNoWorkerWrite> MSILDebug, LongTypeIndex, FWvmSafe;
 extern Dword g_103fa160;
 extern tagSYMBOL *g_103fa164;
 extern Word g_1003be00[], g_1003be84[];
@@ -132,17 +139,18 @@ int IMetaExtractLanguage(tagCILMETASCOPE *);
 void IMetaEnumerateDefdMethods(tagCILMETASCOPE *, Dword, int);
 void MSILCreateGlobalVars(tagMOD *);
 
-// @ 0x101fdc80 open 89% frame: alignment, assertion tails and section iterator spills differ
+// @ 0x101fdc80 open 89% layout: the assertion calls stand at the end and share one tail; the frame is 8-aligned, and the link drops MSILRvaToSection's third argument
 void __fastcall MSILInit(tagMOD *mod, Word *filename, tagSYMBOL **syms, Word count)
 {
     tagCILMETASCOPE *scope = &mod->scope;
-    if (!P2_Start_Key)
-        Key = P2_Start_Key = 100;
+    if (!P2_Start_Key.value)
+        Key.value = P2_Start_Key.value = 100;
     g_103fa164 = 0;
     g_103fa160 = 0;
-    LongTypeIndex = 1;
-    mod->debug = MSILDebug;
+    LongTypeIndex.value = 1;
+    mod->debug = MSILDebug.value;
 
+    _IMAGE_SECTION_HEADER *section, *fixupSection;
     Word path[260], *part;
     if (!GetFullPathNameW(filename, 260, path, &part))
         assert(g_1003be00, 0x1618);
@@ -157,21 +165,21 @@ void __fastcall MSILInit(tagMOD *mod, Word *filename, tagSYMBOL **syms, Word cou
         assert(g_1003be00, 0x1623);
     scope->image = image;
     _IMAGE_NT_HEADERS64 *nt = (_IMAGE_NT_HEADERS64 *)((char *)image + image->ntOffset);
-    scope->sections = (_IMAGE_SECTION_HEADER *)((char *)&nt->prefix + nt->file.optionalSize);
+    scope->sections = (_IMAGE_SECTION_HEADER *)((char *)&nt->optional + nt->file.optionalSize);
     _IMAGE_NT_HEADERS64 expanded;
-    if (nt->prefix.magic == 0x10b) {
+    if (nt->optional.prefix.magic == 0x10b) {
         Header32 *src = (Header32 *)nt;
         expanded.signature = src->signature;
         expanded.file = src->file;
-        expanded.prefix.magic = src->prefix.magic;
-        expanded.prefix.major = src->prefix.major;
-        expanded.prefix.minor = src->prefix.minor;
-        expanded.prefix.codeSize = src->prefix.codeSize;
-        expanded.prefix.dataSize = src->prefix.dataSize;
-        expanded.prefix.bssSize = src->prefix.bssSize;
-        expanded.prefix.entry = src->prefix.entry;
-        expanded.prefix.codeBase = src->prefix.codeBase;
-        ImageOptions<unsigned __int64> &out = expanded.options;
+        expanded.optional.prefix.magic = src->prefix.magic;
+        expanded.optional.prefix.major = src->prefix.major;
+        expanded.optional.prefix.minor = src->prefix.minor;
+        expanded.optional.prefix.codeSize = src->prefix.codeSize;
+        expanded.optional.prefix.dataSize = src->prefix.dataSize;
+        expanded.optional.prefix.bssSize = src->prefix.bssSize;
+        expanded.optional.prefix.entry = src->prefix.entry;
+        expanded.optional.prefix.codeBase = src->prefix.codeBase;
+        ImageOptions<unsigned __int64> &out = expanded.optional.options;
         ImageOptions<Dword> &in = src->options;
         out.imageBase = in.imageBase;
         out.sectionAlign = in.sectionAlign;
@@ -197,13 +205,13 @@ void __fastcall MSILInit(tagMOD *mod, Word *filename, tagSYMBOL **syms, Word cou
         nt = &expanded;
     }
     scope->header = nt;
-    if (nt->options.dirCount <= 14)
+    if (nt->optional.options.dirCount <= 14)
         assert(g_1003be00, 0x1642);
-    CliHeader *cli = (CliHeader *)MSILRvaToVa(scope, nt->options.dirs[14].rva);
+    CliHeader *cli = (CliHeader *)MSILRvaToVa(scope, nt->optional.options.dirs[14].rva);
     if (!(cli->flags & 2) && nt->file.machine == 0x14c)
         mod->flags &= ~8;
     else {
-        FWvmSafe = 0;
+        FWvmSafe.value = 0;
         mod->flags |= 8;
     }
     if (!(cli->flags & 1))
@@ -223,15 +231,15 @@ void __fastcall MSILInit(tagMOD *mod, Word *filename, tagSYMBOL **syms, Word cou
     g_103fa178 = 0;
     g_103fa174 = 0;
     MSILAddRVA(cli->metadata.rva, 0);
-    ImageOptions<unsigned __int64> &options = scope->header->options;
-    Directory *dir = options.dirs;
-    for (unsigned i = 0; i < options.dirCount; ++i, ++dir)
+    OptionalHeader64 *optional = &scope->header->optional;
+    Directory *dir = optional->options.dirs;
+    for (unsigned i = 0; i < optional->options.dirCount; ++i, ++dir)
         if (dir->size)
             MSILAddRVA(dir->rva, 0);
     IMetaExeReadInit(scope, path, metadata, cli->metadata.size);
 
-    Dword rva = options.dirs[5].rva;
-    Dword remaining = options.dirs[5].size;
+    Dword rva = optional->options.dirs[5].rva;
+    Dword remaining = optional->options.dirs[5].size;
     if (rva) {
         Word *p = (Word *)MSILRvaToVa(scope, rva);
         while (remaining) {
@@ -240,18 +248,20 @@ void __fastcall MSILInit(tagMOD *mod, Word *filename, tagSYMBOL **syms, Word cou
             Dword bytes = block->size - sizeof(RelocBlock);
             p = (Word *)(block + 1);
             remaining -= sizeof(RelocBlock);
-            _IMAGE_SECTION_HEADER *section;
             int index = MSILRvaToSection(scope->sections, scope->header, scope, page, &section);
             Relocation *head = g_103fa16c[index].head;
             while (bytes) {
                 unsigned item = *p++;
-                unsigned offset = item & 0xfff;
                 bytes -= sizeof(Word);
                 remaining -= sizeof(Word);
-                if ((item >> 12) == 3) {
+                unsigned type = item >> 12;
+                __assume(type <= 0xf);        // true of the upper bits of a word; it keeps the shift
+                unsigned offset = item & 0xfff;
+                if (type == 3) {
                     Relocation *node = (Relocation *)getmem(8, sizeof(Relocation));
+                    Dword place = offset - section->rva + page;
                     node->next = head;
-                    node->offset = page + offset - section->rva;
+                    node->offset = place;
                     head = node;
                 }
             }
@@ -264,17 +274,17 @@ void __fastcall MSILInit(tagMOD *mod, Word *filename, tagSYMBOL **syms, Word cou
     if (rva) {
         Fixup *p = (Fixup *)MSILRvaToVa(scope, rva);
         while (remaining) {
-            unsigned entries = p->count;
             Dword start = p->rva;
+            unsigned entries = p->count;
             ++p;
             remaining -= sizeof(Fixup);
-            _IMAGE_SECTION_HEADER *section;
-            int index = MSILRvaToSection(scope->sections, scope->header, scope, start, &section);
+            int index = MSILRvaToSection(scope->sections, scope->header, scope, start, &fixupSection);
             Relocation *head = g_103fa16c[index].head;
             for (unsigned i = 0; i < entries; ++i) {
                 Relocation *node = (Relocation *)getmem(8, sizeof(Relocation));
+                Dword place = 4 * i - fixupSection->rva + start;
                 node->next = head;
-                node->offset = start + 4 * i - section->rva;
+                node->offset = place;
                 node->fixup = 1;
                 head = node;
             }

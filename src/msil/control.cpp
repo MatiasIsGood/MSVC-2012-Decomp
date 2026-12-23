@@ -52,7 +52,7 @@ public:
 
 struct tagSYM {
     char field_0[0x18];
-    Tuple *def;                                         // the one instruction that sets this temporary
+    Tuple *def;                                     // the one instruction that sets this temporary
 };
 
 // Read again for every use, as the original does.

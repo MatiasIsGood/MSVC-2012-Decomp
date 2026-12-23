@@ -1,119 +1,161 @@
 // CORSIG (CLR signature) helpers in lowerw.obj.
-#include "fleet/lowerw_s007.h"
+#include "tuple.h"
 #include <string.h>
 #include "accessors.h"
 
-CHECKED_READ(field_34)
-CHECKED_READ(token_4d)
-
-CHECKED_READ(kind)
-
-unsigned char *__fastcall WvmCorsigGetNextElement(unsigned char *);
-extern "C" void *__fastcall WvmCorsigSkipCMod(unsigned char *);
-extern "C" void __fastcall WvmWriteCEEType(char *sig, void *data);
-extern "C" tagCORSIG *__fastcall ModGetCorSig(void *mod);
+CHECKED_READ(definition)
 
 // A signature blob: a 4-byte length followed by that many bytes.
-// The public name tagCORSIG is used for this type so mangled names match.
 struct tagCORSIG {
     int length;
     unsigned char data[1];
 };
-typedef tagCORSIG SigBlob;
 
-// The start of a CORSIG, enough for the field these functions set.
-struct CorsigHeader {
-    unsigned field_0;
-    unsigned char field_4;
+enum CorElementType {
+    ELEMENT_TYPE_PTR = 0xf,
+    ELEMENT_TYPE_BYREF = 0x10,
+    ELEMENT_TYPE_FNPTR = 0x1b,
+    ELEMENT_TYPE_CMOD_REQD = 0x1f,
+    ELEMENT_TYPE_CMOD_OPT = 0x20,
 };
 
-// A symbol as seen by these helpers. The name is the public type name.
+struct tagMOD;
+#pragma pack(push, 1)
+struct tagSYMBOL {
+    char pad_0[8];
+    tagMOD *module;                                     // +8
+    char pad_c[0x14];
+    unsigned flags;                                     // +0x20
+    char pad_24[0x10];
+    unsigned char storage;                              // +0x34
+    char pad_35[0x18];
+    unsigned token;                                     // +0x4d, unaligned in the original
+};
+#pragma pack(pop)
+
 struct tagSYM {
-    char field_0[4];
-    void *field_4;                                      // module
-    char field_8[2];
+    char pad_0[4];
+    tagSYMBOL *symbol;                                  // +4
+    char pad_8[2];
     unsigned char field_a;                              // flags
-    char field_b[0x11];
-    unsigned flags_20;
-    char pad[0x13];
-    unsigned char field_34;
-    char pad2[0x18];
-    unsigned token_4d;
+    char pad_b;
+    tagSYM *home;                                       // +0xc
+    char pad_10[8];
+    Tuple *definition;                                  // +0x18
 };
 
-unsigned char *__fastcall WvmCorsigGetNextElement(unsigned char *p);   // corsig_next.cpp
+char *getmem(unsigned pool, unsigned size);
+tagCORSIG *ModGetCorSig(tagSYMBOL *, int);
+tagCORSIG *IMetaGetTypeSigFromToken(tagMOD *, unsigned token, int, CorElementType);
+unsigned char *WvmCorsigSkipCMod(tagCORSIG *);
+unsigned char *WvmCorsigGetNextElement(unsigned char *);
+int WvmCorsigCompressedDataSize(unsigned char *);
+int WvmWriteCEEType(unsigned char *out, int, TupleType type);
+tagCORSIG *WvmGetAddrOfSig(tagCORSIG *sig, int);
 
-tagCORSIG *__fastcall WvmGetAddrOfSig(tagCORSIG *sig, int flag);        // addrofsig.cpp
-
-// @ 0x101f3070 open 83% frame: the original has an EBP frame with a flag byte in it; plain source keeps the flag in a register
+// @ 0x101f3070 exact
 tagCORSIG *__fastcall WvmGetCorsigFromSymbol(tagSYM *sym, unsigned char flag)
 {
-    tagMOD *mod = (tagMOD *)sym->field_4;
+    tagSYMBOL *symbol = sym->symbol;
     tagCORSIG *sig = 0;
-    if (mod && (sym->flags_20 & 0x2000000)) {
-        sig = ModGetCorSig(mod);
-        if (flag && !(sym->field_a & 0x40) && (sym->flags_20 & 0x1000000))
-            sig = WvmGetAddrOfSig(sig, 1);
-    } else if (Read_field_34(sym) == 1 && (sym->flags_20 & 0x200000)) {
-        int token_type = (!(sym->field_a & 0x40) && !(sym->flags_20 & 0x1000000)) ? 0xf : 0x10;
-        sig = IMetaGetTypeSigFromToken(mod, Read_token_4d(sym), 1, (CorElementType)token_type);
+    if (symbol) {
+        if (symbol->flags & 0x2000000) {
+            sig = ModGetCorSig(symbol, 0);
+            if (flag) {
+                int byRef = 0;
+                if ((sym->field_a & 0x40) || (symbol->flags & 0x1000000))
+                    byRef = 1;
+                sig = WvmGetAddrOfSig(sig, byRef);
+            }
+        } else if (symbol->storage == 1 && (symbol->flags & 0x200000)) {
+            CorElementType type;
+            if (!(sym->field_a & 0x40) && !(symbol->flags & 0x1000000))
+                type = ELEMENT_TYPE_PTR;
+            else
+                type = ELEMENT_TYPE_BYREF;
+            sig = IMetaGetTypeSigFromToken(symbol->module, symbol->token, flag, type);
+        }
     }
     return sig;
 }
 
-// @ 0x101f3130 open frame: the original aligns the stack and homes ECX; plain source has no frame
-tagCORSIG *__fastcall WvmGetRetTypeFromFnptrSig(SigBlob *sig)
+static __forceinline tagCORSIG *CopySig(unsigned char *data, int length)
 {
-    unsigned char *end = (unsigned char *)sig + sig->length + 4;
-    unsigned char *p = (unsigned char *)WvmCorsigSkipCMod(sig->data);
-    if (*p != 0x1b)
-        return 0;
-    unsigned char *begin = WvmCorsigGetNextElement(p) + 1;
-    unsigned char *after = begin + WvmCorsigCompressedDataSize(begin);
-    unsigned char *q = after;
-    if (after >= end)
-        return 0;
-    unsigned char c = *after;
-    int flag = 1;
-    if (c >= 0xf && c > 0x10 && c != 0x1b) {
-        int d = c - 0x1f;
-        if (d > 1)
-            flag = 0;
-        else {
-            q = WvmCorsigGetNextElement(after);
-            flag = 0;
-        }
-    }
-    int len = flag ? (int)(q - after) : (int)(end - q);
-    unsigned char *src = flag ? begin : after;
-    SigBlob *out = (SigBlob *)getmem(0, len + 5);
-    out->length = len;
-    memcpy(out->data, src, len);
-    return (tagCORSIG *)out;
+    tagCORSIG *copy = (tagCORSIG *)getmem(0, length + 5);
+    copy->length = length;
+    memcpy(copy->data, data, length);
+    return copy;
 }
 
-// @ 0x101f2fe0 open 80% frame: the original has an EBP frame with four callee-saved registers; plain source uses fewer
-tagCORSIG *__fastcall WvmGetCorsigFromLeafTuple(Tuple *t)
+// The return type of a function pointer's signature; for a pointer to a function pointer, that one's.
+// @ 0x101f3130 forced 0,1,2,9,10,3,4,5,6,7,8,12,11,13,14; frame align on; counts entry=0 bi@5.0=0:0:0 fill; speed off
+tagCORSIG *WvmGetRetTypeFromFnptrSig(tagCORSIG *sig)
 {
-    unsigned mask = 1u << Read_kind(t);
-    Tuple *src = t->src;
-    void *src_sym = *(void **)((char *)src + 0x18);
-    if ((mask & 6) && src_sym) {
-        Tuple *v = *(Tuple **)((char *)src_sym + 0x30);
-        mask = 1u << Read_kind(v);
-        if (!(mask & 0x180)) {
-            int is_three = (Read_kind(v) == 3);
-            tagSYM *sym = *(tagSYM **)((char *)v->src + 0x24);
-            tagCORSIG *sig = WvmGetCorsigFromSymbol(sym, (unsigned char)is_three);
-            if (!sig) {
-                sig = (tagCORSIG *)getmem(8, 5);
-                ((CorsigHeader *)sig)->field_0 = 1;
-                WvmWriteCEEType((char *)sig + 4, &v->type);
-                if (is_three)
-                    sig = WvmGetAddrOfSig(sig, 0);
+    unsigned char *p, *end;
+    while (end = (unsigned char *)sig + sig->length + 4, p = WvmCorsigSkipCMod(sig), *p == ELEMENT_TYPE_FNPTR) {
+        p = WvmCorsigGetNextElement(p) + 1;
+        p += WvmCorsigCompressedDataSize(p);
+        unsigned char *start = p;
+        int nested = 0;
+        while (p < end) {
+            int done = 1;
+            switch (*p) {
+            case ELEMENT_TYPE_FNPTR:
+                nested = 1;
+                break;
+            case ELEMENT_TYPE_PTR:
+            case ELEMENT_TYPE_BYREF:
+            case ELEMENT_TYPE_CMOD_REQD:
+            case ELEMENT_TYPE_CMOD_OPT:
+                done = 0;
+                break;
             }
-            return sig;
+            if (nested)
+                break;
+            p = WvmCorsigGetNextElement(p);
+            if (done)
+                break;
         }
+        if (!nested)
+            return CopySig(start, p - start);
+        sig = CopySig(p, end - p);
     }
     return 0;
+}
+
+static __forceinline int LeafKindMask(Tuple *t)
+{
+    int mask = (1 << t->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+static __forceinline int ConstKindMask(Tuple *t)
+{
+    int mask = (1 << t->kind) & 0x180;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x101f2fe0 open 95% regalloc: the original clears all of ebx for isAddress and uses it as the zero of the compare, and sets it through al; with the padding and WvmWriteCEEType dead=1 the rest is equal
+tagCORSIG *WvmGetCorsigFromLeafTuple(Tuple *t)
+{
+    tagCORSIG *sig = 0;
+    bool isAddress = false;
+    if (LeafKindMask(t) && Read_definition(t->sym))
+        t = Read_definition(t->sym)->src;
+    if (!ConstKindMask(t)) {
+        isAddress = t->kind == 3;
+        sig = WvmGetCorsigFromSymbol(t->sym->home, isAddress);
+    }
+    if (!sig) {
+        sig = (tagCORSIG *)getmem(8, 5);
+        sig->length = 1;
+        WvmWriteCEEType(sig->data, 1, t->type);
+        if (isAddress)
+            sig = WvmGetAddrOfSig(sig, 0);
+    }
+    return sig;
 }

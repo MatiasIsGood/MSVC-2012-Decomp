@@ -1,0 +1,99 @@
+// Expansions that turn into one instruction once their operands are registers or memory.
+#include "expand.h"
+
+// @ 0x1024a8a0 forced frame align pad
+Tuple *CgiGenIndirectionResult(Tuple *address, TupleType type, Tuple *where, int isVolatile)
+{
+    Tuple *result;
+    if (address->kind == KIND_SYM_ADDRESS) {
+        tagSYM *sym = SymMakeEquiv(address->sym, type, type.Size(), 0);
+        result = Tuple::MakeSym(SymExtractOpcode[sym->kind], type, sym);
+    } else {
+        if (address->kind != KIND_REG) {
+            Tuple *base = LoMakeTmpVarReg(g_103fa5e8);
+            Tuple::MakeUnary(0x13b, g_103fa5e8, base, address, Tuple::InsertBefore, where);
+            address = base;
+        }
+        result = Tuple::MakeIndir(0x4fe, type, 0, 0, Tuple::UseLeaf(address), 0, 1, 0xff);
+    }
+    if (isVolatile)
+        result->memFlags |= 0x100;
+    return result;
+}
+
+// @ 0x1024f520 forced frame align pad
+Tuple *CgiUnaryInstr(Tuple *instr, Tuple **args, unsigned long opcode)
+{
+    Tuple *dst = instr->dst;
+    TupleType type = instr->type;
+    Tuple *source = RegisterOrMemory(args[0], instr);
+    Tuple *t = Tuple::MakeUnary(opcode, type, dst, source, Tuple::InsertBefore, instr);
+    if (Opcode_dope[opcode] & 2)
+        Tuple::AppendDst(t, Tuple::MakePhysReg(0x161, g_103fa608));
+    return t;
+}
+
+// @ 0x10249320 forced frame align pad; reg _first$1 ebx
+Tuple *CgiBinaryInstr(Tuple *instr, Tuple **args, unsigned long opcode)
+{
+    Tuple *first = args[0];
+    Tuple *second = args[1];
+    Tuple *dst = instr->dst;
+    TupleType type = instr->type;
+    if (!HasSymbol(dst))
+        assert(CGINTRIN_FILE, 0x2f2a);
+    second = RegisterOrMemory(second, instr);
+    Tuple *t = Tuple::MakeBinary(opcode, type, dst, first, second, Tuple::InsertBefore, instr);
+    if (Opcode_dope[opcode] & 2)
+        Tuple::AppendDst(t, Tuple::MakePhysReg(0x161, g_103fa608));
+    return t;
+}
+
+// @ 0x1024dc50 open 94% schedule: with `frame align pad; order 0 14 < 19` only 2 bytes differ: the original loads dst back into eax, which c2 refuses here because the flags operand is still in it when registers are chosen
+Tuple *CgiPopCount(Tuple *instr, Tuple **args)
+{
+    Tuple *dst = instr->dst;
+    Tuple *source = args[0];
+    Tuple *flags = Tuple::MakePhysReg(0x161, g_103fa608);
+    Tuple *operand = source;
+    if (!HasSymbol(dst))
+        assert(CGINTRIN_FILE, 0x145d);
+    if (!HasSymbol(source) && source->kind != KIND_INDIR) {
+        operand = LoMakeTmpVarReg(source->type);
+        Tuple::MakeUnary(LoMOVorLEA(source), source->type, operand, source, Tuple::InsertBefore, instr);
+    }
+    Tuple *t = Tuple::MakeUnary(0x2cd, instr->type, dst, operand, Tuple::InsertBefore, instr);
+    Tuple::AppendDst(t, flags);
+    return t;
+}
+
+// @ 0x10249690 open 94% regalloc: with frame align pad only the temporary for the data differs: the original stores it on the stack before it goes to esi
+Tuple *CgiCRC32(Tuple *instr, Tuple **args)
+{
+    Tuple *data = args[1];
+    Tuple *crc = args[0];
+    Tuple *dst = instr->dst;
+    Tuple *first = crc;
+    if (!HasSymbol(crc) && crc->kind != KIND_INDIR) {
+        first = LoMakeTmpVarReg(crc->type);
+        Tuple::MakeUnary(LoMOVorLEA(crc), crc->type, first, crc, Tuple::InsertBefore, instr);
+    }
+    Tuple *second;
+    if (!HasSymbol(data) && data->kind != KIND_INDIR) {
+        Tuple *result = LoMakeTmpVarReg(data->type);
+        Tuple::MakeUnary(LoMOVorLEA(data), data->type, result, data, Tuple::InsertBefore, instr);
+        second = result;
+    } else
+        second = data;
+    return Tuple::MakeBinary(0x2ce, data->type, dst, first, second, Tuple::InsertBefore, instr);
+}
+
+// @ 0x1024aab0 forced frame align pad
+Tuple *CgiINVPCID(Tuple *instr, Tuple **args)
+{
+    Tuple *kind = args[0];
+    Tuple *descriptor = RegisterOrMemory(args[1], instr);
+    Tuple *t = Tuple::MakeUnaryNoDst(0x4e8, instr->type, kind, Tuple::InsertBefore, instr);
+    Tuple::AppendSrc(t, Tuple::MakeIndir(0x4fe, g_103fa5c4, 0, 0, descriptor, 0, 1, 0xff));
+    return t;
+}

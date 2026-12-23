@@ -68,10 +68,16 @@ struct tagLUR {
     Tuple *field_44;                               // 0x44
 };
 
+// One product of a disambiguated address: multiplier (a symbol, a constant or both) * sym.
 struct tagTERM {
-    __int64 low;                                   // 0
-    __int64 high;                                  // 8
+    tagSYM *multiplierSym;                         // 0
+    int field_4;
+    __int64 multiplier;                            // 8
     tagSYM *sym;                                   // 0x10
+    int field_14;
+    __int64 offset;                                // 0x18
+    Tuple *base;                                   // 0x20
+    int field_24;
 };
 
 // Generic singly-linked chain node used for nested-pointer walks.
