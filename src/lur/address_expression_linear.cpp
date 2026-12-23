@@ -16,12 +16,12 @@ public:
 };
 
 int LurOpcodeForLinearAddress(Tuple *t);
-unsigned char LurAddressExpressionOfOperandIsLinear(tagLOOP *loop, Tuple *t, __int64 *step);
+int LurAddressExpressionOfOperandIsLinear(tagLOOP *loop, Tuple *t, __int64 *step);
 int LurIsLinearIv(tagLOOP *loop, tagSYM *sym, __int64 *step);
 
 extern __declspec(thread) int tls_efc8;                 // an induction variable was seen
 
-// @ 0x10089580 open 97%
+// @ 0x10089580 forced 0,5,7,8,9,10,20,22,24,25,26,21,4,1,2,3,11,15,18,19,14,23,6/12,13,16,17; reg _t$1 edi; reg _op$1 esi; reg _b$1 ecx
 int LurAddressExpressionIsLinear(tagLOOP *loop, Tuple *t, __int64 *step)
 {
     unsigned op = t->opcode;
@@ -40,21 +40,23 @@ int LurAddressExpressionIsLinear(tagLOOP *loop, Tuple *t, __int64 *step)
         return 0;
     Tuple *a = t->src;
     __int64 stepA, stepB;
-    if (!LurAddressExpressionOfOperandIsLinear(loop, a, &stepA))
+    if (!(unsigned char)LurAddressExpressionOfOperandIsLinear(loop, a, &stepA))
         return 0;
     switch (op) {
     case 0x514:
         *step = stepA;
         return 1;
-    case 0x52c:
-        if (!LurAddressExpressionOfOperandIsLinear(loop, t->src->next, &stepB))
+    case 0x52c: {
+        Tuple *other = t->src->next;
+        if (!(unsigned char)LurAddressExpressionOfOperandIsLinear(loop, other, &stepB))
             return 0;
         *step = stepA + stepB;
         return 1;
+    }
     case 0x52e: {
         Tuple *b = t->src->next;
         if (a->kind == 7) {
-            if (!LurAddressExpressionOfOperandIsLinear(loop, b, &stepA))
+            if (!(unsigned char)LurAddressExpressionOfOperandIsLinear(loop, b, &stepA))
                 return 0;
             *step = a->ival * stepA;
             return 1;

@@ -45,7 +45,28 @@ struct tagLOOP {
 
 extern __declspec(thread) unsigned char tls_f5ad;       // a test for "not equal" will do
 
-// @ 0x100883a0 open 85%
+// Whether a branch with this opcode makes its comparison itself.
+// The bounds are tested in separate statements: one condition would become a single unsigned range test.
+static __forceinline int ComparesAndBranches(unsigned op)
+{
+    if (op == 0x54d)
+        return 1;
+    if (op <= 0x5bb)
+        return 0;
+    if (op >= 0x71d)
+        return 0;
+    return op != 0x627 && op != 0x63f && op != 0x6ae && op != 0x6af;
+}
+
+// An int from a function of its own: a plain `|= condition == 2` leaves out the original's `xor eax, eax`.
+static __forceinline int IsNotEqual(unsigned char c)
+{
+    if (c == 2)
+        return 1;
+    return 0;
+}
+
+// @ 0x100883a0 forced 0,1,2,10,11,12,13,14,15,16,17,19,22,23,24,37,40,20,18,39,25,26,27,30,32,33,28,29,31,36,34,35,3,4,38/5,6,7,8,9,21; reg _count$1 edi; reg _target$1 ebx; reg _condition$1 dl; reg _canonical$1 dh; reg _exit$1 edx; reg _loop$1#1 edi; reg _loop$1#2 eax; reg _loop$1#3 edi
 int LurCanonicalBottomTestedWithAnalysis(tagLOOP *loop, Tuple *branch, unsigned char counted,
                                          LUR_ANALYSIS_RESULT *result)
 {
@@ -54,18 +75,14 @@ int LurCanonicalBottomTestedWithAnalysis(tagLOOP *loop, Tuple *branch, unsigned 
         *result = LUR_NO_COMPARE;
         return 0;
     }
-    if (!branch->condSetter) {
-        unsigned op = branch->opcode;
-        if (op != 0x54d &&
-            (op <= 0x5bb || op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af)) {
-            *result = LUR_NO_COMPARE;
-            return 0;
-        }
+    if (!branch->condSetter && !ComparesAndBranches(branch->opcode)) {
+        *result = LUR_NO_COMPARE;
+        return 0;
     }
     unsigned char condition = branch->condition & 0x1f;
-    bool canonical = condition == 6 || condition == 5 || condition == 4 || condition == 3;
+    unsigned char canonical = condition == 6 || condition == 5 || condition == 4 || condition == 3;
     if (tls_f5ad)
-        canonical |= condition == 2;
+        canonical |= IsNotEqual(condition);
     if (!canonical) {
         *result = LUR_CONDITION;
         return 0;
@@ -75,7 +92,7 @@ int LurCanonicalBottomTestedWithAnalysis(tagLOOP *loop, Tuple *branch, unsigned 
         return 0;
     }
     int count = 0;
-    for (LurExit *e = loop->exits; e; e = e->next)
+    for (LurExit *exit = loop->exits; exit; exit = exit->next)
         count++;
     if (count != 1) {
         // Every exit has to leave the loop for the same block.
@@ -84,11 +101,12 @@ int LurCanonicalBottomTestedWithAnalysis(tagLOOP *loop, Tuple *branch, unsigned 
             for (Edge *s = e->block->successors; s; s = s->next) {
                 if (s->target->loop == loop)
                     continue;
-                if (target && target != s->target) {
+                if (!target) {
+                    target = s->target;
+                } else if (target != s->target) {
                     *result = LUR_EXITS;
                     return 0;
                 }
-                target = s->target;
             }
         }
     }

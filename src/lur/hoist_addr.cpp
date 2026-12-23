@@ -67,7 +67,7 @@ static __forceinline Tuple *DefinitionOf(Tuple *t)
     return t->udLink;
 }
 
-// @ 0x1004a010 open 93%
+// @ 0x1004a010 forced 0,1,2,5,3,7,8,9,10,14,15,18,19,20,21,22,23,24,25,27,28,29,30,6,40,4,11,12,13,37,39,31,35,36,16,17,32,33,38~/26,34; frame align pad
 void LurHoistAddr(tagLOOP *loop, Tuple *t, int isIndex)
 {
     if (!IsInLoop(loop, t))
