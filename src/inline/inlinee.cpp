@@ -274,12 +274,9 @@ void MergeSymTab(tagSYMTAB *to, tagSYMTAB *from);
 Tuple *CreateOpInlineArg(Tuple *call, tagTUPLELIST **marks);
 void InlFixLDOBJ(Tuple *call, tagTUPLELIST **marks);
 tagARGMAP *BuildArgMap(tagFUNC *inlinee, Tuple *entry, Tuple *call);
-int ExamineInlinee(Tuple *entry, tagARGMAP *map, Tuple **returnTuple);
 int IsDPDebugInfoGenerationEnabled();
 void RewriteFormals(Tuple *first);
 void WvmFixLocalCorSigs(tagFUNC *caller, tagFUNC *inlinee);
-Tuple *ActualsToFormals(Tuple *call, tagARGMAP *map, Tuple *where, Tuple *end, tagSYM **result, int,
-                        tagTUPLELIST **marks);
 int CanMoveReturnExpr(Tuple *returnTuple, Tuple *where, Tuple *call);
 tagSYM *UseCallDst(Tuple *call, Tuple **where, Tuple *entry, tagTUPLELIST **marks);
 TupleType p2type(unsigned type, unsigned long size, unsigned short, unsigned short);
@@ -299,6 +296,31 @@ void MoveBlkends(Tuple *entry, Tuple *where, tagFUNC *);
 Tuple *RdrAddCvts(Tuple **value, TupleType type, Tuple **where);
 void SymSetSyDef(tagSYM *sym, Tuple *definition);
 void DebugProcessInlineFunctionExit(Tuple *t);
+
+// A stand-in for the body in this object (0x100bb180); it shows the link that the callee only writes through
+// returnTuple and does not keep the address of the caller's local.
+__declspec(noinline) int ExamineInlinee(Tuple *entry, tagARGMAP *map, Tuple **returnTuple)
+{
+    *returnTuple = entry->prev;
+    for (; map; map = map->next)
+        if (map->substitute)
+            MoveExpr(map->substitute, 0);
+    return (*returnTuple)->src != 0;
+}
+
+// A stand-in for the body in src/inline/actuals.cpp; it writes through result as that one does and does not keep the
+// address of the caller's local.
+__declspec(noinline) Tuple *ActualsToFormals(Tuple *call, tagARGMAP *map, Tuple *where, Tuple *end, tagSYM **result, int,
+                                             tagTUPLELIST **marks)
+{
+    *result = 0;
+    for (; map; map = map->next) {
+        WrnUpdateMarklist(marks, call, end);
+        Tuple::InsertAfter(where, map->assignment);
+        where = map->assignment;
+    }
+    return where;
+}
 
 // The original's callers count on edx being left alone (src/mdmisc/matches.cpp has the matching text).
 __declspec(noinline) int MdmPutShorteningConverts()
@@ -353,17 +375,16 @@ static __forceinline int NeedsConversion(Tuple *const &value, Tuple *dst, const 
     }
     return 0;
 }
-static __forceinline int IsVector(unsigned base, const TupleType &type)
+// A vector whose type asks for an alignment (the low byte of its type).
+static __forceinline int NeedsAlignment(unsigned base, const TupleType &type)
 {
-    if (base == 0xd)
-        return type.Size() == 0x10;
-    if (base > 0x10) {
-        if (base <= 0x13)
-            return type.Size() == 0x10;
-        if (base <= 0x16)
-            return type.Size() == 0x20;
+    if (base != 0xd) {
+        if (base <= 0x10)
+            return 0;
+        if (base > 0x13)
+            return base <= 0x16 && type.Size() == 0x20 && (unsigned char)type.bits;
     }
-    return 0;
+    return type.Size() == 0x10 && (unsigned char)type.bits;
 }
 static __forceinline void UpdateMarklist(tagTUPLELIST **head, Tuple *old, Tuple *replacement)
 {
@@ -373,14 +394,12 @@ static __forceinline void UpdateMarklist(tagTUPLELIST **head, Tuple *old, Tuple 
                 use->tuple = replacement;
 }
 
-// @ 0x100ba7b0 open 91% layout: whole body present; the profile moved the rare blocks away and steers the registers (with the frame aligned and a guessed profile forced, 147 of the 168 blocks have the original's instructions)
+// @ 0x100ba7b0 forced frame align on; speed off; conv ?MoveBlkends@@YIXPAVTuple@@0PAUtagFUNC@@@Z dead=2; conv ?CleanupInlinee@@YIPAUtagPROBEINFO@@PAUtagFUNC@@0PAUtagSYM@@PAVTuple@@1PAPAUtagTUPLELIST@@@Z dead=4; conv ?p2type@@YI?AVTupleType@@IKGG@Z dead=3,4; conv ?newname_mustalign@@YIPAUtagSYMBOL@@IJGW4tagMEMPOOL@@HKE@Z dead=2,3,5; conv ?MakeIntrinsic@Tuple@@SIPAV1@KVTupleType@@PAV1@1111GP6IX11@Z1@Z dead=0; counts entry=1000 fill @107=1 @108=9 L3#1=0/1 L5#1=9/91 L7#1=1/0 L13#1=1/0 L18#1=1/0 L23#1=9/1 L24#1=2/8 L29#1=1/0 L43#1=6/4 L44#1=1/9 L44#3=14/4 L46#1=1/9 L46#2=1/9 L46#3=1/9 L48#1=55/45 L57#1=1/9 L62#1=88/12 L67#1=1/0 L75#1=1/0 L80#1=1/0 L95#1=6/4 L97#1=75/25 L99#1=1/9 L99#2=1/9 L105#1=1/0 L109#1=1/0 L115#1=3/1 L115#2=1/0 L128#1=1/0 L138#1=9/1 L140#1=8/2 L147#1=1/0 L157#1=75/25 L166#1=1/4 L172#1=1/3 L174#1=1/0 L184#1=1/0 L186#1=1/0 L188#1=86/14; prio k0xfff last; reg _target$1 esi; reg _size$1 edi; reg _result$1#1 eax; reg k0x10#2 edx; corder _last$1 < _map$1 < _function$1 < _caller$1; lines docs/forced/100ba7b0.txt
 int InlineInlinee(tagFUNC *inlinee, tagFUNC *caller, Tuple *entry, Tuple *where, Tuple *call, int, int flags,
                   tagTUPLELIST **marks)
 {
     Tuple *target = call->src;
-    tagSYMBOL *function = target->function;
-    if (target->kind != 4)
-        function = target->sym->base->symbol;
+    tagSYMBOL *function = target->kind == 4 ? target->function : target->sym->base->symbol;
     tls_0.line = LineOf(call);
     if (LineOf(call))
         tls_0.sourceLine = caller->firstLine + LineOf(call);
@@ -406,8 +425,11 @@ int InlineInlinee(tagFUNC *inlinee, tagFUNC *caller, Tuple *entry, Tuple *where,
             break;
         }
     }
-    if (tls_0.field_123f4 && tls_0.field_dd24->module != inlinee->symbol->module)
-        WvmFixLocalCorSigs(tls_0.func, inlinee);
+    if (tls_0.field_123f4) {
+        Module *module = tls_0.field_dd24->module;
+        if (module != inlinee->symbol->module)
+            WvmFixLocalCorSigs(tls_0.func, inlinee);
+    }
 
     tagSYM *unused = 0;
     where = ActualsToFormals(call, map, where, inlinee->flowGraph->lastBlock->lastTuple, &unused, 0, marks);
@@ -418,8 +440,8 @@ int InlineInlinee(tagFUNC *inlinee, tagFUNC *caller, Tuple *entry, Tuple *where,
     Tuple *value = 0;
     tagSYM *result = 0;
     if (call->dst) {
-        if (KindMask(call->dst, 6) && call->dst->sym->kind == 3 && Read_sym(call->dst)->field_b_2)
-            call->dst->sym->field_b_2 = 0;
+        if (KindMask(call->dst, 6) && Read_sym(call->dst)->kind == 3 && Read_sym(call->dst)->field_b_2)
+            Read_sym(call->dst)->field_b_2 = 0;
         if (canMove == 1 && !(inlinee->flags & 0x40) && CanMoveReturnExpr(returnTuple, last, call)) {
             Tuple *expr = returnTuple->src;
             if (HasDefinition(expr)) {
@@ -432,11 +454,11 @@ int InlineInlinee(tagFUNC *inlinee, tagFUNC *caller, Tuple *entry, Tuple *where,
         } else {
             result = UseCallDst(call, &where, entry, marks);
             if (!result) {
-                unsigned base;
                 TupleType type;
                 unsigned long size = function->size;
                 int flags = function->flags;
-                if (MscHasStructParam(flags, p2type(function->baseType, size, 0, 0), size)) {
+                unsigned base = function->baseType;
+                if (MscHasStructParam(flags, p2type(base, size, 0, 0), size)) {
                     base = 3;
                     type = call->dst->type;
                 } else {
@@ -449,7 +471,7 @@ int InlineInlinee(tagFUNC *inlinee, tagFUNC *caller, Tuple *entry, Tuple *where,
                     }
                 }
                 tagSYMBOL *symbol;
-                if (IsVector(base, type) && (unsigned char)type.bits)
+                if (NeedsAlignment(base, type))
                     symbol = newname_mustalign(base, type.Size(), 1, MEMPOOL_0, 4, 0,
                                                (unsigned char)(Log2((unsigned char)type.bits) + 1));
                 else
@@ -479,12 +501,14 @@ int InlineInlinee(tagFUNC *inlinee, tagFUNC *caller, Tuple *entry, Tuple *where,
         } else {
             call->dst = 0;
             dst->operandFlags &= ~0x40;
-            TupleType type = dst->type;
-            if (NeedsConversion(value, dst, type)) {
-                RdrAddCvts(&value, type, &call->prev);
-            } else if (type.bits != value->type.bits) {
-                dst->type = value->type;
-                dst->sym = SymMakeEquiv(dst->sym, dst->type, 0, 0);
+            if (NeedsConversion(value, dst, dst->type)) {
+                RdrAddCvts(&value, dst->type, &call->prev);
+            } else {
+                TupleType type = value->type;
+                if (dst->type.bits != type.bits) {
+                    dst->type = type;
+                    dst->sym = SymMakeEquiv(dst->sym, type, 0, 0);
+                }
             }
             Tuple *assignment;
             if (HasDefinition(value) && HasDefinition(dst)) {
