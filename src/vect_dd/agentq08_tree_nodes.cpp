@@ -6,7 +6,7 @@
 class Tuple;
 struct tagDDSortedReferences;
 
-// @ 0x10168cc0 open 88% inline: the original keeps UTCPoolAllocator<...>::allocate out of line (a profile decision);
+// @ 0x10168cc0 forced inline ?allocate@?$_Wrap_alloc@V?$UTCPoolAllocator@$0CB@U?$_Tree_node@U?$pair@$$CBHU?$pair@PAVTuple@@PAV1@@std@@@std@@PAX@std@@@@@std@@QAEPAU?$_Tree_node@U?$pair@$$CBHU?$pair@PAVTuple@@PAV1@@std@@@std@@PAX@2@I@Z#1/?allocate@?$UTCPoolAllocator@$0CB@U?$_Tree_node@U?$pair@$$CBHU?$pair@PAVTuple@@PAV1@@std@@@std@@PAX@std@@@@QBEPAU?$_Tree_node@U?$pair@$$CBHU?$pair@PAVTuple@@PAV1@@std@@@std@@PAX@std@@I@Z no; conv ?allocate@?$UTCPoolAllocator@$0CB@U?$_Tree_node@U?$pair@$$CBHU?$pair@PAVTuple@@PAV1@@std@@@std@@PAX@std@@@@QBEPAU?$_Tree_node@U?$pair@$$CBHU?$pair@PAVTuple@@PAV1@@std@@@std@@PAX@std@@I@Z dead=0,1; frame align pad
 // forcing inline:...=no makes the call but gives 57 bytes with a different frame
 typedef std::pair<Tuple *, Tuple *> TuplePair;
 typedef std::pair<tagDDSortedReferences *, std::pair<int, int> > SortedPair;

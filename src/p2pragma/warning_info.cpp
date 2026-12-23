@@ -21,7 +21,7 @@ int __cdecl is_known_warning(int code)
     return 0;
 }
 
-// @ 0x1012fda0 layout
+// @ 0x1012fda0 forced 0,1,2,3,4,5,6,9,7/8
 int ReadWarningInfo(tagILMAP *map, warning_struct *out, int)
 {
     int count = 1;

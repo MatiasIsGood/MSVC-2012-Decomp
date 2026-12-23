@@ -1,9 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100f3400  open  frame: the original reuses one aligned double slot for both operands and reads the pointers from the stack
-100f3860  open  other: LTCG passes both inputs in registers rather than on the stack and omits the eight-byte frame alignment
-100f38b0  open  other: as for addition, LTCG changes the input convention and omits stack realignment
-100f52e0  open  other: LTCG places value before round on the stack and keeps precision in edx across _FMcheck
-100f5330  open  frame: layout 0,1,2,3,6,7/4,5 leaves only the float spill at ebp-4 instead of the reused argument at ebp+8
-100f6eb0  open  other: as for addition, the input pointers arrive in ecx and edx and the frame is not realigned
-1014e140  open  regalloc: the relation occupies ecx instead of eax, spilling the mask to esi; both double slots are four bytes higher
-101afc50  open  frame: the float occupies a four-byte frame instead of the original twelve bytes, and edi is saved only on the narrowing path
+100f52e0  open  100% frame: with speed off only push ecx / pop ecx is too much: c2 orders the stack parameters as the original does only when it also pads this function (`c2's own: pad, all callers aligned`), and the original has no padding
+101afc50  open  88% frame: the float occupies a four-byte frame instead of the original twelve bytes, and edi is saved only on the narrowing path

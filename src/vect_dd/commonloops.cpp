@@ -25,8 +25,16 @@ static unsigned char &marked(Tuple *loop)
     return *(unsigned char *)&loop->field_24;
 }
 
+// The assumption keeps the load apart from the test (docs/codegen.md).
+static __forceinline unsigned char isMarked(Tuple *loop)
+{
+    unsigned char mark = marked(loop);
+    __assume(loop != 0);
+    return mark;
+}
+
 // References in different inner loops must share an enclosing loop.
-// @ 0x100ed270 open 95% other: direct byte compares replace the two mark loads and tests, and the shared return moves
+// @ 0x100ed270 forced 0,1,2,3,4,5,22,24,25,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21~,6,23
 bool DataDependence::DD_DetermineCommonLoops(tagDDReference *a, tagDDReference *b,
                                               Tuple **const loops, int *common)
 {
@@ -51,9 +59,9 @@ bool DataDependence::DD_DetermineCommonLoops(tagDDReference *a, tagDDReference *
         for (; left; left = info(left)->outer)
             marked(left) = 1;
         for (; right; right = info(right)->outer)
-            if (marked(right))
+            if (isMarked(right))
                 break;
-        if (marked(right)) {
+        if (isMarked(right)) {
             for (; right; right = info(right)->outer) {
                 int level = info(right)->level;
                 if (level >= 8)

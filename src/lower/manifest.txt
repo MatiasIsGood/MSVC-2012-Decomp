@@ -5,6 +5,7 @@ lower/callsrc.cpp  ?LoAddCallSrcDst@@YIXPAVTuple@@@Z  100e8c80
 lower/mdcopy.cpp  ?LoMdAddCopy@@YIXPAVTuple@@00@Z  101429c0
 lower/negate.cpp  ?LoNegate@@YIPAVTuple@@PAV1@@Z  1014e9e0
 lower/args.cpp  ?LoFindArgReg@@YIHXZ  10199060
+lower/mulhi.cpp  ?LoMulHi@@YIPAVTuple@@PAV1@@Z  101a9c30
 lower/warnbv.cpp  ?LoClearWarnBVs@@YIXXZ  101ae360
 lower/warnbv_t141.cpp  ?LoInitWarnBVs@@YIXXZ  101b0210
 lower/aligned.cpp  ?LoMakeFormalRegisterParamsExplicit@@YIXPAUtagFUNC@@@Z  102515f0

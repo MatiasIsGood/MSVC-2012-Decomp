@@ -1,13 +1,13 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100470c0  open  layout: the original moves the transfer-target, new-label and jump blocks into the cold area; the build keeps them inline
 100471f0  open  82% regalloc: the profile count uses different stack slots and transfer-mask tests use different registers
-10049be0  open  79% regalloc: stack slots for the saved profile data and the TLS base differ
 1006ebd0  open  inline: the original inlines a variable-size memcpy as rep movsd and profile-places its cold blocks; this build emits a memcpy call and keeps source order
 1006f750  open  82% frame: only push ecx and pop ecx around BvAllocPbv are missing; the callee has no stack parameter, and neither frame align pad nor on gives them
 100839d0  open  87% layout: rare lookup and linear search blocks are separated
 10085e60  open  other: the build folds the two bit-vector creation paths into one and iterates the block chain with a bottom test; the original's [ebp-0xc]/[ebp-4] worklist and the FbvAnd cold path are present
 100b2b10  open  70% layout: the original places the flag-setting and NB-ref blocks after the loop; the build emits them in path order
 100b7280  open  85% layout: fresh allocation and profile restoration are cold in the original
+100b4840  open  87% frame: no EBP frame or push ecx/leave; the cold isBranch tests and the shared epilogue are placed differently.
 101070e0  open  92% layout: uncommon instruction checks are in a separate cold range
 101094f0  open  92% layout: vector allocation and fill loops have different placement
 101096a0  open  89% regalloc: pointer spills across the two-predecessor intersection
