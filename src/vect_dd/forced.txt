@@ -52,4 +52,5 @@ vect_dd/strides.cpp  ?DD_CollectConstant@DataDependence@@CIEPAUCoefficient@@PAVT
 vect_dd/mark.cpp  ?DD_MarkNewCoeff@DataDependence@@CIXPAVTuple@@0@Z  101ad880  0,6,7,1,2,3,4,5; speed off
 vect_dd/checked.cpp  ?Addition@?$AdditionHelper@H_JVDDSafeIntException@@$0L@@details@utilities@msl@@SI?AW4SafeIntError@34@ABHAB_JAAH@Z  101ae0d0  0,1,2,3,4,6/5
 vect_dd/checked.cpp  ?Addition@?$AdditionHelper@_J_JVDDSafeIntException@@$09@details@utilities@msl@@SI?AW4SafeIntError@34@AB_J0AA_J@Z  101ae130  0,1,2,3,4,5,6,7,8,18,19/9,17,10,11,12,13,14,15,16
+vect_dd/subq_101b01e0.cpp  ?_Min@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBU?$pair@K_J@std@@PAVTuple@@@std@@@std@@@std@@SIPAU?$_Tree_node@U?$pair@$$CBU?$pair@K_J@std@@PAVTuple@@@std@@PAX@2@PAU32@@Z  101b01e0  0,2,3,1
 vect_dd/symbolic_siv.cpp  ?DD_Test_Symbolic_SIV@DataDependence@@CI_NHQAPAVTuple@@PAUSubscript@@1HPAV2@H2H2H2HPAUDVLIST@@PAPAV2@@Z  101b2250  0,6,7/1,2,3,4,5; reg t145 edx; reg t146 ecx; speed off
