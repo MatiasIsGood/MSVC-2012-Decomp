@@ -43,46 +43,6 @@ void __fastcall HshCompareAssertion(Tuple *t)
     }
 }
 
-// @ 0x100db7e0 open other: register allocation and loop structure differ; the compiled body is 82 bytes against the original's 104
-Tuple * __fastcall HshUseSrcList()
-{
-    Tuple *head = UseLeaf(*(Tuple **)&tls_0[0xe2b4]);
-    Tuple *prev = head;
-    if (*(Tuple **)&tls_0[0xe2b8] == 0)
-        return head;
-    Tuple **p = (Tuple **)&tls_0[0xe2b8];
-    unsigned off = 0xe2b0;
-    do {
-        Tuple *leaf = UseLeaf(*(Tuple **)(&tls_0[off + 8]));
-        prev->next = leaf;
-        prev = leaf;
-        ++p;
-        off += 4;
-    } while (*p != 0);
-    return head;
-}
-
-// @ 0x100a4ae0 open other: register allocation around the HshGetLeafVal/HshFindEntry calls differs (the original keeps the source list in edx and the hash slot in ebx)
-unsigned __fastcall HshGetLeafVal(Tuple *t);
-tagSYM * __fastcall HshEnterLocal(unsigned op, const TupleType type)
-{
-    unsigned base = (type.bits & 0xfff) + op;
-    unsigned total = base;
-    unsigned n = 0;
-    Tuple **list = (Tuple **)&tls_0[0xe2b4];
-    while (*list) {
-        total += HshGetLeafVal(*list);
-        ++n;
-        if (*(Tuple **)(&tls_0[0xe2b4 + n * 4]) == 0)
-            break;
-    }
-    unsigned slot = total % 101;
-    tagHASHENTRY *entry = HshFindEntry(slot, type);
-    if (entry)
-        return entry->sym;
-    return HshInsertEntry(slot, type)->sym;
-}
-
 // @ 0x1019d210 open other: the source list is built through a varargs pointer, and the original's stack-passed HshEnterLocal argument does not match the compiler's choice here
 tagSYM * __cdecl sub_1019d210(const TupleType type, unsigned n, ...)
 {

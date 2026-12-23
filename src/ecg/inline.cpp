@@ -49,23 +49,24 @@ struct tagCALLGRAPHNODE {
 };
 #pragma pack(pop)
 
-// @ 0x101c1840 open regalloc: needs the same shared return register and TLS accessor as the original
+// @ 0x101c1840 open 72% regalloc: the original keeps the symbol in esi and counts its result up in eax (inc eax; cmp edx, eax)
 int __fastcall LTCGShouldSpeculativeInline(tagCALLGRAPHNODE *node)
 {
-    if (node->field_4->field_5c & 0x2000)
+    tagSYMBOL *sym = node->field_4;
+    if (sym->field_5c & 0x2000)
         return 1;
     if (node->field_b2 & 3)
         return 0;
     unsigned count = node->field_cf - node->field_d3;
     if (count < 1)
-        return 0;
+        return 1;
     if (count > LTCGSpeculativeInliningMaxCalleeInstructions)
         return 0;
     if (!(node->field_fc & 0x400))
         return 0;
-    if (node->field_4->field_20 & 0x80)
+    if (sym->field_20 & 0x80)
         return 0;
-    if (!InlMightInlineEntry(node->field_4, 0))
+    if (!InlMightInlineEntry(sym, 0))
         return 0;
     return tls_dd08 != 0;
 }

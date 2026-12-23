@@ -2,15 +2,18 @@
 // build: ltcg /Ob1
 #include "cse_cprop.h"
 
-extern __declspec(thread) tagGOPTLIST *tls_de44;    // the instructions still to be visited
-extern __declspec(thread) tagBV *tls_de08;          // the expressions available here
-
 // The optimiser's state, which starts 8 bytes into the thread's block.
 struct GoptState {
     char field_0[0xde00];
-    tagBV *available;
+    tagBV *available;                               // 0xde08 in the block: the expressions available here
+    char field_de04[0x38];
+    tagGOPTLIST *pending;                           // 0xde44: the instructions still to be visited
 };
-extern __declspec(thread) GoptState tls_8;
+struct GoptThread {
+    int field_0[2];
+    GoptState state;                                // 0x08
+};
+__declspec(thread) GoptThread tls_0;
 
 unsigned char FPMOperationIsAllowed(FPMOperation op);
 unsigned char GoptIsSymAvail(tagSYM *sym);
@@ -19,6 +22,25 @@ void GoptRemove(Tuple *t);
 tagGOPTLIST *GoptListRemove(tagGOPTLIST *list, void *item);
 int GoptDetermineCondition(tagBV *avail, tagSYM *cond);
 Tuple *GoptRemoveRedundantCmp(Tuple *t, Tuple *use, Tuple *useSrc, tagBLOCK *blk, tagFUNC *func, int cond);
+
+// Reads that are not shared with an equal read elsewhere, because of the __assume.
+static __forceinline tagGOPTLIST *PendingOf(GoptState *state)
+{
+    __assume(state != 0);
+    return state->pending;
+}
+
+static __forceinline Tuple *PrevOf(Tuple *t)
+{
+    __assume(t != 0);
+    return t->prev;
+}
+
+static __forceinline Tuple *NextOf(Tuple *t)
+{
+    __assume(t != 0);
+    return t->next;
+}
 
 // Returning the tested kind, not 1, gives the original's `mov al, [..] / cmp al, 6` (see IsSymRef).
 static __forceinline int IsIndirRef(Tuple *leaf)
@@ -29,16 +51,44 @@ static __forceinline int IsIndirRef(Tuple *leaf)
     return kind;
 }
 
+// SbvFindNode with the first bit computed ahead of the loop. The result of the search is a variable of its own: a plain
+// `return 0` at the end loses the original's `xor edx, edx`.
+static __forceinline tagSBVNODE *FindNode(tagBV *bv, unsigned long bit)
+{
+    unsigned long first = bit & ~63UL;
+    tagSBVNODE *found;
+    for (tagSBVNODE *n = bv->head; n; n = n->next) {
+        if (n->firstBit < first)
+            continue;
+        if (n->firstBit != first)
+            return 0;
+        found = n;
+        return found;
+    }
+    found = 0;
+    return found;
+}
+
+static __forceinline int TestBit(tagBV *bv, unsigned long bit)
+{
+    tagSBVNODE *n = FindNode(bv, bit);
+    if (!n)
+        return 0;
+    return (n->bits & BIT_masks[bit & 63]) != 0;
+}
+
 // GoptIsSymAvail's body, which the last test has in line.
 static __forceinline int IsAvail(tagSYM *sym)
 {
     unsigned long bit = sym->number;
     if (sym->definition)
         return 0;
-    return SbvTest(tls_de08, bit);
+    GoptState *state = &tls_0.state;
+    __assume(state != 0);
+    return TestBit(state->available, bit);
 }
 
-// @ 0x101565b0 open 91% frame: the original aligns its frame to 8 bytes (and esp, -8); then one dead load of tls_de44, registers and block order
+// @ 0x101565b0 forced 0,1,7,15,16,17,26,27,28,38,39,40,51,54,52,53,48,49,5,6,2,3,13,14,23,24,25,35,36,37,44,45,46,59,8,9,10,11,12,66,21,22,31,30,50,55,56,57,63,65,43,4,41,47,18,19,20,32,33,34,42,58,64,29/60,61,62; frame align on; speed off; counts entry=1000000 v@1=1:100000,2:100000 fill; reg _first$1 ecx; reg _sym$1#3 eax
 Tuple *GoptCommonSubExpression(Tuple *t, tagBLOCK *blk, tagFUNC *func)
 {
     if (t->type.BaseType() == 5 && !FPMOperationIsAllowed(FPMOperationCse))
@@ -80,7 +130,7 @@ Tuple *GoptCommonSubExpression(Tuple *t, tagBLOCK *blk, tagFUNC *func)
         }
         if (!t->conditionSym)
             return t;
-        GoptState *state = &tls_8;
+        GoptState *state = &tls_0.state;
         __assume(state != 0);
         switch (GoptDetermineCondition(state->available, t->conditionSym)) {
         case 1:
@@ -110,12 +160,15 @@ Tuple *GoptCommonSubExpression(Tuple *t, tagBLOCK *blk, tagFUNC *func)
         return t;
     if (t->cseState == 3) {
         t->flags |= 0x10;
+        // The original loads the list here and does not use it.
+        volatile GoptState *state = &tls_0.state;
+        state->pending;
         return t;
     }
-    if (tls_de44)
-        tls_de44 = GoptListRemove(tls_de44, t);
-    t->prev->next = t->next;
-    t->next->prev = t->prev;
+    if (PendingOf(&tls_0.state))
+        tls_0.state.pending = GoptListRemove(PendingOf(&tls_0.state), t);
+    PrevOf(t)->next = NextOf(t);
+    NextOf(t)->prev = PrevOf(t);
     Tuple::Free(t);
     return 0;
 }

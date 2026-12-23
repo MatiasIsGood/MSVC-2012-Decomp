@@ -14,14 +14,13 @@
 1010c770  open  89% frame: 0x44 bytes against 0x4c, inLoop and isSingleDef kept in memory; the operand switches start with a test for < 2; profile block order
 1010d710  open  other: a 946-byte profile-driven function; the original keeps the list nodes in its TLS free pool and places the equivable/interference checks in a cold piece, and the rebuild of the use chain differs
 1010da20  open  79% layout: the empty group and completed list share an exit in this build. The original gives the empty group a separate tail
-1010f280  open  79% layout: profile block order and its copied return paths (ours is 333 bytes shorter), registers, stack slots. Built /O2: the original is compiled for speed.
-10110030  open  87% layout: the original keeps its rare paths in the cold area; here they are in line. Also the two kind tests on one operand share a shift, the frame is 0x2c against 0x24, and register and stack slot choices differ
+1010f280  open  85% layout: profile block order and its copied return paths; with the measured profile 117 of 173 blocks agree. There the original keeps alreadyUsed (1) in EDI through the first half and uses it for every constant 1, ours has a register for the constant
+10110030  open  92% regalloc: with a measured profile, six reads kept apart and five register choices 369 of 379 blocks are the original's; still left are the call at the end of the interior-pointer test (one for both operands there, two here), a copy of the constant's upper half in the power-of-two test and a reload in front of set_isGcPtrRef
 101119f0  open  89%
 10155fc0  open  91% layout: the profiled build moves the dst handling to a cold piece; the source differs in the dead-argument drop of Tuple::Remove and register choices for u and dst
 10156070  open  layout: the original places the wide-string branch in the cold area and keeps the result in a different register
 10156380  open  other: the original carries the small-loop flag and the two block pointers in registers and tail-merges the two data-flow calls; this build uses a larger frame and reloads them
 101564e0  open  75% other: the build assigns the loop's bit sets to different registers and merges the allocation blocks
-101565b0  open  91% frame: the original aligns its frame to 8 bytes (and esp, -8); then one dead load of tls_de44, registers and block order
 101568c0  open  schedule: 635 bytes with a deeply nested chain walk and two interleaved leaf comparisons; the original tests kind bits with 1 << kind & 6 and keeps the chain pointer and availability flag in registers across calls, while this compiler recomputes them and splits the cold paths differently; the profile block placement is not reproducible without PGO
 10156b40  open  regalloc: 497 bytes against 473; the original keeps b in edi and the chain in ebx and reuses [ebp-4] for base type/index/hash symbol, while this compiler puts b in ebx, the chain in edi and spills the type into the dead argument slot [ebp+8]; it also places the EquivType check in a cold block, a profile placement we cannot reproduce without PGO
 10156da0  open  90% layout: the original moves the branch-conversion and symbol-definition paths into the cold area; this build keeps them inline and allocates the temporaries in different registers

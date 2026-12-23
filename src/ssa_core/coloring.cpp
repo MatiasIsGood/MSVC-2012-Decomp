@@ -1,5 +1,15 @@
 // build: /O2
-#include "ssa.h"
+
+class Tuple {
+public:
+    void *vtable;               // 0x00
+    Tuple *next;                // 0x04
+    unsigned opcode;            // 0x08
+    unsigned char kind;         // 0x0c
+    unsigned char flags;        // 0x0d
+
+    static void __fastcall Remove(Tuple *t, int);
+};
 
 struct RenameStateTable {
     char field_0[0x10];
@@ -21,10 +31,8 @@ struct tagFUNC {
     tagBLOCK **blocks;
 };
 
-extern "C" void __fastcall Remove(Tuple *t);
 
-// @ 0x10178fe0 open regalloc: the profile saves func in esi at the entry and walks the RenameStateTable list in ecx;
-// this build keeps func in ecx and walks that list in edx, and moves the cold Remove block to the end.
+// @ 0x10178fe0 open 84% layout: with shrinkwrap off, conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1 and reg _b$1 ecx only the block order is left, but the aligned loops keep the order search from lining the blocks up
 void SsaColor(tagFUNC *func)
 {
     tls_114e4 = 0;
@@ -44,8 +52,8 @@ void SsaColor(tagFUNC *func)
             Tuple *next = t->next;
             if (t->flags & 1) {
                 unsigned op = t->opcode;
-                if (op != 0x529 && op != 0x52a)
-                    Remove(t);
+                if (op == 0x529 || op == 0x52a)
+                    Tuple::Remove(t, 0);
             }
             t = next;
         }

@@ -1,16 +1,13 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100a1f20  open  82% layout: whole body; the original keeps the hash/entry in ebx and the opcode in edi (ours edi and edx), takes one more stack slot, keeps the two copies of the source comparison apart (ours share a tail) and has the profile-driven block order with the swapped-operand compare of the strict loop in the cold area; /O2 stands for the profile (speed), /O1 gives a compare chain for the switch
-100a4ae0  open  other: register allocation around the HshGetLeafVal/HshFindEntry calls differs (the original keeps the source list in edx and the hash slot in ebx)
-100a4b80  open  84% regalloc: whole body with its cold blocks; the original aligns the frame to 8 (ours does not), keeps the instruction in edi and the TLS base in a stack slot (ours ebx and esi), has the profile-driven block order, shares the MakeSym/HshFixDst tail of the intrinsic and 0x10 cases and compares the two ends of the assertion opcode range separately
-100a57e0  open  regalloc: the original keeps the running sum in edx, the index in esi and the TLS base in edi; this build keeps the sum in esi, uses edi as the index and needs ebx for the TLS base.
+100a1f20  open  86%
+100a4b80  open  86%
 100cec40  open  92% cse: the two kind masks share one shift in this build (the original shifts the kind again for
 100d85a0  open  other: the original inlines the chunk allocator five times and repeats the sparse-BV merge loop four times with different live ranges; this source factors them into helpers, so the build is about a third of the size.
-100d8d20  open  83% layout: the original puts its rare blocks out of line by the recorded profile (about 90 more jumps and aligned loops), keeps the leaf-value switch as a jump table with kind 2 tested first, and has an 8-byte aligned frame; which allocator and bit-set calls are inlined is copied from the original
-100db7e0  open  other: register allocation and loop structure differ; the compiled body is 82 bytes against the original's 104
+100d8d20  open  92%
+101399e0  open  83% layout: the original keeps the test of -1 after the inlined bit scan, reached from its failing path by or esi, -1, where ours jumps past it; esi and edi are saved at the start (shrinkwrap off); the refill of the node pool, the or and the copy of the tail are far blocks
 1015c000  open  other: the induction-variable loop's register allocation and the stack slots holding the current node do not match the original
 10164f30  open  other: register allocation differs for the address of the FindUseSym out-parameter and for the source list; the rare HshMakeSrcList arm also needs its block proving
 101842e0  open  other: the original's stack frame and the order of its bucket walk cannot be reproduced by this source; several values are kept in the original's registers rather than stack slots
 1019d210  open  other: the source list is built through a varargs pointer, and the original's stack-passed HshEnterLocal argument does not match the compiler's choice here
 1019e8e0  open  other: the branches around the argument kinds and the assert block do not match; the large number of spilled temporaries prevents a byte-exact frame
-101a0020  open  other: the original's call sequence around FindUse/ReplaceDst/ReplaceSrc and the spilled hash entry pointer differ from this source
-101a0110  open  frame: the original reserves a dword with push ecx/pop ecx; it also keeps t in edi and the TLS base in esi, and calls SbvSetBit instead of tail-jumping to it.
+101a0110  open  75% registers: with frame align pad; reg _t$1 edi; reg t171 esi; reg t176 esi and the order 0,2,4,3/1 every byte is the original's up to the int3 behind the last call of the cold piece, which the checker trims from a linked build (tools/lib/linked.py) and compare.py only puts back for a function in one piece

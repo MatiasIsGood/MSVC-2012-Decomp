@@ -7,6 +7,7 @@
 10138a30  open  regalloc: forcing the index into bl still saves ebx before the early returns and merges the failed lookup exit
 1019cf70  open  88% inline: the specialized comparison drops the mask argument and ends the flag check with sete.
 101b3ef0  open  100% layout: with 0,3,4,6,7,1,2/5 forced the listing is the original's, but its cold return (`xor eax, eax; inc eax; ret` at 0x102c2f0e) is shared with SymIsEHCondVar (0x1018e970) and data/functions.csv lists it for that function only, so the check refuses the jump there
+101ed1e0  open  72% inline: less<tagMOD*> and the iterator compares are inlined in ours, called (ICF-folded names) in the original; _Leftish dead in the original clone 72%
 101ed2f0  open  other: the restrict-parameter bitvector test has not been reconstructed byte-exactly
 101ed420  open  other: the floating-point range negation and MinValForType/MaxValForType paths have not been reconstructed
 101ed540  open  other: the WpaConstInRange decision tree has not been reconstructed byte-exactly
