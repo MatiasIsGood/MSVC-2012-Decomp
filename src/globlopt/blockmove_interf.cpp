@@ -1,10 +1,17 @@
 // Whether anything in a loop interferes with a block move that is to replace an initialising assignment (globlopt.obj).
 
-class Tuple;
+#include "accessors.h"
+
+// Something recorded about a symbol. Only its operation is read here.
+struct SymRecord {
+    unsigned char field_0[4];
+    unsigned long opcode;           // 0x04
+};
 
 struct tagSYM {
     unsigned char field_0[0x1c];
-    Tuple *def;                     // 0x1c
+    SymRecord *record;              // 0x1c
+    CHECKED_READ(record)
 };
 
 class Tuple {
@@ -46,14 +53,14 @@ static __forceinline int IsSymOrReg(Tuple *t)
     return mask;
 }
 
-// @ 0x10158520 open
+// @ 0x10158520 forced 0,1,2,8,9,12,13,14,3,4,7,5,6,10,11,15,16,46,47,17,44,45,18,21,27,28,29,30,31,33,34,35,36,37,38,39,40,41,42,19,20~,43,22,23,25,26,32~,24
 unsigned char LoptCheckBlockMoveInitInterf(Tuple *dst, Tuple *src, Tuple *init, tagLOOP *loop, unsigned char *needsMode)
 {
-    unsigned char saved = tls_ec7c;
     unsigned char interferes = 0;
+    unsigned char saved = tls_ec7c;
     tls_ec7c = 0;
     if (!src) {
-        for (tagBLOCK *block = loop->first; block != loop->last->next; block = block->next) {
+        for (tagBLOCK *block = loop->first, *end = loop->last->next; block != end; block = block->next) {
             for (Tuple *t = block->first->next; t != block->last; t = t->next) {
                 if (!(t->flags & 1))
                     continue;
@@ -98,7 +105,7 @@ unsigned char LoptCheckBlockMoveInitInterf(Tuple *dst, Tuple *src, Tuple *init, 
                         interferes = 1;
                         break;
                     }
-                    if (t != init && IsSymOrReg(op) && op->sym->def && op->sym->def->opcode == 0x512
+                    if (t != init && IsSymOrReg(op) && tagSYM::Read_record(op->sym) && tagSYM::Read_record(op->sym)->opcode == 0x512
                         && ItfPartialInterf(op, init->src)) {
                         interferes = 1;
                         break;
