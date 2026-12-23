@@ -18,7 +18,7 @@
 100b98f0  open  86% regalloc: thread state and the source loop use different registers
 100c6830  open  91% regalloc: the second argument to NColMdGetSubreg is dead in the original. Forcing that convention alone leaves differences in the reference walk
 100c6940  open  88% regalloc: life stays in ebx and the requested size spills, the failure path also differs
-100c6a40  open  87% regalloc: the original keeps the block map in edx and the block list in esi at entry. This build retains the map in edi and the list in edx and lays out the two scans differently.
+100c6a40  open  89% regalloc: the original reads blockOf[gapStart] and the block list again at each use; ours keeps them in registers
 100c6e50  open  90% frame: the original spills the thread-local base and next load, and splits the no-reload transfer call into a cold block.
 100c7120  open  85% frame: the original reserves a padding slot. With frame align pad the save of last in ebx and the split of the clamp tests still differ
 100c7640  open  87% regalloc: TLS stays in one register through the exception checks and the block-entry search saves a different cursor
