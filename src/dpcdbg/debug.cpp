@@ -68,9 +68,6 @@ void sub_1023e740() {}
 // @ 0x1023e8a0 open other: TLS symbol table and std::map::find inlining not reproduced
 void sub_1023e8a0() {}
 
-// @ 0x1023e9b0 open type: needs LOCBLK internals and helper calls
-void sub_1023e9b0() {}
-
 // @ 0x1023ead0 open other: pool-allocated std::map iteration with inlined string compare
 void sub_1023ead0() {}
 

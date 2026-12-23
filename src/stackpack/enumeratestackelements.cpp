@@ -8,15 +8,17 @@ struct tagSYM {
     unsigned slot;
     unsigned char flags44;
 };
+#pragma pack(push, 4)
 struct tagSBV {
-    unsigned base, low, high;
+    unsigned base;
+    unsigned __int64 bits;
     tagSBV *next;
 };
+#pragma pack(pop)
 struct tagBV {
     tagSBV *head;
 };
 extern const unsigned __int64 BIT_masks[];
-extern const unsigned g_100013b4[];
 tagSBV *__fastcall SbvAlloc(tagBV *);
 class StackPack {
     char pad_0[0x14];
@@ -32,29 +34,40 @@ protected:
     void EnumerateStackElements();
 };
 
-// @ 0x100918e0 open 93% schedule: the node advance and null tests are shared differently before allocating a sparse node
+static __forceinline tagSBV *SbvGetOrAddNode(tagBV *bv, unsigned long bit)
+{
+    unsigned long first = bit & ~63UL;
+    tagSBV **link = &bv->head;
+    tagSBV *node = *link;
+    while (node) {
+        if (node->base >= first) {
+            if (node->base == first)
+                return node;
+            break;
+        }
+        link = &node->next;
+        node = *link;
+    }
+    node = SbvAlloc(bv);
+    node->base = first;
+    node->next = *link;
+    *link = node;
+    return node;
+}
+static __forceinline void SbvSetBit(tagBV *bv, unsigned long bit)
+{
+    tagSBV *node = SbvGetOrAddNode(bv, bit);
+    node->bits |= BIT_masks[bit & 63];
+}
+
+// @ 0x100918e0 forced 0,1,2,3,4,7,10,11,12,13,14,15,16,8,9,5,6
 void StackPack::EnumerateStackElements()
 {
     for (tagSYM *s = first; s; s = s->next) {
         unsigned index = count++;
         elements[index] = s;
         if (s->kind == 5) {
-            unsigned base = index & ~63u;
-            tagSBV **link = &allocated->head;
-            tagSBV *p = *link;
-            while (p && p->base < base) {
-                link = &p->next;
-                p = *link;
-            }
-            if (!p || p->base != base) {
-                p = SbvAlloc(allocated);
-                p->base = base;
-                p->next = *link;
-                *link = p;
-            }
-            unsigned bit = index & 63;
-            p->low |= (unsigned)BIT_masks[bit];
-            p->high |= g_100013b4[bit * 2];
+            SbvSetBit(allocated, index);
             ++markedCount;
         }
         s->slot = index;

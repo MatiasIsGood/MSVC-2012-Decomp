@@ -6,7 +6,6 @@
 1023e3e0  open  other: tuple manipulation with internal helpers
 1023e740  open  other: iterates pool-allocated std::map and calls internal symbol helpers
 1023e8a0  open  other: TLS symbol table and std::map::find inlining not reproduced
-1023e9b0  open  type: needs LOCBLK internals and helper calls
 1023ead0  open  other: pool-allocated std::map iteration with inlined string compare
 1023ef00  open  type: needs tagFUNC/tagSYM internals, WideCharToMultiByte inlining and alloca
 1023f090  open  other: 1512-byte symbol emitter with many helper calls

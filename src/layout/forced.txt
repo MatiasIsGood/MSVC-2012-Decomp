@@ -1,5 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 layout/edge.cpp  ?LayoutAddEdge@@YIXPAUtagSYMBOL@@0_JH@Z  10212cf0  frame align on
 layout/segment.cpp  ?LayoutCombineSegment@@YIXPAUtagLOGNODE@@0@Z  10212d90  0,3,5,6,7,8,9,11,10,2,4,1; reg _a$1 esi
+layout/layoutinline.cpp  ?LayoutInline@@YIXPAUtagSYMBOL@@0PAUtagPOGODATASET@@_J@Z  10212f40  conv ?LayoutAddEdge@@YIXPAUtagSYMBOL@@0_JH@Z dead=3; frame align pad
 layout/live.cpp  ?LayoutSetLiveInitData@@YIXPAUtagSYMBOL@@@Z  10213110  frame align on
 layout/add_edge.cpp  ?LogAddComponentEdge@@YIXPAUtagLOGNODE@@0_J@Z  10213430  frame align on

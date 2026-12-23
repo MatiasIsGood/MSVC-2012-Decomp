@@ -9,15 +9,6 @@ void LayoutSetPogoLiveData(tagFUNC *f)
     (void)f;
 }
 
-// @ 0x10212f40 open other: the two LayoutAddEdge loops over invocation counts do not match yet
-void LayoutInline(tagSYMBOL *a, tagSYMBOL *b, tagPOGODATASET *p, __int64 w)
-{
-    (void)a;
-    (void)b;
-    (void)p;
-    (void)w;
-}
-
 // @ 0x102132a0 open other: qsort and segment linking do not match yet
 int LayoutThreadLayoutNodes(tagCALLGRAPHNODE **nodes)
 {
