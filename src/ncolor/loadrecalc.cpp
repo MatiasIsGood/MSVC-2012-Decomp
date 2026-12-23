@@ -1,9 +1,6 @@
-// Whether a load of a spilled candidate can be replaced by computing its value again: the instruction that defined it
-// is repeated at the load, so everything it reads has to be in the same register there as at the definition.
+// Replacing the loads of a spilled candidate by computing its value again at every use.
 #include <string.h>
 #pragma intrinsic(memset)
-#include <intrin.h>
-#pragma intrinsic(_ReadWriteBarrier)
 #include "tuple.h"
 
 struct SymHome {
@@ -100,90 +97,11 @@ void NColRemoveDummyComponentUses(Tuple *, Tuple *, unsigned);
 void NColFoldAwayRegion(tagNCOLREGION *, tagNCOLLIFETIME *, Tuple *);
 unsigned char SbvTestBit(tagBV *, unsigned long);
 int NColCanRecalc(tagNCOLLIFETIME *, unsigned);
+int NColLoadCanBeRecalcd(tagNCOLLIFETIME *, tagNCOLLOAD *, unsigned);
 
 #define CANDIDATE(sym) (&tls_0.candidates[(sym)->home->candidate])
 // The register has the operand's size.
 #define SAME_SIZE(op, reg) (!((unsigned short)((op)->type.bits ^ (reg)->type) & 0xfff))
-
-// Keep the second test conditional. The original reads the flags separately.
-static __forceinline int hasEH(FuncInfo *func)
-{
-    _ReadWriteBarrier();
-    return (func->flags & FUNC_HAS_EH) != 0;
-}
-
-// life: the spilled candidate; load: the load to replace; def: the position of the definition to repeat.
-// @ 0x100c7640 open 87% regalloc: TLS stays in one register through the exception checks and the block-entry search saves a different cursor
-int NColLoadCanBeRecalcd(tagNCOLLIFETIME *life, tagNCOLLOAD *load, unsigned def)
-{
-    int defsTracked = 0;
-    if (!(load->flags & (LOAD_AT_BLOCK | LOAD_8))) {
-        Tuple *at = tls_0.tuples[load->position];
-        if (at->flags & TUPLE_IS_INSTR) {
-            Tuple *dst = at->dst;
-            if (dst && dst->kind == KIND_REG && !dst->reg && (CANDIDATE(dst->sym)->flags & LIFE_FLAG_2))
-                defsTracked = 1;
-        }
-    }
-    Tuple *t = tls_0.tuples[def];
-    FuncInfo *func = tls_0.function;
-    if ((func->flags & FUNC_HAS_SEH) || hasEH(func)) {
-        // with exception handling the load and the definition have to be in the same try region
-        if (t->opcode != OP_114) {
-            Tuple *src = t->src;
-            if (src) {
-                unsigned char kind = src->kind;
-                // The mask test uses the low five bits of the shift count.
-                // A separate comparison for kind 6 follows the mask in the original.
-                if (kind == KIND_MEM || ((1u << (kind & 31)) & ((1u << KIND_5) | (1u << KIND_6))) || kind == KIND_6) {
-                    tagREGION *region = MscGetNearestEnclosingTryRegion(t, tls_0.region);
-                    if (region && MscGetNearestEnclosingTryRegion(tls_0.tuples[load->position], tls_0.region) != region)
-                        return 0;
-                }
-            }
-        }
-    }
-    Tuple *src = t->src;
-    unsigned position = load->position;
-    for (; src; src = src->next) {
-        if (src->kind != KIND_REG)
-            continue;
-        if (defsTracked)
-            return 0;
-        tagNCOLLIFETIME *candidate = CANDIDATE(src->sym);
-        if (!candidate->regions) {
-            if (load->flags & (LOAD_AT_BLOCK | LOAD_2 | LOAD_8 | LOAD_10))
-                return 0;
-            continue;
-        }
-        if (load->flags & LOAD_AT_BLOCK) {
-            tagSYM *reg = NColGetPhysregAssignedAtAppear(position, candidate);
-            if (!reg || !SAME_SIZE(src, reg))
-                return 0;
-            unsigned start = tls_0.blocks[load->block].firstPosition;
-            if (NColGetPhysregAssignedAtAppear(start, candidate) != reg)
-                return 0;
-            if (NColInSpillRange(reg, position) || NColInSpillRange(reg, start))
-                return 0;
-            continue;
-        }
-        // Preserve the separate flag tests on the non-block path.
-        _ReadWriteBarrier();
-        if (load->flags & LOAD_8)
-            return 0;
-        _ReadWriteBarrier();
-        if ((load->flags & LOAD_2) && NColHasLoadAtPoint(candidate, position))
-            return 0;
-        tagSYM *reg = NColGetPhysregAssignedAtAppear(position, candidate);
-        if (reg) {
-            if (!SAME_SIZE(src, reg) || NColInSpillRange(reg, position))
-                return 0;
-        } else if (!NColCanExtendAlreadyProcessed(position, candidate, src, life)) {
-            return 0;
-        }
-    }
-    return 1;
-}
 
 // The weight of a point: 1 << its loop depth.
 #define WEIGHT(position) (1u << tls_0.depth[position])
