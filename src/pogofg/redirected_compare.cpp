@@ -103,11 +103,8 @@ __declspec(noinline) Tuple *GoptFindNextCompareInstr(tagBLOCK **block, Tuple **c
 static __forceinline bool Splits(Tuple *t) { return Read_kind(t) == KIND_BRANCH && (Read_condition(t) || IsConditionalOpcode(t)); }
 
 // `from` is what led to the compare: a branch, a switch, or a case of one.
-// With `prio _allDead$1 last; prio _target$1 last; spill _counted$1; reg _anyJump$1 edx; reg _onlyBranches$1#2 edx` only
-// the block that clears allDead stands elsewhere: the original has it behind the jump out of the next loop. c2force's
-// `layout *,62,75,76,...,116` puts it there and the function is byte-exact; written out for a marker, the order of all
-// 117 blocks is longer than the 255 characters c2force takes.
-// @ 0x1020b530 open 97% layout: byte-exact with five register lines and one block moved, an order too long for a marker
+// The one block out of our order is 62, which clears allDead: the original has it behind the jump out of the next loop.
+// @ 0x1020b530 forced 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,63,64,65,66,67,68,69,70,71,72,73,74,62,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116; prio _allDead$1 last; prio _target$1 last; spill _counted$1; reg _anyJump$1 edx; reg _onlyBranches$1#2 edx
 void PogoFgFixRedirectedCompare(Tuple *from, Tuple *branch, int taken, int fallsThrough)
 {
     tagPROBEINFO *probe = branch->probe;
