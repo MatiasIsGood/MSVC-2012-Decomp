@@ -38,7 +38,7 @@ static __forceinline TupleType FromBits(unsigned bits)
     return type;
 }
 
-// @ 0x101a9c30 forced reg _bits$1 ebx; reg _t$1 edi
+// @ 0x101a9c30 exact
 Tuple *LoMulHi(Tuple *t)
 {
     unsigned bits = t->type.bits;
