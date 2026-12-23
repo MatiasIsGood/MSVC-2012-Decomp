@@ -13,6 +13,7 @@ inline/tree_kills.cpp  ?TreeKilledBetween@@YIHPAVTuple@@00@Z  100b9830  0,1,4,10
 inline/expensive.cpp  ?ExpressionIsTooExpensive@@YIHPAVTuple@@@Z  100b98b0  0,2,7,3,4,6,1,8,5~
 inline/killonly.cpp  ?KilledBetween@@YIHPAVTuple@@00@Z  100bb090  0,5,6,1,2,3,4,8,9,7
 inline/candidate_entry.cpp  ?InlMightInlineEntry@@YIHPAUtagSYMBOL@@0@Z  100bb9f0  0,2,3,4,5,6,7,8,13,14,15,16,1/9,10,11,12; frame align pad
+inline/extract.cpp  ?InlExtractFuncSize@@YIHPAUtagCALLGRAPHNODE@@@Z  1010af20  0,1,2,4,5,6/3
 inline/attribs.cpp  ?InlCheckInlineeAttribsPostCanon@@YIHPAUtagFUNC@@PAVTuple@@HH@Z  1017f980  0,6,7,1,2,5/3,4
 inline/warning_t177.cpp  ?InlAllocWarning@@YIPAUtagINL_WARNING@@XZ  10196440  0,1,3,2
 inline/killref.cpp  ?KilledOrRefdBetween@@YIHPAVTuple@@00@Z  10197db0  0,4,5,7,8,1,3,2,6
@@ -21,3 +22,4 @@ inline/warning_t177.cpp  ?InlFreeAllWarnings@@YIXPAUtagINL_WARNING@@PAPAU1@@Z  1
 inline/move.cpp  ?MoveExprTuple@@YIPAVTuple@@PAV1@0H@Z  101a3290  reg _a$1 esi
 inline/reaches.cpp  ?AsmReachesExit@@YIHPAVTuple@@@Z  101c9aa0  0,1,4,6,7,8,10,11,12,13,9,5,2,3; counts entry=1000 bi@1.0=0:0:0 fill; speed off; shrinkwrap off
 inline/flagasmaliased.cpp  ?FlagAsmAliasedVars@@YIXPAVTuple@@@Z  101c9b00  0,1,2,3,4,6,7,5,8,9,10,11,12,13,14,15; reg _s$1 esi
+inline/dllimport.cpp  ?InlCanInlineDllImport@@YIHPAUtagSYMBOL@@H@Z  101c9b50  frame align pad

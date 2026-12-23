@@ -30,25 +30,6 @@ void __fastcall UWEmitEarlyUnwind(tagFUNC *func, tagWRAPRGN *wrap, int arg)
     wrap->count = 0;
 }
 
-// @ 0x10254430 open
-// regalloc: the original uses push ecx/pop ecx for out and keeps seg in ecx;
-// ours uses ebx/edi and tail-calls UWEmitLocBeforeFL.
-initil **__fastcall UWEmitLocBeforeTuple(initil **out, Tuple *t)
-{
-    initil **result;
-    if (t->flags & 1) {
-        result = UWEmitLocBeforeFL(out, UWGetFuncLoc(t));
-    } else {
-        tagSEGDSCR *seg = UWGetSegDesc(((Block2 *)t->block)->field_18);
-        if (UWIsSepSeg(seg))
-            result = InitCreateSymbolicSubrec(out, seg->field_4, 0, 4, IT_12);
-        else
-            result = InitCreateSymbolicSubrec(out, seg->field_4,
-                ((Src2 *)t->src)->field_18 - ((Src2 *)seg->field_0)->field_18, 4, IT_12);
-    }
-    return result;
-}
-
 // @ 0x10254520 forced 0,1,2,3,4,5,6,8,7,9,10,11,12; spill k1
 int __fastcall UWIsInitialPopRCXTuple(Tuple *a, Tuple *b)
 {

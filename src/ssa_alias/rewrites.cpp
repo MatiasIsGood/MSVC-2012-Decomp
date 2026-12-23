@@ -96,25 +96,6 @@ void __fastcall SsaGoptCseWithPhi(tagBLOCK *block, Tuple *t1, Tuple *t2, tagOPTR
     }
 }
 
-// @ 0x10158400 open schedule: MakeUnary's block is ordered differently after the opcode map
-Tuple *__fastcall SsaRewriteRval(Tuple *t, Tuple *a, Tuple *b, int hash)
-{
-    Tuple *copy = Tuple::Copy(b, 0);
-    copy->set_ssa_DefNo(0);
-    copy->field_14 &= ~3;
-    ((SsaTuple *)copy)->def18 = b;
-    ReplaceAndUnlinkSrc(t, a, copy);
-    if (t->opcode == 0x512) {
-        t->opcode = MapOpcode(0x510);
-        TupleType ty;
-        ty.bits = (unsigned)b;
-        Tuple *res = Tuple::MakeUnary(0x512, ty, (Tuple *)b->type.bits, a, Tuple::InsertBefore, t);
-        ((SsaTuple *)a)->def18 = res;
-        SsaOptPushDef(res, SSA_CONTEXT_2, b, hash);
-    }
-    return b;
-}
-
 // @ 0x10158770 open schedule: the rewritten-def and hash arguments are placed differently on the stack
 Tuple *__fastcall SsaRewriteAliasedDef(Tuple *t, Tuple **p)
 {
@@ -208,34 +189,4 @@ void SsaOptRenameInit(tagFUNC *func, int n)
     while ((node = node->next) != 0) {
         *(unsigned *)((char *)node + 0x18) &= ~1u;
     }
-}
-
-// @ 0x10112580 open schedule: the constant and phi tuples are built in a different order
-void __fastcall SsaOptInstantiateHshNoPhi(tagBLOCK *block, tagBLOCK *other, tagOPTRENAME *ren, SSACLASS cls)
-{
-    Tuple *first = ((SsaFuncBlock *)block)->first;
-    Tuple *phi = 0;
-    Tuple *def = ((SsaTuple *)first)->def18;
-    if (def && def->opcode == 0x529) {
-        TupleType ty;
-        ty.bits = (unsigned)def->field_14;
-        phi = MakePhi(ty, def, 0);
-    }
-    TupleType cty;
-    cty.bits = (unsigned)g_103f3394;
-    Tuple *c = MakeIntConst(cty, ((SsaFuncBlock *)block)->field_c);
-    ((SsaTuple *)phi)->def18 = (Tuple *)ren;
-    c->field_14 = 0;
-    ((SsaTuple *)c)->def18 = phi;
-    AppendDst(phi, c);
-    SsaMarkIndirPhi(phi, first);
-    Tuple *p = ren->field_8;
-    while (p) {
-        Tuple *dup = Copy(p, 0);
-        dup->field_14 = 0;
-        ((SsaTuple *)dup)->def18 = 0;
-        AppendSrc(phi, dup, c);
-        p = p->next;
-    }
-    SsaOptPutPhiInTupleStream(block, phi, ren, cls);
 }

@@ -10,6 +10,7 @@ pogoinline/pogoinlinemarkdirectsubstparams.cpp  ?PogoInlineMarkDirectSubstParams
 pogoinline/inline.cpp  ?PogoInlineMarkPtInlSuccs@@YIXPAUtagBLOCK@@@Z  10210d30
 pogoinline/inline.cpp  ?PogoInlineOverhead@@YIHPAUtagCALLGRAPHNODE@@0@Z  10210eb0
 pogoinline/inline2.cpp  ?PogoInlinePickFromWorklist@@YIPAUtagBLOCK@@PAPAUtagBLOCKLIST@@@Z  10210ee0
+pogoinline/inline8.cpp  ?PogoInlinePruneArcsFromShape@@YIXPAUtagBLOCK@@PAUtagBV@@@Z  10211050
 pogoinline/inline2.cpp  ?PogoInlinePtInlTest@@YIXPAUtagSYMBOL@@@Z  10211400
 pogoinline/inline3.cpp  ?PogoInlineReadPartialInlinee@@YIPAUtagPGDPARTIALINLINEESRECORD@@PAUtagSYMBOL@@K@Z  10211440
 pogoinline/inline4.cpp  ?PogoInlineSetParamMapping@@YIXPAUtagCALLGRAPHNODE@@KKKK@Z  10211500

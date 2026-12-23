@@ -8,15 +8,22 @@ void SsaRealloc(int, int);
 void SsaGoptPushEntry(tagFUNC *, SSACLASS);
 void SsaGoptOptimize(tagFUNC *, int, SSACLASS);
 
-// @ 0x1005ff00 open 78% regalloc: TLS base stays in ESI instead of spilling; the final call still clears EDX.
+// The assertion keeps the two reads of the size apart (src/include/accessors.h).
+static __forceinline int RenameStackSize(int *size)
+{
+    __assume(size != 0);
+    return *size;
+}
+
+// @ 0x1005ff00 forced 0,2,1; conv ?SsaGoptOptimize@@YIXPAUtagFUNC@@HW4SSACLASS@@@Z dead=1; reg _func$1 ebx; reg _cls$1 esi; frame align pad; order 0 19 < 20
 void SsaGoptRename(tagFUNC *func, int n, SSACLASS cls)
 {
     tls_1145c = func;
     SsaResetRenameStacks(cls);
     SsaLoptRename(func, n, cls);
     tls_114e4 = 1;
-    if (tls_114f8 >= tls_114a8 / 2)
-        SsaRealloc(tls_114f8, 0);
+    if (RenameStackSize(&tls_114f8) >= tls_114a8 / 2)
+        SsaRealloc(RenameStackSize(&tls_114f8), 0);
     SsaResetRenameStacks(cls);
     SsaGoptPushEntry(func, cls);
     SsaGoptOptimize(func, 0, cls);

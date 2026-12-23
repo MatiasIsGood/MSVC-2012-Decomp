@@ -18,7 +18,6 @@
 10100f60  open  other: the recursive scope walk and the comparison helper do not match byte-exactly
 10109450  open  regalloc: the original keeps the tuple in esi and the node in edi; the build swaps them
 10109c00  open  78% layout: the profile put the pogo loop (not rotated) and the result-compare part in the cold piece and inlined WpaWpaParamIsConst at the other site (inline forces); here the loop stays hot and rotated, so sav is spilled (frame 0x42c with the forces); the original's nargs % 2 is a signed division by a 2 kept in a stack slot, which no /O or speed setting gives
-1010af20  open  regalloc: the original keeps the node in ecx and the TLS base in edx; the build swaps them
 1010bc30  open  layout: 301 bytes of rare blocks were moved away; the decision chain does not match byte-exactly
 101369b0  open  regalloc: whole body present; the build evaluates the 64-bit thresholds in a different order
 1017c9f0  open  83%
@@ -31,6 +30,5 @@
 10197df0  open  65% layout: whole body present; the range-overlap and source-list probes live in the original's cold area
 101a2de0  open  58% layout: whole body present; the profiled cold blocks that build the two children are placed away from the main loop
 101a9bf0  open  regalloc: the original keeps s in edx across the call and moves m to esi; this build saves both in esi/edi, and also computes the field_394 test as a boolean expression
-101c9b50  open  regalloc: the build keeps the import list in esi and the depth flag in edi; the original does the reverse
 101c9c90  open  other: not attempted; 282-byte function with many helpers
 101c9eb0  open  other: not attempted; large function with nested calls and a 145-byte frame

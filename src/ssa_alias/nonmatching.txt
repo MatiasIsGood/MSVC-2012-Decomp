@@ -9,7 +9,6 @@
 1005df70  open  layout: the cold NoCodeGenPass and memory-operand paths are moved out of line
 1005e290  open  61% other: associative-definition check with its alias and range tests not yet reconstructed byte for byte
 1005e540  open  other: the walk over a tuple's source list and the SsaOptPushDefRename calls are reconstructed, but the two class branches and their cold opcode tests do not get the original's code
-1005ff00  open  78% regalloc: TLS base stays in ESI instead of spilling; the final call still clears EDX.
 1005ff90  open  regalloc: the build uses fs:[0] for the TLS base where the original uses fs:[0x2c], loads the 0x18 constant into a different register, and does not keep the ebp frame; the resets themselves are all present
 10065b40  open  other: top-level SSA driver not yet matched
 10065d10  open  other: SSA cleanup walk not yet matched
@@ -19,15 +18,13 @@
 1008ea10  open  other: the recursive web walk and the two bit-vector tables are reconstructed, but the cold allocation path and the order of the bit tests differ
 1008edb0  open  other: the original drives the walk from a handle in func->field_8 with several shared block ends, the build uses an ordinary pointer walk
 1008f070  open  layout: the two cold paths are moved to the end of the function in the original
-1008f1a0  open  other: the original has a cold block for the associate-def call and hoists the TLS flag read; the build keeps both in the main path
 1008f200  open  layout: the phi-selection checks sit in a cold section in the original
 1008f3e0  open  other: the rho insertion and the two source walks around a copy are reconstructed, but the register for the temporary, the shifted stack arguments and the cold MakeSym path differ
 1008f680  open  schedule: the build uses a frame pointer and a different set of registers for the growth path
 1009bd50  open  layout: rare opcode cases live in a cold block in the original
 1009be20  open  schedule: the second record is built before the first list link is stored in the original
 1009bef0  open  layout: the cold validation blocks are placed after the function in the original
-10112580  open  schedule: the constant and phi tuples are built in a different order
-10158400  open  schedule: MakeUnary's block is ordered differently after the opcode map
+10158400  open  92% schedule: with frame align pad, def in esi and t in edi only the load of 0x510 before the jne (and so add ecx, 2 for 0x512) is missing
 10158480  open  layout: the cold push-def checks live in a separate section in the original
 10158770  open  schedule: the rewritten-def and hash arguments are placed differently on the stack
 10158800  open  76%
@@ -45,7 +42,6 @@
 1017c2b0  open  75% layout: rare blocks are moved into the cold area, this build keeps them in line
 10188670  open  layout: the cold register-set path is placed after the function in the original
 1019b490  open  other: the use list is addressed through a 0xc-byte record in the thread block
-101acf80  open  frame: the original spills all four arguments to a frame with push ebp, the build keeps two in registers
 101ad000  open  61% other: forward rewrite/store not yet matched
 101ae450  open  schedule: the two reallocations keep the old byte count in a stack slot here
 101e5640  open  other: the two walks over a tuple's sources and its dst, and the SsaGoptPopDef calls, are reconstructed, but the kind/opcode tables and the carry of the returned value differ

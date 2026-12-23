@@ -17,7 +17,7 @@ extern TupleType g_103fa64c;
 extern TupleType g_103fa65c;
 unsigned long __fastcall MapOpcode(unsigned long op);
 Tuple *MakeIntConst(int ty);
-unsigned __fastcall GetArgAreaOffset(tagFUNC *func);
+long GetArgAreaOffset(tagFUNC *func, Tuple *leaf);
 int __fastcall FixIval(int lo, int hi);
 __int64 __fastcall allshl(__int64 a, unsigned shift);
 int __fastcall CCPTupCondcode(Tuple *t);
@@ -41,28 +41,37 @@ extern unsigned char SymExtractOpcode[];
 extern int DebugCallSiteInfo;
 extern char *g_103fa64c_sym;
 
-// @ 0x1016dad0 open 85% other: the profile-driven scan of the argument list is not reproduced here.
+// Nonzero for a register or symbol leaf. The mask is kept in a local, or the test of it becomes a `test`.
+static __forceinline int LeafMask(Tuple *t)
+{
+    int mask = (1 << t->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x1016dad0 forced 0,1,2,7,8,3,4,5,6,9,10,13,14,15,16,18,17,11,12~; shrinkwrap off
 Tuple *__fastcall ArgumentIsSameSlotParameter(tagFUNC *func, Tuple *arg)
 {
-    unsigned kind = 1u << arg->kind;
-    if ((kind & 6) == 0 || !arg->reg)
+    Tuple *value = arg->src;
+    if (!LeafMask(value))
         return 0;
-    Tuple *p = (Tuple *)((char *)func + 0x18);
-    if (!p || p->kind == KIND_LABEL)
+    tagSYM *reg = value->reg;
+    if (!reg)
         return 0;
-    if (p->flags & TUPLE_IS_INSTR) {
-        if (!Tuple::FindDstRegInterf(p, (tagSYM *)arg->reg))
-            p = p->src;
+    Tuple *p;
+    for (p = arg->prev; p; p = p->prev) {
+        if (p->kind == KIND_LABEL)
+            return 0;
+        if ((p->flags & TUPLE_IS_INSTR) && Tuple::FindDstRegInterf(p, reg))
+            break;
     }
-    while (p) {
-        unsigned short a = p->line ^ arg->line;
-        if ((a & 0xfff) == 0 && p->opcode == 0x13b) {
-            Tuple *s = p->src;
-            if (s && s->kind == 2 && s->sym->field_8 == 5 &&
-                GetArgAreaOffset(func) == (unsigned)Read_field_38(p))
-                return p;
-        }
-        p = p->src;
+    if (p && (((unsigned short)p->type.bits ^ (unsigned short)arg->type.bits) & 0xfff) == 0 &&
+        (p->opcode == 0x13b || p->opcode == 0x154 || p->opcode == 0x159)) {
+        Tuple *home = p->src;
+        if (home->kind == 2 && home->sym->field_8 == 5 &&
+            GetArgAreaOffset(func, home) == arg->dst->field_38)
+            return p;
     }
     return 0;
 }

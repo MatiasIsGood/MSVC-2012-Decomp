@@ -1,4 +1,5 @@
 #include "tuple.h"
+#include "accessors.h"
 
 struct tagSYM {
     TupleType type;
@@ -45,7 +46,10 @@ static __forceinline int mscRegKindMask(Tuple *operand)
     return mask;
 }
 
-// @ 0x10193300 open 92% regalloc: with _last$1 in esi, _def$1 and k0 spilled and the padding forced, only the opcode compares differ (mov edx, [ecx+8]; cmp edx, imm where the original compares in memory twice) and the block order
+CHECKED_READ(definition)
+CHECKED_READ(opcode)
+
+// @ 0x10193300 forced 0,1,2,3,4,5,6,7,8,9,11,13,12,10; frame align pad; reg _last$1 esi; reg s22 eax
 int MscDestructorForSym(Tuple *list, tagSYM *sym)
 {
     Tuple *last = 0;
@@ -54,13 +58,11 @@ int MscDestructorForSym(Tuple *list, tagSYM *sym)
             last = t;
     if (last && last->kind == 14) {
         Tuple *arg = last->src->next;
-        if (arg && mscRegKindMask(arg) && arg->sym->definition) {
-            Tuple *def = arg->sym->definition;
-            // Two statements, not one `||`: so each comparison is made in memory, as in the original, and the
-            // opcode is not kept in a register.
-            if (def->opcode == 0x50d)
-                return MscNewLeafForLVO(def, def->src, sym, 0, 0) != 0;
-            if (def->opcode == 0x524)
+        if (arg && mscRegKindMask(arg) && Read_definition(arg->sym)) {
+            Tuple *def = Read_definition(arg->sym);
+
+            if (Read_opcode(def) == 0x50d || Read_opcode(def) == 0x524)
+
                 return MscNewLeafForLVO(def, def->src, sym, 0, 0) != 0;
         }
     }

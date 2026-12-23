@@ -6,7 +6,6 @@
 100ecb90  open  92% frame: separable-test outputs have distinct slots and the callee argument lists retain unused inputs
 100ed150  open  94% layout: joining subscript groups stays in the hot region and the saved flags change slots
 100ed270  open  95% other: direct byte compares replace the two mark loads and tests, and the shared return moves
-1015f5b0  open  82% schedule: clears the reference count before setting the graph flag; the failure block sits before the epilogue, with an extra jump, instead of after it
 1015f870  open  85% frame: one saved local instead of two and merged induction-variable checks
 10168940  open  91% layout: loop rotated to a bottom test, and the comparator copy sits in a stack local
 10168980  open  58% other: the original does not inline the std::less call in _Lbound, this STL does

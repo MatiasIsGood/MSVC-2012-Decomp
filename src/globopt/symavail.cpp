@@ -1,21 +1,14 @@
 // Whether a symbol's bit is set in the sparse bit vector of available symbols.
-// TLS is reached the way the original does: fs:[0x2c] -> tls_index slot -> block base,
-// then the tagBV * sits at block offset 0xde08 (constant.cpp reads tls[0xde08] the
-// same way).  __declspec(thread) would emit fs:[0] instead of fs:[0x2c], so use
-// __readfsdword directly (see lur/lurdefpulled.cpp).
-extern "C" unsigned long __readfsdword(unsigned long offset);
-extern int tls_index;                  // plain global: the module's TLS slot index
-
 typedef unsigned __int64 BitWord;
 extern const BitWord BIT_masks[];
-extern const BitWord g_100013b4[];   // high half of each BIT_masks entry (&BIT_masks[0]+4)
 
+#pragma pack(push, 4)
 struct tagSBV {
     unsigned long firstBit;   // 0
-    unsigned low;             // 4
-    unsigned high;            // 8
+    BitWord bits;             // 4
     tagSBV *next;             // 0xc
 };
+#pragma pack(pop)
 struct tagBV {
     tagSBV *head;             // 0
 };
@@ -27,20 +20,28 @@ struct tagSYM {
     unsigned field_20;              // 0x20  (bit index)
 };
 
-// @ 0x10156d20 open 83%
+extern __declspec(thread) tagBV *tls_de08;          // the symbols that are available
+
+// The node that holds the 64 bits from firstBit on; the list is sorted.
+static __forceinline tagSBV *FindNode(tagBV *bv, unsigned long firstBit)
+{
+    for (tagSBV *node = bv->head; node; node = node->next)
+        if (node->firstBit >= firstBit) {
+            if (node->firstBit == firstBit)
+                return node;
+            return 0;
+        }
+    return 0;
+}
+
+// @ 0x10156d20 forced 0,1,4,5,2,3,6,7,9,10,11,13,12,8; shrinkwrap off
 unsigned char __fastcall GoptIsSymAvail(tagSYM *sym)
 {
     unsigned bit = sym->field_20;
-    if (sym->field_18)
-        return 0;
-    unsigned long first = bit & ~63UL;
-    tagBV *bv = *(tagBV **)((char *)((void **)__readfsdword(0x2c))[tls_index] + 0xde08);
-    tagSBV *node = bv->head;
-    while (node && node->firstBit < first)
-        node = node->next;
-    if (!node || node->firstBit != first)
-        return 0;
-    if (((unsigned)BIT_masks[bit & 63] & node->low) | ((unsigned)g_100013b4[bit & 63] & node->high))
-        return 1;
+    if (!sym->field_18) {
+        tagSBV *node = FindNode(tls_de08, bit & ~63);
+        if (node && (BIT_masks[bit & 63] & node->bits))
+            return 1;
+    }
     return 0;
 }

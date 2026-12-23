@@ -24,8 +24,10 @@ p2dpc/compiler_handles.cpp  ??B?$SingletonPtr@PAUD3DCompilerHandle@@$E?global_sy
 p2dpc/compiler_handles.cpp  ??B?$SingletonPtr@PAUDpcmiHandle@@$E?global_symtab_lock@@3PAVrwlock@@AUInitDpcmiHandle@@@@QAEPAUDpcmiHandle@@XZ  1022a8e0  conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 p2dpc/literal.cpp  ?AppendStringLiteral@TextBuffer@DPCCodeEmitter@@QAEXPBD@Z  1022c040  frame align pad
 p2dpc/points_to_s015.cpp  ?CalcOffset@PointsToAnalysis@@CIXAAKKPAVTuple@@1@Z  1022c1c0  0,1,2,3,4,5; codemotion L4 off; codemotion L6 off
+p2dpc/computemeet.cpp  ?ComputeSymToAddrMeet@PointsToAnalysis@@AAEXPATAddrOf@1@PBT21@@Z  1022c8c0  spill _other$2; order 2 4 < 1
 p2dpc/dppoints.cpp  ?DPPointsToAnalysis@@YIXPAUtagFUNC@@@Z  1022c9b0  conv ?FgBuildFlowGraph@@YIXPAUtagFUNC@@H@Z dead=1
 p2dpc/prepare_inline.cpp  ?DPPrepareForInlining@@YIXPAUtagFUNC@@@Z  1022ca40  conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; reg next ecx; reg k0xb91 esi; reg op eax
+p2dpc/decode.cpp  ?Decode@EncodedData@folder_encoder_details@@QAE_NXZ  1022cc90  0,1,3,4,5,6,7,8,10,11,9,2
 p2dpc/emithlsl.cpp  ?EmitHLSL@@YIXPAUtagFUNC@@@Z  1022d130  frame align on
 p2dpc/genarrayuse.cpp  ?GenArrayUse@DPCCodeEmitter@@IAEXPAUtagSYM@@IH@Z  1022d340  frame align pad
 p2dpc/helper.cpp  ?GenArrayUse@DPCCodeEmitter@@IAEXPAVTuple@@IH@Z  1022d3c0  frame align pad

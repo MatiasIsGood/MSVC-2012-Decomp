@@ -15,19 +15,6 @@ Tuple * __fastcall MSILNewArr(Tuple *first, Tuple *second, Tuple *where)
     return result;
 }
 
-// @ 0x101fc0d0 open regalloc: the original reloads the source tuple through a spilled pointer between helper calls
-Tuple * __fastcall MSILCast(Tuple *first, Tuple *second, Tuple *where)
-{
-    TupleType ty = second->type;
-    Tuple *reg = Tuple::MakeTmpReg(ty);
-    Tuple *u1 = Tuple::MakeTmpUnary(0x50d, first->type, first, &Tuple::InsertBefore, where);
-    Tuple *intr = Tuple::MakeIntrinsic(0x50d, ty, reg, u1->dst, 0, 0, 0, 0, &Tuple::InsertBefore, where);
-    reg->field_24->definer = intr;
-    Tuple *result = Tuple::Copy(reg, MEMPOOL_DEFAULT);
-    result->prev = first->prev;
-    return result;
-}
-
 // @ 0x102006a0 open other: the constant TupleType comes from g_103fa184 and the exact conversion sequence is uncertain
 Tuple * __fastcall MSILRefAnyType(Tuple *first, Tuple *second)
 {
@@ -122,19 +109,6 @@ Tuple * __fastcall MSILBinaryOp(Tuple *first, unsigned long op, Tuple *where, in
     Tuple *u1 = Tuple::MakeTmpUnary(0x50d, first->type, first, &Tuple::InsertBefore, where);
     Tuple *u2 = Tuple::MakeTmpUnary(0x50d, where->type, where, &Tuple::InsertBefore, u1);
     Tuple *intr = Tuple::MakeIntrinsic(op, ty, reg, u1->dst, u2->dst, 0, 0, 0, &Tuple::InsertBefore, where);
-    reg->field_24->definer = intr;
-    Tuple *result = Tuple::Copy(reg, MEMPOOL_DEFAULT);
-    result->prev = first->prev;
-    return result;
-}
-
-// @ 0x10200a00 open other: the shift-count conversion and opcode choice are not fully decoded
-Tuple * __fastcall MSILShift(Tuple *first, unsigned long op, Tuple *where, int amount)
-{
-    TupleType ty = first->type;
-    Tuple *reg = Tuple::MakeTmpReg(ty);
-    Tuple *u1 = Tuple::MakeTmpUnary(0x50d, first->type, first, &Tuple::InsertBefore, where);
-    Tuple *intr = Tuple::MakeIntrinsic(op, ty, reg, u1->dst, 0, 0, 0, 0, &Tuple::InsertBefore, where);
     reg->field_24->definer = intr;
     Tuple *result = Tuple::Copy(reg, MEMPOOL_DEFAULT);
     result->prev = first->prev;

@@ -1,28 +1,23 @@
 struct PointsToAnalysis {
     union AddrOf {
+        unsigned __int64 bits;                      // 0: nothing known yet, 0xffffffff: more than one address
         struct { unsigned first; unsigned second; } pair;
-        unsigned words[2];
     };
     unsigned field_0, count;
 private:
     void __thiscall ComputeSymToAddrMeet(AddrOf *a, const AddrOf *b);
 };
 
-// @ 0x1022c8c0 open 79% regalloc: the original spills this to ebp-4 and the incoming high word to ebp+8, keeping the index in edx. The build spills the low word instead.
+// @ 0x1022c8c0 forced spill _other$2; order 2 4 < 1
 void __thiscall PointsToAnalysis::ComputeSymToAddrMeet(AddrOf *a, const AddrOf *b)
 {
-    unsigned i = 0;
-    while (i < count) {
+    for (unsigned i = 0; i < count; ++i) {
         const AddrOf other = b[i];
-        unsigned x = a[i].pair.first;
-        if (x != other.pair.first || a[i].pair.second != other.pair.second) {
-            if (!(x | a[i].pair.second)) {
+        if (a[i].bits != other.bits) {
+            if (a[i].bits == 0)
                 a[i] = other;
-            } else if (other.pair.first | other.pair.second) {
-                a[i].pair.first = 0xffffffff;
-                a[i].pair.second = 0;
-            }
+            else if (other.bits != 0)
+                a[i].bits = 0xffffffff;
         }
-        ++i;
     }
 }

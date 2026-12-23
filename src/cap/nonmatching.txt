@@ -1,3 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-102230c0  open  regalloc: the original reserves a 0x14-byte frame, spills t to [ebp-4] and uses esi=t/ebx=dst/edi=tmp; the build keeps t in ebx with no frame
 10223120  open  other: the original is a 566-byte pass walking the function's blocks and inserting probes; reproducing it byte-exactly needs the full function and graph layouts.

@@ -6,7 +6,6 @@
 10081c60  open  layout: the profiled build moves the leaf-kind switches into cold blocks; ours keeps them inline
 1013f7e0  open  74% other: the original's two TLS tables and shared cold return need whole-program knowledge of the callees
 1018b170  open  layout: the profiled build moves the condition-code rewrite into a cold block at 0x102ceb72 behind a jump table; ours keeps it in line
-10196500  open  layout: the profiled build moves the kind-2 and register-class paths into cold blocks; ours falls through
 1019a0e0  open  layout: the profiled build moves the rewrite decision into a cold block; our branches fall through differently
 1019a1c0  open  layout: the profiled build moves the opcode switch and the propagation path into cold blocks at 0x102cf1ce; ours keeps them inline
 1019f570  open  layout: the profiled build moves the type-rewrite path into a cold block and folds the two register checks together

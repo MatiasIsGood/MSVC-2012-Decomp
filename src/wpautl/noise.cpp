@@ -21,14 +21,17 @@ struct tagSYM {
 };
 tagSYM *EntryHasReturnUDT(Tuple *);
 
-// @ 0x10197720 open 78% frame: align pad adds no word; speed on recovers sete but duplicates the epilogue, and an unsigned char result gives sete/movzx at size
-int WpaSymIsHiddenParam(tagFUNC *func, Tuple *, tagSYM *sym)
+// Comparing through references gives the original's `sete` with a zeroed register in front.
+static __forceinline bool Same(tagSYM *const &a, tagSYM *const &b) { return a == b; }
+
+// @ 0x10197720 forced 0,1,3,4,2
+int WpaSymIsHiddenParam(tagFUNC *func, Tuple *entry, tagSYM *sym)
 {
     tagSYMBOL *symbol = sym->info->symbol;
     if (symbol && func->symbol == symbol)
         return 1;
-    Tuple *entry = Tuple::FindNext(func->graph->first->first, 0x17);
-    return EntryHasReturnUDT(entry) == sym->info;
+    entry = Tuple::FindNext(func->graph->first->first, 0x17);
+    return Same(EntryHasReturnUDT(entry), sym->info);
 }
 
 // As in tuple/list_edits.cpp, LTCG drops the unused removal argument.

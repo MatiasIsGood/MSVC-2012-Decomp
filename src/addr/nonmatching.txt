@@ -1,3 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10062950  open  85% layout: compiled with a profile (block order, duplicated returns, which tails are merged, registers and slots differ); the original tests register kinds with and eax,6 and passes no second argument to Tuple::Remove; the fourth argument of AdrKilledBetween is passed as 0 here, the original pushes a leftover register
-10064330  open  85% regalloc: the original reloads the second operand into eax and copies it to edx before loading its type
+10064330  open  91% regalloc: with `prio _second$1 first; reg _second$1 eax` only block order and the copy of the second operand to edx are left, which the original makes before it loads the type

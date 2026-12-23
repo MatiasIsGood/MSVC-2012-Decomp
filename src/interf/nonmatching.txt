@@ -24,7 +24,6 @@
 10103220  open  92% layout: slot recycling and default PAS assignment
 1012d2d0  open  90% regalloc: saved lock and symbol, traversal order and cold recursive union
 101722e0  open  91% frame: loop level, instruction and value cursors spill across the PAS updates
-101724a0  open  other: needs the compiler's register choices for the bounds and the cold return block
 10180d60  open  84% layout: existing-value and capacity branches, definition-set spills
 10189880  open  91% layout: tag eligibility tests and recursion over the definition vector branch differently
 10191810  open  67% layout: the EH-scope and alternative-scope branches are cold blocks in the original

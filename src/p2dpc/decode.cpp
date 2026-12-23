@@ -19,13 +19,13 @@ struct folder_encoder_details {
 };
 #pragma pack(pop)
 
-// @ 0x1022cc90 open 92% schedule: layout 0,1,3,4,5,6,7,8,10,11,9,2 leaves only xor eax,eax and cmp [ebx],eax instead of cmp [ebx],0 on allocation failure.
+// @ 0x1022cc90 forced 0,1,3,4,5,6,7,8,10,11,9,2
 bool __thiscall folder_encoder_details::EncodedData::Decode()
 {
     if (!decoded) {
         void *buf = CoTaskMemAlloc(size);
         if (!buf)
-            return decoded != 0;
+            return decoded ? true : false; // `!= 0` zeroes eax first
         const unsigned char *src = source;
         unsigned seed = 0xfff7fff;
         unsigned char *dst = (unsigned char *)buf;

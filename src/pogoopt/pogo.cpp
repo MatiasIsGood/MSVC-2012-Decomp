@@ -149,6 +149,9 @@ struct tagFUNC {
     int flags;                      // e4
 };
 
+extern "C" __declspec(dllimport) int __cdecl strncpy_s(char *, unsigned, const char *, unsigned);
+
+#pragma pack(push, 1)
 struct SEGNAMEINFO {
     int field0;                     // 0
     char pad4[4];
@@ -158,7 +161,9 @@ struct SEGNAMEINFO {
     char pad12[0x1a - 0x12];
     int field1a;                    // 1a
 };
+#pragma pack(pop)
 
+#pragma pack(push, 1)
 struct tagSYMBOL {
     int field_0;
     int field_4;
@@ -173,6 +178,7 @@ struct tagSYMBOL {
     char pad_28[0x37 - 0x28];
     char *name;                     // 37
 };
+#pragma pack(pop)
 
 struct POGOSEGNODE {
     tagBLOCK *block;                // 0
@@ -287,7 +293,6 @@ void __fastcall Remove(Tuple *);
 void __fastcall Unlink(tagBLOCK *);
 void __fastcall Free(tagBLOCK *);
 
-extern "C" __declspec(dllimport) int strncpy_s(char *, unsigned, const char *, unsigned);
 extern char *g_1003ca58;
 extern char g_1003cb20;
 extern char g_10016728;
@@ -540,34 +545,32 @@ void __fastcall PogoOptSplitTraces(tagTRACE *t, tagTRACE **live, tagTRACE **dead
     *dp = 0;
 }
 
-// @ 0x10214280 open regalloc: the original preserves esi across the prologue and passes the info pointer in edx, the build uses other registers; the strncpy_s import also has a different thunk name
+// @ 0x10214280 forced 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,18,20,21; shrinkwrap off; reg _r$1 edi; prio _n$1 first; reg _n$1 esi
 char *__fastcall PogoOptExtractSegName(tagSYMBOL *sym, int copy)
 {
-    if (!(sym->field_20 & 0x480) || !sym->name)
-        return 0;
-    SEGNAMEINFO *info = *(SEGNAMEINFO **)((char *)sym->name + 4);
-    if (info->field0 != 1 || info->field1a != 1 || info->field8 != 6)
-        return 0;
-    char *s = info->name;
-    if (!s || !*s)
-        return 0;
-    unsigned n = 0;
-    while (s[n]) {
-        char c = s[n];
-        if (c < 'a' || c > 'z')
-            if (c < 'A' || c > 'Z')
-                if (c < '0' || c > '9')
-                    if (c != '_')
+    if ((sym->field_20 & 0x480) && sym->name) {
+        SEGNAMEINFO *info = *(SEGNAMEINFO **)((char *)sym->name + 4);
+        if (info->field0 == 1 && info->field1a == 1 && info->field8 == 6) {
+            char *s = info->name;
+            if (s) {
+                unsigned n;
+                for (n = 0; s[n]; ++n) {
+                    char c = s[n];
+                    if (!(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_'))
                         return 0;
-        ++n;
+                }
+                if (n && n <= 0x1e) {
+                    if (!copy)
+                        return s;
+                    ++n;
+                    char *r = (char *)getmem(4, n);
+                    strncpy_s(r, n, s, n);
+                    return r;
+                }
+            }
+        }
     }
-    if (!n || n > 0x1e)
-        return 0;
-    if (!copy)
-        return s;
-    char *r = (char *)getmem(4, n + 1);
-    strncpy_s(r, n + 1, s, n + 1);
-    return r;
+    return 0;
 }
 
 // @ 0x102138d0 exact
