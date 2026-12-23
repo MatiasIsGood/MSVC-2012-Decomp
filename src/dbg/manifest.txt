@@ -43,6 +43,7 @@ dbg/poolzero.cpp  ?Grow@?$GrowableBuffer@V?$PooledMemoryAllocator@$0A@@CPPCollec
 dbg/arrays.cpp  ?Append@?$Array@E$0BAAA@V?$PooledMemoryAllocator@$0A@@CPPCollectionClasses@@@CPPCollectionClasses@@QAEXQBEI@Z  101a8740
 dbg/symbols.cpp  ?db_buildinfo@DebugSSymbols@DebugInfoClasses@@QAEXK@Z  101b27c0
 dbg/lessguid.cpp  ??RLessGuid@IdScopeManager@@QBE_NABU_GUID@@0@Z  101b30b0
+dbg/subq_101bdf20.cpp  ??$_Buynode@U?$pair@PAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@@?$_Tree_buy@U?$pair@QAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@V?$UTCPoolAllocator@$03U?$pair@PAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@@@@std@@QAEPAU?$_Tree_node@U?$pair@QAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@std@@PAX@1@$$QAU?$pair@PAUtagSYMBOL@@V?$vector@KV?$allocator@K@std@@@std@@@1@@Z  101bdf20  ltcg
 dbg/library_vector.cpp  ??M?$_Vector_const_iterator@V?$_Vector_val@U?$_Simple_types@K@std@@@std@@@std@@QBE_NABV01@@Z  101be750
 dbg/subq_101be790.cpp  ??_G?$vector@KV?$UTCPoolAllocator@$03K@@@std@@QAEPAXI@Z  101be790
 dbg/buffer.cpp  ?AllocBuffer@?$GrowableBuffer@V?$PooledMemoryAllocator@$03@CPPCollectionClasses@@@CPPCollectionClasses@@IAEXI_N0@Z  101be7a0

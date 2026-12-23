@@ -62,6 +62,7 @@ p2dpc/library_regex.cpp  ??0locale@std@@QAE@ABV01@@Z  1022a310
 p2dpc/library_regex_ob0.cpp  ??1?$collate@D@std@@MAE@XZ  1022a4c0  ltcg /Ob0
 p2dpc/library_regex.cpp  ??1_Node_assert@std@@UAE@XZ  1022a4e0
 p2dpc/library_regex.cpp  ??1_Node_if@std@@UAE@XZ  1022a500
+p2dpc/subq_1022a530.cpp  ??1_Sentry_base@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@XZ  1022a530  /Ob0 /EHs-c-
 p2dpc/library_regex.cpp  ??1locale@std@@QAE@XZ  1022a560
 p2dpc/library_regex_ob0.cpp  ??4?$_Vb_reference@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QAEAAV01@ABV01@@Z  1022a5c0  ltcg /Ob0
 p2dpc/library_regex.cpp  ??4?$_Vb_reference@U?$_Wrap_alloc@V?$allocator@I@std@@@std@@@std@@QAEAAV01@_N@Z  1022a5e0
@@ -79,6 +80,7 @@ p2dpc/library_sstream.cpp  ??_E?$basic_stringstream@GU?$char_traits@G@std@@V?$UT
 p2dpc/subq_1022ab10.cpp  ??_G?$_Sequence@D@std@@QAEPAXI@Z  1022ab10  ltcg
 p2dpc/subq_1022abf0.cpp  ??_E?$collate@D@std@@MAEPAXI@Z  1022abf0
 p2dpc/subq_1022ac30.cpp  ??_E_Node_if@std@@UAEPAXI@Z  1022ac30
+p2dpc/subq_1022ac50.cpp  ??_E_Node_rep@std@@UAEPAXI@Z  1022ac50
 p2dpc/helper.cpp  ?AddGroupSharedVarMapping@GroupSharedSymMap@@QAEXPAEPAUtagSYM@@@Z  1022ac80
 p2dpc/com.cpp  ?AddRef@IntrinsicsIncludeHandler@@UAGKXZ  1022acb0  /O2
 p2dpc/adjacent.cpp  ?AreCodeSegsAdjacent@HLSLCodeSegLoc@@SI_NAAU1@ABU1@@Z  1022c110
