@@ -80,6 +80,16 @@ jobs:
         if: env.DOCS_ONLY != 'true'
         uses: ./.github/actions/toolchain
 
+      # the compiled objects of main's sources, warmed by object-cache.yml: build.build skips every file whose inputs
+      # did not change, so a pull request compiles only its own changed files (restore only: PR runs cannot write caches)
+      - name: Restore the object cache
+        if: env.DOCS_ONLY != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: work/obj
+          key: obj-v1-will-not-match
+          restore-keys: obj-v1-
+
       # c2scope at a fixed commit: its tools/prove_layout.py forces the lines of each `forced` marker that is new or
       # changed, stands in a changed source file, or can be reached by a changed header (then: all of them), in a
       # traced copy of the same compiler (made from the files above, nothing else downloaded) and the result has to be

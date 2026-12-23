@@ -1,0 +1,51 @@
+# Keep the compiled objects of src/ in main's cache, so pull-request checks compile only their own changed files.
+# work/obj is content-keyed (tools/lib/build.py hashes the source, its headers, its folder and the flags), so a
+# restored snapshot is safe: build.build skips every object whose inputs did not change. pull_request_target runs may
+# read caches but not write them, so this runs on main: on every push that changes sources, weekly (GitHub drops a
+# cache nobody read for seven days), and on demand.
+name: Object cache
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "tools/lib/**"
+      - "tools/target*"
+      - "tools/ci/gate.py"
+      - ".github/workflows/object-cache.yml"
+  schedule:
+    - cron: "23 5 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  warm:
+    if: ${{ !github.event.repository.fork }}
+    name: Compile and cache
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Wine, the compiler and c2.dll
+        uses: ./.github/actions/toolchain
+
+      # restore-keys matches the newest earlier snapshot; the compile then fills what it lacks and the prune drops
+      # objects no build has touched for three weeks
+      - name: Restore the object cache
+        uses: actions/cache@v4
+        with:
+          path: work/obj
+          key: obj-v1-${{ github.run_id }}
+          restore-keys: obj-v1-
+
+      - name: Compile every marked file
+        run: python3 -u tools/ci/gate.py --compile-only --jobs 4
+
+      - name: Drop objects untouched for three weeks
+        run: find work/obj -maxdepth 1 -type d -mtime +21 -not -path work/obj -exec rm -rf {} + ; du -sh work/obj
