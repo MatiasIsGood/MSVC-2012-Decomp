@@ -1,4 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1023d7f0  open  91%
 1023da00  open  type: constructor with inlined STL allocator calls
 1023df40  open  other: pool-allocator range iteration
 1023e180  open  other: walks function tuples and internal helpers
@@ -9,7 +10,12 @@
 1023ead0  open  other: pool-allocated std::map iteration with inlined string compare
 1023ef00  open  type: needs tagFUNC/tagSYM internals, WideCharToMultiByte inlining and alloca
 1023f090  open  other: 1512-byte symbol emitter with many helper calls
+1023f700  open  88%
 1023fd20  open  other: PDB/DIA line-number reader
 1023ffb0  open  other: PDB/DIA symbol reader
 10240160  open  type: needs SYMBOL/SYM internals and helper calls
 10240340  open  other: 64-bit seek with overflow checks
+10240960  open  98% layout: the _Xlen call sits inline in the original, at the end in ours
+10240bb0  open  96% frame: 4-byte dead slot at [ebp-12]; frame:align=pad puts it at the top instead
+10240d20  open  89% other: c2 stages the second construct argument in the parameter slot and shares one call where the original keeps two calls
+10240de0  open  89% inline: ftail merged the two construct calls (original keeps both); frame pad

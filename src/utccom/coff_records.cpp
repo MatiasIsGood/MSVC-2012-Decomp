@@ -234,7 +234,7 @@ long __stdcall CObjectContrib::XObjectContrib::RgRelocsEx(unsigned char *buffer,
     return 0;
 }
 
-// @ 0x100f5940 open 85% other: unnamed SEH filter at 0x102d24e6; size passed where LTCG pushes ecx
+// @ 0x100f5940 forced 0,2,6,1/3,4,5; conv ?CoffCopySectionContent@@YIHPAXPADI@Z dead=2
 long __stdcall CObjectContrib::XObjectContrib::PbContents(unsigned char *buffer, unsigned long size,
                                                         unsigned long *written)
 {

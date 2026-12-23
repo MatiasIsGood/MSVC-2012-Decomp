@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+pogoopt/rest.cpp  ?PogoOptEndSEHRegion@@YIXPAVTuple@@PAUtagREGION@@@Z  10214170  conv ?PogoOptMoveBlock@@YIXPAUtagBLOCK@@0PAUtagFUNC@@H@Z dead=2
 pogoopt/extendcodeseg.cpp  ?PogoOptExtendCodesegAfterTuple@@YIHPAVTuple@@@Z  10214220  frame align pad
 pogoopt/best.cpp  ?PogoOptFindBestSuccessorFull@@YIPAUtagBLOCK@@PAU1@00I@Z  10214590  prio s#1 5; prio a 6; prio nsucc 26
 pogoopt/pogooptformtracesandmetablock.cpp  ?PogoOptFormTracesAndMetaBlock@@YIPAUtagBLOCK@@PAUtagFUNC@@PAU1@1PAPAU1@@Z  102148a0  conv ?PogoOptReorderTrace@@YIPAUtagBLOCK@@PAU1@PAUtagTRACE@@PAUtagFUNC@@H@Z dead=2

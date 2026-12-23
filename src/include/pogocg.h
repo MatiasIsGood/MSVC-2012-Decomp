@@ -147,7 +147,7 @@ extern char g_10016728[];
 extern char g_10016660[];
 extern void *g_1003a668;
 extern void *g_103e5f4c;
-extern AccessControlled<int, ValidateNoWorkerWrite> Seg_align;
+extern AccessControlled<unsigned long, ValidateNoWorkerWrite> Seg_align;
 
 extern __declspec(thread) tagSYMBOL *tls_dd24;
 extern __declspec(thread) void *tls_850;

@@ -44,8 +44,7 @@ int __fastcall PpSsaIsTrackedIndir(Tuple *t)
     return p->prev != 0;
 }
 
-// @ 0x1007d300 open layout: the original's switch is ordered by the profile
-// (0xf7, 3, 0x75, 0xa, 0x16c, 0x16d, 0x29e, 0x2b5); the build sorts the cases
+// @ 0x1007d300 open 89% layout: with counts entry=1000 fill and speed off every instruction is there; the original tests the opcodes in the order of the profile (3, 0x75, 0xa), this build in ascending order
 bool __fastcall IsDeadStoreableOperation(Tuple *t)
 {
     Tuple *d = t->dst;
@@ -56,19 +55,17 @@ bool __fastcall IsDeadStoreableOperation(Tuple *t)
     case 0xa:
     case 0x75:
     case 0xf7:
-    case 0x29e:
-    case 0x2b5:
-        return true;
     case 0x16c:
-    case 0x16d: {
+    case 0x16d:
+    case 0x29e:
+    case 0x2b5: {
         Tuple *interf = Tuple::FindDstRegInterf(t, (tagSYM *)((char *)tls_113f4 + 0x89e4));
-        if (!interf)
-            return false;
-        unsigned idx = (*(unsigned *)((char *)interf + 0x14)) >> 2;
-        void *table = tls_114cc;
-        if (*(int *)((char *)table + idx * 0xc) != 0)
-            return false;
-        return Tuple::QuerySideEffectHelper(t, 1) == 0;
+        if (interf) {
+            unsigned idx = (*(unsigned *)((char *)interf + 0x14)) >> 2;
+            if (*(int *)((char *)tls_114cc + idx * 0xc) != 0)
+                return false;
+        }
+        return Tuple::QuerySideEffectHelper(t, 1) ? false : true;
     }
     default:
         return false;

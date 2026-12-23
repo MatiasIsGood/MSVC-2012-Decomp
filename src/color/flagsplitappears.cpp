@@ -194,20 +194,21 @@ static __forceinline void FlagInstr(tagFUNC *func, tagBLOCK *block, Tuple *t,
                 flags2 &= ~OPND_LIVE_OUT;
             live &= ~mask;
         } else {
-            if (!(live & mask)) {
+            if (live & mask) {
+                live &= ~mask;
+            } else {
                 if (t->opcode == OP_LOAD) {             // nothing reads what it loads
                     ended |= mask;
                     Tuple::Remove(t, 0);
                     return;
                 }
                 if (!u->prev && u->type.Size() == VariableOf(u)->type.Size()) {
-                    if (flags2 & OPND_AIRLOCK)
-                        assert(g_1001b2f0, 0x1ac);
-                    SetErrorLine(func, t);
-                    assert(g_1001b2f0, 0x25b);
+                    if (!(flags2 & OPND_AIRLOCK)) {
+                        SetErrorLine(func, t);
+                        assert(g_1001b2f0, 0x25b);
+                    }
+                    assert(g_1001b2f0, 0x1ac);
                 }
-            } else {
-                live &= ~mask;
             }
             if (!(ended & mask)) {
                 ended |= mask;
@@ -219,6 +220,7 @@ static __forceinline void FlagInstr(tagFUNC *func, tagBLOCK *block, Tuple *t,
         u->flags2 = flags2;
     }
 
+    unsigned used = live;
     for (Tuple *u = t->src; u; u = u->next) {
         if (!IsReg(u))
             continue;
@@ -233,32 +235,32 @@ static __forceinline void FlagInstr(tagFUNC *func, tagBLOCK *block, Tuple *t,
         unsigned flags2 = u->flags2;
         if (flags2 & OPND_LAST_USE)
             extra &= ~mask;
-        if (!(live & mask) && !UsedAgain(u)) {
+        if (!(used & mask) && !UsedAgain(u)) {
             flags2 |= OPND_LAST_USE;
-            live |= mask;
+            used |= mask;
         } else {
             flags2 &= ~OPND_LAST_USE;
         }
         u->flags2 = flags2;
     }
+    live = used;
 }
 
-// @ 0x101b8990 open 94% regalloc: the instructions agree, but t and the operand have each other's register and live and ended each other's slot; with those forced, one reload of block and the store of t stand elsewhere, and the block order
+// @ 0x101b8990 open 97% regalloc: with t forced into edi and live coloured after the masks, all instructions and the size agree; the original reloads live and prev at the two joins at the end of the walk, ours on the edges into them
 void __fastcall FlagSplitAppears(tagFUNC *func, tagCOBLOCKLIST *list)
 {
     for (; list; list = list->next) {
         tagBLOCK *block = list->block;
         unsigned live = block->liveOut;
-        Tuple *t = block->last;
         unsigned extra = block->extraUse;
         unsigned ended = ~live;
         Tuple *prev;
-        for (; t != block->first; t = prev) {
+        for (Tuple *t = block->last; t != block->first; t = prev) {
             prev = t->prev;
             if (!(t->flags & 1)) {
                 if (t->kind == TUPLE_SPLIT) {
-                    ended |= t->splitMask;
                     live &= ~t->splitMask;
+                    ended |= t->splitMask;
                     extra |= t->splitMask;
                 }
                 continue;

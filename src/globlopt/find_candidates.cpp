@@ -1,17 +1,34 @@
+// build: ltcg
 // Collecting the tuples (or induction variables) of a loop that one of the loop optimisations may work on.
 // The kind selects the optimisation; the result is the candidate list.
+#include "accessors.h"
+
+CHECKED_READ(field_dd8c)
+CHECKED_READ(field_de1c)
+CHECKED_READ(kind)
+CHECKED_READ(type)
+CHECKED_READ(src)
+CHECKED_READ(bits)
+CHECKED_READ(sym)
+CHECKED_READ(value)
+CHECKED_READ(intrinNum)
+CHECKED_READ(next)
+CHECKED_READ(cseState)
+
 struct tagSYM;
 struct tagBV;
 struct tagLOOP;
 struct tagBLOCK;
 struct tagSBVNEXTPOS { int field_0[4]; };
 
+class Tuple;
+
 class TupleType {
 public:
     unsigned bits;
     __forceinline TupleType() {}
     __forceinline TupleType(const TupleType &other) : bits(other.bits) {}
-    unsigned BaseType() const { return (bits >> 12) & 0x1f; }
+    __forceinline unsigned BaseType() const { return (bits >> 12) & 0x1f; }
     static bool __fastcall EquivType(const TupleType &a, const TupleType &b);
     int IsCompatibleWith(TupleType other) const;
 };
@@ -61,15 +78,55 @@ public:
                                        void (__fastcall *insert)(Tuple *, Tuple *), Tuple *where);
 };
 
-__forceinline int IsSymLeaf(Tuple *t) { int mask = (1 << t->kind) & 6; if (!mask) return 0; return mask; }
-__forceinline int IsValueType(const TupleType &t) { int mask = (1 << t.BaseType()) & 0x1e; if (!mask) return 0; return mask; }
+__forceinline unsigned char KindOf(Tuple *t)
+{
+    unsigned char kind = t->kind;
+    __assume(kind <= 0x1f);
+    return kind;
+}
+
+__forceinline unsigned char StateOf(Tuple *t)
+{
+    unsigned char state = t->cseState;
+    __assume(state <= 0x1f);
+    return state;
+}
+
+__forceinline bool IsIntrin(Tuple *t, unsigned short number)
+{
+    unsigned short intrin = t->intrinNum;
+    __assume(intrin < 0x1000);
+    return intrin == number;
+}
+
+// Kinds 1 and 2: a leaf with a symbol.
+__forceinline int IsSymLeaf(Tuple *t)
+{
+    int mask = (1 << t->kind) & 6;
+    return mask ? mask : 0;
+}
+
+// Base types 1 to 4.
+__forceinline int IsValueType(const TupleType &type)
+{
+    int mask = (1 << type.BaseType()) & 0x1e;
+    if (!mask)
+        return 0;
+    return mask;
+}
 
 struct tagGOPTLIST {
     tagGOPTLIST *next;
     void *item;
 };
 
-struct tagBV { void *first; };
+struct SparseWord {
+    unsigned long firstBit;     // 0x00
+    unsigned long bits[2];      // 0x04
+    SparseWord *next;           // 0x0c
+};
+
+struct tagBV { SparseWord *first; };
 
 // The hash entry that describes how an induction variable is computed.
 struct IVDef {
@@ -81,11 +138,17 @@ struct IVDef {
 
 struct tagSYM {
     TupleType type;             // 0x00
-    char field_4[0x14];
-    void *field_18;             // 0x18
+    char field_4[4];
+    unsigned char kind;         // 0x08
+    char field_9[3];
+    tagSYM *base;               // 0x0c
+    char field_10[8];
+    Tuple *def;                 // 0x18
     IVDef *ivDef;               // 0x1c
     unsigned long number;       // 0x20
-    char field_24[0x16];
+    int size;                   // 0x24
+    int offset;                 // 0x28
+    char field_2c[0xe];
     unsigned char flags3a;      // 0x3a
     char field_3b[9];
     tagGOPTLIST *derived;       // 0x44  (of tagSYM)
@@ -126,11 +189,23 @@ struct tagLOOP {
     Tuple *field_2c;            // 0x2c
 };
 
-extern __declspec(thread) tagBV *tls_dd8c;
-extern __declspec(thread) tagBV *tls_de1c;
-extern __declspec(thread) tagBV *tls_dda4;
-extern __declspec(thread) tagGOPTLIST *tls_ddc0;
-extern __declspec(thread) int tls_123f4;
+struct ThreadState {
+    char field_0[0xdd8c];
+    tagBV *field_dd8c;
+    char field_dd90[0xdda4 - 0xdd90];
+    tagBV *field_dda4;
+    char field_dda8[0xddc0 - 0xdda8];
+    tagGOPTLIST *candidates;    // 0xddc0
+    char field_ddc4[0xde14 - 0xddc4];
+    tagBV *field_de14;
+    tagBV *field_de18;
+    tagBV *field_de1c;
+    char field_de20[8];
+    tagBV *field_de28;
+    char field_de2c[0x123f4 - 0xde2c];
+    int field_123f4;
+};
+__declspec(thread) ThreadState tls_0;                // the thread's block
 extern const TupleType g_103e78fc;
 
 unsigned long __fastcall SbvNextEx(tagBV *bv, tagSBVNEXTPOS *pos);
@@ -157,28 +232,101 @@ Tuple *__fastcall LoptGetArg(int n, Tuple *call);
 Tuple *__fastcall LoptFindSymSet(Tuple *t);
 int __fastcall ItfPartialInterf(Tuple *a, Tuple *b);
 
-// Mark an add or subtract followed by the copy back into its own operand: the pair needs no work.
-__forceinline void MarkIncrementCopies(tagSBVNEXTPOS *pos)
+extern const unsigned long BIT_masks[64][2];
+
+// The bodies of what LoptFindCandidates calls: the link sees which registers each leaves alone, and that it only reads.
+
+// As in subsumption.cpp.
+__declspec(noinline) unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit)
 {
-    for (unsigned long key = SbvNextEx(tls_dd8c, pos); key != -1; key = SbvNextEx(0, pos)) {
-        tagSYM *sym = SymKeyToSym(key);
-        for (tagGOPTLIST *node = sym->defs; node; node = node->next) {
-            Tuple *copy = (Tuple *)node->item;
-            if (copy->opcode == 0x510 && copy->cseState != 0xe
-                && (copy->prev->opcode == 0x52c || copy->prev->opcode == 0x52d)
-                && !Tuple::CmpLeafs(copy->src, copy->prev->dst)
-                && !Tuple::CmpLeafs(copy->dst, copy->prev->src)) {
-                copy->cseState = 4;
-                copy->prev->cseState = 4;
-            }
-        }
-    }
+    SparseWord *n = bv->first;
+    while (n && n->firstBit < (bit & ~63))
+        n = n->next;
+    if (!n || n->firstBit != (bit & ~63))
+        return 0;
+    return ((n->bits[0] & BIT_masks[bit & 63][0]) | (n->bits[1] & BIT_masks[bit & 63][1])) != 0;
 }
 
-// @ 0x1010e7f0 open 93% layout: the profile's block order (case blocks, shared tails and the cold tls_123f4 exit) and registers
+static __forceinline bool Overlaps(const tagSYM *a, const tagSYM *b)
+{
+    return a == b || (a->base == b->base && a->offset < b->size + b->offset && b->offset < a->size + a->offset);
+}
+
+// As in findsrcsym.cpp.
+__declspec(noinline) Tuple *Tuple::FindSrcSym(Tuple *t, tagSYM *sym)
+{
+    Tuple *leaf;
+    for (leaf = t->src; leaf; leaf = leaf->next)
+        if ((1 << leaf->kind) & 6) {
+            tagSYM *s = leaf->sym;
+            if (Overlaps(s, sym))
+                break;
+        }
+    return leaf;
+}
+
+// As in equivtype.cpp.
+__declspec(noinline) bool TupleType::EquivType(const TupleType &a, const TupleType &b)
+{
+    return a.bits == b.bits;
+}
+
+// As in livein.cpp.
+__declspec(noinline) unsigned char __fastcall LoptCanWidenInductionVariable(Tuple *t)
+{
+    tagSYM *sym = t->sym;
+    if ((*(unsigned short *)&t->type & 0xfff) >= sym->size)
+        return SbvTestBit(tls_0.field_dda4, sym->number) != 0;
+    return 0;
+}
+
+__forceinline unsigned char TestBit(tagBV *bv, unsigned long bit)
+{
+    SparseWord *n = bv->first;
+    while (n && n->firstBit < (bit & ~63))
+        n = n->next;
+    if (!n || n->firstBit != (bit & ~63))
+        return 0;
+    return ((n->bits[0] & BIT_masks[bit & 63][0]) | (n->bits[1] & BIT_masks[bit & 63][1])) != 0;
+}
+
+__declspec(noinline) unsigned char __fastcall LoptIsRegionConstant(Tuple *t)
+{
+    unsigned long kindBit = 1UL << t->kind;
+    if ((kindBit & 0x180) || (kindBit & 0x18))
+        return 1;
+    if (t->kind != 2)
+        return 0;
+    tagSYM *sym = t->sym;
+    if (!(sym->flags3a & 2)) {
+        if (sym->def || TestBit(tls_0.field_de14, sym->number))
+            return 0;
+        if (sym->kind == 3 && !SbvTestBit(tls_0.field_de28, sym->number))
+            return 0;
+    }
+    return 1;
+}
+
+__declspec(noinline) unsigned char __fastcall LoptIsInductionVariableSafe(Tuple *t)
+{
+    if (IsSymLeaf(t)) {
+        tagSYM *sym = t->sym;
+        if (TestBit(tls_0.field_dd8c, sym->number) && (sym->ivDef || SbvTestBit(tls_0.field_de18, sym->number)))
+            return 1;
+    }
+    return 0;
+}
+
+// A second caller, so that the link does not write the constant into EquivType.
+bool SameType(Tuple *a, Tuple *b)
+{
+    return TupleType::EquivType(a->type, b->type);
+}
+
+// @ 0x1010e7f0 forced speed off; counts entry=1000000000 fill L225#1=9/1 L2#1=99/1 L273#1=1/999 L274#1=1/9 L280#2=8/500 L247#1=1/9 L248#1=7/9999 L11#1=5/999 L50#1=9/8 L51#1=1/0 L13#1=1/50 L201#1=1/200 L200#1=2/1 L202#1=8/5 L204#1=5/99 L223#1=99999/1 L204#3=1/999 L206#1=1/99 L211#1=7/3 L211#2=1/9 L211#5=1/99 L182#1=2/50 L183#1=7/2 L186#1=99/1 L186#2=3/2 L186#3=1/99 L186#4=2/3 L188#1=99/3 L189#1=1/7 L65#1=1/6 L67#1=4/1 L85#1=2/999 L86#1=1/30 L94#1=8/3 L16#1=1/999 L19#1=9/8 L21#2=3/2 L128#1=999/2 L136#2=7/3 L100#1=9999/1 L102#1=9999/3 L111#2=7/3 L215#2=99/1 L21#1=999/4 L29#1=688/1 L36#1=2/3 L38#1=6/5 L43#2=1/99 L43#3=9999/2 L43#4=3/2 L72#1=5/7 L74#1=8/9 L79#3=999/4 L79#6=3/7 L183#2=3/2 L295#3=1/8 bi@985.0=0:0:0 v@1=2:297000000,4:4410000,6:1750000,8:680000000,10:82400,11:6790000 v@2=1:250000000000,2:8240000000,4:8240000000,5:17700000000,6:133000000 v@3=1:23100000000,2:314000000,4:3720000000,6:46600000000,8:466000000,9:23100000000 v@4=1:1,2:6240000,4:1280,6:674000,7:17800; reg t2127 eax; reg t2159 eax; reg t2136 eax; reg _factorSym$1 eax; reg _cmp$1 edi; prio _derived$1 80; reg _derived$1 edi; reg t2171 eax; reg t2219#2 eax
 tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
 {
-    if (!tls_dd8c->first)
+    if (!Read_field_dd8c(&tls_0)->first)
         return 0;
 
     tagSBVNEXTPOS pos;
@@ -187,17 +335,17 @@ tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
         // induction variables: give each one that needs it a copy in the preheader
         tagBLOCK *preheader = loop->preheader;
         Tuple *where = preheader->first->next;
-        for (unsigned long key = SbvNextEx(tls_dd8c, &pos); key != -1; key = SbvNextEx(0, &pos)) {
-            tagSYM *sym = SymKeyToSym(key);
+        for (unsigned long key = SbvNextEx(Read_field_dd8c(&tls_0), &pos); key != -1; key = SbvNextEx(0, &pos)) {
+            tagSYM *basic = SymKeyToSym(key);
             if (!SbvTestBit(preheader->field_2c, key))
                 continue;
-            tagGOPTLIST *node;
-            for (node = sym->derived; node; node = node->next) {
-                tagSYM *other = (tagSYM *)node->item;
+            tagGOPTLIST *derived;
+            for (derived = basic->derived; derived; derived = derived->next) {
+                tagSYM *other = (tagSYM *)derived->item;
                 IVDef *def = other->ivDef;
                 if (SbvTestBit(preheader->field_54, other->number)) {
                     Tuple *a = def->operand->next;
-                    if (IsSymLeaf(a) && a->sym->field_18)
+                    if (IsSymLeaf(a) && a->sym->def)
                         continue;
                     Tuple *copy = Tuple::MakeUnary(0x510, def->type, def->operand, def->operand->next,
                                                    Tuple::InsertBefore, where);
@@ -205,21 +353,34 @@ tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
                     break;
                 }
             }
-            if (!node && SbvTestBit(preheader->field_30, key)) {
-                Tuple *t = Tuple::MakeSym(0x4fc, sym->type, sym);
+            if (!derived && SbvTestBit(preheader->field_30, key)) {
+                Tuple *t = Tuple::MakeSym(0x4fc, basic->type, basic);
                 Tuple *copy = Tuple::MakeUnary(0x510, t->type, t, t, Tuple::InsertBefore, where);
                 copy->cseState = 0x10;
             }
         }
-        MarkIncrementCopies(&pos);
+        // an add or subtract followed by the copy back into its own operand: the pair needs no work
+        for (unsigned long key = SbvNextEx(Read_field_dd8c(&tls_0), &pos); key != -1; key = SbvNextEx(0, &pos)) {
+            tagSYM *sym = SymKeyToSym(key);
+            for (tagGOPTLIST *node = sym->defs; node; node = node->next) {
+                Tuple *copy = (Tuple *)node->item;
+                if (copy->opcode == 0x510 && copy->cseState != 0xe
+                    && (copy->prev->opcode == 0x52c || copy->prev->opcode == 0x52d)
+                    && !Tuple::CmpLeafs(copy->src, copy->prev->dst)
+                    && !Tuple::CmpLeafs(copy->dst, copy->prev->src)) {
+                    copy->cseState = 4;
+                    copy->prev->cseState = 4;
+                }
+            }
+        }
         for (Tuple *t = preheader->first->next; t != preheader->last; t = t->next) {
             if (t->opcode == 0x510 && t->cseState != 1) {
-                if (tls_123f4 && t->src->kind == 3)
+                if (tls_0.field_123f4 && Read_kind(t->src) == 3)
                     break;
                 if (LoptIsInductionVariable(t->dst)) {
                     tagGOPTLIST *defs = t->dst->sym->defs;
                     if (defs && !defs->next && ((Tuple *)defs->item)->opcode == 0x510
-                        && ((Tuple *)defs->item)->cseState == 4)
+                        && StateOf((Tuple *)defs->item) == 4)
                         LoptAddCandidate(t);
                 }
             }
@@ -230,16 +391,32 @@ tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
         // strength reduction: additions and multiplications of an induction variable
         for (tagBLOCK *block = loop->head; block != loop->tail->next; block = block->next) {
             for (Tuple *t = block->first->next; t != block->last; t = t->next) {
-                if (t->cseState == 4)
+                if (Read_cseState(t) == 4)
                     t->cseState = 0;
             }
         }
-        MarkIncrementCopies(&pos);
+        // an add or subtract followed by the copy back into its own operand: the pair needs no work
+        for (unsigned long key = SbvNextEx(Read_field_dd8c(&tls_0), &pos); key != -1; key = SbvNextEx(0, &pos)) {
+            tagSYM *sym = SymKeyToSym(key);
+            for (tagGOPTLIST *node = sym->defs; node; node = node->next) {
+                Tuple *copy = (Tuple *)node->item;
+                if (copy->opcode == 0x510 && copy->cseState != 0xe
+                    && (copy->prev->opcode == 0x52c || copy->prev->opcode == 0x52d)
+                    && !Tuple::CmpLeafs(copy->src, copy->prev->dst)
+                    && !Tuple::CmpLeafs(copy->dst, copy->prev->src)) {
+                    copy->cseState = 4;
+                    copy->prev->cseState = 4;
+                }
+            }
+        }
         for (tagBLOCK *block = loop->head; block != loop->tail->next; block = block->next) {
             for (Tuple *t = block->first->next; t != block->last; t = t->next) {
-                unsigned char state = t->cseState;
-                if (state == 1 || state == 2 || state == 0x12)
+                switch (t->cseState) {
+                case 1:
+                case 2:
+                case 0x12:
                     continue;
+                }
                 unsigned char flags = t->flags;
                 if (flags & 0x40)
                     break;
@@ -249,7 +426,7 @@ tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
                 case 0x52d:
                     if (t->type.BaseType() == 2 && LoptIsLengthened(t->dst)) {
                         Tuple *init = LoptGetInitValue(t->src, loop);
-                        if (init->kind != 7 || t->src->next->kind != 7 || init->value < t->src->next->value) {
+                        if (init->kind != 7 || Read_kind(Read_next(t->src)) != 7 || Read_value(init) < Read_value(Read_next(t->src))) {
                             Tuple::Free(init);
                             continue;
                         }
@@ -257,40 +434,43 @@ tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
                     }
                     // fall through
                 case 0x52c: {
-                    Tuple *x = t->src;
-                    if (!(LoptIsInductionVariableSafe(x) && LoptIsRegionConstant(x->next))) {
-                        if (t->opcode != 0x52c || !LoptIsRegionConstant(x)
-                            || !LoptIsInductionVariableSafe(x->next))
+                    Tuple *sum = t->src;
+                    if (!(LoptIsInductionVariableSafe(sum) && LoptIsRegionConstant(sum->next))) {
+                        if (t->opcode != 0x52c || !LoptIsRegionConstant(sum)
+                            || !LoptIsInductionVariableSafe(sum->next))
                             continue;
                         Tuple::SwapSrcs(t);
                     }
                     if (GCAddIsInteriorPointer(t) || t->cseState == 4)
                         continue;
-                    x = t->src;
-                    if (LoptHasNonBasicIncrement(x) || !LoptIsLoopLiveIn(x))
+                    sum = t->src;
+                    if (LoptHasNonBasicIncrement(sum) || !LoptIsLoopLiveIn(sum))
                         continue;
-                    if (!t->src->sym->type.IsCompatibleWith(x->type))
+                    if (!Read_sym(t->src)->type.IsCompatibleWith(sum->type))
                         continue;
                     break;
                 }
                 case 0x52e: {
-                    Tuple *x = t->src;
-                    if (LoptIsInductionVariableSafe(x) && LoptIsRegionConstant(x->next)) {
-                        if (LoptSymIsBadSRCandidateMul(x->sym))
+                    Tuple *factor = t->src;
+                    if (LoptIsInductionVariableSafe(factor) && LoptIsRegionConstant(factor->next)) {
+                        if (LoptSymIsBadSRCandidateMul(factor->sym))
                             continue;
-                        x = t->src;
-                        if (LoptSrcIsBadSRCandidateMul(x))
+                        factor = t->src;
+                        if (LoptSrcIsBadSRCandidateMul(factor))
                             continue;
-                        if (SbvTestBit(tls_de1c, x->sym->number) || SbvTestBit(tls_de1c, t->dst->sym->number))
+                        tagSYM *factorSym = factor->sym;
+                        tagBV *bv = Read_field_de1c(&tls_0);
+                        if (SbvTestBit(bv, factorSym->number) || SbvTestBit(bv, t->dst->sym->number))
                             continue;
-                    } else if (LoptIsRegionConstant(x) && LoptIsInductionVariableSafe(x->next)) {
-                        if (LoptSymIsBadSRCandidateMul(x->next->sym))
+                    } else if (LoptIsRegionConstant(factor) && LoptIsInductionVariableSafe(factor->next)) {
+                        if (LoptSymIsBadSRCandidateMul(t->src->next->sym))
                             continue;
-                        x = t->src;
-                        if (LoptSrcIsBadSRCandidateMul(x->next))
+                        factor = t->src;
+                        if (LoptSrcIsBadSRCandidateMul(factor->next))
                             continue;
-                        if (SbvTestBit(tls_de1c, x->next->sym->number)
-                            || SbvTestBit(tls_de1c, t->dst->sym->number))
+                        tagSYM *factorSym = factor->next->sym;
+                        tagBV *bv = Read_field_de1c(&tls_0);
+                        if (SbvTestBit(bv, factorSym->number) || SbvTestBit(bv, t->dst->sym->number))
                             continue;
                         Tuple::SwapSrcs(t);
                     } else {
@@ -301,14 +481,14 @@ tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
                 case 0x514: {
                     if ((unsigned short)(t->type.bits & 0xfff) != 8)
                         continue;
-                    Tuple *x = t->src;
-                    if (!LoptIsInductionVariableSafe(x) || !LoptCanWidenInductionVariable(x))
+                    Tuple *narrow = t->src;
+                    if (!LoptIsInductionVariableSafe(narrow) || !LoptCanWidenInductionVariable(narrow))
                         continue;
                     if (TupleType::EquivType(t->type, g_103e78fc)) {
-                        tagSYM *sym = x->sym;
-                        if (((x->type.bits & 0x1f000) == 0x2000 && !(flags & 4))
-                            || ((x->type.bits & 0x1f000) == 0x1000 && (sym->type.bits & 0x1f000) == 0x2000)) {
-                            SbvClrBit(tls_dda4, sym->number);
+                        tagSYM *narrowSym = narrow->sym;
+                        if (((Read_bits(&Read_src(t)->type) & 0x1f000) == 0x2000 && !(flags & 4))
+                            || ((Read_bits(&Read_src(t)->type) & 0x1f000) == 0x1000 && (narrowSym->type.bits & 0x1f000) == 0x2000)) {
+                            SbvClrBit(tls_0.field_dda4, narrowSym->number);
                             continue;
                         }
                     }
@@ -325,16 +505,16 @@ tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
     }
     case 2: {
         // linear function test replacement: comparisons of an induction variable that leave the loop
-        for (tagBLOCK *block = loop->head; block != loop->tail->next; block = block->next) {
-            for (Tuple *t = block->first->next; t != block->last; t = t->next) {
-                if (t->opcode != 0x53d || !IsValueType(t->type))
+        for (tagBLOCK *from = loop->head; from != loop->tail->next; from = from->next) {
+            for (Tuple *cmp = from->first->next; cmp != from->last; cmp = cmp->next) {
+                if (cmp->opcode != 0x53d || !IsValueType(cmp->type))
                     continue;
-                if (!(LoptIsInductionVariable(t->src) && LoptIsRegionConstant(t->src->next))
-                    && !(LoptIsRegionConstant(t->src) && LoptIsInductionVariable(t->src->next)))
+                if (!(LoptIsInductionVariable(cmp->src) && LoptIsRegionConstant(cmp->src->next))
+                    && !(LoptIsRegionConstant(cmp->src) && LoptIsInductionVariable(cmp->src->next)))
                     continue;
-                for (tagEDGE *edge = block->successors; edge; edge = edge->next) {
+                for (tagEDGE *edge = from->successors; edge; edge = edge->next) {
                     if (edge->block->loop != loop) {
-                        LoptAddCandidate(t);
+                        LoptAddCandidate(cmp);
                         break;
                     }
                 }
@@ -343,44 +523,44 @@ tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
         break;
     }
     case 3: {
-        // loads and stores through an induction variable, including block copies and fills
-        for (tagBLOCK *block = loop->head; block != loop->tail->next; block = block->next) {
-            for (Tuple *t = block->first->next; t != block->last; t = t->next) {
-                if (t->opcode == 0x510) {
-                    if (t->dst->kind != 6 || !LoptIsInductionVariable(t->dst->src)
-                        || Tuple::QuerySideEffectHelper(t, 1))
+        // loads and stores through an induction variable, including body copies and fills
+        for (tagBLOCK *body = loop->head; body != loop->tail->next; body = body->next) {
+            for (Tuple *access = body->first->next; access != body->last; access = access->next) {
+                if (access->opcode == 0x510) {
+                    if (access->dst->kind != 6 || !LoptIsInductionVariable(access->dst->src)
+                        || Tuple::QuerySideEffectHelper(access, 1))
                         continue;
-                    if (!LoptIsRegionConstant(t->src)) {
+                    if (!LoptIsRegionConstant(access->src)) {
                         Tuple *load;
-                        if (t->prev->opcode == 0x512 && t->prev->src->kind == 6
-                            && !Tuple::CmpLeafs(t->src, t->prev->dst)
-                            && LoptIsInductionVariable(t->prev->src->src)
-                            && !Tuple::QuerySideEffectHelper(t->prev, 1))
-                            load = t->prev->src;
-                        else if ((t->type.BaseType() == 6 || t->type.BaseType() == 7) && t->src->kind == 6
-                                 && LoptIsInductionVariable(t->src->src)
-                                 && !Tuple::QuerySideEffectHelper(t->src, 1))
-                            load = t->src;
+                        if (access->prev->opcode == 0x512 && KindOf(access->prev->src) == 6
+                            && !Tuple::CmpLeafs(access->prev->dst, access->src)
+                            && LoptIsInductionVariable(access->prev->src->src)
+                            && !Tuple::QuerySideEffectHelper(access->prev, 1))
+                            load = access->prev->src;
+                        else if ((access->type.BaseType() == 6 || access->type.BaseType() == 7) && access->src->kind == 6
+                                 && LoptIsInductionVariable(access->src->src)
+                                 && !Tuple::QuerySideEffectHelper(access->src, 1))
+                            load = access->src;
                         else
                             continue;
-                        if (ItfPartialInterf(t->dst, load))
+                        if (ItfPartialInterf(access->dst, load))
                             continue;
                     }
-                    LoptAddCandidate(t);
-                } else if (t->kind == 0x12) {
-                    unsigned short intrinsic = t->intrinNum;
-                    if (intrinsic == 0xad) {
-                        if (LoptIsInductionVariable(LoptGetArg(1, t))
-                            && LoptIsRegionConstant(LoptGetArg(2, t))
-                            && LoptIsRegionConstant(LoptGetArg(3, t)))
-                            LoptAddCandidate(t);
-                    } else if (intrinsic == 0xac) {
-                        if (LoptIsInductionVariable(LoptGetArg(1, t))
-                            && LoptIsInductionVariable(LoptGetArg(2, t))
-                            && LoptIsRegionConstant(LoptGetArg(3, t))) {
-                            Tuple *to = LoptFindSymSet(t->src);
-                            if (!ItfPartialInterf(to, LoptFindSymSet(t->dst)))
-                                LoptAddCandidate(t);
+                    LoptAddCandidate(access);
+                } else if (access->kind == 0x12) {
+                    // body copies and fills
+                    if (IsIntrin(access, 0xad)) {
+                        if (LoptIsInductionVariable(LoptGetArg(1, access))
+                            && LoptIsRegionConstant(LoptGetArg(2, access))
+                            && LoptIsRegionConstant(LoptGetArg(3, access)))
+                            LoptAddCandidate(access);
+                    } else if (IsIntrin(access, 0xac)) {
+                        if (LoptIsInductionVariable(LoptGetArg(1, access))
+                            && LoptIsInductionVariable(LoptGetArg(2, access))
+                            && LoptIsRegionConstant(LoptGetArg(3, access))) {
+                            Tuple *to = LoptFindSymSet(access->src);
+                            if (!ItfPartialInterf(to, LoptFindSymSet(access->dst)))
+                                LoptAddCandidate(access);
                         }
                     }
                 }
@@ -389,24 +569,24 @@ tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
         break;
     }
     case 5: {
-        // copies in the preheader that a later statement subsumes
-        tagBLOCK *preheader = loop->preheader;
-        for (Tuple *t = preheader->first->next; t != preheader->last; t = t->next) {
-            if (t->opcode != 0x510)
+        // copies in the entry that a later statement subsumes
+        tagBLOCK *entry = loop->preheader;
+        for (Tuple *copy = entry->first->next; copy != entry->last; copy = copy->next) {
+            if (copy->opcode != 0x510)
                 continue;
-            Tuple *src = t->src;
-            if (!LoptIsInductionVariable(src) || !LoptGetSubsumeInfo(t->dst, loop))
+            Tuple *src = copy->src;
+            if (!LoptIsInductionVariable(src) || !LoptGetSubsumeInfo(copy->dst, loop))
                 continue;
-            tagSYM *sym = src->sym;
-            tagGOPTLIST *defs = sym->defs;
+            tagSYM *ivSym = src->sym;
+            tagGOPTLIST *defs = ivSym->defs;
             if (!defs || defs->next || ((Tuple *)defs->item)->cseState != 4
-                || !GoptInstrDominates(t, (Tuple *)defs->item))
+                || !GoptInstrDominates(copy, (Tuple *)defs->item))
                 continue;
-            LoptAddCandidate(t);
+            LoptAddCandidate(copy);
             // used again before the loop: take it back
             Tuple *end = loop->field_2c->next;
-            for (Tuple *use = t->next; use != end; use = use->next) {
-                if ((use->flags & 1) && Tuple::FindSrcSym(use, sym)) {
+            for (Tuple *use = copy->next; use != end; use = use->next) {
+                if ((use->flags & 1) && Tuple::FindSrcSym(use, ivSym)) {
                     LoptGetCandidate();
                     break;
                 }
@@ -416,8 +596,8 @@ tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
     }
     default: {
         // copies in the preheader into induction variables that stay inside the loop
-        tagBLOCK *preheader = loop->preheader;
-        for (Tuple *t = preheader->first->next; t != preheader->last; t = t->next) {
+        tagBLOCK *before = loop->preheader;
+        for (Tuple *t = before->first->next; t != before->last; t = t->next) {
             if (t->opcode != 0x510)
                 continue;
             Tuple *dst = t->dst;
@@ -447,5 +627,5 @@ tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
         break;
     }
     }
-    return tls_ddc0;
+    return tls_0.candidates;
 }

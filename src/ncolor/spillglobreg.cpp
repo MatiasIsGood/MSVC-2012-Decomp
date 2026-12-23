@@ -1,10 +1,13 @@
 // build: ltcg
 // Putting a global register back into memory over the part of the function it was given.
+enum tagMEMPOOL { MEMPOOL_DEFAULT = 0 };
+// The shared Tuple layout declares Copy's pool as int; its public type is tagMEMPOOL.
+#define Copy(tupleArg, poolArg) Copy(tupleArg, tagMEMPOOL pool)
 #include "tuple.h"
+#undef Copy
 #include "accessors.h"
 
 CHECKED_READ(field_28)
-CHECKED_READ(flags)
 
 struct tagBLOCK {
     char pad_0[0x1c];
@@ -42,7 +45,7 @@ static __forceinline void SpillInstr(tagFUNC *func, Tuple *t, tagSYM *reg, Tuple
 // first instruction of a run that uses it: it is rewritten at the next definition, at a label, at the register's own
 // load, and at the end, when it is known whether anything else in the run read the register. Returns 0 when something
 // did, so that the register is still needed for part of the way.
-// @ 0x10186460 open 86% regalloc: the original has the double-aligned frame (and esp, -8). With frame:align=on, the block order and reg _src$1 ecx forced, all that is left is that it keeps the constants 0 and 1 for inLastBlock and result in eax (xor eax, eax / mov / inc eax / mov) where ours stores them as immediates, and which of two endings shares the reload of dst
+// @ 0x10186460 forced 0,3,4,5,6,7,8,9,12,13,14,18,19,20,21,17,22,23,24,25,26,27,28,29,30,31,32,33,46,47,51,52,53,54,10,11,41,42,43,44,2,49,50,15,16,34,35,45,37,38,55,39,40,56,48,36,1/57,58; speed off; frame align on; counts entry=7137 fill L2#1=100/7037 L13#1=27946/141445 L14#1=138352/3093 L15#1=3049/44 L17#1=117318/21034 L18#1=12098/8936 L19#1=8936/0 L22#1=8918/18 L28#1=3103/114215 L29#1=61398/143788 L31#1=20/7168 L39#1=117318/137861 L41#1=34/10 L44#1=22/12 L45#1=12/0 L50#1=12/6 L63#1=22802/5144 L64#1=5088/56 L68#1=4512/18290 L68#2=0/18290 L69#1=11153/7137 L71#1=4016/7137 L76#1=33/7104; reg _src$1 ecx; recalc k1#2 off; recalc k1#1 off; ftail L44#1 off; reg k0 eax; prio k0 last; recalc k0#2 off; order 14 3 < 1
 int NColSpillGlobreg(tagFUNC *func, tagSYM *reg)
 {
     if (!reg->firstBlock)
@@ -56,14 +59,14 @@ int NColSpillGlobreg(tagFUNC *func, tagSYM *reg)
     Tuple *home = 0;
     for (;;) {
         Tuple *next = t->next;
-        if (Read_flags(t) & TUPLE_IS_INSTR) {
+        if (t->flags & TUPLE_IS_INSTR) {
             if (t->opcode == OP_EXIT) {
                 if (t->src->reg == reg)
                     Tuple::Remove(t, 0);
             } else if (t->opcode == OP_ENTER) {
                 if (t->dst->reg == reg) {
                     if (t->src->kind == KIND_6)
-                        home = Tuple::Copy(t->src, 0);
+                        home = Tuple::Copy(t->src, MEMPOOL_DEFAULT);
                     Tuple::Remove(t, 0);
                     if (pending) {
                         SpillInstr(func, pending, reg, home, alone);
@@ -85,8 +88,8 @@ int NColSpillGlobreg(tagFUNC *func, tagSYM *reg)
                 for (Tuple *dst = t->dst; dst; dst = dst->next) {
                     if (IsReg(dst, reg)) {
                         if (!pending) {
-                            alone = 1;
                             pending = t;
+                            alone = 1;
                         } else if (pending != t) {
                             if (dst->sym != reg->value) {
                                 alone = 0;

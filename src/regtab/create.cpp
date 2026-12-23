@@ -3,13 +3,14 @@
 #include <string.h>
 
 struct tagSYM {
+    tagSYM() {}
     char field_0[12];
     tagSYM *base, *nextEquiv;
     char field_14[80];
 };
 enum tagMEMPOOL { RegisterPool = 0 };
 char *getmem(unsigned, unsigned);
-inline void *__cdecl operator new[](unsigned size, tagMEMPOOL pool)
+__forceinline void *__cdecl operator new[](unsigned size, tagMEMPOOL pool)
 {
     return getmem(pool, size);
 }
@@ -18,7 +19,7 @@ template<int Pool, class T> T *AllocateArray(unsigned count)
 {
     return new ((tagMEMPOOL)Pool) T[count];
 }
-// @ 0x10093cb0 open 50% inline: LTCG tail-calls getmem; forcing padding restores the call but not the null-result branch
+// @ 0x10093cb0 forced frame align pad; counts entry=1 fill
 template tagSYM *AllocateArray<0, tagSYM>(unsigned);
 
 enum { RegisterCount = 364 };

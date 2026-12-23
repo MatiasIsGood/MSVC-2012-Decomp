@@ -14,7 +14,6 @@ struct tagFUNC { char pad[8]; };
 extern int tls_index;
 extern void *g_103fa80c;
 extern void *g_103fa814;
-extern int RegAttrib[];
 extern int AlignmentInfo[];
 extern void *g_103fa808;
 extern void *g_103fa818;
@@ -100,19 +99,6 @@ int __fastcall MdmHoistIntrinsicCalls(unsigned short op)
 }
 
 void __fastcall MdmPatchSetJmps(tagFUNC *func);
-
-// @ 0x1006cef0 open schedule: the two register-class loops and their TLS base loads are ordered differently
-void __fastcall MdmRegArgInfoClear()
-{
-    for (unsigned i = 0x7d00, r = 0x500; r <= 0x53c; r += 4, i += 0x64) {
-        if ((RegAttrib[r / 4] & 3) == 1)
-            RegAttrib[r / 4] &= ~2;
-    }
-    for (unsigned r = 4, off = 0x64; r <= 0x40; r += 4, off += 0x64) {
-        if ((RegAttrib[r / 4] & 3) == 1)
-            RegAttrib[r / 4] &= ~2;
-    }
-}
 
 // @ 0x1011b7e0 open 56% regalloc: the 64-bit displacement test and the many early exits use different registers
 long __fastcall MdAdjustBranchLength(Tuple **pp, long bias, unsigned char c, long delta, tagSYMBOL *sym)

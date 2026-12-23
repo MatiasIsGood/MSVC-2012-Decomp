@@ -1,21 +1,7 @@
+// build: /GS
 // OpenMP lowering. Functions whose source is still being worked out are kept here
 // as open stubs; each is named by its address until its signature is settled.
 
-
-// @ 0x101d7b70 open other: TLS helper table and MakeDataAddr chain not yet reproduced
-void sub_101d7b70() {}
-
-// @ 0x101d8b30 open other: switch over the reduction kind not yet reproduced
-void sub_101d8b30() {}
-
-// @ 0x101d9890 open other: MakeCall/MakeIntrinsic sequence not yet reproduced
-void sub_101d9890() {}
-
-// @ 0x101d9680 open other: alloca/sprintf_s/newname name construction not yet reproduced
-void sub_101d9680() {}
-
-// @ 0x101d7c20 open other: atomic kind lookup through g_1001cc68 not yet reproduced
-void sub_101d7c20() {}
 
 // @ 0x101d7f10 open other: critical-section helper sequence not yet reproduced
 void sub_101d7f10() {}
@@ -60,10 +46,21 @@ public:
     TupleType(const TupleType &other) : bits(other.bits) {}
 };
 
-struct tagSYMBOL;
 class Tuple;
+struct tagSYMBOL {
+    char field_0[4];
+    char *name;
+    char field_8[0x2d];
+    unsigned char field_35;
+};
 struct tagSYM {
     TupleType type;
+    char field_4[4];
+    unsigned char storage;
+    char field_9[2];
+    unsigned char flags;
+    char field_c[12];
+    Tuple *def; // the tuple that computes it
 };
 
 class Tuple {
@@ -82,13 +79,27 @@ public:
     unsigned short line;
     unsigned short field_22;
     union { int field_24; tagSYM *sym; };
-    tagSYM *locals;
-    int field_2c;
+    union {
+        struct { tagSYM *locals; int field_2c; };
+        __int64 value;
+    };
     Tuple *src;
     Tuple *dst;
 
     static void InsertAfter(Tuple *where, Tuple *t);
     static void InsertBefore(Tuple *where, Tuple *t);
+    static void Remove(Tuple *t, int flags);
+    static void RemoveSrc(Tuple *t, Tuple *leaf);
+    static Tuple *InsertSrc2(Tuple *t, Tuple *leaf);
+    static Tuple *UseLeaf(Tuple *t);
+    static Tuple *MakeDataAddr(unsigned long opcode, tagSYM *sym);
+    static Tuple *MakeUserAddr(tagSYMBOL *sym);
+    static Tuple *MakeTmpUnary(unsigned long, TupleType, Tuple *, void (__fastcall *)(Tuple *, Tuple *), Tuple *);
+    static Tuple *MakeCall(unsigned long, TupleType, Tuple *, Tuple *, unsigned char,
+                           void (__fastcall *)(Tuple *, Tuple *), Tuple *);
+    static Tuple *ChangeToCall(Tuple *, unsigned long, Tuple *, unsigned char);
+    static Tuple *MakeIntrinsic(unsigned long, TupleType, Tuple *, Tuple *, Tuple *, Tuple *, Tuple *, unsigned short,
+                                void (__fastcall *)(Tuple *, Tuple *), Tuple *);
     static Tuple *MakeIntConst(TupleType type, __int64 value);
     static Tuple *MakeSymSimple(tagSYM *sym);
     static Tuple *MakeUnary(unsigned long opcode, TupleType type, Tuple *a, Tuple *b,
@@ -120,6 +131,12 @@ Tuple *OmpMakeInnerLoopAssume(unsigned char, tagSYM *, tagSYM *);
 Tuple *RdrAddCvts(Tuple **, TupleType, Tuple **);
 extern __declspec(thread) tagSYM *tls_108c0;
 extern __declspec(thread) int tls_dcf4;
+// The state of the thread, reached through a pointer to its offset 8.
+struct ThreadState {
+    char field_0[0xdc98];
+    TupleType addressType;
+};
+extern __declspec(thread) char tls_8[];
 extern int FWvmSafe;
 
 static __forceinline tagSYM *scheduleTemp(int size)
@@ -222,4 +239,118 @@ void __fastcall OmpStaticSchedule(unsigned char cond, tagBLKNEST *nest, Tuple *s
         Tuple::MakeBranch(0x546, 2, skip, value->dst, value, Tuple::InsertAfter, value);
         Tuple::MakeBranch(0x547, 0, done, 0, 0, Tuple::InsertBefore, inner->last);
     }
+}
+
+extern "C" __declspec(dllimport) int __cdecl sprintf_s(char *, unsigned, const char *, ...);
+extern "C" void *__cdecl _alloca(unsigned);
+extern "C" unsigned __cdecl strlen(const char *);
+extern "C" long __cdecl _InterlockedIncrement(volatile long *);
+#pragma intrinsic(_alloca, strlen, _InterlockedIncrement)
+char *pstrdup(const char *, tagMEMPOOL);
+
+struct tagOMPHELPER {
+    const char *name;
+    const char *managedName;
+    unsigned char fenced; // the call stands between two memory fences
+    unsigned char isMetadata;
+    char field_a[14];
+};
+extern const tagOMPHELPER OmpHelperArray[];
+extern const unsigned long SymExtractOpcode[];
+extern const OMPHELPER_ENUM g_1001cc68[][2];    // atomic update of a float: by operator, double
+extern const OMPHELPER_ENUM g_1001cb48[][2][4]; // of an integer: by operator, unsigned, log2 of the size
+extern volatile long g_103e81d8;               // numbers the call symbols
+extern TupleType g_103e81e0;
+
+// The kind of a reduction or an atomic update: its size and base type in the low byte, the operator above.
+static __forceinline unsigned KindOf(Tuple *t)
+{
+    __assume(t != 0);
+    return (unsigned)t->value;
+}
+
+// @ 0x101d7b70 forced frame align pad
+void OmpAddSymAddrArg(Tuple *t, tagSYM *sym)
+{
+    ThreadState *state = (ThreadState *)tls_8;
+    Tuple *address = Tuple::MakeTmpUnary(0x50d, state->addressType, Tuple::MakeDataAddr(SymExtractOpcode[sym->storage], sym),
+                                         Tuple::InsertBefore, t);
+    address->dst->sym->flags |= 0x20;
+    Tuple::InsertSrc2(t, Tuple::UseLeaf(address->dst));
+}
+
+static __forceinline int Log2(unsigned size)
+{
+    int log2 = 0;
+    while (size >>= 1)
+        ++log2;
+    return log2;
+}
+
+// @ 0x101d7c20 open 93% frame: the original pads each nested call (push ecx, OmpLibHelper, MakeUserAddr, pop ecx) to keep the stack 8-aligned, which only the whole-program link decides; and it leaves out the unread second argument of Remove
+Tuple *OmpDoAtomic(Tuple *t)
+{
+    Tuple *next = t->next;
+    Tuple *leaf = t->src;
+    Tuple *def = leaf->sym->def;
+    unsigned kind = KindOf(def->src);
+    Tuple::RemoveSrc(t, leaf);
+    Tuple::Remove(def, 0);
+    unsigned base = kind & 0x60;
+    int op = kind & 0xf00;
+    unsigned size = kind & 0x1f;
+    OMPHELPER_ENUM helper;
+    if (base == 0x40) {
+        helper = g_1001cc68[op >> 8][size == 8];
+    } else {
+        int isUnsigned = base == 0x20;
+        helper = g_1001cb48[op >> 8][isUnsigned][Log2(size)];
+    }
+    Tuple::ChangeToCall(t, 0x545, Tuple::MakeUserAddr(OmpLibHelper(helper, 0)), 0);
+    return next;
+}
+
+// @ 0x101d8b30 open 96% frame: the original pads each nested call (push ecx, OmpLibHelper, MakeUserAddr, pop ecx) to keep the stack 8-aligned, which only the whole-program link decides
+Tuple *OmpDoReduction(Tuple *t)
+{
+    OMPHELPER_ENUM helper;
+    unsigned kind = (unsigned)t->src->sym->def->src->value;
+    __assume(kind != 0);
+    switch ((unsigned char)kind) {
+    case 1: helper = (OMPHELPER_ENUM)0x16; break;
+    case 2: helper = (OMPHELPER_ENUM)0x17; break;
+    case 4: helper = (OMPHELPER_ENUM)0x18; break;
+    case 8: helper = (OMPHELPER_ENUM)0x19; break;
+    case 0x21: helper = (OMPHELPER_ENUM)0x1a; break;
+    case 0x22: helper = (OMPHELPER_ENUM)0x1b; break;
+    case 0x24: helper = (OMPHELPER_ENUM)0x1c; break;
+    case 0x28: helper = (OMPHELPER_ENUM)0x1d; break;
+    case 0x44: helper = (OMPHELPER_ENUM)0x1e; break;
+    case 0x48: helper = (OMPHELPER_ENUM)0x1f; break;
+    default: __assume(0);
+    }
+    return Tuple::ChangeToCall(t, 0x545, Tuple::MakeUserAddr(OmpLibHelper(helper, 0)), 0);
+}
+
+// @ 0x101d9680 exact
+tagSYMBOL *OmpGetCallSymbolInfo(OMPHELPER_ENUM helper)
+{
+    unsigned size = strlen(OmpHelperArray[helper].name) + 0x19;
+    char *text = (char *)_alloca(size);
+    sprintf_s(text, size, "%s%s$%d", "$VarArgs$", OmpHelperArray[helper].name, _InterlockedIncrement(&g_103e81d8));
+    tagSYMBOL *sym = newname(3, 4, 2, (tagMEMPOOL)4, 1, 0);
+    sym->field_35 = 0;
+    sym->name = pstrdup(text, (tagMEMPOOL)4);
+    return sym;
+}
+
+// @ 0x101d9890 open 86% frame: the original pads each nested call (push ecx, OmpLibHelper, MakeUserAddr, pop ecx) to keep the stack 8-aligned, which only the whole-program link decides; and it leaves out the unread first argument of MakeIntrinsic
+Tuple *OmpMakeHelperCall(OMPHELPER_ENUM helper, void (__fastcall *insert)(Tuple *, Tuple *), Tuple *where)
+{
+    Tuple *call = Tuple::MakeCall(0x545, g_103e81e0, 0, Tuple::MakeUserAddr(OmpLibHelper(helper, 0)), 0, insert, where);
+    if (OmpHelperArray[helper].fenced) {
+        Tuple::MakeIntrinsic(0ul, g_103e81e0, 0, 0, 0, 0, 0, 0x218, Tuple::InsertBefore, call);
+        Tuple::MakeIntrinsic(0ul, g_103e81e0, 0, 0, 0, 0, 0, 0x5f9, Tuple::InsertAfter, call);
+    }
+    return call;
 }

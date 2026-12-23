@@ -43,21 +43,7 @@ struct tagSYM {
 
 unsigned char *__fastcall WvmCorsigGetNextElement(unsigned char *p);   // corsig_next.cpp
 
-// @ 0x101f2f60 open frame: the original has two ECX home slots and EBP locals; plain source differs in stack layout
-tagCORSIG *__fastcall WvmGetAddrOfSig(tagCORSIG *sig, int flag)
-{
-    SigBlob *blob = (SigBlob *)sig;
-    SigBlob *out = (SigBlob *)getmem(0, blob->length + 5);
-    out->length = blob->length + 1;
-    unsigned char *skipped = (unsigned char *)WvmCorsigSkipCMod(blob->data);
-    int prefix = (int)(skipped - blob->data);
-    out->data[prefix] = (unsigned char)(flag ? 0x10 : 0xf);
-    if (prefix > 0) {
-        memcpy(out->data, blob->data, prefix);
-        memcpy(out->data + prefix + 1, skipped, blob->length - prefix);
-    }
-    return (tagCORSIG *)out;
-}
+tagCORSIG *__fastcall WvmGetAddrOfSig(tagCORSIG *sig, int flag);        // addrofsig.cpp
 
 // @ 0x101f3070 open 83% frame: the original has an EBP frame with a flag byte in it; plain source keeps the flag in a register
 tagCORSIG *__fastcall WvmGetCorsigFromSymbol(tagSYM *sym, unsigned char flag)

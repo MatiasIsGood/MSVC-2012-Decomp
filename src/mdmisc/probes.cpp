@@ -4,14 +4,16 @@ struct tagFUNC;
 struct tagSYM;
 struct tagSYMBOL;
 
-// @ 0x10252fb0 open schedule: TLS block pointer and field arithmetic not reproduced
-long __fastcall MdmGetRBPLocalOffset(tagFUNC *, long) { return 0; }
-
-// @ 0x10253610 open layout: branch order and byte-range idiom not reproduced
-unsigned __fastcall MdmOprEncodeCost(Tuple *) { return 0; }
-
-// @ 0x10253690 open other: function walk not yet reconstructed
-void __fastcall MdmPatchSetJmps(tagFUNC *) {}
+// @ 0x10252fb0 exact
+extern __declspec(thread) int tls_11964;    // one more than the saved registers, it seems
+extern __declspec(thread) int tls_11698;    // stack alignment
+extern __declspec(thread) int tls_dd14;     // size of the locals
+long __fastcall MdmGetRBPLocalOffset(tagFUNC *, long)
+{
+    long saved = (tls_11964 - 1);
+    __assume(saved >= 0);                   // keeps this read first, ahead of the rounding
+    return saved * -8 - ((tls_dd14 - 1 + tls_11698) & ~(tls_11698 - 1));
+}
 
 // @ 0x10253490 open other: profile exit insertion not yet reconstructed
 void __fastcall MdmInsertProfileExit(tagFUNC *, Tuple *) {}

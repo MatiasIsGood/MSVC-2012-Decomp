@@ -1,4 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+101cda80  open  89% frame: the original has a 4-byte pad slot (push ecx/pop ecx) and calls _Min/_Max, whose COMDATs were folded with the unsigned long tree's in the original link; here they stay the LISTER_BUFFER instantiation (and the arg arrives in eax, one mov more)
+101ce110  open  65% inline: c2 inlines the pair constructors
+101ce2f0  open  73% inline: the original's mix (lower_bound/end/_Key/_Getcomp inlined, ==/less/insert/_Tidy kept as calls) matches no /Ob setting; /Ob0 keeps the calls but misses the inlined ones
 101ce850  open  79% regalloc: the original works through eax and edx alone and reads both list pointers again at each step; this build saves esi and keeps the current node in ecx
 101ce8b0  open  -
 101cea50  open  70% other: whole body; original uses push 8/pop ecx/cdq/idiv for signed % 8 where stock /O1 emits mask-and-sign-fix
@@ -14,4 +17,6 @@
 101d0400  open  -
 101d0570  open  70% other: whole body; original uses push 8/pop ecx/cdq/idiv for signed % 8 where stock /O1 emits mask-and-sign-fix
 101d0610  open  -
+101d0fb0  open  97% layout: _Xlen call block sunk to the end, the original keeps it inline
+101d1030  open  92% regalloc: _Xlen call sunk to a cold block and _Mysize not spilled before _Grow
 101d1570  open  other: a stand-in for Unspill's sake with resize's meaning, not the original's code: the original (42 bytes) shortens the text in place and otherwise calls append; this goes through erase and append

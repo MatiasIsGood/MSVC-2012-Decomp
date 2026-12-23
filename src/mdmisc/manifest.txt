@@ -1,5 +1,6 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 mdmisc/frameregs.cpp  ?MdmRegArgInfoAlloc@@YIPAKXZ  1006bbd0
+mdmisc/regargs.cpp  ?MdmRegArgInfoClear@@YIXXZ  1006cef0  /O2
 mdmisc/fixup_t131.cpp  ?FixX8664Offset32nb@DATABUF@@QAEXKPAUtagSYMBOL@@@Z  100c40e0
 mdmisc/matches.cpp  ?coff_fixX8664offset32nb@@YIXKPAUtagSYMBOL@@@Z  100c4160
 mdmisc/matches.cpp  ?MdmNeedChkstk@@YIH_K@Z  100e8c60
@@ -8,8 +9,10 @@ mdmisc/cleanup.cpp  ?MdmInitClean@@YIXXZ  10141600
 mdmisc/pushpop.cpp  ?MdmMakePopReg@@YIPAVTuple@@HPAV1@@Z  101ac370
 mdmisc/pushpop.cpp  ?MdmMakePushReg@@YIPAVTuple@@HPAV1@@Z  101ac390
 mdmisc/mdmadjusttlsarraybasesafety.cpp  ?MdmAdjustTlsArrayBaseSafety@@YIXPAVTuple@@H@Z  10252b50
+mdmisc/probes.cpp  ?MdmGetRBPLocalOffset@@YIJPAUtagFUNC@@J@Z  10252fb0
 mdmisc/tlsbase.cpp  ?MdmGetTlsArrayBase@@YIPAVTuple@@PAPAV1@@Z  10252ff0  ltcg /Ob1
 mdmisc/mdminsertprofileentry.cpp  ?MdmInsertProfileEntry@@YIXPAUtagFUNC@@PAVTuple@@@Z  10253420
+mdmisc/setjmps.cpp  ?MdmOprEncodeCost@@YIIPAVTuple@@@Z  10253610
 mdmisc/initializers.cpp  sub_102972a0  102972a0
 mdmisc/initializers.cpp  sub_102972b0  102972b0
 mdmisc/initializers.cpp  sub_102972c0  102972c0

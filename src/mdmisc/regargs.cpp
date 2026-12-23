@@ -16,21 +16,36 @@ struct tagSYM {
 };
 tagSYM *__fastcall MscGetCorrespondingXMMRegister(tagSYM *sym, int n);
 
+// @ 0x1006cef0 exact
+void __fastcall MdmRegArgInfoClear()
+{
+    for (unsigned i = 320; i <= 335; i++) {
+        if ((RegAttrib[i] & 3) == 1) {
+            RegTableEntry *table = tls_113f4;
+            table[MscGetCorrespondingXMMRegister((tagSYM *)(table + i), 1)->field_20].used &= ~0x10;
+        }
+    }
+    for (unsigned i = 1; i <= 16; i++) {
+        if ((RegAttrib[i] & 3) == 1)
+            tls_113f4[i].used &= ~0x10;
+    }
+}
+
 // @ 0x1006caa0 open 76% layout: profiled placement of the two rare store blocks; induction variables stay in edi/ebx
 void __fastcall MdmRegArgInfoSave(unsigned long *regs)
 {
     int count = 0;
 
-    for (int i = 320; i <= 335; i++) {
+    for (unsigned i = 320; i <= 335; i++) {
         if ((RegAttrib[i] & 3) == 1) {
-            tagSYM *sym = MscGetCorrespondingXMMRegister((tagSYM *)(tls_113f4 + i), 1);
-            int reg = sym->field_20;
-            if (tls_113f4[reg].used & 0x10)
+            RegTableEntry *table = tls_113f4;
+            int reg = MscGetCorrespondingXMMRegister((tagSYM *)(table + i), 1)->field_20;
+            if (table[reg].used & 0x10)
                 regs[count++] = reg;
         }
     }
 
-    for (int i = 1; i <= 16; i++) {
+    for (unsigned i = 1; i <= 16; i++) {
         if ((RegAttrib[i] & 3) == 1) {
             if (tls_113f4[i].used & 0x10)
                 regs[count++] = i;
