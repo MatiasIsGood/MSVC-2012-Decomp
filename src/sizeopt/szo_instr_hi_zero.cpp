@@ -1,1 +1,0 @@
-// High-zero size optimisation for a single instruction.
