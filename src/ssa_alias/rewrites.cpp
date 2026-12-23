@@ -139,35 +139,6 @@ void __fastcall SsaOptPushDef(Tuple *t, SSA_CONTEXT ctx, Tuple *def, int hash)
     }
 }
 
-// @ 0x1017b860 open schedule: the two bit-vector tests and the loop back-edge are ordered differently
-bool __fastcall SsaIsIndirRangeChecked(Tuple *t, tagBLOCK *b, unsigned n, bool flag)
-{
-    SsaBlock *cur = (SsaBlock *)b;
-    unsigned key = cur->keyAC;
-    for (;;) {
-        if ((cur->flags18 & 0x10) || cur->keyAC != key) {
-            unsigned bit = cur->bitB8;
-            if (!FbvTestBit(cur->bv9c, bit)) {
-                cur = cur->next;
-                if (cur)
-                    continue;
-                return false;
-            }
-            if (SbvTestBit(tls_114c4[bit], n))
-                return true;
-            if (flag == false && SbvTestBit(tls_114c0[bit], n))
-                return true;
-            return false;
-        }
-        unsigned bit = cur->bitB8;
-        if (SbvTestBit(tls_114c4[bit], n))
-            return true;
-        if (flag == false && SbvTestBit(tls_114c0[bit], n))
-            return true;
-        return false;
-    }
-}
-
 // @ 0x1018e2a0 forced shrinkwrap off; order 0 31 < 32
 void SsaOptRenameInit(tagFUNC *func, int n)
 {

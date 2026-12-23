@@ -6,6 +6,3 @@ void HLSLEmitter::GenBufferInterfaceClasses() {}
 
 // @ 0x102306f0 open other: needs GenInterlockedMethodForInterface and the operand helpers
 void HLSLEmitter::GenInterlockedOp(int, tagSYM *, Tuple *) {}
-
-// @ 0x10230f40 open other: needs the math-memory prolog helper calls and opcode tests
-void HLSLEmitter::GenMathMemOpProlog(Tuple *) {}

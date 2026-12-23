@@ -2,5 +2,6 @@
 mdlistw/undname.cpp  ?LiMdWvmUndnameComment@@YIEPAUtagSYMBOL@@E@Z  101f4300  frame align pad
 mdlistw/types.cpp  ?WvmMdGetType2@@YIPADVTupleType@@J@Z  101f4810  shrinkwrap off
 mdlistw/wvmmdprintcallsig.cpp  ?WvmMdPrintCallsig@@YIXPAUtagCALLSIGNATURE@@@Z  101f4a10  copyprop L7#2 off
+mdlistw/wvmmdprintinitobject.cpp  ?WvmMdPrintInitObject@@YIXPAUinitil@@@Z  101f52a0  0,1,2,3,4,5,6,7,21,8,9,10,11,12,13,14,15,16,17,18,19,20; frame align on
 mdlistw/wvmmdprintinitsym.cpp  ?WvmMdPrintInitSym@@YIXPAUinitil@@@Z  101f53b0  conv ?WvmMdPrintInitSymName@@YIXPAUtagSYMBOL@@J0PAUinitil@@@Z dead=3; reg _init$1 esi
 mdlistw/public.cpp  ?WvmMdPrintPublicEntry@@YIXPAUtagSYMBOL@@@Z  101f5a90  frame align pad

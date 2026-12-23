@@ -57,13 +57,6 @@ void __fastcall OtlPrepareOutlinePass(tagFUNC *f)
     (void)f;
 }
 
-// @ 0x101df240 open other: a 423-byte procedure retriever with many TLS stores; not reduced to source
-tagFUNC *__fastcall OtlRetrieveOutlinedProc(tagSYMBOL *sym)
-{
-    (void)sym;
-    return 0;
-}
-
 // @ 0x101de350 open other: a 262-byte metadata builder using IMetaGetNewCorsigBuilder; not reduced to source
 void __fastcall OtlCreateMetadataForOutlinee(tagFUNC *a, tagFUNC *b)
 {

@@ -1,50 +1,6 @@
 // Induction-variable regeneration, classification and combination.
 #include "loptint.h"
 
-// @ 0x101a6480 open regalloc: the build spills the regenerated tuples in a different order; the original keeps the candidate in ebx and reuses [ebp-0x10] as the return value
-Tuple *LoptRegenIV(Tuple *iv, TupleType type, Tuple *exprType,
-                   unsigned long flags, tagSYM *sym, int unused,
-                   tagLOOP *loop, tagFUNC *func)
-{
-    Tuple *block = MakeBlock();
-    tls_de54 = block;
-    tls_de54 = InsertBefore((Tuple *)tls_de54, block);
-    Tuple *expr = LoptGenExpression(exprType, (void *)InsertBefore, flags, 0);
-    Tuple *load = MakeUnary(0x510, type, expr, InsertBefore, (Tuple *)tls_de54);
-    block = MakeBlock();
-    InsertBefore((Tuple *)tls_de54, block);
-    LoptOptimizeLandingPadRange(block, (int)(unsigned long)loop, (int)(unsigned long)func);
-    Tuple *result = 0;
-    if (unused) {
-        Tuple *candidate = block->next;
-        if (candidate && candidate->opcode == 0x510) {
-            result = candidate;
-            LoptAddCandidate(candidate);
-            iv = (Tuple *)candidate->dst;
-            Unlink(block);
-            Free(block);
-            Unlink(load);
-            Free(load);
-        }
-    }
-    tagSYM *useSym = sym;
-    if (useSym && useSym->field_5c) {
-        tagSYM *seen = (tagSYM *)((char *)result + 0);
-        Tuple *mul = MakeTmpBinary(0x52c, type, (Tuple *)useSym->field_5c,
-                                   (Tuple *)*(void **)((char *)sym + 4), InsertAfter,
-                                   (Tuple *)(unsigned long)flags);
-        mul->condition = 4;
-        tls_ddc0 = (tagGOPTLIST *)GoptListPush((tagGOPTLIST *)((tagSYM *)iv)->field_60, mul);
-        ((tagSYM *)iv)->field_60 = tls_ddc0;
-        Tuple *unary = MakeUnary(0x510, type, mul, InsertAfter, (Tuple *)(unsigned long)flags);
-        unary->condition = 4;
-        tls_ddc4 = (tagGOPTLIST *)GoptListPush((tagGOPTLIST *)((tagSYM *)iv)->field_5c, unary);
-        ((tagSYM *)iv)->field_5c = tls_ddc4;
-        useSym = *(tagSYM **)((char *)useSym + 0);
-    }
-    return result ? result : iv;
-}
-
 // @ 0x1015e210 open layout: the original has a late test on the base type of the bound and moves the region-constant path into a cold block; the build folds both into the main line
 Tuple *LoptMakeIVorRC(TupleType type, unsigned long kind, Tuple *symTuple, Tuple *other)
 {

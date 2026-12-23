@@ -6,8 +6,3 @@ long __fastcall WvmMdPrintInit(initil *init)
 {
     return 0;
 }
-
-// @ 0x101f52a0 open other: initializer object emitter, not reproduced byte-exactly
-void __fastcall WvmMdPrintInitObject(initil *init)
-{
-}

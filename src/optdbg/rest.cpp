@@ -2,10 +2,6 @@
 
 namespace OptDbg {
 
-// @ 0x101dcbf0 open
-// other: stub; the 89-byte GetDbgSymbol is not reconstructed
-SymDefRangeInfo *CDbgInfoGenerator::GetDbgSymbol(tagSYM *s) { (void)s; return 0; }
-
 // @ 0x101dae80 open
 // other: stub; the 126-byte AddDefRangeForParamAtEntry builds a GetDbgSymbol call and is not reconstructed
 void CDbgInfoGenerator::AddDefRangeForParamAtEntry(Tuple *t) { (void)t; }

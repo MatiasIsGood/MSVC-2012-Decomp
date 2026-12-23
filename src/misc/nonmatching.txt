@@ -18,7 +18,6 @@
 100cc9a0  open  8% other: only the prologue's EquivType chain and the first symbol/equiv walk are reproduced; the bit extraction body (MakeReg/MakeTmpReg/MakeUnary/MakeBinary/LoMoveOpcode/Sbv* paths and the 672-byte cold area) is not
 100ccea0  open  86% regalloc: hot loop keeps cur/nxt/op on the stack; the original keeps them in edi/ebx/edx because its check blocks were profiled cold
 100ccf80  open  74%
-100f2430  open  95% frame: the double temporary sits at [ebp-8] in an 8-byte frame, the original has it at [ebp-0xc] in a 16-byte one; the loop compare has its operand order reversed
 100f3270  open  60%
 100f4c20  open  65% frame: the original aligns the frame (and esp, -8 = frame align on) and spills the tls base and guard; the tail's TK_INDIR/TK_INTRINSIC/TK_DATAADDR object hunt is only approximated here, and the pending-initializer arg-list loop of the 2005 source is not reconstructed
 100f4f70  open  91%

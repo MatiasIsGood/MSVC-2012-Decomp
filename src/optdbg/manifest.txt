@@ -35,6 +35,7 @@ optdbg/binary.cpp  ?Finish@BinaryAnnotation@CodeViewInfo@@QAEX_N@Z  101dbee0
 optdbg/gendbginfoforlocblk.cpp  ?GenDbgInfoForLocBlk@CDbgInfoGenerator@OptDbg@@IAEXPAULocBlkList@12@@Z  101dbf10
 optdbg/range.cpp  ?GenerateOnStackFullRangeRecord@CDbgInfoGenerator@OptDbg@@IAEXJ@Z  101dc6f0
 optdbg/basereg.cpp  ?GetBaseRegister@CDbgInfoGenerator@OptDbg@@SIPAUtagSYM@@PAUtagFUNC@@PAU3@@Z  101dcb20
+optdbg/getdbgsymbol.cpp  ?GetDbgSymbol@CDbgInfoGenerator@OptDbg@@IAEPAUSymDefRangeInfo@2@PAUtagSYM@@@Z  101dcbf0
 optdbg/collections.cpp  ?GetFreeListInstance@?$PooledMemoryAllocator@$07@CPPCollectionClasses@@SIPAUPooledMemoryAllocatorFreelist@@W4tagMEMPOOL@@@Z  101dcc50
 optdbg/normalize.cpp  ?GetNormalizedSym@CDbgInfoGenerator@OptDbg@@SIPAUtagSYM@@PAU3@@Z  101dcc70
 optdbg/normalize2.cpp  ?GetNormalizedSym@CDbgInfoGenerator@OptDbg@@SIPAUtagSYM@@PAVTuple@@@Z  101dccc0

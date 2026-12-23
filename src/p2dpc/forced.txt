@@ -69,6 +69,8 @@ p2dpc/gengrpvars.cpp  ?GenGroupVarsDecl@DPCCodeEmitter@@IAEXXZ  102303e0  0,3,5,
 p2dpc/loop.cpp  ?GenLoopAnnotation@HLSLEmitter@@EAEXH@Z  10230cd0  frame align on
 p2dpc/mathincludes.cpp  ?GenMathIncludes@HLSLEmitter@@AAEXXZ  10230d50  frame align on; shrinkwrap off
 p2dpc/math_memory.cpp  ?GenMathMemOpEpilog@HLSLEmitter@@EAEHPAVTuple@@@Z  10230de0  frame align on
+p2dpc/genmathmemopprolog.cpp  ?GenMathMemOpProlog@HLSLEmitter@@EAEXPAVTuple@@@Z  10230f40  frame align on
+p2dpc/genmathmemopwrite.cpp  ?GenMathMemOpWrite@HLSLEmitter@@EAEXHIABUptrInfo@@PAVTuple@@@Z  10231240  frame align on
 p2dpc/resource_tmp.cpp  ?GenMemResourceNameToTmp@DPCCodeEmitter@@IAEHIABUptrInfo@@@Z  10231410  frame align pad
 p2dpc/assign_ops.cpp  ?GenMultibyteAssign@DPCCodeEmitter@@IAEXPAVTuple@@0H@Z  102315b0  0,1,7,8,9,12,10,11,3,4,5,6,2; counts entry=1000 fill; speed off
 p2dpc/offset.cpp  ?GenOffset@DPCCodeEmitter@@IAEXPAVTuple@@I@Z  102316e0  frame align pad

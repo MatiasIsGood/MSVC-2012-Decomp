@@ -2,9 +2,6 @@
 // build: ltcg
 #include "fleet/bgi_main.h"
 
-// @ 0x101c7e80 open other: needs the BLK intrinsic walk
-void __fastcall InsertWriteCheckBeforeBLKIntrinsic(tagFUNC *fn, Tuple *t) { (void)fn; (void)t; }
-
 // @ 0x101c8c10 open other: needs the intrinsic replacement walk
 void __fastcall ReplaceIntrinsicWithCall(tagFUNC *fn, Tuple *t) { (void)fn; (void)t; }
 

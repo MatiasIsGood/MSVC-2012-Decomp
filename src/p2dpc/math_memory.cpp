@@ -102,36 +102,3 @@ int HLSLEmitter::GenMathMemOpEpilog(Tuple *t)
     text.Append("}");
     return done;
 }
-
-// @ 0x10231240 open 84% regalloc: frame align on, reg offset ebx and reg wide ecx leave the scalar store clearing ebx early and reloading the offset from the stack for the mask.
-void HLSLEmitter::GenMathMemOpWrite(int useOffset, unsigned id, const ptrInfo &p, Tuple *t)
-{
-    unsigned short op = t->intrinNum;
-    int wide = sub_102349c0(op);
-    Tuple *offset;
-    if (op != 0x9d1 && op != 0xa18)
-        offset = t->src->next;
-    else
-        offset = t->src->next->next;
-    TupleType type = id <= limit ? g_103fa598 : p.sym->type;
-    if (wide && !sub_10234970(op)) {
-        GenDefaultPrimType();
-        text.Append("u1, u2;");
-        GenReinterpreter(g_103fa598);
-        text.Append("(tmpOut, u1, u2);");
-        GenMemResourceStoreStart(offset, 0, 0);
-        text.Append("u1");
-        GenMemResourceStoreComplete();
-        GenMemResourceStoreStart(offset, 1, 0);
-        text.Append("u2");
-    } else {
-        Tuple *address = useOffset ? offset : 0;
-        GenMemResourceStoreStart(address, 0, 0);
-        if (UseDwordType(type))
-            GenReinterpreter(type);
-        else
-            GenReinterpreter(g_103fa598);
-        text.Append("(tmpOut)");
-    }
-    GenMemResourceStoreComplete();
-}

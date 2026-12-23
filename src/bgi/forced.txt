@@ -28,6 +28,7 @@ bgi/indirectcallcheckfailinstruction.cpp  ?IndirectCallCheckFailInstruction@@YIP
 bgi/initializeallocasymbols.cpp  ?InitializeAllocaSymbols@@YIXPAUtagFUNC@@PAPAVTuple@@1@Z  101c70e0  conv ?InsertSecuritySideEffect@@YIXPAUtagFUNC@@PAVTuple@@@Z dead=0; reg t275 esi
 bgi/insertguard_ltcg.cpp  ?InsertGuardAfter@@YIXPAUtagSYMBOL@@H@Z  101c7430  frame align pad
 bgi/lists.cpp  ?InsertSymbol@@YIXPAU_tag_NSYMLIST@@PAUtagSYMBOL@@@Z  101c7890  shrinkwrap off
+bgi/insertwritecheckbeforeblkintrinsic.cpp  ?InsertWriteCheckBeforeBLKIntrinsic@@YIXPAUtagFUNC@@PAVTuple@@@Z  101c7e80  reg t280 ecx
 bgi/insertwritechecklib.cpp  ?InsertWriteCheckLib@@YIXPAUtagFUNC@@PAVTuple@@11@Z  101c81e0  reg s289 eax
 bgi/intrinsicwritetype.cpp  ?IntrinsicWriteType@@YI?AVTupleType@@PAVTuple@@@Z  101c8690  0,1,2,3,4,5,6,8,7,9,10
 bgi/isbetween.cpp  ?IsBetween@@YIHPAVTuple@@00@Z  101c86e0  0,2,3,1,4,5,6

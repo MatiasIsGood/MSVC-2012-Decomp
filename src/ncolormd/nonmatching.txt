@@ -1,6 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10069010  open  78% regalloc: the base and index checks and both preference updates are present. c2 gives the tuple arguments different registers and computes hasIndex with setne.
-10069320  open  82% regalloc: with `reg t229 esi; prio t229 first; layout 0,7/1,2,3,4,5,6` 4 bytes differ: before the first SbvClrBit the original copies bv to ecx ahead of the table load, and the flag test jumps past that copy (ecx still holds bv there); here the load comes first
 100925b0  open  94% schedule: the final line copy uses a 16-bit load instead of movzx, and the cold blocks differ
 100cb140  open  88% regalloc: the constant zero gets a register, def->src is not read again for the sum, and the number of terms less one is folded into the four results
 100cb900  open  88% regalloc: destination spills and shared exits differ around the 18-way opcode dispatch

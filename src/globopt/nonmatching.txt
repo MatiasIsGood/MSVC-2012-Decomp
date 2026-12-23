@@ -59,7 +59,6 @@
 1015ccc0  open  90% other: the compiler shares the two bit-set walks through different temporaries, and keeps both range end points live
 1015e410  open  86% schedule: the TLS base is loaded once and kept in edi (the original reloads it), and the shared LoptMakeIVorRC tails are written out twice in this source
 10160c60  open  88% regalloc: cb is spilled and reloaded where the original keeps it in ebx, the type-fix calls and the stack slots are assigned differently, and the profile block order differs
-10164e90  open  layout: the original moves the two pogo flag updates into cold blocks; the build keeps them inline
 10185ba0  open  schedule: the original's comparison and move arms sit in the cold area and it keeps the two candidate leaves in edi/ebx; this build leaves them inline and reloads the saved instruction
 1018af30  open  74% layout: the original has a cold arm for the type-mask comparison and keeps the block end and current instruction in registers; this build inlines the arm and spills them
 1018eb30  open  other: the original rebuilds the min/max operands into a temporary and an indirect store with a frame-based saved pair; this build uses a different register allocation around MakeTmpReg and MakeIndir

@@ -8,7 +8,6 @@
 100f4610  open  82% regalloc: the original keeps the sorted-list head in ebx and the insertion hint in edi; this build needs an 8-byte larger frame and other registers, and the profile's cold piece is not reproduced
 100ffe40  open  51% layout: the profile puts the Obj_name==0 path at the end; ours falls into it, and the frame is not 8-aligned
 10170d30  open  88% regalloc: the original keeps t in ebx and the old type in esi; this build swaps them and spills one value fewer (a 0x10 frame against 0x18)
-1017cf70  open  91% layout: the profile's block order, with the cold piece behind the return; the thread state is at this link's TLS offset, not 8
 1017d2e0  open  95% regalloc: the original keeps t in ebx and defs in a stack slot, this build keeps defs in ebx and t in edi, and its 0x1c frame puts the SbvNextEx cursor at -0x1c where the original has -0x18; the profile's cold piece is not reproduced
 1017d4f0  open  90%
 1017d5c0  open  93% layout: the profile moves the first split and the block-list allocation into the cold area and numbers the stack slots differently (entry at [ebp-4], changed at [ebp-8], p at [ebp-0x10], next at [ebp-0x18])

@@ -21,3 +21,4 @@ warn/wvm_flow.cpp  ?WrnRemoveFalseWVMFlow@@YIXPAUtagFUNC@@PAVTuple@@@Z  101ab8d0
 warn/properties.cpp  ?set_ipRecursive@BottomUpInformation@@QAEX_N@Z  101af800  0,2,1
 warn/no_return.cpp  ?WrnNoReturn@@YIXPAUtagFUNC@@@Z  101b0b60  0,8/1,2,3,4,5,6,7; reg sym edx; speed off
 warn/symlist.cpp  ?WrnAddToSymList@@YIXPAPAUWRNSYMLIST@@PAUtagSYM@@@Z  101ec690  prio sym first
+warn/wrnfixupreturngotolabels.cpp  ?WrnFixUpReturnGotoLabels@@YIXPAUtagFUNC@@PAUtagBV@@PAVTuple@@@Z  101ec6b0  reg _exit$1 edi
