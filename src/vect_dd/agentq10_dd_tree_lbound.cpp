@@ -21,6 +21,6 @@ bool std::less<tagDDSortedReferences *>::operator()(tagDDSortedReferences *const
 typedef std::map<tagDDSortedReferences *, Coefficient *, std::less<tagDDSortedReferences *>,
     UTCPoolAllocator<33, std::pair<tagDDSortedReferences *, Coefficient *> > > CoefficientMap;
 
-// @ 0x10168940 open 91% layout: loop rotated to a bottom test, and the comparator copy sits in a stack local
+// @ 0x10168940 forced 0,4,1,2,5,3; conv ??R?$less@PAUtagDDSortedReferences@@@std@@QBE_NABQAUtagDDSortedReferences@@0@Z dead=0
 template class std::map<tagDDSortedReferences *, Coefficient *, std::less<tagDDSortedReferences *>,
     UTCPoolAllocator<33, std::pair<tagDDSortedReferences *, Coefficient *> > >;

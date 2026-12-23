@@ -8,6 +8,5 @@
 1015c000  open  other: the induction-variable loop's register allocation and the stack slots holding the current node do not match the original
 10164f30  open  other: register allocation differs for the address of the FindUseSym out-parameter and for the source list; the rare HshMakeSrcList arm also needs its block proving
 101842e0  open  other: the original's stack frame and the order of its bucket walk cannot be reproduced by this source; several values are kept in the original's registers rather than stack slots
-1019d210  open  other: the source list is built through a varargs pointer, and the original's stack-passed HshEnterLocal argument does not match the compiler's choice here
 1019e8e0  open  other: the branches around the argument kinds and the assert block do not match; the large number of spilled temporaries prevents a byte-exact frame
 101a0110  open  75% registers: with frame align pad; reg _t$1 edi; reg t171 esi; reg t176 esi and the order 0,2,4,3/1 every byte is the original's up to the int3 behind the last call of the cold piece, which the checker trims from a linked build (tools/lib/linked.py) and compare.py only puts back for a function in one piece

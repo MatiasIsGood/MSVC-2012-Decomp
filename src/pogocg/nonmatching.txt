@@ -1,6 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-102080f0  open  layout: final link emits lea ecx,[ebx+0x80]/lea edx,[edi+0x80] in the original but ours adds 0x80 to ebx and emits an extra jmp; 286 vs 285 bytes; newseg mangled name also differs
 10208930  open  85% regalloc: whole body (1,425B vs 1,458B; 436 vs 438 instructions); every callee, string, assert, p2type, warning, flag, and offset matches; only stack-frame layout (0x34 vs 0x3c), ebx/edi swap, and LTCG intrin arg preservation differ
-10209330  open  regalloc: original assigns ebx=0 at entry and uses it for mov [PogoStaInstLiveCount]/[g_103fa20c]/[+0xdf], ours folds zeros to `and dword [..],0`; 277 vs 276 bytes
+10208f60  open  86% regalloc: the original copies the symbol to eax for the last check, which leaves uninlined on the stack
 10209710  open  89% other: LTCG build keeps ecx across the 5 PogoCgDontProbe calls, dropping the 5 tls_dd24 reloads (484B vs 481B); remaining: numeric TLS displacements from the single-file link, mov ax/movzx and 3 bytes
 10209c70  open  83% regalloc: whole body (1,010B vs 1,009B, exact sub esp, 0x24 frame); all 12 PogoDbWrite* imports, 4 nested loops, and 5 TLS checks match; only edi/ebx swap on node/pp and shr+and vs masked cmp differ

@@ -4,7 +4,6 @@
 10084790  open  layout: whole body present; the build keeps the candidate list in different registers and orders the two TLS tests differently
 10094e80  open  schedule: the frame, shifts and bit tests match; the original interleaves the two BaseType computations and keeps the low-bit compare out of line with a different mask idiom
 10095a00  open  layout: profiled cold blocks and the base-block scan do not match byte-exactly
-100b8a10  open  88% regalloc: the original keeps the tree root in esi and the walk cursor in ebx; the build swaps them
 100b8d10  open  regalloc: whole body present; the build recomputes the src list head where the original keeps it in a spilled slot
 100b99e0  open  87% regalloc: the original keeps the instruction in esi, each leaf in edx and the leaf that
 100ba640  open  97% layout: the profiled cold blocks reorder the flag propagation tail and the frame differs
@@ -31,7 +30,6 @@
 10197c30  open  81% regalloc: the original keeps the call tuple in esi, the forwarded tuple in ebx and the input in
 10197df0  open  65% layout: whole body present; the range-overlap and source-list probes live in the original's cold area
 101a2de0  open  58% layout: whole body present; the profiled cold blocks that build the two children are placed away from the main loop
-101a9bf0  open  regalloc: the original keeps s in edx across the call and moves m to esi; this build saves both in esi/edi, and also computes the field_394 test as a boolean expression
 101c9b50  open  regalloc: the build keeps the import list in esi and the depth flag in edi; the original does the reverse
 101c9c90  open  other: not attempted; 282-byte function with many helpers
 101c9eb0  open  other: not attempted; large function with nested calls and a 145-byte frame

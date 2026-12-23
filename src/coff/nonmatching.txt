@@ -1,4 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100c4ad0  open  60% frame: whole body; original drops unused param under LTCG, uses branchless neg/sbb for type (1 or 13), and reserves a push ecx slot
 10100610  layout  -
 101219c0  open  96% layout: whole body; original splits at 0x80 under PGO and assumes power-of-two in the 0x20/0x40 cold path; the reversed ternary (align != 0x1000 ? 0xe00000 : 0xd00000) gives the sete / and 0x100000 / add 0xd00000 tail

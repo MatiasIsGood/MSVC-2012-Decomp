@@ -1,2 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1020f7c0  open  95% frame: with registers forced only an unused slot between the locals and the 8-byte values is left
 10211050  open  86% regalloc: /O1 spills bv to a stack frame and keeps the block in ebx, the original uses edi and no frame

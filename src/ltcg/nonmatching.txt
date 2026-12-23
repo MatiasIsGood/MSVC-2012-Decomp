@@ -1,4 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100fd990  open  80% layout: the original keeps both eviction loops cold and reloads the mapped byte count and threshold on the path that skips files; this build hoists both loads before the policy branch
-101d1800  open  regalloc: the original keeps `mapped` in ebx (pushed in the prologue) and the out pointer at
-101d1980  open  regalloc: the original computes &sym in eax and pushes a dead ecx as MSILInit's flag before

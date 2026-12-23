@@ -1,7 +1,7 @@
 // build: ltcg
-// @ 0x1018b4b0 open 95% frame: 4-byte pad, needs frame:align=pad
-// @ 0x1018bd90 open 91% frame: 4-byte pad, needs frame:align=pad
-// @ 0x1018c8c0 open 93% frame: 4-byte pad, needs frame:align=pad
+// @ 0x1018b4b0 forced frame align pad
+// @ 0x1018bd90 forced frame align pad
+// @ 0x1018c8c0 forced frame align pad
 // Library map members from dbg.obj: the node maker of the module map and two inserts of a pair by rvalue.
 // The insert templates belong to std::_Tree, the base of std::map, so they are named through it.
 #include "pool.h"
