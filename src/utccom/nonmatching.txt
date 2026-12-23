@@ -1,18 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100f20b0  open  88% inline: `delete p` gives a 5-byte `call ??3@YAXPAX@Z` thunk where the original has the
-100f5ba0  open  79%
-100f6a80  open  72% other: the __try/__except scope table differs (filter/handler entries), so the SEH prolog and table contents do not match; body otherwise follows the 2005 reference
-100f6f90  open  100% layout: block order not provable (best 164 vs 161)
-100f7590  open  76% frame: SEH prologue differs (SEH_prolog + 0xc frame vs the original's SEH_prolog4 + 8), plus register and profiled block layout
-100f7850  open  71% layout: the scope table is folded into g_102e1378 in the original; the Argc/Argv double stores and vtable stores inline differently
-100f7c80  open  74%
 101173f0  open  82% other: SEH filter at 0x102d26db is unpaired and the subtype branches share different output stores
-101174d0  open  88% other: the SEH table push is a reloc to a local symbol here (shown as 0) where the original pushes g_102e1338; block order differs
-101196b0  open  88% regalloc: the SEH table push is a local-symbol reloc here (shown as 0) where the original pushes g_102e12d8, and the operator new size setup differs; block order differs
-1011e590  open  8%
-1011fde0  open  75% other: the SEH table push is a local reloc, the iface vptr store is elided, and the block order differs
-1011ffb0  open  77% regalloc: SEH frame 0x10 vs 0xc and the cursor/iface temporaries get other slots; vftable stores show as 0 here; block order profile-shuffled
-1017b230  open  59% frame: the __try frame is 0x18 where the original's is 0x10 and uses SEH_prolog4 with a named scope table, so the prologue and the filter block differ; the COM interface lookup and recycled-object construction also allocate registers differently
 1017c450  open  83% regalloc: the original saves ebx for the new CCOFFSym (ours keeps it in edx), and its cold
 10224230  open  other: same SEH scope-table mismatch
 102244d0  open  other: same SEH scope-table mismatch
