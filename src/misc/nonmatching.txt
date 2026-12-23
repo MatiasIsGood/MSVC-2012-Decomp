@@ -25,7 +25,6 @@
 10144aa0  open  74% other: 2012-only control flow reconstructed approximately; TLS access order, branch layout and some call shapes differ
 10153a30  open  71% other: the 2012 body is restructured against 2005 CgiCheckForLargeTypeCoverage (range-checked equiv chain, extra locals, profile block order)
 1016c410  open  93% regalloc: frame 0x1c, the dstArg/srcArg stack slots and the call-temp registers differ; instructions and calls match
-1016d460  open  97% frame: c2 hoists the node load before CanWriteRealValue and pushes &status, keeping one more frame slot; dead=3 for MscCollectRegsKilledByInstr, dead=0 for CanWriteRealValue, shrinkwrap off and layout 0,5,1,2,3,4 reach 103 bytes, not exact
 10179160  open  -
 1017f360  open  97% layout: c2 rotates the walks and the four fixpoint loops (test at the bottom) and keeps one stack slot more
 10189b30  open  65% regalloc: the body is reconstructed from the 2005 source plus the 2012 listing (thread-state fields 0xdca8..0xdd24 and 0x1073c/0x10740, PogoFlag/PogoMasterFlag/FPogoOverride/RTC_GZFlag/FWvmSafe, WvmMdInitEntry, PogoOverridePragStat, pragstat bit decode), reached with __readfsdword(0x2c); c2 keeps p and v in registers here where the original homes them in an ebp frame (push ecx; push ecx), and the profile's cold-block split is not reproduced
@@ -33,7 +32,6 @@
 1018e100  open  75% regalloc: frame 0x1c vs 0x24 (the original spills nx, cur, the type and the unlink arg), this=i in ebx vs ecx and l in edi vs ebx, the loop is rotated here and the at[] clamp is an index instead of a walking pointer 75%
 1019f8c0  open  69% regalloc: prologue scheduling and register homes differ; the three conversion variants and the tail block are not wired exactly. Profile-split block order
 101a4350  open  89% regalloc: the original keeps 0 in esi and reloads field_18 where ours caches it, and uses and/mask where ours tests the low byte
-10193300  open  92% regalloc: with _last$1 in esi, _def$1 and k0 spilled and the padding forced, only the opcode compares differ (mov edx, [ecx+8]; cmp edx, imm where the original compares in memory twice) and the block order
 101a7440  open  88% regalloc: after block order, swapping unary and multiply slots and forcing constant to ebx, the loop uses immediate zeros instead of keeping zero in edx and restoring it after recursion.
 101a7d20  open  90%
 101abcc0  open  -

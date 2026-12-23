@@ -113,37 +113,7 @@ static __forceinline bool IsBranchOpcode(unsigned op)
     return op < 0x71d && op != 0x627 && op != 0x63f && op != 0x6ae && op != 0x6af;
 }
 
-// @ 0x102105f0 open 100% frame: the original saves ebx, esi and edi in the prologue; this build shrink-wraps them past the early null return. Body and block order match; shrinkwrap:off should prove it
-tagBLOCK *__fastcall PogoInlineEntryBlockFromBranchNum(tagBLOCK *block, unsigned int branchNum)
-{
-    if (!block)
-        return 0;
-    do {
-        if (branchNum == 0 && block->field_b8 == 1)
-            return block;
-        PogoTupleView *t = (PogoTupleView *)((Tuple *)block->field_20)->prev;
-        if (t->kind == 0x11 && (t->field_3c || IsBranchOpcode(t->opcode))) {
-            tagPROBEINFO *info = t->field_28;
-            unsigned num = 2 * info->field_14 + info->field_8;
-            int status = PogoGetBranchStatus(info);
-            int taken = (status == 1);
-            int mismatch = PogoBranchInverted((Tuple *)t) != taken;
-            tagARC *takenArc, *notTakenArc;
-            tagARC *arc = 0;
-            if (branchNum == num + 1) {
-                FgTakenNotTaken(block, &takenArc, &notTakenArc);
-                arc = mismatch ? notTakenArc : takenArc;
-            } else if (branchNum == num) {
-                FgTakenNotTaken(block, &takenArc, &notTakenArc);
-                arc = mismatch ? takenArc : notTakenArc;
-            }
-            if (arc)
-                return arc->destination;
-        }
-        block = block->next0;
-    } while (block);
-    return 0;
-}
+tagBLOCK *__fastcall PogoInlineEntryBlockFromBranchNum(tagBLOCK *block, unsigned int branchNum);
 
 // The object at the head of a tagFUNC: its call graph node at +0x58, a flags byte at +0xae.
 struct FuncHead {
@@ -167,45 +137,5 @@ void __fastcall GrInitUnvisited2(tagGRAPH *);
 extern tagBV *__fastcall FbvCreate(tagMEMPOOL n, unsigned long count);
 int PogoInlineMarkPtInlBlocks(tagFLOWGRAPH *, tagBLOCK *, __int64, int, tagBV *, int *);
 
-// @ 0x10210700 open 88% frame: the original has the 8-aligned frame (and esp, -8) with a 4-byte hole; the build gives an ebp frame, and registers and block order differ after that
-int __fastcall PogoInlineFindPartialInlinee(tagFUNC *f, tagPOGODATASET *ds)
-{
-    FuncHead *head = (FuncHead *)f->next;
-    tagCALLGRAPHNODE *node = head->node;
-    tagPGD *pgd = node->pgd;
-    tagFLOWGRAPH *fg = (tagFLOWGRAPH *)pgd->field_58;
-    tagBV *bv = BvAllocPbv((tagMEMPOOL)0x14);
-    *(unsigned char *)&bv->bits = 0x14;
-    ds->field_40 = (int)bv;
-    if ((head->flags_ae & 0x60) == 0x20)
-        return 0;
-    if (*(__int64 *)&fg->first->weight_lo == 0)
-        return 0;
-    GrInitUnvisited((tagGRAPH *)fg);
-    GrInitUnvisited2((tagGRAPH *)fg);
-    int n = 0;
-    if (!PogoInlineMarkPtInlBlocks(fg, fg->first, (unsigned long)node->field_d3, 0, bv, &n))
-        return 0;
-    if (bv->words == 0)
-        return 0;
-    if (n == 0)
-        return 0;
-    tls_0.field_dc50 = fg->field_4->field_b8 + 1;
-    tagBV *bv2 = FbvCreate((tagMEMPOOL)9, fg->field_4->field_b8 + 1);
-    tagBLOCKLIST *list = PogoInlineFindRmdrEntries(fg, ds, bv, bv2);
-    if (!list)
-        return 0;
-    list = PogoInlinePruneRmdr(fg, bv, bv2, list);
-    if (!list)
-        return 0;
-    tagFLOWGRAPH *fg2 = (tagFLOWGRAPH *)f->field_8;
-    GrInitUnvisited((tagGRAPH *)fg2);
-    tagBV *bv3 = FbvCreate((tagMEMPOOL)9, fg2->field_4->field_b8 + 1);
-    if (PogoInlineThwartedPath(f, fg2->first, bv, bv3))
-        return 0;
-    PogoInlineSplitDataSet(node, ds, bv2, list);
-    PogoInlineMarkDirectSubstParams(f, ds, bv3);
-    tls_0.field_dc50 = fg->field_4->field_b8 + 1;
-    BvFreePbv(bv3);
-    return 1;
-}
+int __fastcall PogoInlineFindPartialInlinee(tagFUNC *f, tagPOGODATASET *ds);
+

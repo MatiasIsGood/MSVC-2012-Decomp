@@ -278,39 +278,6 @@ void __fastcall PogoOptSeparateDeadCode(tagFUNC *func, tagBLOCK *b)
 }
 
 void __fastcall PogoOptHandleCodesegInFuncEntrance(tagFUNC *func);
-// @ 0x10213cb0 open 92% frame: with conv ?PogoOptFormTraces dead=1 and ?PogoOptReorderTrace dead=2 forced only the slots differ: the original shares one slot between the address-taken `live` and the first separated block
-tagTRACE *__fastcall PogoOptBuildRuns(tagFUNC *func)
-{
-    tagTRACE *traces = PogoOptFormTraces(func, 0);
-    PogoOptState *state = &tls_8;
-    __assume(state != 0);                       // keeps the address in a register of its own
-    if (state->field_10734 && traces) {
-        tagTRACE *dead, *head;
-        tagBLOCK *last;
-        {
-            tagTRACE *live;
-            PogoOptSplitTraces(traces, &live, &dead);
-            last = func->graph->first;
-            live = ((TRACEORDER)g_1001d518)(func, live, last);
-            head = live;
-        }
-        for (tagTRACE *t = head; t; t = t->next)
-            last = PogoOptReorderTrace(last, t, func, t == head);
-        if (dead) {
-            tagBLOCK *first = PogoOptSeparateDeadTraces(func, &dead);
-            head = dead;
-            for (tagTRACE *t = head; t; t = t->next)
-                last = PogoOptReorderTrace(last, t, func, t == head || t->blocks->block == first);
-            PogoOptSeparateDeadCode(func, first);
-        }
-    }
-    FgFreeDomInfoGraph(func->graph);
-    FgFreeExistingGraph(func);
-    FgCoalesceLabels(func);
-    FgOptimizeLabelBranch(func);
-    FgDeleteUnusedLabels(func);
-    return traces;
-}
 
 // @ 0x10215ab0 open 88% other: the original also keeps a flag that starts at 1 and is cleared after each PogoOptAssignBlockToSegment but never read, which holds the 1 in edx and keeps useDominators from becoming neg / sbb
 void __fastcall PogoOptSeparateCodesegBlocks(tagFUNC *func, tagBLOCK **blocks, tagSYMBOL **segs, tagREGION **regions)

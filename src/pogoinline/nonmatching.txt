@@ -1,16 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101b63a0  open  93% regalloc: off and the TLS index take each other's registers (original: off esi, index/state edi); every instruction matches otherwise
-10208f60  open  70% frame: 0x30 bytes of locals against 0x3c; the TLS context base is folded into the displacement ([base+0x854] against base+8 then [ebx+0x84c]), the history record is zeroed in pieces, and the symbol decision block is laid out and merged differently.
-10209990  open  92% regalloc: the original saves ebx/esi/edi at entry while this build shrink-wraps them, and reads the +0x3b attribute with shr/and where this build folds it to `test`; the callee-record copy matches instruction for instruction.
-1020f7c0  open  87% frame: 0x1c bytes of locals against 0x28, so values spill to other slots; the log term comes out as log/ftol2_sse where the original has __CIlog/__ftol2, and the 64-bit products are ordered differently.
-10210360  open  schedule: /O1 coalesces the 64-bit count accumulation differently and caches the entry list pointer
-102105f0  open  100% frame: the original saves ebx, esi and edi in the prologue; this build shrink-wraps them past the early null return. Body and block order match; shrinkwrap:off should prove it
-10210700  open  88% frame: the original has the 8-aligned frame (and esp, -8) with a 4-byte hole; the build gives an ebp frame, and registers and block order differ after that
-10210c20  open  89% frame: the original keeps the stack 8-aligned (and esp, -8) and addresses its local from esp; here [ebp - 4]. Arc and block swap registers.
-10210f10  open  92% regalloc: sym takes ebx where the original keeps site in ebx and sym in edi; the LTCG-dead arguments of PogoInlineBenefit are still materialized
-10211320  open  schedule: /O1 merges the two list passes into one loop and spills the bv differently
-10211480  open  frame: /O1 rounds the FBVNEXTPOS local to a 0x10 or 0x18 frame, never 0x14; register order differs
-10211a30  open  82% frame: the original has the double-aligned frame (and esp,-8), which /Oy- never gives; the two SplitCountsBlock calls are cross-jumped here and not there, and node and ds are mirrored.
-10211c00  open  93% regalloc: b stays in esi and the tuple in edi where the original has b in edi, the tuple in ebx and the worklist in esi; frame 0x20 against 0x24
 1020f7c0  open  95% frame: with registers forced only an unused slot between the locals and the 8-byte values is left
-10211050  open  86% regalloc: /O1 spills bv to a stack frame and keeps the block in ebx, the original uses edi and no frame
