@@ -36,6 +36,7 @@ color/pools.cpp  ?RemoveFromList@@YIPAUtagSYM@@PAU1@0@Z  101bae50
 color/globregs.cpp  ?RemoveSplitGlobregs@@YIPAUtagSYM@@PAU1@@Z  101bae80
 color/restricttoreg.cpp  ?RestrictToReg@@YIHPAUtagSYM@@@Z  101baec0
 color/subsumeglobregs_101bc2a0.cpp  ?SubsumeGlobregs@@YIXPAUtagFUNC@@QAPAUtagBV@@@Z  101bc2a0  ltcg
+color/subsumption.cpp  ?SubsumePseudos@@YIXPAUtagFUNC@@PAUtagDEFLIST@@@Z  101bc640  ltcg
 color/lists.cpp  ?UnlinkFromList@@YIPAUtagSYM@@PAU1@0@Z  101bcf40
 color/lists.cpp  ?UsedAgain@@YIHPAVTuple@@@Z  101bd0f0
 color/liveranges.cpp  ?UsedAgainPhysreg@@YIHPAVTuple@@@Z  101bd110

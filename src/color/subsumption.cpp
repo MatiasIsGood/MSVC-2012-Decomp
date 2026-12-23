@@ -119,6 +119,7 @@ __declspec(noinline) void Tuple::Remove(Tuple *t, int)
 static __forceinline bool IsReg(Tuple *opr)
 {
     unsigned char k = opr->kind;
+    __assume(k < 32);
     return k == 1;
 }
 
@@ -150,7 +151,7 @@ static __forceinline unsigned short LineOf(Tuple *t)
 // Not zero for a register (kind 1) or a symbol in memory (kind 2).
 static __forceinline int SymbolKind(Tuple *opr)
 {
-    int mask = (1 << opr->kind) & 6;
+    int mask = (1 << KindOf(opr)) & 6;
     if (!mask)
         return 0;
     return mask;
@@ -170,9 +171,16 @@ static __forceinline Tuple *FindReachingDefinition(Tuple *start, tagSYM *pseudo,
                 return 0;
         }
         if (backward) {
+            bool overlaps = false;
             for (match = t->src; match; match = match->next)
-                if (ItfPartialInterf(match, other))
-                    return 0;
+                if (ItfPartialInterf(match, other)) {
+                    overlaps = true;
+                    break;
+                }
+            if (overlaps) {
+                match = 0;
+                break;
+            }
         }
     }
     return match;
@@ -184,20 +192,20 @@ static __forceinline Tuple *ReplaceUses(Tuple *&t, tagSYM *pseudo, tagSYM *reg, 
 {
     int replaced = 0;
     for (;;) {
-        do {
-            if (!backward)
-                t = t->next;
-            else
-                t = t->prev;
-        } while (!(t->flags & 1));
+        if (!backward)
+            t = t->next;
+        else
+            t = t->prev;
+        if (!(t->flags & 1))
+            continue;
         for (Tuple *s = t->src; s; s = s->next) {
             if (!IsReg(s) || s->reg != pseudo)
                 continue;
             s->operandFlags &= ~15u;
             s->reg = reg;
             if (!replaced && backward != 1) {
-                s->sym = sym;
                 replaced = 1;
+                s->sym = sym;
             } else {
                 s->sym = pseudo;
             }
@@ -244,7 +252,7 @@ static __forceinline void TransferLastUse(tagDEFLIST *def, Tuple *t, Tuple *src,
     }
 }
 
-// @ 0x101bc640 open 94% regalloc: the pseudo gets ebx, where the original has the copy and keeps the pseudo on the stack
+// @ 0x101bc640 exact
 void __fastcall SubsumePseudos(tagFUNC *, tagDEFLIST *deflist)
 {
     for (tagDEFLIST *def = deflist; def; def = def->next) {
@@ -252,18 +260,17 @@ void __fastcall SubsumePseudos(tagFUNC *, tagDEFLIST *deflist)
         if (!t)
             continue;
         Tuple *dst = t->dst;
-        Tuple *src = t->src;
         Tuple *other;
         int backward;
         tagSYM *pseudo;
         tagSYM *sym;
-        if (RegOf(dst)->kind == 3) {
-            pseudo = RegOf(dst);
-            other = src;
+        if (RegOf(t->dst)->kind == 3) {
+            pseudo = RegOf(t->dst);
+            other = t->src;
             sym = other->sym;
             backward = 0;
-        } else if (RegOf(src)->kind == 3) {
-            pseudo = RegOf(src);
+        } else if (RegOf(t->src)->kind == 3) {
+            pseudo = RegOf(t->src);
             other = dst;
             sym = other->sym;
             backward = 1;
