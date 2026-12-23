@@ -323,25 +323,7 @@ bool SameType(Tuple *a, Tuple *b)
     return TupleType::EquivType(a->type, b->type);
 }
 
-// Mark an add or subtract followed by the copy back into its own operand: the pair needs no work.
-__forceinline void MarkIncrementCopies(tagSBVNEXTPOS *pos)
-{
-    for (unsigned long key = SbvNextEx(Read_field_dd8c(&tls_0), pos); key != -1; key = SbvNextEx(0, pos)) {
-        tagSYM *sym = SymKeyToSym(key);
-        for (tagGOPTLIST *node = sym->defs; node; node = node->next) {
-            Tuple *copy = (Tuple *)node->item;
-            if (copy->opcode == 0x510 && copy->cseState != 0xe
-                && (copy->prev->opcode == 0x52c || copy->prev->opcode == 0x52d)
-                && !Tuple::CmpLeafs(copy->src, copy->prev->dst)
-                && !Tuple::CmpLeafs(copy->dst, copy->prev->src)) {
-                copy->cseState = 4;
-                copy->prev->cseState = 4;
-            }
-        }
-    }
-}
-
-// @ 0x1010e7f0 open 97% layout: the profile's block order (case blocks, shared tails and the cold tls_123f4 exit); with branch weights and eleven register lines every block and register is the original's, only the order is not
+// @ 0x1010e7f0 forced speed off; counts entry=1000000000 fill L225#1=9/1 L2#1=99/1 L273#1=1/999 L274#1=1/9 L280#2=8/500 L247#1=1/9 L248#1=7/9999 L11#1=5/999 L50#1=9/8 L51#1=1/0 L13#1=1/50 L201#1=1/200 L200#1=2/1 L202#1=8/5 L204#1=5/99 L223#1=99999/1 L204#3=1/999 L206#1=1/99 L211#1=7/3 L211#2=1/9 L211#5=1/99 L182#1=2/50 L183#1=7/2 L186#1=99/1 L186#2=3/2 L186#3=1/99 L186#4=2/3 L188#1=99/3 L189#1=1/7 L65#1=1/6 L67#1=4/1 L85#1=2/999 L86#1=1/30 L94#1=8/3 L16#1=1/999 L19#1=9/8 L21#2=3/2 L128#1=999/2 L136#2=7/3 L100#1=9999/1 L102#1=9999/3 L111#2=7/3 L215#2=99/1 L21#1=999/4 L29#1=688/1 L36#1=2/3 L38#1=6/5 L43#2=1/99 L43#3=9999/2 L43#4=3/2 L72#1=5/7 L74#1=8/9 L79#3=999/4 L79#6=3/7 L183#2=3/2 L295#3=1/8 bi@985.0=0:0:0 v@1=2:297000000,4:4410000,6:1750000,8:680000000,10:82400,11:6790000 v@2=1:250000000000,2:8240000000,4:8240000000,5:17700000000,6:133000000 v@3=1:23100000000,2:314000000,4:3720000000,6:46600000000,8:466000000,9:23100000000 v@4=1:1,2:6240000,4:1280,6:674000,7:17800; reg t2127 eax; reg t2159 eax; reg t2136 eax; reg _factorSym$1 eax; reg _cmp$1 edi; prio _derived$1 80; reg _derived$1 edi; reg t2171 eax; reg t2219#2 eax
 tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
 {
     if (!Read_field_dd8c(&tls_0)->first)
@@ -377,7 +359,20 @@ tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
                 copy->cseState = 0x10;
             }
         }
-        MarkIncrementCopies(&pos);
+        // an add or subtract followed by the copy back into its own operand: the pair needs no work
+        for (unsigned long key = SbvNextEx(Read_field_dd8c(&tls_0), &pos); key != -1; key = SbvNextEx(0, &pos)) {
+            tagSYM *sym = SymKeyToSym(key);
+            for (tagGOPTLIST *node = sym->defs; node; node = node->next) {
+                Tuple *copy = (Tuple *)node->item;
+                if (copy->opcode == 0x510 && copy->cseState != 0xe
+                    && (copy->prev->opcode == 0x52c || copy->prev->opcode == 0x52d)
+                    && !Tuple::CmpLeafs(copy->src, copy->prev->dst)
+                    && !Tuple::CmpLeafs(copy->dst, copy->prev->src)) {
+                    copy->cseState = 4;
+                    copy->prev->cseState = 4;
+                }
+            }
+        }
         for (Tuple *t = preheader->first->next; t != preheader->last; t = t->next) {
             if (t->opcode == 0x510 && t->cseState != 1) {
                 if (tls_0.field_123f4 && Read_kind(t->src) == 3)
@@ -400,7 +395,20 @@ tagGOPTLIST *__fastcall LoptFindCandidates(tagLOOP *loop, int kind)
                     t->cseState = 0;
             }
         }
-        MarkIncrementCopies(&pos);
+        // an add or subtract followed by the copy back into its own operand: the pair needs no work
+        for (unsigned long key = SbvNextEx(Read_field_dd8c(&tls_0), &pos); key != -1; key = SbvNextEx(0, &pos)) {
+            tagSYM *sym = SymKeyToSym(key);
+            for (tagGOPTLIST *node = sym->defs; node; node = node->next) {
+                Tuple *copy = (Tuple *)node->item;
+                if (copy->opcode == 0x510 && copy->cseState != 0xe
+                    && (copy->prev->opcode == 0x52c || copy->prev->opcode == 0x52d)
+                    && !Tuple::CmpLeafs(copy->src, copy->prev->dst)
+                    && !Tuple::CmpLeafs(copy->dst, copy->prev->src)) {
+                    copy->cseState = 4;
+                    copy->prev->cseState = 4;
+                }
+            }
+        }
         for (tagBLOCK *block = loop->head; block != loop->tail->next; block = block->next) {
             for (Tuple *t = block->first->next; t != block->last; t = t->next) {
                 switch (t->cseState) {
