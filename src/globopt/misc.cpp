@@ -413,45 +413,6 @@ Tuple *__fastcall GoptFoldConstantStrlen(Tuple *t)
     return r;
 }
 
-// Local copy propagation over the instructions of the first block.
-// @ 0x100623b0 open 67% other: the compiler merges the two copy-opcode checks and keeps the sentinel in a different register
-void __fastcall GoptLocalCopyPropagation(tagFUNC *func)
-{
-    struct Func { char pad[8]; struct Graph { tagBLOCK *first; } *graph; };
-    Func *f = (Func *)func;
-    tagBLOCK *blk = f->graph->first;
-    Tuple *end = (Tuple *)((char *)blk + 0x20);
-    for (Tuple *t = ((Tuple *)((char *)blk + 0x1c))->next; t != end;) {
-        Tuple *next = t->next;
-        switch (t->opcode) {
-        case 0x512:
-            if (!GoptLocalForwardCopyPropagation(t))
-                GoptLocalReverseCopyPropagation(t);
-            break;
-        case 0x517: {
-            tagSYM *sym = (tagSYM *)t->src;
-            while (sym) {
-                if (HasVolatile((Tuple *)sym))
-                    break;
-                sym = (tagSYM *)sym->field_4;
-            }
-            t->opcode = MapOpcode(0x511);
-            break;
-        }
-        case 0x510: {
-            tagSYM *sym = (tagSYM *)t->src;
-            if (sym && Read_field_a(sym) == 7)
-                break;
-            Tuple *d = t->dst;
-            if (((1u << d->kind) & 6) && *(int *)((char *)Read_field_24(d) + 0x18))
-                t->opcode = MapOpcode(0x510);
-            break;
-        }
-        }
-        t = next;
-    }
-}
-
 // Reverse copy propagation: replace a copy's destination with its source when the two are compatible.
 // @ 0x10064210 open 81% other: the compiler keeps the source and destination in different registers and merges the two failure tails
 unsigned char __fastcall GoptLocalReverseCopyPropagation(Tuple *t)
@@ -492,52 +453,6 @@ unsigned char __fastcall GoptLocalReverseCopyPropagation(Tuple *t)
         return 1;
     }
     return Tuple::FindPrevInstrBB(t) == prev ? 1 : 0;
-}
-
-// Optimise one natural loop: compute the available expressions leaving it and update the ones that changed.
-// @ 0x1015c3a0 open other: the compiler keeps the live-out set and the block walk in different registers and merges the two free paths
-void __fastcall GoptOptimizeLoop(tagLOOP *loop, tagFUNC *func)
-{
-    struct Loop { char pad[0x14]; tagBLOCK *subLoops; void *lastAvail; void *avail; };
-    Loop *l = (Loop *)loop;
-    if (!l->subLoops) {
-        GoptOptimizeLoopHelper(loop, func);
-        return;
-    }
-    tagBV *out = GoptCountLoopAvailOut(loop);
-    tagBLOCK *last = LoptGetLastBlock(loop);
-    tagBV *avail = SbvCreateFrom((tagBV *)*(void **)((char *)last + 0x54));
-    bool stop = false;
-    for (tagBLOCK *sub = l->subLoops; sub && !stop; sub = *(tagBLOCK **)((char *)sub + 0x10)) {
-        GdfAvailableExpressions(LoptGetLastBlock(sub), last);
-        tagBV *cur = GoptCountLoopAvailOut(sub);
-        tagBV *diff = SbvCreateFrom(cur);
-        SbvMinus(diff, out);
-        if (*(int *)diff == 0) {
-            SbvMinus(avail, cur);
-        } else {
-            tagBLOCK *b = *(tagBLOCK **)((char *)sub + 0x1c);
-            if (!b)
-                b = *(tagBLOCK **)((char *)sub + 0x18);
-            for (tagBLOCK *q = b; q && !stop; q = (tagBLOCK *)((char *)q + 0x18)) {
-                if (*(int *)q == 0) {
-                    tagBLOCK *r = (tagBLOCK *)((char *)q + 0x1c);
-                    if (r) {
-                        if (*(int *)((char *)func + 0xb8) <= *(int *)((char *)r + 0xb8))
-                            GdfUpdateRangeAvail(q, r);
-                        else
-                            stop = true;
-                    } else {
-                        stop = true;
-                    }
-                }
-            }
-        }
-        SbvFree(diff);
-        SbvFree(cur);
-    }
-    SbvFree(avail);
-    SbvFree(out);
 }
 
 // IndirMap::AddIndir: record the bit vector of indirect definitions for a tuple.

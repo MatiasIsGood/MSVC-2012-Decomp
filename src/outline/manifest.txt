@@ -1,4 +1,5 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+outline/otlenqueueoutlinedfuncs.cpp  ?OtlEnqueueOutlinedFuncs@@YIHPAUtagFUNC@@E@Z  101de460
 outline/blknest.cpp  ?OtlFillBlkNestLookup@@YIXPAUtagBLKNEST@@@Z  101de560
 outline/finish.cpp  ?OtlFinish@@YIXXZ  101de690
 outline/blknest.cpp  ?OtlGetBlkNestNode@@YIPAUtagBLKNEST@@PAVTuple@@@Z  101de6e0

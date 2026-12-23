@@ -2,8 +2,8 @@
 // The component graph: arcs link components and are kept ordered by weight.
 #include "pogolayout.h"
 
-// Insert an arc into the weight-ordered list of one of its components.
-// @ 0x102127c0 open frame: the original spills `which` to [ebp-4] and keeps it in edi; the build keeps it in ebx
+// Matched in pogolayoutinsertarcforcomp.cpp; the body is here without a marker because PogoLayoutInsertArc
+// only matches when the linked build sees it.
 void __fastcall PogoLayoutInsertArcForComp(tagCOMPARC *arc, CARC_ENUM which)
 {
     tagPOGOCOMP *anchor = arc->comp[which];

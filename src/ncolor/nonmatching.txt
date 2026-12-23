@@ -15,7 +15,6 @@
 1006b7b0  open  84% frame: padding moves the home and lock slots. The original shifts the register number before loading the overlap vector.
 10071950  open  94% layout: the frame size matches but spill slots and branches ranking gap costs differ
 1008fed0  open  87% frame: 0x28 local bytes instead of 0x2c and no split for the definition chain
-100b98f0  open  86% regalloc: thread state and the source loop use different registers
 100c6830  open  91% regalloc: the second argument to NColMdGetSubreg is dead in the original. Forcing that convention alone leaves differences in the reference walk
 100c6940  open  88% regalloc: life stays in ebx and the requested size spills, the failure path also differs
 100c6a40  open  89% regalloc: the original reads blockOf[gapStart] and the block list again at each use; ours keeps them in registers
@@ -30,7 +29,6 @@
 100c8ef0  open  90% regalloc: the original keeps the range in edi and its start in ecx. The build uses esi for the range and saves edi after the null check.
 100c9060  open  95% schedule: with counts entry=1000 fill and speed off only the block order is left, and that the original adds the offset to hot ([ecx+eax], ours [eax+ecx]) and spills it first; reading tls_f680 anew at each use gives [ecx+eax] at the first
 100c9120  open  82% regalloc: the build hoists the TLS table and limit, while the original keeps the TLS base at ebp-4 and the row offset in ebx.
-100c9200  open  94% regalloc: the signed loop matches the nonpositive-count exit, but the build advances the address of count in eax and saves ebx late
 100c96a0  open  89% regalloc: moving the block-entry load to cold code and swapping the region and block slots leaves different TLS loads and edge-loop registers
 100c9ee0  open  93% regalloc: the build keeps the multiple flag in esi and spills the list node. The original keeps the node in ebx and the output base in esi.
 100ca0d0  open  94% regalloc: the original keeps the TLS base in esi and sends the search for the next definition to a cold block. This build uses ebx and inlines that search in the hot path.

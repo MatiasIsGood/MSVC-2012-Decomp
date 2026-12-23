@@ -1,0 +1,84 @@
+// Sets up buffer-overrun coloring: off for managed code, otherwise empties the lists and makes the two initializer segments.
+struct tagMOD;
+struct tagSYMBOL;
+struct initil;
+#pragma pack(push, 1)
+struct tagSYMBOL {
+    tagSYMBOL *link;                // 0x00
+    int field_4;
+    tagMOD *mod;                    // 0x08
+    tagSYMBOL *segment;             // 0x0c
+    int field_10;
+    int field_14;
+    int offset;                     // 0x18
+    int size;                       // 0x1c
+    unsigned flags;                 // 0x20
+    int field_24[4];
+    unsigned char storage;          // 0x34
+    unsigned char field_35;
+    unsigned char field_36;
+    initil *init;                   // 0x37
+    unsigned bits;                  // 0x3b
+    unsigned char field_3f;
+    unsigned char field_40;
+    unsigned char field_41;
+    unsigned char field_42;
+    int alignment;                  // 0x43
+    char field_47[13];
+    tagSYMBOL **field_54;           // 0x54
+    struct tagFUNCINFO *info;       // 0x58
+    unsigned field_5c;
+};
+#pragma pack(pop)
+struct tagMOD { tagMOD *next; void *symtab; char field_8[0x390]; unsigned flags; };
+struct _tag_NSYMLIST { unsigned count; void *head; void *tail; unsigned pool; };
+extern __declspec(thread) void *tls_854;
+extern tagMOD *g_103e739c;
+extern int g_103e794c;
+extern _tag_NSYMLIST g_103e7954;
+extern _tag_NSYMLIST g_103e7964;
+extern int g_103e7994;
+extern char *g_103e7998;
+extern tagSYMBOL *g_103e7974;
+extern tagSYMBOL *g_103e7978;
+extern int g_103e798c;
+extern int g_103e7990;
+extern int g_103e799c;
+extern const char g_10027f54[];
+extern const char g_10027f5c[];
+extern char g_100163a4[];
+bool CompileTargetsClr();
+char *getmem(unsigned, unsigned);
+unsigned long newkey();
+tagSYMBOL *newseg(const char *, char *, unsigned long, int, int);
+// @ 0x101c4160 forced frame align pad
+void BGIInit()
+{
+    if (CompileTargetsClr()) {
+        g_103e794c = 0;
+        for (tagMOD *m = g_103e739c; m; m = m->next) {
+            tls_854 = m->symtab;
+            m->flags &= 0x87ffffff;
+        }
+        return;
+    }
+    g_103e7954.count = 0;
+    g_103e7954.head = 0;
+    g_103e7954.tail = 0;
+    g_103e7954.pool = 4;
+    g_103e7964.count = 0;
+    g_103e7964.head = 0;
+    g_103e7964.tail = 0;
+    g_103e7964.pool = 4;
+    g_103e7994 = 0x4a3;
+    g_103e7998 = getmem(4, 0x128c);
+    unsigned long key = newkey();
+    g_103e7974 = newseg(g_10027f54, g_100163a4, key, 4, 1);
+    g_103e7974->field_47[4] = 0;
+    g_103e7974->alignment = g_103e798c;
+    key = newkey();
+    g_103e7978 = newseg(g_10027f5c, g_100163a4, key, 4, 1);
+    g_103e7978->field_47[4] = 0;
+    g_103e7978->alignment = g_103e7990;
+    g_103e799c = 1;
+}

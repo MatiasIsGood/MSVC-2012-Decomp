@@ -6,15 +6,6 @@
 // @ 0x101d7f10 open other: critical-section helper sequence not yet reproduced
 void sub_101d7f10() {}
 
-// @ 0x101d8600 open other: master/branch helper sequence not yet reproduced
-void sub_101d8600() {}
-
-// @ 0x101d9720 open other: metadata builder (WvmEncodeOmpArg/IMeta...) not yet reproduced
-void sub_101d9720() {}
-
-// @ 0x101d9920 open other: except/question construction not yet reproduced
-void sub_101d9920() {}
-
 // @ 0x101da850 open other: OmpTransform dispatch loop not yet reproduced
 void sub_101da850() {}
 

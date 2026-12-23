@@ -12,6 +12,5 @@
 1016afe0  open  94% frame: both reserve 0x2c bytes. The first cursor spills at -0x18 instead of -0x1c and the scratch set at -0xc instead of -8. The set comparison emits sete.
 1016bc80  open  77% layout: line search and cold opcode exclusions
 10188c00  open  96% regalloc: the lookup keeps the chain in edi and the value in edx, opposite to the original. The hash call also sets a spare argument and the fallback alignment loop stays hot.
-10188db0  open  86% frame: missing stack slot, different placement of kind-1 substitution and masked return
 10188eb0  open  85% regalloc: one fewer spill, free-list load shared with the test and cold paths inline
 101a6130  open  94% layout: the secondary definition walk and except insertion are cold in the original

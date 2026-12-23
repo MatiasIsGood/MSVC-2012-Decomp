@@ -54,6 +54,7 @@ dpcdbg/symbols_entry.cpp  ?db_entry@DPCDebugSSymbols@DebugInfoClasses@@QAEXPAUta
 dpcdbg/debug_symbols.cpp  ?db_funcend@DPCDebugSSymbols@DebugInfoClasses@@UAEXXZ  10240ad0
 dpcdbg/debug_symbols.cpp  ?db_inlineSite@DPCDebugSSymbols@DebugInfoClasses@@UAEXPAUtagLOCBLK@@PAVBinaryAnnotation@CodeViewInfo@@@Z  10240ae0
 dpcdbg/debug_symbols.cpp  ?db_inlineSiteEnd@DPCDebugSSymbols@DebugInfoClasses@@UAEXXZ  10240b00
+dpcdbg/db_typedef.cpp  ?db_typedef@DPCDebugSSymbols@DebugInfoClasses@@QAEXPAUtagSYMBOL@@K@Z  10240b10
 dpcdbg/subq_10240b80.cpp  ?equal_range@?$_Tree@V?$_Tmap_traits@PAUtagSYM@@PAUtagSYMBOL@@U?$less@PAUtagSYM@@@std@@V?$UTCPoolAllocator@$0A@U?$pair@PAUtagSYM@@PAUtagSYMBOL@@@std@@@@$00@std@@@std@@QAE?AU?$pair@V?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYM@@PAUtagSYMBOL@@@std@@@std@@@std@@@std@@V12@@2@ABQAUtagSYM@@@Z  10240b80
 dpcdbg/subq_10240c00.cpp  ?find@?$_Tree@V?$_Tmap_traits@PBEPAUtagSYM@@VCompareUTFStrings@@V?$UTCPoolAllocator@$0A@U?$pair@PBEPAUtagSYM@@@std@@@@$0A@@std@@@std@@QAE?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QBEPAUtagSYM@@@std@@@std@@@std@@@2@ABQBE@Z  10240c00  ltcg
 dpcdbg/subq_10240c60.cpp  ?insert@?$_Tree@V?$_Tset_traits@UBytecodeRange@DebugInfoClasses@@U?$less@UBytecodeRange@DebugInfoClasses@@@std@@V?$UTCPoolAllocator@$07UBytecodeRange@DebugInfoClasses@@@@$0A@@std@@@std@@QAE?AU?$pair@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@UBytecodeRange@DebugInfoClasses@@@std@@@std@@@std@@_N@2@ABUBytecodeRange@DebugInfoClasses@@@Z  10240c60  ltcg

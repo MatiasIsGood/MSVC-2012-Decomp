@@ -256,11 +256,7 @@ void __fastcall MdPrintPrefix(Tuple *t, Tuple *t2, int n)
     }
 }
 
-// @ 0x102516b0 open other: a 261-byte function with nested loops over the local lists and several TLS fields; the register allocation and block layout do not match
-void __declspec(noinline) __fastcall LiMdFuncBegin(tagFUNC *f)
-{
-}
-
+void __declspec(noinline) __fastcall LiMdFuncBegin(tagFUNC *f);
 // @ 0x10251a30 open other: a 440-byte function with a jump table over operand kinds; the block layout and register allocation do not match
 void __declspec(noinline) __fastcall MdPrintComment(Tuple *t, char *s, int n)
 {

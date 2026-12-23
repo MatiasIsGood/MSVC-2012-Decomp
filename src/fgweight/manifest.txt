@@ -1,0 +1,2 @@
+# byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
+fgweight/wgidentifyzerotriptest.cpp  ?WGIdentifyZeroTripTest@@YIXPAUtagARC@@PAUtagLOOP@@@Z  101c2af0

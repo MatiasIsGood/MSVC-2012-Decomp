@@ -59,9 +59,6 @@ void __fastcall sub_1023ecf0(DebugInfoClasses::Gen *self, unsigned dummy, unsign
 // exact register-for-register match cannot be obtained from plain source in
 // the time available.  They are left open with a cause note.
 
-// @ 0x1023fbf0 open type: PDB::OpenEx2W and DIA COM interfaces not available in source form
-void sub_1023fbf0() {}
-
 // @ 0x1023ef00 open type: needs tagFUNC/tagSYM internals, WideCharToMultiByte inlining and alloca
 void sub_1023ef00() {}
 
@@ -71,17 +68,8 @@ void sub_1023e740() {}
 // @ 0x1023e8a0 open other: TLS symbol table and std::map::find inlining not reproduced
 void sub_1023e8a0() {}
 
-// @ 0x1023e9b0 open type: needs LOCBLK internals and helper calls
-void sub_1023e9b0() {}
-
 // @ 0x1023ead0 open other: pool-allocated std::map iteration with inlined string compare
 void sub_1023ead0() {}
-
-// @ 0x1023ec10 open other: needs entry-point tables and internal helpers
-void sub_1023ec10() {}
-
-// @ 0x1023ed90 open other: needs alias tables and internal helpers
-void sub_1023ed90() {}
 
 // @ 0x1023f090 open other: 1512-byte symbol emitter with many helper calls
 void sub_1023f090() {}

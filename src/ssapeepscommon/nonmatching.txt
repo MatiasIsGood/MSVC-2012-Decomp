@@ -6,7 +6,6 @@
 10073580  open  other: the search chain and its 100-step bound are profile-laid out; the build's loop exits differ
 10074ed0  open  other: reconstructed body is ~288 bytes shorter than the original; the use loop and cold compare block differ
 100756b0  open  layout: the original splits the opcode range checks and the 0x13b/0xf5 operand comparisons into cold blocks; the build keeps one hot chain
-100762b0  open  other: the wide shift tests and the rewrite tail are profile-split; the build does not reproduce the cold block at 0x102cc904
 100763a0  open  other: the operand checks and the unlink/copy/retype rewrite are not reproduced byte for byte
 10076630  open  77% regalloc: the use-list walk and the call-graph node live in different registers; the opcode rewrite paths are simplified
 10077c70  open  other: the address-range and bit-test branches and the MakeEa rewrite are not reproduced
@@ -44,10 +43,8 @@
 1019c060  open  layout: the original keeps the opcode dispatch and the value-range checks in a cold piece; the build leaves them in the hot path
 1019c6d0  open  85% regalloc: the original keeps the mask, the def-use index and the use tuple in the frame across calls where this build keeps them in registers
 1019dfa0  open  layout: the original keeps the def-use list walk and the MapOpcode rewrite in cold blocks; the build leaves them inline
-1019e180  open  frame: the build keeps the physical register in eax where the original uses edi, and saves the output argument in a different slot
 1019e230  open  other: the definition-use walk, opcode-table branches and the two FindDstRegInterf/MakeEa rewrites are not reproduced
 1019f400  open  layout: the original sends the opcode and use-list checks to a cold piece; the build keeps them in the main chain
-101aa830  open  92% regalloc: the original spills t and keeps first/second/def2 in ebx/edi/esi and splits the opcode checks into a second block; the build keeps t in ebx and merges them
 101adda0  open  layout: the cold blocks are placed in the profile's order; the opcode decision tree and the Init call's stack temporary are not reproduced byte-for-byte
 101ae5c0  open  83% regalloc: the build spills more values than the original (frame 0x3c against 0x34) and orders the opcode cases differently
 101b0a50  open  other: the broadcast/width tests and the vector rewrite are not reproduced byte for byte

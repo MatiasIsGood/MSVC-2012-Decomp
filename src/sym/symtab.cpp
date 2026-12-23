@@ -83,17 +83,6 @@ void __fastcall sub_101e6aa0(tagSYM *sym, tagSYMTAB *tab)
     SbvSetBit(BE_FIELD(tls_11534, 0x40, void *), (unsigned long)BE_FIELD(be, 0x20, unsigned long));
 }
 
-// Copy a symbol into a different symbol table, preserving its back-end data.
-// @ 0x101e6720 open other: the bitvector-copy and chunk-walk details have not been reconstructed byte-exactly
-tagSYM *__fastcall sub_101e6720(tagSYM *sym, tagBESYMTAB *tab)
-{
-    tagBESYMTAB *saved = SymSwapSymtab(tab, 0);
-    tagSYM *copy = new tagSYM;
-    std::memcpy(copy, sym, sizeof(tagSYM));
-    SymSwapSymtab(saved, 0);
-    return copy;
-}
-
 // Return the printable name of a symbol, building compound names in a thread-local buffer.
 // @ 0x101e6830 open other: the 620-byte name-formatting decision tree has not been reconstructed
 const char *__fastcall sub_101e6830(tagSYM *sym)

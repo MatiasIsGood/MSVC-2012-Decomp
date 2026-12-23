@@ -7,17 +7,13 @@
 100839d0  open  87% layout: rare lookup and linear search blocks are separated
 10085e60  open  other: the build folds the two bit-vector creation paths into one and iterates the block chain with a bottom test; the original's [ebp-0xc]/[ebp-4] worklist and the FbvAnd cold path are present
 100b2b10  open  70% layout: the original places the flag-setting and NB-ref blocks after the loop; the build emits them in path order
-100b4840  open  87% frame: no EBP frame or push ecx/leave; the cold isBranch tests and the shared epilogue are placed differently.
 100b7280  open  85% layout: fresh allocation and profile restoration are cold in the original
 101070e0  open  92% layout: uncommon instruction checks are in a separate cold range
-10108be0  open  layout: the original puts the symbol-reference test and both pogo checks in cold blocks; the build keeps them inline and uses one stack word fewer
 101094f0  open  92% layout: vector allocation and fill loops have different placement
 101096a0  open  89% regalloc: pointer spills across the two-predecessor intersection
 101099a0  open  other: the build merges the arc allocation into one helper and decodes the opcode dispatch with a jump table in a different order; the original keeps [ebp-8]/[ebp-4] state and has two distinct cold FgAddArc allocation paths
 1010b950  open  88% layout: 0,1,2,3,4,5,7/6 gives the original's bytes, but the 16 of the overflow path at 0x1029b982, which both functions jump to, are listed for FgNumberBlocksDFO alone
-1011b380  open  91% regalloc: esi saved after empty graph check and reused as TLS base instead of edx
 1016bfb0  open  layout: most of the opcode tests live in the original's cold blocks; the build keeps them in the main line
 10178800  open  95% layout: backward scans and the separate source and destination chains
 10178ac0  open  layout: the original keeps the count block and the getmem path out of line; the build emits them inline with two stack words
-101ab930  open  layout: the original's arc-rewiring cases live in cold blocks; the build keeps them in the main line
 101c20a0  open  92% frame: the scope walk saves 0x14 local bytes instead of 0x1c

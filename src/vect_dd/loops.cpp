@@ -148,27 +148,6 @@ int DataDependence::DD_ExtractLoopBoundCoeff(int level, int index, bool upper, i
     return DD_ExtractLoopBound(loops[level], upper, level, index);
 }
 
-// @ 0x100eae70 open regalloc: forcing level to esi and loop to edi still pushes esi rather than ecx and uses eax for the outer-loop walk
-int DataDependence::DD_ExtractLoopBoundCoeff_ForRef(int level, int index, bool upper, int common,
-                                                   Tuple *loops[], tagDDReference *ref)
-{
-    Tuple *loop;
-    if (level <= common) {
-        loop = loops[level];
-    } else {
-        loop = ref->block->loop;
-        if (LoopInfo(loop)->level != level) {
-            for (Tuple *p = loop; p; p = LoopInfo(p)->outer) {
-                if (LoopInfo(p)->level == level) {
-                    loop = p;
-                    break;
-                }
-            }
-        }
-    }
-    return DD_ExtractLoopBound(loop, upper, level, index);
-}
-
 // @ 0x100ed0d0 forced 0,1,2,3,4,6,7,8,10,11,12,5,9
 Subscript *DataDependence::DD_SortSubscriptList(Subscript *head)
 {

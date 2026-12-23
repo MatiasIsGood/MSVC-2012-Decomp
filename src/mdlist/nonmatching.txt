@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-102516b0  open  other: a 261-byte function with nested loops over the local lists and several TLS fields; the register allocation and block layout do not match
 10251a30  open  other: a 440-byte function with a jump table over operand kinds; the block layout and register allocation do not match
 10251bf0  open  88% schedule: the call of MdPrintOpcode is missing because its body in this file is still an empty stub, which the compiler drops
 10251e10  open  other: a 530-byte opcode switch with many cases; the branch tree and register allocation do not match

@@ -54,18 +54,3 @@ void FgTransferLabelRefsNoRemove(Tuple *from, Tuple *to)
             Tuple::ReplaceJumpTableTarget(t, from, to);
     }
 }
-
-// @ 0x100b4840 open 87% frame: no EBP frame or push ecx/leave; the cold isBranch tests and the shared epilogue are placed differently.
-unsigned char FgOnePathToLabel(Tuple *label)
-{
-    // Bit 0 of flags set: the label is not a single-path target. The % 2 spelling keeps the original's zero-extended word.
-    if (label->label->flags % 2)
-        return 0;
-    if (label->label->references == 1) {
-        Tuple *prev = Tuple::FindPrevLabelOrInstrBB(label);
-        if (prev && (prev->kind == 0xf || (isBranch(prev) &&
-            (!Tuple::HasBranchLabel(prev) || prev->src->symbol->target != label))))
-            return 1;
-    }
-    return 0;
-}

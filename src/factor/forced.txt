@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+factor/factmergefact.cpp  ?FactMergeFact@@YIXPAVTuple@@00KK@Z  1004d1a0  0,2,3,4,6,7,8,10,11,12,9,1,5; frame align pad
 factor/remainder.cpp  ?FactGetRem@@YIPAVTuple@@PAV1@0KK@Z  1004d2d0  0,2,3,4,5,7,9,10,12,11,6,1,8; speed off
 factor/cmpusecount.cpp  ?FactCmpUseCount@@YIHPAVTuple@@0@Z  100aec00  0,2,3,1
 factor/operands.cpp  ?FactGetFactor@@YIPAVTuple@@PAV1@@Z  100af010  0,2,9,3,4,5,7,8,1,6; cse L10#5 off; reg t180 esi; order 0 5 < 4

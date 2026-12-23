@@ -37,9 +37,6 @@ void __fastcall MscRemoveSsrFromToBeAllocated(tagSYMBOL *sym)
     }
 }
 
-// @ 0x101d60d0 open schedule: the source/opcode adjustment order differs
-int __fastcall MscMoveFMA3Src3(Tuple *t, int flag) { (void)t; (void)flag; return 0; }
-
 // @ 0x101d5750 open other: the 64-bit constant-range checks do not reproduce the exact code
 int __fastcall MscCmpToSubLegalSrc(Tuple *t, unsigned char a, Tuple *b) { (void)t; (void)a; (void)b; return 0; }
 

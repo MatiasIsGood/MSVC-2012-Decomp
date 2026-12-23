@@ -31,21 +31,6 @@ unsigned long IMetaCopySigModifier(tagCILMETASCOPE *to, tagCILMETASCOPE *from, c
     return 0;
 }
 
-// @ 0x101ee860 open 97% regalloc: the original keeps the signature in esi, the size used in edi and the count in ebx, here ebx, esi and edi
-unsigned long IMetaCopyElementType(tagCILMETASCOPE *to, tagCILMETASCOPE *from, const unsigned char *sig,
-                                   const unsigned char *out, unsigned long size, unsigned long *used, CorElementType *type)
-{
-    unsigned long total = IMetaCopySigModifier(to, from, sig, out, size, used);
-    sig += total;
-    unsigned long n = CorSigUncompressData(sig, (unsigned long *)type);
-    unsigned long at = *used;
-    memcpy((void *)(out + at), sig, n);
-    total += n;
-    *used = at + n;
-    VERIFY_AT(0xae5, total <= size);
-    return total;
-}
-
 // @ 0x101eeae0 forced frame align pad
 unsigned long IMetaCopySig(tagCILMETASCOPE *to, tagCILMETASCOPE *from, const unsigned char *sig,
                            const unsigned char **out, unsigned long size, unsigned long *used)

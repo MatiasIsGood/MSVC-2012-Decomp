@@ -1,5 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 msil/label.cpp  ?MSILAddLabelOffset@@YIPAUtagLABELOFFSETLIST@@PAU1@IPAUtagFUNC@@@Z  101f9ec0  frame align pad; copyprop L11#1 off
+msil/msiladdrva.cpp  ?MSILAddRVA@@YIXKH@Z  101f9f20  frame align pad; copyprop L11#1 off
 msil/msilboolbranch.cpp  ?MSILBoolBranch@@YIPAVTuple@@PAV1@E00IPAUtagLABELOFFSETLIST@@PAPAUtag_TARGETFIXUPLIST@@@Z  101fa220  frame align pad
 msil/misc.cpp  ?MSILBuildLabelOffsetList@@YIPAUtagLABELOFFSETLIST@@PAUtagCILMETASCOPE@@PAUtagFUNC@@PAEI@Z  101fa440  frame align pad; swap 39
 msil/unbox.cpp  ?MSILCast@@YIPAVTuple@@PAV1@00@Z  101fc0d0  conv ?MakeIntrinsic@Tuple@@SIPAV1@KVTupleType@@PAV1@1111GP6IX11@Z1@Z dead=0; reg _object$1 esi; reg _type$1 edi; reg _second$1 esi; reg _below$1 ebx; reg t282 ecx; reg s29 ecx; reg s352 edx; reg t286 ecx
@@ -7,6 +8,12 @@ msil/msilcreatesymbolname.cpp  ?MSILCreateSymbolName@@YIXQADKPAD1PBEK@Z  101fd07
 msil/control.cpp  ?MSILDup@@YIPAVTuple@@PAV1@@Z  101fd110  reg _src$1 edi; reg _def$1#2 ebx
 msil/helpers.cpp  ?MSILExceptSrc@@YIPAVTuple@@PAV1@K0@Z  101fd1a0  frame align pad
 msil/sym.cpp  ?MSILGetArgSym@@YIPAVTuple@@I@Z  101fd980  0,2,3,4,1,5; reg _index$1 edi; reg _func$1 ecx; reg t188 esi
+msil/msilcpblk.cpp  ?MSILCpblk@@YIPAVTuple@@PAV1@0PAEPAH@Z  101fc860  conv ?MakeIntrinsic@Tuple@@SIPAV1@KVTupleType@@PAV1@1111GP6IX11@Z1@Z dead=0; reg s428 edx
+msil/msilcreatesymbolname.cpp  ?MSILCreateSymbolName@@YIXQADKPAD1PBEK@Z  101fd070  0,1,2,3,4,5,8,6,7,9,11,12,10
+msil/control.cpp  ?MSILDup@@YIPAVTuple@@PAV1@@Z  101fd110  reg _src$1 edi; reg _def$1#2 ebx
+msil/helpers.cpp  ?MSILExceptSrc@@YIPAVTuple@@PAV1@K0@Z  101fd1a0  frame align pad
+msil/msilgenarrayelemaddress.cpp  ?MSILGenArrayElemAddress@@YIPAVTuple@@PAV1@000@Z  101fd4c0  conv ?MakeIntrinsic@Tuple@@SIPAV1@KVTupleType@@PAV1@1111GP6IX11@Z1@Z dead=0; frame align pad
+msil/msilgenfieldaddress.cpp  ?MSILGenFieldAddress@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAV1@11H@Z  101fd840  conv ?MakeIntrinsic@Tuple@@SIPAV1@KVTupleType@@PAV1@1111GP6IX11@Z1@Z dead=0
 msil/msilgetlocsym.cpp  ?MSILGetLocSym@@YIPAVTuple@@I@Z  101fd9e0  0,2,3,4,1,5
 msil/rva.cpp  ?MSILGetRvaMapElem@@YIPAURVAMapStruct@@K@Z  101fda40  0,1,2,5,6,3,4; counts entry=1000 bi@1.0=0:0:0 fill; speed off; reg t163 edi; reg i esi; reg found edx; reg best ecx
 msil/stackfixup.cpp  ?MSILHandleNonEmptyStack@@YIPAVTuple@@PAV1@IPAPAUtag_TARGETFIXUPLIST@@0@Z  101fdaf0  frame align pad
@@ -31,6 +38,7 @@ msil/msilnewarr.cpp  ?MSILNewArr@@YIPAVTuple@@PAV1@00@Z  101ff830  conv ?MakeInt
 msil/msilpop.cpp  ?MSILPop@@YIPAVTuple@@PAV1@0@Z  101ff9a0  frame align pad
 msil/msilreadr8.cpp  ?MSILReadR8@@YIPAVTuple@@PAUtagCILMETASCOPE@@PAPAEPAI@Z  102003e0  frame align on
 msil/msilrefanytype.cpp  ?MSILRefAnyType@@YIPAVTuple@@PAV1@0@Z  102006a0  frame align pad; reg s25 ecx
+msil/msilrefanyval.cpp  ?MSILRefAnyVal@@YIPAVTuple@@PAV1@00@Z  10200760  conv ?MakeIntrinsic@Tuple@@SIPAV1@KVTupleType@@PAV1@1111GP6IX11@Z1@Z dead=0; frame align pad; reg s385 ecx
 msil/control.cpp  ?MSILReorderEh@@YIXPAUtagFUNC@@@Z  10200850  shrinkwrap off; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1
 msil/control.cpp  ?MSILReturn@@YIPAVTuple@@PAV1@0PAUtagFUNC@@@Z  102008e0  conv ?MakeReturn@Tuple@@SIPAV1@KVTupleType@@PAV1@1P6IX11@Z1@Z dead=2; conv ?p2type@@YI?AVTupleType@@IKGG@Z dead=3,4
 msil/rva.cpp  ?MSILRvaToVa@@YIPAXPAUtagCILMETASCOPE@@K@Z  102009a0  conv ?MSILRvaToSection@@YIHPAU_IMAGE_SECTION_HEADER@@PAU_IMAGE_NT_HEADERS64@@PAXKPAPAU1@@Z dead=2

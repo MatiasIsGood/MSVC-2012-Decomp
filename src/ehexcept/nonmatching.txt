@@ -6,4 +6,5 @@
 10192db0  open  90% regalloc: the original homes info at [ebp-8] and keeps the kept-states list in ebx; ours keeps info in ebx, spills the list and needs one more frame slot (0x24 against 0x20)
 101a2bc0  open  92% regalloc: spills the ExceptData pointer and rotates the loop test to the bottom; the original spills the prev address and keeps the test at the top
 10224f50  open  other: the loop over the nested try regions is not reconstructed; this is a body with the right name
+101a4840  open  96% schedule: second line load precedes the TLS store; end-state arithmetic swaps ECX and EDX.
 10225080  open  other: 2220 bytes of C++ EH graph post-processing (region discovery, handler wiring,
