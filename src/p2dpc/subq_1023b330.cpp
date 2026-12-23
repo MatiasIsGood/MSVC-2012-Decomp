@@ -1,4 +1,4 @@
-// @ 0x1023b330 open 97%
+// @ 0x1023b330 forced conv ??R?$less@I@std@@QBE_NABI0@Z dead=0
 // std::_Tree<...>::find from p2dpc.obj.
 // Hand-declared scaffolding: only what find touches, with the layout the
 // original shows (_Myhead at +0, the pair's first at node +0x10).

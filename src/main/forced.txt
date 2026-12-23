@@ -5,6 +5,7 @@ main/postregopt.cpp  ?dop2_PostLowerPreRegAllocGlobalOpts@@YIXPAUtagFUNC@@@Z  10
 main/pass_lifecycle.cpp  ?dop2_PostCodegenFlowOpts@@YIXPAUtagFUNC@@@Z  10091c10  0,2,5,6,7,3,4,1
 main/dop2_codegenfinish.cpp  ?dop2_CodegenFinish@@YIXPAUtagFUNC@@@Z  10091c90  0,2,5,16,21,6,7,9,10,12,13,15,11,14/1,3,4,8,17,18,19,20; conv ?FgBuildFlowGraph@@YIXPAUtagFUNC@@H@Z dead=1; conv ?FgBuildFlowGraphMinimal@@YIXPAUtagFUNC@@_N@Z dead=1; conv ?LateGlobalOptimize@@YIXPAUtagFUNC@@HHH@Z dead=1,2,3
 main/emitfunction.cpp  ?dop2_PreEncode@@YIXPAUtagFUNC@@@Z  10092050  0,13,15,1,2,4,5,6,7,8,9,10,12,11/3,14; conv ?Schedule@@YIXPAUtagFUNC@@H@Z dead=1
+main/dop2_codegenupdate.cpp  ?dop2_CodegenUpdate@@YIXPAUtagFUNC@@@Z  10092120  0,2,3,4,6,7,8,11,13,15,16,19,22,24,26,28,5,20,21,17,18,25/1,9,10,12,14,23,27
 main/emitfunction.cpp  ?EmitFunction@@YIXPAUtagFUNC@@@Z  10093810  0,1,4,7,9,11,13,12,2,3,5,6,8,10
 main/pass_lifecycle.cpp  ?startproc@@YIXPAUtagSYMBOL@@@Z  100938d0  0,2,4,5,1,3
 main/worker_main.cpp  ?WorkerThreadMain@@YIXPAUThread@ThreadPool@@@Z  10093d80  0,1,3,6,8,9,10,12,14,15,11,2,19,17,18,7/4,5,13,16
@@ -20,6 +21,7 @@ main/library_tree.cpp  ??0?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagSY
 main/agentq03_tree_buyheadnode.cpp  ?_Buyheadnode@?$_Tree_alloc@$0A@U?$_Tree_base_types@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@@@std@@@std@@QAEPAU?$_Tree_node@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@PAX@2@XZ  100f2cb0  frame align pad
 main/startup.cpp  ?BuildInitialWorklist@@YIHXZ  100f2ce0  0,4,1,3,2,5
 main/finalize.cpp  ?FinalizeWorkerThreadCount@@YIXXZ  100f2d20  0,1,4,5,6,8,9,2,3,7
+main/subq_100f32e0.cpp  ?erase@?$_Tree@V?$_Tmap_traits@PAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@U?$less@PAUtagSYMBOL@@@3@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@@$0A@@std@@@std@@QAE?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@std@@@std@@@2@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@std@@@std@@@2@0@Z  100f32e0  0,1,2,6/4,3,5
 main/init_end.cpp  ?MainEnd@@YIXXZ  100f3580  0,1,2,4,5,9,13,6,8,3,7/10,11,12; reg _mod$1 eax; ftail L9#1 off
 main/cont.cpp  ?MainCont@@YIXXZ  100f8600  0,4/1,2,3
 main/context_entry.cpp  ?context_main@@YIHHPAPAG@Z  100f8d30  frame align on
@@ -29,6 +31,8 @@ main/mainfinal.cpp  ?MainFinal@@YIXXZ  100f9a50  0,1,3,7,2/4,5,6
 main/startup.cpp  ?create_locks@@YIXXZ  100faac0  frame align pad
 main/startup.cpp  ?RegisterAllocator@MEMALLO@@SIXPAU1@K@Z  100fab30  0,2,1; frame align pad
 main/agentq03_uninit_move.cpp  ??$_Uninit_move@PAKPAKV?$UTCPoolAllocator@$07K@@K@std@@YIPAKPAK00AAU?$_Wrap_alloc@V?$UTCPoolAllocator@$07K@@@0@0U_Nonscalar_ptr_iterator_tag@0@@Z  100faba0  0,1,3,2
+main/subq_100fabd0.cpp  ?resize@?$vector@PAUMEMALLO@@V?$UTCPoolAllocator@$0DA@PAUMEMALLO@@@@@std@@QAEXI@Z  100fabd0  0,2,3,4/1; frame align pad
+main/subq_100fac80.cpp  ?_Reallocate@?$vector@PAUMEMALLO@@V?$UTCPoolAllocator@$0DA@PAUMEMALLO@@@@@std@@IAEXI@Z  100fac80  0,2,1
 main/startup.cpp  ?IlClose@@YIXPAUtagILMAP@@@Z  100faeb0  0,1,3,4,5,2
 main/read_globsym.cpp  ?read_globsym@@YIXXZ  100fb670  0,5,6,10~,4,12,7,8,9,11/1,2,3
 main/ilopen.cpp  ?IlOpen@@YIXPAUtagILMAP@@PAD@Z  100fba20  0,2,3/1; frame align pad
@@ -39,3 +43,4 @@ main/specialsyms.cpp  ?CreateSpecialSymbols@@YIXXZ  1019cca0  frame align pad
 main/mballocarg.cpp  ?HasMballocArg@@YIHPAVTuple@@@Z  101c6df0  reg _sym$1 eax
 main/exception.cpp  ?ExceptFilter@@YIHKPAU_EXCEPTION_POINTERS@@@Z  101d4520  frame align pad
 main/exit.cpp  ?ExitP2@@YIXH@Z  101d4550  frame align pad
+main/subq_101d4960.cpp  ?erase@?$_Tree@V?$_Tmap_traits@PAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@U?$less@PAUtagSYMBOL@@@3@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@@$0A@@std@@@std@@QAE?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@std@@@std@@@2@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagSYMBOL@@U?$pair@T_LARGE_INTEGER@@T1@@std@@@std@@@std@@@std@@@2@@Z  101d4960  shrinkwrap off

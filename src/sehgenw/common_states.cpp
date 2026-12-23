@@ -18,7 +18,13 @@ extern __declspec(thread) int *volatile tls_12994;
 extern __declspec(thread) tagFUNC *volatile tls_dccc;
 char *getmem(unsigned, unsigned);
 
-// @ 0x10183de0 open 64% regalloc: after moving allocation last, the state store uses edx directly instead of copying the entry to eax
+static __forceinline int NewState()
+{
+    ++tls_12990;
+    return tls_12990;
+}
+
+// @ 0x10183de0 forced 0,1,3,4,5,2; copyprop L11#1 off; order 2 3 < 4
 int ComEHStatePush()
 {
     CommonState *entry = tls_12988;
@@ -27,10 +33,10 @@ int ComEHStatePush()
     else
         entry = (CommonState *)getmem(8, sizeof(CommonState));
     entry->next = tls_1298c;
-    // Keep the stack update ahead of the state increment.
-    (CommonState *volatile &)tls_1298c = entry;
-    ++(volatile int &)tls_12990;
-    entry->state = tls_12990;
+    tls_1298c = entry;
+    int state = NewState();
+    CommonState *top = tls_1298c;
+    top->state = state;
     for (; entry; entry = entry->next)
         entry->last = tls_12990;
     return tls_12990;

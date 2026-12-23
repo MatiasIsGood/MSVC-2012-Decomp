@@ -126,7 +126,7 @@ bool DataDependence::DD_BuildLoopCarriedGraph(tagFUNC *func)
     return true;
 }
 
-// @ 0x1015f5b0 open 82% schedule: clears the reference count before setting the graph flag; the failure block sits before the epilogue, with an extra jump, instead of after it
+// @ 0x1015f5b0 forced 0,1,2,3,4,6,5; hold 0 12 < 10; hold 0 11 < 9
 bool DataDependence::DD_BuildGraph(tagFUNC *func)
 {
     tls_f5d5 = true;

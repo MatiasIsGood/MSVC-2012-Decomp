@@ -1,5 +1,5 @@
 // build: ltcg
-// @ 0x10240d20 open 89% other: c2 stages the second construct argument in the parameter slot and shares one call where the original keeps two calls
+// @ 0x10240d20 forced ftail L7 off
 // std::vector<unsigned long, std::allocator<unsigned long> >::push_back(const unsigned long &)
 // from dpcdbg.obj. The std pieces are declared by hand so the calls keep the
 // original's ICF-folded names: allocator<unsigned int>::construct.
@@ -49,11 +49,11 @@ void UlongVec::push_back(const unsigned long &_Val)
         unsigned _Idx = &_Val - _Myfirst;
         if (_Mylast == _Myend)
             _Reserve(1);
-        ((std::allocator<unsigned int> *)&_Alval)->construct((unsigned int *)_Mylast, (const unsigned int &)_Myfirst[_Idx]);
+        ((std::allocator<unsigned int> *)&_Alval)->construct((unsigned int *)_Mylast, *(const unsigned int *)&_Myfirst[_Idx]);
     } else {
         if (_Mylast == _Myend)
             _Reserve(1);
-        ((std::allocator<unsigned int> *)&_Alval)->construct((unsigned int *)_Mylast, (const unsigned int &)_Val);
+        ((std::allocator<unsigned int> *)&_Alval)->construct((unsigned int *)_Mylast, *(const unsigned int *)&_Val);
     }
     ++_Mylast;
 }

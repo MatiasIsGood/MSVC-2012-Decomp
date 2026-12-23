@@ -1,4 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+vect_vnf/vnf_incrementalupdateflowgraphfordoloopworker.cpp  ?VNF_IncrementalUpdateFlowGraphForDoLoopWorker@@YIXPAUtagFUNC@@PAVTuple@@1@Z  10044b00  0,12,1,3,8,11,4,5,6,7,9,10,13/2; frame align pad
+vect_vnf/vnf_matchsrcs.cpp  ?VNF_MatchSrcs@@YIXPAVTuple@@PAUtagSYM@@PA_N22@Z  10087340  0,1,3,5,6,7,11,12,16,17,4~,13,2,8,9,10/14,15
 vect_vnf/construct.cpp  ?VNF_ConstructDoLoopGraphHelper@@YIXPAVTuple@@@Z  10104f60  reg t161 ecx
 vect_vnf/parse.cpp  ?VNF_ShouldParseStatement@@YIEPAUtagBLOCK@@@Z  1015f6d0  0,1,3,4,5,2
 vect_vnf/convertsrc.cpp  ?VNF_ConvertSrc@@YIPAVTuple@@PAV1@VTupleType@@0@Z  10164450  0,4,1,2,3

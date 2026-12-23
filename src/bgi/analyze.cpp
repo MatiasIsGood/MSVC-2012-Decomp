@@ -8,10 +8,6 @@ struct tagTUPLIST;
 // @ 0x101c3c20 open other: needs the symbol appearance walk
 void __fastcall AnalyzeInit(tagSYMBOL *sym) { (void)sym; }
 
-// @ 0x101c3ef0 open other: needs the write appearance walk
-void __fastcall AnalyzeWrite(tagFUNC *fn, Tuple *t, Tuple *t2, tagTUPLIST *list)
-{ (void)fn; (void)t; (void)t2; (void)list; }
-
 // @ 0x101c3d20 open other: needs the intrinsic appearance walk
 void __fastcall AnalyzeIntrinsic(tagFUNC *fn, Tuple *t, Tuple **a, Tuple **b)
 { (void)fn; (void)t; (void)a; (void)b; }

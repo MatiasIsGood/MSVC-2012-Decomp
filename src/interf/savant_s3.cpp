@@ -1,0 +1,608 @@
+// interf.obj: PAS lists, parameter globality and CSE info refinement.
+#include "tuple.h"
+#include <intrin.h>
+
+// ---------------------------------------------------------------------------
+// Sparse bit vectors and their node pools
+// ---------------------------------------------------------------------------
+
+#pragma pack(push, 4)
+struct tagSBV {
+    unsigned long firstBit;
+    unsigned __int64 bits;
+    tagSBV *next;
+};
+#pragma pack(pop)
+
+struct tagBV {
+    tagSBV *head;
+    union {
+        int field_4;
+        signed char pool;                   // +4: the memory pool of the set
+    };
+};
+
+enum tagMEMPOOL { PERMANENT = 0, PASPOOL = 5, INTERF = 8, TEMP = 9 };
+
+extern const unsigned __int64 BIT_masks[];
+extern int tls_index;
+
+tagSBV *SbvAlloc(tagBV *bv);
+tagBV *BvAllocPbv(tagMEMPOOL pool);
+char *getmem(unsigned pool, unsigned size);
+int ItfPasInterf(unsigned a, unsigned b);
+
+// ---------------------------------------------------------------------------
+// BuildPASListForIndex
+// ---------------------------------------------------------------------------
+
+// The compiler's thread state from offset 8 of the thread block.
+struct PasState {
+    char pad_0[0x448];
+    tagSBV *freeNodes[47];                  // 0x448: free sparse nodes by pool
+    tagSBV *lastNodes[47];                  // 0x504: last node of each pool
+    char pad_5c0[0xebbc - 0x5c0];
+    unsigned count;                        // 0xebbc: highest PAS index
+    tagBV **pasLists;                      // 0xebc0: sparse set per PAS index
+    char pad_ebc4[0xebec - 0xebc4];
+    tagBV **pasIndexSyms;                  // 0xebec: PAS index is in use
+    tagBV *pasBits;                        // 0xebf0: PAS indices with a set
+    char pad_ebf4[0xec24 - 0xebf4];
+    unsigned firstIndirect;                // 0xec24
+    char pad_ec28[0xec40 - 0xec28];
+    unsigned pasCount;                     // 0xec40
+    char pad_ec44[0xec60 - 0xec44];
+    unsigned globalStart;                  // 0xec60
+};
+
+// The sparse word that holds `index`, or null.
+static __forceinline tagSBV *findPasWord(tagBV *bv, unsigned index)
+{
+    unsigned base = index & ~63u;
+    tagSBV *node = bv->head;
+    while (node) {
+        if (node->firstBit >= base)
+            return node->firstBit == base ? node : 0;
+        node = node->next;
+    }
+    return 0;
+}
+
+static __forceinline int hasPasBit(tagBV *bv, unsigned index)
+{
+    tagSBV *node = findPasWord(bv, index);
+    return node && (node->bits & BIT_masks[index & 63]) != 0;
+}
+
+// The word for `base`, added through the ordinary node allocator.
+static __forceinline tagSBV *findOrInsertWord(tagBV *bv, unsigned base)
+{
+    tagSBV **link = &bv->head;
+    tagSBV *node;
+    while ((node = *link) != 0) {
+        if (node->firstBit >= base) {
+            if (node->firstBit == base)
+                return node;
+            break;
+        }
+        link = &node->next;
+    }
+    node = SbvAlloc(bv);
+    node->firstBit = base;
+    node->next = *link;
+    *link = node;
+    return node;
+}
+
+// Set one bit through the ordinary node allocator.
+static __forceinline void setPasBit(tagBV *bv, unsigned index)
+{
+    tagSBV *node = findOrInsertWord(bv, index & ~63u);
+    node->bits |= BIT_masks[index & 63];
+}
+
+// Set one bit, reserving the node from the pool inline.
+static __forceinline void setPasBitInline(PasState *st, tagBV *bv, unsigned index)
+{
+    unsigned base = index & ~63u;
+    tagSBV **link = &bv->head;
+    tagSBV *node = *link;
+    while (node && node->firstBit < base) {
+        link = &node->next;
+        node = *link;
+    }
+    if (!node || node->firstBit != base) {
+        int pool = bv->pool;
+        node = st->freeNodes[pool];
+        if (node) {
+            st->freeNodes[pool] = node->next;
+        } else {
+            node = (tagSBV *)getmem(pool, 10 * sizeof(tagSBV));
+            tagSBV *item = node + 1, *end = node + 9;
+            st->freeNodes[pool] = item;
+            while (item < end) {
+                item->next = item + 1;
+                ++item;
+            }
+            st->lastNodes[pool] = end;
+            end->next = 0;
+        }
+        node->next = 0;
+        node->bits = 0;
+        node->firstBit = base;
+        node->next = *link;
+        *link = node;
+    }
+    node->bits |= BIT_masks[index & 63];
+}
+
+// @ 0x100de1f0 open 81% regalloc: the sparse word search spills its base and link pointer, and the loop is rotated to a bottom test
+void __fastcall BuildPASListForIndex(unsigned index, unsigned next)
+{
+    PasState *st = (PasState *)(*(char **)(__readfsdword(0x2c) + tls_index * 4) + 8);
+    unsigned count = st->count;
+    unsigned limit = st->pasCount;
+    tagBV *list = st->pasLists[index];
+    if (!list) {
+        list = BvAllocPbv(PERMANENT);
+        list->pool = 0;
+        st->pasLists[index] = list;
+    }
+    setPasBit(list, index);
+    for (unsigned i = next; i <= count; i++) {
+        if (i == index)
+            continue;
+        if (!hasPasBit(st->pasBits, i))
+            continue;
+        if (i < limit && !st->pasIndexSyms[i])
+            continue;
+        if (index >= st->globalStart && index < st->firstIndirect &&
+            i >= st->globalStart && i < st->firstIndirect)
+            continue;
+        if (!ItfPasInterf(index, i))
+            continue;
+        if (!st->pasLists[i]) {
+            st->pasLists[i] = BvAllocPbv(PERMANENT);
+            st->pasLists[i]->pool = 0;
+        }
+        setPasBit(st->pasLists[index], i);
+        setPasBitInline(st, st->pasLists[i], index);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Symbols, tuples and the thread state
+// ---------------------------------------------------------------------------
+
+struct tagFUNC;
+
+struct BottomUpInformation {
+    char pad_0[0x14];
+    tagBV *field_14;                       // 0x14: the function's PAS vector
+private:
+    bool CanWriteRealValue();
+    friend void __fastcall ItfFlagParamsGoingGlobal(tagFUNC *, unsigned, unsigned);
+};
+
+struct FunctionInfo {
+    char pad_0[0x50];
+    BottomUpInformation bottomUp;          // 0x50
+};
+
+struct tagSYMBOL {
+    char pad_0[0x3b];
+    unsigned char field_3b;                // 0x3b: tuple kind of the symbol
+    char pad_3c[0x1c];
+    FunctionInfo *info;                    // 0x58
+};
+
+struct tagSYM {
+    int field_0;                           // 0x00
+    tagSYMBOL *fe;                         // 0x04
+    union {
+        int field_8;
+        struct {
+            unsigned char kind;            // 0x08
+            unsigned char flags;           // 0x09: bit 1, address taken
+            unsigned char field_a;         // 0x0a
+            unsigned char field_b;         // 0x0b
+        };
+    };
+    tagSYM *field_c;                       // 0x0c
+    tagSYM *field_10;                      // 0x10
+    char pad_14[0x24];
+    union {
+        tagBV *pasBv;                      // 0x38: PAS pool vector of the symbol
+        unsigned value;                    // 0x38: CSE value number
+    };
+    char pad_3c[0x28];
+};
+
+struct tagBLOCK {
+    char pad_0[0x1c];
+    Tuple *first;                          // 0x1c
+};
+
+struct tagFUNC {
+    tagSYMBOL *sym;                        // 0x00
+    int field_4;                           // 0x04
+    tagBLOCK **blocks;                     // 0x08
+};
+
+struct DEFINFO {
+    tagSYM *sym;
+    unsigned field_4;
+    tagBV *field_8;
+    unsigned field_c;
+    Tuple *instruction;
+    unsigned field_14;
+};
+
+struct tagSBVNEXTPOS {
+    char bytes[12];
+};
+
+struct LeafValue {
+    unsigned char kind;                    // 0x00
+    char pad_1[3];
+    union {
+        tagSYM *sym;
+        int opcode;                        // 0x04
+    };
+    int field_8;                           // 0x08
+    int field_c;                           // 0x0c
+};
+
+struct ItfSymNode {
+    ItfSymNode *next;
+    tagSYM *sym;
+};
+
+struct CseRef {
+    int field_0;
+    Tuple *tuple;
+    long delta;
+    CseRef *next;
+    CseRef *offsets;
+};
+
+struct SymChunk {
+    SymChunk *next;                        // 0x00
+    tagSYM *end;                           // 0x04
+    char pad_8[4];
+    tagSYM symbols[1];                     // 0x0c
+};
+
+struct SymTable {
+    char pad_0[0x10];
+    SymChunk *head;                        // 0x10
+};
+
+struct TlsState {
+    char pad_0[0xec28];
+    DEFINFO *defs;                         // 0xec28
+    char pad_ec2c[0xec70 - 0xec2c];
+    int mergeAliases;                      // 0xec70
+    char pad_ec74[0xec88 - 0xec74];
+    tagBV *pasInterf;                      // 0xec88
+    char pad_ec8c[0xecb4 - 0xec8c];
+    LeafValue *values;                     // 0xecb4
+    ItfSymNode *head;                      // 0xecb8
+    ItfSymNode *tail;                      // 0xecbc
+    ItfSymNode *freeList;                  // 0xecc0
+    unsigned nextValue;                    // 0xecc4
+    CseRef **refs;                         // 0xecc8
+    unsigned refCount;                     // 0xeccc
+    char pad_ecd0[0x11534 - 0xecd0];
+    SymTable *syms;                        // 0x11534
+};
+extern __declspec(thread) TlsState tls_0;
+
+unsigned char SbvTestBit(tagBV *bv, unsigned long bit);
+tagBV *SbvOrWithChange(tagBV *dst, tagBV *src);
+unsigned long SbvNextEx(tagBV *bv, tagSBVNEXTPOS *pos);
+void SbvSetBit(tagBV *bv, unsigned long bit);
+void SbvFreeList(tagBV *bv);
+void SbvCopy(tagBV *dst, tagBV *src);
+void SbvFree(tagBV *bv);
+
+// ---------------------------------------------------------------------------
+// ItfFlagParamsGoingGlobal
+// ---------------------------------------------------------------------------
+
+// @ 0x10051b90 open 87% frame: the original frame is 0x30 (4 bytes of alignment padding), this build\x27s 0x2c; register allocation differs throughout
+void __fastcall ItfFlagParamsGoingGlobal(tagFUNC *func, unsigned lo, unsigned hi)
+{
+    Tuple *t = (*func->blocks)->first;
+    while (t->kind != 0x17)
+        t = t->next;
+    Tuple *p = t->parameters;
+    if (p) {
+        for (;;) {
+            tagSYM *sym = (tagSYM *)p->sym;
+            if (!(sym->flags & 2) && !sym->field_c->field_10) {
+                unsigned kind = sym->fe->field_3b & 0x1f;
+                if ((kind == 3 || kind == 0xc || kind == 4) && !tls_0.defs[sym->pasBv->field_4].field_14)
+                    break;
+            }
+            p = p->next;
+            if (!p)
+                break;
+        }
+    }
+    if (!p) {
+        if (func->field_4) {
+            tagBV *bv = BvAllocPbv(PASPOOL);
+            bv->pool = 5;
+            SbvSetBit(bv, 0);
+            if (func->sym->info->bottomUp.CanWriteRealValue())
+                func->sym->info->bottomUp.field_14 = bv;
+        }
+        return;
+    }
+
+    tagBV *interf = tls_0.pasInterf;
+    unsigned changed = 0;
+    for (unsigned i = lo; i < hi; i++) {
+        if (SbvTestBit(interf, i)) {
+            tagBV *defs = tls_0.defs[i].field_8;
+            if (defs)
+                changed |= (unsigned char)SbvOrWithChange(interf, defs);
+        }
+    }
+
+    tagBV *newBv = BvAllocPbv(TEMP);
+    newBv->pool = 9;
+    for (unsigned i = lo; i < hi; i++) {
+        if (tls_0.defs[i].field_14) {
+            tagBV *defs = tls_0.defs[i].field_8;
+            if (defs) {
+                tagSBVNEXTPOS pos;
+                for (unsigned v = SbvNextEx(defs, &pos); v != (unsigned)-1; v = SbvNextEx(0, &pos)) {
+                    if (!tls_0.defs[v].field_14) {
+                        SbvSetBit(newBv, v);
+                        tls_0.defs[v].field_14 = 1;
+                    }
+                }
+            }
+        }
+    }
+
+    tagBV *work = BvAllocPbv(TEMP);
+    work->pool = 9;
+    while (newBv->head) {
+        SbvFreeList(work);
+        tagSBVNEXTPOS pos;
+        unsigned v = SbvNextEx(newBv, &pos);
+        while (v != (unsigned)-1) {
+            if (tls_0.defs[v].field_8) {
+                tagSBVNEXTPOS pos2;
+                for (unsigned w = SbvNextEx(tls_0.defs[v].field_8, &pos2); w != (unsigned)-1;
+                     w = SbvNextEx(0, &pos2)) {
+                    if (!tls_0.defs[w].field_14) {
+                        SbvSetBit(work, w);
+                        tls_0.defs[w].field_14 = 1;
+                    }
+                }
+            }
+            v = SbvNextEx(0, &pos);
+        }
+        SbvCopy(newBv, work);
+    }
+    SbvFree(newBv);
+    SbvFree(work);
+
+    tagBV *bv = BvAllocPbv(PASPOOL);
+    bv->pool = 5;
+    unsigned n = 0;
+    if (func->field_4)
+        SbvSetBit(bv, n++);
+    for (p = t->parameters; p; p = p->next, n++) {
+        tagSYM *sym = (tagSYM *)p->sym;
+        if (sym->flags & 2)
+            continue;
+        if (sym->field_c->field_10)
+            continue;
+        unsigned kind = sym->fe->field_3b & 0x1f;
+        if (kind != 3 && kind != 0xc && kind != 4)
+            continue;
+        if (tls_0.defs[sym->pasBv->field_4].field_14)
+            continue;
+        SbvSetBit(bv, n);
+    }
+    if (func->sym->info->bottomUp.CanWriteRealValue())
+        func->sym->info->bottomUp.field_14 = bv;
+}
+
+// ---------------------------------------------------------------------------
+// ItfCSERefineInfo
+// ---------------------------------------------------------------------------
+
+// The tuple as this code reads it: tuple.h has no field_30.
+struct CTuple {
+    void *vtable;                          // 0x00
+    CTuple *next;                          // 0x04
+    int opcode;                            // 0x08
+    unsigned char kind;                    // 0x0c
+    unsigned char flags;                   // 0x0d
+    char pad_e[0x16];
+    tagSYM *sym;                           // 0x24
+    union {
+        int field_28;
+        tagSYM *reg;
+    };
+    union {
+        int field_2c;
+        Tuple *parameters;
+    };
+    CTuple *field_30;                      // 0x30
+    CTuple *src;                           // 0x34
+    CTuple *dst;                           // 0x38
+};
+
+unsigned ItfCSEGetLeafVal(Tuple *t);
+unsigned ItfCSEGetNextValNum();
+void ItfCSEClearInfo(tagSYM *sym, Tuple *t, unsigned mode);
+void ItfCSERememberEqIndir(Tuple *first, Tuple *t);
+void ItfCSERewriteInterf();
+unsigned char ItfIndirPasIsPtr(unsigned pas);
+unsigned char ItfIndirPasIsFP(unsigned pas);
+
+// @ 0x100a42e0 open 67% regalloc: sparse-set and value-table accesses spill differently, and the switch is a compare tree here where the original has a jump table
+void __fastcall ItfCSERefineInfo(tagFUNC *func)
+{
+    TlsState *st = (TlsState *)*(char **)(__readfsdword(0x2c) + tls_index * 4);
+    if (st->mergeAliases)
+        return;
+    st->values = (LeafValue *)getmem(8, 0x1000);
+    st->refs = (CseRef **)getmem(8, 0x1000);
+    st->refCount = 0;
+    st->head = 0;
+    st->tail = 0;
+    st->freeList = 0;
+    st->nextValue = 1;
+    for (SymChunk *chunk = st->syms->head; chunk; chunk = chunk->next)
+        for (tagSYM *e = chunk->symbols; e < chunk->end; e++)
+            if (e->kind != 0x10)
+                e->value = 0;
+
+    Tuple *first = 0;
+    for (CTuple *t = (CTuple *)(*func->blocks)->first; t; t = t->next) {
+        unsigned flag = 1;
+        if (!first)
+            first = (Tuple *)t;
+        if (t->flags & 1) {
+            CTuple *src = t->src;
+            if (src && (!src->next || src->next->kind == 0xb)) {
+                unsigned value = 0;
+                switch (t->opcode) {
+                case 0x52c: case 0x52d: case 0x52e: case 0x52f:
+                case 0x530: case 0x531: case 0x532: case 0x533:
+                case 0x534: case 0x535: case 0x536: case 0x537:
+                case 0x53d: {
+                    unsigned left = ItfCSEGetLeafVal((Tuple *)t->field_30);
+                    if (!left)
+                        break;
+                    unsigned right = ItfCSEGetLeafVal((Tuple *)t->field_30->next);
+                    if (!right) {
+                        value = left;
+                        break;
+                    }
+                    unsigned opcode = t->opcode;
+                    unsigned n = 1;
+                    for (; n < st->nextValue; n++) {
+                        LeafValue *e = &st->values[n];
+                        if (e->kind != 3)
+                            continue;
+                        if (e->opcode != opcode)
+                            continue;
+                        if (e->field_8 == left && e->field_c == right)
+                            break;
+                        if (Tuple::IsOpcodeCommutative(opcode) &&
+                            e->field_c == left && e->field_8 == right)
+                            break;
+                    }
+                    if (n >= st->nextValue) {
+                        n = ItfCSEGetNextValNum();
+                        if (!n)
+                            break;
+                        LeafValue *e = &st->values[n];
+                        e->kind = 3;
+                        e->opcode = opcode;
+                        e->field_8 = left;
+                        e->field_c = right;
+                    }
+                    value = n;
+                    break;
+                }
+                case 0x50d: case 0x512: case 0x513: case 0x514:
+                case 0x515: case 0x516: case 0x517: {
+                    unsigned v = ItfCSEGetLeafVal((Tuple *)t->field_30);
+                    if (!v)
+                        break;
+                    unsigned opcode = t->opcode;
+                    unsigned n = 1;
+                    for (; n < st->nextValue; n++) {
+                        LeafValue *e = &st->values[n];
+                        if (e->kind != 3)
+                            continue;
+                        if (e->opcode != opcode)
+                            continue;
+                        if (e->field_8 != v)
+                            continue;
+                        if (e->field_c == 0)
+                            break;
+                    }
+                    if (n >= st->nextValue) {
+                        n = ItfCSEGetNextValNum();
+                        if (!n)
+                            break;
+                        LeafValue *e = &st->values[n];
+                        e->kind = 3;
+                        e->opcode = opcode;
+                        e->field_8 = v;
+                        e->field_c = 0;
+                    }
+                    value = n;
+                    break;
+                }
+                case 0x510:
+                    value = ItfCSEGetLeafVal((Tuple *)t->field_30);
+                    break;
+                }
+                if (value) {
+                    flag = 0;
+                    if ((1u << src->kind) & 6) {
+                        tagSYM *sym = src->sym;
+                        if (sym->kind == 3) {
+                            if (!sym->pasBv) {
+                                ItfSymNode *node = st->freeList;
+                                if (node)
+                                    st->freeList = node->next;
+                                else
+                                    node = (ItfSymNode *)getmem(8, sizeof(ItfSymNode));
+                                if (!st->tail)
+                                    st->tail = node;
+                                node->sym = sym;
+                                node->next = st->head;
+                                st->head = node;
+                            }
+                            sym->value = value;
+                        } else if (sym->field_b & 0x20) {
+                            ItfCSEClearInfo(sym, 0, 1);
+                        } else if ((sym->field_0 & 0x1f000) == 0x5000) {
+                            ItfCSEClearInfo(sym, 0, 2);
+                        } else {
+                            ItfCSEClearInfo(sym, 0, 0);
+                        }
+                    } else if (src->kind == 6) {
+                        unsigned pas = src->field_28;
+                        if (ItfIndirPasIsPtr(pas)) {
+                            ItfCSEClearInfo(0, (Tuple *)src, 1);
+                        } else if (ItfIndirPasIsFP(pas)) {
+                            ItfCSEClearInfo(0, (Tuple *)src, 2);
+                        } else {
+                            ItfCSEClearInfo(0, (Tuple *)src, 0);
+                        }
+                    } else {
+                        ItfCSEClearInfo(0, 0, 0);
+                    }
+                }
+            }
+        }
+        if ((t->next && t->next->kind == 0xe) || flag) {
+            ItfCSERememberEqIndir(first, (Tuple *)t);
+            for (ItfSymNode *p = st->head; p; p = p->next)
+                p->sym->value = 0;
+            if (st->head) {
+                st->tail->next = st->freeList;
+                st->freeList = st->head;
+                st->head = 0;
+                st->tail = 0;
+            }
+            st->nextValue = 1;
+            first = 0;
+        }
+    }
+    ItfCSERewriteInterf();
+}

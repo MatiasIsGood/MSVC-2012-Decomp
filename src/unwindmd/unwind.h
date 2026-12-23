@@ -46,7 +46,9 @@ struct tagUWLIST {
 };
 
 struct SegmentSymbol {
-    char field_0[0x47];
+    char field_0[0x18];
+    int offset;                                      // +0x18
+    char field_1c[0x47 - 0x1c];
     unsigned char flags;
 };
 struct tagSEGDSCR {

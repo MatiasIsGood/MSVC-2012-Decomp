@@ -6,6 +6,7 @@ cg/edge_updates.cpp  ?CgAddCallEdgeInteral@@YIPAUtagCALLGRAPHEDGE@@PAUtagCALLGRA
 cg/pools.cpp  ??$MscListNew@UtagCALLGRAPHEDGE@@@@YIPAUtagCALLGRAPHEDGE@@HPAPAU0@@Z  10117070  0,1,3,4/2; frame align pad
 cg/order.cpp  ?CgRemoveFromOrderList@@YIXPAUtagCALLGRAPHNODE@@@Z  10118590  0,3,1,2
 cg/entrypointlist.cpp  ?CgBuildEntryPointList@@YIXXZ  101360b0  0,4,1,3,2,5
+cg/cgexaminefunc.cpp  ?CgExamineFunc@@YIXPAUtagFUNC@@PAUtagCALLGRAPHNODE@@@Z  10136640  0,1,2,3,4,11,12,13,19,20,26,27,28,29,21,22,23,24,5,6,7,8,9,10,18,16,17,14,15/25; conv ?CgInstrCountAfterInlining@@YIIIPAUtagSYMBOL@@I@Z dead=2; frame align pad
 cg/real_edges.cpp  ?beginRealCalleeEdge@CallGraph@@QAE?AUEdgeIterator@1@PAUtagCALLGRAPHNODE@@@Z  10137b90  prio node first; reg node eax
 cg/real_edges.cpp  ?beginRealCallerEdge@CallGraph@@QAE?AUEdgeIterator@1@PAUtagCALLGRAPHNODE@@@Z  10137f50  prio node first; reg node eax
 cg/identifyentrypoints.cpp  ?IdentifyEntryPoints@CallGraph@@AAEXXZ  10137fa0  0,5,1,2,4,3,6
@@ -17,6 +18,7 @@ cg/setlast.cpp  ?increment@EdgeIterator@CallGraph@@AAEXXZ  10138370  0,6,7,9,10,
 cg/setlast.cpp  ?Advance@EdgeIterator@CallGraph@@QAEXXZ  101383a0  0,1,2,14,7,8,3,4,5/6,9,10,11,12,13
 cg/order.cpp  ?CgAddCallEdge@@YIPAUtagCALLGRAPHEDGE@@PAUtagCALLGRAPHNODE@@PAUtagSYMBOL@@I@Z  1013ac00  frame align pad
 cg/identifysccs.cpp  ?CgIdentifyStronglyConnectedComponents@@YIXXZ  1013ade0  0,4,1,2,3,5
+cg/subq_1013ae30.cpp  ?CgIdentifySccNode@@YIXPAUtagCALLGRAPHNODE@@PAUtagCGNLIST@@@Z  1013ae30  0,2,14,3,4,6,7,13,15,19,20,21,5,8,9,11,12,10,16,17,18/1
 cg/traversal.cpp  ?CgNodeStackPush@@YIXPAUtagCGNLIST@@PAUtagCALLGRAPHNODE@@@Z  1013aff0  counts entry=1000 fill L2=999/1; frame align pad; speed off
 cg/recursion.cpp  ?CgNodeStackTop@@YIPAPAUtagCALLGRAPHNODE@@PAUtagCGNLIST@@@Z  1013b040  0,2,3,1
 cg/recursion.cpp  ?CgSelectPopularEntryInScc@@YIPAUtagCALLGRAPHNODE@@PAUtagCGNSCC@@@Z  1013b090  0,1,2,3,5,6,7,4; reg entry ecx

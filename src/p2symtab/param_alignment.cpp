@@ -7,11 +7,12 @@ struct tagSYM {
 extern __declspec(thread) FESYMMAP tls_858;
 void SymChangeAlignment(tagSYM *, unsigned char);
 
-// @ 0x10116fe0 open 89% regalloc: hash in edx instead of eax and TLS offset folded into the bucket load
+// @ 0x10116fe0 forced 0,5,6,8,1,3,4,7,2~; prio _sym first; reg _sym esi; order 0 11 < 7
 void SsrChangeAlignment(tagSYMBOL *sym, unsigned char logAlignment)
 {
-    sym->alignmentLog2 = logAlignment;
     FESYMMAP *map = &tls_858;
+    sym->alignmentLog2 = logAlignment;
+    __assume(map != 0);
     FESYMMAP::MapEntry *entry = map->buckets[sym->hash & 0x3ff];
     while (entry && entry->sym != sym)
         entry = entry->next;

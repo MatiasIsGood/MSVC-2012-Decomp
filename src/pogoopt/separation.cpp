@@ -1,74 +1,100 @@
-// Separation of Pogo-separated code: computing the size of the runs separated from the main trace.
-#include "pogo.h"
+// build: ltcg
+// Separation of cold code: numbering the instructions of a function by their estimated offset.
+#include "tuple.h"
+#include "accessors.h"
 
-static __forceinline bool IsSepBranch(unsigned op)
+CHECKED_READ(next)
+
+struct tagBLOCK {
+    tagBLOCK *next;
+    tagBLOCK *prev;
+    char pad_8[0x1c - 8];
+    Tuple *first;
+    Tuple *last;
+    char pad_24[0xd0 - 0x24];
+    __int64 count;
+};
+struct tagFLOWGRAPH { tagBLOCK *first; tagBLOCK *last; };
+struct tagFUNC {
+    char pad_0[8];
+    tagFLOWGRAPH *graph;
+    char pad_c[0xfc - 0xc];
+    tagBLOCK *separated;                            // the first block of the separated code; null if there is none
+};
+
+int __fastcall csize(tagFUNC *, Tuple *);
+
+// This walk preserves edx, in which the caller keeps the block.
+__declspec(noinline) Tuple *__fastcall Tuple::FindPrevInstrBB(Tuple *t)
 {
-    if (op == 0x54d) return false;
-    if (op <= 0x5bb) return false;
-    if (op >= 0x71d) return false;
-    if (op == 0x627) return false;
-    if (op == 0x63f) return false;
-    if (op == 0x6ae) return false;
-    return true;
+    for (t = t->prev; t; t = t->prev) {
+        if (t->flags & 1)
+            return t;
+        if (t->kind == 0x19)
+            break;
+    }
+    return 0;
 }
 
-// @ 0x10214c00 open regalloc: first 15 instructions match exactly; the remaining differences are kind/opcode in
-// al/ecx here versus cl/eax there, setcc versus push/pop for the 5/6 increment, and the second loop's block register.
+// An unconditional branch.
+static __forceinline bool IsGoto(Tuple *t)
+{
+    return t->kind == 0x11 && !t->field_3c && t->opcode != 0x54d &&
+           ((unsigned)t->opcode <= 0x5bb || (unsigned)t->opcode >= 0x71d || t->opcode == 0x627 || t->opcode == 0x63f ||
+            t->opcode == 0x6ae || t->opcode == 0x6af);
+}
+
+// @ 0x10214c00 forced conv ?csize@@YIHPAUtagFUNC@@PAVTuple@@@Z dead=0; reg _t$1 ecx; reg _t$2 ecx
 unsigned __fastcall PogoOptInitSeparation(tagFUNC *func)
 {
-    unsigned sum = 1;
-    for (Tuple *t = func->flow->firstBlock->firstTuple; t; t = t->next) {
-        unsigned char kind = t->kind;
-        if (kind == 0x1a || kind == 0x11 || kind == 0x13) {
-            *(unsigned short *)&t->field_24 = (unsigned short)sum;
-            if ((t->flags & 1) && t->opcode != 0x577) {
-                unsigned op = t->opcode;
-                if (kind == 0x11) {
-                    if (t->field_3c == 0 && IsSepBranch(op))
-                        sum += (op == 0x6af) ? 5 : 6;
-                    else
-                        sum += 6;
-                } else if (kind == 0x13) {
-                    Tuple *x = (Tuple *)t->field_40;
-                    unsigned n = 0;
-                    while (x) { x = x->next; n++; }
-                    sum += (t->field_50 & 1) ? n * 8 : 10;
-                } else
-                    sum += csize(func, t);
+    unsigned offset = 1;
+    for (Tuple *t = func->graph->first->first; t; t = t->next) {
+        if (t->kind == 0x1a || t->kind == 0x11 || t->kind == 0x13)
+            t->rangeNumber = offset;
+        if ((t->flags & 1) && t->opcode != 0x577) {
+            if (t->kind == 0x11) {
+                int size;
+                if (IsGoto(t))
+                    size = 5;
+                else
+                    size = 6;
+                offset += size;
+            } else if (t->kind == 0x13) {
+                int targets = 0;
+                for (Tuple *label = (Tuple *)t->field_40; label; label = label->next)
+                    ++targets;
+                if (t->field_50 & 1)
+                    offset += targets * 8;
+                else
+                    offset += 10;
+            } else {
+                offset += csize(func, t);
             }
         }
     }
 
-    tagBLOCK *b = func->field_fc;
-    if (!b)
-        b = func->flow->lastBlock;
-    else {
-        while (b) {
-            if (b->firstTuple->next != b->endTuple)
-                break;
-            b = b->next;
+    // The blocks without a count at the end of the function go away: take their numbers back.
+    for (tagBLOCK *b = func->separated ? func->separated->prev : func->graph->last; b; b = b->prev) {
+        if (b->first->next == b->last)
+            continue;
+        if (b->count)
+            break;
+        Tuple *t = Read_next(b->first);
+        if (t->kind == 0x1a) {
+            offset = t->rangeNumber;
+            t->rangeNumber = 0;
         }
-    }
-
-    for (; b; b = b->next) {
-        Tuple *u = b->firstTuple->next;
-        if (u == b->endTuple)
-            continue;
-        if (b->field_d0 | b->field_d4)
-            continue;
-        for (; u != b->endTuple; u = u->next)
-            *(unsigned short *)&u->field_24 = 0;
-        Tuple *t = Tuple::FindPrevInstrBB(u);
+        for (t = Read_next(b->first); t != b->last; t = t->next) {
+            if (t->kind == 0x1a)
+                t->rangeNumber = 0;
+        }
+        t = Tuple::FindPrevInstrBB(b->last);
         if (!t)
             continue;
-        unsigned char k = t->kind;
-        if (k == 0x13)
-            *(unsigned short *)&t->field_24 = 0;
-        if (k == 0x11 && t->field_3c == 0 && IsSepBranch(t->opcode)) {
-            Tuple *v = (Tuple *)t->src;
-            if (v->kind == 0x11)
-                *(unsigned short *)&v->field_24 = 0;
-        }
+        if (t->kind == 0x11 || t->kind == 0x13)
+            t->rangeNumber = 0;
+        if (IsGoto(t) && t->prev->kind == 0x11)
+            t->prev->rangeNumber = 0;
     }
-    return sum;
+    return offset;
 }

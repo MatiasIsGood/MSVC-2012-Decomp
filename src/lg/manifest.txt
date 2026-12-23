@@ -9,3 +9,4 @@ lg/traversal.cpp  ?LgMakeSinkPad@@YIHPAUtagLOOP@@PAUtagFUNC@@@Z  10106ab0
 lg/traversal.cpp  ?LgMarkLoopBody@@YIXPAUtagLOOP@@PAUtagBLOCK@@@Z  1018d5b0
 lg/body_walk.cpp  ?LgMarkNRFLoopBody@@YIXPAUtagLOOP@@PAUtagBLOCK@@11@Z  10198360
 lg/traversal.cpp  ?LgSkipNewBlocks@@YIHPAUtagBLOCK@@@Z  101adfb0
+lg/landingpad.cpp  ?LgCanMakeLandingPad@@YIHPAUtagLOOP@@PAUtagFUNC@@@Z  101cd910  ltcg

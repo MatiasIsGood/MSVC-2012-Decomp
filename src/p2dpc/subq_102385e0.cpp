@@ -48,7 +48,7 @@ private:
 };
 }
 
-// @ 0x102385e0 open 95% schedule: the _Node_back vptr store is ordered after the field stores (original: first)
+// @ 0x102385e0 forced order 3 6 < 1
 template<> std::_Node_base *std::_Builder<const char *, char, std::regex_traits<char> >::_Begin_assert_group(bool _Neg)
 {
     _Node_assert *_Node1 = new _Node_assert(_Neg ? _N_neg_assert : _N_assert,

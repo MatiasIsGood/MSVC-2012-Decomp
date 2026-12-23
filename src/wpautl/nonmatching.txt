@@ -1,12 +1,17 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-100d19f0  open  94% regalloc: final bit test widens into esi and uses setne instead of branching to clear esi
-101093b0  open  94% regalloc: keeps the symbol in esi instead of edx and merges the two zero returns
+100798c0  open  89% regalloc: profile-driven register allocation and block order differ (tab/ssr/dst stack slots swapped); source shape follows the 2012 listing
+100f8520  open  94%
+100f8970  open  59% inline: the original calls less, the iterator compare/_Insert_at/_Insert_nohint out of line and has a profile-split cold area; ours inlines them
+101093b0  open  94% layout: registers are right; the original returns 0 from two places and saves esi after the early one (ftail L17#1 off gives the size, not the save)
+101198d0  open  88% other: the +8 state pointer needs the original's LTCG-resolved TLS offset (the plain disp8 8); a build of this file alone emits a disp32 relocation instead and loads the thread block twice
+1011d450  open  80% regalloc: the original keeps 1 in ebx and secondary in edi, ours the other way round; the weak-entry block is out of line in the original
+1012dc70  open  95% regalloc: c2 hoists the 0x180 constant into edi and merges the return/insert tails, so block order and registers differ from the profiled original
 1012de20  open  96% type: the exclusive-high test loads value where the original loads range->high, and the last mask is copied as `mov ecx, ebx`, not `mov cx, bx`; the rest is block order
 1012dec0  open  98% regalloc: c2 spills both pointers instead of the two type words
-10138a30  open  regalloc: forcing the index into bl still saves ebx before the early returns and merges the failed lookup exit
-10197720  open  78% frame: align pad adds no word; speed on recovers sete but duplicates the epilogue, and an unsigned char result gives sete/movzx at size
+10138530  open  89% regalloc: func stays in eax and the parameter counter in bl where the original keeps func in esi and the counter in dh on the stack; the entry ternaries and the info block are laid out differently
+1013b950  open  88% regalloc: prologue saves esi/edi late (shrink-wrapped), keep/nkept stack slots are swapped and the scan/relink loops allocate registers differently; register forcing is not available for this build 88%
+101a9960  open  100% regalloc: esi is saved in the prologue; the original saves it after the early-return test (c2 shrink-wraps; shrinkwrap:on refused with FUNC+0xc0 bits)
 101b3ef0  open  100% layout: with 0,3,4,6,7,1,2/5 forced the listing is the original's, but its cold return (`xor eax, eax; inc eax; ret` at 0x102c2f0e) is shared with SymIsEHCondVar (0x1018e970) and data/functions.csv lists it for that function only, so the check refuses the jump there
 101ed1e0  open  72% inline: less<tagMOD*> and the iterator compares are inlined in ours, called (ICF-folded names) in the original; _Leftish dead in the original clone 72%
-101ed2f0  open  other: the restrict-parameter bitvector test has not been reconstructed byte-exactly
 101ed420  open  other: the floating-point range negation and MinValForType/MaxValForType paths have not been reconstructed
 101ed540  open  other: the WpaConstInRange decision tree has not been reconstructed byte-exactly

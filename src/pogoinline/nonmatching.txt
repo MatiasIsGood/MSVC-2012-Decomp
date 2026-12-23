@@ -1,3 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+101b63a0  open  93% regalloc: off and the TLS index take each other's registers (original: off esi, index/state edi); every instruction matches otherwise
 1020f7c0  open  95% frame: with registers forced only an unused slot between the locals and the 8-byte values is left
-10211050  open  86% regalloc: /O1 spills bv to a stack frame and keeps the block in ebx, the original uses edi and no frame

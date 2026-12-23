@@ -1,2 +1,3 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 switchmd/size.cpp  ?SwMdJumpTableSize@@YIKJKI@Z  10254150
+switchmd/swmdlinearsearchsize.cpp  ?SwMdLinearSearchSize@@YIKPAUcasenode_st@@H@Z  102541a0

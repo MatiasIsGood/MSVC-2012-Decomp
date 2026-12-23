@@ -20,12 +20,19 @@ enum {
 // Tuple::flags
 enum { TUPLE_IS_INSTR = 1 };
 
+enum TyBaseType { TY_UNKNOWN = 0 };
+enum TyFEAlign { TY_ALIGN_DEFAULT = 0 };
+
 class TupleType {
+    void Init(TyBaseType base, unsigned short size, TyFEAlign align);
+
 public:
     unsigned bits;                                  // bits 12..16: the base type
     static bool EquivType(const TupleType &a, const TupleType &b);
     unsigned BaseType() const { return (bits >> 12) & 0x1f; }
+    unsigned short Size() const { return (unsigned short)bits & 0xfff; }
     TupleType() : bits(0) {}
+    TupleType(TyBaseType base, unsigned short size, TyFEAlign align) { Init(base, size, align); }
     TupleType(const TupleType &other) : bits(other.bits) {}
 };
 
@@ -41,7 +48,7 @@ public:
     TupleType type;
     int field_14;
     union { Tuple *prev; Tuple *ud_link; };
-    tagBLOCK *block;
+    union { tagBLOCK *block; unsigned scale; };     // an address leaf keeps its scale in the low bits
     unsigned short line;
     unsigned short field_22;
     union { int field_24; tagSYM *sym; };
@@ -103,6 +110,7 @@ public:
     static Tuple *MakeExcept(unsigned long code, TupleType type);
     static Tuple *Copy(Tuple *t, int pool);
     static Tuple *AppendSrc(Tuple *t, Tuple *a, Tuple *b);
+    static Tuple *AppendSrc(Tuple *t, Tuple *a);
     void set_isGcPtrRef(unsigned char v);
     static Tuple *InsertSrc1(Tuple *instr, Tuple *leaf);
     static int IsBeforeTup(Tuple *a, Tuple *b);
@@ -170,7 +178,7 @@ public:
     static Tuple *ReplaceAndUnlinkSrc(Tuple *t, Tuple *a, Tuple *b);
     static Tuple *PrependSrc(Tuple *t, Tuple *a);
     static Tuple *MakePhysReg(unsigned long reg, TupleType type);
-    static void CCSetUse(Tuple *t);
+
     static void Init(Tuple *t, int ty);
     static void SzoRetypeLeaf(Tuple *t, TupleType ty);
     static Tuple *MakeUnary(int opcode, Tuple *src, void *where, void *before);

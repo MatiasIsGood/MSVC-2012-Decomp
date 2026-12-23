@@ -4,3 +4,4 @@ memallo/release.cpp  ?realfreefreedpools@@YIXXZ  100fb350  0,2,1; counts entry=1
 memallo/pool_cleanup.cpp  ?realfreeallpools@@YIXPAUMEMALLO@@@Z  100fb4b0  0,1,4,5,2,3
 memallo/getpool.cpp  ?GetPool@MEMALLO@@SIPAUpool@@XZ  10109380  0,2,1
 memallo/release.cpp  ?p2malloc@@YIPAXI@Z  101200c0  frame align on
+memallo/getmem.cpp  ?getmem@@YIPADII@Z  10128440  0,2,3,4,11,13,15,16,17,1,5,7,8,10,9,12,14,6; frame align on; reg t254 edx; reg t253 edx; reg t267 eax; reg t268 eax

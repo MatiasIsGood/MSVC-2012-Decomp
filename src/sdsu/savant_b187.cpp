@@ -1,0 +1,247 @@
+// build: ltcg /Oi
+// Batch 187: SduReplicateDeftree (sdsu.obj), libentry (p2symtab.obj), LmdBegin (lglobmd.obj).
+
+struct tagSYM;
+
+class TupleType {
+public:
+    unsigned bits;
+    TupleType() : bits(0) {}
+    TupleType(const TupleType &other) : bits(other.bits) {}
+};
+
+enum tagMEMPOOL { MEMPOOL_ZERO = 0 };
+
+class Tuple {
+public:
+    void *vtable;                                  // 0x00
+    Tuple *next;                                   // 0x04
+    unsigned long opcode;                          // 0x08
+    unsigned char kind;                            // 0x0c
+    unsigned char flags;                           // 0x0d
+    unsigned char field_e;                         // 0x0e
+    unsigned char condition;                       // 0x0f
+    TupleType type;                                // 0x10
+    int field_14;                                  // 0x14
+    Tuple *prev;                                   // 0x18
+    unsigned operandFlags;                         // 0x1c
+    unsigned short line;                           // 0x20
+    unsigned short field_22;                       // 0x22
+    tagSYM *sym;                                   // 0x24
+    union { int field_28; tagSYM *reg; };           // 0x28
+    tagSYM *indirectSym;                           // 0x2c
+    Tuple *src;                                    // 0x30
+    Tuple *dst;                                    // 0x34
+    int field_38;                                  // 0x38
+    unsigned char field_3c;                        // 0x3c
+    char field_3d[0x1b];                           // 0x3d
+
+    static unsigned char __fastcall QuerySideEffectHelper(Tuple *t, unsigned char f);
+    static Tuple *__fastcall MakeTmpVar(TupleType type);
+    static Tuple *__fastcall MakeUnary(unsigned long op, TupleType type, Tuple *a, Tuple *b,
+                                       void (__fastcall *fn)(Tuple *, Tuple *), Tuple *c);
+    static Tuple *__fastcall MakeIndir(unsigned long op, TupleType type, tagSYM *sym, long off,
+                                       Tuple *a, Tuple *b, unsigned int n, unsigned char cc);
+    static unsigned char __fastcall QueryDefsLeaf(Tuple *instr, Tuple *leaf);
+    static Tuple *__fastcall ReplaceDst(Tuple *t, Tuple *a, Tuple *b);
+    static Tuple *__fastcall ReplaceSrc(Tuple *t, Tuple *a, Tuple *b);
+    static Tuple *__fastcall Copy(Tuple *t, tagMEMPOOL pool);
+    static Tuple *__fastcall MakeExcept(unsigned long code, TupleType type);
+    static Tuple *__fastcall MakeSym(unsigned long op, TupleType type, tagSYM *sym);
+    static Tuple *__fastcall AppendDst(Tuple *a, Tuple *b);
+    static void __fastcall InsertAfter(Tuple *where, Tuple *t);
+    void set_isGcPtrRef(unsigned char v);
+};
+
+// A symbol, as the SDSU and LMD code sees it.
+struct tagSYM {
+    TupleType field_0;                             // 0x00 the symbol's type
+    char field_4[4];                               // 0x04
+    unsigned char field_8;                         // 0x08
+    unsigned char field_9;                         // 0x09
+    unsigned char field_a;                         // 0x0a
+    char field_b;                                  // 0x0b
+    tagSYM *field_c;                               // 0x0c
+    int field_10;                                  // 0x10
+    char field_14[4];                              // 0x14
+    Tuple *definition;                             // 0x18
+    char field_1c[4];                              // 0x1c
+    unsigned long field_20;                        // 0x20
+    char field_24[0x20];                           // 0x24
+    unsigned char field_44;                        // 0x44
+};
+
+int __fastcall cant_replicate(Tuple *t);
+Tuple *__fastcall SduReplicatePureTree(tagSYM *sym, Tuple **a, Tuple **b);
+
+// @ 0x1008cba0 open 91% regalloc: x and t stay in ecx/edx across QueryDefsLeaf in the original build; this one reloads them. The frame is 4 bytes short (link padding) and the unsigned char argument is stored in the argument slot there, movzx here
+Tuple *__fastcall SduReplicateDeftree(Tuple *t, Tuple *x, Tuple **a, Tuple **b)
+{
+    Tuple *p = t->kind == 6 ? t->src : t;
+    if (Tuple::QuerySideEffectHelper(t, 1) || cant_replicate(t)) {
+        Tuple *dst = p->sym->definition->dst;
+        Tuple *tmp = Tuple::MakeTmpVar(dst->type);
+        Tuple *un = Tuple::MakeUnary(0x510, dst->type, tmp, dst, 0, 0);
+        *b = un;
+        *a = un;
+        if (t->kind == 6) {
+            Tuple *ind = Tuple::MakeIndir(t->opcode, t->type, 0, 0, tmp, 0, t->field_28, t->field_3c);
+            if (x) {
+                if (Tuple::QueryDefsLeaf(x, t))
+                    Tuple::ReplaceDst(x, t, ind);
+                else
+                    Tuple::ReplaceSrc(x, t, ind);
+                ind = Tuple::Copy(ind, MEMPOOL_ZERO);
+            }
+            return ind;
+        }
+        Tuple *copy = Tuple::Copy(tmp, MEMPOOL_ZERO);
+        copy->type = t->type;
+        return copy;
+    }
+    Tuple *r = SduReplicatePureTree(p->sym, a, b);
+    if (t->kind != 6)
+        return r;
+    Tuple *ind = Tuple::MakeIndir(t->opcode, t->type, 0, 0, r, 0, t->field_28, t->field_3c);
+    if (t->flags & 0x80)
+        ind->set_isGcPtrRef(1);
+    return ind;
+}
+
+// ---------------------------------------------------------------------------
+// libentry (p2symtab.obj): the symbol table's entry for a name, made if it is new.
+
+class rwlock {
+public:
+    void AcquireExclusive();
+    void Release();
+};
+extern rwlock *global_symtab_lock;
+
+enum tagSSR_TYPE { };
+
+#pragma pack(push, 1)
+struct tagMOD {
+    char field_0[8];                               // 0x00
+    int field_8;                                   // 0x08
+};
+struct tagSYMBOL {
+    tagSYMBOL *next;                               // 0x00
+    char *name;                                    // 0x04
+    tagMOD *module;                                // 0x08
+    char field_c[0x14];                            // 0x0c
+    unsigned long field_20;                        // 0x20
+    char field_24[0x10];                           // 0x24
+    unsigned char kind;                            // 0x34
+    unsigned char field_35;                        // 0x35
+    unsigned char flags36;                         // 0x36
+    char field_37[4];                              // 0x37
+    unsigned long field_3b;                        // 0x3b
+    char field_3f[0x1d];                           // 0x3f
+    unsigned char field_5c;                        // 0x5c
+};
+#pragma pack(pop)
+
+struct SymbolEmission {
+    static void __fastcall MarkAsCompilerGenerated(tagSYMBOL *sym);
+};
+
+extern tagSYMBOL *g_103ea220[0x80];
+extern const unsigned short g_10018870[];
+
+unsigned long __fastcall ModHashName(const char *name);
+tagSYMBOL *__fastcall newsym(tagSSR_TYPE type, tagMEMPOOL pool);
+unsigned long __fastcall newkey();
+unsigned long __fastcall SSSetKey(tagSYMBOL *sym, unsigned long key);
+char *__fastcall pstrdup(const char *text, tagMEMPOOL pool);
+tagSYMBOL *__fastcall symadd(tagSYMBOL *sym, int key);
+int __fastcall to_be_emitted(tagSYMBOL *sym, int flag);
+tagSYMBOL *__fastcall get_import_helper(tagSYMBOL *sym, int flag);
+tagSYMBOL *__fastcall get_nonimport(tagSYMBOL *sym);
+unsigned short *__fastcall und_namew(tagSYMBOL *sym, int how);
+void __fastcall CgMarkInstantiateAndPropagate(tagSYMBOL *sym, int propagate);
+void __fastcall assert(const unsigned short *expr, int line);
+void __cdecl error(int, ...);
+extern "C" int __cdecl strcmp(const char *, const char *);
+
+// @ 0x10118780 open 86% regalloc: the lock stays in ebx in the original and is spilled here, and the name and type live in the outgoing argument slots there. The frame is not 8-aligned: and esp,-8 is decided by the whole-program link
+tagSYMBOL *__fastcall libentry(const char *name, int type, unsigned long flags)
+{
+    rwlock *lock = global_symtab_lock;
+    lock->AcquireExclusive();
+    unsigned hash = ModHashName(name) & 0x7f;
+    unsigned bucket = hash;
+    tagSYMBOL *sym = g_103ea220[bucket];
+    while (sym && strcmp(sym->name, name)) {
+        bucket = (bucket + 1) & 0x7f;
+        if (bucket == hash)
+            assert(g_10018870, 0x1784);
+        sym = g_103ea220[bucket];
+    }
+    if (!sym) {
+        sym = newsym((tagSSR_TYPE)4, (tagMEMPOOL)4);
+        SSSetKey(sym, newkey());
+        sym->name = pstrdup(name, (tagMEMPOOL)4);
+        sym->field_20 = flags;
+        sym->field_3b = (sym->field_3b & 0xfffffe87) | 0x104087;
+        if (!type)
+            SymbolEmission::MarkAsCompilerGenerated(sym);
+        sym = symadd(sym, 0);
+        if (((sym->field_3b >> 5) & 0xf) != 4) {
+            if (!(sym->field_5c & 0x20))
+                CgMarkInstantiateAndPropagate(sym, 1);
+            if (!type && !(sym->field_20 & 0x2000)) {
+                tagSYMBOL *nameSym = sym;
+                if (sym->field_3b & 0x400)
+                    nameSym = get_nonimport(sym);
+                error(0x10c, und_namew(nameSym, 0), sym->module->field_8);
+            }
+        }
+        if (sym->field_3b & 0x400)
+            g_103ea220[bucket] = get_nonimport(sym);
+        else
+            g_103ea220[bucket] = sym;
+        to_be_emitted(sym, (sym->flags36 >> 5) & 1);
+    } else if (sym->field_3b & 0x800) {
+        sym = get_import_helper(sym, 0);
+    }
+    lock->Release();
+    return sym;
+}
+
+// ---------------------------------------------------------------------------
+// LmdBegin (lglobmd.obj): the start of a local global-optimization pass over a function.
+
+struct tagBV {
+    char field_0[4];                               // 0x00
+    unsigned char field_4;                         // 0x04 the pool it was made in
+};
+
+// The function's instruction list, as the LMD pass reads it: a head sentinel and a tail sentinel.
+struct tagFUNCBody {
+    char field_0[0x1c];                            // 0x00
+    Tuple *first;                                  // 0x1c
+    Tuple *last;                                   // 0x20
+};
+struct tagFUNCLists {
+    tagFUNCBody *body;                             // 0x00
+    tagFUNCBody *bodyEnd;                          // 0x04
+};
+struct tagFUNC {
+    char field_0[8];                               // 0x00
+    tagFUNCLists *field_8;                         // 0x08
+};
+
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<int, ValidateNoWorkerWrite> NoCodeGenPass;
+
+tagBV *__fastcall BvAllocPbv(tagMEMPOOL pool);
+void __fastcall SbvFree(tagBV *bv);
+unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit);
+void __fastcall SbvSetBit(tagBV *bv, unsigned long bit);
+void __fastcall LmdInsertExitLiveOut(Tuple *exit);
+void __fastcall LmdBeginHandleEntry(Tuple *entry);
+
+void __fastcall LmdBegin(tagFUNC *func, int flags);
+

@@ -15,12 +15,6 @@ tagPOGOCOMP *__fastcall PogoLayoutInsertComponents(unsigned long *count)
 
 enum PPAFF { PPAFF_NONE = 0, PPAFF_ONE = 1, PPAFF_TWO = 2 };
 
-// @ 0x10212180 open frame: the original uses a 0x4c-byte secured frame with PPAFF result slots; the build differs
-PPAFF __fastcall PogoLayoutAffinity(tagPOGOCOMP *a, tagPOGOCOMP *b)
-{
-    return PPAFF_NONE;
-}
-
 // @ 0x10212500 open other: weight split over two __int64 divisions per arc; alldiv sequence differs with current source
 void __fastcall PogoLayoutComputeAffinity(tagPOGOCOMP *a, tagPOGOCOMP *b, __int64 * const out, int)
 {

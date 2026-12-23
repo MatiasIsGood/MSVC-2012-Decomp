@@ -1,6 +1,10 @@
 #include "tuple.h"
+#include "accessors.h"
 
-// @ 0x10064330 open 85% regalloc: the original reloads the second operand into eax and copies it to edx before loading its type
+CHECKED_READ(kind)
+CHECKED_READ(next)
+
+// @ 0x10064330 open 91% regalloc: with `prio _second$1 first; reg _second$1 eax` only block order and the copy of the second operand to edx are left, which the original makes before it loads the type
 void LoadIndirs(Tuple *t)
 {
     if (t->src->kind == 6) {
@@ -9,8 +13,8 @@ void LoadIndirs(Tuple *t)
         Tuple::ReplaceAndUnlinkSrc(t, old, load->dst);
         Tuple::Free(old);
     }
-    Tuple *second = t->src->next;
-    if (second->kind == 6) {
+    if (Read_kind(Read_next(t->src)) == 6) {
+        Tuple *second = Read_next(t->src);
         Tuple *load = Tuple::MakeTmpUnary(0x13b, second->type, second, Tuple::InsertBefore, t);
         Tuple::ReplaceSrc(t, t->src->next, load->dst);
     }

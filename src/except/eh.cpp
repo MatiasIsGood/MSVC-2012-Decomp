@@ -53,13 +53,3 @@ Tuple *__fastcall SehCloneFinally(Tuple *t)
     return t;
 }
 
-struct UnwindArg { int dummy; };
-int __fastcall EhgMdMakeLocalUnwindArg(int arg);
-
-// @ 0x10225cf0 open
-// other: 131 bytes; the two branches build an unwind argument with MakeTmpUnary
-// and MakeIntrinsic. We have not matched the call sequence yet.
-Tuple *__fastcall iv_local_unwind(int kind, Tuple *t, Tuple *end)
-{
-    return EhgMdMakeLocalUnwindArg(kind) ? t : 0;
-}

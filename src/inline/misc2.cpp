@@ -50,33 +50,6 @@ struct WarnTls {
 };
 extern __declspec(thread) WarnTls tls_850;
 
-// @ 0x100fa420 open layout: whole body present; the warning path is in the original's cold area
-void __fastcall InlEmitAllWarnings()
-{
-    WarnTls *p = &tls_850;
-    int a = p->save_850, b = p->save_854, c = p->save_dcb0, d = p->save_dcb8;
-    WarnNode *n = p->head;
-    while (n) {
-        p->save_dcb8 = *(int *)((char *)n->sym + 0x10);
-        p->save_dcb0 = *(int *)((char *)n->sym + 0x14);
-        p->save_850 = *(int *)((char *)n->sym + 0x18);
-        p->save_854 = *(int *)((char *)n->sym + 0x1c);
-        if (WillEmitWarning(n->sym, n->field_4, n->field_8, n->field_10)) {
-            if (*(unsigned *)((char *)n->sym + 0x3b) & 0x400) {
-                void *q = get_nonimport(n->sym);
-                warning(1, n->field_8 ? "warn" : "note", und_namew(q, 1));
-            }
-        }
-        n = n->next;
-    }
-    p->save_dcb8 = a;
-    p->save_dcb0 = c;
-    p->save_850 = d;
-    p->save_854 = b;
-    p->head = 0;
-    p->tail = &p->head;
-}
-
 // @ 0x10193b00 open layout: whole body present; the TLS-dependent compare and the tree-walk fallback live in cold blocks
 int __fastcall CanAvoidTempCopy(Tuple *a, Tuple *b)
 {
@@ -101,27 +74,6 @@ int __fastcall CanAvoidTempCopy(Tuple *a, Tuple *b)
     if (k == 4 && (*(unsigned *)((char *)((Tuple *)b->field_24) + 0x20) & 0x440))
         return 0;
     return 0;
-}
-
-// @ 0x101369b0 open 76% layout: every instruction is there (crossjump L17#1 off for the shared -3); the original has the constants copy right after the fourth range and tests PogoMasterFlag inside it
-void __fastcall InlInitLtcgSetting(unsigned __int64 v)
-{
-    if (v <= 0xc350u) {
-        g_10304e94 += 20;
-        g_10304e98 += 10;
-    } else if (v <= 0x186a0u) {
-        g_10304e94 += 10;
-        g_10304e98 += 5;
-    } else if (v <= 0x7a120u) {
-        g_10304e94 += 5;
-    } else if (v <= 0x16e360u) {
-        g_10304e94 -= 3;
-    } else if (v <= 0x2625a0u) {
-        g_10304e94 -= 5;
-    } else {
-        g_10304e94 -= 10;
-    }
-    tls_eae4 = PogoMasterFlag.value ? InlNativeConsts : InlNativeByteConsts;
 }
 
 void __fastcall RewriteFormals(Tuple *t);

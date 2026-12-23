@@ -1,0 +1,423 @@
+// build: /GS
+// Functions of c2.dll reconstructed from its code.
+//
+// dop2_EncodeAndRelated (main.obj): the passes that encode a function's flow graph and those that follow them.
+// namestring2 (p2symtab.obj): the decorated name a symbol is written under.
+// LtcgProcessSection (ltcg.obj): the ".cil$" sections of a CLR object, handed to the module state.
+
+#include <string.h>
+
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+template <size_t N> int sprintf_s(char (&buffer)[N], const char *format, ...);
+
+struct tagCALLGRAPHNODE;
+struct tagFILEMAPLIST;
+struct tagOBJMAPLIST;
+struct tagFUNC;
+
+struct tagSYMBOL {
+    char field_0[4];
+    char *name;             // 0x04
+    char field_8[0x18];
+    unsigned field_20;      // 0x20
+    char field_24[4];
+    unsigned hash;          // 0x28
+    char field_2c[8];
+    unsigned char field_34; // 0x34: what kind of symbol this is
+    unsigned char field_35; // 0x35
+    unsigned char field_36; // 0x36
+    char field_37[8];
+    unsigned char field_3f; // 0x3f
+    char field_40[3];
+    unsigned long field_43; // 0x43: the name id
+    unsigned short field_47; // 0x47
+    char field_49;
+    unsigned long field_4a; // 0x4a
+    char field_4e[0x15];
+    char field_63;          // 0x63
+};
+
+struct tagFUNC {
+    tagSYMBOL *symbol;      // 0x00
+    char field_4[0xe0];
+    unsigned flags;         // 0xe4
+};
+
+struct tagILMAP {
+    char *cur;              // 0x00: where the reader stands
+    char *start;            // 0x04
+    int end;                // 0x08
+};
+
+struct tagMOD {
+    char field_0[0x254];
+    tagFILEMAPLIST *files;  // 0x254
+    tagOBJMAPLIST *objects;  // 0x258
+    tagILMAP maps[7];       // 0x25c: one IL stream per .cil$ section kind
+    char field_2b0[0x388 - 0x2b0];
+    unsigned flags_388;     // 0x388
+    unsigned field_38c;     // 0x38c
+    char field_390[4];
+    unsigned flags_394;     // 0x394
+};
+
+// The compiler's thread block.
+struct tagThread {
+    char field_0[0x850];
+    tagMOD *module;         // 0x850
+    char field_854[0x2878 - 0x854];
+    char buf_2878[0x1020];   // 0x2878: the name being built
+    char field_3898[0xdcbc - 0x3898];
+    int dcbc;               // 0xdcbc
+    char field_dc0[0xdccc - 0xdcc0];
+    tagSYMBOL **field_dccc; // 0xdccc
+    char field_dcd0[0xdcf4 - 0xdcd0];
+    int dcf4;               // 0xdcf4
+    char field_dcf8[0xdd00 - 0xdcf8];
+    int dd00;               // 0xdd00
+    char field_dd04[0xf708 - 0xdd04];
+    unsigned field_f708;    // 0xf708: the next name id
+    char field_f70c[0x1073c - 0xf70c];
+    volatile int phase;     // 0x1073c: the pogo pass selector
+    char field_10740[0x123f4 - 0x10740];
+    int field_123f4;        // 0x123f4
+};
+extern __declspec(thread) tagThread tls_0;
+
+// The same block from offset 8, where the module pointer is a member at 0x848.
+struct tagThread8 {
+    char field_0[0x848];
+    tagMOD *module;         // 0x848
+};
+extern __declspec(thread) tagThread8 tls_8;
+
+extern volatile long AbortInProgress;
+extern AccessControlled<int, ValidateNoWorkerWrite> FWvmSafe;
+extern AccessControlled<tagCALLGRAPHNODE *, ValidateNoWorkerWrite> CGnodes;
+extern AccessControlled<int, ValidateNoWorkerWrite> FcvtcilLoadingPch;
+extern AccessControlled<int, ValidateNoWorkerWrite> Argc;
+extern AccessControlled<unsigned short **, ValidateNoWorkerWrite> Argv;
+
+extern "C" void __fastcall ExitPass(unsigned long);
+
+// ---- dop2_EncodeAndRelated ----
+void __fastcall PogoMarkHotColdLabels(tagFUNC *);
+void __fastcall PogoLowerProbes(tagFUNC *);
+void __fastcall PogoRecordDynInstr(tagFUNC *);
+void __fastcall PogoMdFixFalseEpilogues(tagFUNC *);
+void __fastcall RgnDeadRegionElimination(tagFUNC *);
+void __fastcall FgBuildFlowGraphMinimal(tagFUNC *, bool = false);
+void __fastcall EhSetEhStates(tagFUNC *);
+void __fastcall RgnMdFindFunclets(tagFUNC *);
+enum FG_MERGE_ENUM { FG_MERGE_0 = 0, FG_MERGE_2 = 2 };
+void __fastcall FgDoLateFlowOpts(tagFUNC *, FG_MERGE_ENUM);
+void __fastcall RgnMdPadEh(tagFUNC *);
+void __fastcall FgLowerSwitches(tagFUNC *);
+void __fastcall MdmInsertProfileCode(tagFUNC *);
+void __fastcall MscRecordInterProcRegInfo(tagFUNC *);
+void __fastcall MdmEnsureNotIllegalEnd(tagFUNC *);
+void __fastcall EncEmitFunc(tagFUNC *);
+
+// @ 0x1011b150 open 80% other: the dead bool argument of FgBuildFlowGraphMinimal is left in edx by the plain build; the original LTCG build dropped it
+void __fastcall dop2_EncodeAndRelated(tagFUNC *func)
+{
+    if (!(func->flags & 0x80000) && tls_0.phase == 2) {
+        if (AbortInProgress)
+            ExitPass(0x80);
+        tls_0.dcbc = 0;
+        PogoMarkHotColdLabels(func);
+        tls_0.dcbc = 0;
+    }
+    if (!tls_0.field_123f4 && (func->flags & 0x5a00000)) {
+        if (tls_0.dcf4 && !FWvmSafe.value) {
+            if (AbortInProgress)
+                ExitPass(0x80);
+            tls_0.dcbc = 0;
+            RgnDeadRegionElimination(func);
+            tls_0.dcbc = 0;
+        }
+        if (!(func->flags & 0x80000)) {
+            FgBuildFlowGraphMinimal(func);
+            if (func->flags & 0xa00000) {
+                if (AbortInProgress)
+                    ExitPass(0x80);
+                tls_0.dcbc = 0;
+                EhSetEhStates(func);
+                tls_0.dcbc = 0;
+            }
+            if (AbortInProgress)
+                ExitPass(0x80);
+            tls_0.dcbc = 0;
+            RgnMdFindFunclets(func);
+            tls_0.dcbc = 0;
+        }
+        if (AbortInProgress)
+            ExitPass(0x80);
+        tls_0.dcbc = 0;
+        FgDoLateFlowOpts(func, FG_MERGE_0);
+        tls_0.dcbc = 0;
+        if (AbortInProgress)
+            ExitPass(0x80);
+        tls_0.dcbc = 0;
+        RgnMdPadEh(func);
+        tls_0.dcbc = 0;
+    } else if (tls_0.phase) {
+        if (!(func->flags & 0x80000)) {
+            if (tls_0.phase == 1) {
+                if (AbortInProgress)
+                    ExitPass(0x80);
+                tls_0.dcbc = 0;
+                PogoLowerProbes(func);
+                tls_0.dcbc = 0;
+            } else {
+                PogoRecordDynInstr(func);
+            }
+        }
+    }
+    if (tls_0.phase == 2)
+        PogoMdFixFalseEpilogues(func);
+    if (AbortInProgress)
+        ExitPass(0x80);
+    tls_0.dcbc = 0;
+    FgLowerSwitches(func);
+    tls_0.dcbc = 0;
+    if (tls_0.module->flags_394 & 0x380000) {
+        if (AbortInProgress)
+            ExitPass(0x80);
+        tls_0.dcbc = 0;
+        MdmInsertProfileCode(func);
+        tls_0.dcbc = 0;
+    }
+    if (CGnodes.value && !tls_0.dd00) {
+        if (AbortInProgress)
+            ExitPass(0x80);
+        tls_0.dcbc = 0;
+        MscRecordInterProcRegInfo(func);
+        tls_0.dcbc = 0;
+    }
+    if (AbortInProgress)
+        ExitPass(0x80);
+    tls_0.dcbc = 0;
+    if (tls_0.dcf4) {
+        if (!FWvmSafe.value)
+            MdmEnsureNotIllegalEnd(func);
+        else if ((func->symbol->field_20 & 0x400) || tls_0.phase == 2)
+            MdmEnsureNotIllegalEnd(func);
+    }
+    tls_0.dcbc = 0;
+    if (AbortInProgress)
+        ExitPass(0x80);
+    tls_0.dcbc = 0;
+    EncEmitFunc(func);
+    tls_0.dcbc = 0;
+}
+
+// ---- namestring2 ----
+int our_ltoa(long value, char *out, int capacity, int);
+char *GetShortFunctionName(tagSYMBOL *sym, tagFUNC *func);
+unsigned long SSGetFunctionAssignedID(tagSYMBOL *sym);
+
+extern const unsigned short g_10018870[];
+extern "C" __declspec(dllimport) int __cdecl strcpy_s(char *dst, unsigned size, const char *src);
+extern "C" __declspec(dllimport) int __cdecl strcat_s(char *dst, unsigned size, const char *src);
+#pragma intrinsic(strlen)
+__declspec(noreturn) void assert(const unsigned short *expr, int line);
+
+// @ 0x101206c0 open 66% schedule: the TLS base load is hoisted above the prologue pushes; after that the register roles differ
+char *namestring2(tagSYMBOL *sym, unsigned char flag)
+{
+    char (&buf)[0x1020] = tls_0.buf_2878;
+    unsigned size = 0x1020;
+    char longName = flag;
+    if (sym->name) {
+        if (strlen(sym->name) >= size)
+            assert(g_10018870, 0xbd6);
+        strcpy_s(buf, size, sym->name);
+        if (tls_0.module && tls_0.module->field_38c) {
+            if (tls_0.module->field_38c >= size)
+                assert(g_10018870, 0xbe0);
+            buf[tls_0.module->field_38c] = 0;
+        }
+        if (buf[0] == '?')
+            return buf;
+    }
+    switch (sym->field_34) {
+    case 1:
+        if (sym->name) {
+            unsigned kind = (sym->field_3f >> 1) & 7;
+            if (kind == 1 || kind == 3) {
+                unsigned len = strlen(buf);
+                if (len + 1 >= size)
+                    assert(g_10018870, 0xc09);
+                strcpy_s(buf + len, size - len, "$");
+                if (sym->field_63 <= 2)
+                    return buf;
+                len = strlen(buf);
+                our_ltoa(SSGetFunctionAssignedID(sym), buf + len, size - len, 0);
+            }
+            return buf;
+        } else {
+            char *prefix = "T";
+            if (sym->field_35 == '$')
+                prefix = "S";
+            else if (sym->field_35 == '%')
+                prefix = "SG";
+            unsigned long id = (sym->field_36 & 0x20) ? sym->hash : SSGetFunctionAssignedID(sym);
+            sprintf_s(buf, "$%s%u", prefix, id);
+            return buf;
+        }
+    case 3:
+        if (sym->field_35 == 0) {
+            unsigned len = strlen(buf);
+            if (len + 1 >= size)
+                assert(g_10018870, 0xc24);
+            strcat_s(buf, size, "$");
+            len = strlen(buf);
+            if (sym->field_43 == 0)
+                sym->field_43 = tls_0.field_f708++;
+            our_ltoa(sym->field_43, buf + len, size - len, 0);
+            return buf;
+        }
+        if (sym->field_35 == 'Z') {
+            strcpy_s(buf, size, "__annotation$");
+            unsigned len = strlen(buf);
+            if (sym->field_43 == 0)
+                sym->field_43 = tls_0.field_f708++;
+            our_ltoa(sym->field_43, buf + len, size - len, 0);
+            return buf;
+        }
+        if (sym->name)
+            return buf;
+        {
+            char *prefix = "N";
+            if (sym->field_47 & 0x10)
+                prefix = "C";
+            else if (sym->field_47 & 4)
+                prefix = "L";
+            if (longName) {
+                tagSYMBOL *shortSym = 0;
+                if (sym->field_36 & 0x20)
+                    shortSym = (tagSYMBOL *)sym->field_4a;
+                else if (tls_0.field_dccc)
+                    shortSym = *tls_0.field_dccc;
+                sprintf_s(buf, "$L%s%u@%s", prefix, sym->field_43, GetShortFunctionName(shortSym, 0));
+            } else {
+                sprintf_s(buf, "$%s%u", prefix, sym->field_43);
+            }
+            return buf;
+        }
+    case 4:
+        if (sym->name)
+            return buf;
+        buf[0] = '$';
+        buf[1] = 'E';
+        our_ltoa(sym->hash, buf + 2, size - 2, 0);
+        return buf;
+    }
+    return buf;
+}
+
+// ---- LtcgProcessSection ----
+char *getmem(unsigned pool, unsigned size);
+unsigned short *pwcsdup(const unsigned short *text, int pool);
+void zswread(tagILMAP *map, unsigned short *out, int capacity);
+tagILMAP *ModGetILMap(tagILMAP *, tagFILEMAPLIST *, tagOBJMAPLIST *, int);
+void read_gloil_header(tagILMAP *);
+void MscProcessSwitches();
+void ModSetModuleFlags(tagMOD *);
+void LtcgBuildSegments();
+extern const unsigned short g_10028758[];
+
+// @ 0x100ff2b0 open 81% other: 'f' falls through the switch in the original, so its zero stays in eax for the loading check; the layout of this build makes it a jump target
+void LtcgProcessSection(char *name, unsigned char *data, unsigned size)
+{
+    if (strncmp(".cil$", name, 5) != 0) {
+        if (memcmp(name, ".drectve", 9) != 0)
+            assert(g_10028758, 0x374);
+        return;
+    }
+    int c = name[5];
+    if (c > 'i') {
+        switch (c) {
+        case 'm':
+            if (!FcvtcilLoadingPch.value) {
+                tls_0.module->maps[5].cur = (char *)data;
+                tls_0.module->maps[5].start = (char *)data;
+                tls_0.module->maps[5].end = size;
+            }
+            return;
+        case 'p':
+            tls_0.module->maps[6].cur = (char *)data;
+            tls_0.module->maps[6].start = (char *)data;
+            tls_0.module->maps[6].end = size;
+            tls_0.module->flags_388 |= 0x40;
+            return;
+        default:
+            if (!FcvtcilLoadingPch.value) {
+                tls_0.module->maps[1].cur = (char *)data;
+                tls_0.module->maps[1].start = (char *)data;
+                tls_0.module->maps[1].end = size;
+            }
+            return;
+        }
+    }
+    if (c == 'i') {
+        if (!FcvtcilLoadingPch.value) {
+            tls_0.module->maps[3].cur = (char *)data;
+            tls_0.module->maps[3].start = (char *)data;
+            tls_0.module->maps[3].end = size;
+        }
+        return;
+    }
+    switch (c) {
+    case 'd':
+        if (!FcvtcilLoadingPch.value) {
+            tls_0.module->maps[4].cur = (char *)data;
+            tls_0.module->maps[4].start = (char *)data;
+            tls_0.module->maps[4].end = size;
+        }
+        return;
+    case 'e':
+        if (!FcvtcilLoadingPch.value) {
+            tls_0.module->maps[2].cur = (char *)data;
+            tls_0.module->maps[2].start = (char *)data;
+            tls_0.module->maps[2].end = size;
+        }
+        return;
+    case 'f': {
+        if (FcvtcilLoadingPch.value)
+            return;
+        tagILMAP stream;
+        stream.end = size;
+        stream.cur = (char *)data + 4;
+        stream.start = (char *)data;
+        int count = 0;                          // the little-endian count in front of the strings
+        unsigned char *bytes = (unsigned char *)&count;
+        bytes[0] = data[0];
+        bytes[1] = data[1];
+        bytes[2] = data[2];
+        bytes[3] = data[3];
+        int n = count + 1;
+        Argc.value = n;
+        Argv.value = (unsigned short **)getmem(4, n * 4);
+        Argv.value[0] = 0;
+        unsigned short buf[0x400];
+        for (int i = 1; i < Argc.value; ++i) {
+            zswread(&stream, buf, 0x400);
+            Argv.value[i] = pwcsdup(buf, 4);
+        }
+        MscProcessSwitches();
+        tagThread8 *thread = &tls_8;
+        ModSetModuleFlags(thread->module);
+        LtcgBuildSegments();
+        return;
+    }
+    default:
+        tls_0.module->maps[0].cur = (char *)data;
+        tls_0.module->maps[0].start = (char *)data;
+        tls_0.module->maps[0].end = size;
+        read_gloil_header(ModGetILMap(&tls_0.module->maps[0], tls_0.module->files, tls_0.module->objects, 0));
+        return;
+    }
+}

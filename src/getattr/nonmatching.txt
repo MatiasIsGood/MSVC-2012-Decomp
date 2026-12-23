@@ -1,0 +1,4 @@
+# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10090550  open  79% type: the 2012 class values beyond the 2005 switch are guessed; the jump-table symbol is $LN30, not g_100905cc
+100be420  open  67% inline: the profiled build inlines Init at the hot case 3; ours calls it everywhere, and the dead align argument is 0 rather than the return buffer
+100f64a0  open  78% regalloc: buffer lands in edi not ebx, value stays in a register where the original reloads it, and the frame is 4 bytes smaller

@@ -1,28 +1,46 @@
-// Replacing a leaf in a reference instruction.
-#include "fleet/tuple_s045.h"
+// Replacing a leaf in every instruction of a reference list.
+class TupleType {
+public:
+    unsigned bits;
+    TupleType(const TupleType &other) : bits(other.bits) {}
+};
 
-// @ 0x101e7950 open regalloc: the original keeps the tuple in eax/edi across calls and saves src and the argument in stack slots [ebp-8] and [ebp-4]; this compiler picks different registers and slots. No /O or ltcg setting changed it.
-Tuple * __fastcall Tuple::ReplaceRefInstrLeaf(Tuple *t, Tuple *a, Tuple *b)
+enum { TUPLE_IS_INSTR = 1 };
+
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    unsigned opcode;
+    unsigned char kind, flags, field_e, condition;
+    TupleType type;
+    char field_14[0x1c];
+    Tuple *src, *dst;
+    int field_38;
+    Tuple *references;                  // the instructions whose operands belong to this one
+
+    static int CmpLeafs(Tuple *, Tuple *);
+    static Tuple *ReplaceSrc(Tuple *, Tuple *, Tuple *);
+    static Tuple *ChangeLeafType(Tuple *, TupleType);
+    static Tuple *ReplaceRefInstrLeaf(Tuple *, Tuple *, Tuple *);
+};
+
+// @ 0x101e7950 exact
+Tuple *Tuple::ReplaceRefInstrLeaf(Tuple *t, Tuple *old, Tuple *leaf)
 {
-    (void)b;
-    Tuple *ref = t->src;
-    if (!ref || !(ref->flags & 1))
-        return t;
-    Tuple *leaf = (Tuple *)ref->block;
-    if (!leaf)
-        return t;
-    Tuple *next = leaf->next;
-    if (CmpLeafs(leaf, a))
-        return t;
-    Tuple *other = leaf->prev;
-    ReplaceSrc(ref, leaf, next);
-    ChangeLeafType(other, a->type);
-    Tuple *result = next;
-    if (!result) {
-        ref = ref->next;
-        if (!ref)
-            return t;
-        ReplaceSrc(t, ref, b);
+    for (Tuple *ref = t->references; ref; ref = ref->next) {
+        if (ref->flags & TUPLE_IS_INSTR) {
+            Tuple *next;
+            for (Tuple *src = ref->src; src; src = next) {
+                next = src->next;
+                if (!CmpLeafs(src, old)) {
+                    TupleType type = src->type;
+                    Tuple *replaced = ReplaceSrc(ref, src, leaf);
+                    ChangeLeafType(replaced, type);
+                }
+            }
+        }
     }
-    return result;
+    ReplaceSrc(t, old, leaf);
+    return leaf;
 }

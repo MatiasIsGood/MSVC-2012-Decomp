@@ -1,48 +1,46 @@
+// build: /O2
 // Find the symbols overlaid on a stack location (stack.obj).
-#include "internal.h"
-#include "accessors.h"
 
-CHECKED_READ(length)
-CHECKED_READ(sym)
-
-extern __declspec(thread) int tls_index;
+struct tagSYM {
+    char pad_0[4];
+    tagSYM *location;                               // +4
+    unsigned char kind;                             // +8
+    char pad_9[3];
+    tagSYM *owner;                                  // +0xc
+    char pad_10[8];
+    int stackOffset;                                // +0x18
+    char pad_1c[8];
+    int size;                                       // +0x24
+    char pad_28[4];
+    int offset;                                     // +0x2c, for a symbol of kind 3
+};
 
 struct tagSYMLIST {
     tagSYMLIST *next;
     tagSYM *sym;
 };
 
-struct OverlayNode {
-    int start;                  // +0
-    int length;                 // +4
-    tagSYMLIST *syms;           // +8
-    OverlayNode *next;          // +0xc
+struct OverlayRange {                               // a piece of the frame and the symbols that share it
+    int start;
+    int length;
+    tagSYMLIST *symbols;
+    OverlayRange *next;
 };
+extern __declspec(thread) OverlayRange *tls_11500;
 
-extern __declspec(thread) OverlayNode *tls_11500;
-
-// @ 0x100914e0 open 79% regalloc: the original keeps the symbol in ebx, the begin offset in esi, the size in edi and the scanned node in eax; this compiler assigns edx/ebx/edi/ecx to those values instead. All /O and ltcg settings tried keep the difference.
-tagSYMLIST *__fastcall StkGetOverlayedSyms(tagSYM *sym)
+// @ 0x100914e0 forced 0,2,3,4,5,9,12,13,6,7,11,8,10,1; reg _variable ebx; reg _begin esi; reg _size edi; reg _range eax; reg _entry ecx; reg t218 ecx; reg t219 ecx; reg t220 edx
+tagSYMLIST *StkGetOverlayedSyms(tagSYM *sym)
 {
-    tagSYM *p = sym->field_c;
-    int begin;
-    if (p->byte_8 == 3)
-        begin = p->field_2c;
-    else
-        begin = ((tagSYM *)p->field_4)->field_18;
-    int size = p->field_24;
-    for (OverlayNode *node = tls_11500; node; node = node->next) {
-        int lo = node->start;
-        if (begin >= lo + Read_length(node))
-            break;
-        if (lo >= begin + size)
-            continue;
-        tagSYMLIST *list = node->syms;
-        for (tagSYMLIST *e = list; e; e = e->next)
-            if (Read_sym(e) == p)
-                return list;
-        begin = p->field_2c;
-        node = tls_11500;
+    tagSYM *variable = sym->owner;
+    int begin = variable->kind == 3 ? variable->offset : variable->location->stackOffset;
+    int size = variable->size;
+    for (OverlayRange *range = tls_11500; range; range = range->next) {
+        if (begin < range->start + range->length && range->start < begin + size) {
+            for (tagSYMLIST *entry = range->symbols; entry; entry = entry->next) {
+                if (entry->sym == variable)
+                    return range->symbols;
+            }
+        }
     }
     return 0;
 }

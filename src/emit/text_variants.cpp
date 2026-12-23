@@ -73,13 +73,13 @@ static __forceinline tagSYMBOL *textVariant(tagSYMBOL *base)
     return seg;
 }
 
-// @ 0x100f34f0 open 86% frame: layout 0,11,12,13/1,2,3,4,5,6,7,8,9,10 with frame align pad and dead lock args leaves only the padding push/pop around add_sect_completer missing
+// @ 0x100f34f0 open 86% frame: with layout 0,11,12,13/1,2,3,4,5,6,7,8,9,10 and dead lock args 2,3 only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 tagSYMBOL *build_deadtext_segm(tagSYMBOL *base)
 {
     return textVariant<false>(base);
 }
 
-// @ 0x100f3530 open 80% frame: layout 0,11,12,13/1,2,3,4,5,6,7,8,9,10 with frame align on and dead lock args leaves only the padding push/pop around add_sect_completer missing
+// @ 0x100f3530 open 80% frame: with layout 0,11,12,13/1,2,3,4,5,6,7,8,9,10, dead lock args 2,3 and frame align on only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 tagSYMBOL *build_septext_segm(tagSYMBOL *base)
 {
     return textVariant<true>(base);

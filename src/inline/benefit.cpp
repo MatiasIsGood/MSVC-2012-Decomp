@@ -88,9 +88,30 @@ public:
 
 // Leaf kinds: 1 and 2 carry a symbol, 3 is a data address, 4 a code address, 7 and 8 constants. The original keeps
 // each masked bit as a value (an and, not a test; as in ncolor/combine.cpp), so the tests return it.
-static inline int HasSym(Tuple *t) { int bit = (1 << t->kind) & 6; return bit; }
-static inline int IsConst(Tuple *t) { int bit = (1 << t->kind) & 0x180; return bit; }
-static inline int IsAddr(Tuple *t) { int bit = (1 << t->kind) & 0x18; return bit; }
+static __forceinline int HasSym(Tuple *t)
+{
+    unsigned char kind = t->kind;
+    unsigned mask = (1u << kind) & 6;
+    return mask;
+}
+static __forceinline int IsConst(Tuple *t)
+{
+    unsigned char kind = t->kind;
+    unsigned mask = (1u << kind) & 0x180;
+    return mask;
+}
+static __forceinline int IsAddr(Tuple *t)
+{
+    unsigned char kind = t->kind;
+    unsigned mask = (1u << kind) & 0x18;
+    return mask;
+}
+
+// The function's own storage: a temporary (kind 8) or a frame symbol (kinds 3 to 6) that is not a parameter (5).
+static __forceinline int IsOwnStorage(tagSYM *s)
+{
+    return s->kind == 8 || (s->kind == 4 || s->kind == 5 || s->kind == 3 || s->kind == 6) && s->kind != 5;
+}
 
 struct tagINLSAVINGS {
     unsigned long foldBytes;        // 0x00  callee code a constant argument or result compare folds away
@@ -110,43 +131,50 @@ struct PureFunctionNode {
     tagSYMBOL *sym;
 };
 
-// The thread's state from offset 8 on, reached through its address (docs/codegen.md, "Thread-local state").
-struct ThreadState {
-    char pad_0[0xeb2c];
-    int argBytes;                   // 0xeb34 of the thread's block: the current inline constants' +0x50
+// The compiler's per-thread state, as far as it is read here: everything after its first two words is one object.
+struct CompilerState {
+    char field_0[0xdcc4];
+    tagFUNC *func;                  // 0xdccc of the thread's block: the function being compiled
+    char field_dcc8[0xe64];
+    int argBytes;                   // 0xeb34: the current inline constants' +0x50
     int stackAddrArgBytes;          // 0xeb38: +0x54
+    char field_eb34[0x20];
+    int field_eb54;                 // 0xeb5c: +0x78
+    char field_eb58[0x44];
+    PureFunctionNode *pureInlined;  // 0xeba4: pure functions inlined into it so far
 };
-extern __declspec(thread) ThreadState tls_8;
-static inline ThreadState *State()
+struct ThreadState {
+    char field_0[8];
+    CompilerState compiler;         // 0x8
+};
+__declspec(thread) ThreadState tls_0;
+static __forceinline CompilerState *State()
 {
-    ThreadState *state = &tls_8;
+    CompilerState *state = &tls_0.compiler;
     __assume(state != 0);
     return state;
 }
-extern __declspec(thread) tagFUNC *tls_dccc;            // the function being compiled
-extern __declspec(thread) int tls_eb5c;                 // the current inline constants' +0x78
-extern __declspec(thread) PureFunctionNode *tls_eba4;   // pure functions inlined into it so far
 
 char *__fastcall getmem(unsigned pool, unsigned size);
 int __fastcall InlExtractFuncSize(tagCALLGRAPHNODE *node);
-// The whole-program-analysis queries (src/wpautl). The two that the original inlines into the argument loop
-// have their bodies here. WpaEntryMightBeTrackable stays a declaration: with its body in this link, c2 keeps
-// arg->sym->def in a stack slot across the call, where the original loads it again afterwards. (The original
-// does keep the symbol in its register across that call, which only the body would give.)
-int __fastcall WpaEntryMightBeTrackable(tagSYMBOL *sym);
 
-int __fastcall WpaEntryIsTrackable(tagSYMBOL *sym)
+// A stand-in for the body in src/wpautl/entries.cpp; it shows c2 what the link knew: the function leaves ecx and edx
+// alone, so InlBenefit keeps the symbol in ecx across the call.
+__declspec(noinline) int __fastcall WpaEntryMightBeTrackable(tagSYMBOL *sym)
 {
-    return Ltcg.value ? WpaEntryMightBeTrackable(sym) : 0;
+    return sym && sym->kind == 4 && (sym->attributes & 0x8000) && !(sym->flags & 0x2400);
 }
 
-int __fastcall WpaWpaParamIsConst(unsigned param, tagSYMBOL *sym, unsigned char *index)
+// The body is in src/wpautl too; the original inlines it into the argument loop (WpaEntryIsTrackable with it) and
+// calls it in the profile's loop.
+__forceinline int __fastcall WpaWpaParamIsConst(unsigned param, tagSYMBOL *sym, unsigned char *index)
 {
-    if (PogoMasterFlag.value == 1 || !WpaEntryIsTrackable(sym) || param == 0xff)
+    if (PogoMasterFlag.value == 1 || !Ltcg.value || !WpaEntryMightBeTrackable(sym) || param == 0xff)
         return 0;
-    unsigned char i = 0;
+    unsigned char i;
     tagCONSTPARAMINFO *table = sym->entry ? sym->entry->constants : 0;
     if (table) {
+        i = 0;
         while (table[i].param != param && table[i].param)
             ++i;
         if (table[i].param == param) {
@@ -156,17 +184,18 @@ int __fastcall WpaWpaParamIsConst(unsigned param, tagSYMBOL *sym, unsigned char 
     }
     return 0;
 }
+
 void __fastcall InlBenefitForScope(CMPARR *cmps, unsigned long n, Tuple *consts[], tagINLSAVINGS *sav,
                                    unsigned long size);
 
-// @ 0x10109c00 open 78% layout: the profile put the pogo loop (not rotated) and the result-compare part in the cold piece and inlined WpaWpaParamIsConst at the other site (inline forces); here the loop stays hot and rotated, so sav is spilled (frame 0x42c with the forces); the original's nargs % 2 is a signed division by a 2 kept in a stack slot, which no /O or speed setting gives
+// @ 0x10109c00 forced speed off; inline ?WpaWpaParamIsConst@@YIHIPAUtagSYMBOL@@PAE@Z#1 no; counts entry=1000 fill bi@53.0=0:0:0 L18#1=1/3 L19#1=9/1 L22#1=9/1 L24#1=97/3 L24#2=9/1 L26#1=999/1 L28#1=1/0 L31#1=95/5 L37#1=98/2 L41#1=83/17 L43#1=64/36 L45#1=1/99 L48#1=93/7 L49#1=6/4 L53#1=6/4 L56#1=85/15 L65#1=94/6 L69#1=7/3 L71#1=1/0 L85#1=3/7 L87#1=7/3 L87#2=1/99 L89#1=9/1; prio __tls_array$1 last; reg t911 bl; reg t912 ecx; cse L30#1 off; cse L36#2 off; cse L45#6 off; cse L45#9 off; cse L45#12 off; cse L45#15 off; cse L45#18 off; cse L24#2 off; order 36 3 < 1; lines docs/forced/10109c00.txt
 tagINLSAVINGS *__fastcall InlBenefit(tagCALLGRAPHNODE *node, Tuple *call, tagFUNC *func, int pogo)
 {
     Tuple *consts[256];
     unsigned char index;
-    int haveConst = 0;
-    int nargs = 0;
     int param = 0;
+    int nargs = 0;
+    int haveConst = 0;
     unsigned long size = InlExtractFuncSize(node);
     tagSYMBOL *sym = Read_sym(node);
     tagINLSAVINGS *sav = (tagINLSAVINGS *)getmem(8, node->numCmps * 4 + 0x24);
@@ -179,9 +208,12 @@ tagINLSAVINGS *__fastcall InlBenefit(tagCALLGRAPHNODE *node, Tuple *call, tagFUN
     sav->constArgs = 0;
     sav->callsInlinedPure = 0;
     for (Tuple *arg = call->src->next; arg; arg = arg->next) {
-        if (!HasSym(arg) || !Read_sym(arg)->def)
+        if (!HasSym(arg))
             continue;
-        if (Read_sym(arg)->def->opcode != 0x50d && Read_sym(arg)->def->opcode != 0x524)
+        tagSYM *argSym = Read_sym(arg);
+        if (!argSym->def)
+            continue;
+        if (argSym->def->opcode != 0x50d && argSym->def->opcode != 0x524)
             continue;
         if (param >= 0xfe)
             continue;
@@ -193,7 +225,7 @@ tagINLSAVINGS *__fastcall InlBenefit(tagCALLGRAPHNODE *node, Tuple *call, tagFUN
             param++;
             continue;
         }
-        Tuple *value = Read_sym(arg)->def->src;
+        Tuple *value = argSym->def->src;
         if (value->kind == 4) {
             sav->codeAddrArgs++;
             if (!Tuple::QueryCallSsrSideEffect(Tuple::GetFeSym(value)))
@@ -202,10 +234,7 @@ tagINLSAVINGS *__fastcall InlBenefit(tagCALLGRAPHNODE *node, Tuple *call, tagFUN
             sav->constArgs++;
         } else if (IsAddr(value)) {
             sav->dataAddrArgs++;
-            // A frame symbol's address counts twice. The test spells "not a parameter (kind 5)" twice: once in
-            // the kind list and once after it, which the original tests again for kinds 4, 3 and 6.
-            tagSYM *s = Read_sym(value);
-            if (s && (s->kind == 4 || s->kind != 5 && (s->kind == 8 || s->kind == 3 || s->kind == 6)) && s->kind != 5)
+            if (Read_sym(value) && IsOwnStorage(Read_sym(value)))
                 sav->dataAddrArgs++;
         }
         if (nargs > 4) {
@@ -225,8 +254,10 @@ tagINLSAVINGS *__fastcall InlBenefit(tagCALLGRAPHNODE *node, Tuple *call, tagFUN
         nargs++;
         param++;
     }
-    if (tls_dccc->symbol->flags_8d & 8)
-        sav->callBytes += Read_stores(node) ? (unsigned short)(Read_stores(node) * size / 0xfffe) : 0;
+    if (tls_0.compiler.func->symbol->flags_8d & 8) {
+        unsigned short stores = Read_stores(node);
+        sav->callBytes += stores ? (unsigned short)(stores * size / 0xfffe) : 0;
+    }
     if (haveConst)
         InlBenefitForScope(node->cmps, node->topCmps, consts, sav, size);
     if (node->flags & 0x80) {
@@ -238,15 +269,15 @@ tagINLSAVINGS *__fastcall InlBenefit(tagCALLGRAPHNODE *node, Tuple *call, tagFUN
                 Tuple *other = use->src;
                 if (other == leaf)
                     other = other->next;
-                if (IsConst(other))
-                    sav->foldBytes += tls_eb5c;
+                if ((1u << other->kind) & 0x180)  // a constant; the original has a plain test here
+                    sav->foldBytes += tls_0.compiler.field_eb54;
             }
         }
     }
     for (tagCALLGRAPHEDGE *e = node->callees; e; e = e->next) {
         tagSYMBOL *s = e->target->sym;
         if (!Tuple::QueryCallSsrSideEffect(s) && (s->flags_8d & 1)) {
-            for (PureFunctionNode *p = tls_eba4; p; p = p->next) {
+            for (PureFunctionNode *p = tls_0.compiler.pureInlined; p; p = p->next) {
                 if (Read_sym(p) == s) {
                     sav->callsInlinedPure = 1;
                     return sav;

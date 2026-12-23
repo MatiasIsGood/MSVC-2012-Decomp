@@ -15,9 +15,6 @@ long __fastcall MdmGetRBPLocalOffset(tagFUNC *, long)
     return saved * -8 - ((tls_dd14 - 1 + tls_11698) & ~(tls_11698 - 1));
 }
 
-// @ 0x10252be0 open other: symbol walk not yet reconstructed
-void __fastcall MdmDeleteTmpVarDef(tagSYM *, Tuple *, int) {}
-
 // @ 0x10253490 open other: profile exit insertion not yet reconstructed
 void __fastcall MdmInsertProfileExit(tagFUNC *, Tuple *) {}
 

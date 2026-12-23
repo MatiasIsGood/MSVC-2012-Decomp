@@ -27,7 +27,12 @@ template<class _Ty> struct _List_simple_types {
 template<class _Val_types> class _List_val {
 public:
     typedef typename _Val_types::value_type value_type;
-    typedef void *_Nodeptr;
+    struct _Node {
+        _Node *_Next;
+        _Node *_Prev;
+        value_type _Myval;
+    };
+    typedef _Node *_Nodeptr;
     _Nodeptr _Myhead;
     unsigned _Mysize;
 };
@@ -39,6 +44,11 @@ public:
     __declspec(noinline) bool operator==(const _Myiter &_Right) const
     {
         return (_Ptr == _Right._Ptr);
+    }
+    _Myiter &operator++()
+    {
+        _Ptr = _Ptr->_Next;
+        return (*this);
     }
     _Nodeptr _Ptr;
 };
@@ -91,8 +101,8 @@ protected:
     {
         if (_Vec[2 * _Bucket] == _Unchecked_end())
             return (_Unchecked_end());
-        _Unchecked_const_iterator &_Hi = _Vec[2 * _Bucket + 1];
-        return (_Hi);
+        _Unchecked_const_iterator _Ans = _Vec[2 * _Bucket + 1];
+        return (++_Ans);
     }
 
 public:
@@ -106,5 +116,5 @@ typedef std::_Umap_traits<unsigned int, unsigned int,
     std::_Uhash_compare<unsigned int, std::hash<unsigned int>, std::equal_to<unsigned int> >,
     UTCPoolAllocator<35, std::pair<unsigned int, unsigned int> >, false> UIntUIntTraits;
 
-// @ 0x101e1bb0 open 88%
+// @ 0x101e1bb0 exact
 template class std::_Hash<UIntUIntTraits>;

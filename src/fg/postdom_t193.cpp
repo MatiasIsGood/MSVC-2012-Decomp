@@ -30,7 +30,7 @@ void __fastcall FbvSetBit(tagBV *, unsigned long);
 void __fastcall FbvSetAll(tagBV *, unsigned long);
 void __fastcall FgCorrectPostDominators2(tagFUNC *);
 
-// @ 0x1006f750 open 82% frame: only push ecx and pop ecx around BvAllocPbv are missing; the callee has no stack parameter, and neither frame align pad nor on gives them
+// @ 0x1006f750 open 82% frame: with order:1:11<12 only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 void __fastcall FgFindPostDominators2(tagFUNC *func)
 {
     tagBLOCK *block = func->graph->last;

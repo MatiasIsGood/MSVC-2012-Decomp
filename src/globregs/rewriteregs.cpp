@@ -131,10 +131,9 @@ static __forceinline ThreadState *getState()
     return s;
 }
 
-static __forceinline void release(tagBV *set)
+// Give the nodes of the set back to the first and last node of its pool.
+static __forceinline void freeNodes(tagBV *set)
 {
-    if (!set)
-        return;
     if (set->head) {
         int pool = set->pool;
         if (getState()->first[pool])
@@ -149,6 +148,13 @@ static __forceinline void release(tagBV *set)
         }
         set->head = 0;
     }
+}
+
+static __forceinline void release(tagBV *set)
+{
+    if (!set)
+        return;
+    freeNodes(set);
     int pool = set->pool;
     set->nextFree = getState()->vectors[pool];
     getState()->vectors[pool] = set;
@@ -260,7 +266,7 @@ static __forceinline void readOverlaps(tagBV *live, tagSYM *sym)
     }
 }
 
-// @ 0x100e1f70 open 88% regalloc: spilling globregs restores the entry loop jump but changes the slot for position. The six sparse-vector releases also need a different block order
+// @ 0x100e1f70 open 90% regalloc: with a measured profile and ten choices of the allocation order 160 of 184 blocks have the original's instructions; still left are the slot of the rewritten symbol, the table pointer kept over the last loop and the copy of the line number
 void RewriteAsGlobregs(tagFUNC *func, tagSYM **globregs)
 {
     int position = 0;
@@ -307,14 +313,13 @@ void RewriteAsGlobregs(tagFUNC *func, tagSYM **globregs)
                             exit->dst->operandFlags |= 0x2000;
                     }
                     clearBit(live, sym->regInfo->id);
+                    clearCovered(live, sym);
                 } else if (op->kind == 2) {
                     sym = op->sym;
                     if (sym->regInfo && sym->regInfo->id)
                         SbvClrBit(live, sym->regInfo->id);
-                } else {
-                    continue;
+                    clearCovered(live, sym);
                 }
-                clearCovered(live, sym);
             }
 
             Tuple *next;
@@ -357,7 +362,14 @@ void RewriteAsGlobregs(tagFUNC *func, tagSYM **globregs)
     }
     // Retain the outgoing candidates until all blocks have been rewritten.
     for (tagBLOCK *block = func->graph->first; block; block = block->next) {
-        release(block->candidateOut);
+        tagBV *set = block->candidateOut;
+        if (set) {
+            freeNodes(set);
+            // This one addresses the free list directly.
+            int pool = set->pool;
+            set->nextFree = tls_0.state.vectors[pool];
+            tls_0.state.vectors[pool] = set;
+        }
         block->candidateOut = 0;
     }
 }

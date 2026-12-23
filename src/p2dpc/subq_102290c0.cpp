@@ -1,5 +1,5 @@
 // build: ltcg
-// @ 0x102290c0 open 95%
+// @ 0x102290c0 forced counts entry=1000 bi@9.0=0:0:0 fill; speed off
 // std::_Uninit_copy for string iterators into raw char (p2dpc.obj). The library
 // pieces are hand-declared so operator!= and allocator::construct stay out of line.
 #include <new>
@@ -25,9 +25,9 @@ public:
     _String_const_iterator() : _Ptr(0) {}
     _String_const_iterator(char *_P) : _Ptr(_P) {}
     _String_const_iterator(const _Myiter &_Right) : _Ptr(_Right._Ptr) {}   // nontrivial: passed in memory
-    char &operator*() const { return *this->_Ptr; }
-    _Myiter &operator++() { ++this->_Ptr; return *this; }
-    bool operator!=(const _Myiter &) const;
+    __forceinline char &operator*() const { return *this->_Ptr; }
+    __forceinline _Myiter &operator++() { ++this->_Ptr; return *this; }
+    __declspec(noinline) bool operator!=(const _Myiter &_Right) const { return _Ptr != _Right._Ptr; }
     char *_Ptr;
 };
 
@@ -51,8 +51,8 @@ public:
 template<class _Alloc> struct _Wrap_alloc {
 public:
     template<class _Ty, class _T0>
-    void construct(_Ty *_Ptr, _T0 &&_Arg0)
-        { _Myalloc.construct(_Ptr, std::forward<_T0>(_Arg0)); }
+    __forceinline void construct(_Ty *_Ptr, _T0 &&_Arg0)
+        { _Myalloc.construct(_Ptr, static_cast<_T0 &&>(_Arg0)); }
     _Alloc _Myalloc;
 };
 

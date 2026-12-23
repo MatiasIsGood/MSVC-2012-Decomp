@@ -3,6 +3,7 @@ pogofg/branch_counts.cpp  ?PogoFgAirlockCount@@YI_JPAUtagARC@@PAUtagBLOCK@@@Z  1
 pogofg/pogo_s048.cpp  ?PogoFgAllowTRE@@YIHPAVTuple@@@Z  1020a1b0
 pogofg/gather_counts.cpp  ?PogoFgCheckCountsAux@@YIXPAUtagFUNC@@H@Z  1020a4a0  ltcg
 pogofg/pogo_s048.cpp  ?PogoFgComputeChecksum@@YIJPAUtagFUNC@@@Z  1020aa70
+pogofg/checksum.cpp  ?PogoFgComputeChecksumHelper@@YIJJPAVTuple@@@Z  1020aaa0
 pogofg/branch_counts.cpp  ?PogoFgDynamicInstrCount@@YI_JPAUtagFUNC@@@Z  1020af90  ltcg
 pogofg/infinite_loops.cpp  ?PogoFgFixInfiniteLoops@@YIHPAUtagBLOCK@@0@Z  1020b0f0  ltcg
 pogofg/pogo_s048.cpp  ?PogoFgFixLoopInversion@@YIXPAVTuple@@0@Z  1020b410

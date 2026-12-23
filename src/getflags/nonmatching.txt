@@ -1,3 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101edbc0  open  regalloc: the dest pointer wants edi and the source edx; the compiler picks edi for source
+100f8cd0  open  88% layout: 267 of 295 bytes are a profile-moved cold block (hot path is the p==0 return); frame 0x10 vs 0xc and register picks also differ
+100f9730  open  87% layout: the profile keeps the match test at the loop top and the '*' arm in a cold piece; ours rotates the loop and keeps everything inline
+100f97e0  open  93% regalloc: one frame word short (original spills p2wcsdup result and d+1), row/kind registers differ, profile block order not reproducible 93%
+10187c20  open  62% layout: the profile's block order (the flags&2 arm out of line, the LibTd arm in a cold piece) and a speed build that keeps the string returns inline instead of sharing tails
 101edc80  open  regalloc: the original compares the sentinel from a stack local, the build propagates zero

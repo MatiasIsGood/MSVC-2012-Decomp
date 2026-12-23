@@ -3,30 +3,11 @@
 
 struct tagSYMBOL;
 
-// @ 0x1021c090 open other: large jump-table annotation routine with three stack arguments and two allocated 64-bit arrays
-void __fastcall PogoSwAnnotateJumpTable(Tuple *t, tagPROBEINFO *a, tagPROBEINFO *b,
-                                        long lo, long hi)
-{
-    (void)t; (void)a; (void)b; (void)lo; (void)hi;
-}
-
-// @ 0x1021d4f0 open frame: the original loops over two tuple chains with a saved ecx and a TLS probe lookup
-void __fastcall PogoValCopySwitch(Tuple *a, Tuple *b)
-{
-    (void)a; (void)b;
-}
-
 // @ 0x1021cc90 open other: the original builds a case tree from profile data with several helper calls
 casenode_st *__fastcall PogoSwUseProfileInfo(tagPOGOVALUEPROBE *probe, Tuple *t)
 {
     (void)probe; (void)t;
     return 0;
-}
-
-// @ 0x1021cb00 open schedule: the original sorts probe counts with a hand-inlined partition exchange
-void __fastcall PogoSwQuickSortCounts(tagPROBEINFO *info, long lo, long hi)
-{
-    (void)info; (void)lo; (void)hi;
 }
 
 // @ 0x1021c980 open other: the original scans a switch tuple and annotates its jump-table cases

@@ -1,0 +1,326 @@
+// Functions of batch 196: coff.obj, ehexcept.obj and coffemit.obj.
+#include <string.h>
+#pragma intrinsic(strlen, memset)
+extern "C" long _InterlockedIncrement(volatile long *);
+#pragma intrinsic(_InterlockedIncrement)
+extern "C" __declspec(dllimport) unsigned long __stdcall GetCurrentThreadId();
+extern "C" __declspec(dllimport) void __stdcall AcquireSRWLockShared(void **);
+
+// ---- coff.obj ----
+
+#pragma pack(push, 1)
+struct tagSYMBOL {
+    char field_0[0xc];
+    tagSYMBOL *field_c;     // 0x0c
+    char field_10[0x10];
+    unsigned flags;         // 0x20
+    char field_24[0x10];
+    unsigned char field_34; // 0x34
+    char field_35[0xa];
+    unsigned char field_3f; // 0x3f
+    char field_40[0xc];
+    char field_4c;          // 0x4c
+};
+#pragma pack(pop)
+
+// One entry of the associated-segment list kept on a function.
+struct AssocSegNode {
+    AssocSegNode *next;     // 0x00
+    tagSYMBOL *key;         // 0x04
+    tagSYMBOL *value;       // 0x08
+};
+
+struct tagFUNC {
+    char field_0[0x3c];
+    AssocSegNode *assoc;    // 0x3c
+};
+
+tagSYMBOL *__fastcall new_assocseg(tagSYMBOL *, tagSYMBOL *, int);
+char *getmem(unsigned, unsigned);
+
+// The associated segment of a symbol: an entry of the function's list, made
+// with new_assocseg when the symbol's class asks for one or it is not there yet.
+// @ 0x10116ce0 open 97% layout: the profiled build's switch tree tests 0x12 before the >0x12 branch and keeps the list test at the loop top; the blocks stand in another order
+tagSYMBOL *__fastcall get_assocseg(tagSYMBOL *owner, tagSYMBOL *sym, tagFUNC *func)
+{
+    unsigned char kind = sym->field_34;
+    tagSYMBOL *target = kind == 9 ? sym : sym->field_c;
+    tagSYMBOL *seg = owner->field_c;
+    if (owner->field_34 != 4) {
+        if (owner->flags & 0x20000000)
+            return new_assocseg(seg, target, 8);
+        return new_assocseg(seg, target, 5);
+    }
+    int cls = target->field_4c;
+    if (kind != 9 && (sym->field_3f & 0xe) == 0xe)
+        cls = 0x11;
+    switch (cls) {
+    case 1: case 3: case 4: case 5: case 0xb: case 0x12:
+    case 0x1b: case 0x20: case 0x22: case 0x23: case 0x24:
+        break;
+    case 0x11:
+        if (kind != 9 && (sym->field_3f & 0xe) == 0xe)
+            break;
+        // fall through
+    default:
+        return new_assocseg(seg, target, 5);
+    }
+    AssocSegNode *node = func->assoc;
+    while (node) {
+        if (node->key == target)
+            return node->value;
+        node = node->next;
+    }
+    node = (AssocSegNode *)getmem(0, sizeof(AssocSegNode));
+    node->key = target;
+    node->value = new_assocseg(seg, target, 5);
+    node->next = func->assoc;
+    func->assoc = node;
+    return node->value;
+}
+
+// ---- ehexcept.obj ----
+
+struct _eh_info {
+    _eh_info *hashNext;     // 0x00
+    int field_4;            // 0x04
+    _eh_info *stackNext;    // 0x08
+    _eh_info *field_c;      // 0x0c
+};
+
+struct _eh_list {
+    _eh_list *next;         // 0x00
+    _eh_list *prev;         // 0x04
+    _eh_list *tail;         // 0x08
+    _eh_info *info;         // 0x0c
+};
+
+// The compiler state at thread-block offset 8: the active EH state stack.
+struct EhTls {
+    char field_0[0xdb38];
+    _eh_info *ehStack;      // 0xdb38 of the state = 0xdb40 of the block
+};
+extern __declspec(thread) EhTls tls_8;
+
+// Drops the entries of a destructor list that are not on the active EH state
+// stack, then moves the entries the stack still has into a list of their own.
+// @ 0x10098750 open 77% layout: the profiled build splits the second search into a cold piece and reloads TLS in each block; here the TLS base is hoisted and the two search copies merge
+_eh_list *__fastcall analyze_dtorlist(_eh_list *list, int count)
+{
+    _eh_info *pos = 0;
+    for (_eh_list *item = list; item; item = item->next) {
+        if (!pos)
+            pos = tls_8.ehStack;
+        while (pos) {
+            _eh_info *key = pos->field_c ? pos->field_c : pos;
+            if (item->info == key)
+                break;
+            pos = pos->stackNext;
+        }
+        if (!pos) {
+            _eh_info *found;
+            for (found = tls_8.ehStack; found; found = found->stackNext) {
+                _eh_info *key = found->field_c ? found->field_c : found;
+                if (item->info == key)
+                    break;
+            }
+            if (!found) {
+                _eh_list *next = item->next;
+                _eh_list *prev = item->prev;
+                if (prev) {
+                    prev->next = next;
+                    if (!next)
+                        list->tail = prev;
+                } else if (next) {
+                    next->tail = item->tail;
+                }
+                if (next)
+                    next->prev = prev;
+                --count;
+            }
+        }
+    }
+    if (!list)
+        return 0;
+    _eh_list *head = 0;
+    _eh_list *tail;
+    for (_eh_info *info = tls_8.ehStack; info; info = info->stackNext) {
+        _eh_list *matched = list;
+        while (matched) {
+            _eh_info *key = info->field_c ? info->field_c : info;
+            if (matched->info == key)
+                break;
+            matched = matched->next;
+        }
+        if (!matched)
+            continue;
+        if (matched->prev)
+            matched->prev->next = matched->next;
+        else if (matched->next)
+            matched->next->tail = matched->tail;
+        if (matched->next)
+            matched->next->prev = matched->prev;
+        if (head)
+            tail->next = matched;
+        else
+            head = matched;
+        tail = matched;
+        head->tail = matched;
+        if (--count == 0)
+            break;
+    }
+    tail->next = 0;
+    head->prev = 0;
+    return head;
+}
+
+// ---- coffemit.obj ----
+
+struct tagCOFF_VIRTSECT {
+    char field_0[0x24];
+    int field_24;           // 0x24: the COFF section number
+};
+
+struct tagCOFF_SYM {
+    int kind;               // 0x00
+    int section;            // 0x04
+    tagSYMBOL *symbol;      // 0x08
+    union {
+        struct SymbolRecord *record;
+        void *aux;
+    };                      // 0x0c
+};
+
+#pragma pack(push, 1)
+struct SymbolRecord {
+    union {
+        char name[8];
+        struct { unsigned zero, index; } longName;
+    };                          // 0x00
+    unsigned long value;        // 0x08
+    short sectionNumber;        // 0x0c
+    unsigned short type;        // 0x0e
+    unsigned char storageClass; // 0x10
+    unsigned char auxCount;     // 0x11
+};
+#pragma pack(pop)
+
+struct tagSTRINGTABLEITEM {
+    char *text;
+    unsigned short size;
+    unsigned char emitted : 1;
+};
+
+class rwlock {
+    void *lock;
+    long count;
+    unsigned long owner;
+public:
+    __forceinline void AcquireShared()
+    {
+        unsigned long thread = GetCurrentThreadId();
+        if (count < 0 && owner == thread)
+            --count;
+        else {
+            AcquireSRWLockShared(&lock);
+            _InterlockedIncrement(&count);
+        }
+    }
+    void Release();
+};
+
+extern rwlock *global_symtab_lock;
+
+template<int Pool, class T> class BTree {
+    void *root;
+    unsigned count;
+    int field_8;
+    unsigned height;
+    unsigned leafSize, nodeSize;
+    unsigned leafBits, nodeBits;
+public:
+    unsigned limit;
+    char field_24[12];
+    void Add(unsigned index, T *item);
+    __forceinline T **FindCore(unsigned index)
+    {
+        struct Node {
+            unsigned base;
+            union {
+                Node *children[1];
+                T *items[1];
+            };
+        };
+        unsigned shift = field_8;
+        Node *node = (Node *)root;
+        unsigned level = height;
+        for (;;) {
+            if (level <= 1)
+                return &node->items[index - node->base];
+            node = node->children[(index - node->base) >> shift];
+            --level;
+            shift -= level > 1 ? leafBits : nodeBits;
+        }
+    }
+    __forceinline T *FindLocked(unsigned index)
+    {
+        rwlock *lock = global_symtab_lock;
+        lock->AcquireShared();
+        T **slot = FindCore(index);
+        lock->Release();
+        T *item = *slot;
+        return item;
+    }
+    __forceinline unsigned Append(T *item)
+    {
+        unsigned index = count++;
+        Add(index, item);
+        return index;
+    }
+};
+
+extern BTree<10, tagCOFF_VIRTSECT> *g_103e6fdc;
+extern BTree<10, tagCOFF_SYM> *g_103e6fe4;
+extern void *(__fastcall *g_103e6fb4)(unsigned);
+tagSTRINGTABLEITEM *CoffAllocSTI(unsigned long *index);
+void RemoveOrPatchReloc(tagSYMBOL *sym, unsigned long index, int, int);
+
+// Writes one COFF symbol: its record, its section number (looked up in the
+// section tree), its name (in the string table when long), and registers both
+// in the symbol tree. Returns the symbol index.
+// @ 0x101201f0 open 90% frame: the linked build pads the frame by 4 bytes (sub esp,0x14 against 0x10); the profile's block order and a register swap in the BTree descent differ too
+unsigned long CoffEmitSymbol(char *name, long section, unsigned char storage,
+                             unsigned long value, unsigned short type, tagSYMBOL *sym)
+{
+    tagCOFF_SYM *entry = (tagCOFF_SYM *)g_103e6fb4(sizeof(tagCOFF_SYM));
+    SymbolRecord *record = (SymbolRecord *)g_103e6fb4(sizeof(SymbolRecord));
+    record->value = value;
+    record->storageClass = storage;
+    if (section == 0)
+        entry->section = 0;
+    else if (section == -1)
+        entry->section = -1;
+    else
+        entry->section = g_103e6fdc->FindLocked(section)->field_24;
+    record->auxCount = 0;
+    record->type = type;
+    int len = strlen(name);
+    if (len >= 9) {
+        unsigned long index;
+        tagSTRINGTABLEITEM *item = CoffAllocSTI(&index);
+        item->text = name;
+        item->size = (unsigned short)(len + 1);
+        record->longName.zero = 0;
+        record->longName.index = index;
+    } else {
+        memcpy(record->name, name, len);
+        memset(record->name + len, 0, 8 - len);
+    }
+    entry->record = record;
+    entry->kind = 3;
+    entry->symbol = sym;
+    unsigned long index = g_103e6fe4->Append(entry);
+    if (sym)
+        RemoveOrPatchReloc(sym, index, 1, 0);
+    return index;
+}

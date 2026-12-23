@@ -3,55 +3,43 @@
 
 struct tagGOPTLIST;
 struct tagSYM {
-    char pad[0x18];
-    Tuple *field_18;
-    char pad2[0x40];
-    tagGOPTLIST *field_5c;
-    tagGOPTLIST *field_60;
+    char field_0[0x18];
+    Tuple *definition;              // +0x18
+    char field_1c[0x5c - 0x1c];
+    tagGOPTLIST *definitions;       // +0x5c
+    tagGOPTLIST *uses;              // +0x60
 };
-Tuple *__fastcall LoptGetDeleteList();
-unsigned char __fastcall LoptIsInductionVariable(Tuple *t);
-tagGOPTLIST *__fastcall GoptListRemove(tagGOPTLIST *list, void *t);
-void __fastcall Remove(Tuple *list);
+Tuple *LoptGetDeleteList();
+unsigned char LoptIsInductionVariable(Tuple *t);
+tagGOPTLIST *GoptListRemove(tagGOPTLIST *list, void *t);
 
-struct DeleteList {
-    char pad[4];
-    Tuple *field_4;
-    char pad2[0x28];
-    Tuple *field_30;
-    Tuple *field_34;
-};
-
-// @ 0x1015ed10 open layout: the original keeps the two deletion queues in separate cold blocks and links a field_18 back pointer in a third; the build merges them.
-void __fastcall LoptPurgeDeleteList()
+// Keeping the mask in a local gives the original's `and` for the kind test.
+static __forceinline int IsSymKind(int kind)
 {
-    DeleteList *list = (DeleteList *)LoptGetDeleteList();
-    if (!list)
-        return;
+    int mask = (1 << kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
 
-    Tuple *d = list->field_30;
-    while (d) {
-        if (LoptIsInductionVariable(d)) {
-            tagSYM *s = (tagSYM *)d->sym;
-            s->field_60 = GoptListRemove(s->field_60, list);
-        }
-        d = d->next;
-    }
-
-    d = list->field_34;
-    while (d) {
-        if ((1u << d->kind) & 6) {
-            tagSYM *s = (tagSYM *)d->sym;
-            if (s->field_18) {
-                Tuple *r = (Tuple *)list->field_4;
-                if (s == r->dst->sym)
-                    s->field_18 = (Tuple *)list->field_4;
-            } else if (LoptIsInductionVariable(d)) {
-                s->field_5c = GoptListRemove(s->field_5c, list);
+// @ 0x1015ed10 forced 0,16,1,3,4,5,2~,6,14,7,8,11,12,13,15,17,9,10; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; frame align pad
+void LoptPurgeDeleteList()
+{
+    while (Tuple *t = LoptGetDeleteList()) {
+        for (Tuple *leaf = t->src; leaf; leaf = leaf->next) {
+            if (LoptIsInductionVariable(leaf)) {
+                tagSYM *sym = leaf->sym;
+                sym->uses = GoptListRemove(sym->uses, t);
             }
         }
-        d = d->next;
+        for (Tuple *leaf = t->dst; leaf; leaf = leaf->next) {
+            if (IsSymKind(leaf->kind) && leaf->sym->definition && leaf->sym == t->next->dst->sym)
+                leaf->sym->definition = t->next;
+            if (LoptIsInductionVariable(leaf)) {
+                tagSYM *sym = leaf->sym;
+                sym->definitions = GoptListRemove(sym->definitions, t);
+            }
+        }
+        Tuple::Remove(t, 0);
     }
-
-    Remove((Tuple *)list);
 }

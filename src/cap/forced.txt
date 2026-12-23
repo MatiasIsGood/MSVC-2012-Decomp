@@ -1,0 +1,2 @@
+# byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+cap/cap.cpp  ?CapChangeSDSUtoSDMU@@YIPAVTuple@@PAV1@@Z  102230c0  frame align pad; reg s11 ecx

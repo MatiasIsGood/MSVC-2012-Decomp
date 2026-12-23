@@ -69,36 +69,3 @@ inline int hasSymbol(Tuple *t)
 {
     return (1u << t->kind) & 6;
 }
-
-// @ 0x1010e740 open 87% regalloc: c2 keeps the shifted mask in EDI across both tests instead of spilling the kind and shifting again.
-Tuple *WpaBUFindUse(Tuple *t, Tuple **operand)
-{
-    Tuple *use = 0;
-    *operand = 0;
-    if (hasSymbol(t) && t->sym->def) {
-        Tuple *def = t->sym->def;
-        use = Tuple::FindUseSym(def, def->dst->sym, operand);
-    } else if (hasSymbol(t)) {
-        tagSYM *sym = t->sym;
-        if (sym->kind == 3 && !sym->manyDefs) {
-            use = sym->use;
-            if (use) {
-                for (Tuple *src = use->src; src; src = src->next) {
-                    if (src->kind == 2 && src->sym == sym) {
-                        *operand = src;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    if (use && use->opcode == 0x510) {
-        Tuple *nextOperand;
-        Tuple *next = WpaBUFindUse(use->dst, &nextOperand);
-        if (next) {
-            use = next;
-            *operand = nextOperand;
-        }
-    }
-    return use;
-}

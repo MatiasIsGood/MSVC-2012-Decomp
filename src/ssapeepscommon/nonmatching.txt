@@ -1,31 +1,38 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+1005d060  open  74% regalloc: the rename walk, the hash bucket hunt and the recursive descent are reconstructed, but the build needs 0x20 of locals against 0x14 and assigns the parameters to different registers
 10062270  open  layout: the original moves the opcode-0x248/0x316 and HasVolatile paths into a cold piece; the build keeps them inline
+100671c0  open  66% regalloc: block lives in esi where the original keeps it in edi, the 33-set clear loop is not unrolled by three, and the +8 thread-state base of the operand-table store is not reproduced
 100730b0  open  other: the covering/propagation decision chain is reconstructed but the exact instructions, registers and profiled block order are not
-10073580  open  other: the search chain and its 100-step bound are profile-laid out; the build's loop exits differ
+10073580  open  98% layout: one byte is left with `layout 0,1,21,2,3,4,5,6,7,8,9,11,16,17,10,12,13,14,18,20,15,19; conv ?MscIsTupCopy@@YIHPAVTuple@@H@Z dead=1`: the first `cmp al, 6 / je` goes to the second test of the same value, ours past it
 10074ed0  open  other: reconstructed body is ~288 bytes shorter than the original; the use loop and cold compare block differ
 100756b0  open  layout: the original splits the opcode range checks and the 0x13b/0xf5 operand comparisons into cold blocks; the build keeps one hot chain
-100762b0  open  other: the wide shift tests and the rewrite tail are profile-split; the build does not reproduce the cold block at 0x102cc904
 100763a0  open  other: the operand checks and the unlink/copy/retype rewrite are not reproduced byte for byte
+10076630  open  77% regalloc: the use-list walk and the call-graph node live in different registers; the opcode rewrite paths are simplified
 10077c70  open  other: the address-range and bit-test branches and the MakeEa rewrite are not reproduced
 10077f70  open  other: the operand-pair tests, cold tests and the definition-list rewrite are not reproduced byte for byte
 10078c20  open  other: the nested interference walks and opcode tests are not reproduced
 10078f20  open  other: the SSA/type decision chain and rewrite calls are reconstructed but the register allocation, stack frame and profiled block order are not
 100793c0  open  layout: the original places the PpSsaCanRewrite failure paths in a cold piece; the build keeps them inline
-10079530  open  regalloc: the original keeps t in edi, the caller's out-pointer in edx and the opcode dope in esi, with a 0xc-byte frame; the build moves the out-pointer and reserves a different frame
+10079530  open  93% regalloc: with `frame align pad; reg dope esi; layout 0,1,2,3,28,29/4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27` only the constant 0x10 is left: ours shares one register between the offset of `type` and the three compares, the original adds an immediate and loads it for the compares alone
 1007d300  open  89% layout: with counts entry=1000 fill and speed off every instruction is there; the original tests the opcodes in the order of the profile (3, 0x75, 0xa), this build in ascending order
 1007d3b0  open  regalloc: the original keeps two full copies of the operand check; the build CSEs the constant 1 into ebx and shares the tail
 1007e8e0  open  regalloc: the original keeps the accumulated hi/lo pair in ebp-relative slots and a flag in ebx; the build uses a different register plan
-1007fc20  open  88% regalloc: operand masks merge, the recursive maximum is initialized early and costs an extra stack slot
+1007ec40  open  82% regalloc: the original builds the TupleType in the outgoing argument slot and reloads its locals around calls
+1007fc20  open  92% regalloc: the zero of `depth` is also the zero `definition` is compared with, so its register is live from there on; the original compares with an immediate and pushes edi only before the loop
 1007fd00  open  other: the opcode switch, condition-code table and forward-propagation rewrite are not reproduced
-10080510  open  other: the profile-built jump table for condition codes
+1007ff90  open  79% regalloc: the original reloads t, src and the flag from the frame around calls and builds its switch tree differently
 100814e0  open  layout: the original moves the chain-walking and the PpSsaTupRemove recursion into cold blocks; the build keeps them in the main chain
+10083710  open  92% regalloc: the TLS base loses edi to the node pointer and spills to a sixth stack slot (frame 0x18 against 0x14)
 1008f170  open  other: the opcode dispatch and both matching paths are profile-cold blocks at 0x102cd667 and 0x102cd6ee; the source form of the second path is not recovered.
 100a3060  open  frame: the original keeps a frame pointer and a stack slot and orders the four operand walks differently; the build folds them and uses different registers
+100dcb00  open  77% regalloc: the switch cases, shared tail and type tests are reconstructed, but the build keeps 0x18 of locals against 0x10 and puts the switch tables in .rdata where the original has them inline in .text
 100dd970  open  other: the opcode jump table and the reordered interf/range tests are not reproduced
 100e5300  open  95% schedule: after block placement the limit reload still precedes the tuple advance on the instruction path
 100e7fc0  open  other: the opcode dispatch, 64-bit range tests and MakeEa rewrite sequence are not reproduced
 100e8cb0  open  other: reconstructed body is ~380 bytes shorter than the original; the retyping rewrite sequence differs
 10126750  open  frame: the original builds the bit-vector update through two 64-bit masks and keeps a rotated counter in ebx; the build does not reproduce that register layout
+1013ebb0  open  61% regalloc: frame 0xb4 vs 0xb0 (the original keeps the local set table addressable differently), and the tuple loop and set-copy order differ
+1013f110  open  84% regalloc: all three prover loops and the rename tail are reconstructed, but the build merges the four TLS lookups and keeps the 0xfff mask as an immediate where the original keeps it in a register
 1013f570  open  regalloc: the original halves the two sets and compares their FixIval results in ebx/esi; the build uses a different register plan
 1016a200  open  71% regalloc: the original uses a 33-by-count nested copy loop and a conflict sentinel in edx; the build does not reproduce its register allocation
 10185610  open  other: reconstructed body is ~166 bytes shorter than the original, with a different prologue and rewrite sequence
@@ -33,12 +40,12 @@
 1019af00  open  71% other: the opcode forms, 64-bit constant comparison and rewrite sequence are not reproduced
 1019b320  open  regalloc: the original keeps def-use indices in ebx/esi and rotates them through the stack slots; the build uses a different register plan
 1019c060  open  layout: the original keeps the opcode dispatch and the value-range checks in a cold piece; the build leaves them in the hot path
+1019c6d0  open  85% regalloc: the original keeps the mask, the def-use index and the use tuple in the frame across calls where this build keeps them in registers
 1019dfa0  open  layout: the original keeps the def-use list walk and the MapOpcode rewrite in cold blocks; the build leaves them inline
-1019e180  open  frame: the build keeps the physical register in eax where the original uses edi, and saves the output argument in a different slot
 1019e230  open  other: the definition-use walk, opcode-table branches and the two FindDstRegInterf/MakeEa rewrites are not reproduced
 1019f400  open  layout: the original sends the opcode and use-list checks to a cold piece; the build keeps them in the main chain
-101aa830  open  92% regalloc: the original spills t and keeps first/second/def2 in ebx/edi/esi and splits the opcode checks into a second block; the build keeps t in ebx and merges them
 101adda0  open  layout: the cold blocks are placed in the profile's order; the opcode decision tree and the Init call's stack temporary are not reproduced byte-for-byte
+101ae5c0  open  83% regalloc: the build spills more values than the original (frame 0x3c against 0x34) and orders the opcode cases differently
 101b0a50  open  other: the broadcast/width tests and the vector rewrite are not reproduced byte for byte
 101b1cf0  open  other: the profile-split definition walk and the exception rewrite are not reproduced byte for byte
 101b2430  open  other: the opcode-to-blend dispatch, its EquivType checks and the cold blocks at 0x102ccc9d and beyond are not reproduced exactly.

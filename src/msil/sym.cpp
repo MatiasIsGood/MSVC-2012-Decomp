@@ -1,33 +1,36 @@
-// MSIL symbol lookup helpers.
-#include "msil.h"
-
-extern __declspec(thread) unsigned tls_129b0;
-extern __declspec(thread) void *tls_dcd0;
-extern __declspec(thread) void *tls_850;
-
-struct tagSYM { char pad[0x62]; short field_62; };
-struct SymTable {
-    void *field_0;
-    char pad[0x4];
-    char pad2[0xd0 - 8];
-    unsigned field_d0;
-    void *field_d4;
-    void *field_d8;
+// MSIL symbol lookup: the address of an argument.
+struct tagSYMBOL {
+    char field_0[4];
+    const char *name;
+    char field_8[0x5a];
+    short argumentCount;
 };
+struct tagFUNC {
+    tagSYMBOL *symbol;
+    char field_4[0xd4];
+    tagSYMBOL **arguments;
+};
+struct SourceFile {
+    char field_0[4];
+    const char *name;
+};
+extern __declspec(thread) SourceFile *tls_850;
+extern __declspec(thread) tagFUNC *tls_dcd0;
+extern __declspec(thread) int tls_129b0;
 
-void __declspec(noreturn) __cdecl fatal_sz(int code, ...);
+class Tuple {
+public:
+    static Tuple *MakeUserAddr(tagSYMBOL *);
+};
+__declspec(noreturn) void __cdecl fatal_sz(int, ...);
 
-// @ 0x101fd980 open
-Tuple *__fastcall MSILGetArgSym(unsigned index)
+// @ 0x101fd980 forced 0,2,3,4,1,5; reg _index$1 edi; reg _func$1 ecx; reg t188 esi
+Tuple *MSILGetArgSym(unsigned index)
 {
-    unsigned i = index;
     if (tls_129b0)
         return 0;
-    SymTable *st = (SymTable *)tls_dcd0;
-    tagSYM *sym = (tagSYM *)st->field_0;
-    if ((int)i < (int)sym->field_62) {
-        void **table = (void **)((char *)st + 0xd8);
-        return Tuple::MakeUserAddr((tagSYMBOL *)table[i]);
-    }
-    fatal_sz(0x160, *(void **)((char *)sym + 4), *(void **)((char *)tls_850 + 4));
+    tagFUNC *func = tls_dcd0;
+    if ((unsigned)func->symbol->argumentCount <= index)
+        fatal_sz(0x160, func->symbol->name, tls_850->name);
+    return Tuple::MakeUserAddr(func->arguments[index]);
 }

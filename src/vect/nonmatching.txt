@@ -5,12 +5,17 @@
 10163320  open  61% other: the many profile-split diagnostic returns and the STL set lookup keep this from being byte-exact
 101637f0  open  layout: rare blocks were moved away; the local block order does not match
 10173ff0  open  other: profiled block order and the add-eax,8 TLS addressing keep this from being byte-exact
+10174670  open  58% layout: profile-moved cold block; the TLS list iteration calls folded list-iterator names we do not reproduce
+10174850  open  98% other: the original's _Xlength_error block is a cold piece folded into 0x100cef40's, so it is outside this function's recorded bytes; with layout:*/1 forced it matches except that cold piece count
 10174dc0  open  89% regalloc: the second kind shift is merged into the first (test eax, eax after one and eax, 6 where the original shifts twice), other and kind sit in ebx and dl where the original keeps them in edx and bl, p->prev is loaded and tested in a register where the original compares it in memory and loads it again, and the false and true returns are not moved to the cold area
-101a3fa0  open  regalloc: the original keeps the target block in edx across FindBlock; ours spills it to a second stack slot
+10175100  open  77% other: the access-record walk, the opcode switch and the type-class filter are reconstructed from the listing; the original's second symbol-compare loop and its 0xfff/0x10 mask spills are not matched
+101a3fa0  open  93% regalloc: edx now holds `target` over both calls; left: the original loads last->prev again at each use, this build once
 101afdf0  open  other: the rebuilt branch/compare chain uses a different frame and register assignment than the profiled original
 101b1280  open  layout: rare blocks were moved away; the TLS flags and inline constants also differ
 101e88c0  open  other: std::string with UTCPoolAllocator cannot be reproduced with the public headers
 101ea2a0  open  76% frame: whole body in ltcg; original aligns esp (and esp,-8 / sub esp,0x14) and keeps t and tmp in edi and esi
 101ea8f0  open  other: many nested loops over instruction chains, too large to reproduce byte-exactly here
 101eabe0  open  other: long dependence chain with many register masks and block comparisons
-101eae00  open  95% other: calls, opcode choice and tail right; left: the original pushes esi in the prologue (this build delays it past the first exit: frame 0x1c, the original 0x20) and keeps b20/b24 in [ebp-0x18]/[ebp-0x14]
+101eae00  open  95% other: with frame align pad 5 lines differ: after the first match the original loads sub2 into eax ahead of the branch both ways use it on, and pushes eax; here each way pushes it from memory. A named copy (one, or one per way) does not give it
+101eaf20  open  87% inline: the original calls list-iterator operator!= in both list loops; this build inlines it to a node compare. TLS temp order (esi/eax) and one frame slot also differ.
+101eb130  open  95%

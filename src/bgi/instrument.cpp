@@ -2,9 +2,6 @@
 // build: ltcg
 #include "fleet/bgi_main.h"
 
-// @ 0x101c70e0 open other: needs the alloca symbol walk
-void __fastcall InitializeAllocaSymbols(tagFUNC *fn, Tuple **a, Tuple **b) { (void)fn; (void)a; (void)b; }
-
 // @ 0x101c81e0 open other: needs the write-check library walk
 void __fastcall InsertWriteCheckLib(tagFUNC *fn, Tuple *t, Tuple *t2, Tuple *t3)
 { (void)fn; (void)t; (void)t2; (void)t3; }

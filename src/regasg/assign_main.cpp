@@ -199,20 +199,18 @@ static __forceinline bool usable(tagSYM *s, unsigned long r)
     return !isByte(s) || r < 6;
 }
 
-// @ 0x101e2a90 open 96% regalloc: with the last loop's choice in ecx (reg _choice$1 ecx) one difference is left: n is loaded again after each of the two calls in the search for a preferred register, here once behind the join; no priority, register, counts or accessor tried moves that load
+// @ 0x101e2a90 forced 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,54,53,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80; reg _choice$1 ecx
 tagSYM *__fastcall RegAssign(Tuple *dst, Tuple *t)
 {
     tagSYM *sym = regOf(dst);
     unsigned long n = sym->number;
-    if (!sym->preferred) {
-        if (MscIsTupCopy(t, 0) && isReg(t->src) &&
-            !(RegAttrib[regOf(t->src)->base->base->number] & 2) &&
-            typeOf(t->dst).IsCompatibleWith(typeOf(srcOf(t))))
-            sym->preferred = regOf(t->src)->base;
-        if (!sym->preferred && t->opcode == 0x114 && kindOf(t->src) == 5 && srcOf(t->src) && !t->src->indirectSym &&
-            (!dstOf(t->src) || (!(t->src->operandFlags & 15) && !t->src->field_38)))
-            sym->preferred = regOf(srcOf(t->src));
-    }
+    if (!sym->preferred && MscIsTupCopy(t, 0) && isReg(t->src) &&
+        !(RegAttrib[regOf(t->src)->base->base->number] & 2) &&
+        typeOf(t->dst).IsCompatibleWith(typeOf(srcOf(t))))
+        sym->preferred = regOf(t->src)->base;
+    if (!sym->preferred && t->opcode == 0x114 && kindOf(t->src) == 5 && srcOf(t->src) && !t->src->indirectSym &&
+        (!dstOf(t->src) || (!(t->src->operandFlags & 15) && !t->src->field_38)))
+        sym->preferred = regOf(srcOf(t->src));
 
     if (sym->preferred) {
         unsigned long r = sym->preferred->number;

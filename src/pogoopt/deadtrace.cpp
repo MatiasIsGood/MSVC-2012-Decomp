@@ -6,6 +6,7 @@
 
 CHECKED_READ(kind)
 CHECKED_READ(flags)
+CHECKED_READ(label)
 
 struct tagBLOCK;
 
@@ -121,7 +122,7 @@ __declspec(noinline) int Tuple::HasBranchLabel(Tuple *t)
 // branches into it save by staying short (3 for a jmp, 4 for a jcc, within 128 bytes; 4 for a case of a table
 // switch), minus 5 when the live block before it falls into it. Separated when that is over 10 bytes, or when
 // nothing live refers to it; a trace holding a switch is always separated.
-// @ 0x10215e90 open 98% other: 46 lines differ, all from the constant 0: the original keeps no zero in a register (`and [ebp-0x14], 0`, `xor ebx, ebx`, `cmp [x+0x3c], 0`, `movzx / test ax, ax` on the offsets), this build gets two zero candidates from NColor (edx from the entry, edi in the label loop), and the registers and the return-tail loop's rotation follow. No c2force line reaches a 17.00 constant candidate (`spill imm0` is not reached, `spill` of the temps and `speed` change nothing, prio does not help) and constregs has no 17.00 x86 events. Writing nextBlock as if / else, the walk with `continue`, the label test through t->src and five spellings of the case-offset test change nothing
+// @ 0x10215e90 open 98% other: with `spill k0; reg _nextBlock$1 esi` what is left is the first SepOffset (the original copies it, `movzx edx / mov eax, edx / test ax, ax`; here the copy is folded), the place of the return-tail loop's test, and one more reload of the label symbol in the last compare
 __declspec(noinline) int __fastcall PogoOptShouldSeparateDeadTrace(tagFUNC *func, tagTRACE *trace, unsigned deadStart)
 {
     int sawLiveRef = 0;
@@ -161,7 +162,7 @@ __declspec(noinline) int __fastcall PogoOptShouldSeparateDeadTrace(tagFUNC *func
                 if (k == TK_SWITCH)
                     return 1;
                 if (k == TK_BRANCH && !(Read_flags(t) & 8) && Tuple::HasBranchLabel(t)) {
-                    Tuple *target = ((LABELSYM *)t->src->sym)->label;
+                    Tuple *target = Read_label((LABELSYM *)t->src->sym);
                     int sz;
                     if (SepOffset(target)) {
                         int d = (int)(deadStart - SepOffset(target));
@@ -190,7 +191,7 @@ __declspec(noinline) int __fastcall PogoOptShouldSeparateDeadTrace(tagFUNC *func
                                 sz = run;
                         }
                         total += sz;
-                    } else if (!nextBlock || target != nextBlock->first->next) {
+                    } else if (!nextBlock || Read_label((LABELSYM *)t->src->sym) != nextBlock->first->next) {
                         if (IsUncondBranch(t))
                             sz = 5;
                         else
@@ -231,7 +232,7 @@ static __forceinline int StartsWithJumpOrReturn(tagBLOCK *b)
 // with a label) counts as never run. A one-block trace that starts with a jmp or a return stays where it is; every
 // other trace is asked PogoOptShouldSeparateDeadTrace. `*dead` becomes the traces that stay, in their order, then
 // those that go, in theirs; the result is the first block of the first one that goes (0: none).
-// @ 0x10215d00 open 97% other: with `reg sepHead edx; ftail L14#1 off; reg u#1 edx` 6 lines differ: the original reads the flaky-counts flag as `add ecx, 8 / cmp [ecx+0x10758]`, where both this one-file link and a plain build fold the 8 into the field (tls_0 + 8 as in msil/consts.cpp folds too, and no c2force kind decides an address fold), and it reloads sepHead at the top of the stay path where this build reloads it in one arm (spill, unspill, prio and copyprop lines do not move it)
+// @ 0x10215d00 open 97% regalloc: with `reg sepHead edx; reg u#1 edx` one instruction is misplaced: the original reloads sepHead right after PogoOptShouldSeparateDeadTrace returned 0 (the jumps that made no call skip the reload), here it is reloaded where the two stay arms meet; four shapes of the condition and the stay path change nothing
 tagBLOCK *__fastcall PogoOptSeparateDeadTraces(tagFUNC *func, tagTRACE **dead)
 {
     if (!*dead)
@@ -243,7 +244,9 @@ tagBLOCK *__fastcall PogoOptSeparateDeadTraces(tagFUNC *func, tagTRACE **dead)
     if (k == TK_LABEL || k == TK_LABEL)
         exit->prev->count = 0;
     unsigned deadStart = PogoOptInitSeparation(func);
-    if (tls_8.flakyCounts) {
+    PogoTls *state = &tls_8;
+    __assume(state != 0);                                 // the address of a variable; keeps it in a register
+    if (state->flakyCounts) {
         for (tagTRACE *t = *dead; t; t = t->next)
             for (TRACEBLOCK *n = t->blocks; n; n = n->next) {
                 tagBLOCK *b = n->block;

@@ -1,0 +1,145 @@
+// @ 0x1012ea20 forced 0,3,1/2; frame align on
+// Library unordered_map member from typeSysBuild.obj:
+// std::_Hash<std::_Umap_traits<unsigned int, unsigned int,
+//     std::_Uhash_compare<unsigned int, std::hash<unsigned int>, std::equal_to<unsigned int> >,
+//     UTCPoolAllocator<35, std::pair<unsigned int, unsigned int> >, false> >::_Reinsert
+//
+// Hand-declared like subq_1012fc50.cpp: the original link folded both iterator
+// comparisons into _String_const_iterator<_String_val<_Simple_types<char>>>'s
+// bodies, so the list iterator derives from that declaration and its operators
+// stay calls, as in the original. Only the names and the list layout matter;
+// nothing here runs.
+#include "pool.h"
+
+namespace std {
+
+template<class _Ty> struct _Simple_types {
+    typedef _Ty value_type;
+    };
+
+template<class _Ty> class _String_val {
+public:
+    typedef _Ty value_type;
+    };
+
+template<class _Myval> class _String_const_iterator {
+public:
+    typedef _String_const_iterator<_Myval> _Myiter;
+    typedef typename _Myval::value_type value_type;
+
+    _String_const_iterator(value_type *_Ptrarg = 0) : _Ptr(_Ptrarg) { }
+
+    __declspec(noinline) bool operator==(const _Myiter &) const;
+    __declspec(noinline) bool operator!=(const _Myiter &) const;
+
+    value_type *_Ptr;
+    };
+
+template<class _Myval>
+bool _String_const_iterator<_Myval>::operator==(const _Myiter &_Right) const
+    {   // the original link kept one body for the list and the string iterators
+    return (_Ptr == _Right._Ptr);
+    }
+
+template<class _Myval>
+bool _String_const_iterator<_Myval>::operator!=(const _Myiter &_Right) const
+    {   // the original link kept one body for the list and the string iterators
+    return (!(*this == _Right));
+    }
+
+template<class _Ty> struct _List_simple_types {
+    typedef _Ty value_type;
+    };
+
+template<class _Ty> struct _List_node {
+    _List_node *_Next;
+    _List_node *_Prev;
+    _Ty _Myval;
+    };
+
+template<class _Ty> class _List_val {
+public:
+    typedef typename _Ty::value_type value_type;
+    typedef _List_node<value_type> *_Nodeptr;
+    _Nodeptr _Myhead;                           // the list node before begin(), its end()
+    unsigned int _Mysize;
+    };
+
+template<class _Mylist>
+class _List_unchecked_iterator
+    : public _String_const_iterator<_String_val<_Simple_types<char> > > {
+public:
+    typedef _List_unchecked_iterator<_Mylist> _Myiter;
+    typedef _String_const_iterator<_String_val<_Simple_types<char> > > _Mybase;
+    typedef typename _Mylist::_Nodeptr _Nodeptr;
+    typedef typename _Mylist::value_type &reference;
+
+    _List_unchecked_iterator() { }
+    _List_unchecked_iterator(_Nodeptr _Pnode, const _Mylist *)
+        { _Mybase::_Ptr = (_String_val<_Simple_types<char> >::value_type *)_Pnode; }
+
+    reference operator*() const
+        { return (((_Nodeptr)_Mybase::_Ptr)->_Myval); }
+
+    _Myiter &operator--()
+        { _Mybase::_Ptr = (value_type *)((_Nodeptr)_Mybase::_Ptr)->_Prev; return (*this); }
+    };
+
+template<class _Mylist> class _List_iterator {
+public:
+    _List_iterator() { }
+    void *_Ptr;
+    };
+
+template<class _Kty, class _Hasher, class _Keyeq> class _Uhash_compare {
+    };
+
+template<class _Kty, class _Ty, class _Hasher, class _Alloc, bool _Multi> class _Umap_traits {
+public:
+    typedef _Kty key_type;
+    typedef pair<const _Kty, _Ty> value_type;
+    };
+
+template<class _Traits> class _Hash {
+public:
+    typedef typename _Traits::key_type key_type;
+    typedef typename _Traits::value_type value_type;
+    typedef _List_val<_List_simple_types<value_type> > _Mylist;
+    typedef _List_unchecked_iterator<_Mylist> _Unchecked_iterator;
+    typedef _List_iterator<_Mylist> iterator;
+    typedef pair<iterator, bool> _Pairib;
+
+protected:
+    _Unchecked_iterator _Unchecked_begin()
+        { return (_Unchecked_iterator(_List._Myhead->_Next, &_List)); }
+
+    _Unchecked_iterator _Unchecked_end()
+        { return (_Unchecked_iterator(_List._Myhead, &_List)); }
+
+    template<class _Valty, class _Nodety>
+    _Pairib _Insert(_Valty &&_Val, _Nodety _Pnode);
+
+    void _Reinsert()
+        {   // insert elements in [begin(), end())
+        _Unchecked_iterator _Last = _Unchecked_end();
+        if (_Unchecked_begin() != _Last)
+            for (--_Last; ; )
+                {   // reinsert elements in [begin(), _Last]
+                _Unchecked_iterator _First = _Unchecked_begin();
+                _Insert(*_First, _First);
+                if (_First == _Last)
+                    break;
+                }
+        }
+
+    _Mylist _List;                              // list of elements, must initialize before _Vec
+    };
+
+} // namespace std
+
+typedef std::_Umap_traits<unsigned int, unsigned int,
+    std::_Uhash_compare<unsigned int, std::hash<unsigned int>, std::equal_to<unsigned int> >,
+    UTCPoolAllocator<35, std::pair<unsigned int, unsigned int> >, false> Uu35_traits;
+typedef std::_Hash<Uu35_traits> Uu35_hash;
+
+template void Uu35_hash::_Reinsert();

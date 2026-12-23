@@ -22,18 +22,24 @@ void Tuple::Remove(Tuple *t, int)
     Free(t);
 }
 
-// @ 0x10193c70 open 93% layout: counts entry=1000 bi@13.0=0:0:0 fill; speed off; shrinkwrap off; reg body edx; reg p ecx; spill k0x29e recover the scans but the break bypasses the final test ecx,ecx
+static __forceinline Tuple *FindPrevKind(Tuple *p, int kind)
+{
+    while (p) {
+        if (p->kind == kind)
+            return p;
+        p = p->prev;
+    }
+    return p;
+}
+
+// @ 0x10193c70 forced 0,1,2,3,6,7,4,5,9,11,10,12,14,13,15,16,8; shrinkwrap off; reg _body$1 edx; reg s15 ecx; spill k0x29e
 void __fastcall LoFinalCleanupFunclet(tagFUNC *func)
 {
     LoRegion *region = func->field_2c;
     if (region->field_4 == 5 || func->field_70 != 0x20 || (region->field_58 & 3))
         return;
     LoFuncBody *body = func->field_8;
-    Tuple *p;
-    for (p = body->last->last; p; p = p->prev)
-        if (p->kind == 0xe)
-            break;
-    if (p)
+    if (FindPrevKind(body->last->last, 0xe))
         return;
     // The funclet's entry: the tuple of opcode 0x29e and the one before it.
     Tuple *t = body->first->first;

@@ -6,13 +6,16 @@ wpautl/entries.cpp  ?WpaSymIsSafe@@YIHPAUtagSYM@@@Z  100cea50  ltcg /Ob1
 wpautl/entries.cpp  ?WpaChkEntryCG@@YIPAUtagCALLGRAPHNODE@@PAUtagSYMBOL@@@Z  100cead0  ltcg /Ob1
 wpautl/symbols.cpp  ?WpaSetSymNoRestrict@@YIXPAUtagSYM@@W4WPA_PHASE@@@Z  100ceb20  /Ob1
 wpautl/entries.cpp  ?WpaCallHasUnknownUnaliasedSideEffect@@YIHPAVTuple@@@Z  100ced00  ltcg /Ob1
+wpautl/subq_100f8430.cpp  ??$_Buynode@AAU?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@@?$_Tree_buy@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagMOD@@VWARNING_TABLE@@@std@@@@@std@@QAEPAU?$_Tree_node@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@PAX@1@AAU?$pair@QAUtagMOD@@VWARNING_TABLE@@@1@@Z  100f8430  ltcg
 wpautl/warning_table_map.cpp  ??$_Fn@V?$UTCPoolAllocator@$0DA@U?$_Tree_node@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@PAX@std@@@@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@AAU23@@_Alloc_construct@std@@SIXU_Wrap_int@1@AAV?$UTCPoolAllocator@$0DA@U?$_Tree_node@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@PAX@std@@@@PAU?$pair@QAUtagMOD@@VWARNING_TABLE@@@1@AAU41@@Z  100f8460
+wpautl/subq_100f8500.cpp  ?insert@?$_Tree@V?$_Tmap_traits@PAUtagMOD@@VWARNING_TABLE@@U?$less@PAUtagMOD@@@std@@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagMOD@@VWARNING_TABLE@@@std@@@@$0A@@std@@@std@@QAE?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@@std@@@std@@@2@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QAUtagMOD@@VWARNING_TABLE@@@std@@@std@@@std@@@2@ABU?$pair@QAUtagMOD@@VWARNING_TABLE@@@2@@Z  100f8500
 wpautl/params.cpp  ?WpaEntryConstParamInfo@@YIPAUtagCONSTPARAMINFO@@PAUtagSYMBOL@@@Z  10107070
 wpautl/params.cpp  ?WpaEntryConstGlobInfo@@YIPAUtagCONSTGLOBINFO@@PAUtagSYMBOL@@@Z  101070d0
 wpautl/params.cpp  ?WpaEntryMemRefAlignParamInfo@@YIPAUtagMEMREFALIGNPARAMINFO@@PAUtagSYMBOL@@@Z  101080f0
 wpautl/symbols.cpp  ?WpaEntryIsTrackable@@YIHPAUtagSYMBOL@@@Z  10109fe0  /Ob1
 wpautl/entries.cpp  ?WpaEntryMightBeTrackable@@YIHPAUtagSYMBOL@@@Z  10109ff0  ltcg /Ob1
 wpautl/entries.cpp  ?WpaConstructGlobInitValue@@YIPAVTuple@@PAUtagFUNC@@PAUtagSYM@@@Z  1012cf10  ltcg /Ob1
+wpautl/subq_10136990.cpp  ??0?$map@PAUtagMOD@@VWARNING_TABLE@@U?$less@PAUtagMOD@@@std@@V?$UTCPoolAllocator@$0DA@U?$pair@PAUtagMOD@@VWARNING_TABLE@@@std@@@@@std@@QAE@ABV01@@Z  10136990  ltcg
 wpautl/entries.cpp  ?WpaEntryHasUnknownUnaliasedSideEffect@@YIHPAUtagSYMBOL@@@Z  10137790  ltcg /Ob1
 wpautl/params.cpp  ?WpaClearEntryConstGlobInfo@@YIXPAUtagSYMBOL@@@Z  101377b0
 wpautl/param_queries.cpp  ?WpaEntryParamIsAlmostRestrict@@YIHPAUtagSYMBOL@@H@Z  10137a90  ltcg /Ob1
@@ -35,6 +38,7 @@ wpautl/entries.cpp  ?WpaGenConstGlobAssume@@YIPAVTuple@@PAV1@0VTupleType@@@Z  10
 wpautl/possymlist.cpp  ?WpaAddSymToPosSymList@@YIPAUtagPOSSYMLIST@@PAU1@PAUtagSYM@@EH@Z  101b2fe0
 wpautl/params.cpp  ?WpaClearEntryConstParamInfo@@YIXPAUtagSYMBOL@@@Z  101b3db0
 wpautl/params.cpp  ?WpaClearEntryMemRefAlignParamInfo@@YIXPAUtagSYMBOL@@@Z  101b3dd0
+wpautl/restrict_call.cpp  ?WpaIsWvmRestrictCall@@YIHPAVTuple@@@Z  101ed2f0
 wpautl/tautology.cpp  ?WpaMakeCmpTautology@@YIXPAVTuple@@E@Z  101ed3a0
 wpautl/initializers.cpp  sub_102952d0  102952d0
 wpautl/initializers.cpp  sub_102952e0  102952e0

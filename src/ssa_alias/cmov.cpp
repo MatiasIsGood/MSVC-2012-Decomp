@@ -1,101 +1,136 @@
-// Conditional-move search and validation.
-#include "ssa.h"
+// Finding the conditional moves whose operands are indirect: a branch around a block that holds nothing but one move.
+struct tagFUNC;
+struct tagBLOCK;
 
-struct CmovIndir {
-    CmovIndir *next;                                    // 0x0
-    Tuple *tuple;                                       // 0x4
-    tagBLOCK *block;                                    // 0x8
-    char pad[4];                                        // 0xc
-    unsigned char flag;                                 // 0x10
+class Tuple {
+public:
+    void *vtable;                                       // 0x00
+    Tuple *next;                                        // 0x04
+    unsigned opcode;                                    // 0x08
+    unsigned char kind;                                 // 0x0c
+    unsigned char flags;                                // 0x0d
+    unsigned char field_e[10];                          // 0x0e
+    Tuple *ud_link;                                     // 0x18
+    unsigned operandFlags;                              // 0x1c
+    int field_20;                                       // 0x20
+    union {
+        Tuple *def;                                     // 0x24, of a leaf: what defines it
+        unsigned char visited;                          // 0x24, of an instruction: part of the move's expression
+    };
+    int field_28;                                       // 0x28
+    int field_2c;                                       // 0x2c
+    Tuple *src;                                         // 0x30
+    Tuple *dst;                                         // 0x34
+    int field_38;                                       // 0x38
+    Tuple *condSetterList;                              // 0x3c
 };
 
-// @ 0x1009be20 open schedule: the second record is built before the first list link is stored in the original
-void SsaSearchCmovIndirs(tagFUNC *func, tagBLOCK *block, tagBLOCK *block2, Tuple *t)
+struct tagEDGE {
+    tagEDGE *next;                                      // 0x00
+    int field_4[2];                                     // 0x04
+    tagBLOCK *block;                                    // 0x0c
+};
+
+struct tagBLOCK {
+    tagBLOCK *next;                                     // 0x00
+    int field_4[2];                                     // 0x04
+    tagEDGE *successors;                                // 0x0c
+    int field_10[3];                                    // 0x10
+    Tuple *first;                                       // 0x1c, the last one of the block before
+    Tuple *last;                                        // 0x20
+};
+
+struct tagGRAPH {
+    tagBLOCK *blocks;                                   // 0x00
+};
+
+struct tagFUNC {
+    int field_0[2];                                     // 0x00
+    tagGRAPH *graph;                                    // 0x08
+};
+
+extern __declspec(thread) struct CmovIndir *tls_114bc;  // the indirect operands found so far
+
+void SsaSearchCmovIndirs(tagFUNC *func, tagBLOCK *block, tagBLOCK *moveBlock, Tuple *branch);
+void SsaVisitExpressionTree(Tuple *t);
+
+// Whether the flow goes on to one block only, and that is `to`.
+static __forceinline bool OnlyLeadsTo(tagBLOCK *from, tagBLOCK *to)
 {
-    Tuple *operand = *(Tuple **)((char *)block2->field_20 + 0x18);
-    if (!Tuple::HasBranchLabel(t))
-        return;
-    if (!SsaValidateCmovBlock(block2, operand))
-        return;
-    Tuple *dst = operand->dst;
-    if (dst->kind == 6 && !(*(unsigned *)((char *)dst + 0x1c) & 0x2000)) {
-        CmovIndir *rec = (CmovIndir *)getmem(MEMPOOL_14, sizeof(CmovIndir));
-        rec->tuple = dst;
-        rec->block = block;
-        rec->flag = 0;
-        rec->next = (CmovIndir *)tls_114bc;
-        tls_114bc = (void **)rec;
-    }
-    Tuple *src = operand->src;
-    if (src->kind == 6 && !(*(unsigned *)((char *)src + 0x1c) & 0x2000)) {
-        CmovIndir *rec = (CmovIndir *)getmem(MEMPOOL_14, sizeof(CmovIndir));
-        rec->tuple = src;
-        rec->block = block;
-        rec->flag = 1;
-        rec->next = (CmovIndir *)tls_114bc;
-        tls_114bc = (void **)rec;
-    }
+    return from->successors && !from->successors->next && from->successors->block == to;
 }
 
-// @ 0x1009bd50 open layout: rare opcode cases live in a cold block in the original
+static __forceinline bool IsConditionalBranch(Tuple *t)
+{
+    return t->kind == 0x11
+        && (t->condSetterList || t->opcode == 0x54d
+            || (t->opcode > 0x5bb && t->opcode < 0x71d && t->opcode != 0x627 && t->opcode != 0x63f
+                && t->opcode != 0x6ae && t->opcode != 0x6af))
+        && !(t->flags & 8);
+}
+
+// @ 0x1009bd50 forced 0,3,4,24,25,1,2,10,11,12,13,14,15,16,17,18,19,20,21,22,23,26/5,6,7,8,9; conv ?SsaSearchCmovIndirs@@YIXPAUtagFUNC@@PAUtagBLOCK@@1PAVTuple@@@Z dead=0; frame align pad; reg _branch$1 edx
 int SsaSearchCmovs(tagFUNC *func)
 {
     tls_114bc = 0;
-    tagGRAPH *graph = func->graph;
-    for (Tuple *t = *(Tuple **)graph; t; t = t->next) {
-        unsigned op = t->opcode;
-        if (op == 0x54d || (op < 0x5bb || (op < 0x71d && op != 0x627 && op != 0x63f && op != 0x6ae && op != 0x6af))) {
-            Tuple *def = *(Tuple **)((char *)t->field_20 + 0x18);
-            if (def && def->kind == 0x11 && def->field_3c && !(def->flags & 8)) {
-                Tuple *a = *(Tuple **)((char *)t + 0xc);
-                Tuple *b = a ? *(Tuple **)a : 0;
-                if (a && b && *(int *)b == 0) {
-                    Tuple *x = *(Tuple **)((char *)a + 0xc);
-                    Tuple *y = *(Tuple **)((char *)b + 0xc);
-                    if (*(Tuple **)((char *)x + 0xc) == 0 && *(Tuple **)((char *)x + 0xc) == y) {
-                        if (*(Tuple **)((char *)y + 0xc) && *(Tuple **)((char *)y + 0xc) == x &&
-                            t->field_20 == *(unsigned *)((char *)x + 0x1c) &&
-                            *(unsigned *)x == *(unsigned *)((char *)y + 0x1c)) {
-                            SsaSearchCmovIndirs(func, *(tagBLOCK **)((char *)def + 0x1c), *(tagBLOCK **)((char *)def + 0x1c), t);
-                        }
-                    }
-                }
-            }
+    for (tagBLOCK *block = func->graph->blocks; block; block = block->next) {
+        Tuple *last = block->last;
+        Tuple *branch = last->ud_link;
+        if (!IsConditionalBranch(branch))
+            continue;
+        tagEDGE *edge = block->successors;
+        if (!edge || !edge->next || edge->next->next)
+            continue;
+        tagBLOCK *moveBlock = edge->block;
+        tagBLOCK *join = edge->next->block;
+        if (!OnlyLeadsTo(moveBlock, join)) {
+            if (!OnlyLeadsTo(join, moveBlock))
+                continue;
+            moveBlock = join;
+            join = edge->block;
         }
+        if (last == moveBlock->first && moveBlock->last == join->first)
+            SsaSearchCmovIndirs(func, block, moveBlock, branch);
     }
     return tls_114bc != 0;
 }
 
-// @ 0x1009bef0 open layout: the cold validation blocks are placed after the function in the original
-int SsaValidateCmovBlock(tagBLOCK *block, Tuple *t)
+static __forceinline void VisitDefinition(Tuple *leaf)
 {
-    if (t->opcode != 0x510)
+    if (leaf && ((1 << leaf->kind) & 6) && leaf->def->ud_link)
+        SsaVisitExpressionTree(leaf->def->ud_link);
+}
+
+// @ 0x1009bef0 forced 0,1,2,4,7,5,6~,3,32,34,35,8,9,10,11,12,13,17,26,30,31,27,28,29,33,18,19,20,22,21/14,15,16,23,24,25
+int SsaValidateCmovBlock(tagBLOCK *block, Tuple *move)
+{
+    if (move->opcode != 0x510)
         return 0;
-    Tuple *dst = t->dst;
-    Tuple *src = t->src;
-    if (dst->kind != 6 || src->kind != 6)
+    Tuple *dst = move->dst;
+    Tuple *src = move->src;
+    if (dst->kind != 6 && src->kind != 6)
         return 0;
     int count = 0;
-    for (Tuple *p = *(Tuple **)((char *)block->next + 4); p != *(Tuple **)block; p = p->next) {
-        if (!(p->flags & 1))
-            continue;
-        ++count;
-        *(unsigned char *)((char *)p + 0x24) = 0;
-        if (count > 10)
+    for (Tuple *t = block->first->next; t != block->last; t = t->next) {
+        if (t->flags & 1) {
+            ++count;
+            t->visited = 0;
+            if (count > 10)
+                return 0;
+        }
+    }
+    move->visited = 1;
+    if (dst->kind == 6) {
+        VisitDefinition(dst->src);
+        VisitDefinition(dst->dst);
+    }
+    if (src->kind == 6) {
+        VisitDefinition(src->src);
+        VisitDefinition(src->dst);
+    }
+    for (Tuple *t = block->first->next; t != block->last; t = t->next) {
+        if ((t->flags & 1) && t->kind != 0x16 && !t->visited)
             return 0;
-    }
-    *(unsigned char *)((char *)t + 0x24) = 1;
-    Tuple *a = dst->src;
-    if (a && ((1u << a->kind) & 6)) {
-        Tuple *d = *(Tuple **)((char *)a + 0x24);
-        if (d && *(void **)((char *)d + 0x18))
-            SsaVisitExpressionTree(a);
-    }
-    Tuple *b = src->src;
-    if (b && ((1u << b->kind) & 6)) {
-        Tuple *d = *(Tuple **)((char *)b + 0x24);
-        if (d && *(void **)((char *)d + 0x18))
-            SsaVisitExpressionTree(b);
     }
     return 1;
 }

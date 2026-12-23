@@ -1,7 +1,5 @@
 #include "emission.h"
-#include "accessors.h"
 
-CHECKED_READ(flags_36)
 
 extern "C" __declspec(dllimport) int __cdecl strncmp(const char *, const char *, unsigned);
 void data_cache_opt(tagSYMLIST *);
@@ -48,7 +46,24 @@ void SymbolEmission::EmitAllSegments()
     tls_850 = saved;
 }
 
-// @ 0x10121a10 open 80% frame: LiListSymbols becomes a tail jump without the ebp frame; the second flag uses a memory test rather than a shift and mask
+// Two returns keep the shift and mask as values (docs/codegen.md, "A kind test").
+static __forceinline int IsExternal(tagSYMBOL *sym)
+{
+    int external = (sym->flags_3b >> 15) & 1;
+    if (!external)
+        return 0;
+    return external;
+}
+
+static __forceinline unsigned char IsEmitted(tagSYMBOL *sym)
+{
+    unsigned char emitted = (sym->flags_36 >> 1) & 1;
+    if (!emitted)
+        return 0;
+    return emitted;
+}
+
+// @ 0x10121a10 forced 0,10,1,5,8,9,6,7~,11,2,3,4~
 void SymbolEmission::EmitSymbolList(tagSYMLIST *list)
 {
     data_cache_opt(list);
@@ -59,18 +74,14 @@ void SymbolEmission::EmitSymbolList(tagSYMLIST *list)
             if (storage == 5 || storage == 3)
                 continue;
         }
-        if (sym->kind == 4) {
-            bool external = (sym->flags_3b >> 15) & 1;
-            bool emitted = (Read_flags_36(sym) >> 1) & 1;
-            if (external && emitted)
-                continue;
-        }
+        if (sym->kind == 4 && IsExternal(sym) && IsEmitted(sym))
+            continue;
         pob_outputsymbol.value(sym);
     }
     LiListSymbols();
 }
 
-// @ 0x100f4340 open 65% schedule: layout 0,2,3,4,1 leaves register saves after the BGI branch and the module reload before the id store
+// @ 0x100f4340 forced 0,2,3,4,1; shrinkwrap off; order 2 2 < 3 < 4
 void SymbolEmission::EmitSymbols()
 {
     if (BGIEnabled.value)

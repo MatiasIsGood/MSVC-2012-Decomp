@@ -25,32 +25,6 @@ struct s_realt;
 extern s_realt Flzero;
 int __fastcall FMcompare(void *, int, void *);
 
-// @ 0x1004dde0 open regalloc: the TLS line setup and the loop use different registers and a different block order here.
-void __fastcall Opeq(tagFUNC *f)
-{
-    for (Tuple *t = f->field_8->body->first; t; t = t->next) {
-        unsigned line = t->line;
-        int idx = tls_index;
-        (void)idx;
-        if (line) {
-            /* the current line is remembered against the function */
-        }
-        if (t->opcode == 0x510 || t->opcode == 0x511) {
-            Tuple *dst = t->dst;
-            if (dst->kind == 1 && dst->reg != 0) {
-                Tuple *sym = (Tuple *)dst->sym;
-                if (sym->opcode != 3) {
-                    deep_search_info dsi;
-                    opeq_tuple(t, &dsi);
-                }
-            } else if (dst->prev) {
-                deep_search_info dsi;
-                opeq_tuple(t, &dsi);
-            }
-        }
-    }
-}
-
 // @ 0x1004cfb0 open other: the compatibility and floating-point tests are scheduled in a different order here.
 Tuple *__fastcall opeq_optimize(Tuple *t)
 {

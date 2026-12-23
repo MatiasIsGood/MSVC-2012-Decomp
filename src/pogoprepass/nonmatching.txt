@@ -1,30 +1,18 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-102174b0  open  81% other: the original's three-way comparisons use `sbb eax,eax / neg eax` for the field_6c tie-break; the build uses `setle al / dec eax` and orders its early returns differently
-10217580  open  other: not yet examined
+10217580  open  97% schedule: with frame align pad only the stack clean-up differs: the original pops after each memcpy, this build once after the second
 10217710  open  -
 10217a30  open  -
-10217d80  open  other: not yet examined
 10217eb0  open  -
-10218290  open  other: not yet examined
-10218300  open  other: not yet examined
 10218450  open  -
 10218630  open  -
-102187d0  open  other: not yet examined
-10218870  open  other: not yet examined
-10218920  open  other: not yet examined
+102187d0  open  96% schedule: only the stack clean-up differs: the original pops after each memcpy, this build once after the second
+10218870  open  95% schedule: the stack is popped after each memcpy in the original, once after the second here (as in PogoPrepCopyDataSet), and the reloads of from follow from that
 102189b0  open  -
-10218bc0  open  other: not yet examined
 10218ce0  open  -
-10218ea0  open  other: not yet examined
-10218fe0  open  other: not yet examined
-102190e0  open  other: not yet examined
-10219190  open  other: not yet examined
 10219290  open  -
-10219440  open  other: not yet examined
-10219530  open  other: not yet examined
+10219530  open  96% regalloc: only the reload of data at the end of the loop differs: the original has it after those of at and i, this build before the flag test
 10219670  open  -
 10219be0  open  -
-1021a000  open  other: not yet examined
+1021a000  open  81% other: the original compares valueProbes in memory three times and falls through after fatal, which it knows does not return; this build keeps the value in a register and moves the call to the end
 1021a0f0  open  -
-1021a320  open  other: not yet examined
 1021a3b0  open  -

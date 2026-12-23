@@ -1,5 +1,5 @@
 // build: ltcg
-// @ 0x1022a640 open 95% other: original headers keep _Orphan_all imported (direct IAT call each time) and pass a dead allocator slot to _Uninit_copy; these headers CSE the IAT load into esi (early push esi) and merge the empty-branch store into the tail
+// @ 0x1022a640 forced ftail L10 off; recalc t279 on
 // std::vector<unsigned int, std::allocator<bool> >::operator= from p2dpc.obj
 // (the storage vector inside std::vector<bool>).
 //
@@ -12,8 +12,8 @@
 #undef _Container_base0
 
 #pragma warning(disable: 4483)
-// The global operator delete, called through its import.
-extern "C" __declspec(dllimport) void __cdecl __identifier("??3@YAXPAX@Z")(void *);
+// The import of the global operator delete. <vector> declares the function itself without dllimport.
+extern "C" void (__cdecl *const __identifier("_imp_??3@YAXPAX@Z"))(void *);
 
 namespace std {
 
@@ -73,11 +73,12 @@ unsigned int *_Move<unsigned int *, unsigned int *>(
     return _Dest + _Count;
 }
 
-// Signature of the header version the original used.
-template <class _Ty1, class _Ty2>
+// The link folded it with the one for allocator<unsigned int>.
+typedef _Wrap_alloc<allocator<unsigned int> > _Folded_alloc;
+template <>
 __declspec(noinline)
-_Ty1 *_Uninit_copy(_Ty1 *_First, _Ty1 *_Last, _Ty2 *_Dest,
-    _Wrap_alloc<allocator<bool> > &_Al, _Scalar_ptr_iterator_tag)
+unsigned int *_Uninit_copy<unsigned int, unsigned int>(unsigned int *_First, unsigned int *_Last, unsigned int *_Dest,
+    _Folded_alloc &_Al, _Scalar_ptr_iterator_tag)
 {
     for (; _First != _Last; ++_Dest, ++_First)
         _Al.construct(_Dest, *_First);
@@ -109,15 +110,15 @@ vector<unsigned int, allocator<bool> >::operator=(const vector &_Right)
             _Move(_Right._Myfirst, _Ptr, _Myfirst,
                 _Ptr_cat(_Right._Myfirst, _Myfirst));
             _Mylast = _Uninit_copy(_Ptr, _Right._Mylast, _Mylast,
-                _Getal(), _Ptr_cat(_Ptr, _Mylast));
+                (_Folded_alloc &)_Getal(), _Ptr_cat(_Ptr, _Mylast));
         }
         else
         {
             if (_Myfirst != pointer())
-                __identifier("??3@YAXPAX@Z")(_Myfirst);
+                __identifier("_imp_??3@YAXPAX@Z")(_Myfirst);
             if (_Buy(_Right.size()))
                 _Mylast = _Uninit_copy(_Right._Myfirst, _Right._Mylast,
-                    _Myfirst, _Getal(), _Ptr_cat(_Right._Myfirst, _Myfirst));
+                    _Myfirst, (_Folded_alloc &)_Getal(), _Ptr_cat(_Right._Myfirst, _Myfirst));
         }
     }
     return *this;

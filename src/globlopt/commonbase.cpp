@@ -43,43 +43,6 @@ struct BaseNode {
 };
 #pragma pack(pop)
 
-// @ 0x10158230 open regalloc: the original moves the first argument into edi and keeps the two bit-vector heads in esi/ebx; this build starts with mov esi,ecx
-Tuple *__fastcall LoptFindCommonBase(Tuple *a, Tuple *b)
-{
-    tagBV *set = BvAllocPbv(MP_9);
-    set->pool_kind = MP_9;
-    BaseSym *sym = (BaseSym *)a->sym;
-    if (sym) {
-        SbvSetBit(set, sym->field_20);
-        BaseNode *node = (BaseNode *)sym->field_5c;
-        while (node && node->field_c) {
-            BaseSym *other = (BaseSym *)node->field_c->field_24;
-            SbvSetBit(set, other->field_20);
-            node = node->field_c;
-        }
-    }
-    tagBV *common = BvAllocPbv(MP_9);
-    common->pool_kind = MP_9;
-    sym = (BaseSym *)b->sym;
-    while (sym) {
-        SbvSetBit(common, sym->field_20);
-        sym = (BaseSym *)sym->field_40;
-    }
-    SbvAnd(set, common);
-    Tuple *result = 0;
-    for (BaseNode *node = (BaseNode *)a->field_24; node; node = node->next) {
-        BaseSym *s = (BaseSym *)node->field_24;
-        if (s && SbvTestBit(set, s->field_20)) {
-            result = node->field_30;
-            break;
-        }
-    }
-    SbvFree(common);
-    if (!result)
-        SbvFree(set);
-    return result;
-}
-
 // @ 0x10158100 open 61% frame: the original reserves a 0x10-byte frame and saves ebx/esi/edi; this build needs no frame and drops most of the reconstruction
 Tuple *__fastcall LoptBuildNewCommonBase(Tuple *a, Tuple *b, Tuple *extra)
 {

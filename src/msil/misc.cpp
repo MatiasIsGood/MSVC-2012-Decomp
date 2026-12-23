@@ -3,35 +3,47 @@
 
 struct tagCORSIG;
 
-extern unsigned long g_103fa16c;
-extern unsigned long g_103fa170;
+// IMAGE_SECTION_HEADER.
+struct SectionHeader {
+    char name[8];
+    unsigned virtualSize, rva, rawSize, rawOffset;
+    char field_18[0xc];
+    unsigned characteristics;
+};
+struct tagCILMETASCOPE {
+    void *image, *header;
+    SectionHeader *sections;
+};
+struct RvaMapEntry {
+    void *relocations;
+    unsigned rva, rawOffset, rawSize, virtualSize;
+    char *name;
+    unsigned characteristics;
+    int field_1c;
+};
+extern RvaMapEntry *g_103fa16c;
+extern int g_103fa170;                                // the number of entries: one for each section
+char *getmem(unsigned pool, unsigned size);
+extern "C" __declspec(dllimport) int __cdecl strcpy_s(char *, unsigned, const char *);
+extern "C" unsigned __cdecl strlen(const char *);
+#pragma intrinsic(strlen)
 
-// @ 0x101fe370 open other: the RVA-map record layout and the global base pointer are not fully reconstructed
-void __fastcall MSILInitRvaMapElem(tagCILMETASCOPE *scope)
+// @ 0x101fe370 forced counts entry=1000 bi@1.0=0:0:0 fill; speed off
+void MSILInitRvaMapElem(tagCILMETASCOPE *scope)
 {
-    char *base = (char *)g_103fa16c;
-    unsigned long n = g_103fa170;
-    for (unsigned long i = 0; i < n; ++i) {
-        base += 0x20;
+    SectionHeader *sections = scope->sections;
+    for (int i = 0; i < g_103fa170; ++i) {
+        g_103fa16c[i].rva = sections[i].rva;
+        g_103fa16c[i].rawOffset = sections[i].rawOffset;
+        g_103fa16c[i].rawSize = sections[i].rawSize;
+        g_103fa16c[i].virtualSize = sections[i].virtualSize;
+        char *name = sections[i].name;
+        unsigned size = strlen(name) + 1;
+        RvaMapEntry *map = g_103fa16c;
+        map[i].name = getmem(4, size);
+        strcpy_s(g_103fa16c[i].name, size, name);
+        g_103fa16c[i].characteristics = sections[i].characteristics;
     }
-}
-
-// @ 0x10201380 open other: the expression-untangling walk is not fully reconstructed
-Tuple * __fastcall MSILUntangleExprs(Tuple *first, Tuple *where)
-{
-    Tuple *result = first;
-    if (result)
-        result = result->next;
-    return result;
-}
-
-// @ 0x101fcec0 open type: the debug-info record layout is not fully reconstructed
-void __fastcall MSILCreateSsrExtEntry(char *a, char *b, unsigned int c, unsigned int d,
-                                       unsigned int e, tagCORSIG *sig, int f, unsigned long g,
-                                       void *h, int i, char j, const unsigned char *k, unsigned long m)
-{
-    (void)a; (void)b; (void)c; (void)d; (void)e; (void)sig; (void)f;
-    (void)g; (void)h; (void)i; (void)j; (void)k; (void)m;
 }
 
 typedef Tuple *(__fastcall *OperandReader)(tagCILMETASCOPE *, unsigned char **, unsigned *);
@@ -109,19 +121,4 @@ tagLABELOFFSETLIST *__fastcall MSILBuildLabelOffsetList(tagCILMETASCOPE *scope, 
     }
     tls_129b0 = 0;
     return labels;
-}
-
-// @ 0x101fa600 open other: the local-symbol table construction is not fully reconstructed
-unsigned int __fastcall MSILBuildLocalSyms(tagFUNC *func, unsigned int *a, unsigned int *b,
-                                           tagCORSIG **sigs, int c, int d, char **e)
-{
-    (void)func; (void)a; (void)b; (void)sigs; (void)c; (void)d; (void)e;
-    return 0;
-}
-
-// @ 0x101ff600 open other: the metadata token lookup that builds a symbol is not fully reconstructed
-tagSYMBOL * __fastcall MSILMakeTokenSym(tagCILMETASCOPE *scope, unsigned long token, int kind)
-{
-    (void)scope; (void)token; (void)kind;
-    return 0;
 }

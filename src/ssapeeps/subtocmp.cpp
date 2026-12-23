@@ -1,72 +1,85 @@
-#include <stddef.h>
-
-extern const unsigned char RegAttrib[];
+extern const unsigned long RegAttrib[];
 
 struct tagSYM {
     char pad[8];
-    unsigned char opcode;            // +8
-    char pad2[0x14];
+    unsigned char kind;              // +8
+    char pad2[0x17];
     unsigned number;                 // +0x20
+    char pad3[0x40];
 };
 
 struct UseList {
-    unsigned count;                  // +0
+    int count;                       // +0
+    int field_4;
+    int field_8;
 };
 extern __declspec(thread) UseList *tls_114cc;
-extern __declspec(thread) char *tls_113f4;
+extern __declspec(thread) tagSYM *tls_113f4;   // the symbols of the registers, by register number
 
 class Tuple {
 public:
     void *vtable;                    // 0x00
     Tuple *next;                     // 0x04
     unsigned opcode;                 // 0x08
-    volatile unsigned char kind;     // 0x0c
+    unsigned char kind;              // 0x0c
     char pad[3];
     unsigned type;                   // 0x10
-    unsigned field_14;               // 0x14
-    Tuple *prev;                     // 0x18
+    unsigned field_14;               // 0x14: the SSA definition number above two flag bits
+    Tuple *ud_link;                  // 0x18
     char pad2[0xc];
     tagSYM *reg;                     // 0x28
     char pad3[4];
     Tuple *src;                      // 0x30
     Tuple *dst;                      // 0x34
+
+    static Tuple *FindDstRegInterf(Tuple *t, tagSYM *reg);
+    static void RemoveDst(Tuple *t, Tuple *dst);
 };
 
-unsigned __fastcall MapOpcode(unsigned op);
-Tuple *__fastcall FindDstRegInterf(Tuple *t, tagSYM *reg);
-int __fastcall PpSsaNotUseCarryOverflow(Tuple *t, Tuple *interf, int flag);
-void __fastcall SsaRemoveAllUses(Tuple *t);
-void __fastcall RemoveDst(Tuple *t, Tuple *dst);
-void __fastcall SsaAddAllUses(Tuple *t);
+unsigned long MapOpcode(unsigned long op);
+int PpSsaNotUseCarryOverflow(Tuple *t, Tuple *interf, int flag);
+void SsaRemoveAllUses(Tuple *t);
+void SsaAddAllUses(Tuple *t);
 
-// @ 0x10196500 open layout: the profiled build moves the kind-2 and register-class paths into cold blocks; ours falls through
-int __fastcall PpSsaSubToCmp(Tuple *t, Tuple **out)
+// Two returns keep the masks as values (docs/codegen.md, a kind test).
+static __forceinline int LeafKind(Tuple *t)
+{
+    int mask = (1 << t->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+static __forceinline int MemRefKind(Tuple *t)
+{
+    int mask = (1 << t->kind) & 0x60;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x10196500 forced 0,2,3,4,5,6,7,8,9,10,14,15,11,12,13,1~; frame align pad; conv ?PpSsaNotUseCarryOverflow@@YIHPAVTuple@@0H@Z dead=0; cse L3#5 off; cse L3#4 off
+int PpSsaSubToCmp(Tuple *t, Tuple **out)
 {
     Tuple *dst = t->dst;
-    unsigned char kind = dst->kind;
-    if (((1u << kind) & 6) == 0)
+    if (!LeafKind(dst) && !MemRefKind(dst))
         return 0;
-    if (kind != 1)
+    if (dst->kind == 1 && dst->reg && dst->reg->kind == 1 && (RegAttrib[dst->reg->number] & 4))
         return 0;
-    tagSYM *reg = dst->reg;
-    if (!reg || reg->opcode != 1)
+    if (!dst->ud_link)
         return 0;
-    if (RegAttrib[reg->number * 4] & 4)
+    if (dst->kind != 1 || !dst->reg || dst->reg->kind != 1)
         return 0;
-    if (!dst->prev)
+    if (tls_114cc[dst->field_14 >> 2].count)
         return 0;
-    if (reg->number == 5)
+    if (dst->reg->number == 5)
         return 0;
-    unsigned idx = dst->field_14 >> 2;
-    if (tls_114cc[idx].count == 0)
-        return 0;
-    char *table = tls_113f4 + 0x89e4;
-    Tuple *interf = FindDstRegInterf(t, (tagSYM *)table);
-    if (!PpSsaNotUseCarryOverflow(t, interf, 0))
+    Tuple *carry = Tuple::FindDstRegInterf(t, &tls_113f4[353]);
+    if (!PpSsaNotUseCarryOverflow(t, carry, 0))
         return 0;
     t->opcode = MapOpcode(0x32);
     SsaRemoveAllUses(t);
-    RemoveDst(t, dst);
+    Tuple::RemoveDst(t, dst);
     SsaAddAllUses(t);
     *out = t;
     return 1;

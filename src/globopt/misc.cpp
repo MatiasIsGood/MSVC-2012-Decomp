@@ -45,9 +45,13 @@ struct tagGOPTLIST;
 tagGOPTLIST *__fastcall GoptListRemove(tagGOPTLIST *head, tagGOPTLIST *node, void *extra);
 void __fastcall GoptRemove(Tuple *t);
 void __fastcall GdfNoteDeadStore(Tuple *t);
-void __fastcall FgCorrectDominatorsGraph(void *graph);
-void *__fastcall GrFindEdge(void *a, void *b);
-void __fastcall GrDeleteEdge(void *graph, void *edge);
+struct tagGRAPH;
+struct tagFLOWGRAPH;
+struct tagGRAPHEDGE;
+struct tagGRAPHNODE;
+void __fastcall FgCorrectDominatorsGraph(tagFLOWGRAPH *graph);
+tagGRAPHEDGE *__fastcall GrFindEdge(tagGRAPHNODE *from, tagGRAPHNODE *to);
+void __fastcall GrDeleteEdge(tagGRAPH *graph, tagGRAPHEDGE *edge);
 void __fastcall SymFree(tagSYM *sym);
 void __fastcall GdfUpdateRangeAvail(tagBLOCK *a, tagBLOCK *b);
 void __fastcall GdfAvailableExpressions(tagBLOCK *a, tagBLOCK *b);
@@ -253,39 +257,65 @@ void __fastcall GoptSingleUseCopyPropRebuildCandidateList(tagFUNC *func)
         SbvFree(list);
 }
 
-// Delete a flow arc, fixing dominators and the destination block's tuple list when it becomes unreachable.
-// @ 0x10156f10 open other: the build reloads the destination block through a different register and merges the two "no dominators" paths
-void __fastcall GoptDeleteFlowArc(tagBLOCK *src, tagBLOCK *dst, tagFUNC *func, int flag)
+struct tagGRAPHEDGE {
+    void *field_0;
+    tagGRAPHEDGE *next;             // 0x04
+};
+struct tagGRAPHNODE {
+    tagGRAPHNODE *next;
+    tagGRAPHNODE *prev;             // 0x04
+    tagGRAPHEDGE *preds;            // 0x08
+    tagGRAPHEDGE *succs;            // 0x0c
+};
+// A block as the flow graph sees it.
+struct FlowBlock : tagGRAPHNODE {
+    char field_10[8];
+    unsigned flags;                 // 0x18: 0x2000000 when its tuples are deleted
+    char field_1c[0x80];
+    BitWord **dominators;           // 0x9c: a bit for every block that dominates this one
+    char field_a0[0x18];
+    unsigned long number;           // 0xb8
+};
+struct tagGRAPH { tagGRAPHNODE *first; };
+struct tagFLOWGRAPH : tagGRAPH {};
+struct FlowFunc {
+    char field_0[8];
+    tagFLOWGRAPH *graph;             // 0x08
+};
+
+struct FlowTls {
+    char field_0[0xde48];
+    unsigned char changed;          // arcs were deleted since the graph was built
+};
+extern __declspec(thread) FlowTls tls_8;
+CHECKED_READ(changed)
+
+// Delete a flow arc. When the block it led to is left without predecessors, delete the tuples and arcs of every block
+// that it dominates.
+// @ 0x10156f10 forced 0,1,2,3,4,5,6,16,7,8,9,14,15,11,12,13,17,10; reg _arc$1 edx
+void __fastcall GoptDeleteFlowArc(tagBLOCK *from, tagBLOCK *to, tagFUNC *f, int flag)
 {
-    if (!src)
-        return;
-    GloboptTls *tls = &tls_0;
-    if (tls->domValid && *(int *)((char *)dst + 8) == 0)
-        FgCorrectDominatorsGraph(*(void **)((char *)func + 8));
-    void *edge = GrFindEdge(*(void **)((char *)src + 8), *(void **)((char *)dst + 8));
-    GrDeleteEdge(*(void **)((char *)func + 8), edge);
-    if (*(void **)((char *)dst + 8) == 0) {
-        tagBLOCK *blk = *(tagBLOCK **)(*(void **)((char *)func + 8));
-        while (blk) {
-            if (((unsigned char *)blk)[0x18] & 0x2) {
-                blk = *(tagBLOCK **)blk;
-                continue;
-            }
-            unsigned bit = *(unsigned *)((char *)dst + 0xb8);
-            unsigned *set = (unsigned *)*(void **)((char *)blk + 0x9c);
-            unsigned chunk = bit >> 6;
-            unsigned lo = set[chunk * 2] & (unsigned)BIT_masks[bit & 63];
-            unsigned hi = set[chunk * 2 + 1] & (unsigned)g_100013b4[bit & 63];
-            if (!(lo | hi)) {
-                ((unsigned char *)blk)[0x18] |= 0x2;
-                GoptDeleteTuples(blk, flag);
-                if (*(void **)((char *)blk + 0xc))
-                    GrDeleteEdge(*(void **)((char *)func + 8), *(void **)((char *)blk + 0xc));
-            }
-            blk = *(tagBLOCK **)blk;
-        }
-        tls->rebuildFlowGraph = 1;
+    FlowFunc *func = (FlowFunc *)f;
+    FlowBlock *target = (FlowBlock *)to;
+    if (from) {
+        if (Read_changed(&tls_8) && !target->preds->next)
+            FgCorrectDominatorsGraph(func->graph);
+        GrDeleteEdge(func->graph, GrFindEdge((tagGRAPHNODE *)from, target));
     }
+    if (!target->preds) {
+        for (FlowBlock *block = (FlowBlock *)func->graph->first; block; block = (FlowBlock *)block->next) {
+            if (block->flags & 0x2000000)
+                continue;
+            unsigned long number = target->number;
+            if (((*block->dominators)[number >> 6] & BIT_masks[number & 63]) || (!block->preds && block->prev)) {
+                block->flags |= 0x2000000;
+                GoptDeleteTuples((tagBLOCK *)block, flag);
+                while (tagGRAPHEDGE *arc = block->succs)
+                    GrDeleteEdge(func->graph, arc);
+            }
+        }
+    }
+    tls_8.changed = 1;
 }
 
 // Remove all tuples of a block, handling the special tuple kinds on the way.
@@ -383,45 +413,6 @@ Tuple *__fastcall GoptFoldConstantStrlen(Tuple *t)
     return r;
 }
 
-// Local copy propagation over the instructions of the first block.
-// @ 0x100623b0 open 67% other: the compiler merges the two copy-opcode checks and keeps the sentinel in a different register
-void __fastcall GoptLocalCopyPropagation(tagFUNC *func)
-{
-    struct Func { char pad[8]; struct Graph { tagBLOCK *first; } *graph; };
-    Func *f = (Func *)func;
-    tagBLOCK *blk = f->graph->first;
-    Tuple *end = (Tuple *)((char *)blk + 0x20);
-    for (Tuple *t = ((Tuple *)((char *)blk + 0x1c))->next; t != end;) {
-        Tuple *next = t->next;
-        switch (t->opcode) {
-        case 0x512:
-            if (!GoptLocalForwardCopyPropagation(t))
-                GoptLocalReverseCopyPropagation(t);
-            break;
-        case 0x517: {
-            tagSYM *sym = (tagSYM *)t->src;
-            while (sym) {
-                if (HasVolatile((Tuple *)sym))
-                    break;
-                sym = (tagSYM *)sym->field_4;
-            }
-            t->opcode = MapOpcode(0x511);
-            break;
-        }
-        case 0x510: {
-            tagSYM *sym = (tagSYM *)t->src;
-            if (sym && Read_field_a(sym) == 7)
-                break;
-            Tuple *d = t->dst;
-            if (((1u << d->kind) & 6) && *(int *)((char *)Read_field_24(d) + 0x18))
-                t->opcode = MapOpcode(0x510);
-            break;
-        }
-        }
-        t = next;
-    }
-}
-
 // Reverse copy propagation: replace a copy's destination with its source when the two are compatible.
 // @ 0x10064210 open 81% other: the compiler keeps the source and destination in different registers and merges the two failure tails
 unsigned char __fastcall GoptLocalReverseCopyPropagation(Tuple *t)
@@ -462,52 +453,6 @@ unsigned char __fastcall GoptLocalReverseCopyPropagation(Tuple *t)
         return 1;
     }
     return Tuple::FindPrevInstrBB(t) == prev ? 1 : 0;
-}
-
-// Optimise one natural loop: compute the available expressions leaving it and update the ones that changed.
-// @ 0x1015c3a0 open other: the compiler keeps the live-out set and the block walk in different registers and merges the two free paths
-void __fastcall GoptOptimizeLoop(tagLOOP *loop, tagFUNC *func)
-{
-    struct Loop { char pad[0x14]; tagBLOCK *subLoops; void *lastAvail; void *avail; };
-    Loop *l = (Loop *)loop;
-    if (!l->subLoops) {
-        GoptOptimizeLoopHelper(loop, func);
-        return;
-    }
-    tagBV *out = GoptCountLoopAvailOut(loop);
-    tagBLOCK *last = LoptGetLastBlock(loop);
-    tagBV *avail = SbvCreateFrom((tagBV *)*(void **)((char *)last + 0x54));
-    bool stop = false;
-    for (tagBLOCK *sub = l->subLoops; sub && !stop; sub = *(tagBLOCK **)((char *)sub + 0x10)) {
-        GdfAvailableExpressions(LoptGetLastBlock(sub), last);
-        tagBV *cur = GoptCountLoopAvailOut(sub);
-        tagBV *diff = SbvCreateFrom(cur);
-        SbvMinus(diff, out);
-        if (*(int *)diff == 0) {
-            SbvMinus(avail, cur);
-        } else {
-            tagBLOCK *b = *(tagBLOCK **)((char *)sub + 0x1c);
-            if (!b)
-                b = *(tagBLOCK **)((char *)sub + 0x18);
-            for (tagBLOCK *q = b; q && !stop; q = (tagBLOCK *)((char *)q + 0x18)) {
-                if (*(int *)q == 0) {
-                    tagBLOCK *r = (tagBLOCK *)((char *)q + 0x1c);
-                    if (r) {
-                        if (*(int *)((char *)func + 0xb8) <= *(int *)((char *)r + 0xb8))
-                            GdfUpdateRangeAvail(q, r);
-                        else
-                            stop = true;
-                    } else {
-                        stop = true;
-                    }
-                }
-            }
-        }
-        SbvFree(diff);
-        SbvFree(cur);
-    }
-    SbvFree(avail);
-    SbvFree(out);
 }
 
 // IndirMap::AddIndir: record the bit vector of indirect definitions for a tuple.

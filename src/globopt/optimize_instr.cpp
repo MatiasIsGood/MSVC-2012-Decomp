@@ -91,17 +91,55 @@ template<> template<> PointerTree::iterator
 PointerTree::insert<std::pair<unsigned, tagBV *> >(PointerTree::const_iterator where,
                                                    std::pair<unsigned, tagBV *> &&value);
 
+// The original uses the library's find and operator[]. They are written out below over the map's own nodes, because the
+// profiled build has them in line and the head and the root of the tree are read only once for both searches.
+struct PointerNode {
+    PointerNode *left;                              // 0x00
+    PointerNode *parent;                            // 0x04
+    PointerNode *right;                             // 0x08
+    char color;                                     // 0x0c
+    char isNil;                                     // 0x0d
+    unsigned pointer;                               // 0x10
+    tagBV *equals;                                  // 0x14
+};
+struct PointerEntry {
+    unsigned pointer;
+    tagBV *equals;
+};
+struct PointerIterator {
+    PointerNode *node;
+    __forceinline PointerIterator(PointerNode *n) : node(n) {}
+    __forceinline PointerIterator(const PointerIterator &other) : node(other.node) {}
+};
+
 extern const unsigned __int64 BIT_masks[];
 extern const unsigned __int64 BIT_clear_masks[];
 
-extern __declspec(thread) unsigned char tls_dde0;
-extern __declspec(thread) tagBV *tls_de08;          // values that are available
-extern __declspec(thread) tagGOPTLIST *tls_de44;    // instructions waiting to be folded again
-extern __declspec(thread) unsigned char tls_de58;   // common-subexpression elimination is on
-extern __declspec(thread) unsigned char tls_de59;   // only compares are shared
-extern __declspec(thread) unsigned char tls_de60;
-extern __declspec(thread) tagBV **tls_e298;         // the live set of each alias
-extern __declspec(thread) PointerMap *tls_eac4;     // for a base pointer, the symbols equal to it
+struct ThreadState {
+    char field_0[0xdde0];
+    unsigned char field_dde0;
+    char field_dde1[0xde08 - 0xdde1];
+    tagBV *available;                               // 0xde08: values that are available
+    char field_de0c[0xde44 - 0xde0c];
+    tagGOPTLIST *foldAgain;                         // 0xde44: instructions waiting to be folded again
+    char field_de48[0xde58 - 0xde48];
+    unsigned char shareValues;                      // 0xde58: common-subexpression elimination is on
+    unsigned char shareCompares;                    // 0xde59: only compares are shared
+    char field_de5a[0xde60 - 0xde5a];
+    unsigned char field_de60;
+    char field_de61[0xe298 - 0xde61];
+    tagBV **liveSets;                               // 0xe298: the live set of each alias
+    char field_e29c[0xeac4 - 0xe29c];
+    PointerMap *equalPointers;                      // 0xeac4: for a base pointer, the symbols equal to it
+};
+__declspec(thread) ThreadState tls_0;
+
+static __forceinline ThreadState *State()
+{
+    ThreadState *state = &tls_0;
+    __assume(state != 0);
+    return state;
+}
 
 Tuple *__fastcall GoptCommonSubExpression(Tuple *t, tagBLOCK *blk, tagFUNC *func);
 void __fastcall GoptRehashValue(Tuple *t);
@@ -112,30 +150,27 @@ int __fastcall GoptRangeCmpFold(Tuple *t, tagFUNC *func);
 void __fastcall GoptUpdateAvail(Tuple *t, int kind);
 tagGOPTLIST *__fastcall GoptListPop(tagGOPTLIST *list, void **item);
 tagSYM *__fastcall SymKeyToSym(unsigned long key);
-unsigned long __fastcall SbvCount(tagBV *bv);
-unsigned long __fastcall BvGetNextSetPos(unsigned __int64 bits);
 
-static __forceinline tagSBVNODE *SbvFindNode(tagBV *bv, unsigned long bit)
+// The number of set bits of a half, added up in fields that double in width.
+static __forceinline unsigned CountHalf(unsigned x)
 {
-    for (tagSBVNODE *n = bv->head; n; n = n->next)
-        if (n->firstBit >= (bit & ~63UL)) {
-            if (n->firstBit != (bit & ~63UL))
-                return 0;
-            return n;
-        }
-    return 0;
+    x = (x & 0x55555555) + ((x >> 1) & 0x55555555);
+    x = (x & 0x33333333) + ((x >> 2) & 0x33333333);
+    x = (x & 0x0f0f0f0f) + ((x >> 4) & 0x0f0f0f0f);
+    x = (x & 0x00ff00ff) + ((x >> 8) & 0x00ff00ff);
+    return (x & 0xffff) + (x >> 16);
 }
 
-static __forceinline int SbvTest(tagBV *bv, unsigned long bit)
+// Two callees with their bodies: they store nothing, and the caller keeps its registers and what it has read.
+__declspec(noinline) unsigned long __fastcall SbvCount(tagBV *bv)
 {
-    tagSBVNODE *n = SbvFindNode(bv, bit);
-    if (!n)
-        return 0;
-    return (n->bits & BIT_masks[bit & 63]) != 0;
+    unsigned long count = 0;
+    for (tagSBVNODE *node = bv->head; node; node = node->next)
+        count += CountHalf((unsigned)node->bits) + CountHalf((unsigned)(node->bits >> 32));
+    return count;
 }
 
-// BvGetNextSetPos's body, which the first step of the walk has in line.
-static __forceinline unsigned long FirstSetPos(unsigned __int64 bits)
+__declspec(noinline) unsigned long __fastcall BvGetNextSetPos(unsigned __int64 bits)
 {
     unsigned long word = (unsigned long)bits;
     unsigned long base;
@@ -151,14 +186,97 @@ static __forceinline unsigned long FirstSetPos(unsigned __int64 bits)
     return ~0UL;
 }
 
+// References, as the library has them: by value each search reads the head and the root again.
+static __forceinline PointerNode *&Head(PointerMap *map)
+{
+    return *(PointerNode **)map;
+}
+
+static __forceinline PointerNode *&Root(PointerMap *map)
+{
+    return Head(map)->parent;
+}
+
+static __forceinline PointerIterator End(PointerMap *map)
+{
+    return PointerIterator(Head(map));
+}
+
+// map::lower_bound
+static __forceinline PointerIterator LowerBound(PointerMap *map, unsigned pointer)
+{
+    PointerNode *node = Root(map);
+    PointerNode *where = Head(map);
+    while (!node->isNil) {
+        if (node->pointer < pointer) {
+            node = node->right;
+        } else {
+            where = node;
+            node = node->left;
+        }
+    }
+    return PointerIterator(where);
+}
+
+// map::find
+static __forceinline PointerIterator Find(PointerMap *map, unsigned pointer)
+{
+    PointerIterator where = LowerBound(map, pointer);
+    return where.node == End(map).node || pointer < where.node->pointer ? End(map) : where;
+}
+
+// map::operator[]
+static __forceinline tagBV *&At(PointerMap *map, unsigned pointer)
+{
+    PointerIterator where = LowerBound(map, pointer);
+    if (where.node == Head(map) || pointer < where.node->pointer) {
+        PointerEntry entry = {pointer, 0};
+        PointerIterator hint = where;               // the original keeps the hint apart from the result
+        where = (PointerIterator &)map->insert(*(PointerTree::const_iterator *)&hint,
+                                               (std::pair<unsigned, tagBV *> &&)entry);
+    }
+    return where.node->equals;
+}
+
+static __forceinline tagSBVNODE *SbvFindNode(tagBV *bv, unsigned long bit)
+{
+    unsigned long first = bit & ~63UL;
+    for (tagSBVNODE *n = bv->head; n; n = n->next)
+        if (n->firstBit >= first)
+            return n->firstBit == first ? n : 0;
+    return 0;
+}
+
+static __forceinline int SbvTest(tagBV *bv, unsigned long bit)
+{
+    tagSBVNODE *n = SbvFindNode(bv, bit);
+    if (!n)
+        return 0;
+    return (n->bits & BIT_masks[bit & 63]) != 0;
+}
+
+// The first step of the walk has BvGetNextSetPos in line.
 static __forceinline unsigned long SbvFirst(tagBV *bv, tagSBVNEXTPOS *pos)
 {
     pos->node = bv->head;
     pos->remaining = pos->node ? pos->node->bits : 0;
-    unsigned long bit = FirstSetPos(pos->remaining);
-    if (bit != ~0UL) {
-        bit += pos->node->firstBit;
+    unsigned long word;
+    unsigned long offset;
+    if ((unsigned long)pos->remaining) {
+        offset = 0;
+        word = (unsigned long)pos->remaining;
+    } else {
+        offset = 32;
+        word = (unsigned long)(pos->remaining >> 32);
+    }
+    unsigned long found;
+    unsigned long bit;
+    if (_BitScanForward(&found, word)) {
+        found += offset;
+        bit = found + pos->node->firstBit;
         pos->remaining &= BIT_clear_masks[bit & 63];
+    } else {
+        bit = ~0UL;
     }
     return bit;
 }
@@ -181,10 +299,10 @@ static __forceinline unsigned long SbvNext(tagSBVNEXTPOS *pos)
     return bit;
 }
 
-// @ 0x1005a7a0 open 85% layout: the profile moved the compare, copy-propagation and switch paths and the map's end() cases elsewhere and aligned the loops; ours also keeps func in a register where the original pushes it from the frame (0x34 frame against 0x38). Built ltcg /O2 so lower_bound is in line; operator[] is written out, and the hinted insert stays a call as in the original
+// @ 0x1005a7a0 open 88% layout: the profile moves the compare, copy-propagation and switch paths behind the loop and decides which values are spilled. With measured counts the block order and most registers follow; the pieces of t behind the loop are still open
 void __fastcall GoptOptimizeInstr(Tuple *t, tagBLOCK *blk, tagFUNC *func)
 {
-    if (tls_de58 || (tls_de59 && t->opcode == OP_COMPARE)) {
+    if (State()->shareValues || (State()->shareCompares && t->opcode == OP_COMPARE)) {
         t = GoptCommonSubExpression(t, blk, func);
         if (!t)
             return;
@@ -196,21 +314,21 @@ void __fastcall GoptOptimizeInstr(Tuple *t, tagBLOCK *blk, tagFUNC *func)
         if (!t)
             return;
         GoptRehashLexicalHelper(t, 0, 0, 0, 1);
-        if (!tls_de58 && !tls_dde0)
+        if (!State()->shareValues && !State()->field_dde0)
             GoptRangeCmpFold(t, func);
     }
 
-    if (GoptCopyPropagation(t) || (tls_de44 && tls_de44->tuple == t)) {
-        if (tls_de44 && tls_de44->tuple == t) {
+    if (GoptCopyPropagation(t) || (State()->foldAgain && State()->foldAgain->tuple == t)) {
+        if (State()->foldAgain && State()->foldAgain->tuple == t) {
             void *item;
-            tls_de44 = GoptListPop(tls_de44, &item);
+            State()->foldAgain = GoptListPop(State()->foldAgain, &item);
         }
         t = GoptConstantFold(t, blk, func);
         if (!t)
             return;
-        unsigned char flag = tls_de60;
+        unsigned char flag = State()->field_de60;
         GoptRehashLexicalHelper(t, 0, flag, 0, 1);
-        if (tls_de58 || (tls_de59 && t->opcode == OP_COMPARE)) {
+        if (State()->shareValues || (State()->shareCompares && t->opcode == OP_COMPARE)) {
             t = GoptCommonSubExpression(t, blk, func);
             if (!t)
                 return;
@@ -227,8 +345,8 @@ void __fastcall GoptOptimizeInstr(Tuple *t, tagBLOCK *blk, tagFUNC *func)
     // The memory operands, destinations first: a base pointer that is not available is replaced by an equal one
     // that is, when that does not make the live range much longer.
     Tuple *s = t->dst;
-    int sources = 0;
     unsigned char changed = 0;
+    int sources = 0;
     for (;;) {
         if (!s) {
             if (sources++)
@@ -238,18 +356,15 @@ void __fastcall GoptOptimizeInstr(Tuple *t, tagBLOCK *blk, tagFUNC *func)
                 break;
         }
         if (s->kind == KIND_MEM) {
-            if (!SbvTest(tls_de08, s->src->sym->number)) {
+            if (!SbvTest(State()->available, s->sym->number)) {
+                PointerMap *map = State()->equalPointers;
                 unsigned long base = s->src->sym->number;
-                if (tls_eac4->find(base) != tls_eac4->end()) {
-                    // operator[], written out so that lower_bound and the test are in line as in the original.
-                    PointerMap::iterator where = tls_eac4->lower_bound(base);
-                    if (where == tls_eac4->end() || base < where->first)
-                        where = tls_eac4->insert(where, std::pair<unsigned, tagBV *>(base, (tagBV *)0));
-                    tagBV *equals = where->second;
+                if (Find(map, base).node != End(map).node) {
+                    tagBV *equals = At(map, base);
                     if (equals) {
                         tagSBVNEXTPOS pos;
                         for (unsigned long bit = SbvFirst(equals, &pos); bit != ~0UL; bit = SbvNext(&pos)) {
-                            if (!SbvTest(tls_de08, bit))
+                            if (!SbvTest(State()->available, bit))
                                 continue;
                             if (s->sym->number == bit)
                                 assert((const unsigned short *)L"f:\\dd\\vctools\\compiler\\utc\\src\\p2\\globopt.c",
@@ -258,8 +373,9 @@ void __fastcall GoptOptimizeInstr(Tuple *t, tagBLOCK *blk, tagFUNC *func)
                             AliasRef ref = other->value->operands->next->ref;
                             if (other->value->type.size != s->type.size)
                                 continue;
-                            int oldCount = SbvCount(tls_e298[s->ref.alias]);
-                            int newCount = SbvCount(tls_e298[ref.alias]);
+                            tagBV **liveSets = State()->liveSets;
+                            int oldCount = SbvCount(liveSets[s->ref.alias]);
+                            int newCount = SbvCount(liveSets[ref.alias]);
                             if (newCount - oldCount <= 30) {
                                 s->ref.alias = ref.alias;
                                 changed = 1;

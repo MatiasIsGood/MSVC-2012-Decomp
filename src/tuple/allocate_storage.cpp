@@ -5,13 +5,14 @@ class Tuple {
     void *vtable;
     Tuple *next;
     char field_8[6];
-    bool heap : 1;
+    unsigned char heap : 1;
     unsigned char field_f;
+    __forceinline void SetHeap(int value) { __assume(value <= 1); heap = value; }
 };
 extern __declspec(thread) Tuple *tls_6fc[];
 char *getmem(unsigned, unsigned);
 
-// @ 0x100db760 open 60% other: the heap flag uses one sete and a shared store instead of two separate bitfield updates.
+// @ 0x100db760 forced counts entry=1000 fill; cse L4#6 off; cse L4#5 off; order 2 6 < 7
 void *Tuple::operator new(unsigned size, tagMEMPOOL pool)
 {
     Tuple *t = tls_6fc[size];
@@ -23,6 +24,6 @@ void *Tuple::operator new(unsigned size, tagMEMPOOL pool)
         if (pool == Pool1b)
             t->field_f |= 0x80;
     }
-    t->heap = pool == Heap;
+    t->SetHeap(pool == Heap);
     return t;
 }

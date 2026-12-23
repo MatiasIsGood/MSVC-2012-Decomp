@@ -1,7 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-1010e740  open  87% regalloc: c2 keeps the shifted mask in EDI across both tests instead of spilling the kind and shifting again.
+100cf640  open  45%
+100cf970  open  82% regalloc: frame 0x1c vs 0x24 and the call-graph node's field offsets in our build are 2 bytes off ([edi+0x98]/[edi+0xb4] vs [edi+0x96]/[edi+0xb2]); the 2012 calls before the flags update (three different SummarizeFunction overloads, enop_v, ECG passes) are matched by shape only
+10101f00  open  76%
+1010df20  open  -
 1019ce90  open  97% schedule: guarding the inner loop hoists the condition byte but spills the argument addresses; loading it inside the loop restores the frame but repeats the load.
 101ecbf0  open  -
 101ecce0  open  -
 101ecf00  open  -
-101ed050  open  66%

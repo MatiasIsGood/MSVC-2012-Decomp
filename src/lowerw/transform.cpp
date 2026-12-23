@@ -1,32 +1,61 @@
-// Transformations of tuples (intrinsics, switches, field/type checks) in lowerw.obj.
-#include "fleet/lowerw_s007.h"
-#include <string.h>
+// Promotion of a structure temporary to a variable with a signature of its own (lowerw.obj).
+struct tagCORSIG;
+struct tagCILMETASCOPE;
+struct tagSYMBOL;
+class Tuple;
 
-extern "C" tagCORSIG *__fastcall ModGetCorSig(tagSYMBOL *);
-extern "C" unsigned __fastcall IMetaSkipSigModifier(unsigned char *, unsigned);
-extern "C" void __fastcall SymPromoteTmpvar(Tuple *);
-extern "C" tagCORSIG *__fastcall IMetaCreateUniqStruct(void *, int);
-
-// A symbol as used by the type/signature checks.
-struct tagSYMBOL {
-    char field_0[4];
-    tagSYMBOL *field_4;
-    char field_8[0x18];
-    unsigned flags_20;
+struct tagMOD {
+    char field_0[0x2f4];
+    char metaScope[1];                      // a tagCILMETASCOPE
 };
 
-// @ 0x101f3f00 open frame: the original aligns the stack and reads a metadata module from thread-local state
-void __fastcall WvmPromoteStructTemp(Tuple *t, tagCORSIG *sig)
+struct tagSYM {
+    unsigned type;                          // bits 0..11: the size
+    tagSYMBOL *symbol;
+    unsigned char storage;
+    char field_9[3];
+    tagSYM *base;
+    char field_10[8];
+    Tuple *definition;
+};
+
+#pragma pack(push, 1)
+struct tagSYMBOL {
+    char field_0[0x20];
+    unsigned flags;
+    char field_24[0x31];
+    tagCORSIG *signature;                   // +0x55
+};
+#pragma pack(pop)
+
+class Tuple {
+public:
+    char field_0[0xc];
+    unsigned char kind;
+    char field_d[0x17];
+    tagSYM *sym;
+};
+
+extern __declspec(thread) tagMOD *tls_850;
+
+char *getmem(unsigned pool, unsigned size);
+void SymPromoteTmpvar(tagSYM *, int);
+void IMetaCreateUniqStruct(tagCILMETASCOPE *, tagCORSIG *, int, unsigned size);
+
+// @ 0x101f3f00 forced conv ?IMetaCreateUniqStruct@@YIXPAUtagCILMETASCOPE@@PAUtagCORSIG@@HI@Z dead=2; reg _symbol$1 edi
+void WvmPromoteStructTemp(Tuple *t, tagCORSIG *sig)
 {
-    unsigned mask = 1u << t->kind;
-    if (!(mask & 6) || !t->src || *(unsigned char *)((char *)t->src + 8) != 3 || *(void **)((char *)t->src + 0x18))
-        return;
-    SymPromoteTmpvar(t->src);
-    tagSYMBOL *sym = *(tagSYMBOL **)(*(char **)((char *)t->src + 0x18) + 0xc);
-    unsigned base = *(unsigned *)sig & 0xfff;
-    if (!(sym->flags_20 & 0x2000000) || *(int *)((char *)sym + 0x55)) {
-        sig = IMetaCreateUniqStruct(0, base);
-        sym->flags_20 |= 0x2000000;
-        *(tagCORSIG **)((char *)sym + 0x55) = sig;
+    if (((1 << t->kind) & 6) && t->sym->storage == 3 && !t->sym->definition)
+        SymPromoteTmpvar(t->sym, 1);
+    tagSYM *base = t->sym->base;
+    tagSYMBOL *symbol = base->symbol;
+    unsigned type = base->type;
+    if (!(symbol->flags & 0x2000000) || !symbol->signature) {
+        if (!sig) {
+            sig = (tagCORSIG *)getmem(0, 9);
+            IMetaCreateUniqStruct((tagCILMETASCOPE *)tls_850->metaScope, sig, 0, type & 0xfff);
+        }
+        symbol->flags |= 0x2000000;
+        symbol->signature = sig;
     }
 }

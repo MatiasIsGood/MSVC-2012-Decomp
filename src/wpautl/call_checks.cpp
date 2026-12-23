@@ -79,7 +79,15 @@ int WpaIsRestrictByDesignParam(tagFUNC *func, tagSYM *sym)
            WpaSymIsHiddenParam(func, params, sym);
 }
 
-// @ 0x100d19f0 open 94% regalloc: final bit test widens into esi and uses setne instead of branching to clear esi
+static __forceinline int TestSym(tagBV *bv, tagSYM *sym)
+{
+    int bit = SbvTestBit(bv, sym->symbol->key);
+    if (!bit)
+        return 0;
+    return bit;
+}
+
+// @ 0x100d19f0 forced 0,1,2,4,5,7,8,10,11,13,14,3,12,9,6
 int WpaCallAccessUnaliasedGlobal(Tuple *call, tagBV *globals, tagSYM *sym, int after)
 {
     tagCALLGRAPHNODE *node = WpaChkCallCG(call);
@@ -90,5 +98,5 @@ int WpaCallAccessUnaliasedGlobal(Tuple *call, tagBV *globals, tagSYM *sym, int a
         if (!WpaCallHasUnknownUnaliasedSideEffect(call))
             return 0;
     }
-    return (globals ? SbvTestBit(globals, sym->symbol->key) : 1) != 0;
+    return !globals || TestSym(globals, sym);
 }

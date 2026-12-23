@@ -1,9 +1,15 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+10051b90  open  87% frame: the original frame is 0x30 (4 bytes of alignment padding), this build\x27s 0x2c; register allocation differs throughout
 10051fc0  open  94% layout: the reference-only tree checks are in a separate cold block in the original
-10052240  open  82% other: every address of the table is [table + index] in the original and [index + table] here (here a function with one table access has it the right way round, one with several has not); pass in ecx gives the original's code up to the first table access; cse off at both reads of sources together brings back its second load of the table; then the block order
+10052240  open  87% regalloc: the thread block and the entry pointer spill (frame 0x34 against 0x30), so the two scans and the pas merge use other registers. Found on an earlier version (82%): the original addresses the table as [table + index], ours as [index + table]; pass in ecx gives the original's code up to the first table access; cse off at both reads of sources together brings back its second load of the table
 10052430  open  78% regalloc: sparse insertion cursors and bit masks share the frame
-10052670  open  81% regalloc: sparse word search keeps the node in eax instead of edx and selects the matching word with a mask
+100541f0  open  81%
+10055470  open  86% regalloc: the TLS base is recomputed per access and the map search keeps its index in eax; the frame is 4 bytes short of the original
+10055b00  open  90% regalloc: t is edi where the original has edx, len is esi where it has edi, and the profile's cold blocks stand in line
 100561f0  open  87% layout: loop placement and cold paths in the inlined sparse copies
+1006f7d0  open  86% regalloc: the symbol walk is laid out in a different order, shared tails are not merged and the frame is 8 bytes too big
+1006fe90  open  82%
+100a42e0  open  67% regalloc: sparse-set and value-table accesses spill differently, and the switch is a compare tree here where the original has a jump table
 100a49f0  open  80% layout: constant loads, negation and the reverse comparison have different fallthrough paths
 100b7e50  open  88% frame: local arrays and saved cursors are assigned different slots during sparse insertion
 100cc6d0  open  87% regalloc: end is kept on the stack and compared there in the original, this build reloads it into eax before the loop and after each Remove. The rest follows from forced lines: the block order, conv Remove dead=1, cse L15#4, L15#6 and L15#7 off (all three together), func, symbol and except in ebx, next in edi
@@ -15,27 +21,23 @@
 100d1a70  open  92% regalloc: the saved defs pointer reloads at the loop latch and after the managed-intrinsic test
 100d1bc0  open  87% layout: the managed intrinsic and nested operand cases are split into cold blocks
 100d3150  open  86% layout: alias counts and the two symbol allocation paths diverge in block order
-100d36e0  open  regalloc: the original keeps the sym in esi and the TLS base in edi, tests `byte [edi+0xec90]` with two separate `test`/`jne` instructions and reaches SbvGetOrAddNode with the bit count in esi; this build folds the kind tests and uses different registers for the two bit-set paths. The `CGnodes`/tls_dd00 early exits are also placed differently.
-100dcfd0  open  94% regalloc: the build keeps other in ebx. The original reloads it into edx after each interference call and keeps the source cursor in ebx.
+100d3340  open  69% inline: SymReachingDefs and the SBV create/free helpers are inlined in the original (LTCG) but called in ours, so the body is ~270 bytes short; registers and block order differ too
 100ddb70  open  85% layout: nested operand dispatch and shared false returns differ in the overlay and register paths
 100de090  open  90% layout: the kind switch and the three membership walks are ordered differently
+100de1f0  open  81% regalloc: the sparse word search spills its base and link pointer, and the loop is rotated to a bottom test
 100de4f0  open  79% layout: bit intersection and field comparisons have different block order and cold splitting
 100e1a00  open  90% regalloc: the member index spills across getmem and the two symbol table loads are folded together
 100e4610  open  86% regalloc: the build saves both blocks at entry and spills the first base. The original delays the second block load and the edi save until it needs the adjusted offsets.
-100e49e0  open  89% regalloc: the original's interval check ends with cmp/jl to the shared return-0 block and a separate xor/inc/jmp for true; this build merges the final result with setge, and spills where differently
 10103220  open  92% layout: slot recycling and default PAS assignment
 1012d2d0  open  90% regalloc: saved lock and symbol, traversal order and cold recursive union
-101722e0  open  91% frame: loop level, instruction and value cursors spill across the PAS updates
-101724a0  open  other: needs the compiler's register choices for the bounds and the cold return block
 1017a100  open  85% regalloc: one reload is all that is left when frame align on, the block order, cse L6#4 and L6#5 off (both together, one alone does nothing), prev and op#1 in ecx, scope in ebx and the slots of outer and the thread base exchanged are forced: the original reloads edi (the thread base) at the end of both arms that used it for owner, this build once where they join
 10180d60  open  84% layout: existing-value and capacity branches, definition-set spills
 10189880  open  91% layout: tag eligibility tests and recursion over the definition vector branch differently
-1018acd0  open  90% regalloc: a guessed profile (counts, with the main loop left unrotated by bi@9.0=0:0:0), speed off, scopes in ecx and depth in eax give the original's head and tail of the loop; what is left is that the original loads last again only after the dst loop and after the call, ours at every step, and the block order
+1018acd0  open  91% regalloc: t is edi where the original has ebx (the operand cursor takes ebx), the scopes list is spilled, and the profile's cold blocks stand in line. Found on an earlier version (90%, ichxorya): a guessed profile (counts, main loop left unrotated by bi@9.0=0:0:0), speed off, scopes in ecx and depth in eax give the original's head and tail of the loop; the original loads last again only after the dst loop and after the call
 10191810  open  67% layout: the EH-scope and alternative-scope branches are cold blocks in the original
 101919b0  open  95% layout: label chain matching and the definition loop have different cold placement
-1019abf0  open  75% schedule: the TLS base is loaded after the early PAS check and the tail folds one return into a setcc
+101a59b0  open  91% layout: block order follows the original profile; one extra stack slot and the intrinsic compare chain differ
+101a5d60  open  93% layout: block order and a few register picks follow the original profile
 101a7d60  open  85% layout: the original moves all the nonempty-list processing and the recursive tail into cold code
 101ab500  open  94% layout: the reverse walk, intrinsic tests and snapshot expansion have different block placement
-101c9f90  open  87% frame: stack slots and register saves differ, bit test and address calculation are folded
 101cc630  open  93% regalloc: whole body (406B vs 411B); identical sub esp, 0x10 frame and logic except esi=0 hoisted above t1->dst check and ebx/edi swap across WalkAddSub
-101cce10  open  89% frame: tuple save and TLS addressing differ in the two operand loops

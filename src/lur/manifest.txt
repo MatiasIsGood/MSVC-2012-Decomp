@@ -1,24 +1,33 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 lur/find.cpp  ?LurFindVar@@YIHPAVTuple@@PAPAV1@H@Z  1004ac20
+lur/targets.cpp  ?LurCacheUnrollInfo@@YIXPAUtagLOOP@@W4lurClassTag@@HH_J22HHH@Z  10087170
 lur/small.cpp  ?LurLinearTest@@YIHPAUtagLOOP@@PAVTuple@@PA_J@Z  10088850
 lur/correspond.cpp  ?LurCorrespondingInstructionInBaseline@@YIPAVTuple@@PAV1@0@Z  1008a6c0
 lur/freelist.cpp  ?LurFreeModifiedList@@YIXPAUtagLOOP@@@Z  1015b390
 lur/unrollnests.cpp  ?LurUnrollNests@@YIHPAUtagFUNC@@PAUtagLOOP@@@Z  1015b8c0
 lur/renaming.cpp  ?LurRenameResetReductionRenaming@@YIXXZ  1016ff60
+lur/targets.cpp  ?LurRemoveIvStride@@YIXPAUtagLOOP@@@Z  101731a0
 lur/interf.cpp  ?LurIntermediateInterfInfo@@YIXPAUtagLOOP@@@Z  10179090
 lur/tree.cpp  ?LurInsertTree@@YIXPAVTuple@@@Z  1019c600
 lur/negate.cpp  ?LurNegate@@YIPAVTuple@@PAV1@@Z  101ab710
 lur/push.cpp  ?LurListPush@@YIXPAVTuple@@0PAPAUtagCONS_CELL@@@Z  101ac260
 lur/candidates.cpp  ?LurPushBMoveCandidate@@YIXPAVTuple@@PAUtagBLOCK@@PAPAUtagCONS_CELL@@@Z  101acb10
+lur/stubs.cpp  ?DisamMultiplierResolution@@YIHPAVTuple@@PAUtagTERM@@@Z  101d1d30
+lur/stubs.cpp  ?DisamParseMultTerms@@YIHPAVTuple@@0@Z  101d1dd0
+lur/stubs.cpp  ?DisamParseTerminal@@YIHPAVTuple@@@Z  101d1e80
 lur/loops2.cpp  ?LurBlockDominatesAllExits@@YIHPAUtagBLOCK@@PAUtagLOOP@@@Z  101d1f20
-lur/loops_t109.cpp  ?LurBlockOutside@@YIPAUtagBLOCK@@PAUtagLOOP@@PAU1@@Z  101d1f60
+lur/loops_t109.cpp  ?LurBlockOutside@@YIPAUtagBLOCK@@PAUtagLOOP@@PAU1@@Z  101d1f60  ltcg /Ob1
 lur/loops.cpp  ?LurContainedInNests@@YIHPAUtagLOOP@@0@Z  101d2070
 lur/loops2.cpp  ?LurFindInsertionPoint@@YIPAVTuple@@PAUtagLOOP@@@Z  101d2570
 lur/findsdsuuse.cpp  ?LurFindSdsuUseInstr@@YIPAVTuple@@PAUtagBLOCK@@PAV1@PAPAV1@@Z  101d25b0
 lur/simple.cpp  ?LurFindTuple@@YIHPAVTuple@@PAPAV1@H@Z  101d2620
+lur/stubs.cpp  ?LurFixedTripCount@@YI_JPAUtagLOOP@@PAUtagLUR@@@Z  101d2640
 lur/loops.cpp  ?LurIsExitBlock@@YIHPAUtagLOOP@@PAUtagBLOCK@@@Z  101d2e50
+lur/stubs.cpp  ?LurLoopTailIsTrivial@@YIHPAUtagLOOP@@@Z  101d2e70
 lur/loops2_t110.cpp  ?LurLoopWithOneBackEdge@@YIHPAUtagLOOP@@@Z  101d2f30
 lur/multiexit.cpp  ?LurMultiExitSingleTarget@@YIPAUtagBLOCK@@PAUtagLOOP@@@Z  101d2f60
 lur/peel.cpp  ?LurPeelLoop@@YIXPAUtagFUNC@@PAUtagLOOP@@H@Z  101d3160
+lur/stubs.cpp  ?LurPogoBasedTripCount@@YI_JPAUtagLOOP@@PA_J@Z  101d31a0
+lur/stubs.cpp  ?LurSearchUse@@YIHPAVTuple@@PAUtagBLOCK@@PAUtagBV@@@Z  101d33a0
 lur/unrolldowhile.cpp  ?LurUnrollDoWhileLoop@@YIHPAUtagLOOP@@PAUtagFUNC@@@Z  101d3a20
 lur/stubs_t114.cpp  ?LurWorthMoving@@YIHPAVTuple@@@Z  101d4180

@@ -46,28 +46,6 @@ Tuple *OptExtractUnsigned(Tuple *expr, Tuple *parent)
     return shift;
 }
 
-// @ 0x101a86d0 open 91% regalloc: keeps the parent in ebx and the temporary destination in esi rather than esi and edx
-Tuple *OptPopParenConvert(Tuple *paren)
-{
-    Tuple *convert = paren->src;
-    if (convert->opcode != 0x514 || convert->src->type.bits != g_103e81fc)
-        return paren;
-    Tuple *result = paren->dst;
-    paren->type.bits = g_103e81fc;
-    Tuple *tmp = convert->dst;
-    paren->dst = tmp;
-    convert->dst = result;
-    tmp->sym->definition = paren;
-    result->sym->definition = convert;
-    tmp->type.bits = g_103e81fc;
-    tmp->sym->type.bits = g_103e81fc;
-    tmp->sym->size = 4;
-    Tuple *operand = convert->src;
-    convert->src = tmp;
-    paren->src = operand;
-    return convert;
-}
-
 // As in src/tuple/cmpinstrs.cpp: the mask kept in a local and returned by value makes the compiler emit the
 // full-width `and eax, 6` instead of narrowing the test to `test al, 6`.
 static __forceinline int TmpRegKindMask(Tuple *t)

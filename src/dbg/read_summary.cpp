@@ -30,7 +30,7 @@ static __forceinline FESYMMAP::MapEntry *Lookup(tagSYMBOL *sym)
     return entry;
 }
 
-// @ 0x1010ae90 open 74% regalloc: spill k0 frees edx for the TLS base, but the safe bit is tested directly instead of shifted into eax
+// @ 0x1010ae90 open 82% regalloc: spill k0 frees edx for the TLS base; the bit is now shifted out as in the original, but its variable brings an ebp frame the original does not have
 bool BottomUpInformation::CanReadRealValue()
 {
     if (!CGnodes.value || tls_dd00)

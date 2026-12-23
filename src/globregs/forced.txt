@@ -14,6 +14,7 @@ globregs/shareexits.cpp  ?LoopSharesExits@@YIHPAUtagLOOP@@@Z  1016bbf0  0,9,10,1
 globregs/loopflow_forced.cpp  ?LoopTailsBadFlow@@YIHPAUtagLOOP@@@Z  1016bc30  0,7,8,1,2,6,3,4,5,9,11,12,10; reg _number$1 edi
 globregs/setlinenum.cpp  ?GrgSetLineNum@@YIXPAVTuple@@PAUtagFUNC@@@Z  1016be40  0,1,3,9,10,11,2,4,5,6,7,8
 globregs/extendliveness.cpp  ?DoExtendLivenessAux@@YIXPAUtagBV@@PAUtagBLOCK@@10@Z  1016bf20  0,5,1,2,3,4,6; frame align on
+globregs/grgimmedtuplehash.cpp  ?GrgImmedTupleHash@@YIIPAVTuple@@PAUtagSYM@@@Z  10188db0  0,1,4,5,15,6,7,9,8,10,11,12,13,14,2,3; spill s19
 globregs/changeimmed.cpp  ?GrgChangeRegToImmed@@YIPAVTuple@@PAV1@0PAUtagSYM@@@Z  1019c650  0,1,3,2
 globregs/lists.cpp  ?IsSymRefd@@YIHPAVTuple@@PAUtagSYM@@@Z  101a61e0  0,7,8,1,5,2,4,3,9,6,10,11
 globregs/fpenterloads.cpp  ?GrgAvoidFpEnterloads@@YIXPAUtagFUNC@@@Z  101c37f0  reg current edi

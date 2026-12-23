@@ -10,6 +10,7 @@ extern "C" const _GUID _GUID_f086c023_b794_43df_a99d_e25fad972db2;
 void LtcgGetContribContentsRW(void *, void *);
 void LtcgGetContribSectionName(void *, void *);
 void LtcgGetExternalFilenames(void *);
+int LtcgGetCOFFFileName(void *, void *);
 
 struct tagRECYCLEDATA {
     int count;
@@ -29,6 +30,7 @@ struct CLinkData {
     } rw;
     static void *operator new(unsigned);
     int ExternalQueryInterface(const _GUID *, void **);
+    void *AllocBuffer(int);
     __forceinline CLinkData() {
         field_10 = 0;
         buffer = 0;
@@ -52,6 +54,7 @@ struct CObjectContrib {
     struct XObjectContrib {
         virtual long __stdcall SzSectionName(ILinkDataRO **);
         virtual long __stdcall PbContentsRO(ILinkDataRO **);
+        virtual long __stdcall RgLineNo(ILinkDataRO **);
     } iface;
 };
 
@@ -83,6 +86,41 @@ long __stdcall CObjectContrib::XObjectContrib::PbContentsRO(ILinkDataRO **out)
     CObjectContrib *owner = (CObjectContrib *)((char *)this - offsetof(CObjectContrib, iface));
     LtcgGetContribContentsRW(owner->contribution, data);
     return 0;
+}
+
+// @ 0x10224aa0 exact
+long __stdcall CObjectContrib::XObjectContrib::RgLineNo(ILinkDataRO **out)
+{
+    CLinkData *data = new CLinkData;
+    if (!data)
+        return 0x8007000e;
+    data->field_c = 1;
+    data->ExternalQueryInterface(&_GUID_0ce9b320_ae0f_11d1_a719_0060083e8c78, (void **)out);
+    data->AllocBuffer(0);
+    return 0;
+}
+
+struct CCOFFSym {
+    CCOFFSym();
+    void *symbol;
+    int field_4[5];
+    struct XCOFFSymRW {
+        virtual long __stdcall SzFile(ILinkDataRO **);
+    } symRW;
+};
+
+CCOFFSym::CCOFFSym() : symbol(0) {}
+
+// @ 0x10224c20 exact
+long __stdcall CCOFFSym::XCOFFSymRW::SzFile(ILinkDataRO **out)
+{
+    CLinkData *data = new CLinkData;
+    if (!data)
+        return 0x8007000e;
+    data->field_c = 1;
+    data->ExternalQueryInterface(&_GUID_0ce9b320_ae0f_11d1_a719_0060083e8c78, (void **)out);
+    CCOFFSym *owner = (CCOFFSym *)((char *)this - offsetof(CCOFFSym, symRW));
+    return LtcgGetCOFFFileName(owner->symbol, data) ? 0 : 0x80004005;
 }
 
 struct CEnumExternalFilenames {

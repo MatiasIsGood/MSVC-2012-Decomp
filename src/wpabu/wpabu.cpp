@@ -53,21 +53,6 @@ int __fastcall WpaBUTupUsedInRestrictSafeContextOnly(Tuple *, int, int, int);
 enum WPA_PHASE { WPAP_BEGIN };
 void __fastcall WpaBUMakeAsmConserv(Tuple *t, WPA_PHASE phase) {}
 
-// @ 0x101ed050 open 66%
-// regalloc: the original caches kind in esi and keeps word_48 in cx; cl 17 uses edx and reloads the word.
-int __fastcall WpaTupIsWvmNoAliasIntrinsicCall(Tuple *t, int kind)
-{
-    if (!MscCorManagedMemAccessIntrin(Read_word_48(t)))
-        return 0;
-    if (Read_word_48(t) == 0xba5)
-        return kind == 1;
-    if (kind != 1)
-        return 0;
-    int conservative = -(unsigned)NoCodeGenPass;
-    conservative = (conservative & 0xfffffffe) + 2;
-    return WpaBUTupUsedInRestrictSafeContextOnly(t, 0, conservative, 1) != 0;
-}
-
 // @ 0x101ecce0 open
 // other: 535-byte restrict-parameter collector; needs the full call/restrict graph and SBV machinery.
 void __fastcall WpaBUCollectRestrictParams(Tuple *t) {}

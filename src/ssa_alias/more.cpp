@@ -14,6 +14,10 @@ struct tagBLOCK {
     Tuple *field_8;
     char pad_c[0xc];
     int field_18;
+    char pad_1c[0x80];
+    struct tagBV *field_9c;
+    char pad_a0[0x18];
+    unsigned long field_b8;                         // its bit in a set of blocks
 };
 struct tagFUNC {
     int field_0;
@@ -64,7 +68,7 @@ public:
 
 struct tagOPTRENAME {
     int state;                                      // 0x00; 3 means killed
-    void *field_4;                                  // 0x04; a bit vector with field_b8
+    tagBLOCK *block;                                // 0x04: where it is defined
     int field_8;                                    // 0x08
     int field_c;                                    // 0x0c
     int field_10;                                   // 0x10
@@ -81,7 +85,7 @@ unsigned long __fastcall MapOpcode(unsigned long op);
 int __fastcall SsaDetermineIndirBucket(Tuple *t);
 int __fastcall SsaOptLookupIndir(Tuple *t, int bucket);
 char *__fastcall getmem(unsigned pool, unsigned size);
-int __fastcall FbvTestBit(void *bv, void *bit);
+unsigned char __fastcall FbvTestBit(tagBV *bv, unsigned long bit);
 void __fastcall SsaRemoveAllUses(Tuple *t);
 void __fastcall SsaBuildIndirBvs(tagFUNC *func);
 bool __fastcall SsaIsIndirRangeChecked(Tuple *func, tagBLOCK *block, unsigned value, bool flag);
@@ -112,14 +116,13 @@ Tuple *__fastcall SsaRewritePhiLval(Tuple *t, Tuple *a, Tuple *c, int d, Tuple *
 }
 
 // Rewire an rvalue's use to a definition, using the profile's cold path when it has an associate.
-// @ 0x1008f1a0 open other: the original has a cold block for the associate-def call and hoists the TLS flag read; the build keeps both in the main path
+// @ 0x1008f1a0 forced 0,2,3,4,5,6,7/1
 void __fastcall SsaOptWireRvalUse(Tuple *t, Tuple *t2, int arg, tagBLOCK *block, tagOPTRENAME *ren)
 {
     if (tls_114b8)
         ren = SsaOptCheckAssociateDef(ren, t, t2, block, arg);
     if (ren) {
-        void *bv = (void *)((char *)ren->field_4 + 0xb8);
-        if (FbvTestBit((void *)t2->field_9c, bv)) {
+        if (FbvTestBit(block->field_9c, ren->block->field_b8)) {
             if (t->field_18 != ren->field_8) {
                 t->field_18 = ren->field_8;
                 ++ren->field_10;
@@ -182,36 +185,6 @@ int __fastcall SsaOptHshIndir(Tuple *t)
 }
 
 // Drop phi definitions that have no real uses, unlinking their source and destination lists.
-// @ 0x1008edb0 open other: the original drives the walk from a handle in func->field_8 with several shared block ends, the build uses an ordinary pointer walk
-void __fastcall SsaRemoveDeadPhis(tagFUNC *func)
-{
-    Tuple *q = *func->head;
-    while (q) {
-        bool remove = false;
-        if (func->opcode == 0x529 && q == func->first) {
-            q = *(Tuple **)q;
-            if (!q)
-                break;
-            if (((Tuple *)q->block)->next == (Tuple *)q->field_24)
-                remove = true;
-        }
-        if (!remove && q->field_24 & 1) {
-            q->condition = (unsigned char)q->field_24;
-            q = q->next;
-            continue;
-        }
-        if (q->src)
-            q->src->next = q->next;
-        if (q->prev)
-            ((Tuple *)q->prev)->src = q->src;
-        q->src = 0;
-        q->prev = 0;
-        SsaRemoveAllUses(q);
-        Tuple::Free(q);
-        q = q->next;
-    }
-}
-
 // Rewrite an aliased use, changing the leaf type and opcode of the instruction that reads it.
 // @ 0x1008d6f0 forced reg _copy$1 ebx; reg _t$1 edi; frame align pad
 Tuple *__fastcall SsaRewriteAliasedUse(Tuple *t, Tuple *b, Tuple *c)
@@ -254,20 +227,3 @@ void __fastcall SsaComputeForwardEdges(tagFUNC *func)
 }
 
 // Rewrite a non-phi lvalue: first try the forward store, then push a definition and build a new unary.
-// @ 0x101acf80 open frame: the original spills all four arguments to a frame with push ebp, the build keeps two in registers
-Tuple *__fastcall SsaRewriteNonPhiLval(Tuple *t, Tuple *a, Tuple *b, int d, Tuple **out)
-{
-    Tuple *stored = SsaRewriteAndStoreForward(t, a, b, d, out);
-    if (stored)
-        return stored;
-    SsaOptPushDef(t, SSA_CONTEXT_TWO, b, d);
-    Tuple::ReplaceAndUnlinkDst(t, a, b);
-    Tuple *copy = Tuple::Copy(b, MP_0);
-    copy->set_ssa_DefNo(0);
-    copy->field_14 &= ~3;
-    copy->prev = b;
-    TupleType type = a->type;
-    Tuple *unary = Tuple::MakeUnary(0x510, type, a, copy, InsertAfter, t);
-    a->src = unary;
-    return b;
-}

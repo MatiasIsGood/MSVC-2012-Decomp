@@ -98,8 +98,10 @@ utccom/com_interfaces.cpp  ?QueryInterface@XPublicSym@CPublicSym@@UAGJABU_GUID@@
 utccom/forwarders.cpp  ?Release@XLinkError2@CLinkError@@UAGKXZ  10224a40
 utccom/forwarders.cpp  ?Reset@XEnumExternalFilenames2@CEnumExternalFilenames@@UAGJXZ  10224a60
 utccom/forwarders.cpp  ?Reset@XEnumExternalFilenames@CEnumExternalFilenames@@UAGJXZ  10224a80
+utccom/link_factories.cpp  ?RgLineNo@XObjectContrib@CObjectContrib@@UAGJPAPAUILinkDataRO@@@Z  10224aa0  ltcg /Ob1 /EHs-c-
 utccom/forwarders.cpp  ?Skip@XEnumExternalFilenames@CEnumExternalFilenames@@UAGJK@Z  10224bb0
 utccom/seh_wrappers.cpp  ?SzFile@XCOFFSymRO@CCOFFSym@@UAGJPAPAUILinkDataRO@@@Z  10224bd0  /GS
+utccom/link_factories.cpp  ?SzFile@XCOFFSymRW@CCOFFSym@@UAGJPAPAUILinkDataRO@@@Z  10224c20  ltcg /Ob1 /EHs-c-
 utccom/report_link.cpp  ?UtcCOMReportError1@@YIX_KPAG@Z  10224ef0  ltcg /Ob1 /EHs-c-
 utccom/report_link.cpp  ?UtcCOMReportFatal@@YIX_KPAG@Z  10224f10  ltcg /Ob1 /EHs-c-
 utccom/report_link.cpp  ?UtcCOMReportMessage@@YIX_KPAG@Z  10224f30  ltcg /Ob1 /EHs-c-

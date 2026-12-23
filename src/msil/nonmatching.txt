@@ -1,41 +1,11 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101f9f20  open  88%
-101f9fa0  open  type: the pointer-to-int conversion and the MakeIndir argument list are not fully reconstructed
-101fa100  open  regalloc: the binary-operator opcode selection uses a chain this build does not reproduce
-101fa2e0  open  other: the boxed-type constant and the runtime helper call are not fully reconstructed
-101fa600  open  other: the local-symbol table construction is not fully reconstructed
-101fa800  open  -
 101fa890  open  91% regalloc: decode state spills and case layout differ, unused helper arguments inferred
-101fbe50  open  other: 629-byte MSILCall; CIL call-site/signature struct layout and ~12 callees unknown
-101fc0d0  open  regalloc: the original reloads the source tuple through a spilled pointer between helper calls
-101fc1d0  open  type: 790-byte MSILCmp; type-arithmetic result struct and conversion helpers unknown
-101fc4f0  open  other: the condition-code decoding and fixup-list walk are not fully reconstructed
-101fc640  open  other: the conversion opcode and the two integer arguments are not fully decoded
-101fc7a0  open  other: the cpobj element-type handling is not fully reconstructed
-101fc860  open  other: the block-copy size expression is not fully reconstructed
-101fc9a0  open  other: 1182-byte MSILCreateGlobalVars; module/segment/init struct layouts unknown
-101fcec0  open  type: the debug-info record layout is not fully reconstructed
-101fd200  open  other: 626-byte MSILFixMkRefAny; CIL scope/symbol struct layout and rewrite helpers unknown
-101fd4c0  open  other: the array bounds-check and element-size expression are not fully reconstructed
-101fd840  open  other: the field-offset and metadata-token conversion are not fully reconstructed
-101fd980  open  -
-101fdc80  open  89% frame: alignment, assertion tails and section iterator spills differ
-101fe370  open  other: the RVA-map record layout and the global base pointer are not fully reconstructed
-101fe610  open  regalloc: the original keeps the sum in ecx, spills the target to [ebp+8] and uses ebx as the loop counter; this build keeps the target in edi and counts down in ecx
-101fe770  open  other: the element type and index conversion are not fully decoded
-101fe8f0  open  type: the field-symbol class test and GC-pointer flag are not fully reconstructed
-101fec70  open  other: the static-field symbol lookup is not fully reconstructed
-101ff160  open  other: 577-byte call lowering; CIL scope/callsite struct layout and ~11 callees unknown
-101ff600  open  other: the metadata token lookup that builds a symbol is not fully reconstructed
-101ff8f0  open  other: the constructor/this conversion sequence for newobj is not fully reconstructed
+101fc9a0  open  94% regalloc: with frame align on forced, the original keeps index in esi and elem in edi, and splits section
+101fd200  open  97% regalloc: with conv Init dead=3, MakeIntrinsic dead=0, Remove dead=1 and frame align pad forced, 5 bytes differ: the original loads variable into eax first, ours into ecx
+101fdc80  open  89% layout: the assertion calls stand at the end and share one tail; the frame is 8-aligned, and the link drops MSILRvaToSection's third argument
+101fe770  open  94% regalloc: the original keeps index, array and below in the frame, with an unused slot at -0x14; here they stay in registers
+101ff160  open  88% frame: EnterCallSignature takes args in the stack slot before the result type, which no declaration gives; the array constructor ??_H is inlined here
+101ff8f0  open  95% regalloc: with the link's MSILCall (dead=7) forced 10 bytes differ: tls_index is loaded into ecx before fs:[0x2c], here into edx
 101ffbc0  open  89% frame: aligned frame, metadata output slots and list iterators differ
-10200760  open  other: the type test for TypedReference is not fully reconstructed
-10200a00  open  other: the shift-count conversion and opcode choice are not fully decoded
-10200b40  open  other: the element type and index conversion are not fully decoded
-10200c80  open  type: the field-symbol class test and GC-pointer flag are not fully reconstructed
-10200d90  open  type: the indirect-store type and pointer conversion are not fully reconstructed
-10200e70  open  other: the storeobj element-type handling is not fully reconstructed
-10200f80  open  other: the static-field symbol lookup is not fully reconstructed
-102010a0  open  type: the symbol-store conversion chain is not fully reconstructed
-102012b0  open  regalloc: the original saves the tls block pointer in [ebp-4] and reloads the TupleType from it for the second call; this build CSEs the value instead
-10201380  open  other: the expression-untangling walk is not fully reconstructed
+10200a00  open  91% regalloc: with the link's Init (dead=3) forced 9 bytes differ: an unused slot at -0x14, and the last temporary in [ebp+8]
+102010a0  open  87% regalloc: the original keeps value in ebx up to ChangeToExtract and reloads it after set_isGcPtrRef, and leaves where in memory

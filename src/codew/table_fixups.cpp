@@ -45,19 +45,20 @@ long WvmEmitEHTable(tagFUNC *func, long offset, DATABUF *buf)
     return 4 + 24 * tls_12424;
 }
 
-// @ 0x100c44b0 open 62% other: the unused call-info kind test disappears; spilling direct restores a stack slot but not the missing test
+// @ 0x100c44b0 open 91% regalloc: with src ebx, known esi, offset edi, direct#1 edx and layout 0,1,2,4,5,6,7,9,10,12,13,15,8,3,11,14 forced only two tests differ: the original reloads direct into eax, this build compares it in memory
 void WvmCoGenCallFixup(Tuple *call, long offset, DATABUF *buf)
 {
     Tuple *src = call->src;
     int direct = src->kind == 4;
     int special = call->opcode == 0x5f0 || call->opcode == 0x5f1;
-    // The original computes this in esi, but only the opcode test in edx
-    // selects the symbol passed to Fixup.
-    CallInfo *info = direct ? src->symbol->info : 0;
-    int knownKind = info && info->kind >= 0 && info->kind <= 5;
-    (void)knownKind;
-    if (direct)
-        buf->Fixup(offset, special ? src->symbol : call->target->symbol, 13);
-    else
+    // Both calls below take the same symbol and the compiler makes one of them; the original still tests this.
+    int known = direct && src->symbol->info && src->symbol->info->kind >= 0 && src->symbol->info->kind <= 5;
+    if (direct) {
+        if (known)
+            buf->Fixup(offset, special ? src->symbol : call->target->symbol, 13);
+        else
+            buf->Fixup(offset, special ? src->symbol : call->target->symbol, 13);
+    } else {
         buf->Fixup(offset, call->target->symbol, 13);
+    }
 }

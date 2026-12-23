@@ -7,6 +7,7 @@ wpabu/find_def.cpp  ?WpaBUFindDef@@YIPAVTuple@@PAV1@0@Z  10101e30  0,1,6,7,14,2,
 wpabu/restrict_returns.cpp  ?WpaBUTryMakeFuncRestrict@@YIXPAUtagFUNC@@@Z  101035a0  shrinkwrap off
 wpabu/wpabottomuplocalprocessfunc.cpp  ?WpaBottomUpLocalProcessFunc@@YIXPAUtagFUNC@@@Z  1010daf0  0,1,2,3,4,5,6,7,14,8,9~,15,13,17,16/10,11,12
 wpabu/restrict_use.cpp  ?WpaBUTupUsedInRestrictSafeContextOnly@@YIHPAVTuple@@HHW4WPA_PHASE@@@Z  1010e6a0  0,1,2,3,4,5,19,20,11,12,13,15,18,6,7,8,9,10,16,17,14~
+wpabu/wpabufinduse.cpp  ?WpaBUFindUse@@YIPAVTuple@@PAV1@PAPAV1@@Z  1010e740  0,1,2,15,16,19,3,4,5,6,7,8,12,13,9,10,14,17,18,11; reg _sym$1 edx; reg _src$1 ecx
 wpabu/wpabottomup.cpp  ?WpaBottomUp@@YIXPAPAUtagSYMLIST@@@Z  10136490  0,1,2,3,4,5,7,8,9,14,15,16,17,19,6/10,11,12,13,18; conv ?WpaBottomUpCore@@YIXPAUtagSYMBOL@@0@Z dead=1; frame align pad
 wpabu/global_summary.cpp  ?WpaBottomUpEnter@@YIXXZ  10136760  0,2/1; shrinkwrap off; spill k8
 wpabu/wpabucollectalmostrestrictparams.cpp  ?WpaBUCollectAlmostRestrictParams@@YIXPAUtagFUNC@@@Z  10136ae0  frame align pad
@@ -20,3 +21,4 @@ wpabu/propalloca.cpp  ?WpaBUPropagateAlloca@@YIXPAUtagCALLGRAPHNODE@@@Z  1019d1f
 wpabu/temp_sdsu.cpp  ?WpaBUIsTempSDSU@@YIHPAVTuple@@@Z  1019ff30  0,3,10,11,1/9,2,4,5,6,7,8
 wpabu/caller_marks.cpp  ?WpaBUSetUnoptimizedCaller@@YIXPAUtagCALLGRAPHNODE@@@Z  101a4d70  0,1,2,9,10,11,3,4,7,8/5,6; shrinkwrap off
 wpabu/noaliveptr.cpp  ?WpaBUInstrHasNoAlivePtrResults@@YIHPAVTuple@@@Z  101acad0  0,7,8,10,11,1,2,3,4,5,6,9
+wpabu/noalias_intrinsic.cpp  ?WpaTupIsWvmNoAliasIntrinsicCall@@YIHPAVTuple@@H@Z  101ed050  0,2,3,4,5,6,7,8,1

@@ -631,32 +631,6 @@ void WvmReplaceSyms(tagFUNC *func, tagSYM **syms)
     }
 }
 
-// @ 0x101f88c0 open 97% regalloc: the original keeps the tuple in edx over WvmUndoGetUndoInfo, which the link knows to leave edx alone
-__declspec(noinline) void WvmUndoAddrCSEs(tagFUNC *func)
-{
-    Tuple *prev;
-    for (Tuple *t = func->graph->lastBlock->last; t; t = prev) {
-        prev = t->prev;
-        if (!(t->flags & TUPLE_IS_INSTR) || t->opcode == OP_PHI)
-            continue;
-        Tuple *dst = t->dst;
-        if (!dst || dst->kind != 2 || !((1 << dst->type.BaseType()) & 0x1e))
-            continue;
-        tagSYM *sym = dst->sym;
-        if (sym->kind != 3 && sym->kind != 4 && sym->kind != 5 && sym->kind != 6)
-            continue;
-        if ((sym->field_9 & 2) || sym->field_c->field_10)
-            continue;
-        tagWVMUNDOINFO *undo = WvmUndoGetUndoInfo(sym, t);
-        if (undo->field_1c < 2 || undo->field_20 || (undo->flags & 1))
-            continue;
-        tls_0.field_dcbc = t->line;
-        if (t->line)
-            tls_0.field_dcb0 = t->line + func->firstLine;
-        WvmUndoAttemptUndo(sym, t, undo, 0);
-    }
-}
-
 // @ 0x101f8e40 forced conv ?FgBuildFlowGraph@@YIXPAUtagFUNC@@H@Z dead=1; conv ?SsaOptimize@@YIXPAUtagFUNC@@HHH@Z dead=1
 void WvmUndoCSEs(tagFUNC *func)
 {
@@ -718,43 +692,4 @@ __declspec(noinline) void WvmUndoRemoveDeadPhis(tagFUNC *func)
             }
         }
     } while (changed);
-}
-
-// @ 0x101f9640 open 97% regalloc: 0x114 is in edi in the original, in ebx here
-int WvmUndoUsedInAddr(Tuple *t, Tuple *leaf, tagWVMUNDOINFO *undo)
-{
-    unsigned char kind; Tuple *use = 0;
-    Tuple *src;
-    switch (t->opcode) {
-    case 0x52d:
-        src = t->src;
-        if (leaf == src && KindOf(src->next) == 7)
-            break;
-        return 0;
-    case 0x52c:
-        src = t->src;
-        if (leaf == src) {
-            if (KindOf(src->next) == 7) break; kind = KindOf(src->next); } else { kind = KindOf(src); if (kind == 7) break; } if (kind == 3) break;
-        undo->flags |= 2;
-        break;
-    case OP_LEA:
-        src = t->src;
-        if (leaf == src->src) {
-            if (src->dst)
-                undo->flags |= 2;
-        } else if (src->src)
-            undo->flags |= 2;
-        if (src->operandFlags & 0xf)
-            undo->flags |= 4;
-        break;
-    default:
-        return 0;
-    }
-    Tuple *dst = t->dst;
-    if (dst && IsSymOrReg(dst) && dst->sym->field_18) {
-        Tuple *user = Tuple::FindUse(t, &use);
-        if ((use->operandFlags & 0x80) && user->opcode != OP_LEA)
-            return 1;
-    }
-    return 0;
 }

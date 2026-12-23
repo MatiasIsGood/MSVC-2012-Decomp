@@ -524,276 +524,6 @@ tagBV *__fastcall InitialSplitPoints(tagFUNC *func, GLOBREGLASS_ENUM cls, tagBV 
     return result;
 }
 
-// @ 0x101ba150 open 98% regalloc: size exact and 164 of 184 blocks equal; the operand of the source walk is in esi and its register in ebx, the reverse of the original (reg _src$1#3 ebx; reg _omit$1 ebx: 169 blocks); left then: t->src loaded again after the test of the conflict set, needed in ecx, defs through esi
-tagBV *InsertSplitPoints(tagFUNC *func, tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV *candidates,
-                         tagBV *conflicts, tagBV *exclude, int limit)
-{
-    tagDEFLIST *foldable = 0;
-    unsigned long number = sym->number;
-    tagBV *result = NewSet();
-    tagBV *live = NewSet();
-    tagBV *physical = NewSet();
-    int pseudos = 0;
-    for (tagBLOCK *block = sym->first; ; block = block->next) {
-        if (!SbvTestBit(block->live, number))
-            continue;
-        SbvCopy(live, block->liveOut);
-        SbvCopy(physical, block->physOut);
-        SbvAnd(live, candidates);
-        SbvAnd(physical, tlsState.regs[cls]);
-        int pressure = SbvCount(physical);
-        int active;
-        if (SbvTestBit(live, number)) {
-            ++pressure;
-            active = 1;
-        } else {
-            active = 0;
-        }
-
-        Tuple *prev;
-        for (Tuple *t = block->last; t != block->first; t = prev) {
-            prev = t->prev;
-            if (!(t->flags & 1))
-                continue;
-            SetLine(func, t);
-            int defs = 0, uses = 0;
-            for (Tuple *dst = t->dst; dst; dst = dst->next) {
-                if (dst->kind == 1) {
-                    if (RegClass[dst->type.BaseType()] != cls)
-                        continue;
-                    tagSYM *reg = dst->reg;
-                    switch (reg->kind) {
-                    case 1:
-                        if (!SbvTestBit(tlsState.regs[cls], NumberOf(RootOf(dst->reg))))
-                            break;
-                        if (dst->sym->kind == 1) {
-                            ++defs;
-                        } else if (dst->flags2 & 0x4000) {
-                            if (MscIsTupCopy(t, 0) && IsGlobreg(t->src) &&
-                                t->src->reg->assigned == reg->root)
-                                break;
-                            --pressure;
-                            ++defs;
-                            SbvClrBit(physical, NumberOf(RootOf(dst->reg)));
-                        }
-                        break;
-                    case 2:
-                        if (reg->assigned) {
-                            if (RegFindInSrcList(reg, t))
-                                break;
-                            SbvClrBit(live, reg->number);
-                            if (MscIsTupCopy(t, 0) && IsGlobreg(t->src) &&
-                                t->src->reg->assigned == reg->assigned)
-                                break;
-                            unsigned long bit = reg->assigned->number;
-                            if (SbvTestBit(physical, bit)) {
-                                --pressure;
-                                SbvClrBit(physical, bit);
-                            }
-                            ++defs;
-                        } else if (reg == sym) {
-                            if (!RegFindInSrcList(reg, t)) {
-                                unsigned long bit = reg->number;
-                                if (!SbvTestBit(live, bit)) {
-                                    Tuple *mark = Tuple::MakeExcept(0x577, dst->type);
-                                    Tuple::AppendSrc(mark, dst);
-                                    mark->src->flags2 &= ~15U;
-                                    mark->src->flags2 |= 0x4000;
-                                    mark->flags |= 0x10;
-                                    Tuple::InsertAfter(t, mark);
-                                    dst->prev = 0;
-                                } else {
-                                    SbvClrBit(live, bit);
-                                    --pressure;
-                                    active = 0;
-                                    ++defs;
-                                    unsigned long omit = 0;
-                                    if (MscIsTupCopy(t, 0) && IsGlobreg(t->src)) {
-                                        tagSYM *from = t->src->reg;
-                                        if (from->assigned) {
-                                            AddDef(tlsState.copyDefs, t);
-                                        } else {
-                                            unsigned long fromBit = from->number;
-                                            omit = SbvTestBit(conflicts, fromBit) ? 0 : fromBit;
-                                            if ((t->src->flags2 & 0x4000) || omit)
-                                                SbvSetBit(tlsState.copyRegs, t->src->reg->number);
-                                        }
-                                    }
-                                    SbvOr(conflicts, live);
-                                    if (omit)
-                                        SbvClrBit(conflicts, omit);
-                                    break;
-                                }
-                            }
-                            SbvOr(conflicts, live);
-                        } else {
-                            unsigned long bit = reg->number;
-                            SbvClrBit(live, bit);
-                            if (t->opcode != 0x518)
-                                ++defs;
-                            if (active) {
-                                if (MscIsTupCopy(t, 0) && KindOf(t->src) == 1 && t->src->reg == sym &&
-                                    !RegFindInDstList(sym, t))
-                                    break;
-                                SbvSetBit(conflicts, bit);
-                            }
-                        }
-                        break;
-                    case 3:
-                        if (dst->flags2 & 0x4000) {
-                            --pseudos;
-                            ++defs;
-                        }
-                        break;
-                    default:
-                        assert(g_100277b0, 0x128a);
-                        __assume(0);
-                    }
-                } else if (dst->kind == 0xa) {
-                    for (unsigned long bit = SbvNext(dst->set); bit != ~0UL; bit = SbvNext(0))
-                        if (SbvTestBit(tlsState.regs[cls], bit))
-                            ++defs;
-                }
-            }
-
-            int before = pressure + pseudos;
-            int extra = 0;
-            for (Tuple *src = t->src; src; src = src->next) {
-                if (KindOf(src) != 1)
-                    continue;
-                if (RegClass[src->type.BaseType()] != cls)
-                    continue;
-                tagSYM *reg = src->reg;
-                switch (reg->kind) {
-                case 1:
-                    if (SbvTestBit(tlsState.regs[cls], NumberOf(RootOf(src->reg))) && src->sym->kind != 1 &&
-                        (src->flags2 & 0x4000) && !SbvTestBit(physical, NumberOf(RootOf(src->reg)))) {
-                        ++pressure;
-                        ++uses;
-                        SbvSetBit(physical, NumberOf(RootOf(src->reg)));
-                    }
-                    break;
-                case 2:
-                    if (reg->assigned) {
-                        if (SbvTestBit(live, reg->number))
-                            break;
-                        SbvSetBit(live, reg->number);
-                        unsigned long bit = reg->assigned->number;
-                        if (!SbvTestBit(physical, bit)) {
-                            ++pressure;
-                            ++uses;
-                            SbvSetBit(physical, bit);
-                        }
-                    } else if (reg == sym) {
-                        if (!SbvTestBit(live, reg->number)) {
-                            SbvSetBit(live, reg->number);
-                            ++pressure;
-                            ++uses;
-                            active = 1;
-                            if (MscIsTupCopy(t, 0) && IsGlobreg(t->dst))
-                                SbvSetBit(tlsState.copyRegs, t->dst->reg->number);
-                        }
-                        if (t->dst && IsGlobreg(t->dst) && !(t->dst->reg->flags & 4) &&
-                            !t->dst->reg->assigned && t->dst->reg->def == t && !UsedAgain(src))
-                            AddDef(foldable, t);
-                        if (MscIsTupCopy(t, 0) && !(src->flags2 & 0x4000) && src == t->src &&
-                            t->dst->kind == 1 &&
-                            ((RegOf(t->dst)->kind == 1 && t->dst->sym->kind == 3) ||
-                             (RegOf(t->dst)->kind == 2 && RegOf(t->dst)->assigned)))
-                            AddDef(tlsState.copyDefs, t);
-                    } else if (!UsedAgain(src)) {
-                        if (t->opcode != 0x519 && src->sym->kind != 0xd)
-                            ++uses;
-                        if (src->flags2 & 0x4000)
-                            SbvSetBit(live, reg->number);
-                        else
-                            ++extra;
-                    }
-                    break;
-                case 3:
-                    if (src->flags2 & 0x4000) {
-                        ++uses;
-                        ++pseudos;
-                    }
-                    break;
-                default:
-                    assert(g_100277b0, 0x137d);
-                    __assume(0);
-                }
-            }
-
-            int needed = before;
-            needed += defs > uses ? defs : uses;
-            if (needed > limit) {
-                int spill = needed - limit;
-                pseudos -= spill;
-                needed -= spill;
-                do {
-                    SpillPseudo(func, cls, t, live);
-                    prev = t->prev;
-                } while (--spill);
-            }
-            if (needed < limit || (t->split & 1))
-                continue;
-
-            tagBV *split = NewSet();
-            for (Tuple *src = t->src; src; src = src->next) {
-                if (src->kind != 1 || src->sym->kind != 0xd || RegClass[src->type.BaseType()] != cls ||
-                    src->reg == sym || src->reg->assigned)
-                    continue;
-                if (!(src->flags2 & 0x4000))
-                    --extra;
-                SbvSetBit(split, src->reg->number);
-                src = GrgChangeRegToImmed(t, src, src->sym);
-            }
-            if (extra > 0) {
-                int net = uses - defs;
-                if (extra > net) {
-                    extra -= net;
-                    do {
-                        tagSYM *best = 0;
-                        for (Tuple *src = t->src; src; src = src->next) {
-                            if (src->kind != 1)
-                                continue;
-                            tagSYM *reg = src->reg;
-                            if (reg->kind == 2 && reg != sym && RegClass[src->type.BaseType()] == cls &&
-                                !reg->assigned && !(src->flags2 & 0x4000) && (!best || reg->benefit < best->benefit))
-                                best = reg;
-                        }
-                        SbvSetBit(split, best->number);
-                    } while (--extra);
-                }
-            }
-            Tuple *point = ColMakeSplitPoint(t, live, exclude, split);
-            SbvFree(split);
-            if (point) {
-                SbvOr(result, point->splitSet);
-                block->flags |= 0x40000;
-            }
-            t->split |= 1;
-        }
-        if (block == sym->last)
-            break;
-    }
-    SbvFree(live);
-    SbvFree(physical);
-    if (foldable) {
-        tagBV *folded = ProcessFoldableDefs(foldable, sym);
-        if (folded) {
-            SbvMinus(conflicts, folded);
-            SbvMinus(result, folded);
-            SbvFree(folded);
-        }
-        ColFreeDefLists(foldable);
-    }
-    SbvMinus(conflicts, exclude);
-    if (!result->head) {
-        SbvFree(result);
-        return 0;
-    }
-    return result;
-}
-
 void SbvFreeList(tagBV *);
 unsigned char SbvAnyCommon(tagBV *, tagBV *);
 tagBV *SbvCreateFrom(tagBV *);
@@ -820,7 +550,7 @@ static __forceinline void QueueSuccessor(tagCOBLOCKLIST *&list, tagARC *edge, in
     edge->to->group = group;
 }
 
-// @ 0x101b9d50 open 98% regalloc: after a split exit the original still tests the pending list, which here is known to be empty; pending = 0 is stored directly there and through eax here
+// @ 0x101b9d50 exact
 void __fastcall InsertAdditionalSplitsOne(tagSYM *sym, tagBV *available)
 {
     int group = 0;
@@ -844,12 +574,12 @@ void __fastcall InsertAdditionalSplitsOne(tagSYM *sym, tagBV *available)
                 for (edge = block->succ; edge; edge = edge->nextSucc)
                     if (edge->to->group)
                         break;
-                if (edge) {
-                    SplitExit(block, sym);
-                } else {
+                if (!edge) {
                     for (edge = block->succ; edge; edge = edge->nextSucc)
                         if (SbvTestBit(edge->to->liveIn, sym->number))
                             QueueSuccessor(pending, edge, group);
+                } else {
+                    SplitExit(block, sym);
                 }
             }
 
@@ -963,7 +693,7 @@ static __forceinline bool JoinNeighbour(tagBLOCK *block, tagDEFLIST *groups, int
     return false;
 }
 
-// @ 0x101b9970 forced 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,21,22,23,24,25,26,27,28,29,20,30,31,32,33,34,35,36,37,38,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,39,40,41,42,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86; corder _regs$1$4535 < _block$1$4546 < _block$1$4556 < _count$1$4541 < _groups$1$4539 < _bv$1$4560
+// @ 0x101b9970 forced 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,21,22,23,24,25,26,27,28,29,20,30,31,32,33,34,35,36,37,38,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,39,40,41,42,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86; corder _regs$1$4322 < _block$1$4333 < _block$1$4343 < _count$1$4328 < _groups$1$4326 < _bv$1$4347
 void __fastcall InsertAdditionalSplits(tagFUNC *func, tagBV *regs, tagBV *available)
 {
     tagDEFLIST *groups = 0;

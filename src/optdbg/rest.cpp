@@ -1,9 +1,5 @@
 #include "fleet/optdbg_s039.h"
 
-// @ 0x101daf00 open
-// other: stub; the 100-byte AddLine uses the compiler's resume/append frame which is not reconstructed
-void CodeViewInfo::BinaryAnnotation::AddLine(unsigned long a, unsigned long b, unsigned long c) { (void)a;(void)b;(void)c; }
-
 namespace OptDbg {
 
 // @ 0x101dcbf0 open
@@ -38,14 +34,6 @@ void CDbgInfoGenerator::CollectDefRange(ReachingName::ReachingNamingDefInfo *a, 
 // other: stub; not reconstructed
 void CDbgInfoGenerator::DiscoverTrackingLocalSyms() {}
 
-// @ 0x101db980 open
-// other: stub; not reconstructed
-void CDbgInfoGenerator::EmitDebugInfo() {}
-
-// @ 0x101dba70 open
-// other: stub; not reconstructed
-void CDbgInfoGenerator::EmitEnregGlobalsAndStatics() {}
-
 // @ 0x101dbd50 open
 // other: stub; not reconstructed
 void CDbgInfoGenerator::ExposeImplicitDefinition(Tuple *t) { (void)t; }
@@ -53,10 +41,6 @@ void CDbgInfoGenerator::ExposeImplicitDefinition(Tuple *t) { (void)t; }
 // (also written as 0x101dbeb0 in src/optdbg/generator.cpp, open there; that one counts)
 // other: stub; not reconstructed
 void CDbgInfoGenerator::ExposeImplicitDefinition() {}
-
-// @ 0x101dbf10 open
-// other: stub; the 130-byte GenDbgInfoForLocBlk is not reconstructed
-void CDbgInfoGenerator::GenDbgInfoForLocBlk(LocBlkList *l) { (void)l; }
 
 // @ 0x101dbfa0 open
 // other: stub; the 467-byte GenLocBlkWorkList is not reconstructed
@@ -81,13 +65,5 @@ void CDbgInfoGenerator::GenerateProcSym() {}
 // @ 0x101dc8b0 open
 // other: stub; not reconstructed
 void CDbgInfoGenerator::GenerateSDefRangeSym(SymDefRangeInfo *s) { (void)s; }
-
-// @ 0x101dcab0 open
-// other: stub; not reconstructed
-void CDbgInfoGenerator::GenerateSLocalSyms() {}
-
-// @ 0x101dcb40 open
-// other: stub; the 173-byte GetBaseRegisterOptimized is not reconstructed
-tagSYM *CDbgInfoGenerator::GetBaseRegisterOptimized(::tagFUNC *f, tagSYM *a) { (void)f;(void)a; return 0; }
 
 } // namespace OptDbg

@@ -46,7 +46,7 @@ tagSYMBOL *seginit(tagSYMBOL *);
 tagSYMBOL *build_PData_seg(tagSYMBOL *, unsigned long, int);
 tagSYMBOL *symadd(tagSYMBOL *, int);
 
-// @ 0x101167f0 open 80% frame: layout 0,1,2,4,6,11,5,8,9,10,7/3 with frame align on and dead singleton this leaves only push ecx and pop ecx around add_sect_completer missing
+// @ 0x101167f0 open 80% frame: with layout 0,1,2,4,6,11,5,8,9,10,7/3, frame align on and the singleton's dead this only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 tagSYMBOL *build_ehtext_segm(tagSYMBOL *base)
 {
     rwlock *lock = global_symtab_lock;

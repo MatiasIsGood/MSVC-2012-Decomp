@@ -52,7 +52,7 @@ public:
 
 struct tagSYM {
     char field_0[0x18];
-    Tuple *def;                                         // the one instruction that sets this temporary
+    Tuple *def;                                     // the one instruction that sets this temporary
 };
 
 // Read again for every use, as the original does.
@@ -156,26 +156,6 @@ Tuple *MSILDup(Tuple *t)
     Tuple *copy = Tuple::Copy(t, MEMPOOL_DEFAULT);
     copy->link = t;
     return copy;
-}
-
-// @ 0x101f9f20 open 88%
-void MSILAddRVA(unsigned long rva, int token)
-{
-    RVAMapElem *prev = g_103fa178;
-    if (!prev || rva < prev->rva) {
-        for (prev = (RVAMapElem *)&g_103fa174; prev->next && rva > prev->next->rva; prev = prev->next)
-            ;
-    }
-    if (prev->next && rva == prev->next->rva)
-        return;
-    RVAMapElem *elem = (RVAMapElem *)getmem(0, sizeof(RVAMapElem));
-    elem->rva = rva;
-    elem->section = MSILGetRvaMapElem(rva);
-    elem->token = token;
-    elem->next = prev->next;
-    prev->next = elem;
-    if (!elem->next)
-        g_103fa178 = elem;
 }
 
 // @ 0x102008e0 forced conv ?MakeReturn@Tuple@@SIPAV1@KVTupleType@@PAV1@1P6IX11@Z1@Z dead=2; conv ?p2type@@YI?AVTupleType@@IKGG@Z dead=3,4

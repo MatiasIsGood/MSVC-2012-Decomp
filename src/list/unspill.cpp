@@ -41,17 +41,15 @@ extern char g_10028340[];                       // io_fatal's third argument her
 unsigned short *__fastcall __NMSG_TEXT(unsigned);
 void __fastcall io_fatal(int, unsigned short *, unsigned short *);
 
-// The lister's one-argument resize instantiates in the original as resize(unsigned int, char) (0x101d1570),
-// and nobody reads the character: the original passes it uncomputed, and a whole-program link drops an
-// argument only when it can see that the callee never reads it. So it is defined in this file, never reading
-// the second parameter either; what that does to the call in Unspill is what makes Unspill match.
-// @ 0x101d1570 open other: a stand-in for Unspill's sake with resize's meaning, not the original's code: the original (42 bytes) shortens the text in place and otherwise calls append; this goes through erase and append
-template <> __declspec(noinline) void ListerString::resize(size_t n, char)
+// The lister's one-argument resize instantiates in the original as resize(unsigned int, char). The body is the
+// library's, written out to keep it a call. Every caller pads with '\0', so the link leaves the character uncomputed.
+// @ 0x101d1570 exact
+template <> __declspec(noinline) void ListerString::resize(size_t n, char padding)
 {
-    if (n < size())
-        erase(begin() + n, end());
+    if (n <= this->_Mysize)
+        _Eos(n);
     else
-        append(n - size(), char());
+        append(n - this->_Mysize, padding);
 }
 
 // Read the text back once a buffer has been spilled to the file, and mark it no longer spilled. A read

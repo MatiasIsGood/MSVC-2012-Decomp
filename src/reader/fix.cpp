@@ -1,27 +1,122 @@
-// Fixing up front-end tuples for volatile stores and ldobj arguments.
-#include "fleet/reader_s073.h"
+// Fixing up front-end tuples for volatile stores and assignments.
 
-// @ 0x101e1e80 open other: the by-value small-struct argument pushes of MakeUnary/MakeIndir do not match yet
-Tuple *RdrFixVolatileStore(Tuple *t, Tuple *src)
+struct tagSYM;
+enum tagMEMPOOL { MEMPOOL_DEFAULT = 0 };
+
+class TupleType {
+public:
+    unsigned bits;                                   // bits 12..16: the base type
+    unsigned BaseType() const { return (bits >> 12) & 0x1f; }
+    TupleType() {}
+    TupleType(const TupleType &other) : bits(other.bits) {}
+};
+
+// Only what this file calls (include/tuple.h declares Copy with another type for the pool).
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    int opcode;
+    unsigned char kind;
+    unsigned char flags;
+    unsigned char field_e, condition;
+    TupleType type;
+    int field_14;
+    Tuple *prev;
+    unsigned operandFlags;                           // +0x1c
+    unsigned short line, field_22;
+    tagSYM *sym;
+    unsigned field_28;
+    int field_2c;
+    Tuple *src;
+    Tuple *dst;
+    int field_38;
+    unsigned char field_3c;
+
+    static Tuple *Copy(Tuple *t, tagMEMPOOL pool);
+    static void InsertBefore(Tuple *where, Tuple *t);
+    static void InsertListAfter(Tuple *where, Tuple *list);
+    static void InsertListAfter(Tuple *where, Tuple *list, Tuple *tail);
+    static Tuple *MakeIndir(unsigned long opcode, TupleType type, tagSYM *sym, long offset, Tuple *a, Tuple *b,
+                            unsigned pas, unsigned char);
+    static Tuple *MakeTmpVar(TupleType type);
+    static Tuple *MakeUnary(unsigned long opcode, TupleType type, Tuple *dst, Tuple *src,
+                            void (__fastcall *insert)(Tuple *, Tuple *), Tuple *where);
+    static unsigned char QuerySideEffectHelper(Tuple *t, unsigned char);
+    static Tuple *ReplaceDst(Tuple *t, Tuple *old, Tuple *replacement);
+};
+
+struct tagSYM {
+    char field_0[8];
+    unsigned char kind;                              // +8
+    char field_9[0x18 - 9];
+    void *field_18;
+};
+struct tagTUPSTACK {
+    tagTUPSTACK *next;
+    Tuple *head, *tail;
+    unsigned short flags;                            // +0xc
+};
+enum { KIND_INDIR = 6 };
+
+void RdrHoistTupStack(tagTUPSTACK *stack);
+Tuple *SduReplicateDeftree(Tuple *tree, Tuple *def, Tuple **first, Tuple **last);
+
+static __forceinline unsigned char AliasOf(Tuple *t) { unsigned char v = t->field_3c; return v; }
+// A test for one of two kinds that keeps its mask in a local (docs/codegen.md).
+static __forceinline int IsSymOrReg(Tuple *t)
 {
-    if (src->kind != 6)
-        return t;
-    return t;
+    int mask = (1 << t->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
 }
 
-// @ 0x101e1de0 open other: the exact sequence of Unlink/InsertListAfter calls and temporary slots does not match yet
-void RdrFixLdObjArgs(tagTUPSTACK *s)
+// The symbol of an operand, or of the address of an indirect one.
+static __forceinline tagSYM *BaseSym(Tuple *t)
 {
-    Tuple *t = s->top;
-    unsigned k = t->type.BaseType();
-    if (k == 7)
-        s->top = t->dst;
+    return t->kind == KIND_INDIR ? t->src->sym : t->sym;
 }
 
-// @ 0x101e1f90 open other: the replicated-definition tree walk and the two InsertListAfter paths do not match yet
-void RdrHoistMbAssign(tagTUPSTACK **s)
+// @ 0x101e1e80 exact
+Tuple *RdrFixVolatileStore(Tuple *store, Tuple *dst)
 {
-    Tuple *t = (*s)->top;
-    RdrHoistTupStack(s);
-    (void)t;
+    if (dst->kind == KIND_INDIR && Tuple::QuerySideEffectHelper(dst->src, 1)) {
+        Tuple *address = Tuple::MakeTmpVar(dst->src->type);
+        Tuple::MakeUnary(0x510, address->type, address, dst->src, Tuple::InsertBefore, store);
+        Tuple *copy = Tuple::MakeIndir(dst->opcode, dst->type, 0, 0, address, 0, dst->field_28,
+                                       AliasOf(dst));
+        Tuple::ReplaceDst(store, dst, copy);
+        dst = copy;
+    }
+    return dst;
+}
+
+// @ 0x101e1f90 exact
+void RdrHoistMbAssign(tagTUPSTACK **stack)
+{
+    Tuple *t = (*stack)->tail;
+    RdrHoistTupStack(*stack);
+    Tuple *dst = t->dst;
+    Tuple *base = dst, *copy;
+    if (dst->kind == KIND_INDIR)
+        base = dst->src;
+    if (IsSymOrReg(base) && base->sym->field_18) {
+        Tuple *first, *last;
+        copy = SduReplicateDeftree(dst, t, &first, &last);
+        if (BaseSym(copy)->kind == 3 && !BaseSym(copy)->field_18) {
+            Tuple::InsertListAfter(t->prev, first, 0);
+        } else {
+            Tuple::InsertListAfter((*stack)->tail, first, 0);
+            (*stack)->tail = last;
+        }
+    } else {
+        copy = RdrFixVolatileStore(t, dst);
+        if (copy->operandFlags & 0x40)
+            copy = Tuple::Copy(copy, MEMPOOL_DEFAULT);
+    }
+    tagTUPSTACK *top = *stack;
+    Tuple::InsertListAfter(top->tail, copy, 0);
+    top->tail = copy;
+    (*stack)->flags |= 0x20;
 }

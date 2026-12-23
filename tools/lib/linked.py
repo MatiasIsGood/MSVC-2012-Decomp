@@ -35,6 +35,8 @@ class Image:
                          if 0 < int(n, 16) <= len(self._bounds)}
         for m in re.finditer(r"^ [0-9a-f]{4}:[0-9a-f]{8} {7}(\S+) +([0-9a-f]{8}) (f?)", text, re.M):
             va = int(m.group(2), 16)
+            if m.group(1).startswith("$LN"):              # a jump table's label: the table belongs to its function
+                continue
             if va >= self.base + 0x1000:
                 self.names.setdefault(va, (m.group(1), m.group(3) == "f"))
         self.starts = sorted(self.names)
@@ -134,7 +136,7 @@ class Code:
             self.pieces.append((w[2], lo - w[0], main, hi - lo))
             for r in im.rel[bisect.bisect_left(im.rel, lo):bisect.bisect_left(im.rel, hi)]:
                 t = struct.unpack_from("<I", craw, r - lo)[0]
-                s, add = im._symbol(t)
+                s, add = (self.sym, main + t - lo) if lo <= t < hi else im._symbol(t)      # its own jump table
                 rel[main + r - lo] = (6, s)
                 struct.pack_into("<i", b, main + r - lo, add)
         # jumps and calls between the two pieces, and from the cold piece out: references to this function's offsets
@@ -175,7 +177,7 @@ class Code:
                         todo.append(t)
         if not todo:
             return 0, 0
-        seen, lo, hi = set(), min(todo), min(todo)
+        seen, lo, hi, tables, ends = set(), min(todo), min(todo), [], {}
         while todo:
             a = todo.pop()
             while a not in seen and im._where(a):
@@ -184,12 +186,30 @@ class Code:
                 if not i:
                     break
                 lo, hi = min(lo, a), max(hi, a + i.size)
+                ends[a] = a + i.size
                 if i.mnemonic == "ret" or i.mnemonic == "int3":
                     break
                 if i.mnemonic == "jmp" or i.mnemonic.startswith("j"):
                     try:
                         t = int(i.op_str, 16)
                     except ValueError:
+                        k = bisect.bisect_left(im.rel, a)             # jmp [reg*4+table]: the table is a part of the piece
+                        if k < len(im.rel) and im.rel[k] < a + i.size:
+                            t = struct.unpack_from("<I", im.mem, im.rel[k] - im.base)[0]
+                            k = bisect.bisect_left(im.rel, t)
+                            # an entry that cannot be reached (__assume) is 0 and has no relocation
+                            first = t
+                            while im._where(t) == im._where(a) and k < len(im.rel) and im.rel[k] - t in (0, 4):
+                                if im.rel[k] == t:
+                                    x = struct.unpack_from("<I", im.mem, t - im.base)[0]
+                                    if im._where(x) != im._where(a) and not va <= x < va + len(raw):
+                                        break                         # no target in the code: the table has ended
+                                    todo.append(x)
+                                    k += 1
+                                t += 4
+                                hi = max(hi, t)
+                            tables.append((first, t))
+                            todo = [x for x in todo if not va <= x < va + len(raw)]
                         break
                     if not va <= t < va + len(raw) and t not in im.names:
                         todo.append(t)
@@ -203,6 +223,8 @@ class Code:
                         hi = max(hi, a + i.size + 1)
                     break
                 a += i.size
+        if tables and hi == max(ends.values()):       # code before a table was read on into it (a nop behind a call that does not return)
+            hi = max([e for a, e in ends.items() if not any(p <= a < q for p, q in tables)] + [q for _, q in tables])
         return lo, hi
 
     @property

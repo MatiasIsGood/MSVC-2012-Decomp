@@ -2,7 +2,9 @@
 ssa_alias/ssa_t152.cpp  ?SsaOptCleanup@@YIXPAUtagFUNC@@HH@Z  10065af0
 ssa_alias/ssa_t152.cpp  ?SsaOptimize@@YIXPAUtagFUNC@@HHH@Z  1008b970
 ssa_alias/ssa_t152.cpp  ?SsaPartiallyAvailable@@YIXPAUtagFUNC@@H@Z  1008e6e0
+ssa_alias/instantiate_phi.cpp  ?SsaOptInstantiateHshNoPhi@@YIXPAUtagBLOCK@@0PAUtagOPTRENAME@@W4SSACLASS@@@Z  10112580
 ssa_alias/phi_rewrites.cpp  ?SsaOptMakeSimplePhiNode@@YIPAVTuple@@PAV1@PAUtagBLOCK@@@Z  10112650
+ssa_alias/rewrite_rval_ltcg.cpp  ?SsaRewriteNonPhiLval@@YIPAVTuple@@PAV1@00HPAPAV1@@Z  101acf80  ltcg
 ssa_alias/peepholes.cpp  ?SsaDeriveInstrDef@@YIPAVTuple@@PAV1@@Z  101e5610
 ssa_alias/peepholes.cpp  ?SsaGoptDeriveRvalDefNo@@YIHPAVTuple@@@Z  101e5620
 ssa_alias/peepholes.cpp  ?SsaIncreaseCurrentVarLimit@@YIXXZ  101e5830

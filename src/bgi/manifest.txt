@@ -5,6 +5,7 @@ bgi/call_analysis.cpp  ?AnalyzeCall@@YIXPAUtagFUNC@@PAVTuple@@@Z  101c3b40  ltcg
 bgi/globals.cpp  ?AnalyzeGlobal@@YIXPAUtagSYMBOL@@@Z  101c3c10
 bgi/insertguard_ltcg.cpp  ?BGIAllocateUnsafeLocal@@YIXPAUtagSYMBOL@@@Z  101c4010  ltcg
 bgi/blk_intrinsic.cpp  ?BLKIntrinsicIsSafe@@YIHPAUtagFUNC@@PAVTuple@@@Z  101c4f60
+bgi/breakintrinsicsdsu.cpp  ?BreakIntrinsicSDSU@@YIPAVTuple@@PAV1@@Z  101c5550
 bgi/breaksrcsdsu.cpp  ?BreakSrcSDSU@@YIXPAVTuple@@@Z  101c5720
 bgi/color_s029.cpp  ?CFGInsertChecks@@YIHPAUtagFUNC@@@Z  101c5810  ltcg
 bgi/globals.cpp  ?CeilDiv@@YIIII@Z  101c5c30

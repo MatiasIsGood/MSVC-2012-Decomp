@@ -1,8 +1,5 @@
 // PGO inlining analysis (continued).
 #include "fleet/pogoinline_s056.h"
-#include "accessors.h"
-
-CHECKED_READ(next0)
 
 // The successor list hanging off a block: the block pointer is at +8.
 struct tagSuccEdge {
@@ -11,19 +8,36 @@ struct tagSuccEdge {
     tagBLOCK *block;                                // +8
 };
 
-// @ 0x10211050 open 86% regalloc: /O1 spills bv to a stack frame and keeps the block in ebx, the original uses edi and no frame
+// What a block's field_24 leads to: where its pair of arcs starts in a function shape's bit vector.
+struct ShapeArcs {
+    char pad_0[8];
+    int firstBit;                                   // +8
+    char pad_c[8];
+    unsigned char index;                            // +0x14
+};
+struct ShapeBranch {
+    char pad_0[8];
+    ShapeArcs *arcs;                                // +8
+};
+
+static __forceinline int IsNext(tagBLOCK *pred, tagBLOCK *b)
+{
+    int same = pred->next0 == b;
+    __assume(pred != 0); // Behind the comparison: keeps its result a value of its own.
+    return same;
+}
+
+void __fastcall SbvClrBit(tagBV *, unsigned long);
+
+// @ 0x10211050 exact
 void __fastcall PogoInlinePruneArcsFromShape(tagBLOCK *b, tagBV *bv)
 {
-    tagBV *v = bv;
     for (tagSuccEdge *e = (tagSuccEdge *)b->succ; e; e = e->next) {
-        tagBLOCK *blk = e->block;
-        if (blk->get_flags() & 1) {
-            void *p1 = *(void **)((char *)blk + 0x24);
-            void *p2 = *(void **)((char *)p1 + 8);
-            int bit = *(int *)((char *)p2 + 8)
-                    + (int)*(unsigned char *)((char *)p2 + 0x14) * 2;
-            bit += (Read_next0(blk) == b);
-            SbvClrBit(v, bit);
+        tagBLOCK *pred = e->block;
+        if (pred->get_flags() & 1) {
+            ShapeArcs *arcs = ((ShapeBranch *)pred->field_24)->arcs;
+            int bit = arcs->firstBit + arcs->index * 2;
+            SbvClrBit(bv, (unsigned long)(bit + IsNext(pred, b)));
         }
     }
     b->set_flags(b->get_flags() | 1);

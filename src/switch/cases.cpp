@@ -128,25 +128,3 @@ void __fastcall SwNumCases(casenode_st *node, long count, unsigned long *total,
     *range = last - *range;
     p->t->f24 = 0;
 }
-
-// @ 0x10165a40 open layout: the comparison of the two size estimates sits in a cold block that needs proving.
-int __fastcall SwSelectType(casenode_st *node, unsigned __int64 a2, unsigned long a3,
-                            long a4, unsigned int a5, Tuple *t)
-{
-    if (InDPStubProcessing())
-        return 1;
-    int kind = (tls_dd08 == 0) ? 0 : 1;
-    if (a3 >= Switch_Parameters[kind])
-        return 0;
-    unsigned short w = (unsigned short)t->f10 & 0xfff;
-    if (w > 8)
-        return 0;
-    if (tls_dd08 == 0) {
-        if (a2 > (unsigned long)a4 && (unsigned long)a4 < 0xff)
-            return 1;
-        return 0;
-    }
-    if (a2 <= (unsigned long)a4 || (unsigned long)a4 >= 0xff)
-        return 2;
-    return 1;
-}

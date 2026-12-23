@@ -128,32 +128,6 @@ char *GetShortFunctionName(tagSYMBOL *sym, tagFUNC *func)
     return buf;
 }
 
-// @ 0x101e0930 open regalloc: the original uses ebx=0, esi=TLS block, edi=size; the build allocates other registers
-char *list_namestring(tagSYMBOL *sym)
-{
-    namestring2(sym, 1);
-    char *name = (char *)tls_0 + 0x2878;
-    if (tls_850 && !(tls_850->charflags & 0x40) && UncStrIsUTF8(name)) {
-        MultiByteToWideChar(0xfde9, 0, name, -1, (unsigned short *)((char *)tls_0 + 0x3898), 0x1020);
-        WideCharToMultiByte(0, 0, (unsigned short *)((char *)tls_0 + 0x3898), -1, name, 0x1020, 0, 0);
-    }
-    return name;
-}
-
-// @ 0x101e09c0 open regalloc: the original keeps the TLS block in esi, zero in ebx and the size in edi; the build differs
-char *list_segnamestring(tagSYMBOL *sym)
-{
-    char *name = sym->name;
-    char *tls = (char *)tls_0;
-    tagGLOBALSTATE *gs = *(tagGLOBALSTATE **)(tls + 0x850);
-    if (gs && !(gs->charflags & 0x40) && UncStrIsUTF8(name)) {
-        MultiByteToWideChar(0xfde9, 0, name, -1, (unsigned short *)(tls + 0x3898), 0x1020);
-        WideCharToMultiByte(0, 0, (unsigned short *)(tls + 0x3898), -1, tls + 0x2878, 0x1020, 0, 0);
-        return tls + 0x2878;
-    }
-    return name;
-}
-
 // @ 0x101e0ac0 exact
 void symmove(tagSYMBOL *sym, tagSYMTAB *from, tagSYMTAB *to)
 {

@@ -1,4 +1,16 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
+100f4470  open  78% frame: the original aligns the frame (and esp,-8; push ecx) - an LTCG-owned choice - and
+10102a90  open  89% regalloc: func is spilled where the original keeps it in ebx (whole-program link), and the profile's block order is missing
+10117a00  open  1%
+10118420  open  82% frame: needs the 4-byte alignment padding and the entry saves; the original profile puts the lock owner check and the resolved-key release in the cold area
+1011a330  open  85% frame: the body matches instruction for instruction; the original frame is 4 bytes larger (the link 8-aligns it, c2force frame:align=pad) and its profile puts the flag `or` blocks after the return
+10120580  open  66% other: the source structure is not recovered; the original keeps b in ebx, spills this to [ebp-4] and extracts the type bits with shifts where this version compares masks
+10121510  open  86% regalloc: one more local slot than the original (the grow branch's parent spills here and stays in eax there) and the loop is rotated the other way by the profile
+10136540  open  88% frame: ebx is saved late (shrink-wrapped) where the original saves it in the prologue; the pogo flag's block order differs too
+101815b0  open  79% layout: the original profile moves both EquivType failure arms to the cold area; the linked build also drops the dead arguments of MakeTmpQuestion and MakeReturn, which this build passes
 1018e7b0  open  82% regalloc: ebx holds the lookup result instead of the resolved mask; sign test replaces test ebx, edx
+10194800  open  72% layout: the PchList and PdbList record loops are merged in the original (shared body, kind differs) and its block order is profiled; register roles differ
+101b13d0  open  86% frame: ours has an ebp frame (push ebp/mov ebp,esp) where the original uses only ebx/esi/edi; block order differs
+101b1580  open  80%
 101d73f0  open  other: the switch over TypeInfo uses a jump table whose cases and the text of the ~30 format strings in read-only data are needed; the outline below is the part that is known from the disassembly.
 101d78a0  open  regalloc: the deltas and reloaded module pointer are assigned to different registers and stack slots; cl 17 spills one less local than the original.

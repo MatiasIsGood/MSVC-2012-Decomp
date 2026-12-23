@@ -106,20 +106,23 @@ int WpaCallIsUnvisited(Tuple *call)
     return 0;
 }
 
-// @ 0x10138a30 open regalloc: forcing the index into bl still saves ebx before the early returns and merges the failed lookup exit
+// @ 0x10138a30 forced 0,1,2,11,12,3,6,4,7,9,10,5,8; reg _i bl
 int WpaWpaParamHasRange(unsigned param, tagSYMBOL *sym, unsigned char *index)
 {
     if (PogoMasterFlag.value == 1 || !WpaEntryIsTrackable(sym))
         return 0;
     tagWPARANGEPARAMINFO *ranges = WpaEntryRangeParamInfo(sym);
-    if (ranges) {
-        unsigned char i = 0;
-        while (ranges[i].param != param && ranges[i].param)
-            ++i;
-        if (ranges[i].param != param)
-            return 0;
+    if (!ranges)
+        return 0;
+    unsigned char i = 0;
+    while (ranges[i].param != param && ranges[i].param)
+        ++i;
+    int hasRange;
+    if (ranges[i].param == param) {
         *index = i;
-        return ranges[i].range != 0;
+        hasRange = ranges[i].range != 0;
+    } else {
+        hasRange = 0;
     }
-    return 0;
+    return hasRange;
 }

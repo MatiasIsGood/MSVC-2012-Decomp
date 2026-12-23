@@ -1,0 +1,3 @@
+# bodies that are not the whole function yet: va  -  note   (tools/manifests.py)
+10068180  -  58% partial: the dispatch and the symbol/size walk are reconstructed, the exact constant-size checks and the YMM copy paths are not
+101a9410  -  44% partial: the entry switch (0x345/0x346/0x69a/0x69e -> 0x6a3/0x6a2/0x61d/0x61c) and the first half of the dependence checks are reconstructed; the CmpLeafs/ItfPartialInterf/ItfKilledInRange chain and the final RemoveSrc/SzoRetypeLeaf/PrependSrc rewrite are approximate. 617 of the original's 712 bytes are cold (profile)

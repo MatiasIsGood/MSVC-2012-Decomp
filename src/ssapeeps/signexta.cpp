@@ -1,6 +1,3 @@
-#include <stddef.h>
-
-extern const unsigned char RegAttrib[];
 extern __declspec(thread) int tls_1073c;
 
 struct RegInfo {
@@ -9,7 +6,7 @@ struct RegInfo {
 };
 struct tagSYM {
     char pad[8];
-    unsigned char opcode;           // +8
+    unsigned char kind;             // +8, 1: a register
     char pad2[3];
     RegInfo *info;                  // +0xc
 };
@@ -18,7 +15,7 @@ public:
     void *vtable;
     Tuple *next;
     unsigned opcode;
-    volatile unsigned char kind;
+    unsigned char kind;
     char pad[3];
     unsigned type;                  // +0x10
     char pad2[0x14];
@@ -28,33 +25,29 @@ public:
     Tuple *dst;                     // +0x34
 };
 
-int __fastcall PpSsaCanRewrite(Tuple *t);
+int PpSsaCanRewrite(Tuple *t, Tuple *src, Tuple *dst);
 
-// @ 0x1019a0e0 open layout: the profiled build moves the rewrite decision into a cold block; our branches fall through differently
-int __fastcall PpSsaTrySignExtendA(Tuple *t, Tuple **out)
+static __forceinline bool IsRegister(Tuple *t)
+{
+    return t->kind == 1 && t->reg && t->reg->kind == 1;
+}
+
+static __forceinline bool HasSize(Tuple *t, unsigned short size)
+{
+    unsigned short own = (unsigned short)t->type & 0xfff;
+    return size == own;
+}
+
+// A move from another register into eax (register 1), which a short sign extension can replace.
+// @ 0x1019a0e0 forced 0,1,3,4,5,6,7,8,9,13,14,10,11,12,2~
+int PpSsaTrySignExtendA(Tuple *t, Tuple **out)
 {
     if (tls_1073c == 1)
         return 0;
-    unsigned short ty = (unsigned short)t->type;
-    if (ty != 8 && ty != 4)
+    if (!HasSize(t, 8) && !HasSize(t, 4))
         return 0;
-    Tuple *dst = t->dst;
-    if (!dst || dst->kind != 1)
-        return 0;
-    tagSYM *dr = dst->reg;
-    if (!dr || dr->opcode != 1)
-        return 0;
-    Tuple *src = t->src;
-    if (!src || src->kind != 1)
-        return 0;
-    tagSYM *sr = src->reg;
-    if (!sr || sr->opcode != 1)
-        return 0;
-    if (dr->info->number == 1) {
-        if (sr->info->number == 1 || (RegAttrib[sr->info->number * 4] & 4))
-            return 0;
-        if (!PpSsaCanRewrite(t))
-            return 0;
+    if (IsRegister(t->dst) && IsRegister(t->src) && t->dst->reg->info->number == 1 && t->src->reg->info->number != 1
+        && PpSsaCanRewrite(t, t->src, t->dst)) {
         *out = t;
         return 1;
     }

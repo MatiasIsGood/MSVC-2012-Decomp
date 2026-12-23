@@ -1,39 +1,66 @@
 // Tracking whether a symbol is referenced by a variable's initializer.
-#include "globopt.h"
+#include "tuple.h"
 #include "accessors.h"
 
-CHECKED_READ(field_20)
+CHECKED_READ(flags)
+
+// The front end's record of a variable.
+#pragma pack(push, 1)
+struct tagSYMBOL {
+    char field_0[0x20];
+    unsigned flags;                 // 0x20
+    char field_24[0x17];
+    unsigned field_3b_0 : 5;        // 0x3b
+    unsigned storage : 4;
+    unsigned : 23;
+    char field_3f[0x1d];
+    unsigned field_5c;
+};
+#pragma pack(pop)
+struct tagSYM {
+    tagSYM *field_0;
+    tagSYMBOL *symbol;
+    unsigned char kind;
+    char field_9[3];
+    tagSYM *base;                   // 0x0c
+    char field_10[0x10];
+    unsigned long number;           // 0x20
+};
+struct tagFUNC { tagSYMBOL *symbol; };
 
 struct tagBV;
-extern unsigned char __fastcall SbvTestBit(tagBV *bv, tagBV *bit);
-extern void __fastcall SbvSetBit(tagBV *bv, tagBV *bit);
-extern unsigned __fastcall MscInterferesWithInitializers(Tuple *t);
+extern unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit);
+extern void __fastcall SbvSetBit(tagBV *bv, unsigned long bit);
+extern int __fastcall MscInterferesWithInitializers(Tuple *t);
 
-extern __declspec(thread) unsigned char tls_0[0xdf00];
+extern __declspec(thread) tagBV *tls_de7c;
 
-// @ 0x1016a340 open 68% layout: the original moves the SbvSetBit call into a cold block; the build keeps it inline
+// Nonzero for an indirect operand. The mask is kept in a local, or the test of it becomes a `test`.
+static __forceinline int IndirectMask(Tuple *t)
+{
+    int mask = (1 << t->kind) & 0x60;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// @ 0x1016a340 forced 0,2,3,4,14,5,6,7,8,10,11,12,1,9/13; frame align pad
 void __fastcall GoptTrackInitializerReferenced(tagFUNC *fn, Tuple *t)
 {
-    if (((1u << t->kind) & 0x60) != 0)
+    tagSYM *sym = IndirectMask(t) ? t->src->sym : t->sym;
+    if (sym->kind != 7 && sym->kind != 8)
         return;
-    tagSYM *sym = t->sym;
-    unsigned char base = sym->field_8;
-    if (base != 7 && base != 8)
+    if (fn->symbol->field_5c & 0x400000)
         return;
-    if (*(unsigned *)fn & 0x400000)
+    tagSYMBOL *symbol = sym->base->symbol;
+    if (!(Read_flags(symbol) & 0x4000) && (Read_flags(symbol) & 0x2000))
         return;
-    tagSYM *sym2 = (tagSYM *)sym->field_4;
-    if ((Read_field_20(sym2) & 0x4000) != 0)
+    if (symbol->storage != 1 && symbol->storage != 4)
         return;
-    if ((Read_field_20(sym2) & 0x2000) != 0)
+    if (Read_flags(symbol) & 0x1000000)
         return;
-    unsigned char cls = ((unsigned char *)sym2)[0x3b] >> 5 & 0xf;
-    if (cls != 1)
-        return;
-    if ((Read_field_20(sym2) & 0x1000000) != 0)
-        return;
-    tagBV *bv = *(tagBV **)&tls_0[0xde7c];
-    tagBV *bit = (tagBV *)Read_field_20(sym);
-    if (!SbvTestBit(bv, bit) && !MscInterferesWithInitializers(t))
-        SbvSetBit(bv, bit);
+    unsigned long number = sym->number;
+    tagBV *referenced = tls_de7c;
+    if (!SbvTestBit(referenced, number) && !MscInterferesWithInitializers(t))
+        SbvSetBit(referenced, number);
 }

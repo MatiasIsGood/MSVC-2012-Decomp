@@ -6,15 +6,6 @@
 // @ 0x101d7f10 open other: critical-section helper sequence not yet reproduced
 void sub_101d7f10() {}
 
-// @ 0x101d8600 open other: master/branch helper sequence not yet reproduced
-void sub_101d8600() {}
-
-// @ 0x101d9720 open other: metadata builder (WvmEncodeOmpArg/IMeta...) not yet reproduced
-void sub_101d9720() {}
-
-// @ 0x101d9920 open other: except/question construction not yet reproduced
-void sub_101d9920() {}
-
 // @ 0x101da850 open other: OmpTransform dispatch loop not yet reproduced
 void sub_101da850() {}
 
@@ -143,14 +134,19 @@ struct ThreadState {
     TupleType addressType;
 };
 extern __declspec(thread) char tls_8[];
-extern int FWvmSafe;
+extern int g_103f99a4; // FWvmSafe
+
+static __forceinline void SetLocals(Tuple *t, tagSYM *locals)
+{
+    t->locals = locals;
+}
 
 static __forceinline tagSYM *scheduleTemp(int size)
 {
     return SymMakeUserVar(newname(1, size, 1, PoolZero, 4, 0));
 }
 
-// @ 0x101d9a50 open 90% frame: aligned frame and temporary homes differ
+// @ 0x101d9a50 forced frame align on; reg s1174 ecx; reg s1175 eax
 void __fastcall OmpStaticSchedule(unsigned char cond, tagBLKNEST *nest, Tuple *start,
                                   Tuple *test, Tuple *step, Tuple *body, tagBLKNEST *inner,
                                   Tuple *end, tagSYM *index, tagSYM *initial, tagSYM *limit,
@@ -166,8 +162,8 @@ void __fastcall OmpStaticSchedule(unsigned char cond, tagBLKNEST *nest, Tuple *s
     tagSYM *bound = scheduleTemp(size);
 
     ((SymList *)temps)->next = nest->first->locals;
-    nest->first->locals = tls_108c0;
-    nest->last->locals = tls_108c0;
+    SetLocals(nest->first, tls_108c0);
+    SetLocals(nest->last, tls_108c0);
     OMPHELPER_ENUM helper = (OMPHELPER_ENUM)(Static32 + (size != 4));
     OmpLibHelper(helper, 0x8000000);
     Tuple *call = OmpMakeHelperCall(helper, Tuple::InsertBefore, start);
@@ -218,14 +214,15 @@ void __fastcall OmpStaticSchedule(unsigned char cond, tagBLKNEST *nest, Tuple *s
         RdrAddCvts(&value, index->type, &where);
     Tuple::MakeUnary(0x510, index->type, Tuple::MakeSymSimple(index), value, Tuple::InsertAfter, where);
     value = Tuple::MakeBranch(0x547, 0, test, 0, 0, Tuple::InsertBefore, step);
-    if (tls_dcf4 && !FWvmSafe && !convert)
+    if (tls_dcf4 && !g_103f99a4 && !convert)
         Tuple::InsertBefore(value, OmpMakeInnerLoopAssume(cond, index, upper));
 
     where = step;
     value = Tuple::MakeSymSimple(increment);
     if (convert)
         RdrAddCvts(&value, index->type, &where);
-    value = Tuple::MakeTmpBinary(cond == 4 ? 0x52c : 0x52d, index->type, Tuple::MakeSymSimple(index),
+    unsigned long opcode = cond == 4 ? 0x52c : 0x52d;
+    value = Tuple::MakeTmpBinary(opcode, index->type, Tuple::MakeSymSimple(index),
                                 value, Tuple::InsertAfter, where);
     Tuple::MakeUnary(0x510, index->type, Tuple::MakeSymSimple(index), value->dst, Tuple::InsertAfter, value);
     where = test;
@@ -293,7 +290,7 @@ static __forceinline int Log2(unsigned size)
     return log2;
 }
 
-// @ 0x101d7c20 open 93% frame: the original pads each nested call (push ecx, OmpLibHelper, MakeUserAddr, pop ecx) to keep the stack 8-aligned, which only the whole-program link decides; and it leaves out the unread second argument of Remove
+// @ 0x101d7c20 open 93% frame: with Remove's dead argument 1 only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 Tuple *OmpDoAtomic(Tuple *t)
 {
     Tuple *next = t->next;
@@ -316,7 +313,7 @@ Tuple *OmpDoAtomic(Tuple *t)
     return next;
 }
 
-// @ 0x101d8b30 open 96% frame: the original pads each nested call (push ecx, OmpLibHelper, MakeUserAddr, pop ecx) to keep the stack 8-aligned, which only the whole-program link decides
+// @ 0x101d8b30 open 96% frame: only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 Tuple *OmpDoReduction(Tuple *t)
 {
     OMPHELPER_ENUM helper;
@@ -350,7 +347,7 @@ tagSYMBOL *OmpGetCallSymbolInfo(OMPHELPER_ENUM helper)
     return sym;
 }
 
-// @ 0x101d9890 open 86% frame: the original pads each nested call (push ecx, OmpLibHelper, MakeUserAddr, pop ecx) to keep the stack 8-aligned, which only the whole-program link decides; and it leaves out the unread first argument of MakeIntrinsic
+// @ 0x101d9890 open 86% frame: with MakeIntrinsic's dead argument 0 only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
 Tuple *OmpMakeHelperCall(OMPHELPER_ENUM helper, void (__fastcall *insert)(Tuple *, Tuple *), Tuple *where)
 {
     Tuple *call = Tuple::MakeCall(0x545, g_103e81e0, 0, Tuple::MakeUserAddr(OmpLibHelper(helper, 0)), 0, insert, where);

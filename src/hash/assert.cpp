@@ -12,9 +12,6 @@ struct tagHASHENTRY {
 
 extern __declspec(thread) unsigned char tls_0[0x129c0];
 
-Tuple *__fastcall FindUseSym(Tuple *t, tagSYM *sym, Tuple **out);
-unsigned __fastcall HshGetAssertionOpcode(unsigned char cond);
-tagSYM *__fastcall HshEnterAssertion(unsigned op, const TupleType type, Tuple *a, Tuple *b);
 void __cdecl HshMakeSrcList(unsigned n, ...);
 tagSYM *__fastcall sub_100a4ae0(unsigned op, const TupleType type);
 #define HshEnterLocal sub_100a4ae0
@@ -24,24 +21,6 @@ Tuple *__fastcall UseLeaf(Tuple *t);
 Tuple *__fastcall MakeIntConst(TupleType type, __int64 value);
 extern void *g_103e79d0;
 extern char g_100168a0[];
-
-// @ 0x10164f30 open other: register allocation differs for the address of the FindUseSym out-parameter and for the source list; the rare HshMakeSrcList arm also needs its block proving
-void __fastcall HshCompareAssertion(Tuple *t)
-{
-    Tuple *out;
-    Tuple *use = FindUseSym(t, t->dst->sym, &out);
-    if (!use || (unsigned char)use->kind != 0x11)
-        return;
-    TupleType type = t->type;
-    Tuple *src = t->src;
-    unsigned op = HshGetAssertionOpcode(use->condition & 0x1f);
-    if (op - 0x53f <= 5)
-        t->field_2c = (int)HshEnterAssertion(op, type, src, src->next);
-    else {
-        HshMakeSrcList(2, src);
-        t->field_2c = (int)HshEnterLocal(op, type);
-    }
-}
 
 // @ 0x1019e8e0 open other: the branches around the argument kinds and the assert block do not match; the large number of spilled temporaries prevents a byte-exact frame
 tagSYM * __fastcall HshEnterArgList(Tuple *call)

@@ -50,39 +50,6 @@ struct LabelExtra {
     Tuple *prev_18;
 };
 
-// @ 0x10108be0 open layout: the original puts the symbol-reference test and both pogo checks in cold blocks; the build keeps them inline and uses one stack word fewer
-void __fastcall FgDeleteUnusedLabels(tagFUNC *func)
-{
-    tagFLOWGRAPH *g = func->graph;
-    Tuple *end = g->last->last;
-    Tuple *t = g->first->marker->next;
-    while (t != end) {
-        Tuple *next = t->next;
-        if (t->kind == KIND_LABEL) {
-            Tuple *sym = (Tuple *)t->field_2c;
-            if (!sym->field_3c || !sym->field_40) {
-                if (sym->field_24 == 0 && ((LabelExtra *)sym)->field_10 == (int)t->prev) {
-                    if (tls_1073c == 2 && tls_10748) {
-                        Tuple *prev = Tuple::FindPrevInstr(t);
-                        if (prev && prev->kind == 0x14 && prev->opcode == 0x58f) {
-                            Tuple *d = (Tuple *)prev->dst;
-                            if (d->opcode == 0xf) continue;
-                        }
-                        Tuple *nxt = Tuple::FindNextInstr(t);
-                        if (nxt && nxt->kind == 0x14 && nxt->opcode == 0x58f) {
-                            Tuple *d = (Tuple *)nxt->dst;
-                            if (d->opcode == 0x10) continue;
-                        }
-                    }
-                    Tuple::Unlink(t);
-                    Tuple::Free(t);
-                }
-            }
-        }
-        t = next;
-    }
-}
-
 // @ 0x100470c0 open layout: the original moves the transfer-target, new-label and jump blocks into the cold area; the build keeps them inline
 void __fastcall FgRedirectTransfer(tagFUNC *func, tagARC *arc, tagBLOCK *block)
 {
@@ -197,42 +164,4 @@ void __fastcall FgRelocateLabelsForMerge(Tuple *a, Tuple *b, Tuple *end, Tuple *
     }
     if (flag)
         p = p->next;
-}
-
-// @ 0x101ab930 open layout: the original's arc-rewiring cases live in cold blocks; the build keeps them in the main line
-int __fastcall FgFixScopeGotoFlow(tagFUNC *func)
-{
-    int result = 0;
-    Tuple *t = func->graph->first->marker;
-    Tuple *last = nullptr;
-    while (t) {
-        Tuple *u = (Tuple *)t->block->loop;
-        if (u && (u->opcode == 0x54b || u->opcode == 0x54c)) {
-            last = u;
-            break;
-        }
-        t = t->next;
-    }
-    Tuple *s = func->graph->first->marker;
-    while (s) {
-        Tuple *u = (Tuple *)s->block->loop;
-        if (u && u->opcode == 0x551) {
-            tagARC *edge = (tagARC *)FgGetScopeGotoArc(u);
-            ArcExtra *rec = (ArcExtra *)u;
-            FgAddArc(func, (tagBLOCK *)rec->field_18, (tagBLOCK *)rec->field_10);
-            GrDeleteEdge((tagGRAPH *)func->graph, (tagGRAPHEDGE *)edge);
-            result = 1;
-            break;
-        }
-        s = s->next;
-    }
-    if (last) {
-        ArcExtra *rec = (ArcExtra *)last;
-        tagARC *edge = (tagARC *)rec->field_14;
-        if (edge) {
-            GrDeleteEdge((tagGRAPH *)func->graph, (tagGRAPHEDGE *)edge);
-            FgAddArc(func, (tagBLOCK *)last, (tagBLOCK *)rec->field_18);
-        }
-    }
-    return result;
 }

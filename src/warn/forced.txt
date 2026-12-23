@@ -5,6 +5,7 @@ warn/pragmas.cpp  ?WrnCanonicalizeWarnPragmas@@YIXPAUtagFUNC@@@Z  10097bc0  0,1,
 warn/wvm_flow.cpp  ?WrnRemoveWarnPragmas@@YIXPAUtagFUNC@@@Z  100a8b70  0,1,2,6,7,3,5,4~; shrinkwrap off
 warn/marklist.cpp  ?WrnUpdateMarklist@@YIHPAPAUtagTUPLELIST@@PAVTuple@@1@Z  100bb820  0,17,1/2,3,4,5,6,7,8,9,10,11,12,14,13,15,16; speed off
 warn/automatic_symbols.cpp  ?WrnQuestionIsC4701@@YIHPAUtagBLOCK@@PAUtagSYM@@@Z  100f83a0  0,13,14,15,16,17,1,2,12,3,11,4,5,6,9,19,20,10,18/7,8
+warn/savant_b86.cpp  ?False4700@@YIHPAUtagFUNC@@PAUtagBLOCK@@K@Z  100f9ed0  0,12,14,15,16,1,2,3,4,5,10,11,6,9,7,8,17,18,19,13~
 warn/visited.cpp  ?WrnVirtualConstantFoldComparePropagateVisited@@YIXPAUtagFUNC@@@Z  10101250  0,1,2,3,4,5,6,10,11,12,7,8,9
 warn/wrnuninitsyms.cpp  ?WrnUninitSyms@@YIXPAUtagFUNC@@@Z  10103f90  0,2,5,8,9,6,7,3,4/1; conv ?PropagateSetsForwards@@YIXPAUtagBLOCK@@H@Z dead=1; conv ?EmitUninitWarnings@@YIXPAUtagFUNC@@PAUtagBV@@KH@Z dead=3
 warn/automatic_symbols.cpp  ?EnumerateAutomatics@@YIKXZ  10104070  0,1,2,14,3,4,5,11,12,10,13,6,7,8,9~,15,16,17; speed off

@@ -52,5 +52,6 @@ coffemit/symbol_names.cpp  ?CoffGetAuxSymCount@@YIHPAX@Z  1018a4f0  0,1,3,2,4/5,
 coffemit/coffemit.cpp  ??MDATABUF@@QBE_NABU0@@Z  101a7120  reg t129 eax
 coffemit/token_symbols.cpp  ?CoffEmitTokenDef@@YIKPAUtagSYMBOL@@JKKGK@Z  101ae4f0  0,1,3,4,5/2
 coffemit/symtab.cpp  ?CoffGetSym@@YIPAXPAI0@Z  101b6600  frame align on
+coffemit/patchfile.cpp  ?FindByOffset@DATABUF@@SIPAU1@PAUtagSYMBOL@@IPAI1@Z  101b68a0  reg t224 eax; reg t225 eax; reg t231 eax; reg last ecx
 coffemit/ifile.cpp  ?IfileWrite@@YIXPAUtagIFILE@@@Z  101b69e0  frame align pad
 coffemit/section.cpp  ?SectionPatchNbytes@@YIXPADII@Z  101b6a10  conv ?IfilePatchNbytes@@YIXPADII@Z dead=1,2

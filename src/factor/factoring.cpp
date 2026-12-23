@@ -126,41 +126,6 @@ __declspec(noinline) int FactXor(Tuple *expr, Tuple *parent)
     return FactPullMaskUp(expr->src, &left) + FactPullMaskUp(expr->src->next, &right);
 }
 
-// Merges two operands a and b of expr that share a factor (a * x and a * y in a sum, x >> k and y >> k in a compare)
-// into one: the remainders are combined with expr's own operator and folded, multiplied by the factor (the factor
-// second for a shift, whose count it is, else first) and put at the head of expr's operands.
-// @ 0x1004d1a0 open 91% regalloc: the original keeps the constant 1 of both kind tests in ebx and the combined remainder in b's stack slot; frame: padding (frame align pad); other: and where ours has test; layout: the compare and shift arms placed after the return
-void FactMergeFact(Tuple *expr, Tuple *a, Tuple *b, unsigned long opcode, unsigned long wrapper)
-{
-    Tuple *factor = FactGetCommonFactor(a, b, opcode);
-    Tuple::UnlinkSrc(expr, a);
-    Tuple::UnlinkSrc(expr, b);
-    Tuple *remA = FactGetRem(a, factor, opcode, wrapper);
-    Tuple *remB = FactGetRem(b, factor, opcode, wrapper);
-    Tuple *rest;
-    if (expr->opcode == OPCMP)
-        rest = Tuple::MakeTmpCompare(OPCMP, expr->type, remA, remB, 0, 0);
-    else
-        rest = Tuple::MakeTmpBinary(expr->opcode, expr->type, remA, remB, 0, 0);
-    if (!IS_LEAF(rest)) {
-        Tuple::DetachInstrMemRefRegs(rest);
-        rest->mode = 2;
-    }
-    rest = OptConstFold(rest, 0);
-    Tuple *product;
-    if (opcode == OPSHR || opcode == OPSHL)
-        product = Tuple::MakeTmpBinary(opcode, expr->type, rest, factor, 0, 0);
-    else
-        product = Tuple::MakeTmpBinary(opcode, expr->type, factor, rest, 0, 0);
-    if (!IS_LEAF(product)) {
-        Tuple::DetachInstrMemRefRegs(product);
-        product->mode = 2;
-    }
-    Tuple::CopyDebugTags(product, expr);
-    product->next = expr->src;
-    expr->src = product;
-}
-
 // Factors expr, a node of the tree OptPeeps works on (parent is the node above it, or 0), and returns the new node.
 // A sum factors over products (shifts by a constant become products first), an and over ors, an or or a xor over
 // ands, and the three of them over shifts by the same amount. In the second pass a compare whose condition is taken

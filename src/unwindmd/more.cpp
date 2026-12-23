@@ -30,25 +30,6 @@ void __fastcall UWEmitEarlyUnwind(tagFUNC *func, tagWRAPRGN *wrap, int arg)
     wrap->count = 0;
 }
 
-// @ 0x10254430 open
-// regalloc: the original uses push ecx/pop ecx for out and keeps seg in ecx;
-// ours uses ebx/edi and tail-calls UWEmitLocBeforeFL.
-initil **__fastcall UWEmitLocBeforeTuple(initil **out, Tuple *t)
-{
-    initil **result;
-    if (t->flags & 1) {
-        result = UWEmitLocBeforeFL(out, UWGetFuncLoc(t));
-    } else {
-        tagSEGDSCR *seg = UWGetSegDesc(((Block2 *)t->block)->field_18);
-        if (UWIsSepSeg(seg))
-            result = InitCreateSymbolicSubrec(out, seg->field_4, 0, 4, IT_12);
-        else
-            result = InitCreateSymbolicSubrec(out, seg->field_4,
-                ((Src2 *)t->src)->field_18 - ((Src2 *)seg->field_0)->field_18, 4, IT_12);
-    }
-    return result;
-}
-
 // @ 0x10254520 forced 0,1,2,3,4,5,6,8,7,9,10,11,12; spill k1
 int __fastcall UWIsInitialPopRCXTuple(Tuple *a, Tuple *b)
 {
@@ -67,20 +48,6 @@ int __fastcall UWIsInitialPopRCXTuple(Tuple *a, Tuple *b)
 }
 
 struct tagUWLIST { int field_0; unsigned char field_4; unsigned char field_5; char pad[6]; tagUWLIST *field_c; };
-
-// @ 0x10254240 open
-// other: 413 bytes; builds the epilogue unwind-op list by walking tuples and
-// calling UWGetNextEpilogStart, UWIsInitialPopRCXTuple and UWMakeEpilogUnwindOp.
-// Matching the full control flow needs the tuple/segment layouts and is beyond
-// the tries budget; this stub only sets the three output parameters.
-tagUWLIST *__fastcall UWBuildEpilogUnwindOpList(tagFUNC *f, tagWRAPRGN *w,
-                                                unsigned int &a, int &b, int &c)
-{
-    a = 0x7fffffff;
-    b = 0;
-    c = 1;
-    return 0;
-}
 
 // @ 0x10254570 forced frame align pad; order 0 9 < 13 < 10 < 14 < 15
 // frame: the original has an empty push ecx/pop ecx frame (no [ebp-4] access).
