@@ -5,6 +5,7 @@ typeSysInterface/types.cpp  ?GetTypeName@TypeSystem@@YIPADPAUtagRICHTYPE@@@Z  10
 typeSysInterface/types.cpp  ?DoTypeOptimizations@TypeSystem@@YIHXZ  101354c0
 typeSysInterface/types.cpp  ?IsAggregateType@TypeSystem@@YIHPAUtagRICHTYPE@@@Z  1018e510
 typeSysInterface/library_vector_members.cpp  ??0?$vector@IV?$UTCPoolAllocator@$07I@@@std@@QAE@I@Z  1018e660
+typeSysInterface/subq_1018e6e0.cpp  ?_Reserve@?$vector@IV?$UTCPoolAllocator@$07I@@@std@@IAEXI@Z  1018e6e0
 typeSysInterface/subq_101e7210.cpp  ?erase@?$vector@IV?$UTCPoolAllocator@$07I@@@std@@QAE?AV?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@I@std@@@std@@@2@V?$_Vector_const_iterator@V?$_Vector_val@U?$_Simple_types@I@std@@@std@@@2@0@Z  101e7210
 typeSysInterface/initializers.cpp  sub_10294ec0  10294ec0
 typeSysInterface/initializers.cpp  sub_10294ed0  10294ed0

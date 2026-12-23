@@ -1,8 +1,12 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10053680  open  81% regalloc: type and bits occupy edi and ebx instead of esi and edi; the modifier and pointer tests share a byte load.
 100fc8a0  open  86%
+100fc8d0  open  83% regalloc: block order and 4-byte frame pad follow the profile; original keeps isCtor in edi and sym in edx across the IsConstructor call
+100fcff0  open  76% inline: the original _Insert_nohint is the _Leftish-folded clone and calls the iterator compare; ours saves this in ebx and inlines it
+100fd0b0  open  70%
 100fd210  layout  -
 1018aa80  open  90% inline: c2force keeps the _List_alloc constructor out of line, but the allocator temporary then sits in the frame where the original has it in the argument slot
+1018ab10  open  97%
 101c0e60  open  -
 101c1160  open  88% regalloc: argument and definition lifetimes differ
 101c1840  open  72% regalloc: the original keeps the symbol in esi and counts its result up in eax (inc eax; cmp edx, eax)

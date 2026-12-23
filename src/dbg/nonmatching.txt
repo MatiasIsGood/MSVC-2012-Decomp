@@ -4,8 +4,13 @@
 100fe6c0  open  93% inline: _List_alloc's constructor is inlined here, the original calls it
 1010ae90  open  74% regalloc: spill k0 frees edx for the TLS base, but the safe bit is tested directly instead of shifted into eax
 1018bd50  open  58% other: the original does not inline the std::less call in _Lbound, this STL does
+1018bdd0  open  89% layout: profile moved the inside branch to the cold area; our cold piece is 29 bytes, the original's 37
+1018be70  open  64% regalloc: loop rotated (test copied to the bottom) and _Dest in esi with _First kept in memory; the original keeps the test at the top, _Dest in edi and *_First in esi
 1018bf10  open  89%
+1018c7c0  open  81% other: the original's cold _Destroy_range call materializes dead arguments (push [ebp+8], edx=_Mylast, push ecx) and sits in a moved-away cold piece; ours pushes one dead arg only and stays inline
 1018caf0  open  88% regalloc: frame align pad and layout 0,1,5,6,2,3,4 leave one byte at +38: the file bucket load uses ebx as base and eax as index instead of the reverse.
+1018cbe0  open  92% regalloc: the original keeps &_Vec[2*_Bucket] in edi and _Myhead in esi across the == call; ours uses esi for the address and edx for _Myhead (one push less)
+1018d110  open  100% layout: the build rotates the loop; the original's profile kept the test at the top (counts forcing)
 1018d4a0  open  84% frame: 4 bytes of stack padding; the original keeps the stack 8-aligned before its calls
 101b3070  open  95% other: the comparator temporary is a stack slot here, the original passes `this`
 101bdfb0  open  98% regalloc: _Mylast/_Mysize kept in esi instead of ecx, so the esi save is shrink-wrapped and the in-place _Uninit_copy call needs an extra mov ecx,esi
