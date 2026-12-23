@@ -54,10 +54,6 @@ void CDbgInfoGenerator::ExposeImplicitDefinition(Tuple *t) { (void)t; }
 // other: stub; not reconstructed
 void CDbgInfoGenerator::ExposeImplicitDefinition() {}
 
-// @ 0x101dbf10 open
-// other: stub; the 130-byte GenDbgInfoForLocBlk is not reconstructed
-void CDbgInfoGenerator::GenDbgInfoForLocBlk(LocBlkList *l) { (void)l; }
-
 // @ 0x101dbfa0 open
 // other: stub; the 467-byte GenLocBlkWorkList is not reconstructed
 CDbgInfoGenerator::LocBlkList *CDbgInfoGenerator::GenLocBlkWorkList() { return 0; }
@@ -81,10 +77,6 @@ void CDbgInfoGenerator::GenerateProcSym() {}
 // @ 0x101dc8b0 open
 // other: stub; not reconstructed
 void CDbgInfoGenerator::GenerateSDefRangeSym(SymDefRangeInfo *s) { (void)s; }
-
-// @ 0x101dcab0 open
-// other: stub; not reconstructed
-void CDbgInfoGenerator::GenerateSLocalSyms() {}
 
 // @ 0x101dcb40 open
 // other: stub; the 173-byte GetBaseRegisterOptimized is not reconstructed

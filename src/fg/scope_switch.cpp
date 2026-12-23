@@ -62,23 +62,6 @@ Tuple *FgNextScopeExitCaller(Tuple **plabel, long *pscope, tagARC **parc, Tuple 
     return FgGetNextScopeExit(plabel, pscope, parc, pout);
 }
 
-// @ 0x1011b380 open 91% regalloc: esi saved after empty graph check and reused as TLS base instead of edx
-void FgLowerSwitches(tagFUNC *function)
-{
-    Tuple *end = function->graph->exit->last;
-    Tuple *next;
-    for (Tuple *t = function->graph->entry->first->next; t != end; t = next) {
-        next = t->next;
-        if (t->opcode == 0x550) {
-            tls_0.dcbc = Read_line(t);
-            if (Read_line(t))
-                tls_0.dcb0 = function->firstLine + Read_line(t);
-            next = t->prev;
-            SwMdLowerJumpTable(t, function);
-        }
-    }
-}
-
 // Keep the search visible to LTCG: the caller reuses ecx after the call.
 Tuple *Tuple::FindPrevOpcode(Tuple *t, unsigned long opcode)
 {

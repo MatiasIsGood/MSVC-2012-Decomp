@@ -1,5 +1,8 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 bgi/analyzeemittedsymbol.cpp  ?AnalyzeEmittedSymbol@@YIXPAUtagSYMBOL@@PAU_tag_NSYMLIST@@@Z  101c3b90  frame align pad
+bgi/analyzemoduleemitlists.cpp  ?AnalyzeModuleEmitLists@@YIXPAU_tag_NSYMLIST@@@Z  101c3e70  frame align pad
+bgi/bgicreateinitsections.cpp  ?BGICreateInitSections@@YIXXZ  101c4050  frame align on
+bgi/bgiglobalanalysis.cpp  ?BGIGlobalAnalysis@@YIXXZ  101c40e0  frame align pad
 bgi/bitpattern.cpp  ?BitPattern@@YI_K_JW4MemoryType@@H@Z  101c4fb0  0,1,2,3,4,6,5,7,8
 bgi/break_sdsu.cpp  ?BreakSDSU@@YIPAVTuple@@PAV1@@Z  101c5670  frame align pad
 bgi/sdsu_break.cpp  ?BreakSDSUList@@YIXPAVTuple@@@Z  101c56b0  frame align pad
@@ -8,6 +11,7 @@ bgi/color_s028.cpp  ?ColorLocal@@YIXPAUtagFUNC@@PAUtagSYMBOL@@H_KPAVTuple@@@Z  1
 bgi/color_s028.cpp  ?ColorLocals@@YIXPAUtagFUNC@@PAU_tag_NSYMLIST@@PAVTuple@@@Z  101c5fe0  conv ?ColorLocal@@YIXPAUtagFUNC@@PAUtagSYMBOL@@H_KPAVTuple@@@Z dead=0,2
 bgi/colormemorylib.cpp  ?ColorMemoryLib@@YIXPAUtagFUNC@@PAVTuple@@1H1W4PadType@@@Z  101c6420  frame align pad
 bgi/bitmap.cpp  ?CreateBitmapReferences@@YIXXZ  101c6830  frame align on
+bgi/createfunctioninitializers.cpp  ?CreateFunctionInitializers@@YIXPAU_tag_NSYMLIST@@@Z  101c6890  frame align pad; reg t182 edx
 bgi/guard.cpp  ?CreateGuardSymbol@@YIPAUtagSYMBOL@@PAUtagFUNC@@PADIH@Z  101c6ae0  frame align on
 bgi/guard.cpp  ?CreateGuardSymbols@@YIXPAUtagFUNC@@PAU_tag_NSYMLIST@@@Z  101c6b60  frame align pad
 bgi/functions.cpp  ?FirstInstruction@@YIPAVTuple@@PAUtagFUNC@@@Z  101c6c30  0,2,1,3

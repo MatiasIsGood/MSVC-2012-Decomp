@@ -37,6 +37,7 @@ misc/leaf_checks.cpp  ?MscCheckSymSizeConstraint@@YIHPAVTuple@@0PAH@Z  100ccf40 
 misc/queries.cpp  ?MscCanReorderParams@@YIHPAUtagSYMBOL@@@Z  100ceab0  0,3/1,2
 misc/mscremovedeadarguments.cpp  ?MscRemoveDeadArguments@@YIXPAUtagFUNC@@@Z  100e15b0  0,23,1,22,2,3,4,5,9,10,11,12,13,14,15,17,19,20,21,24,6,7,8,18,16~; conv ?MscRemoveDeadArgument@@YIXPAUtagFUNC@@PAVTuple@@1@Z dead=1; frame align pad
 misc/mscmakedummyfuncsymbol.cpp  ?MscMakeDummyFuncSymbol@@YIXXZ  100f1ae0  conv ?CanWriteRealValue@BottomUpInformation@@AAE_NXZ dead=0
+misc/mscfltinit.cpp  ?MscFltInit@@YIXXZ  100f36e0  frame align pad
 misc/constant_lists.cpp  ?MscAddFloatConstSsr@@YIXPAUs_realt@@PAUtagSYMBOL@@HJ@Z  100f40b0  frame align pad; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 misc/guarded_constants.cpp  ?MscIsXmmConst@@YIPAUtagSYMBOL@@PAU1@PATtagXMMVALTYPE@@@Z  100f4f00  0,3,1,2,5,6,7,8,9,13,4,10,11,12; frame align pad; conv ??0AutoReadLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
 misc/round_real.cpp  ?MscRoundFloatToSize@@YIXPAVTuple@@@Z  100f5150  0,2,3,4,1; frame align pad

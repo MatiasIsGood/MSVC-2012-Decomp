@@ -50,39 +50,6 @@ struct LabelExtra {
     Tuple *prev_18;
 };
 
-// @ 0x10108be0 open layout: the original puts the symbol-reference test and both pogo checks in cold blocks; the build keeps them inline and uses one stack word fewer
-void __fastcall FgDeleteUnusedLabels(tagFUNC *func)
-{
-    tagFLOWGRAPH *g = func->graph;
-    Tuple *end = g->last->last;
-    Tuple *t = g->first->marker->next;
-    while (t != end) {
-        Tuple *next = t->next;
-        if (t->kind == KIND_LABEL) {
-            Tuple *sym = (Tuple *)t->field_2c;
-            if (!sym->field_3c || !sym->field_40) {
-                if (sym->field_24 == 0 && ((LabelExtra *)sym)->field_10 == (int)t->prev) {
-                    if (tls_1073c == 2 && tls_10748) {
-                        Tuple *prev = Tuple::FindPrevInstr(t);
-                        if (prev && prev->kind == 0x14 && prev->opcode == 0x58f) {
-                            Tuple *d = (Tuple *)prev->dst;
-                            if (d->opcode == 0xf) continue;
-                        }
-                        Tuple *nxt = Tuple::FindNextInstr(t);
-                        if (nxt && nxt->kind == 0x14 && nxt->opcode == 0x58f) {
-                            Tuple *d = (Tuple *)nxt->dst;
-                            if (d->opcode == 0x10) continue;
-                        }
-                    }
-                    Tuple::Unlink(t);
-                    Tuple::Free(t);
-                }
-            }
-        }
-        t = next;
-    }
-}
-
 // @ 0x100470c0 open layout: the original moves the transfer-target, new-label and jump blocks into the cold area; the build keeps them inline
 void __fastcall FgRedirectTransfer(tagFUNC *func, tagARC *arc, tagBLOCK *block)
 {

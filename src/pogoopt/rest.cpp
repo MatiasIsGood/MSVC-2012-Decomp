@@ -202,85 +202,8 @@ void __fastcall PogoOptEndSEHRegion(Tuple *t, tagREGION *region)
     }
 }
 
-// @ 0x10214e00 open other: the original deletes arcs in two loops and uses [ebp+8] as the arc cursor; register allocation differs
-tagBLOCK *__fastcall PogoOptMergeForMetaBlock(tagFUNC *func, tagBLOCK *a, tagBLOCK *b)
-{
-    tagARC *arc = (tagARC *)a->outArcs;
-    while (arc) {
-        tagARC *next = arc->next;
-        if (arc->target == b)
-            GrDeleteEdge(func->graph, arc);
-        else
-            FgChangeSink(arc, b, func);
-        arc = next;
-    }
-    arc = (tagARC *)a->inArcs;
-    while (arc) {
-        tagARC *next = arc->next;
-        if (arc->target == b)
-            GrDeleteEdge(func->graph, arc);
-        else
-            FgChangeSource(arc, b, func);
-        arc = next;
-    }
-    b->last = a->last;
-    Unlink(a->first);
-    Free(a->first);
-    if (a->prev) a->prev->next = a->next;
-    if (a->next) a->next->prev = a->prev;
-    return b;
-}
-
-// @ 0x102148a0 open other: the original calls the trace formation routine through g_1001d510/g_1001d518; control flow differs
-tagBLOCK *__fastcall PogoOptFormTracesAndMetaBlock(tagFUNC *func, tagBLOCK *b1, tagBLOCK *b2, tagBLOCK **out)
-{
-    if (b1 == b2)
-        return b1;
-    if (b1->prev == b2)
-        return b1;
-    tagTRACE *tr = ((tagTRACE *(__fastcall *)(tagTRACE *, tagBLOCK *, tagBLOCK *, tagBLOCK **, int))g_1001d510)(
-        0, b2->prev, b1->prev, out, 1);
-    if (!tr)
-        return b1;
-    tagTRACE *live = 0, *dead = 0;
-    PogoOptSplitTraces(tr, &live, &dead);
-    tagTRACE *other = ((TRACECALL4)g_1001d518)(0, b1->prev, 0, out);
-    tagTRACE *t = other ? other : live;
-    if (t) {
-        PogoOptCombineTraces(t, t->next);
-        t->next = 0;
-    }
-    PogoOptReorderTrace(b1, t, func, 0);
-    tagBLOCK *m = PogoOptFormMetaBlock(func, t);
-    PogoOptMergeForMetaBlock(func, b1, m);
-    PogoOptMergeForMetaBlock(func, b2, m);
-    return b1;
-}
-
-// @ 0x10216390 open 75% other: the original sorts on liveOut then liveIn then weight; the build's comparison tree differs
-void __fastcall PogoQuickSortBlocks(tagBLOCK **blocks, long lo, long hi)
-{
-    tagBLOCK **save = blocks;
-    if (lo < 0 || lo >= hi)
-        return;
-    long mid = (lo + hi) / 2;
-    tagBLOCK *t = blocks[lo]; blocks[lo] = blocks[mid]; blocks[mid] = t;
-    long i = lo, j = lo + 1;
-    while (j <= hi) {
-        tagBLOCK *a = blocks[j], *b = blocks[lo];
-        int cmp = 0;
-        if (Read_liveOut(a) != Read_liveOut(b)) cmp = Read_liveOut(a) > Read_liveOut(b) ? 1 : -1;
-        else if (a->liveIn != b->liveIn) cmp = a->liveIn > b->liveIn ? 1 : -1;
-        else if (a->weight < b->weight) cmp = 1;
-        if (cmp > 0) {
-            blocks[i++] = a;
-        }
-        ++j;
-    }
-    t = blocks[lo]; blocks[lo] = blocks[i - 1]; blocks[i - 1] = t;
-    PogoQuickSortBlocks(save, lo, i - 2);
-    PogoQuickSortBlocks(save, i, hi);
-}
+tagBLOCK *__fastcall PogoOptMergeForMetaBlock(tagFUNC *func, tagBLOCK *a, tagBLOCK *b);
+tagBLOCK *__fastcall PogoOptFormTracesAndMetaBlock(tagFUNC *func, tagBLOCK *b1, tagBLOCK *b2, tagBLOCK **out);
 
 // @ 0x10215c00 open other: the original makes a separate code segment with a pragma 0x59f; register allocation differs
 void __fastcall PogoOptSeparateDeadCode(tagFUNC *func, tagBLOCK *b)

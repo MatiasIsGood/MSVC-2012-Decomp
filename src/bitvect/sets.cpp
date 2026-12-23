@@ -87,17 +87,6 @@ unsigned char FbvCmp(tagBV *a, tagBV *b)
     return 1;
 }
 
-// @ 0x1018ac40 open regalloc: the build spills the mask and keeps the old word live, while the original reloads the word
-unsigned char FbvTestAndSetBit(tagBV *bv, unsigned long bit)
-{
-    BitWord *words = bv->words;
-    unsigned index = bit >> 6;
-    BitWord mask = BIT_masks[bit & 63];
-    int wasSet = (mask & words[index]) != 0;
-    words[index] |= mask;
-    return (unsigned char)wasSet;
-}
-
 // @ 0x100d6b00 forced 0,6,7,1,2,3,4,5,9,10,8
 unsigned char SbvCmp(tagBV *a, tagBV *b)
 {

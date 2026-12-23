@@ -3,6 +3,7 @@ pogolayout/arcs.cpp  ?PogoLayoutAllocArc@@YIPAUtagCOMPARC@@PAUtagPOGOCOMP@@0_J@Z
 pogolayout/freelist.cpp  ?PogoLayoutFreeArc@@YIXPAUtagCOMPARC@@@Z  10212620
 pogolayout/arcs.cpp  ?PogoLayoutGetComponent@@YIPAUtagPOGOCOMP@@PAUtagCALLGRAPHNODE@@@Z  10212630
 pogolayout/graph.cpp  ?PogoLayoutInsertArc@@YIXPAUtagCOMPARC@@@Z  102127b0  ltcg
+pogolayout/pogolayoutinsertcomponent.cpp  ?PogoLayoutInsertComponent@@YIPAUtagPOGOCOMP@@PAU1@00H@Z  10212840
 pogolayout/graph.cpp  ?PogoLayoutSubComponentArc@@YIXPAUtagPOGOCOMP@@0_J@Z  10212c10  ltcg
 pogolayout/graph.cpp  ?PogoLayoutUnlinkArc@@YIXPAUtagCOMPARC@@@Z  10212c80  ltcg
 pogolayout/graph.cpp  ?PogoLayoutUnlinkArcFromComp@@YIXPAUtagCOMPARC@@W4CARC_ENUM@@@Z  10212c90  ltcg

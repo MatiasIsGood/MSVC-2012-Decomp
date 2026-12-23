@@ -11,7 +11,7 @@ char *__fastcall getmem(unsigned pool, unsigned size);
 extern __declspec(thread) LurInstrNode *tls_efcc;
 extern __declspec(thread) LurInstrNode *tls_efd0;
 
-// @ 0x10089b90 open 60% schedule: whole body; with layout:0,3,4,1,2 and ftail:L10#1=off every instruction matches except pop esi hoisted before loading tls_efcc instead of repeated before each ret
+// @ 0x10089b90 forced 0,3,1,4,2; frame align pad; ftail L10#1 off
 void __fastcall LurPushInstr(Tuple *instr)
 {
     LurInstrNode *node = (LurInstrNode *)getmem(0x16, sizeof(LurInstrNode));

@@ -27,7 +27,6 @@
 100896a0  open  other: the dispatch and the two helper calls are reproduced; the cold block is inline here
 10089730  open  regalloc: the build swaps the 0xfff mask and the constant 8 between esi and edx, emits a branchless sbb/neg for the final comparison, and returns the first three opcodes through a rotated test
 10089ad0  open  layout: the profiled compiler moved the NoCodeGenPass and byte_8 blocks to a cold area
-10089b90  open  60% schedule: whole body; with layout:0,3,4,1,2 and ftail:L10#1=off every instruction matches except pop esi hoisted before loading tls_efcc instead of repeated before each ret
 10089d70  open  92% regalloc: with a, b, both kinds and noCodeGen forced into esi, edi, bl, dl and eax, what is left is the constant 2 kept in edx (noCodeGen is spilled for it), the last test of each kind, which the original makes on the register, and the block order
 1008a0f0  open  layout: the profiled build moves all but the TLS guard into a cold piece, keeps the worklist in a fixed 16-entry frame array and rotates several loops; this compiler lays the body out inline, so the block placement and the register assignment of the hot/cold paths cannot be reproduced without the profile
 1008a140  open  80%
@@ -36,7 +35,6 @@
 1008a5e0  open  layout: the build shares the two LurProcessIndirInterf calls and the prologue registers differ
 1008a910  open  frame: the build reserves one dword less and shares the two rename calls
 1008ac50  open  other: needs the exact type/opcode layout and the profiled block order
-1009b6f0  open  42% frame: ftail L25#1 off and layout 0,1,2,4,6,3,5 recover both zero returns but esi is saved before the guards and popped on the early exit too
 101728a0  open  other: the guard/peel helper-call sequence and its cold blocks are not reproduced
 10172e90  open  other: the copy chain, SSA list walks and frame shape are
 101730e0  open  89% other: profile-moved cold blocks plus idiv-by-64 (build emits shift strength reduction) and an early push edi; candidate scan and SduRemoveTree paths are complete

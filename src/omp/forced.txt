@@ -1,3 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 omp/instr.cpp  ?OmpAddIntConstArg@@YIXPAVTuple@@VTupleType@@_J@Z  101d7b20  frame align on
 omp/doordered_ltcg.cpp  ?OmpDoBarrier@@YIPAVTuple@@PAV1@@Z  101d7cc0  frame align pad
+omp/ompdomaster.cpp  ?OmpDoMaster@@YIPAVTuple@@PAV1@@Z  101d8600  conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; conv ?MakeTmpCall@Tuple@@SIPAV1@KVTupleType@@PAV1@EP6IX11@Z1@Z dead=0; frame align on
+omp/ompmakeinnerloopassume.cpp  ?OmpMakeInnerLoopAssume@@YIPAVTuple@@EPAUtagSYM@@0@Z  101d9920  conv ?MakeTmpQuestion@Tuple@@SIPAV1@KVTupleType@@PAV1@11EP6IX11@Z1@Z dead=0; frame align on

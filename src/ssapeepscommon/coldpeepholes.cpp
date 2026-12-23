@@ -66,43 +66,6 @@ int __fastcall PpSsaDependencyDepth(Tuple *t, int depth)
     return best > depth ? best : best + cost;
 }
 
-// @ 0x100762b0 open other: the wide shift tests and the rewrite tail are profile-split; the build does not reproduce the cold block at 0x102cc904
-int __fastcall PpSsaMovMinusOne(Tuple *t, Tuple **out)
-{
-    Tuple *src = t->src;
-    if (src->kind != 7)
-        return 0;
-    unsigned short type = t->type & 0xfff;
-    if (type == 1)
-        return 0;
-    void *thread = (void *)(*(void **)(*(char **)tls_index));
-    (void)thread;
-    Tuple *dst = t->dst;
-    if (dst->kind != 1 || !dst->reg || dst->reg->kind != 1)
-        return 0;
-    if (src->field_28 != -1 || src->field_2c == -1)
-        return 0;
-    if (type == 4) {
-        if (src->field_28 != -1 || src->field_2c == 0)
-            return 0;
-        if (type != 2)
-            return 0;
-    }
-    if (PpCcLiveAtTuple(t))
-        return 0;
-    if (dst->block && ((unsigned long)dst->block & 0x100))
-        return 0;
-    SsaRemoveAllUses(t);
-    Tuple *d = t->dst;
-    PrependSrc(t, d);
-    t->src->prev = 0;
-    PpAddCcDst(t);
-    SsaAddAllUses(t);
-    t->opcode = MapOpcode(0x16d);
-    *out = t;
-    return 1;
-}
-
 tagSYMBOL *__fastcall PpSsaIsVectorConstant(Tuple *t, tagYMMVALTYPE *valueType);
 
 // @ 0x101b1cf0 open other: the profile-split definition walk and the exception rewrite are not reproduced byte for byte

@@ -5,7 +5,6 @@
 10074ed0  open  other: reconstructed body is ~288 bytes shorter than the original; the use loop and cold compare block differ
 100756b0  open  layout: the original splits the opcode range checks and the 0x13b/0xf5 operand comparisons into cold blocks; the build keeps one hot chain
 10076230  open  layout: the profile moved the rewrite block into the cold area; this build also merges the early returns into one epilogue, uses ecx rather than edx as the persistent zero, and reloads the source from t instead of keeping it in edi
-100762b0  open  other: the wide shift tests and the rewrite tail are profile-split; the build does not reproduce the cold block at 0x102cc904
 100763a0  open  other: the operand checks and the unlink/copy/retype rewrite are not reproduced byte for byte
 10077c70  open  other: the address-range and bit-test branches and the MakeEa rewrite are not reproduced
 10077f70  open  other: the operand-pair tests, cold tests and the definition-list rewrite are not reproduced byte for byte
@@ -36,7 +35,6 @@
 1019b320  open  regalloc: the original keeps def-use indices in ebx/esi and rotates them through the stack slots; the build uses a different register plan
 1019c060  open  layout: the original keeps the opcode dispatch and the value-range checks in a cold piece; the build leaves them in the hot path
 1019dfa0  open  layout: the original keeps the def-use list walk and the MapOpcode rewrite in cold blocks; the build leaves them inline
-1019e180  open  frame: the build keeps the physical register in eax where the original uses edi, and saves the output argument in a different slot
 1019e230  open  other: the definition-use walk, opcode-table branches and the two FindDstRegInterf/MakeEa rewrites are not reproduced
 1019f400  open  layout: the original sends the opcode and use-list checks to a cold piece; the build keeps them in the main chain
 101aa830  open  92% regalloc: the original spills t and keeps first/second/def2 in ebx/edi/esi and splits the opcode checks into a second block; the build keeps t in ebx and merges them

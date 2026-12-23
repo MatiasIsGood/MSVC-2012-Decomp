@@ -1,10 +1,7 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101c3c20  open  other: needs the symbol appearance walk
 101c3d20  open  other: needs the intrinsic appearance walk
-101c3e70  open  -
 101c3ef0  open  other: needs the write appearance walk
-101c4050  open  -
-101c40e0  open  -
 101c4160  open  schedule: the compiler delays the callee-saved prologue past the first call and reorders the global stores after the loop exit
 101c4260  open  other: needs the check insertion walk
 101c4430  open  other: 1313 bytes, ~30 call sites; the original's register/stack lifetimes across those calls are not reproduced
@@ -23,7 +20,6 @@
 101c6010  open  other: needs the memory colouring walk
 101c64c0  open  other: needs the entry colouring walk
 101c6680  open  other: needs the local colouring walk
-101c6890  open  regalloc: the compiler puts the atomic counter in ecx and defers saving esi/edi past the early exit; the original keeps it in esi and saves both in the prologue
 101c6950  open  other: needs the global initializer list walk
 101c6ea0  open  other: needs the object-argument walk
 101c70e0  open  other: needs the alloca symbol walk

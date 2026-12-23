@@ -7,9 +7,6 @@ struct tagSYMBOL;
 // @ 0x10252fb0 open schedule: TLS block pointer and field arithmetic not reproduced
 long __fastcall MdmGetRBPLocalOffset(tagFUNC *, long) { return 0; }
 
-// @ 0x10252be0 open other: symbol walk not yet reconstructed
-void __fastcall MdmDeleteTmpVarDef(tagSYM *, Tuple *, int) {}
-
 // @ 0x10253610 open layout: branch order and byte-range idiom not reproduced
 unsigned __fastcall MdmOprEncodeCost(Tuple *) { return 0; }
 

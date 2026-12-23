@@ -5,7 +5,6 @@
 101d7f10  open  other: critical-section helper sequence not yet reproduced
 101d7fc0  open  other: flush loop and TLS pogo flag not yet reproduced
 101d81b0  open  other: loop scheduling dispatch not yet reproduced
-101d8600  open  other: master/branch helper sequence not yet reproduced
 101d8710  open  other: outline/parallel expression tree not yet reproduced
 101d8b30  open  other: switch over the reduction kind not yet reproduced
 101d8bc0  open  other: sections switch construction not yet reproduced
@@ -15,7 +14,6 @@
 101d9720  open  other: metadata builder (WvmEncodeOmpArg/IMeta...) not yet reproduced
 101d9800  open  other: the build emits a relocatable __tls_index reference and a different helper-info addressing mode
 101d9890  open  other: MakeCall/MakeIntrinsic sequence not yet reproduced
-101d9920  open  other: except/question construction not yet reproduced
 101d9a50  open  90% frame: aligned frame and temporary homes differ
 101da080  open  other: static schedule (chunk size one) expression tree not yet reproduced
 101da4d0  open  other: static schedule (no chunk size) expression tree not yet reproduced
