@@ -27,23 +27,23 @@ namespace PpSsaFoldMemOpEqNS {
 bool IsLoad(Tuple *);
 bool IsMemory(Tuple *);
 
-// @ 0x10185ab0 open regalloc: the original calls MscIsTupCopy without an edx setup (dead second argument), while the build materialises 0 in edx; the profile also places the copy branch after the false return
+static __forceinline bool IsPhysReg(Tuple *leaf)
+{
+    return leaf->kind == 1 && leaf->reg && leaf->reg->kind == 1;
+}
+
+static __forceinline bool IsMemoryKind(unsigned char kind)
+{
+    return kind == 6 || kind == 2;
+}
+
+// @ 0x10185ab0 forced 0,4,5,6,7,8,9,10,16,17,1,2,15,3,11,12,13,14; conv ?MscIsTupCopy@@YIHPAVTuple@@H@Z dead=1
 bool IsLoad(Tuple *t)
 {
-    if (MscIsTupCopy(t, 0)) {
-        if (t->dst->kind == 1) {
-            unsigned char k = t->src->kind;
-            if (k == 6 || k == 2)
-                return true;
-        }
-    }
-    unsigned op = t->opcode;
-    if (op == 0x13b || op == 0x162 || op == 0x160 || op == 0x15d ||
-        op == 0x15b || op == 0x153 || op == 0x158) {
-        if (t->dst->kind == 1 && t->dst->reg && t->dst->reg->kind == 1 && IsMemory(t->src))
-            return true;
-    }
-    return false;
+    return MscIsTupCopy(t, 0) && t->dst->kind == 1 && IsMemoryKind(t->src->kind) ||
+           (t->opcode == 0x13b || t->opcode == 0x162 || t->opcode == 0x160 || t->opcode == 0x15d ||
+            t->opcode == 0x15b || t->opcode == 0x153 || t->opcode == 0x158) &&
+               IsPhysReg(t->dst) && IsMemory(t->src);
 }
 
 // Only fold a single-use load of the store destination.

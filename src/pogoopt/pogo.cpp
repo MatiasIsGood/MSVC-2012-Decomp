@@ -101,8 +101,7 @@ struct tagBLOCK {
     char pad_a0[0xb8 - 0xa0];
     int weight;                     // b8
     char pad_bc[0xd0 - 0xbc];
-    int liveIn;                     // d0
-    int liveOut;                    // d4
+    __int64 count;                  // d0  (how often the training run came here)
 };
 
 struct tagREGION {
@@ -133,8 +132,7 @@ struct tagREGION {
     char pad_60[0xb8 - 0x60];
     int order;                      // b8
     char pad_bc[0xd0 - 0xbc];
-    int liveIn;                     // d0
-    int liveOut;                    // d4
+    __int64 count;                  // d0  (how often the training run came here)
 };
 
 struct tagFUNC {
@@ -149,6 +147,7 @@ struct tagFUNC {
     int flags;                      // e4
 };
 
+#pragma pack(push, 1)
 struct SEGNAMEINFO {
     int field0;                     // 0
     char pad4[4];
@@ -173,6 +172,7 @@ struct tagSYMBOL {
     char pad_28[0x37 - 0x28];
     char *name;                     // 37
 };
+#pragma pack(pop)
 
 struct POGOSEGNODE {
     tagBLOCK *block;                // 0
@@ -287,9 +287,8 @@ void __fastcall Remove(Tuple *);
 void __fastcall Unlink(tagBLOCK *);
 void __fastcall Free(tagBLOCK *);
 
-extern "C" __declspec(dllimport) int strncpy_s(char *, unsigned, const char *, unsigned);
+extern "C" __declspec(dllimport) int __cdecl strncpy_s(char *, unsigned, const char *, unsigned);
 extern char *g_1003ca58;
-extern char g_1003cb20;
 extern char g_10016728;
 extern void *g_1001d510;
 extern void *g_1001d518;
@@ -297,8 +296,14 @@ extern void *g_1001d51c;
 extern void *g_1001d514;
 extern __declspec(thread) int tls_107c8;
 extern __declspec(thread) int tls_1073c;
-extern __declspec(thread) int tls_10760;
-extern __declspec(thread) tagFUNC *tls_dccc;
+// The compiler's per-thread state. In this file's own link it starts at +0x100 of the thread's block.
+struct ThreadState {
+    char field_100[0xdccc - 0x100];
+    tagFUNC *field_dccc;
+    char field_dcd0[0x10760 - 0xdcd0];
+    int field_10760;
+};
+extern __declspec(thread) ThreadState tls_100;
 extern __declspec(thread) int tls_dc50;
 extern __declspec(thread) int tls_107f4;
 extern __declspec(thread) int tls_dc48;
@@ -540,7 +545,7 @@ void __fastcall PogoOptSplitTraces(tagTRACE *t, tagTRACE **live, tagTRACE **dead
     *dp = 0;
 }
 
-// @ 0x10214280 open regalloc: the original preserves esi across the prologue and passes the info pointer in edx, the build uses other registers; the strncpy_s import also has a different thunk name
+// @ 0x10214280 forced 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,18,20,21; shrinkwrap off
 char *__fastcall PogoOptExtractSegName(tagSYMBOL *sym, int copy)
 {
     if (!(sym->field_20 & 0x480) || !sym->name)
@@ -549,9 +554,11 @@ char *__fastcall PogoOptExtractSegName(tagSYMBOL *sym, int copy)
     if (info->field0 != 1 || info->field1a != 1 || info->field8 != 6)
         return 0;
     char *s = info->name;
-    if (!s || !*s)
+    if (!s)
         return 0;
     unsigned n = 0;
+    if (!*s)
+        return 0;
     while (s[n]) {
         char c = s[n];
         if (c < 'a' || c > 'z')
@@ -599,53 +606,56 @@ tagPOGOSEPCODE *__fastcall PogoOptAssignBlockToSegment(tagPOGOSEPCODE *list,
     return list;
 }
 
-// @ 0x10216310 open regalloc: the original loads liveOut before liveIn and returns early through a different branch layout
+// @ 0x10216310 forced 0,2,3,4,5,6,7,8,1
 int __fastcall PogoOptTraceIsDead(tagTRACE *t)
 {
     TRACEBLOCK *n = t->blocks;
-    tagBLOCK *b = n->block;
-    if (b->liveIn | b->liveOut)
+    if (n->block->count)
         return 0;
-    if (tls_10760 || (tls_dccc->flags & 0x4a00000))
-        return 1;
-    while ((n = n->next) != 0) {
-        b = n->block;
-        if (b->liveIn | b->liveOut)
-            return 0;
+    // The other blocks are looked at only in these cases.
+    if (tls_100.field_10760 || (tls_100.field_dccc->flags & 0x4a00000)) {
+        while ((n = n->next) != 0) {
+            if (n->block->count)
+                return 0;
+        }
     }
     return 1;
 }
 
-// @ 0x10216210 open regalloc: the original keeps the name argument in ebx and the function pointer in edx, and compares the 64-bit counts high word first; the build allocates differently
-__int64 __fastcall PogoOptTotalTaken(tagFUNC *func, char *name, __int64 &base)
+static __forceinline bool ExtendedBranch(unsigned op)
+{
+    return op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af;
+}
+
+static __forceinline int IsUnconditionalBranch(Tuple *t)
+{
+    return t->kind == 0x11 && !t->field_3c && t->opcode != 0x54d &&
+           ((unsigned)t->opcode <= 0x5bb || ExtendedBranch(t->opcode));
+}
+
+// @ 0x10216210 open 89% regalloc: with speed off the instructions are the original's, but it keeps the high half of taken in ebx (compared, stored and added from there), and so name moves to ebx with a copy at ebp-10; here each use reads it from memory
+__int64 __fastcall PogoOptTotalTaken(tagFUNC *func, char *name, __int64 &before)
 {
     if (!PogoCollectStatistics())
         return 0;
-    __int64 total = 0;
-    __int64 totalCopy = 0;
-    Tuple *t = func->graph->first->first;
-    if (t) {
-        do {
-            if (t->kind == 0x11 && !t->field_3c) {
-                unsigned op = t->opcode;
-                if (op != 0x54d && op > 0x5bb && op < 0x71d &&
-                    op != 0x627 && op != 0x63f && op != 0x6ae && op != 0x6af) {
-                    PROFILECOUNTS *p = (PROFILECOUNTS *)t->field_28;
-                    if (p) {
-                        __int64 taken = p->taken, notTaken = p->notTaken;
-                        __int64 c = (taken >= notTaken) ? taken : notTaken;
-                        total += c;
-                        totalCopy += c;
-                    }
-                }
+    __int64 taken = 0;
+    __int64 bound = 0;          // the rarer way of each conditional branch
+    for (Tuple *t = func->graph->first->first; t; t = t->next) {
+        if (t->kind == 0x11 && !IsUnconditionalBranch(t)) {
+            PROFILECOUNTS *p = (PROFILECOUNTS *)t->field_28;
+            if (p) {
+                __int64 count = p->taken;
+                __int64 rarer = p->notTaken;
+                if (count < rarer)
+                    rarer = count;
+                bound += rarer;
+                taken += count;
             }
-            t = t->next;
-        } while (t);
+        }
     }
-    if (!name) {
-        base = total;
-        return total;
-    }
-    PogoPrint(0x81, (const char *)g_1003cb20, name, base, total, totalCopy);
-    return total;
+    if (!name)
+        before = taken;
+    else
+        PogoPrint(0x81, "OPT:\t%s  Before: %I64d  After: %I64d  (lower bound %I64d)\n", name, before, taken, bound);
+    return taken;
 }
