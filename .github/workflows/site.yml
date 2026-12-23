@@ -31,7 +31,7 @@ jobs:
       - name: List merged pull requests (for credit)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh pr list --repo "$GITHUB_REPOSITORY" --state merged --limit 2000 --json number,author,mergeCommit > "$RUNNER_TEMP/pulls.json"
+        run: gh pr list --repo "$GITHUB_REPOSITORY" --state merged --limit 2000 --json number,author,mergeCommit,headRefOid > "$RUNNER_TEMP/pulls.json"
       - run: python3 tools/site/build.py --out _site --pulls "$RUNNER_TEMP/pulls.json"
       - uses: actions/upload-pages-artifact@v3
         with:
