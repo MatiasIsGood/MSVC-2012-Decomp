@@ -19,9 +19,11 @@
 1013e8c0  open  schedule: the profile reorders the opcode dispatch and the two-level operand checks
 101416a0  open  other: opcode range/jump-table decisions and TLS register test not reproduced
 10141850  open  64% schedule: the 64-bit range test and the reg-class checks use different branch shapes
+10141920  open  85%
 1018f410  open  layout: the rare opcode windows were moved to a cold block by the profile
 10191030  open  other: the modulo/sign-correction sequence and the list walk are not reproduced byte-for-byte
 101a0b20  open  100% regalloc: ecx holds 0xff instead of edx, and the two return paths are laid out differently.
+101a5250  open  76%
 101aa4d0  open  regalloc: the original keeps an index in ecx and reloads it into esi with mov esi,[edi+ecx*4]; the build strength-reduces the index into a moving edi and loses the xor ecx,ecx and the trailing jmp
 101aef20  open  layout: the split profile moves the range and complex blocks to the cold area; the build keeps them inline and uses setge where the original branches on cmp 0x10
 101b1ab0  open  regalloc: opcode sits in edx in the original but eax here, and the hot/cold block order differs
