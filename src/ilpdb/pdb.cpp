@@ -2,6 +2,8 @@
 // build: ltcg
 #include "ilpdb.h"
 
+__declspec(noreturn) void __cdecl fatal(int code, ...);
+
 // @ 0x101edd70 open 92% layout: every instruction is there; the original has the shared call of fatal after the first test, this build at the end
 char *__fastcall GetMoreIL(tagILPDB *pdb, char *buf, unsigned int *size)
 {
