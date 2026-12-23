@@ -130,20 +130,6 @@ void __fastcall PogoFgHandleTRE(tagBLOCK *block, Tuple *a, Tuple *b)
     (void)block; (void)a; (void)b;
 }
 
-void __fastcall PogoFgPropagateCounts(tagFUNC *func)
-{
-    RegionPair *pair = (RegionPair *)tls_10880;
-    while (pair) {
-        tagBLOCK *b = pair->b;
-        if (tls_107c4)
-            PogoFgPropagateCountsRegion(func->graph, (tagBLOCK *)((char *)b + 4), (tagBLOCK *)((char *)b + 8), 1);
-        tagARC *arc = FgAddArc(func, b, (tagBLOCK *)((char *)b + 4));
-        (void)arc;
-        pair = pair->next;
-    }
-    tagFLOWGRAPH *g = func->graph;
-    PogoFgPropagateCountsRegion(g, (tagBLOCK *)((char *)g + 4), (tagBLOCK *)g, 0);
-}
 
 // @ 0x1020d3d0 open
 // other: ignored-arcs initialization.

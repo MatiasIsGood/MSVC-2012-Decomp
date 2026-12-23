@@ -17,7 +17,7 @@ int PpSsaWLItemIsInList(tagPPSSAWORKLIST *list, Tuple *item)
 }
 
 // A duplicate succeeds even when the work list is full.
-// @ 0x1007d440 open forced lines 0,4,5,1,3,2 unproven: prove_layout cannot build this file
+// @ 0x1007d440 forced 0,4,5,1,3,2
 int PpSsaWLAddToUnvisitedNoDup(tagPPSSAWORKLIST *list, Tuple *item)
 {
     if (!PpSsaWLItemIsInList(list, item)) {
@@ -54,7 +54,9 @@ bool IsMemory(Tuple *operand)
     return kind == 6 || kind == 2;
 }
 
-// @ 0x10185960 open forced lines 0,1,3,4,2 unproven: prove_layout cannot build this file
+// @ 0x10185960 forced 0,1,3,4,2
+bool MatchPatternHelper(Tuple *, Tuple *store, Tuple *&load, Tuple *operand);
+
 bool MatchPattern1(Tuple *op, Tuple *store, Tuple *&result)
 {
     Tuple *first = op->src;
@@ -63,7 +65,7 @@ bool MatchPattern1(Tuple *op, Tuple *store, Tuple *&result)
     return MatchPatternHelper(op, store, result, first);
 }
 
-// @ 0x101859d0 open forced lines 0,1,3,4,2; reg t131 edx unproven: prove_layout cannot build this file
+// @ 0x101859d0 forced 0,1,3,4,2; reg t131 edx
 bool MatchPattern3(Tuple *op, Tuple *store)
 {
     Tuple *second = op->src->next;

@@ -15,7 +15,6 @@
 10079530  open  regalloc: the original keeps t in edi, the caller's out-pointer in edx and the opcode dope in esi, with a 0xc-byte frame; the build moves the out-pointer and reserves a different frame
 1007d300  open  layout: the original's switch is ordered by the profile
 1007d3b0  open  regalloc: the original keeps two full copies of the operand check; the build CSEs the constant 1 into ebx and shares the tail
-1007d440  open  forced lines 0,4,5,1,3,2 unproven: prove_layout cannot build this file
 1007e8e0  open  regalloc: the original keeps the accumulated hi/lo pair in ebp-relative slots and a flag in ebx; the build uses a different register plan
 1007fc20  open  88% regalloc: operand masks merge, the recursive maximum is initialized early and costs an extra stack slot
 1007fd00  open  other: the opcode switch, condition-code table and forward-propagation rewrite are not reproduced
@@ -31,8 +30,6 @@
 1013f570  open  regalloc: the original halves the two sets and compares their FixIval results in ebx/esi; the build uses a different register plan
 1016a200  open  71% regalloc: the original uses a 33-by-count nested copy loop and a conflict sentinel in edx; the build does not reproduce its register allocation
 10185610  open  other: reconstructed body is ~166 bytes shorter than the original, with a different prologue and rewrite sequence
-10185960  open  forced lines 0,1,3,4,2 unproven: prove_layout cannot build this file
-101859d0  open  forced lines 0,1,3,4,2; reg t131 edx unproven: prove_layout cannot build this file
 10185ab0  open  regalloc: the original calls MscIsTupCopy without an edx setup (dead second argument), while the build materialises 0 in edx; the profile also places the copy branch after the false return
 1019a890  open  other: the immediate-range tests, interference checks and rewrite sequence are not reproduced
 1019af00  open  71% other: the opcode forms, 64-bit constant comparison and rewrite sequence are not reproduced
