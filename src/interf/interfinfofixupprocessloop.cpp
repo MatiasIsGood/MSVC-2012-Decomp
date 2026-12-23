@@ -24,24 +24,28 @@ struct tagLOOP {
     tagBLOCK *first;
     tagBLOCK *last;
 };
-extern __declspec(thread) unsigned tls_ec9c;
+struct InterfState { char field_0[0xec94]; unsigned lastValue; };
+extern __declspec(thread) int tls_first[2];
+extern __declspec(thread) InterfState tls_8;
 char *__fastcall getmem(unsigned, unsigned);
 extern "C" void *__cdecl memset(void *, int, unsigned);
 unsigned __fastcall ItfGetValueNum(unsigned);
 unsigned __fastcall ItfNewValuePas(unsigned);
 void __fastcall ItfUpdatePasIndex(Tuple *, unsigned);
 
-// @ 0x101722e0 open 91% frame: loop level, instruction and value cursors spill across the PAS updates
+// @ 0x101722e0 forced 0,19,20,21,1,2,3,4,5,6,7,8,9,10,16,17,18,11,15,12,13,14,22; reg _operand$1 ebx
 void __fastcall InterfInfoFixupProcessLoop(tagLOOP *loop)
 {
-    unsigned short level = 0xffff;
-    unsigned bytes = (tls_ec9c + 1) * sizeof(unsigned);
+    short level = -1;
+    InterfState *state = &tls_8;
+    __assume(state != 0);
+    unsigned bytes = (state->lastValue + 1) * sizeof(unsigned);
     unsigned *cache = (unsigned *)getmem(8, bytes);
     memset(cache, 0, bytes);
     for (tagBLOCK *b = loop->first; b != loop->last->next; b = b->next) {
-        if (level == 0xffff)
+        if (level == -1)
             level = b->level;
-        if (b->level != level)
+        if (b->level != (unsigned short)level)
             continue;
         for (Tuple *t = b->begin->next; t != b->end; t = t->next) {
             if (!(t->flags & 1))

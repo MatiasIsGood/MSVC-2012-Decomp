@@ -46,6 +46,7 @@ interf/asmalias.cpp  ?SymSetAddrTaken@@YIXPAUtagSYM@@@Z  1015d690  0,4,1,2,3
 interf/a2_userange.cpp  ?ItfUseOrDefInRange@@YIPAVTuple@@PAV1@00@Z  10160b40  0,11,12,1,2,5,3,4,6,9,10,14,15,7,8,13
 interf/definrange.cpp  ?ItfDefInRange@@YIPAVTuple@@PAV1@00@Z  1016c3c0  0,7,8,1,2,3,4,5,6,10,11,9
 interf/useinrange.cpp  ?ItfUseInRange@@YIPAVTuple@@PAV1@00@Z  1016da30  0,7,8,1,2,5,3,4,6,10,11,9
+interf/interfinfofixupprocessloop.cpp  ?InterfInfoFixupProcessLoop@@YIXPAUtagLOOP@@@Z  101722e0  0,19,20,21,1,2,3,4,5,6,7,8,9,10,16,17,18,11,15,12,13,14,22; reg _operand$1 ebx
 interf/itfupdatepasindex.cpp  ?ItfUpdatePasIndex@@YIXPAVTuple@@I@Z  10172440  order 1 13 < 8
 interf/newvaluepas.cpp  ?ItfNewValuePas@@YIII@Z  10172510  reg _pas$2 ecx; reg t222 esi
 interf/simplepas.cpp  ?ItfSimplePasIndex@@YIPAUtagSYM@@I@Z  10179f00  0,1,2,3,4,5,6,8,9,7

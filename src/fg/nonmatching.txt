@@ -17,5 +17,4 @@
 1016bfb0  open  layout: most of the opcode tests live in the original's cold blocks; the build keeps them in the main line
 10178800  open  95% layout: backward scans and the separate source and destination chains
 10178ac0  open  layout: the original keeps the count block and the getmem path out of line; the build emits them inline with two stack words
-101ab930  open  layout: the original's arc-rewiring cases live in cold blocks; the build keeps them in the main line
 101c20a0  open  92% frame: the scope walk saves 0x14 local bytes instead of 0x1c

@@ -25,37 +25,6 @@ int __fastcall tailmatch(const WChar *a, const WChar *b, int)
     return result;
 }
 
-// @ 0x101edbc0 open regalloc: the dest pointer wants edi and the source edx; the compiler picks edi for source
-extern WChar **Argv;
-extern WChar *g_103f98a0[50];
-extern int g_1003a688;
-extern void __fastcall assert(int, int);
-
-WChar **__fastcall copyover()
-{
-    WChar **dst = g_103f98a0;
-    WChar **src = Argv;
-    WChar **d = dst;
-    WChar *p = *src;
-    *d = p;
-    if (!p)
-        return 0;
-    int diff = (int)((char *)src - (char *)dst);
-    int i = 0;
-    for (;;) {
-        i += 4;
-        if ((i & ~3) >= 200)
-            assert(g_1003a688, 0x178);
-        d += 4;
-        p = *(WChar **)((char *)d + diff);
-        *d = p;
-        if (!p)
-            break;
-    }
-    Argv = dst;
-    return d;
-}
-
 // @ 0x101edc80 open regalloc: the original compares the sentinel from a stack local, the build propagates zero
 int __fastcall tailsubstr(const WChar *a, const WChar *b, int)
 {

@@ -16,4 +16,5 @@ inline/checks.cpp  ?InlCollectCallRegPres@@YIXPAUtagBLOCK@@PAVTuple@@E@Z  101c9c
 inline/lifetimes.cpp  ?InlGetCalleeMaxLifeTimes@@YIEPAVTuple@@@Z  101c9db0
 inline/callee.cpp  ?InlGetCalleeRegPres@@YIEPAVTuple@@@Z  101c9e20
 inline/checks.cpp  ?InlMemorizeCandidateRegPres@@YIXPAUtagFUNC@@PAUtagCANDIDATES@@@Z  101c9e90
+inline/inlmergeactualformalpres.cpp  ?InlMergeActualFormalPres@@YIEPAVTuple@@@Z  101c9eb0  ltcg /Ob1
 inline/flags.cpp  ?InlSetParentFlags@@YIHHHHHHH@Z  101c9f50

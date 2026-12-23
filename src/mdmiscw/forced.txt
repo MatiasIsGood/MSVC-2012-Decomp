@@ -31,3 +31,4 @@ mdmiscw/lifetimes.cpp  ?WvmIdentifyLifetimes@@YIXPAUtagFUNC@@@Z  101f7900  0,1,2
 mdmiscw/meta.cpp  ?WvmIsBaseClassInitialization@@YIHPAUtagCILMETASCOPE@@II0II@Z  101f7950  frame align pad
 mdmiscw/createparam.cpp  ?WvmMdCreateParam@@YIPAVTuple@@PAUtagFUNC@@PBDI@Z  101f7aa0  frame align pad
 mdmiscw/rest.cpp  ?WvmUndoCSEs@@YIXPAUtagFUNC@@@Z  101f8e40  conv ?FgBuildFlowGraph@@YIXPAUtagFUNC@@H@Z dead=1; conv ?SsaOptimize@@YIXPAUtagFUNC@@HHH@Z dead=1
+mdmiscw/wvmundousedinaddr.cpp  ?WvmUndoUsedInAddr@@YIHPAVTuple@@0PAUtagWVMUNDOINFO@@@Z  101f9640  reg t398 ebx

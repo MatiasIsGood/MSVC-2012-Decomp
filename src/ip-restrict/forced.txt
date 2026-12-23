@@ -12,3 +12,4 @@ ip-restrict/setters.cpp  ?SetRestrictness@ParameterPreservesRestrictnessNode@Int
 ip-restrict/nodes.cpp  ?SetRestrictness@SymbolRestrictnessNode@InterProceduralRestrictAnalysis@@UAEX_N@Z  101379f0  0,2/1
 ip-restrict/dependencies.cpp  ??$Allocate@$0CN@VGlobalSideEffectNode@InterProceduralRestrictAnalysis@@AAPAUtagSYMBOL@@AAPAU3@@@YIPAVGlobalSideEffectNode@InterProceduralRestrictAnalysis@@AAPAUtagSYMBOL@@0@Z  101b2470  0,1,3,2
 ip-restrict/setters.cpp  ?SetRestrictness@ParameterRestrictnessNode@InterProceduralRestrictAnalysis@@UAEX_N@Z  101b3900  0,2,3,1
+ip-restrict/summarizefunction.cpp  ?SummarizeFunction@InterProceduralRestrictAnalysis@@YIXPAUtagFUNC@@@Z  101cd7a0  conv ?WpaSetSymNoRestrict@@YIXPAUtagSYM@@W4WPA_PHASE@@@Z dead=1

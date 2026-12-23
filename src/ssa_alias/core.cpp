@@ -132,55 +132,6 @@ static inline RenameNode *defOf(RenameNode *n)
     return (n->field_14 & 3) ? n : (RenameNode *)n->field_14;
 }
 
-// @ 0x1005ff90 open regalloc: the build uses fs:[0] for the TLS base where the original uses fs:[0x2c], loads the 0x18 constant into a different register, and does not keep the ebp frame; the resets themselves are all present
-void __fastcall SsaResetRenameStacks(SSACLASS cls)
-{
-    freelst((MEMALLO *)cls, (pool_header *)tls_0.renameStack);
-    tls_0.renameStack[0] = 0;
-    tls_0.renameStack[2] = 0;
-    tls_0.renameStack[1] = 0;
-    tls_0.renameStack[4] = 0;
-    tls_0.renameStack[3] = 0;
-    tls_0.field_4b0 = 0;
-    tls_0.field_56c = 0;
-    tls_0.field_628 = 0;
-    if (cls == SSA_THREE) {
-        tls_0.killObjects = getmem(0x18, tls_0.count114ac * 4);
-        tls_0.table11460 = 0;
-        tls_0.table11468 = 0;
-    } else if (cls == SSA_ONE) {
-        tls_0.killObjects = 0;
-        tls_0.table11460 = getmem(0x18, tls_0.count11498 * 4);
-    } else {
-        tls_0.killObjects = getmem(0x18, tls_0.count114ac * 4);
-        tls_0.table11460 = getmem(0x18, tls_0.count11498 * 4);
-        tls_0.table11468 = getmem(0x18, tls_0.count11498 * 4);
-    }
-    tls_0.table11484 = getmem(0x18, tls_0.count114a8 * 4);
-    if (cls == SSA_THREE) {
-        tagBV *bv = BvAllocPbv(0x18);
-        *(unsigned char *)((char *)bv + 4) = 0x18;
-        tls_0.bv11474 = bv;
-        tls_0.bv11478 = 0;
-        tls_0.bv1147c = 0;
-    } else if (cls == SSA_ONE) {
-        tls_0.bv11474 = 0;
-        tagBV *bv = BvAllocPbv(0x18);
-        *(unsigned char *)((char *)bv + 4) = 0x18;
-        tls_0.bv11478 = bv;
-    } else {
-        tagBV *a = BvAllocPbv(0x18);
-        *(unsigned char *)((char *)a + 4) = 0x18;
-        tagBV *b = BvAllocPbv(0x18);
-        *(unsigned char *)((char *)b + 4) = 0x18;
-        tagBV *c = BvAllocPbv(0x18);
-        *(unsigned char *)((char *)c + 4) = 0x18;
-        tls_0.bv11474 = a;
-        tls_0.bv11478 = b;
-        tls_0.bv1147c = c;
-    }
-}
-
 // @ 0x101696d0 open layout: the build's hot/cold split and the register used for the pop table differ from the original's profiled layout
 tagOPTRENAME *__fastcall SsaGoptPopDef(Tuple *a, Tuple *b, tagBLOCK *block)
 {
