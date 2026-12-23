@@ -1,3 +1,4 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 ssapeeps/encoding.cpp  ?PpSsaRegEncodingCost@@YIIK@Z  101414a0  0,1,2,6,7,3,4,5
+ssapeeps/ppssamovzxd.cpp  ?PpSsaMovzxd@@YIHPAVTuple@@PAPAV1@@Z  1019f570  0,1,2,3,4,5,6,11,12,7,8,9,10; conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3
 ssapeeps/mdcan.cpp  ?PpSsaMdCanDelete@@YIHPAVTuple@@@Z  101a4460  0,1,2,3,4,7,8,5,6

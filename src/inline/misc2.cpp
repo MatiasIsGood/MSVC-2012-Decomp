@@ -50,33 +50,6 @@ struct WarnTls {
 };
 extern __declspec(thread) WarnTls tls_850;
 
-// @ 0x100fa420 open layout: whole body present; the warning path is in the original's cold area
-void __fastcall InlEmitAllWarnings()
-{
-    WarnTls *p = &tls_850;
-    int a = p->save_850, b = p->save_854, c = p->save_dcb0, d = p->save_dcb8;
-    WarnNode *n = p->head;
-    while (n) {
-        p->save_dcb8 = *(int *)((char *)n->sym + 0x10);
-        p->save_dcb0 = *(int *)((char *)n->sym + 0x14);
-        p->save_850 = *(int *)((char *)n->sym + 0x18);
-        p->save_854 = *(int *)((char *)n->sym + 0x1c);
-        if (WillEmitWarning(n->sym, n->field_4, n->field_8, n->field_10)) {
-            if (*(unsigned *)((char *)n->sym + 0x3b) & 0x400) {
-                void *q = get_nonimport(n->sym);
-                warning(1, n->field_8 ? "warn" : "note", und_namew(q, 1));
-            }
-        }
-        n = n->next;
-    }
-    p->save_dcb8 = a;
-    p->save_dcb0 = c;
-    p->save_850 = d;
-    p->save_854 = b;
-    p->head = 0;
-    p->tail = &p->head;
-}
-
 // @ 0x10193b00 open layout: whole body present; the TLS-dependent compare and the tree-walk fallback live in cold blocks
 int __fastcall CanAvoidTempCopy(Tuple *a, Tuple *b)
 {

@@ -1,6 +1,7 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 bgi/analyzeemittedsymbol.cpp  ?AnalyzeEmittedSymbol@@YIXPAUtagSYMBOL@@PAU_tag_NSYMLIST@@@Z  101c3b90  frame align pad
 bgi/analyzemoduleemitlists.cpp  ?AnalyzeModuleEmitLists@@YIXPAU_tag_NSYMLIST@@@Z  101c3e70  frame align pad
+bgi/analyzewrite.cpp  ?AnalyzeWrite@@YIXPAUtagFUNC@@PAVTuple@@1PAUtagTUPLIST@@@Z  101c3ef0  conv ?IsRetAssigment@@YIHPAUtagFUNC@@PAVTuple@@1@Z dead=0,2
 bgi/bgicreateinitsections.cpp  ?BGICreateInitSections@@YIXXZ  101c4050  frame align on
 bgi/bgiglobalanalysis.cpp  ?BGIGlobalAnalysis@@YIXXZ  101c40e0  frame align pad
 bgi/bgiinit.cpp  ?BGIInit@@YIXXZ  101c4160  frame align pad
@@ -11,6 +12,7 @@ bgi/lists.cpp  ?CloneList@@YIPAU_tag_NSYMLIST@@PAU1@@Z  101c5ec0  frame align pa
 bgi/color_s028.cpp  ?ColorLocal@@YIXPAUtagFUNC@@PAUtagSYMBOL@@H_KPAVTuple@@@Z  101c5f80  conv ?ColorMemory@@YIXPAUtagFUNC@@PAVTuple@@1H_K1W4MemoryType@@@Z dead=0; frame align pad
 bgi/color_s028.cpp  ?ColorLocals@@YIXPAUtagFUNC@@PAU_tag_NSYMLIST@@PAVTuple@@@Z  101c5fe0  conv ?ColorLocal@@YIXPAUtagFUNC@@PAUtagSYMBOL@@H_KPAVTuple@@@Z dead=0,2
 bgi/colormemorylib.cpp  ?ColorMemoryLib@@YIXPAUtagFUNC@@PAVTuple@@1H1W4PadType@@@Z  101c6420  frame align pad
+bgi/colorunsafelocals.cpp  ?ColorUnsafeLocals@@YIXPAUtagFUNC@@_KPAVTuple@@2H@Z  101c6680  conv ?UncolorOnExit@@YIXPAUtagFUNC@@PAU_tag_NSYMLIST@@1_K2H@Z dead=2; frame align on
 bgi/bitmap.cpp  ?CreateBitmapReferences@@YIXXZ  101c6830  frame align on
 bgi/createfunctioninitializers.cpp  ?CreateFunctionInitializers@@YIXPAU_tag_NSYMLIST@@@Z  101c6890  frame align pad; reg t182 edx
 bgi/guard.cpp  ?CreateGuardSymbol@@YIPAUtagSYMBOL@@PAUtagFUNC@@PADIH@Z  101c6ae0  frame align on

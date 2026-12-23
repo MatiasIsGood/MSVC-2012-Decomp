@@ -19,10 +19,6 @@ int __fastcall CanInsertRangeCheck(tagFUNC *fn, Tuple *t, Tuple *t2, long long n
 int __fastcall CanInsertRangeCheckForSym(tagFUNC *fn, tagSYM *sym, Tuple *t, Tuple *t2, long long n)
 { (void)fn; (void)sym; (void)t; (void)t2; (void)n; return 0; }
 
-// @ 0x101c6680 open other: needs the local colouring walk
-void __fastcall ColorUnsafeLocals(tagFUNC *fn, unsigned long long n, Tuple *t, Tuple *t2, int n2)
-{ (void)fn; (void)n; (void)t; (void)t2; (void)n2; }
-
 // @ 0x101c64c0 open other: needs the entry colouring walk
 void __fastcall ColorOnEntry(tagFUNC *fn, _tag_NSYMLIST *a, _tag_NSYMLIST *b, _tag_NSYMLIST *c)
 { (void)fn; (void)a; (void)b; (void)c; }

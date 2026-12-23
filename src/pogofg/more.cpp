@@ -16,13 +16,6 @@ void __fastcall PogoFgSetSegmentLoc(tagFUNC *func)
     }
 }
 
-// @ 0x1020b440 open
-// other: fixes merges of tuple chains.
-void __fastcall PogoFgFixMerge(Tuple *a, Tuple *b, Tuple *c, Tuple *d, Tuple *e)
-{
-    (void)a; (void)b; (void)c; (void)d; (void)e;
-}
-
 // @ 0x1020af90 open
 // other: dynamic instruction count.
 __int64 __fastcall PogoFgDynamicInstrCount(tagFUNC *func)

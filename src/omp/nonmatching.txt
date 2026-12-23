@@ -9,7 +9,6 @@
 101d8bc0  open  other: sections switch construction not yet reproduced
 101d8dd0  open  other: single construct helper sequence not yet reproduced
 101d90c0  open  other: dynamic schedule expression tree not yet reproduced
-101d9720  open  other: metadata builder (WvmEncodeOmpArg/IMeta...) not yet reproduced
 101d9890  open  86% frame: the original pads each nested call (push ecx, OmpLibHelper, MakeUserAddr, pop ecx) to keep the stack 8-aligned, which only the whole-program link decides; and it leaves out the unread first argument of MakeIntrinsic
 101d9a50  open  90% frame: aligned frame and temporary homes differ
 101da080  open  other: static schedule (chunk size one) expression tree not yet reproduced

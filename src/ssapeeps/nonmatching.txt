@@ -9,7 +9,6 @@
 10196500  open  layout: the profiled build moves the kind-2 and register-class paths into cold blocks; ours falls through
 1019a0e0  open  layout: the profiled build moves the rewrite decision into a cold block; our branches fall through differently
 1019a1c0  open  layout: the profiled build moves the opcode switch and the propagation path into cold blocks at 0x102cf1ce; ours keeps them inline
-1019f570  open  layout: the profiled build moves the type-rewrite path into a cold block and folds the two register checks together
 101a38f0  open  other: the opcode decision tree and its profile-cold blocks are not reproduced byte-exactly
 101a85a0  open  frame: the original uses a 0xc frame with three slots; this needs 0x10, and the cold blocks are laid out differently
 101add10  open  76% frame: the original keeps t at [ebp-4] and the type at [ebp-8] with a 0xc frame; ours uses a push and 0x4

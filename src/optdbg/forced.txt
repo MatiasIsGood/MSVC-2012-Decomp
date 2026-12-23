@@ -13,6 +13,7 @@ optdbg/generator.cpp  ?ExposeImplicitDefinition@CDbgInfoGenerator@OptDbg@@IAEXXZ
 optdbg/generatefilestaticsym.cpp  ?GenerateFileStaticSym@CDbgInfoGenerator@OptDbg@@IAEXKUCV_LVARFLAGS@@PBD1@Z  101dc5d0  frame align pad
 optdbg/generatelocalsym.cpp  ?GenerateLocalSym@CDbgInfoGenerator@OptDbg@@IAEXKUCV_LVARFLAGS@@PBD@Z  101dc660  frame align pad
 optdbg/generateslocalsyms.cpp  ?GenerateSLocalSyms@CDbgInfoGenerator@OptDbg@@IAEXXZ  101dcab0  frame align pad
+optdbg/getbaseregisteroptimized.cpp  ?GetBaseRegisterOptimized@CDbgInfoGenerator@OptDbg@@SIPAUtagSYM@@PAUtagFUNC@@PAU3@@Z  101dcb40  0,1,2,11,3,4,5,6,7,8,9,10,12,13
 optdbg/normalized.cpp  ?GetNormalizedSymbolOffset@CDbgInfoGenerator@OptDbg@@SIJPAUtagSYM@@@Z  101dcce0  copyprop L8#1 off
 optdbg/locblk.cpp  ?MergeSymList@CDbgInfoGenerator@OptDbg@@IAEXPAUtagLOCBLK@@PAULocBlkList@12@@Z  101dcd70  frame align pad
 optdbg/switch.cpp  ?SwitchFile@BinaryAnnotation@CodeViewInfo@@QAE_NK@Z  101dced0  frame align pad

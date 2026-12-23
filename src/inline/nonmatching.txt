@@ -4,16 +4,13 @@
 10084790  open  layout: whole body present; the build keeps the candidate list in different registers and orders the two TLS tests differently
 10094e80  open  schedule: the frame, shifts and bit tests match; the original interleaves the two BaseType computations and keeps the low-bit compare out of line with a different mask idiom
 10095a00  open  layout: profiled cold blocks and the base-block scan do not match byte-exactly
-100b8d10  open  regalloc: whole body present; the build recomputes the src list head where the original keeps it in a spilled slot
 100b99e0  open  87% regalloc: the original keeps the instruction in esi, each leaf in edx and the leaf that
 100ba640  open  97% layout: the profiled cold blocks reorder the flag propagation tail and the frame differs
 100baf10  open  layout: the original walks the actual arguments and the source list together, with the rare
-100bb0d0  open  regalloc: whole body present; the build holds the walkers in esi/edi in the opposite order
 100bb710  open  layout: the profiled rare blocks are moved to the cold area; the reference walk and kind tests do not match byte-exactly
 100bc2a0  open  layout: whole body present; the two probes of the candidate list and the warning path sit in cold blocks in the original
 100bc4c0  open  layout: whole body present; the long string-comparison path is in the original's cold area
 100bc550  open  regalloc: whole body present; the build keeps the two list walkers in opposite registers
-100fa420  open  layout: whole body present; the warning path is in the original's cold area
 10100f60  open  other: the recursive scope walk and the comparison helper do not match byte-exactly
 10109450  open  regalloc: the original keeps the tuple in esi and the node in edi; the build swaps them
 10109c00  open  78% layout: the profile put the pogo loop (not rotated) and the result-compare part in the cold piece and inlined WpaWpaParamIsConst at the other site (inline forces); here the loop stays hot and rotated, so sav is spilled (frame 0x42c with the forces); the original's nargs % 2 is a signed division by a 2 kept in a stack slot, which no /O or speed setting gives

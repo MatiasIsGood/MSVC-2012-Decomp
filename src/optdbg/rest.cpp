@@ -66,8 +66,4 @@ void CDbgInfoGenerator::GenerateProcSym() {}
 // other: stub; not reconstructed
 void CDbgInfoGenerator::GenerateSDefRangeSym(SymDefRangeInfo *s) { (void)s; }
 
-// @ 0x101dcb40 open
-// other: stub; the 173-byte GetBaseRegisterOptimized is not reconstructed
-tagSYM *CDbgInfoGenerator::GetBaseRegisterOptimized(::tagFUNC *f, tagSYM *a) { (void)f;(void)a; return 0; }
-
 } // namespace OptDbg

@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101f9f20  open  88%
 101f9fa0  open  type: the pointer-to-int conversion and the MakeIndir argument list are not fully reconstructed
 101fa100  open  regalloc: the binary-operator opcode selection uses a chain this build does not reproduce
 101fa2e0  open  other: the boxed-type constant and the runtime helper call are not fully reconstructed

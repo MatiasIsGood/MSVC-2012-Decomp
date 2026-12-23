@@ -2,8 +2,6 @@
 100592b0  open  other: the build keeps the TLS base in a stack slot and uses different registers for the two inner walks
 1005a7a0  open  85% layout: the profile moved the compare, copy-propagation and switch paths and the map's end() cases elsewhere and aligned the loops; ours also keeps func in a register where the original pushes it from the frame (0x34 frame against 0x38). Built ltcg /O2 so lower_bound is in line; operator[] is written out, and the hinted insert stays a call as in the original
 1005aca0  open  87% layout: profile block order (post-loop code sits before the loop body), registers (t/src swapped), frame 0x18 for 0x1c, two bit tests read as test where the original shifts and masks. Built /O2: the original is compiled for speed. get_import_helper is passed 0 for its unread argument.
-10061080  open  78% regalloc: next occupies ebx throughout the inner loop; the original spills next at -0xc and reloads end into ebx, but forcing end there displaces next even before the loop
-100623b0  open  67% other: the compiler merges the two copy-opcode checks and keeps the sentinel in a different register
 100624b0  open  frame: the original aligns the stack to eight bytes and keeps the instruction and its operands in registers throughout; this build uses its own spills and cannot reproduce the cold-area layout
 10064210  open  81% other: the compiler keeps the source and destination in different registers and merges the two failure tails
 1009b790  open  other: the build keeps the bit-vector base in a stack slot and tail-merges the two free paths
@@ -27,7 +25,6 @@
 10156da0  open  90% layout: the original moves the branch-conversion and symbol-definition paths into the cold area; this build keeps them inline and allocates the temporaries in different registers
 10156f10  open  other: the build reloads the destination block through a different register and merges the two "no dominators" paths
 10157000  open  other: the compiler uses a different register for the tuple list and places the cold dead-store path out of line
-1015c3a0  open  other: the compiler keeps the live-out set and the block walk in different registers and merges the two free paths
 1015c4c0  open  other: the original keeps the loop, its nested loop and the TLS pointer in registers across the whole routine and tail-merges the two data-flow updates; this build reloads them and duplicates the blocks
 1015c650  open  other: the original keeps the dominator result and end marker in registers and merges the two bit-vector copy loops; this build stores them in its frame and keeps the loops apart
 1015c7c0  open  89% layout: block order follows the profile (the assignment path and the invariance tests lie elsewhere); the original also has a 0x28 frame against 0x24, rotates the operand walks differently, and reads s->sym->definition twice in the hoisting loops; it calls MscCanCSEIntrin without the unused tuple argument

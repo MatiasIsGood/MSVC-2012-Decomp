@@ -9,7 +9,6 @@
 1020af90  open  -
 1020b0f0  open  other: infinite-loop repair walk; register allocation differs
 1020b300  open  -
-1020b440  open  -
 1020b530  open  other: redirected compare repair; block order differs
 1020b9a0  open  other: branch count gathering; register allocation differs
 1020bd20  open  other: call/intrinsic count walk; register allocation and block placement differ

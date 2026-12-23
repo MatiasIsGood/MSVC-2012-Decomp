@@ -1,2 +1,0 @@
-# whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101c2af0  open  regalloc: the original keeps the arc node in esi and the loop in edi, evaluates the TLS bits with ebx, and calls FgTakenNotTaken with a hidden return slot; the build spills more temporaries and evaluates in a different order.

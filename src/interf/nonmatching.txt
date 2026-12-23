@@ -2,7 +2,6 @@
 10051fc0  open  94% layout: the reference-only tree checks are in a separate cold block in the original
 10052240  open  82% other: every address of the table is [table + index] in the original and [index + table] here (here a function with one table access has it the right way round, one with several has not); pass in ecx gives the original's code up to the first table access; cse off at both reads of sources together brings back its second load of the table; then the block order
 10052430  open  78% regalloc: sparse insertion cursors and bit masks share the frame
-10052670  open  81% regalloc: sparse word search keeps the node in eax instead of edx and selects the matching word with a mask
 100561f0  open  87% layout: loop placement and cold paths in the inlined sparse copies
 100a49f0  open  80% layout: constant loads, negation and the reverse comparison have different fallthrough paths
 100b7e50  open  88% frame: local arrays and saved cursors are assigned different slots during sparse insertion
@@ -20,7 +19,6 @@
 100de4f0  open  79% layout: bit intersection and field comparisons have different block order and cold splitting
 100e1a00  open  90% regalloc: the member index spills across getmem and the two symbol table loads are folded together
 100e4610  open  86% regalloc: the build saves both blocks at entry and spills the first base. The original delays the second block load and the edi save until it needs the adjusted offsets.
-100e49e0  open  89% regalloc: the original's interval check ends with cmp/jl to the shared return-0 block and a separate xor/inc/jmp for true; this build merges the final result with setge, and spills where differently
 10103220  open  92% layout: slot recycling and default PAS assignment
 1012d2d0  open  90% regalloc: saved lock and symbol, traversal order and cold recursive union
 101722e0  open  91% frame: loop level, instruction and value cursors spill across the PAS updates
@@ -31,7 +29,6 @@
 1018acd0  open  90% regalloc: a guessed profile (counts, with the main loop left unrotated by bi@9.0=0:0:0), speed off, scopes in ecx and depth in eax give the original's head and tail of the loop; what is left is that the original loads last again only after the dst loop and after the call, ours at every step, and the block order
 10191810  open  67% layout: the EH-scope and alternative-scope branches are cold blocks in the original
 101919b0  open  95% layout: label chain matching and the definition loop have different cold placement
-1019abf0  open  75% schedule: the TLS base is loaded after the early PAS check and the tail folds one return into a setcc
 101a7d60  open  85% layout: the original moves all the nonempty-list processing and the recursive tail into cold code
 101ab500  open  94% layout: the reverse walk, intrinsic tests and snapshot expansion have different block placement
 101cc630  open  93% regalloc: whole body (406B vs 411B); identical sub esp, 0x10 frame and logic except esi=0 hoisted above t1->dst check and ebx/edi swap across WalkAddSub
