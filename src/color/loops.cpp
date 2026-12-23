@@ -293,16 +293,63 @@ Tuple *ColMakeSplitPointOne(Tuple *, unsigned long);
 
 enum { LastUse = 0x4000, SplitChanged = 0x40000 };
 
-// @ 0x101b6cd0 open 92% regalloc: the compiler keeps the result in edi instead of a fifth local and merges repeated symbol-kind loads
+// Reads of a field that c2 repeats at every use, because of the __assume.
+static __forceinline unsigned char KindOf(Tuple *opr)
+{
+    unsigned char kind = opr->kind;
+    __assume(kind < 32);
+    return kind;
+}
+
+static __forceinline tagSYM *RegOf(Tuple *opr)
+{
+    __assume(opr->kind == 1);
+    return opr->reg;
+}
+
+// A complete definition of sym resets the available registers and ends the first pass.
+static __forceinline bool StopsAtDefinition(Tuple *t, tagSYM *sym, tagBV *live, tagBV *avail, int pass, tagBV *all)
+{
+    if (t->opcode != 0x518) {
+        for (Tuple *dst = t->dst; dst; dst = dst->next) {
+            if (KindOf(dst) == 1 && dst->reg == sym) {
+                if (dst->operandFlags & 15)
+                    return false;
+                SbvCopy(avail, all);
+                SbvMinus(avail, live);
+                if (!pass)
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
+// @ 0x101b6cd0 forced speed off; reg s405 ecx; reg s412 eax; reg t784 eax; reg t785 eax; reg t788 eax; reg t790 eax
 int __fastcall BlockSplitsOne(tagSYM *sym, tagBLOCK *block, tagBV *bv, int pass, tagBV *all)
 {
     tagBV *live = SbvCreateFrom(block->bv40);
     tagBV *avail = SbvCreateFrom(bv);
     int result = 0;
-    Tuple *t;
-    for (t = block->first; t != block->last; t = t->next) {
+    for (Tuple *t = block->first; ; t = t->next) {
+        if (t == block->last) {
+            if (!pass)
+                block->field_3c = block->field_38;
+            if (!avail->head) {
+                if (t->prev->kind == 0x1b)
+                    SbvSetBit(t->prev->split, sym->bit);
+                else
+                    ColMakeSplitPointOne(t->prev, sym->bit);
+                block->flags |= SplitChanged;
+                result = 0;
+            } else {
+                SbvCopy(bv, avail);
+                result = 1;
+            }
+            break;
+        }
         if (!(t->flags & 1)) {
-            if (t->kind == 0x1b && SbvTestBit(t->split, sym->bit)) {
+            if (KindOf(t) == 0x1b && SbvTestBit(t->split, sym->bit)) {
                 if (!pass) {
                     SbvFree(live);
                     SbvFree(avail);
@@ -314,7 +361,7 @@ int __fastcall BlockSplitsOne(tagSYM *sym, tagBLOCK *block, tagBV *bv, int pass,
         }
         if (t->opcode != 0x519) {
             for (Tuple *src = t->src; src; src = src->next) {
-                if (src->kind == 1 && src->reg == sym) {
+                if (KindOf(src) == 1 && src->reg == sym) {
                     if (!avail->head) {
                         SbvCopy(avail, all);
                         SbvMinus(avail, live);
@@ -332,72 +379,43 @@ int __fastcall BlockSplitsOne(tagSYM *sym, tagBLOCK *block, tagBV *bv, int pass,
             }
         }
         for (Tuple *src = t->src; src; src = src->next) {
-            if (src->kind != 1)
+            if (KindOf(src) != 1)
                 continue;
-            tagSYM *reg = src->reg;
-            if (reg->kind == 2) {
-                if (reg->assigned && (src->operandFlags & LastUse) && !(src->operandFlags & 0x200))
-                    SbvClrBit(live, reg->assigned->bit);
-            } else if (reg->kind == 1) {
+            if (RegOf(src)->kind == 2) {
+                if (RegOf(src)->assigned && (src->operandFlags & LastUse) && !(src->operandFlags & 0x200))
+                    SbvClrBit(live, RegOf(src)->assigned->bit);
+            } else if (RegOf(src)->kind == 1) {
                 if (src->sym->kind == 3) {
                     if ((src->operandFlags & LastUse) && !(src->operandFlags & 0x200))
-                        SbvClrBit(live, reg->root->bit);
+                        SbvClrBit(live, RegOf(src)->root->bit);
                 } else {
-                    SbvClrBit(avail, reg->root->bit);
+                    SbvClrBit(avail, RegOf(src)->root->bit);
                 }
             }
         }
         for (Tuple *dst = t->dst; dst; dst = dst->next) {
-            if (dst->kind == 1) {
-                tagSYM *reg = dst->reg;
-                if (reg->kind == 2) {
-                    if (reg->assigned) {
-                        SbvClrBit(avail, reg->assigned->bit);
-                        SbvSetBit(live, dst->reg->assigned->bit);
+            if (KindOf(dst) == 1) {
+                if (RegOf(dst)->kind == 2) {
+                    if (RegOf(dst)->assigned) {
+                        SbvClrBit(avail, RegOf(dst)->assigned->bit);
+                        SbvSetBit(live, RegOf(dst)->assigned->bit);
                     }
-                } else if (reg->kind == 1) {
-                    SbvClrBit(avail, reg->root->bit);
+                } else if (RegOf(dst)->kind == 1) {
+                    SbvClrBit(avail, RegOf(dst)->root->bit);
                     if (dst->sym->kind == 3)
-                        SbvSetBit(live, dst->reg->root->bit);
+                        SbvSetBit(live, RegOf(dst)->root->bit);
                 }
             } else if (dst->kind == 0xa) {
                 SbvMinus(avail, dst->clobbers);
             }
         }
-        // A partial definition ends the destination scan. A complete one
-        // ends the first pass after resetting the available registers.
-        if (t->opcode != 0x518) {
-            Tuple *dst;
-            for (dst = t->dst; dst; dst = dst->next) {
-                if (dst->kind == 1 && dst->reg == sym) {
-                    if (dst->operandFlags & 15)
-                        break;
-                    SbvCopy(avail, all);
-                    SbvMinus(avail, live);
-                    if (!pass)
-                        break;
-                }
-            }
-            if (dst && !pass && !(dst->operandFlags & 15))
-                break;
-        }
-    }
-    if (t == block->last) {
-        if (!pass)
-            block->field_3c = block->field_38;
-        if (!avail->head) {
-            if (t->prev->kind == 0x1b)
-                SbvSetBit(t->prev->split, sym->bit);
-            else
-                ColMakeSplitPointOne(t->prev, sym->bit);
-            block->flags |= SplitChanged;
-            result = 0;
-        } else {
-            SbvCopy(bv, avail);
-            result = 1;
-        }
+        if (StopsAtDefinition(t, sym, live, avail, pass, all))
+            break;
     }
     SbvFree(live);
     SbvFree(avail);
+    // The separate return of 0 keeps result in memory, as in the original.
+    if (!result)
+        return 0;
     return result;
 }

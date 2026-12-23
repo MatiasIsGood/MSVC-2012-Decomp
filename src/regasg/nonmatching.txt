@@ -1,3 +1,2 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101e2a90  open  96% regalloc: in the spill search the order pointer and the choice exchange eax and ecx; n is reloaded later, and the assertion is moved to the end
-101e3400  open  90% frame: the stack is kept 8-aligned; with that forced, base and index of two addresses are exchanged and one edge reloads its registers elsewhere
+101e2a90  open  96% regalloc: with the last loop's choice in ecx (reg _choice$1 ecx) one difference is left: n is loaded again after each of the two calls in the search for a preferred register, here once behind the join; no priority, register, counts or accessor tried moves that load

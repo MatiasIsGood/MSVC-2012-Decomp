@@ -71,15 +71,19 @@ struct tagFUNC {
     unsigned baseLine;
 };
 
-struct SpillState {
-    char pad_00[0xca1c];
-    tagBV *pending;
+struct CContext {
+    char pad_8[0xca14];
+    tagBV *pending;                           // 0xca1c
     char pad_ca20[0x1290];
-    unsigned absoluteLine;
+    unsigned absoluteLine;                    // 0xdcb0
     char pad_dcb4[8];
-    unsigned line;
+    unsigned line;                            // 0xdcbc
 };
-__declspec(thread) SpillState tls_0;
+struct ThreadBlock {
+    int field_0[2];
+    CContext context;                         // 0x08
+};
+__declspec(thread) ThreadBlock tls_0;
 
 extern const int RegClass[];
 extern const unsigned short g_1001b2f0[];
@@ -104,12 +108,44 @@ __declspec(noinline) void Tuple::Remove(Tuple *t, int)
     Free(t);
 }
 
+// Accessors that state the kind of their operand (__assume). c2 then reads the field at every use, as the original does.
+static __forceinline unsigned short LineOf(Tuple *t)
+{
+    __assume(t->flags & 1);
+    return t->line;
+}
+
+// A copy by value: the operand is stored before the next one is loaded.
+static __forceinline void SetType(Tuple *opr, TupleType type)
+{
+    opr->type = type;
+}
+
+// As SetLine, with the checked read for the store and the test.
+static __forceinline void SetCheckedLine(tagFUNC *func, Tuple *t)
+{
+    tls_0.context.line = LineOf(t);
+    if (LineOf(t))
+        tls_0.context.absoluteLine = t->line + func->baseLine;
+}
+
 static __forceinline void SetLine(tagFUNC *func, Tuple *t)
 {
-    unsigned short line = t->line;
-    tls_0.line = line;
+    tls_0.context.line = t->line;
     if (t->line)
-        tls_0.absoluteLine = func->baseLine + t->line;
+        tls_0.context.absoluteLine = t->line + func->baseLine;
+}
+
+static __forceinline tagSYM *RegOf(Tuple *opr)
+{
+    __assume(opr->kind == 1);
+    return opr->reg;
+}
+
+template<class T> static __forceinline unsigned short SizeOf(T *sym)
+{
+    __assume(sym != 0);
+    return sym->type.Size();
 }
 
 static __forceinline void DropDefinition(Tuple *t, Tuple *dst, tagBLOCK *block)
@@ -117,17 +153,17 @@ static __forceinline void DropDefinition(Tuple *t, Tuple *dst, tagBLOCK *block)
     for (Tuple *src = t->src; src; src = src->next) {
         if (src->kind != 1)
             continue;
-        if (src->reg->kind == 3 && src->reg->def) {
-            SduRemoveNoEffect(src->reg->def, 0);
-        } else if (src->reg->kind == 2 && !src->reg->real &&
+        if (RegOf(src)->kind == 3 && RegOf(src)->def) {
+            SduRemoveNoEffect(RegOf(src)->def, 0);
+        } else if (RegOf(src)->kind == 2 && !RegOf(src)->real &&
                    RegClass[dst->type.BaseType()] == RegClass[src->type.BaseType()]) {
-            if (!tls_0.pending) {
+            if (!tls_0.context.pending) {
                 tagBV *set = BvAllocPbv(MEMPOOL_9);
                 set->pool = 9;
-                tls_0.pending = set;
+                tls_0.context.pending = set;
             }
-            SbvSetBit(tls_0.pending, src->reg->bit);
-            src->reg->flags |= 2;
+            SbvSetBit(tls_0.context.pending, RegOf(src)->bit);
+            RegOf(src)->flags |= 2;
             block->flags |= 0x40000;
         }
     }
@@ -135,14 +171,12 @@ static __forceinline void DropDefinition(Tuple *t, Tuple *dst, tagBLOCK *block)
     block->flags |= 0x80000;
 }
 
-// @ 0x101b7860 open 93% regalloc: sym stays in edi across the split walk. The original reloads it from the frame and drops arguments 2 and 4 of ReplaceDstVolatile
-void __fastcall ColSpill(tagFUNC *func, tagSYM *sym)
+static __forceinline void SpillReferences(tagFUNC *func, tagSYM *sym)
 {
-    tagBLOCK *block = sym->first;
-    unsigned long bit = sym->bit;
     int needLegal = 0;
     int needFix = 0;
-    for (;; block = block->next) {
+    unsigned long bit = sym->bit;
+    for (tagBLOCK *block = sym->first;; block = block->next) {
         if (!SbvTestBit(block->bv50, bit))
             continue;
         SbvClrBit(block->bv50, bit);
@@ -174,7 +208,6 @@ void __fastcall ColSpill(tagFUNC *func, tagSYM *sym)
                         }
                         if (!pass && p->prev && sym->field_28 == 1) {
                             DropDefinition(t, p, block);
-                            ColRemoveGlobregFromHashTable(sym, 1);
                             return;
                         }
                         if (p->flags2 & 0x80)
@@ -185,8 +218,8 @@ void __fastcall ColSpill(tagFUNC *func, tagSYM *sym)
                             needFix = 1;
 
                         Tuple::ChangeToSym(p);
-                        if (p->type.Size() > p->sym->type.Size() && !pass) {
-                            SetLine(func, t);
+                        if (SizeOf(p->sym) < SizeOf(p) && !pass) {
+                            SetCheckedLine(func, t);
                             Tuple *tmp = Tuple::MakeTmpReg(p->type);
                             tmp->sym->def = t;
                             Tuple *move = Tuple::MakeUnary(LoMoveOpcode(p->type), p->sym->type,
@@ -198,8 +231,8 @@ void __fastcall ColSpill(tagFUNC *func, tagSYM *sym)
                             } else {
                                 p = Tuple::ReplaceDst(t, p, tmp);
                             }
-                            move->dst->type = move->type;
-                            move->src->type = move->type;
+                            SetType(move->dst, move->type);
+                            SetType(move->src, move->type);
                             move->src->sym = SymMakeEquiv(move->src->sym, move->type, move->type.Size(), 0);
                         }
                     }
@@ -223,5 +256,12 @@ void __fastcall ColSpill(tagFUNC *func, tagSYM *sym)
         if (block == sym->last)
             break;
     }
+}
+
+// @ 0x101b7860 forced speed off; conv ?ReplaceDstVolatile@Tuple@@SIPAV1@PAV1@0H0H@Z dead=2,4; prio _sym$1 44; reg _tmp$1#1 edx; reg t946 eax; reg t932 cx; reg t933 ax; order 9 8 < 6
+// The walk is a helper of its own: its early return and its end share the one call that removes sym from the table.
+void __fastcall ColSpill(tagFUNC *func, tagSYM *sym)
+{
+    SpillReferences(func, sym);
     ColRemoveGlobregFromHashTable(sym, 1);
 }
