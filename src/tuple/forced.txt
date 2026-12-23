@@ -81,7 +81,9 @@ tuple/symbol_makers.cpp  ?MakeTmpVar@Tuple@@SIPAV1@VTupleType@@@Z  100cec10  fra
 tuple/hash_builders.cpp  ?MakeHshBinary@Tuple@@SIPAV1@KVTupleType@@PAV1@1P6IX11@Z1@Z  100cecb0  frame align pad
 tuple/symbol_makers.cpp  ?MakeHshSym@Tuple@@SIPAV1@KVTupleType@@PAV1@1@Z  100cf2b0  frame align pad
 tuple/recycled_nodes.cpp  ?MakeSym@Tuple@@SIPAV1@KVTupleType@@PAUtagSYM@@@Z  100cf500  0,1,3,6,2/4,5; frame align pad
+tuple/replace_and_unlink_src.cpp  ?ReplaceAndUnlinkSrc@Tuple@@SIPAV1@PAV1@00@Z  100da550  0,1,2,3,19,20,4,5,7,21,9,10,11,12,13,25,14,16,6,8,22,33,34,39,23,24,35,36,17,18,28,29,37,26,27,40,30,31,32,38/15; cse L22#5 off; cse L24#6 off; cse L22#4 off; cse L24#5 off; counts entry=1000 fill; speed on; reg _leaf$1 ebx; reg t419 edi
 tuple/use_leaf.cpp  ?UseLeaf@Tuple@@SIPAV1@PAV1@@Z  100da710  frame align on
+tuple/replace_src.cpp  ?ReplaceSrc@Tuple@@SIPAV1@PAV1@00@Z  100db620  0,4,5,6,7,9,10,12,14,15,16,17,19,20,23,25,18,1,2,3,21,22,11,13,8/24; cse L2#26 off; cse L2#32 off; cse L2#25 off; cse L2#31 off; recalc k1 on
 tuple/search.cpp  ?FindNextLabelOrInstr@Tuple@@SIPAV1@PAV1@@Z  100de920  0,4,1,6,2,3,5; speed off
 tuple/register_search.cpp  ?FindDstRegInterf@Tuple@@SIPAV1@PAV1@PAUtagSYM@@@Z  100dea50  0,11,1,2,3,10,4,12,8,9,5,6,7
 tuple/callsym.cpp  ?GetCallFeSym@Tuple@@SIPAUtagSYMBOL@@PAV1@@Z  100e16d0  0,1,6,2,5,3,4
@@ -174,5 +176,6 @@ tuple/operand_links.cpp  ?RemoveMemRefRegs@Tuple@@SIXPAV1@0@Z  101b1e80  0,1,2,3
 tuple/ranges.cpp  ?FindNextLoweredInstr@Tuple@@SIPAV1@PAV1@@Z  101b2d90  0,4,5,1,2,3,7,6; speed off
 tuple/operands.cpp  ?QueryDefsLeaf@Tuple@@SIEPAV1@0@Z  101b3df0  0,3,4,1,5,2,6,7
 tuple/append.cpp  ?AppendTmpregDst@Tuple@@SIXPAV1@0@Z  101e7320  frame align pad
+tuple/defsym.cpp  ?FindProperDefSymBBLimited@Tuple@@SIPAV1@PAV1@PAUtagSYM@@PAPAV1@H@Z  101e7540  reg _sym$1#1 edx
 tuple/makers.cpp  ?MakeTextConst@Tuple@@SIPAV1@PAD@Z  101e77b0  frame align pad
 tuple/intrinsic_makers.cpp  ?MakeTmpIntrinsic@Tuple@@SIPAV1@GVTupleType@@PAV1@11P6IX11@Z1@Z  101e7800  frame align pad

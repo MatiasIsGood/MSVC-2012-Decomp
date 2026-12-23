@@ -66,6 +66,9 @@ shows it.
   functions, which `prove_layout.py` proves (`0,8,9,1,3,6,7,2,4,5`, `0,6,1,2,3,4,5,7`, `0,1,2,3,7,8,4,5,6`). A
   conditional tail jump out of the function is refused by the check (`tools/lib/compare.py`), to an extern as to the
   stand-in, so `ECGIsCopyInstruction` (0x101ae420) and `SzoInstrSrc2HiGarb` (0x101430e0) stay open.
+  `GoptCanonMbAssign` (0x10197160) needs `InDPStubProcessing` there, to keep the type in edx over the call.
+  `LoptCalcLoopCount` (0x1015d1e0) needs `LoptLoopTailCompare`, which stores through an address it is given and does
+  not keep it: the caller then holds that local in ebx over later calls, and its stack slot is free for another value.
 
 ## Loops and conditions
 
@@ -151,6 +154,16 @@ shows it.
   body tested (`next = list->next; ...; list = next`). With the local the compiler knows the new `list` is not null
   and drops the test at the loop bottom (a `jmp` back); the original keeps `test / jne` there
   (`Tuple::GetListTailBeforeAuxiliaries`, 0x10178980; `HshMarkFreeSyms`, 0x101852b0).
+
+* A loop that keeps its test at the top and ends in a `jmp` back to it, or that is entered by a jump over its step,
+  where this build copies the test in front of the loop and ends in a conditional jump: no spelling of the loop is
+  needed. With a profile c2 copies the test only when the instrumented build had it so. Force it with
+  `counts:entry=1000 bi@ID.0=0:0:0 fill`, one `bi@` for each such loop; `--force countslog:` lists the IDs (`loop test
+  L5 @1` is ID 1). A profile also makes c2 choose for speed, so a function with `push 8 / pop edx` or `leave` needs
+  `speed:off` too. 0x101a65e0 and 0x10199010 are byte-exact with
+  those two lines alone, 0x1009e8f0 and 0x1009b2f0 with them and the block order.
+  Values the build moves out of the copied loop (a constant, a masked field) go back into it with the same line
+  (`MdmAdjustRegParams`, 0x1015d430).
 
 * One field compared with two constants, each time in memory (`cmp dword ptr [ecx+8], 0x50d / jne`, later
   `cmp dword ptr [ecx+8], 0x524`): two `if` statements. Written `if (f == 0x50d || f == 0x524)` the field is loaded

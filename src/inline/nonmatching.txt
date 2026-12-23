@@ -20,7 +20,8 @@
 10109c00  open  78% layout: the profile put the pogo loop (not rotated) and the result-compare part in the cold piece and inlined WpaWpaParamIsConst at the other site (inline forces); here the loop stays hot and rotated, so sav is spilled (frame 0x42c with the forces); the original's nargs % 2 is a signed division by a 2 kept in a stack slot, which no /O or speed setting gives
 1010af20  open  regalloc: the original keeps the node in ecx and the TLS base in edx; the build swaps them
 1010bc30  open  layout: 301 bytes of rare blocks were moved away; the decision chain does not match byte-exactly
-101369b0  open  regalloc: whole body present; the build evaluates the 64-bit thresholds in a different order
+101369b0  open  76% layout: every instruction is there (crossjump L17#1 off for the shared -3); the original has the constants copy right after the fourth range and tests PogoMasterFlag inside it
+1016eb60  open  76% regalloc: with `speed on` and `shrinkwrap off` forced the instructions are the original's but for the enclosing scope, which the original keeps in edi over the loop and stores to its stack slot as well; no register or priority forced gave both
 1017c9f0  open  83%
 1018e810  open  layout: the profiled cold blocks and the TLS current-scope swap do not match byte-exactly
 10192070  open  94% regalloc: c2 keeps the callee, the argument and the loop tuple in other registers and slots (same frame); the profile block order and cold piece are not reproduced

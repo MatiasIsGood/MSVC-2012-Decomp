@@ -122,32 +122,4 @@ void __fastcall HshRemoveInductionVariables()
     }
 }
 
-// @ 0x101a0020 open other: the original's call sequence around FindUse/ReplaceDst/ReplaceSrc and the spilled hash entry pointer differ from this source
-void __fastcall HshFixDst(tagFUNC *fn, Tuple *t, Tuple *other)
-{
-    Tuple *dst = t->dst;
-    unsigned char kind = (unsigned char)dst->kind;
-    if (((1u << kind) & 0x6) == 0 || !*(void **)((char *)dst->sym + 0x18))
-        return;
-    int ignored;
-    Tuple *use = FindUse(fn, dst, &ignored);
-    Tuple *a = ReplaceDst(fn, t, use);
-    Tuple *b = ReplaceSrc(a, other, t);
-    if (b->type.bits != *(unsigned *)&g_100168a0) {
-        Tuple *c = ChangeLeafType(b, b->type);
-        SymFree((tagSYM *)dst->sym);
-        HshMarkAsConvertedFromSDSU(c);
-    }
-    if (fn->field_8 && *(unsigned char *)((char *)fn->field_8 + 0xd) & 0x80) {
-        unsigned short line = *(unsigned short *)((char *)fn->field_8 + 0x20);
-        *(unsigned *)&tls_0[0xdcbc] = line;
-        if (line)
-            *(unsigned *)&tls_0[0xdcb0] = line + *(unsigned *)((char *)fn->field_8 + 0x48);
-        Tuple *u = MakeUnary(0x510, b->type, a, &InsertAfter, 0);
-        ReplaceDst(fn, t, u);
-    } else {
-        *(unsigned char *)((char *)other->sym + 0xa) |= 0x40;
-    }
-}
-
 void __fastcall HshInit();
