@@ -13,38 +13,37 @@ struct tagPOGOCOUNTBUCKET {
 tagPOGOCOUNTBUCKET *PogoFgGetCountBucket(tagPOGOCOUNTBUCKET **, tagPOGOCOUNTBUCKET *, __int64, int *);
 CHECKED_READ(blockCount)
 
-static __forceinline void Swap(tagPOGOCOUNTBUCKET &a, tagPOGOCOUNTBUCKET &b)
+static __forceinline void Swap(tagPOGOCOUNTBUCKET *buckets, int a, int b)
 {
-    __int64 count = a.count;
-    int number = a.number;
-    a.count = b.count;
-    a.number = b.number;
-    b.count = count;
-    b.number = number;
+    __int64 count = buckets[a].count;
+    int number = buckets[a].number;
+    buckets[a].count = buckets[b].count;
+    buckets[a].number = buckets[b].number;
+    buckets[b].count = count;
+    buckets[b].number = number;
 }
 
-// @ 0x1020dea0 open 89% regalloc: the original tests the loops at their top and computes &buckets[high] again for the last swap
+// @ 0x1020dea0 forced 0,1,2,3,4,5,6,8,9,10,11,12,13,22,14,15,17,18,19,16,20,21,23,7; counts entry=1000 bi@1.0=0:0:0 fill; speed off
 void PogoFgQSortBuckets(tagPOGOCOUNTBUCKET *buckets, int low, int high)
 {
-    if (low >= high)
-        return;
-    int left = low;
-    int right = high;
-    int middle = (low + high) / 2;
-    __int64 pivot = buckets[middle].count;
-    Swap(buckets[high], buckets[middle]);
-    for (;;) {
-        while (buckets[left].count <= pivot && left < right)
-            left++;
-        while (buckets[right].count >= pivot && right > left)
-            right--;
-        if (left >= right)
-            break;
-        Swap(buckets[left], buckets[right]);
+    while (low < high) {
+        int left = low;
+        int right = high;
+        int middle = (low + high) / 2;
+        __int64 pivot = buckets[middle].count;
+        Swap(buckets, high, middle);
+        while (left < right) {
+            while (buckets[left].count <= pivot && left < right)
+                left++;
+            while (buckets[right].count >= pivot && right > left)
+                right--;
+            if (left < right)
+                Swap(buckets, left, right);
+        }
+        Swap(buckets, right, high);
+        PogoFgQSortBuckets(buckets, low, left - 1);
+        low = right + 1;
     }
-    Swap(buckets[high], buckets[right]);
-    PogoFgQSortBuckets(buckets, low, left - 1);
-    PogoFgQSortBuckets(buckets, right + 1, high);
 }
 
 // @ 0x1020ed70 forced frame align on; reg _found$1 edx

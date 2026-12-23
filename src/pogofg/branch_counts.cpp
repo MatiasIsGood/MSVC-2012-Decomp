@@ -92,7 +92,7 @@ __int64 PogoFgDynamicInstrCount(tagFUNC *func)
 }
 
 // `branch` now jumps where a chain of branches to `target` went (`chain`), or over the branch `target`.
-// @ 0x1020b300 open 97% schedule: the original stores the high half of the new count before the low one
+// @ 0x1020b300 forced reg t158 eax
 void PogoFgFixJccToJcc(Tuple *branch, Tuple *target, int chain)
 {
     tagPROBEINFO *probe = branch->probe;
@@ -100,22 +100,24 @@ void PogoFgFixJccToJcc(Tuple *branch, Tuple *target, int chain)
         do {
             branch = Tuple::FindNextLabelOrInstrBB(branch->label->symbol->label);
             tagPROBEINFO *other = branch->probe;
-            __int64 taken = other->taken;
-            if (taken < probe->taken && other->merged == 3) {
-                Tuple *t = branch;
-                do {
-                    other->notTaken -= probe->taken;
-                    t = Tuple::FindNext(t, KIND_BRANCH);
-                    other = t ? t->probe : 0;
-                } while (other->merged == 3);
-                taken = other->taken;
-            }
-            if (taken >= probe->taken) {
-                other->taken = taken - probe->taken;
-            } else {
+            if (other->taken < probe->taken) {
+                if (other->merged == 3) {
+                    Tuple *t = branch;
+                    do {
+                        other->notTaken -= probe->taken;
+                        t = Tuple::FindNext(t, KIND_BRANCH);
+                        other = t ? t->probe : 0;
+                    } while (other->merged == 3);
+                    if (other->taken >= probe->taken) {
+                        other->taken -= probe->taken;
+                        continue;
+                    }
+                }
                 probe->notTaken = other->notTaken;
                 probe->taken = other->taken;
                 other->taken = 0;
+            } else {
+                other->taken -= probe->taken;
             }
         } while (branch->label->symbol->label != target);
     } else {
