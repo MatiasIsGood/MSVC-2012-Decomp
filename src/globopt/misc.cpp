@@ -212,51 +212,6 @@ void __fastcall GoptBuildConservativeReaching(tagLOOP *loop)
     }
 }
 
-// Rebuild the candidate list for single-use copy propagation from the tuples of the first block.
-// @ 0x1009b790 open other: the build keeps the bit-vector base in a stack slot and tail-merges the two free paths
-void __fastcall GoptSingleUseCopyPropRebuildCandidateList(tagFUNC *func)
-{
-    struct Func { char pad[8]; struct Graph { tagBLOCK *first; } *graph; };
-    Func *f = (Func *)func;
-    GloboptTls *tls = &tls_0;
-    if (tls->singleUseList) {
-        SbvFree(tls->singleUseList);
-        tls->singleUseList = 0;
-    }
-    tagBV *list = BvAllocPbv(Mempool_8);
-    *(unsigned char *)((char *)list + 4) = 8;
-    tagBLOCK *blk = f->graph->first;
-    for (Tuple *t = ((Tuple *)((char *)blk + 0x1c))->next; t; t = t->next) {
-        if (t->opcode != 0x510)
-            continue;
-        tagSYM *sym = (tagSYM *)t->dst->field_24;
-        if (sym->field_a != 2)
-            continue;
-        unsigned bit = ((tagSYM *)sym->field_24)->field_20;
-        unsigned chunk = bit & ~63u;
-        tagSBV *node = list->head;
-        if (node) {
-            while (node->firstBit < chunk)
-                node = node->next;
-            if (node && node->firstBit == chunk) {
-                node->low |= (unsigned)BIT_masks[bit & 63];
-                node->high |= (unsigned)g_100013b4[bit & 63];
-            }
-        } else {
-            node = SbvAlloc(list);
-            node->firstBit = chunk;
-            node->next = list->head;
-            node->low |= (unsigned)BIT_masks[bit & 63];
-            node->high |= (unsigned)g_100013b4[bit & 63];
-            list->head = node;
-        }
-    }
-    if (*(int *)list != 0)
-        tls->singleUseList = list;
-    else
-        SbvFree(list);
-}
-
 struct tagGRAPHEDGE {
     void *field_0;
     tagGRAPHEDGE *next;             // 0x04
@@ -367,50 +322,6 @@ void __fastcall GoptDeleteTuples(tagBLOCK *blk, int flag)
         }
         t = next;
     }
-}
-
-// Constant-fold a strcpy-like call by counting the non-zero bytes of the constant string.
-// @ 0x10156070 open layout: the original places the wide-string branch in the cold area and keeps the result in a different register
-Tuple *__fastcall GoptFoldConstantStrlen(Tuple *t)
-{
-    Tuple *p = (Tuple *)t->src->field_24;
-    tagSYM *sym2 = (tagSYM *)p->prev->src->field_24;
-    tagSYMBOL *sym = (tagSYMBOL *)*(void **)((char *)sym2 + 0xc);
-    if (!(sym->field_20 & 0x480) || !SsrIsInConst(sym))
-        return t;
-    tagWcstr *wc = (tagWcstr *)sym->field_37;
-    tagWcsData *d = (tagWcsData *)wc->field_4;
-    int one = 1;
-    if (d->field_0 != 1 || d->field_1a != 1)
-        return t;
-    unsigned short len = d->field_c;
-    unsigned char *data = (unsigned char *)&d->field_e;
-    if (d->field_8 == 6)
-        data = (unsigned char *)d;
-    else if (len != 1 && len != 2 && len != 3 && len != 4)
-        return t;
-    unsigned start = (unsigned)sym2->field_28;
-    if (len <= start)
-        return t;
-    data += start;
-    unsigned n = 0;
-    while (n < len - start && data[n] != 0)
-        ++n;
-    Tuple *c = Tuple::MakeIntConst(t->type, n);
-    Tuple *dst = t->dst;
-    Tuple *r = Tuple::MakeUnary(0x510, t->type, Tuple::UnlinkDst(t, dst), c, Tuple::InsertAfter, t);
-    if (((1u << dst->kind) & 6) != 0) {
-        tagSYM *s = (tagSYM *)dst->field_24;
-        if (*(void **)((char *)s + 0x18)) {
-            if (*(int *)((char *)*(void **)((char *)s + 0xc) + 0x10))
-                SymSetSyDef(s, r);
-            else
-                *(Tuple **)((char *)s + 0x18) = r;
-        }
-    }
-    GoptUnlinkAndFreeArgs(t);
-    GoptRemove(t);
-    return r;
 }
 
 // Reverse copy propagation: replace a copy's destination with its source when the two are compatible.

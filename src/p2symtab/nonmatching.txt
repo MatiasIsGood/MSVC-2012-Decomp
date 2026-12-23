@@ -14,7 +14,6 @@
 10123640  open  80%
 10123a30  open  0%
 1012f350  open  26% other: header bytes, magic, version/FirstILVersion and key/flags reconstructed; the 2012 version ladder has new build numbers and was rebuilt as a binary-search switch whose case list is not reconstructed (default fatal only)
-10184c00  open  95% regalloc: two compares keep their operands in the original (byte [sym+8] against cl, [def+0xc] against al); the block order differs too
 1018dec0  open  81% frame: the original aligns the stack with and esp,-8 (decided by the whole-program link) and keeps its locals esp-relative; the buffer stays in ebx there
 1019ad50  open  85% regalloc: the byte scans zero the accumulator directly rather than copying zero from ecx and sharing the conditional return with the eight-byte case.
 1019cce0  open  75% frame: the original aligns the stack with and esp,-8 (decided by the whole-program link), keeps the symbol-table lock in ebx and reads the name entry again after the search; this one-file build does none of that

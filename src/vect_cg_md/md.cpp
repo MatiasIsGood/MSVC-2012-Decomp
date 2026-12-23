@@ -55,22 +55,7 @@ void VECT_CgMdStoreNoncontiguous_i32x4(Tuple *t, Tuple **bases, Tuple *dst)
     VECT_CgMdStoreNoncontiguous_i32xN(t, bases, dst, 4);
 }
 
-// @ 0x102553f0 open other: not yet reconstructed; the body builds a grouped store in a loop
-void VECT_CgMdStoreNoncontiguous_i32xN(Tuple *t, Tuple **bases, Tuple *dst, int n)
-{
-    TupleType scalar = g_103fa87c;
-    TupleType wide = t->type;
-    Tuple *zero = MakeIntConst(scalar, 0);
-    for (int i = 0; i < n; ++i) {
-        Tuple *a = MakeTmpUnary(wide, t, Tuple::InsertBefore, t);
-        Tuple *b = MakeTmpUnary(wide, dst, Tuple::InsertBefore, t);
-        Tuple *shuffle = MakeIntrinsic(0x2e6, wide, a, b);
-        Tuple *extract = MakeTmpIntrinsic(0x2f7, scalar, shuffle, shuffle);
-        MakeUnary(wide, extract, bases[i]);
-        (void)zero;
-    }
-}
-
+void VECT_CgMdStoreNoncontiguous_i32xN(Tuple *t, Tuple **bases, Tuple *dst, int n);
 // @ 0x10255030 open other: not yet reconstructed; the body builds a two-lane store
 void VECT_CgMdStoreNoncontiguous_f32x2(Tuple *t, Tuple **bases, Tuple *dst)
 {
@@ -121,18 +106,6 @@ Tuple *VECT_CgMdTranslateReduce_f32x4(Tuple *t, Tuple *insert)
     Tuple *c = MakeIntConst(ct, 0xf5);
     MakeTmpIntrinsic(0x1ea, wide, a, c);
     MakeTmpIntrinsic(0x1b6, wide, b, c);
-    return insert;
-}
-
-// @ 0x102556b0 open other: not yet reconstructed; the double reduction uses two shuffles
-Tuple *VECT_CgMdTranslateReduce_f64x2(Tuple *t, Tuple *insert)
-{
-    TupleType wide = t->type;
-    Tuple *a = MakeTmpUnary(wide, t, Tuple::InsertBefore, insert);
-    Tuple *b = MakeTmpUnary(wide, insert, Tuple::InsertBefore, insert);
-    Tuple *c = MakeTmpUnary(wide, insert, Tuple::InsertBefore, insert);
-    Tuple *d = MakeTmpIntrinsic(0x2a0, wide, c, b);
-    MakeTmpIntrinsic(0x25a, wide, a, d);
     return insert;
 }
 

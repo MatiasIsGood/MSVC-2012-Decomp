@@ -1,11 +1,14 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 bgi/analyzeemittedsymbol.cpp  ?AnalyzeEmittedSymbol@@YIXPAUtagSYMBOL@@PAU_tag_NSYMLIST@@@Z  101c3b90  frame align pad
+bgi/analyzeintrinsic.cpp  ?AnalyzeIntrinsic@@YIXPAUtagFUNC@@PAVTuple@@PAPAV2@2@Z  101c3d20  conv ?MEMIntrinsicIsSafe@@YIHPAUtagFUNC@@PAVTuple@@@Z dead=0; conv ?BLKIntrinsicIsSafe@@YIHPAUtagFUNC@@PAVTuple@@@Z dead=0
 bgi/analyzemoduleemitlists.cpp  ?AnalyzeModuleEmitLists@@YIXPAU_tag_NSYMLIST@@@Z  101c3e70  frame align pad
 bgi/analyzewrite.cpp  ?AnalyzeWrite@@YIXPAUtagFUNC@@PAVTuple@@1PAUtagTUPLIST@@@Z  101c3ef0  conv ?IsRetAssigment@@YIHPAUtagFUNC@@PAVTuple@@1@Z dead=0,2
 bgi/bgicreateinitsections.cpp  ?BGICreateInitSections@@YIXXZ  101c4050  frame align on
 bgi/bgiglobalanalysis.cpp  ?BGIGlobalAnalysis@@YIXXZ  101c40e0  frame align pad
 bgi/bgiinit.cpp  ?BGIInit@@YIXXZ  101c4160  frame align pad
+bgi/bgireplacevulnerableappearances.cpp  ?BGIReplaceVulnerableAppearances@@YIXPAUtagFUNC@@PAVTuple@@1@Z  101c4a60  0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,23,25,26,27,28,29,30,31
 bgi/bitpattern.cpp  ?BitPattern@@YI_K_JW4MemoryType@@H@Z  101c4fb0  0,1,2,3,4,6,5,7,8
+bgi/breakbranchsdsu.cpp  ?BreakBranchSDSU@@YIXPAVTuple@@@Z  101c5010  reg s25 ecx
 bgi/break_sdsu.cpp  ?BreakSDSU@@YIPAVTuple@@PAV1@@Z  101c5670  frame align pad
 bgi/sdsu_break.cpp  ?BreakSDSUList@@YIXPAVTuple@@@Z  101c56b0  frame align pad
 bgi/lists.cpp  ?CloneList@@YIPAU_tag_NSYMLIST@@PAU1@@Z  101c5ec0  frame align pad; reg pool ecx
@@ -25,6 +28,7 @@ bgi/indirectcallcheckfailinstruction.cpp  ?IndirectCallCheckFailInstruction@@YIP
 bgi/initializeallocasymbols.cpp  ?InitializeAllocaSymbols@@YIXPAUtagFUNC@@PAPAVTuple@@1@Z  101c70e0  conv ?InsertSecuritySideEffect@@YIXPAUtagFUNC@@PAVTuple@@@Z dead=0; reg t275 esi
 bgi/insertguard_ltcg.cpp  ?InsertGuardAfter@@YIXPAUtagSYMBOL@@H@Z  101c7430  frame align pad
 bgi/lists.cpp  ?InsertSymbol@@YIXPAU_tag_NSYMLIST@@PAUtagSYMBOL@@@Z  101c7890  shrinkwrap off
+bgi/insertwritechecklib.cpp  ?InsertWriteCheckLib@@YIXPAUtagFUNC@@PAVTuple@@11@Z  101c81e0  reg s289 eax
 bgi/intrinsicwritetype.cpp  ?IntrinsicWriteType@@YI?AVTupleType@@PAVTuple@@@Z  101c8690  0,1,2,3,4,5,6,8,7,9,10
 bgi/isbetween.cpp  ?IsBetween@@YIHPAVTuple@@00@Z  101c86e0  0,2,3,1,4,5,6
 bgi/isretassigment.cpp  ?IsRetAssigment@@YIHPAUtagFUNC@@PAVTuple@@1@Z  101c87a0  0,1,2,7,8,9,10,3,4,5,6,11,12

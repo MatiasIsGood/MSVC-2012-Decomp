@@ -1,4 +1,5 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 code/output_fixups.cpp  ?value@@YIX_JH@Z  100c3f00  0,1,6,7,8,2,3,4,5
+code/immedcall_45f0.cpp  ?immedcall@@YIXPAVTuple@@HH@Z  100c45f0  0,1,2,4,5/3
 code/isloneret.cpp  ?CoIsLoneRet@@YIHPAVTuple@@@Z  101967d0  0,1,7,8,2,3,4,5,6
 code/code.cpp  ?ThreeByteVexNeeded@@YIHPAVTuple@@E@Z  102509d0  reg dope#1 edi; reg dope#2 ecx

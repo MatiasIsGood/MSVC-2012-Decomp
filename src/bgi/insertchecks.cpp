@@ -2,10 +2,6 @@
 // build: ltcg
 #include "fleet/bgi_main.h"
 
-// @ 0x101c4a60 open other: needs the vulnerable appearance walk
-void __fastcall BGIReplaceVulnerableAppearances(tagFUNC *fn, Tuple *t, Tuple *t2)
-{ (void)fn; (void)t; (void)t2; }
-
 // @ 0x101c4dd0 open other: needs the parameter shadowing walk
 void __fastcall BGIShadowUnsafeParams(tagFUNC *fn) { (void)fn; }
 

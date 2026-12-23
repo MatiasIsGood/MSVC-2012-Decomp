@@ -1,5 +1,4 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10044f60  open  schedule: the original walks both source lists in one pass with a shared insert-move tail; this build has two separate tails and a different order of the kind tests
 10045f80  open  84% other: the main lowering paths are reconstructed; the cold temporary-renaming paths are approximations, and registers differ throughout
 100463c0  open  layout: the original sends the kind-1 and opcode-0x504 paths to a cold area; this build keeps both inline, so the blocks and the branch directions differ
 100464e0  open  77% regalloc: the alignment loop is folded at two of its four sites, and the register/kind values land in different registers

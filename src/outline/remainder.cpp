@@ -57,13 +57,6 @@ void __fastcall OtlPrepareOutlinePass(tagFUNC *f)
     (void)f;
 }
 
-// @ 0x101df450 open other: a 421-byte recursive leaf scanner; not reduced to source
-int __fastcall OtlScanFuncLeaves(tagFUNC *f, Tuple *t)
-{
-    (void)f; (void)t;
-    return 0;
-}
-
 // @ 0x101df240 open other: a 423-byte procedure retriever with many TLS stores; not reduced to source
 tagFUNC *__fastcall OtlRetrieveOutlinedProc(tagSYMBOL *sym)
 {

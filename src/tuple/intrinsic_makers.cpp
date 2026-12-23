@@ -58,8 +58,8 @@ extern __declspec(thread) unsigned short tls_dcbc;
 char *getmem(unsigned, unsigned);
 unsigned long MapOpcode(unsigned long);
 
-// The linked builder always maps the intrinsic opcode.
-// @ 0x100bb8e0 open regalloc: the free list head uses esi instead of edi and the recycled path precedes getmem
+// Matched in makeintrinsic.cpp; the body is here without a marker because the other makers
+// only match when the linked build sees it.
 Tuple *Tuple::MakeIntrinsic(unsigned long, TupleType type, Tuple *dest, Tuple *a, Tuple *b,
                             Tuple *c, Tuple *d, unsigned short number, Insert insert, Tuple *where)
 {

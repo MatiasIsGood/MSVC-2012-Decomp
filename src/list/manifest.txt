@@ -25,12 +25,14 @@ list/liaddlinenum_101ce470.cpp  ?LiAddLineNum@@YIXK@Z  101ce470
 list/free.cpp  ?LiAlignToSz@@YIPADH@Z  101ce530
 list/comdat.cpp  ?LiComdatAttrib@@YIPADE@Z  101ce560
 list/lifsetnewfile_101ce730.cpp  ?LiFSetNewFile@@YIEXZ  101ce730  /Zc:wchar_t-
+list/ligetsrcline.cpp  ?LiGetSrcLine@@YIHPADK@Z  101ce8b0
 list/liinitlinenumberlist.cpp  ?LiInitLineNumberList@@YIXPAUtagFUNC@@@Z  101ceaf0
 list/tls_test.cpp  ?LiMarkSymListed@@YIXPAUtagSYMBOL@@@Z  101cec20
 list/comment.cpp  ?LiMdMasmListSymbols@@YIXXZ  101cec50
 list/comment.cpp  ?LiNextComment@@YIHH@Z  101cedd0
 list/free.cpp  ?LiPrintEnd@@YIXXZ  101cf130
 list/liprintextern_101cf160.cpp  ?LiPrintExtern@@YIXPAUtagSYMBOL@@@Z  101cf160
+list/liprintinitdata.cpp  ?LiPrintInitData@@YIXPADH@Z  101cf680
 list/liprintinitsym_101cf950.cpp  ?LiPrintInitSym@@YIXPAUinitil@@@Z  101cf950
 list/liprintinitsymname_101cfa40.cpp  ?LiPrintInitSymName@@YIXPAUtagSYMBOL@@J0@Z  101cfa40
 list/liprintlabel.cpp  ?LiPrintLabel@@YIJPAUtagFUNC@@PAVTuple@@PAHPAK@Z  101cfdc0
@@ -39,6 +41,7 @@ list/liprintpublic_101cfed0.cpp  ?LiPrintPublic@@YIXPAUtagSYMBOL@@@Z  101cfed0
 list/source.cpp  ?LiPrintRangeSrcLines@@YIXKK@Z  101cffb0  /GS
 list/segment.cpp  ?LiPrintSegDef@@YIPAUtagSYMBOL@@PAU1@H@Z  101d00b0
 list/segment.cpp  ?LiPrintSegEnd@@YIPAUtagSYMBOL@@PAU1@@Z  101d00f0
+list/liprintw.cpp  ?LiPrintW@@YAHPBGZZ  101d0400  /GS
 list/switch.cpp  ?LiSizeToMasmSz@@YIPADIH@Z  101d0890
 list/spillbuffer_ltcg.cpp  ?LiSpillBuffer@@YIXPAUtagSYMBOL@@@Z  101d0900  ltcg
 list/comment.cpp  ?LiStartComment@@YIXXZ  101d0930

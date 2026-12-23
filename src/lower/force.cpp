@@ -38,37 +38,3 @@ Tuple *__fastcall LoForceOprToType(Tuple *base, TupleType type, Tuple *opr)
     Tuple *unary = MakeUnary(0x514, type, tmp, (void *)InsertBefore, base);
     return LoConvert(unary);
 }
-
-// @ 0x10044f60 open schedule: the original walks both source lists in one pass with a shared insert-move tail; this build has two separate tails and a different order of the kind tests
-void __fastcall LoMakeCmpAdjacent(Tuple *t, Tuple *cmp)
-{
-    if ((void *)t->block == (void *)cmp)
-        return;
-    if (cmp->opcode != 0x53d)
-        return;
-    Tuple *s = cmp->src;
-    if (!s)
-        return;
-    if ((1u << s->kind & 6) != 0) {
-        Tuple *tmp = LoMakeTmpVarReg(s->type);
-        Tuple *mv = MakeUnary((unsigned)LoMoveOpcode(s->type), s->type, tmp, (void *)InsertBefore, cmp);
-        ReplaceSrc(cmp, s, mv);
-        s = (Tuple *)t->src;
-        s = (Tuple *)s->next;
-        if ((1u << s->kind & 6) == 0 && s->kind != 6) {
-            Tuple *t2 = LoMakeTmpVarReg(s->type);
-            Tuple *mv2 = MakeUnary((unsigned)LoMoveOpcode(s->type), s->type, t2, (void *)InsertBefore, cmp);
-            ReplaceSrc(cmp, s, mv2);
-        }
-    } else {
-        Tuple *t2 = cmp->src;
-        Tuple *s2 = (Tuple *)t2->next;
-        if (s2 && (1u << s2->kind & 6) != 0) {
-            Tuple *tmp = LoMakeTmpVarReg(s2->type);
-            Tuple *mv = MakeUnary((unsigned)LoMoveOpcode(s2->type), s2->type, tmp, (void *)InsertBefore, cmp);
-            ReplaceSrc(cmp, s2, mv);
-        }
-    }
-    Unlink(cmp);
-    InsertBefore(t, cmp);
-}

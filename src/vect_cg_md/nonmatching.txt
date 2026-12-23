@@ -7,6 +7,4 @@
 102548b0  open  other: not yet reconstructed; the error term is built from matched patterns
 10255030  open  other: not yet reconstructed; the body builds a two-lane store
 10255160  open  other: not yet reconstructed; four-lane version of the f32x2 store
-102553f0  open  other: not yet reconstructed; the body builds a grouped store in a loop
 10255510  open  other: not yet reconstructed; the horizontal reduction uses shuffles and intrinsics
-102556b0  open  other: not yet reconstructed; the double reduction uses two shuffles

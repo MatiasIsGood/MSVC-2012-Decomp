@@ -36,11 +36,6 @@ void __fastcall SsaBasedGnarlyEhDefTD(Tuple *t, Tuple *unused, tagBLOCK *b)
     SsaSehMarkWriteThru(0, r);
 }
 
-// @ 0x101e5160 open other: two nested loops over uses and defs, not byte-exact
-void __fastcall SsaDeriveWriteThroughScalarsTD(tagFUNC *f)
-{
-}
-
 // @ 0x101e53f0 open other: recursive use collection with a BV visited-set, not byte-exact
 int __fastcall SsaSehCollectUseFromDef(Tuple *t, tagTUPLELIST **list, tagBV *bv, int *count)
 {
