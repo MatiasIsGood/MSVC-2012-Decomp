@@ -103,7 +103,11 @@ class Code:
         i = bisect.bisect_right(im.parts, va)
         if i < len(im.parts):
             end = min(end, im.parts[i])
-        raw = im.mem[va - im.base:end - im.base].rstrip(b"\xcc")
+        full = im.mem[va - im.base:end - im.base]
+        raw = full.rstrip(b"\xcc")
+        if len(raw) < len(full) and raw and (raw[-1] == 0xEB or 0x70 <= raw[-1] <= 0x7F) and \
+                sum(i.size for i in MD.disasm(bytes(raw), va)) == len(raw) - 1:
+            raw = full[:len(raw) + 1]                # `eb cc` at the end: a jump back by 0x34, not padding
         b, rel = bytearray(raw), {}
         for r in im.rel[bisect.bisect_left(im.rel, va):bisect.bisect_left(im.rel, va + len(raw))]:
             o = r - va
