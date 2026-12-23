@@ -108,9 +108,23 @@ void __fastcall PogoProbeArc(tagFUNC *func, tagBLOCK *block, Tuple *branch, POGO
     }
 }
 
+// What a conditional branch depends on.
+static __forceinline int ConditionOf(Tuple *t)
+{
+    int condition = t->field_3c;
+    __assume(condition >= 0);
+    return condition;
+}
+static __forceinline int IsConditional(Tuple *t)
+{
+    unsigned op;
+    return Read_kind(t) == KIND_BRANCH
+        && (ConditionOf(t) || (op = t->opcode) == OP_BRANCH || (op > 0x5bb && !IsUnconditionalOp(op)));
+}
+
 // Gives the branches of a loop the compiler made for an intrinsic their counts: the loop is entered `count` times and
 // runs ten times each. The branches that leave it share `count` when `allLeaveEarly`, 5 percent of it otherwise.
-// @ 0x10206840 open 100% other: one jump target; in the second loop ours skips the reload of target when it is still in eax
+// @ 0x10206840 exact
 void __fastcall PogoProbeIntrinsicLoop(tagBLOCK *first, tagBLOCK *last, __int64 count, int allLeaveEarly)
 {
     Tuple *label = first->first->next;
@@ -119,7 +133,7 @@ void __fastcall PogoProbeIntrinsicLoop(tagBLOCK *first, tagBLOCK *last, __int64 
     for (tagBLOCK *b = first; b != last; b = b->next) {
         Tuple *t = b->last->prev;
         Tuple *target = TargetOf(t);
-        if (t->kind == KIND_BRANCH && IsRealBranch(t) && !target->field_28)
+        if (IsConditional(t) && !target->field_28)
             exits++;
     }
     __int64 total = count * 10;
@@ -131,7 +145,7 @@ void __fastcall PogoProbeIntrinsicLoop(tagBLOCK *first, tagBLOCK *last, __int64 
         for (tagBLOCK *b = first; b != last; b = b->next) {
             Tuple *t = b->last->prev;
             Tuple *target = TargetOf(t);
-            if (t->kind == KIND_BRANCH && IsRealBranch(t) && !target->field_28) {
+            if (IsConditional(t) && !target->field_28) {
                 if (exits-- == 1)
                     each = leaving;
                 tagPROBEINFO *probe = ProbeOf(t);
@@ -144,7 +158,7 @@ void __fastcall PogoProbeIntrinsicLoop(tagBLOCK *first, tagBLOCK *last, __int64 
             }
         }
     }
-    if (latch->kind == KIND_BRANCH && IsRealBranch(latch)) {
+    if (IsConditional(latch)) {
         tagPROBEINFO *probe = ProbeOf(latch);
         probe->branch.notTaken = rest;
         probe->branch.taken = total - rest;
