@@ -1,4 +1,7 @@
 #include <stddef.h>
+#include "accessors.h"
+
+CHECKED_READ(type)
 
 struct tagBLOCK;
 class Tuple;
@@ -31,7 +34,7 @@ int __fastcall MdmCanReplaceImmedWithReg(Tuple *t, Tuple *leaf, unsigned type);
 int __fastcall PpSsaMdSubstWorthIt(Tuple *t, Tuple *other);
 void __fastcall PpSsaTupReplaceSrc(Tuple *t, Tuple *a, Tuple *b);
 
-// @ 0x1013f7e0 open other: the original's two TLS tables and shared cold return need whole-program knowledge of the callees
+// @ 0x1013f7e0 open 74% other: the original's two TLS tables and shared cold return need whole-program knowledge of the callees
 int __fastcall CleanSsaMdSubstConst(Tuple *t, tagBLOCK *a, Tuple *b, unsigned *values)
 {
     for (unsigned i = 0; i < 0x21; i++) {
@@ -40,7 +43,7 @@ int __fastcall CleanSsaMdSubstConst(Tuple *t, tagBLOCK *a, Tuple *b, unsigned *v
             continue;
         if (leaf == 0)
             continue;
-        unsigned ty = (unsigned short)t->type & 0xfff;
+        unsigned ty = (unsigned short)Read_type(t) & 0xfff;
         if (!CleanSsaProveDef1EqLeaf(t, leaf)) {
             Tuple *candidate = tls_123e8[leaf];
             if (!MdmCanReplaceImmedWithReg(t, candidate, ty))

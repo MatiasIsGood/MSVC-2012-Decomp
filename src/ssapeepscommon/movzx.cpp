@@ -1,16 +1,20 @@
 #include "peepdecls.h"
+#include "accessors.h"
 
-// @ 0x1019af00 open other: the opcode forms, 64-bit constant comparison and rewrite sequence are not reproduced
+CHECKED_READ(type)
+CHECKED_READ(reg)
+
+// @ 0x1019af00 open 71% other: the opcode forms, 64-bit constant comparison and rewrite sequence are not reproduced
 int __fastcall PpSsaMOVZX(Tuple *t, Tuple **out)
 {
     if (tls_state.mode == 1)
         return 0;
 
     Tuple *dst = t->dst;
-    if (dst->kind != 1 || !dst->reg || dst->reg->kind != 1)
+    if (dst->kind != 1 || !Read_reg(dst) || Read_reg(dst)->kind != 1)
         return 0;
     Tuple *src = t->src;
-    if (src->kind != 1 || !src->reg || src->reg->kind != 1)
+    if (src->kind != 1 || !Read_reg(src) || Read_reg(src)->kind != 1)
         return 0;
 
     Tuple *prev = 0;
@@ -31,16 +35,16 @@ int __fastcall PpSsaMOVZX(Tuple *t, Tuple **out)
         return 0;
     }
 
-    if (((unsigned short)def->type & 0xfff) < ((unsigned short)t->type & 0xfff))
+    if (((unsigned short)Read_type(def) & 0xfff) < ((unsigned short)Read_type(t) & 0xfff))
         return 0;
 
     if (def->opcode == 0) {
         return 0;
     } else if (def->opcode == 0xa) {
-        if (def->reg && def->reg->kind == 7) {
-            __int64 addr = (__int64)((unsigned)src->type & 0xfff) * 8;
+        if (Read_reg(def) && Read_reg(def)->kind == 7) {
+            __int64 addr = (__int64)((unsigned)Read_type(src) & 0xfff) * 8;
             TupleType ty; ty.type = (unsigned short)opcode;
-            Tuple *sub = RegGetSubReg(0, (tagSYM *)((RegExtra *)def->reg)->field_c, (int)addr, (int)(addr >> 32));
+            Tuple *sub = RegGetSubReg(0, (tagSYM *)((RegExtra *)Read_reg(def))->field_c, (int)addr, (int)(addr >> 32));
             def->reg = (SsaRegister *)sub;
             src->reg = (SsaRegister *)sub;
         }
@@ -50,7 +54,7 @@ int __fastcall PpSsaMOVZX(Tuple *t, Tuple **out)
             Tuple *inner = (Tuple *)((RegExtra *)s)->field_c;
             if (inner->kind != 7)
                 return 0;
-            __int64 base = (__int64)((unsigned)src->type & 0xfff) * 8;
+            __int64 base = (__int64)((unsigned)Read_type(src) & 0xfff) * 8;
             if ((unsigned)inner->field_28 == (unsigned)base &&
                 (unsigned)inner->field_2c == (unsigned)(base >> 32))
                 return 0;
@@ -59,23 +63,23 @@ int __fastcall PpSsaMOVZX(Tuple *t, Tuple **out)
         return 0;
     }
 
-    if (src->kind != 1 || !src->reg || !((RegExtra *)src->reg)->field_c)
+    if (src->kind != 1 || !Read_reg(src) || !((RegExtra *)Read_reg(src))->field_c)
         return 0;
-    Tuple *leaf = (Tuple *)((RegExtra *)src->reg)->field_c;
+    Tuple *leaf = (Tuple *)((RegExtra *)Read_reg(src))->field_c;
     if (leaf->kind != 7)
         return 0;
-    __int64 disp = (__int64)((unsigned)src->type & 0xfff) * 8;
+    __int64 disp = (__int64)((unsigned)Read_type(src) & 0xfff) * 8;
     if ((unsigned)leaf->field_2c > 0 || (unsigned)leaf->field_28 >= (unsigned)disp)
         return 0;
 
-    if (src->kind == 1 && src->reg) {
-        Tuple *r = (Tuple *)src->reg;
-        if (r && r->reg && (((FlagByte *)r->reg)->flags & 0x20))
+    if (src->kind == 1 && Read_reg(src)) {
+        Tuple *r = (Tuple *)Read_reg(src);
+        if (r && Read_reg(r) && (((FlagByte *)Read_reg(r))->flags & 0x20))
             return 0;
     }
 
     t->opcode = MapOpcode(0x13b);
-    TupleType ty; ty.type = (unsigned short)t->type;
+    TupleType ty; ty.type = (unsigned short)Read_type(t);
     ChangeLeafType(t, ty);
     t->src = (Tuple *)RegGetSubReg(0, (tagSYM *)t->src->reg, (int)offset, 0);
     *out = t;

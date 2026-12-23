@@ -1,6 +1,7 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 coff/fixups.cpp  ?Fixup@DATABUF@@QAEXKPAUtagSYMBOL@@G@Z  100c3fc0  /Ob1
 coff/fixups.cpp  ?coff_fixfaroffset48@@YIXKPAUtagSYMBOL@@@Z  100c4b20  /Ob1
+coff/vector_constructor.cpp  ??_H@YGXPAXIHP6EPAX0@Z@Z  100ec960  ltcg /EHs-c-
 coff/fixups.cpp  ?coff_tokenFixupType@@YIGXZ  1011e540  /Ob1
 coff/memallo.cpp  ?coff_memallo@@YIPAXI@Z  10128430
 coff/recreate.cpp  ?CoffRecreateSection@@YIXPAUtagSYMBOL@@@Z  101aef90

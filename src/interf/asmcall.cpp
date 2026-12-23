@@ -1,4 +1,8 @@
 // Merge the callee's killed globals into the points-at set of a call.
+#include "accessors.h"
+
+CHECKED_READ(info)
+
 struct tagSYMBOL;
 struct tagSSRTREE;
 struct tagPAS;
@@ -63,17 +67,17 @@ unsigned char __fastcall SbvTestBit(tagBV *bv, unsigned long bit);
 void __fastcall SbvFree(tagBV *bv);
 tagPAS *__fastcall AddToPas(tagPAS *pas, tagSYM *sym, int flag);
 
-// @ 0x101c9f90 open 84% frame: stack slots and register saves differ, bit test and address calculation are folded
+// @ 0x101c9f90 open 87% frame: stack slots and register saves differ, bit test and address calculation are folded
 void __fastcall AdjustAsmInfoForCall(Tuple *t, tagASMINFO *info)
 {
     tagSYMBOL *sym;
     if (CGnodes.value && !tls_dd00 && (sym = Tuple::GetCallFeSym(t)) != 0 &&
         sym->kind == 4 && sym->hasInfo &&
-        sym->info->facts.get_ipSafeGlobalNotKilled()) {
-        if (sym->info->facts.get_ipKilledSafeGlobs()) {
+        Read_info(sym)->facts.get_ipSafeGlobalNotKilled()) {
+        if (Read_info(sym)->facts.get_ipKilledSafeGlobs()) {
             tagBV *bv = BvAllocPbv(Pool8);
             bv->pool = 8;
-            SsrTreePopulateBvSyms(sym->info->facts.get_ipKilledSafeGlobs(), bv);
+            SsrTreePopulateBvSyms(Read_info(sym)->facts.get_ipKilledSafeGlobs(), bv);
             for (SymLink *link = tls_ec34->head; link; link = link->next) {
                 if (SbvTestBit(bv, link->sym->symbol->bit))
                     info->pas = AddToPas(info->pas, link->sym, 0);

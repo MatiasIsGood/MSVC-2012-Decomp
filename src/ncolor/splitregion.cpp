@@ -29,7 +29,7 @@ struct tagNCOLREGION {
 
 tagNCOLTUPNUMLIST *NColReverseTupNumList(tagNCOLTUPNUMLIST *);
 
-// @ 0x10222880 open 100% regalloc: 407B exact size, 13 bytes differ at +8e where local spill reload swaps eax and ebx for &r->start and r->start
+// @ 0x10222880 open 100% regalloc: 407B exact size, 7 bytes differ at +80: the reload of the spilled &r->end for the first maximum takes edx, not ebx, and so stands after the store to n->start; no reg, prio or unspill line tried moves it
 tagNCOLREGION *NColSplitRegion(tagNCOLREGION *a, unsigned pos)
 {
     tagNCOLREGION *res = (tagNCOLREGION *)getmem(8, 0x40);
@@ -50,7 +50,10 @@ tagNCOLREGION *NColSplitRegion(tagNCOLREGION *a, unsigned pos)
                 // the run straddles pos: split it
                 tagNCOLTUPRGN *n = (tagNCOLTUPRGN *)getmem(8, 0x10);
                 n->start = r->start > pos ? r->start : pos;
-                n->end = r->end > pos ? r->end : pos;
+                unsigned end = r->end;   // in a local: written like start, the reloads below swap eax and ebx
+                if (end <= pos)
+                    end = pos;
+                n->end = end;
                 unsigned before = pos - 1;
                 r->start = r->start < before ? r->start : before;
                 r->end = r->end < before ? r->end : before;

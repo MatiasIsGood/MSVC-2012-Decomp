@@ -1,5 +1,10 @@
 // More final-lowering helpers (finlower.obj).
 #include "fleet/tuple_t138.h"
+#include "accessors.h"
+
+CHECKED_READ(field_38)
+
+CHECKED_READ(dst)
 
 struct tagSYM { char pad[8]; unsigned char field_8; char pad9[3]; int field_c; char pad10[0xc]; int field_18; char pad1c[8]; int field_24; };
 struct tagFUNC { char pad[0x70]; int field_70; };
@@ -36,7 +41,7 @@ extern unsigned char SymExtractOpcode[];
 extern int DebugCallSiteInfo;
 extern char *g_103fa64c_sym;
 
-// @ 0x1016dad0 open other: the profile-driven scan of the argument list is not reproduced here.
+// @ 0x1016dad0 open 85% other: the profile-driven scan of the argument list is not reproduced here.
 Tuple *__fastcall ArgumentIsSameSlotParameter(tagFUNC *func, Tuple *arg)
 {
     unsigned kind = 1u << arg->kind;
@@ -54,7 +59,7 @@ Tuple *__fastcall ArgumentIsSameSlotParameter(tagFUNC *func, Tuple *arg)
         if ((a & 0xfff) == 0 && p->opcode == 0x13b) {
             Tuple *s = p->src;
             if (s && s->kind == 2 && s->sym->field_8 == 5 &&
-                GetArgAreaOffset(func) == (unsigned)p->field_38)
+                GetArgAreaOffset(func) == (unsigned)Read_field_38(p))
                 return p;
         }
         p = p->src;
@@ -109,7 +114,7 @@ void __fastcall LoFinalXorRegReg(Tuple *t, int setCC)
         Tuple::CCSetUse(t);
 }
 
-// @ 0x101a3a80 open other: the BGI branch and the const-rewrite path are not byte-identical.
+// @ 0x101a3a80 open 66% other: the BGI branch and the const-rewrite path are not byte-identical.
 int __fastcall LoFinalLEAtoMOV(Tuple *t)
 {
     Tuple *src = t->src;
@@ -118,22 +123,22 @@ int __fastcall LoFinalLEAtoMOV(Tuple *t)
     if (src->field_22 & 0xf)
         return 0;
     Tuple *s0 = src->src;
-    if (!s0 || src->dst)
+    if (!s0 || Read_dst(src))
         return 0;
     if (BGIEnabled) {
-        if (!s0 && !src->dst) {
+        if (!s0 && !Read_dst(src)) {
             t->opcode = MapOpcode(0x13b);
             Tuple *c = MakeIntConst(0);
             Tuple::ReplaceSrc(t, src, c);
         }
         return 1;
     }
-    Tuple *reg = src->dst;
+    Tuple *reg = Read_dst(src);
     if (!reg)
         reg = s0;
     if (reg->kind != KIND_REG)
         return 0;
-    if (reg->reg != t->dst->reg) {
+    if (reg->reg != Read_dst(t)->reg) {
         t->opcode = MapOpcode(0x13b);
         Tuple::AppendSrc(t, reg, reg);
         Tuple::RemoveSrc(t, src);

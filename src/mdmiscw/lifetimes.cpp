@@ -63,18 +63,25 @@ tagWVMUNDOINFO *WvmUndoGetUndoInfo(tagSYM *list, Tuple *t)
     return 0;
 }
 
-// @ 0x101f7a50 open regalloc: the original keeps abits in ecx and bbits in eax; compiler swaps them
+// What this function reads of a tagSYM.
+struct OverlapSym {
+    TupleType type;
+    char field_4[0x24];
+    int offset;                 // 0x28: its offset in the storage it shares with its equivalents
+};
+static __forceinline bool IsMultiByte(TupleType type)
+{
+    return type.BaseType() == 6 || type.BaseType() == 7;
+}
+
+// @ 0x101f7a50 exact
 int WvmIsMBSpecialOverlap(tagSYM *a, tagSYM *b)
 {
-    if (a == b)
+    const OverlapSym *x = (const OverlapSym *)a, *y = (const OverlapSym *)b;
+    if (x == y)
         return 0;
-    unsigned abits = *(unsigned *)a;
-    unsigned bbits = *(unsigned *)b;
-    unsigned akind = (abits >> 12) & 0x1f;
-    if (!(akind == 6 || akind == 7 ||
-          ((bbits >> 12) & 0x1f) == 6 || ((bbits >> 12) & 0x1f) == 7))
-        return 0;
-    if (((abits ^ bbits) & 0xfff) != 0)
-        return 0;
-    return *(unsigned *)((char *)a + 0x28) == *(unsigned *)((char *)b + 0x28);
+    TupleType xt = x->type, yt = y->type;
+    if ((IsMultiByte(xt) || IsMultiByte(yt)) && (xt.bits & 0xfff) == (yt.bits & 0xfff) && x->offset == y->offset)
+        return 1;
+    return 0;
 }

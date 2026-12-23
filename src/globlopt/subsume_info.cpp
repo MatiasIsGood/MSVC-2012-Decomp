@@ -2,6 +2,10 @@
 // candidate (the add or subtract that undoes it) dominates the loop's instruction, keep a copy of the candidate on the
 // loop, its first operand replaced by the value that operand has in the region when that is another tuple.
 // Tuple::Copy's pool argument is a tagMEMPOOL enum in the public symbol, not the int of the shared header.
+#include "accessors.h"
+
+CHECKED_READ(src)
+
 enum tagMEMPOOL { MP_HEAP = 0 };
 
 struct tagSYM;
@@ -71,7 +75,7 @@ unsigned char GoptInstrDominates(Tuple *a, Tuple *b);
 Tuple *LoptGetRegionConstantValue(Tuple *t, tagLOOP *loop);
 char *getmem(unsigned kind, unsigned size);
 
-// @ 0x10159710 open 93% regalloc: with shrinkwrap off, the frame padding and a profile that keeps the loop top-tested the
+// @ 0x10159710 forced 0,17,1,16,2,15,3,4,5,6,7,8,10,11,13,14,12,9~; frame align pad
 // body is the original's; left: the loop's block is reloaded from its slot on the ways back where the original keeps
 // it in ebx (and takes ebx again after the candidate's uses), and the compare of the value stands in a register
 // where the original compares in memory; no reg or prio line on _b$1 made it a layout function
@@ -100,9 +104,9 @@ void LoptSaveSubsumeInductionVariableInfo(tagLOOP *loop)
             continue;
         SubsumeInfo *info = (SubsumeInfo *)getmem(0xc, 8);
         Tuple *copy = Tuple::Copy(cand, MP_HEAP);
-        Tuple *value = LoptGetRegionConstantValue(copy->src->next, loop);
-        if (value != copy->src->next)
-            Tuple::ReplaceSrc(copy, copy->src->next, value);
+        Tuple *value = LoptGetRegionConstantValue(Read_src(copy)->next, loop);
+        if (value != Read_src(copy)->next)
+            Tuple::ReplaceSrc(copy, Read_src(copy)->next, value);
         info->tuple = copy;
         info->next = loop->subsumed;
         loop->subsumed = info;

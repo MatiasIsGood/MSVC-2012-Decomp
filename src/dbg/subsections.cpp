@@ -1,5 +1,6 @@
 // build: /Ob1 /EHs-c-
 #include "buffer.h"
+#include <new>
 
 struct tagSYMBOL;
 struct CV_Line_t {
@@ -30,14 +31,16 @@ struct DebugSSectionWriter {
     SymbolBuffer<4096> bytes;
     Buffer<1024, PoolAlloc0> relocations;
     unsigned relocationCount;
-    DebugSSectionWriter(tagSYMBOL *);
+    __forceinline DebugSSectionWriter(tagSYMBOL *);
 };
 
 class V7DebugSSectionWriter : public DebugSSectionWriter {
     unsigned lastSubsection;
+    V7DebugSSectionWriter *next;
     unsigned long &LastSubsectionLength();
     void PadLastSubsection();
 public:
+    __forceinline V7DebugSSectionWriter(tagSYMBOL *sym) : DebugSSectionWriter(sym), lastSubsection(~0u) {}
     void db_signature();
 };
 
@@ -98,3 +101,13 @@ void DebugSLines::AddLineNumber(unsigned line, unsigned long offset)
     length += sizeof(record);
 }
 }
+
+template<int Pool, class T, class A>
+T *Allocate(A &&a)
+{
+    void *p = getmem(Pool, sizeof(T));
+    return p ? new (p) T(a) : 0;
+}
+
+// @ 0x100ffc40 forced 0,1,3,2
+template DebugInfoClasses::V7DebugSSectionWriter *Allocate<0, DebugInfoClasses::V7DebugSSectionWriter, tagSYMBOL *&>(tagSYMBOL *&);

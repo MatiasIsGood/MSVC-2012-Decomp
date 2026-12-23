@@ -1,0 +1,134 @@
+// build: ltcg
+// ChangeToAddress (bgi.obj): turn an operand into the address of what it stands for. The whole-program link knows that
+// IsVolatileAddr and Tuple::ChangeToAddress leave ecx (the operand) alone, so it is not saved over the two calls.
+// Below are the real bodies of all it calls: IsVolatileAddr (bgi/extra.cpp, 0x101c88b0), Tuple::ChangeToAddress
+// (tuple/operands.cpp, 0x1015a940) and Tuple::SetKind (0x10148220).
+inline void *__cdecl operator new(unsigned, void *p) { return p; }
+
+class TupleType { public: unsigned bits; };
+
+class Tuple {
+    virtual int virtual_function_to_aid_debuggability();
+public:
+    Tuple *next;
+    int opcode;
+    unsigned char kind;                             // 0x0c
+    unsigned char flags;
+    unsigned char field_e;
+    unsigned char condition;
+    TupleType type;                                 // 0x10
+    int field_14;
+    Tuple *prev;
+    unsigned operandFlags;                          // 0x1c
+    int field_20[4];
+    Tuple *src;                                     // 0x30
+    Tuple *dst;                                     // 0x34
+
+    Tuple(unsigned char k) : kind(k) {}
+    static void SetKind(Tuple *t, unsigned char kind);
+    static void ChangeToAddress(Tuple *t);
+};
+
+enum { OPERAND_IS_VOLATILE = 0x100 };
+
+#define TUPLE_CLASS(NAME, KIND) \
+    class NAME : public Tuple { \
+        virtual int virtual_function_to_aid_debuggability(); \
+    public: \
+        NAME() : Tuple(KIND) {} \
+    };
+TUPLE_CLASS(RegTuple, 1)
+TUPLE_CLASS(SymTuple, 2)
+TUPLE_CLASS(DataAddrTuple, 3)
+TUPLE_CLASS(CodeAddrTuple, 4)
+TUPLE_CLASS(EaTuple, 5)
+TUPLE_CLASS(IndirTuple, 6)
+TUPLE_CLASS(IntConstTuple, 7)
+TUPLE_CLASS(FloatConstTuple, 8)
+TUPLE_CLASS(TextConstTuple, 9)
+TUPLE_CLASS(RegSetTuple, 10)
+TUPLE_CLASS(SymSetTuple, 11)
+TUPLE_CLASS(OpTuple, 12)
+TUPLE_CLASS(MbOpTuple, 13)
+TUPLE_CLASS(CallTuple, 14)
+TUPLE_CLASS(ReturnTuple, 15)
+TUPLE_CLASS(QuestionTuple, 16)
+TUPLE_CLASS(BranchTuple, 17)
+TUPLE_CLASS(IntrinsicTuple, 18)
+TUPLE_CLASS(SwitchTuple, 19)
+TUPLE_CLASS(ExceptTuple, 20)
+TUPLE_CLASS(TupListTuple, 21)
+TUPLE_CLASS(PragmaTuple, 22)
+TUPLE_CLASS(EntryTuple, 23)
+TUPLE_CLASS(ExitTuple, 24)
+TUPLE_CLASS(BlockTuple, 25)
+TUPLE_CLASS(LabelTuple, 26)
+TUPLE_CLASS(SplitPointTuple, 27)
+TUPLE_CLASS(BranchListTuple, 28)
+TUPLE_CLASS(CaseListTuple, 29)
+TUPLE_CLASS(CondSetterListTuple, 30)
+TUPLE_CLASS(DoLoopTuple, 31)
+
+// A tuple of another kind in the same memory: the constructors set the kind and the virtual table, nothing else.
+__declspec(noinline) void Tuple::SetKind(Tuple *t, unsigned char kind)
+{
+    switch (kind) {
+    case 1: new (t) RegTuple; break;
+    case 2: new (t) SymTuple; break;
+    case 3: new (t) DataAddrTuple; break;
+    case 4: new (t) CodeAddrTuple; break;
+    case 5: new (t) EaTuple; break;
+    case 6: new (t) IndirTuple; break;
+    case 7: new (t) IntConstTuple; break;
+    case 8: new (t) FloatConstTuple; break;
+    case 9: new (t) TextConstTuple; break;
+    case 10: new (t) RegSetTuple; break;
+    case 11: new (t) SymSetTuple; break;
+    case 12: new (t) OpTuple; break;
+    case 13: new (t) MbOpTuple; break;
+    case 14: new (t) CallTuple; break;
+    case 15: new (t) ReturnTuple; break;
+    case 16: new (t) QuestionTuple; break;
+    case 17: new (t) BranchTuple; break;
+    case 18: new (t) IntrinsicTuple; break;
+    case 19: new (t) SwitchTuple; break;
+    case 20: new (t) ExceptTuple; break;
+    case 21: new (t) TupListTuple; break;
+    case 22: new (t) PragmaTuple; break;
+    case 23: new (t) EntryTuple; break;
+    case 24: new (t) ExitTuple; break;
+    case 25: new (t) BlockTuple; break;
+    case 26: new (t) LabelTuple; break;
+    case 27: new (t) SplitPointTuple; break;
+    case 28: new (t) BranchListTuple; break;
+    case 29: new (t) CaseListTuple; break;
+    case 30: new (t) CondSetterListTuple; break;
+    case 31: new (t) DoLoopTuple; break;
+    }
+}
+
+__declspec(noinline) void Tuple::ChangeToAddress(Tuple *t)
+{
+    SetKind(t, t->kind == 2 ? 3 : 5);
+}
+
+__declspec(noinline) int IsVolatileAddr(Tuple *t)
+{
+    if (t->kind == 6 && t->src && (t->src->operandFlags & OPERAND_IS_VOLATILE))
+        return 1;
+    if (t->kind == 6 && t->dst && (t->dst->operandFlags & OPERAND_IS_VOLATILE))
+        return 1;
+    return 0;
+}
+
+extern TupleType g_103e79a4;                        // the type of an address
+
+// @ 0x101c5cf0 exact
+void ChangeToAddress(Tuple *t)
+{
+    unsigned flags = t->operandFlags;
+    if ((flags & OPERAND_IS_VOLATILE) && !IsVolatileAddr(t))
+        t->operandFlags = flags & ~OPERAND_IS_VOLATILE;
+    Tuple::ChangeToAddress(t);
+    t->type = g_103e79a4;
+}

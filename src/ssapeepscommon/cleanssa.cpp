@@ -1,4 +1,8 @@
 #include "ssa.h"
+#include "accessors.h"
+
+CHECKED_READ(next)
+CHECKED_READ(field_b8)
 
 extern __declspec(thread) unsigned char *tls_123e0;
 extern __declspec(thread) unsigned *tls_123e4;
@@ -67,7 +71,7 @@ void __fastcall CleanSsaBegin(tagFUNC *func)
 
 // Copy the computed set arrays into the per-block tables, then propagate the
 // common value over every block, updating the parent table when it changes.
-// @ 0x1016a200 open regalloc: the original uses a 33-by-count nested copy loop and a conflict sentinel in edx; the build does not reproduce its register allocation
+// @ 0x1016a200 open 71% regalloc: the original uses a 33-by-count nested copy loop and a conflict sentinel in edx; the build does not reproduce its register allocation
 void __fastcall CleanSsaComputeGlobalInfo(tagFUNC *func)
 {
     unsigned char *tls = (unsigned char *)tls_123e0;
@@ -87,8 +91,8 @@ void __fastcall CleanSsaComputeGlobalInfo(tagFUNC *func)
     while (block) {
         for (unsigned i = 0; i < 33; ++i) {
             int value = 0;
-            for (Block *b = block; b; b = b->next) {
-                int other = (int)base[i][b->field_b8];
+            for (Block *b = block; b; b = Read_next(b)) {
+                int other = (int)base[i][Read_field_b8(b)];
                 if (value == other)
                     continue;
                 if (value != 0) {
@@ -105,7 +109,7 @@ void __fastcall CleanSsaComputeGlobalInfo(tagFUNC *func)
                     parent[i][0] = (unsigned)value;
             }
         }
-        block = block->next;
+        block = Read_next(block);
     }
     (void)changed;
 }

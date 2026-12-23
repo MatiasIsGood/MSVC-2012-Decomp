@@ -1,5 +1,8 @@
 // Combining two induction variables whose difference is a constant.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(flag25)
 
 struct tagLOOP;
 struct tagFUNC;
@@ -28,12 +31,12 @@ struct IVCombineData {
     unsigned char field_18;
 };
 
-// @ 0x10159d70 open schedule: the original computes the two condition flags with sete and pushes them in the opposite order, and moves the candidate search into a cold block.
+// @ 0x10159d70 open 91% schedule: the original computes the two condition flags with sete and pushes them in the opposite order, and moves the candidate search into a cold block.
 bool __fastcall LoptCombineInductionVariablesConstantDiff(tagLOOP *loop, tagFUNC *func,
     IVCombineData &a, IVCombineData &b, bool flag)
 {
-    unsigned char fa = (unsigned char)(a.tuple->flag25 == 0x10);
-    unsigned char fb = (unsigned char)(b.tuple->flag25 == 0x10);
+    unsigned char fa = (unsigned char)(Read_flag25(a.tuple) == 0x10);
+    unsigned char fb = (unsigned char)(Read_flag25(b.tuple) == 0x10);
     Tuple *diff = LoptDiffToConst(b.tuple->field_30, a.tuple->field_30, fb, fa);
     if (!diff || b.isLiveOut || b.field_10)
         return false;

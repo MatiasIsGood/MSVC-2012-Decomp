@@ -1,5 +1,8 @@
 // Disassembly helpers of the loop unroller (lur.obj).
 #include "lur.h"
+#include "accessors.h"
+
+CHECKED_READ(kind)
 
 int __fastcall DisamParseMultTerms(Tuple *a, Tuple *b);
 
@@ -31,22 +34,22 @@ static __forceinline bool isConstOperand(Tuple *t)
     return (((Inner3a *)inner)->flags & 1) != 0;
 }
 
-// @ 0x101b1930 open  regalloc: original keeps the constant one in ebx across the calls; this build keeps it in edx and rematerialises it, with a frame and different instruction scheduling
+// @ 0x101b1930 open 88% regalloc: original keeps the constant one in ebx across the calls; this build keeps it in edx and rematerialises it, with a frame and different instruction scheduling
 int __fastcall DisamParseMultiply(Tuple *t)
 {
     int i = 1;
     Tuple *a = t->src;
-    if (((i << a->kind) & 6) && hasMulValue(a))
+    if (((i << Read_kind(a)) & 6) && hasMulValue(a))
         return 0;
     Tuple *b = a->next;
-    if (((i << b->kind) & 6)) {
+    if (((i << Read_kind(b)) & 6)) {
         if (hasMulValue(b))
             return 0;
-        if (((i << a->kind) & 0x180) && isConstOperand(b) && DisamParseMultTerms(a, b))
+        if (((i << Read_kind(a)) & 0x180) && isConstOperand(b) && DisamParseMultTerms(a, b))
             return i;
         return 0;
     }
-    if (((i << b->kind) & 0x180) && isConstOperand(a) && DisamParseMultTerms(b, a))
+    if (((i << Read_kind(b)) & 0x180) && isConstOperand(a) && DisamParseMultTerms(b, a))
         return i;
     return 0;
 }

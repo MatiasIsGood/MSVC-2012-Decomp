@@ -1,6 +1,10 @@
 // Gather register preferences for a tuple, preserving an existing list and
 // optionally appending new preferences to its tail.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(nextPreference)
+CHECKED_READ(sym)
 
 typedef unsigned __int64 BitWord;
 extern const BitWord BIT_masks[];
@@ -57,7 +61,7 @@ static tagSBV *FindWord(tagBV *allowed, unsigned base)
     return 0;
 }
 
-// @ 0x100691f0 open 86% regalloc: different register assignments and block layout
+// @ 0x100691f0 open 88% regalloc: different register assignments and block layout
 tagSYM *NColAddToPreferences(Tuple *t, unsigned position, tagBV *allowed,
                              tagSYM *head, int append)
 {
@@ -66,7 +70,7 @@ tagSYM *NColAddToPreferences(Tuple *t, unsigned position, tagBV *allowed,
 
     tagSYM *reg = t->reg;
     if (!reg) {
-        tagNCOLLIFETIME *life = &tls_8.lifetimes[t->sym->home->candidate];
+        tagNCOLLIFETIME *life = &tls_8.lifetimes[Read_sym(t)->home->candidate];
         if (life->flags & 0x100) {
             NColRewriteAsTree(life);
             life->flags &= ~0x100;
@@ -84,7 +88,7 @@ tagSYM *NColAddToPreferences(Tuple *t, unsigned position, tagBV *allowed,
         return head;
 
     tagSYM *p;
-    for (p = head; p; p = p->nextPreference)
+    for (p = head; p; p = Read_nextPreference(p))
         if (p == reg)
             break;
     if (p)
@@ -99,8 +103,8 @@ tagSYM *NColAddToPreferences(Tuple *t, unsigned position, tagBV *allowed,
     if (!head)
         return reg;
     p = head;
-    while (p->nextPreference)
-        p = p->nextPreference;
+    while (Read_nextPreference(p))
+        p = Read_nextPreference(p);
     p->nextPreference = reg;
     return head;
 }

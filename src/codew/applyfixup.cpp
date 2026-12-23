@@ -1,4 +1,6 @@
 // Applies a COFF relocation fixup for a WVM operand tuple.
+#include "accessors.h"
+
 struct tagSYMBOL {
     char pad_00[0x20];
     unsigned int flags;    // 0x20
@@ -37,16 +39,25 @@ static __forceinline int fixupMemRefKindMask(unsigned kind)
     return mask;
 }
 
-// @ 0x100c4560 open 92% other: the hot part matches; the kind 5/6 block lacks the original's xor ecx, ecx; test eax, eax; je (sym = 0 and a second test of field_2c, folded here after the early return) and is not moved to the cold area
+// The accessor (accessors.h) keeps the original's second read and second test of field_2c.
+CHECKED_READ(field_2c)
+
+static __forceinline tagSYMBOL *symbolOfRef(tagREF *ref)
+{
+    tagSYMBOL *symbol = 0;
+    if (ref)
+        symbol = ref->sym->symbol;
+    return symbol;
+}
+
+// @ 0x100c4560 forced 0,4,6,3,7,8,9,10,5/1,2
 void __fastcall WvmCoApplyFixup(Tuple *t, long off, DATABUF *buf)
 {
     tagSYMBOL *sym;
     if (fixupMemRefKindMask(t->kind)) {
-        if (!t->field_2c)
+        if (!Read_field_2c(t))
             return;
-        sym = 0;
-        if (t->field_2c)
-            sym = t->field_2c->sym->symbol;
+        sym = symbolOfRef(Read_field_2c(t));
     } else if (t->kind == 4) {
         sym = (tagSYMBOL *)t->ref;
     } else {

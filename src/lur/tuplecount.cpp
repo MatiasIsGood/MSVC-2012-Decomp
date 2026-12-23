@@ -1,32 +1,27 @@
 #include "decls.h"
 
-// @ 0x101a0410 open  regalloc: the original keeps the running count in edi and the exit marker in esi, loads both unroll fields before the sign test and shares the nest search's advance block; this build swaps count and marker, loads field_14 in the taken branch, and duplicates the search test
+// Counts the tuples of a loop's own blocks; a nested loop that will be unrolled counts once per copy.
+// @ 0x101a0410 forced 0,3,4,5,6,1,2,7,13,14,8,9,10,12,11
 int __fastcall LurTupleCountOfLoop(tagLOOP *loop)
 {
     int count = 0;
-    Tuple *marker = (Tuple *)loop->latch->field_0;
-    BlockNest *n = (BlockNest *)loop->header;
-    for (;;) {
-        n = n->next;
-        if ((void *)n == (void *)marker)
-            break;
+    BlockNest *end = (BlockNest *)loop->latch->field_0;
+    for (BlockNest *n = (BlockNest *)loop->header; n != end; n = n->next) {
         if (n->owner == loop) {
-            Tuple *t = n->field_1c;
-            while ((t = t->next) != n->field_20)
+            for (Tuple *t = n->field_1c->next; t != n->field_20; t = t->next)
                 ++count;
         }
     }
     for (tagLOOP *sub = loop->nested; sub; sub = sub->next) {
         int c = LurTupleCountOfLoop(sub);
         tagLUR *lur = sub->lur;
-        if (!lur) {
-            count += c;
-            continue;
+        int unroll = 0, extra = 0;
+        if (lur) {
+            unroll = lur->field_10;
+            extra = lur->field_14;
         }
-        int unroll = lur->field_10;
-        int total = lur->field_14 + unroll;
         if (unroll > 0)
-            count += total * c;
+            count += (extra + unroll) * c;
         else
             count += c;
     }

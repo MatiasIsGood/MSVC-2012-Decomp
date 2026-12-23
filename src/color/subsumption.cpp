@@ -81,14 +81,29 @@ void SbvMinus(tagBV *, tagBV *);
 unsigned char SbvTestBit(tagBV *, unsigned long);
 unsigned char SbvAnyCommon(tagBV *, tagBV *);
 unsigned long SbvCount(tagBV *);
-Tuple *RegFindInSrcList(tagSYM *, Tuple *);
-Tuple *RegFindInDstList(tagSYM *, Tuple *);
 tagDEFLIST *ColGetNewDefList();
 void ColFreeDefLists(tagDEFLIST *);
 Tuple *GrgChangeRegToImmed(Tuple *, Tuple *, tagSYM *);
 tagBLOCK *ColGetInstrBlock(Tuple *);
 
 enum { LastUse = 0x4000, Changed = 0x40000 };
+
+// From regasg/lists.cpp: the link sees that these two write nothing.
+__declspec(noinline) Tuple *RegFindInDstList(tagSYM *sym, Tuple *t)
+{
+    for (Tuple *u = t->dst; u; u = u->next)
+        if (u->kind == 1 && u->reg == sym)
+            return u;
+    return 0;
+}
+
+__declspec(noinline) Tuple *RegFindInSrcList(tagSYM *sym, Tuple *t)
+{
+    for (Tuple *u = t->src; u; u = u->next)
+        if (u->kind == 1 && u->reg == sym)
+            return u;
+    return 0;
+}
 
 // The complete SubsumeGlobregs implementation is in subsumeglobregs_101bc2a0.cpp.
 // As there, the link sees that Remove ignores its second argument.
@@ -99,6 +114,49 @@ __declspec(noinline) void Tuple::Remove(Tuple *t, int)
     Tuple::Free(t);
 }
 
+// The second test is folded away; the kind is a value of its own until the registers are chosen, and so what `opr` points
+// to is kept out of eax.
+static __forceinline bool IsReg(Tuple *opr)
+{
+    unsigned char k = opr->kind;
+    return k == 1;
+}
+
+// Reads of an operand through accessors with an assertion in them (`__assume` in a release build).
+static __forceinline tagSYM *RegOf(Tuple *opr)
+{
+    __assume(opr->kind == 1);
+    return opr->reg;
+}
+
+static __forceinline tagSYM *SymOf(Tuple *opr)
+{
+    __assume(opr->kind != 0x19);
+    return opr->sym;
+}
+
+static __forceinline unsigned char KindOf(Tuple *t)
+{
+    __assume(t != 0);
+    return t->kind;
+}
+
+static __forceinline unsigned short LineOf(Tuple *t)
+{
+    __assume(t->flags & 1);
+    return t->line;
+}
+
+// Not zero for a register (kind 1) or a symbol in memory (kind 2).
+static __forceinline int SymbolKind(Tuple *opr)
+{
+    int mask = (1 << opr->kind) & 6;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+// The definition of `pseudo` before `start`, or 0 when there is none or another operand overlaps `other` first.
 static __forceinline Tuple *FindReachingDefinition(Tuple *start, tagSYM *pseudo, Tuple *other, int backward)
 {
     Tuple *match = 0;
@@ -106,13 +164,11 @@ static __forceinline Tuple *FindReachingDefinition(Tuple *start, tagSYM *pseudo,
         if (!(t->flags & 1))
             continue;
         for (match = t->dst; match; match = match->next) {
-            if (match->kind == 1 && match->reg == pseudo)
-                break;
+            if (IsReg(match) && match->reg == pseudo)
+                return match;
             if (ItfPartialInterf(match, other))
                 return 0;
         }
-        if (match)
-            break;
         if (backward) {
             for (match = t->src; match; match = match->next)
                 if (ItfPartialInterf(match, other))
@@ -120,6 +176,44 @@ static __forceinline Tuple *FindReachingDefinition(Tuple *start, tagSYM *pseudo,
         }
     }
     return match;
+}
+
+// Puts `reg` in place of `pseudo` in the uses from `t` on, in the direction the copy goes, up to the last use. Only a
+// forward last use ends the walk normally. The allocator asserts on a destination that still names the old pseudo.
+static __forceinline Tuple *ReplaceUses(Tuple *&t, tagSYM *pseudo, tagSYM *reg, tagSYM *sym, int backward)
+{
+    int replaced = 0;
+    for (;;) {
+        do {
+            if (!backward)
+                t = t->next;
+            else
+                t = t->prev;
+        } while (!(t->flags & 1));
+        for (Tuple *s = t->src; s; s = s->next) {
+            if (!IsReg(s) || s->reg != pseudo)
+                continue;
+            s->operandFlags &= ~15u;
+            s->reg = reg;
+            if (!replaced && backward != 1) {
+                s->sym = sym;
+                replaced = 1;
+            } else {
+                s->sym = pseudo;
+            }
+            if (backward == 0 && (s->operandFlags & LastUse))
+                return s;
+            s->operandFlags |= LastUse;
+        }
+        Tuple *next;
+        for (Tuple *d = t->dst; d; d = next) {
+            next = d->next;
+            if (IsReg(d) && d->reg == pseudo) {
+                d->operandFlags &= ~15u;
+                assert(g_1001b2f0, 585);
+            }
+        }
+    }
 }
 
 // The earlier use can lose its last-use bit when the two registers become one.
@@ -131,14 +225,14 @@ static __forceinline void TransferLastUse(tagDEFLIST *def, Tuple *t, Tuple *src,
             continue;
         Tuple *last = 0;
         for (Tuple *s = q->src; s; s = s->next)
-            if (s->kind == 1 && s->reg == reg)
+            if (IsReg(s) && s->reg == reg)
                 last = s;
         if (!last)
             continue;
         if (last->operandFlags & LastUse) {
             for (tagDEFLIST *p = def->next; p; p = p->next) {
-                if (p->tuple == q && ((1u << (q->dst->kind & 31)) & 6) && q->dst->sym->def) {
-                    if (!(q->dst->reg->use->operandFlags & LastUse))
+                if (p->tuple == q && SymbolKind(q->dst) && SymOf(q->dst)->def) {
+                    if (!(RegOf(q->dst)->use->operandFlags & LastUse))
                         p->tuple = 0;
                     break;
                 }
@@ -150,7 +244,7 @@ static __forceinline void TransferLastUse(tagDEFLIST *def, Tuple *t, Tuple *src,
     }
 }
 
-// @ 0x101bc640 open 92% regalloc: the definition list moves to ecx instead of edi and the frame is 24 bytes instead of 28
+// @ 0x101bc640 open 94% regalloc: the pseudo gets ebx, where the original has the copy and keeps the pseudo on the stack
 void __fastcall SubsumePseudos(tagFUNC *, tagDEFLIST *deflist)
 {
     for (tagDEFLIST *def = deflist; def; def = def->next) {
@@ -163,13 +257,13 @@ void __fastcall SubsumePseudos(tagFUNC *, tagDEFLIST *deflist)
         int backward;
         tagSYM *pseudo;
         tagSYM *sym;
-        if (dst->reg->kind == 3) {
-            pseudo = dst->reg;
+        if (RegOf(dst)->kind == 3) {
+            pseudo = RegOf(dst);
             other = src;
             sym = other->sym;
             backward = 0;
-        } else if (src->reg->kind == 3) {
-            pseudo = src->reg;
+        } else if (RegOf(src)->kind == 3) {
+            pseudo = RegOf(src);
             other = dst;
             sym = other->sym;
             backward = 1;
@@ -196,49 +290,13 @@ void __fastcall SubsumePseudos(tagFUNC *, tagDEFLIST *deflist)
         pseudo->useInstr = 0;
         pseudo->use = 0;
 
-        // Only a forward last use ends the walk normally. The allocator
-        // asserts on a destination that still names the old pseudo.
-        int replaced = 0;
-        Tuple *finalUse;
-        do {
-            do {
-                if (!backward)
-                    t = t->next;
-                else
-                    t = t->prev;
-            } while (!(t->flags & 1));
-            Tuple *s;
-            for (s = t->src; s; s = s->next) {
-                if (s->kind != 1 || s->reg != pseudo)
-                    continue;
-                s->operandFlags &= ~15u;
-                s->reg = reg;
-                if (!replaced && !backward) {
-                    s->sym = sym;
-                    replaced = 1;
-                } else {
-                    s->sym = pseudo;
-                }
-                if (!backward && (s->operandFlags & LastUse))
-                    break;
-                s->operandFlags |= LastUse;
-            }
-            finalUse = s;
-            if (!finalUse) {
-                for (Tuple *d = t->dst; d; d = d->next) {
-                    if (d->kind == 1 && d->reg == pseudo) {
-                        d->operandFlags &= ~15u;
-                        assert(g_1001b2f0, 585);
-                    }
-                }
-            }
-        } while (!finalUse);
+        Tuple *finalUse = ReplaceUses(t, pseudo, reg, sym, backward);
         if (!(other->operandFlags & LastUse))
             TransferLastUse(def, t, finalUse, reg);
 
         Tuple *last = 0;
         for (Tuple *s = t->src; s; s = s->next) {
-            if (s->kind == 1 && s->reg == reg) {
+            if (IsReg(s) && s->reg == reg) {
                 if (last && (last->operandFlags & LastUse)) {
                     last->operandFlags &= ~LastUse;
                     s->operandFlags |= LastUse;
@@ -268,8 +326,9 @@ static __forceinline void RecalcBlockFlags(tagSYM *sym)
                         b->flags |= HasSplit;
                     }
                 } else {
-                    unsigned seen = b->flags & Appears;
-                    if ((!seen && RegFindInDstList(sym, t)) || (!seen && RegFindInSrcList(sym, t)))
+                    // The flag is tested again for the sources, as the original does; the searches write nothing.
+                    if ((!(b->flags & Appears) && RegFindInDstList(sym, t)) ||
+                        (!(b->flags & Appears) && RegFindInSrcList(sym, t)))
                         b->flags |= Appears;
                 }
             }
@@ -316,7 +375,7 @@ static __forceinline void AbandonRecalc(tagBV *inputs, tagDEFLIST *places)
         ColFreeDefLists(places);
 }
 
-// @ 0x101bc990 open 96% frame: the compiler eliminates the saved appearance mask and uses 40 bytes instead of 48
+// @ 0x101bc990 open 99% regalloc: sym and the block exchange stack slots; the block is read through ecx and the list of places through eax, not edx; the walk back to the start of a block tests its kind at the bottom
 void __fastcall TryToRecalc(tagSYM *sym)
 {
     Tuple *def = sym->recalc;
@@ -324,14 +383,14 @@ void __fastcall TryToRecalc(tagSYM *sym)
     Tuple *memory = 0;
     int count = 0;
     for (Tuple *s = def->src; s; s = s->next) {
-        if (s->kind == 1) {
+        if (IsReg(s)) {
             if (s->sym->kind != 0xd) {
                 if (!inputs) {
                     inputs = BvAllocPbv(Scratch);
                     inputs->pool = Scratch;
                 }
-                SbvSetBit(inputs, s->reg->bit);
-                if (!s->reg->phys)
+                SbvSetBit(inputs, RegOf(s)->bit);
+                if (!RegOf(s)->phys)
                     ++count;
             }
         } else if (s->kind == 2 || s->kind == 6) {
@@ -344,8 +403,8 @@ void __fastcall TryToRecalc(tagSYM *sym)
     }
 
     RecalcBlockFlags(sym);
-    tagBLOCK *extend = 0;
     tagDEFLIST *places = 0;
+    tagBLOCK *extend = 0;
     tagBLOCK *b;
     for (b = sym->first; ; b = b->next) {
         unsigned available = b->flags & AtEntry;
@@ -362,7 +421,7 @@ void __fastcall TryToRecalc(tagSYM *sym)
             }
             if (!available) {
                 for (Tuple *s = t->src; s; s = s->next) {
-                    if (s->kind != 1 || s->reg != sym)
+                    if (!IsReg(s) || s->reg != sym)
                         continue;
                     if (inputs && SbvTestBit(b->liveIn, sym->bit)) {
                         tagBV *missing = SbvCreateFrom(inputs);
@@ -371,8 +430,8 @@ void __fastcall TryToRecalc(tagSYM *sym)
                             // A single input can reach the first instruction from the only predecessor.
                             if (extend || t != b->first->next || b->pred->nextPred ||
                                 !SbvAnyCommon(b->pred->from->liveOut, inputs) || SbvCount(inputs) != 1 ||
-                                !t->dst || t->dst->kind != 1 || t->dst->reg->kind != 2 ||
-                                !SbvTestBit(inputs, t->dst->reg->bit)) {
+                                !t->dst || t->dst->kind != 1 || RegOf(t->dst)->kind != 2 ||
+                                !SbvTestBit(inputs, RegOf(t->dst)->bit)) {
                                 SbvFree(missing);
                                 AbandonRecalc(inputs, places);
                                 return;
@@ -395,7 +454,7 @@ void __fastcall TryToRecalc(tagSYM *sym)
                 continue;
             if (inputs) {
                 for (Tuple *d = t->dst; d; d = d->next) {
-                    if (d->kind == 1 && d->reg->kind == 2 && SbvTestBit(inputs, d->reg->bit)) {
+                    if (IsReg(d) && RegOf(d)->kind == 2 && SbvTestBit(inputs, RegOf(d)->bit)) {
                         AbandonRecalc(inputs, places);
                         return;
                     }
@@ -410,7 +469,7 @@ void __fastcall TryToRecalc(tagSYM *sym)
                 }
             }
             for (Tuple *s = t->src; s; s = s->next) {
-                if (s->kind == 1 && s->reg == sym && (s->operandFlags & LastUse))
+                if (IsReg(s) && s->reg == sym && (s->operandFlags & LastUse))
                     available = live = 0;
             }
         }
@@ -426,13 +485,13 @@ void __fastcall TryToRecalc(tagSYM *sym)
     if (inputs) {
         for (tagDEFLIST *p = places; p; p = p->next) {
             for (Tuple *t = p->tuple->prev; ; t = t->prev) {
-                if (t->kind == 0x19)
+                if (KindOf(t) == 0x19)
                     break;
                 if (!(t->flags & 1))
                     continue;
                 for (Tuple *s = t->src; s; s = s->next) {
-                    if (s->kind == 1 && s->reg->kind == 2 && (s->operandFlags & LastUse) &&
-                        SbvTestBit(inputs, s->reg->bit)) {
+                    if (IsReg(s) && RegOf(s)->kind == 2 && (s->operandFlags & LastUse) &&
+                        SbvTestBit(inputs, RegOf(s)->bit)) {
                         AbandonRecalc(inputs, places);
                         return;
                     }
@@ -446,9 +505,9 @@ void __fastcall TryToRecalc(tagSYM *sym)
     for (tagDEFLIST *p = places; p; p = p->next) {
         Tuple *copy = Tuple::Copy(def, Permanent);
         copy->splitFlags = 0;
-        copy->line = p->tuple->line;
+        copy->line = LineOf(p->tuple);
         for (Tuple *s = copy->src; s; s = s->next)
-            if (s->kind == 1 && s->sym->kind == 0xd)
+            if (IsReg(s) && s->sym->kind == 0xd)
                 s = GrgChangeRegToImmed(copy, s, s->sym);
         Tuple::InsertBefore(p->tuple, copy);
         ColGetInstrBlock(p->tuple)->flags |= Changed;
@@ -457,14 +516,14 @@ void __fastcall TryToRecalc(tagSYM *sym)
     sym->flags |= 0x10;
     if (extend) {
         Tuple *s = def->src;
-        while (s && !(s->kind == 1 && s->reg->kind == 2 && s->sym->kind != 0xd))
+        while (s && !(IsReg(s) && RegOf(s)->kind == 2 && s->sym->kind != 0xd))
             s = s->next;
         tagSYM *reg = s->reg;
         SbvSetBit(extend->liveIn, reg->bit);
         if (reg->phys)
             SbvSetBit(extend->physIn, reg->phys->bit);
         for (s = extend->first->next->src; s; s = s->next) {
-            if (s->kind == 1 && s->reg == reg) {
+            if (IsReg(s) && s->reg == reg) {
                 s->operandFlags |= LastUse;
                 break;
             }

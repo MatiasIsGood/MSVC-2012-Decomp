@@ -3,7 +3,7 @@
 
 int __fastcall ItfPartialInterf(Tuple *a, Tuple *b);
 
-// @ 0x100dd090 open 100% frame: the build saves end at -4 and writes at -8. The original reverses those slots and tests the destination cursor in ebx instead of eax.
+// @ 0x100dd090 forced 0,1,2,3,4,5,6,7,8,14,23,24,16,17,18,19,20,21,22,10,11,12,13,25,26,27,28,29,9,15; speed off; counts entry=1000 bi@1.0=0:0:0 fill; copyprop L18#2 off
 int __fastcall ItfMovableInRange(Tuple *first, Tuple *last, Tuple *other)
 {
     Tuple *end = last->next;

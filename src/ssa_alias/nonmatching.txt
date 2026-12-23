@@ -7,7 +7,7 @@
 1005d820  open  other: leaf hash function with the two hash chains not yet reconstructed byte for byte
 1005dbf0  open  other: push-def rename with its pool and stack bookkeeping not yet reconstructed byte for byte
 1005df70  open  layout: the cold NoCodeGenPass and memory-operand paths are moved out of line
-1005e290  open  other: associative-definition check with its alias and range tests not yet reconstructed byte for byte
+1005e290  open  61% other: associative-definition check with its alias and range tests not yet reconstructed byte for byte
 1005e540  open  other: the walk over a tuple's source list and the SsaOptPushDefRename calls are reconstructed, but the two class branches and their cold opcode tests do not get the original's code
 1005ff00  open  78% regalloc: TLS base stays in ESI instead of spilling; the final call still clears EDX.
 1005ff90  open  regalloc: the build uses fs:[0] for the TLS base where the original uses fs:[0x2c], loads the 0x18 constant into a different register, and does not keep the ebp frame; the resets themselves are all present
@@ -30,22 +30,23 @@
 10158400  open  schedule: MakeUnary's block is ordered differently after the opcode map
 10158480  open  layout: the cold push-def checks live in a separate section in the original
 10158770  open  schedule: the rewritten-def and hash arguments are placed differently on the stack
+10158800  open  76%
 10158960  open  layout: the cold kind-7 branch is placed after the function in the original
 10168f90  open  other: forward-vector filling not yet matched
 10169320  open  other: the forward-vector pass over a block's instructions and the recursive successor walk are reconstructed, but the opcode sets and the cold block for register operands differ
 101696d0  open  layout: the build's hot/cold split and the register used for the pop table differ from the original's profiled layout
-10169a70  open  other: the three rename-stack rollback walks are not yet reconstructed byte for byte
-1016f160  open  other: the aliased-end walk over a function's blocks, the RegAttrib test and the RemoveDst/Remove calls are reconstructed, but the two cold opcode tables do not match
+10169a70  open  74% other: the three rename-stack rollback walks are not yet reconstructed byte for byte
+1016f160  open  64% other: the aliased-end walk over a function's blocks, the RegAttrib test and the RemoveDst/Remove calls are reconstructed, but the two cold opcode tables do not match
 1017b750  open  schedule: the hash bucket and the tree compare of kind-7/8 constants are ordered differently here
 1017b860  open  schedule: the two bit-vector tests and the loop back-edge are ordered differently
 1017bb50  open  layout: the insertion path is placed after the early-exit blocks; the build keeps it in line
 1017bc80  open  other: the two indirection tables and the per-block walk are reconstructed, but the SsaDetermineIndirBucket/SsaOptLookupIndir calls and the bit setting do not get the original's registers
 1017be00  open  other: tree comparison with the cold leaf-comparison path not yet reconstructed byte for byte
-1017c2b0  open  layout: rare blocks are moved into the cold area, this build keeps them in line
+1017c2b0  open  75% layout: rare blocks are moved into the cold area, this build keeps them in line
 10188670  open  layout: the cold register-set path is placed after the function in the original
 1019b490  open  other: the use list is addressed through a 0xc-byte record in the thread block
 101acf80  open  frame: the original spills all four arguments to a frame with push ebp, the build keeps two in registers
-101ad000  open  other: forward rewrite/store not yet matched
+101ad000  open  61% other: forward rewrite/store not yet matched
 101ae450  open  schedule: the two reallocations keep the old byte count in a stack slot here
 101e5640  open  other: the two walks over a tuple's sources and its dst, and the SsaGoptPopDef calls, are reconstructed, but the kind/opcode tables and the carry of the returned value differ
 101e5950  open  other: Lopt rename function with RegAttrib table not yet reconstructed

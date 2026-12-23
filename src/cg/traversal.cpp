@@ -11,7 +11,7 @@ struct tagCGNLIST {
 extern AccessControlled<tagCALLGRAPHNODE *, ValidateNoWorkerWrite> CGnodes;
 char *getmem(unsigned, unsigned);
 
-// @ 0x1013aff0 open frame: esi is saved only on growth and the pool argument is pushed before doubling capacity
+// @ 0x1013aff0 forced counts entry=1000 fill L2=999/1; frame align pad; speed off
 void CgNodeStackPush(tagCGNLIST *stack, tagCALLGRAPHNODE *node)
 {
     if (++stack->top == stack->capacity) {

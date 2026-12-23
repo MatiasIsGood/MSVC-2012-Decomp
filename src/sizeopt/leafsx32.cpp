@@ -1,32 +1,48 @@
 // Recognise a leaf that sign-extends the low 32 bits of its value.
-// build: /Oy
-#include "fleet/tuple_s012.h"
+// Init (0x1007da70) never reads its alignment argument.
+enum TyBaseType { TySigned = 1 };
+enum TyFEAlign { TyAlignDefault = 0 };
 
-struct Sym {
-    char filler[0x24];
-    char filler2[0x16];             // 0x24..0x39
-    unsigned char field_3a;         // 0x3a
+class TupleType {
+    void Init(TyBaseType, unsigned short, TyFEAlign);
+public:
+    unsigned bits;                                  // bits 0..11 the size, 12..16 the base type
+    TupleType(const TupleType &other) : bits(other.bits) {}
+    TupleType(TyBaseType base, unsigned short size, TyFEAlign align) { Init(base, size, align); }
+    unsigned short size() const { return (unsigned short)bits & 0xfff; }
 };
 
-extern void __stdcall Init(int, int, void *);
-extern __int64 __stdcall FixIval(int, int);
+struct Sym {
+    char field_0[0x3a];
+    unsigned char field_3a;
+};
 
-// @ 0x101429f0 open regalloc: the original allocates the by-address temporary inside the kind-7 branch
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    unsigned long opcode;
+    unsigned char kind;                             // 0x0c
+    char field_d[3];
+    TupleType type;                                 // 0x10
+    char field_14[0x24 - 0x14];
+    Sym *sym;                                       // 0x24
+    __int64 value;                                  // 0x28
+    static __int64 FixIval(__int64 value, TupleType type);
+};
+
+// @ 0x101429f0 forced 0,1,7,9,2,8,3,4,6,5; conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3
 int __fastcall SzoLeafHiSignExtensionOfLo32(Tuple *t)
 {
-    unsigned char kind = t->kind;
-    if (!kind)
-        return 0;
-    if (kind <= 2) {
-        Sym *sym = (Sym *)t->field_24;
-        return (sym->field_3a >> 2) & 1;
+    switch (t->kind) {
+    case 1:
+    case 2:
+        return (t->sym->field_3a >> 2) & 1;
+    case 7:
+        {
+            int low = (int)t->value;
+            return low == Tuple::FixIval(t->value, TupleType(TySigned, t->type.size(), TyAlignDefault));
+        }
     }
-    if (kind != 7)
-        return 0;
-    int v = t->field_28;
-    unsigned short bits = (unsigned short)t->type.bits & 0xfff;
-    int slot;
-    Init(1, bits, &slot);
-    __int64 fixed = FixIval(v, t->field_2c);
-    return (__int64)v == fixed;
+    return 0;
 }

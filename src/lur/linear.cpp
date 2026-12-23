@@ -1,6 +1,9 @@
 // LurIsLinearAddress: decide whether a tuple's address is a linear expression of the loop.
 
 #include "lur.h"
+#include "accessors.h"
+
+CHECKED_READ(prev)
 
 extern int NoCodeGenPass;
 
@@ -22,7 +25,7 @@ extern __declspec(thread) int tls_efc8;
 int __fastcall LurAddressExpressionIsLinear(tagLOOP *loop, Tuple *t, int *out);
 
 // layout: the build's prologue keeps edx where the original keeps ecx, the TLS state is read with fs:[0] instead of fs:[0x2c], and the profiled compiler moved the NoCodeGenPass and byte_8 dispatch blocks to a cold area.
-// @ 0x100889c0 open layout: the prologue register and TLS form differ, and the dispatch blocks are cold
+// @ 0x100889c0 open 73% layout: the prologue register and TLS form differ, and the dispatch blocks are cold
 int __fastcall LurIsLinearAddress(tagLOOP *loop, Tuple *t)
 {
     if (((LILoop *)loop)->field_40 == 0)
@@ -39,15 +42,15 @@ int __fastcall LurIsLinearAddress(tagLOOP *loop, Tuple *t)
         return 0;
     }
     if (kind == 1) {
-        if (!base->prev || !base->prev->prev)
+        if (!Read_prev(base) || !Read_prev(Read_prev(base)))
             return 0;
-        if (!LurAddressExpressionIsLinear(loop, base->prev->prev, &offset))
+        if (!LurAddressExpressionIsLinear(loop, Read_prev(Read_prev(base)), &offset))
             return 0;
         if (tls_efc8 == 0)
             return 0;
         if ((unsigned short)t->type.bits != (unsigned short)offset)
             return 0;
-        return offset == (int)(long)base->prev;
+        return offset == (int)(long)Read_prev(base);
     }
     if (kind == 2) {
         LIIndirSym *s = (LIIndirSym *)base->sym;

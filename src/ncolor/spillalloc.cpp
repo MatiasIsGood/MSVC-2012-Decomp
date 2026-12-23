@@ -43,7 +43,7 @@ int NColMdNoFoldBenefit(Tuple *, Tuple *, tagSYM *, unsigned char);
 int NColLoadCanBeRecalcd(tagNCOLLIFETIME *, tagNCOLLOAD *, unsigned);
 void NColFoldAwayRegion(tagNCOLREGION *, tagNCOLLIFETIME *, Tuple *);
 
-// @ 0x100ca950 open 94% regalloc: the compiler keeps the definition tuple in edx instead of ecx and saves esi later in the candidate loop
+// @ 0x100ca950 forced 0,1,2,3,4,5,17,18,19,20,6,9,7,8,10,15,11,12,14,16,13~; frame align pad; reg t311 eax; reg _pos$1 edx; reg _pos$1#2 eax
 void NColSpillAllocatedReg(tagSYM *sym)
 {
     tagNCOLLOAD load;

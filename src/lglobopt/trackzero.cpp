@@ -1,4 +1,9 @@
 // Tracking which computed values stay zero as tuples are folded.
+#include "accessors.h"
+
+CHECKED_READ(b)
+CHECKED_READ(a)
+
 struct tagBLOCK;
 struct Tuple;
 
@@ -64,7 +69,7 @@ static void andBits(Fbv *dst, Pbv *src)
     while (n--) { *d++ &= *s++; *d++ &= *s++; }
 }
 
-// @ 0x1006ef20 open other: the original is a 797-byte fixpoint walk with 56 bytes in the cold area; the compiler here keeps the upper-bit test and the FbvCmp fallbacks in the main path and cannot place the profiled block order
+// @ 0x1006ef20 open 71% other: the original is a 797-byte fixpoint walk with 56 bytes in the cold area; the compiler here keeps the upper-bit test and the FbvCmp fallbacks in the main path and cannot place the profiled block order
 void __fastcall LgoTrackZero(tagFUNC *func)
 {
     unsigned count = 0;
@@ -76,13 +81,13 @@ void __fastcall LgoTrackZero(tagFUNC *func)
         Track *tr = (Track *)getmem(8, 0x1c);
         tracks[i] = tr;
         tr->a = BvAllocPbv();
-        tr->a->flags |= 0x4000;
-        tr->a->bits = (unsigned *)getmem(9, 8);
-        tr->a->flags = (tr->a->flags & ~0xffu) | 9;
+        Read_a(tr)->flags |= 0x4000;
+        Read_a(tr)->bits = (unsigned *)getmem(9, 8);
+        Read_a(tr)->flags = (Read_a(tr)->flags & ~0xffu) | 9;
         tr->b = BvAllocPbv();
-        tr->b->flags |= 0x4000;
-        tr->b->bits = (unsigned *)getmem(9, 8);
-        tr->b->flags = (tr->b->flags & ~0xffu) | 9;
+        Read_b(tr)->flags |= 0x4000;
+        Read_b(tr)->bits = (unsigned *)getmem(9, 8);
+        Read_b(tr)->flags = (Read_b(tr)->flags & ~0xffu) | 9;
         tr->done = tr->flag_c = tr->up1 = tr->up2 = tr->up3 = 0;
     }
 
@@ -96,18 +101,18 @@ void __fastcall LgoTrackZero(tagFUNC *func)
         unsigned merged = 0;
         for (Tuple *t = b->tuples; t; t = t->next) {
             Track *tt = tracks[t->opcode->index];
-            andBits(fbv, tt->b);
+            andBits(fbv, Read_b(tt));
             merged |= tt->up3;
         }
-        copyBits(bt->a, fbv);
+        copyBits(Read_a(bt), fbv);
         if (bt->done) {
             unsigned bits = merged ? LgoEvaluateUpperBits(b, merged, b) : 0;
             if (bits != bt->up2) { changed = true; bt->up2 = bits; }
             continue;
         }
         LgoEvaluateZero(b, bt, fbv, merged);
-        if (!bt->flag_c && FbvCmp(fbv, bt->b)) {
-            copyBits(bt->b, fbv);
+        if (!bt->flag_c && FbvCmp(fbv, Read_b(bt))) {
+            copyBits(Read_b(bt), fbv);
             bt->done = 1;
             changed = true;
         } else if (bt->flag_c) {

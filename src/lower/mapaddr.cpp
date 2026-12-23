@@ -1,5 +1,8 @@
 // Lowering: replacing addressing operations by their final form.
 #include "globopt.h"
+#include "accessors.h"
+
+CHECKED_READ(field_18)
 
 extern int g_103fa7b8;
 extern unsigned g_103fa6fc;
@@ -61,7 +64,7 @@ Tuple *__fastcall LoMapAddr(Tuple *t)
     return result;
 }
 
-// @ 0x10152db0 open layout: the two base-type-6/7 cases sit in the original's cold area and share their tail; this build leaves them inline and emits a different order of the symbol tests
+// @ 0x10152db0 open 82% layout: the two base-type-6/7 cases sit in the original's cold area and share their tail; this build leaves them inline and emits a different order of the symbol tests
 void __fastcall LoRemoveSDSU(Tuple *t)
 {
     Tuple *s = t->src;
@@ -74,7 +77,7 @@ void __fastcall LoRemoveSDSU(Tuple *t)
             return;
     }
     tagSYM *sym = s->sym;
-    if (!sym->field_18)
+    if (!Read_field_18(sym))
         return;
     if (s->type.bits == g_103fa6fc)
         return;
@@ -83,7 +86,7 @@ void __fastcall LoRemoveSDSU(Tuple *t)
         if (!LoTrulySmallMB(s))
             return;
     }
-    Tuple *def = (Tuple *)sym->field_18;
+    Tuple *def = (Tuple *)Read_field_18(sym);
     if (def->opcode == 0x50d || def->opcode == 0x524)
         return;
     tagSYM *other = (tagSYM *)s->field_28;

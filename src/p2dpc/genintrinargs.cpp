@@ -1,15 +1,4 @@
-class Tuple {
-public:
-    int field_0;
-    Tuple *next;
-    int field_8;
-    unsigned char type;
-    int field_10;
-};
-extern char g_1002bb2c[];
-extern char g_10028538[];
-extern char g_1003dc98[];
-extern char g_1002853c[];
+#include "tuple.h"
 
 class DPCCodeEmitter {
 public:
@@ -19,27 +8,29 @@ public:
         void __cdecl Format(const char *fmt, ...);
     };
     char pad[0x18];
-    TextBuffer buf;
+    TextBuffer buf;                             // 0x18
 protected:
     void __thiscall GenVarUse(Tuple *, int, int, int);
     void __thiscall GenIntrinArgs(Tuple *, int);
 };
 
-// @ 0x10230c40 open 92% regalloc: original keeps this on the stack and uses edi for the buffer; this build uses different registers.
+// The argument list of an intrinsic: its sources, separated, without the memory sets; one of type 0x5008 is printed by
+// its position.
+// @ 0x10230c40 exact
 void __thiscall DPCCodeEmitter::GenIntrinArgs(Tuple *t, int arg)
 {
-    buf.Append<char *>(g_1002bb2c);
-    int first = 0;
-    for (Tuple *p = (Tuple *)*((int *)t + 0x30 / 4); p; ) {
-        if (first)
-            buf.Append<char *>(g_10028538);
-        if (p->type != 0xb && (((1u << p->type) & 6) != 0) && p->field_10 == 0x5008) {
-            buf.Format(g_1003dc98, first);
-        } else {
-            GenVarUse(p, 1, 0, 0);
-        }
-        p = p->next;
-        ++first;
+    buf.Append<char *>("(");
+    int count = 0;
+    for (Tuple *src = t->src; src; src = src->next) {
+        if (count)
+            buf.Append<char *>(",");
+        if (src->kind == KIND_PAS)
+            continue;
+        if (((1 << src->kind) & 6) && src->type.bits == 0x5008)
+            buf.Format("src%d", count);
+        else
+            GenVarUse(src, 1, 0, 0);
+        ++count;
     }
-    buf.Append<char *>(g_1002853c);
+    buf.Append<char *>(")");
 }

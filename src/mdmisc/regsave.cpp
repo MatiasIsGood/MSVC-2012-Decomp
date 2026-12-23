@@ -1,6 +1,10 @@
 // Callee-save register accounting for the x86-64 prolog/epilog (mdmisc.obj).
 #include "tuple.h"
 #include "regasg.h"
+#include "accessors.h"
+
+CHECKED_READ(field_ac)
+CHECKED_READ(field_98)
 
 extern __declspec(thread) int tls_index;
 extern __declspec(thread) char *tls_113f4;
@@ -59,12 +63,12 @@ static inline int reg_bit(tagSYM *base, unsigned long reg, unsigned long mask)
     return (int)(1u << (off + ((mask == 0x10) ? 0x10 : 0)));
 }
 
-// @ 0x1006c270 open other: register-class walks and save scheduling not reproduced byte-exactly
+// @ 0x1006c270 open 57% other: register-class walks and save scheduling not reproduced byte-exactly
 Tuple *__fastcall SaveCallees(tagFUNC *func, Tuple *where, unsigned long *regs, int count)
 {
     Tuple *result = where;
     int saved = 0;
-    if (func->field_ac == 0) {
+    if (Read_field_ac(func) == 0) {
         int reg = 0x140;
         int idx = 0x7d00;
         unsigned long *p = regs;
@@ -79,7 +83,7 @@ Tuple *__fastcall SaveCallees(tagFUNC *func, Tuple *where, unsigned long *regs, 
                     if (!MdmIsOneOfFrameRegs(func, idx / 0x64) && count > 0) {
                         int e = func->field_9d - count;
                         int add = ((unsigned char *)&func->field_9e)[e];
-                        int slot = func->field_98 + 1 + add;
+                        int slot = Read_field_98(func) + 1 + add;
                         Tuple **out = &result;
                         MdmSaveIntReg(func, idx / 0x64, (Tuple *)((char *)func->field_70 + slot * 8), out, 0);
                         count--;
@@ -99,11 +103,11 @@ Tuple *__fastcall SaveCallees(tagFUNC *func, Tuple *where, unsigned long *regs, 
                 REGTEMP *t = (REGTEMP *)((char *)tls_113f4 + idx);
                 if ((t->field_9 & 0x10) != 0) {
                     unsigned bit = 1u << (t->field_3c ? 0 : 0);
-                    if ((func->field_ac & bit) == 0) {
+                    if ((Read_field_ac(func) & bit) == 0) {
                         if (!MdmIsOneOfFrameRegs(func, reg)) {
                             if (count != 0) {
                                 int e = func->field_9d - count;
-                                int slot = func->field_98 + 1 + ((unsigned char *)&func->field_9e)[e];
+                                int slot = Read_field_98(func) + 1 + ((unsigned char *)&func->field_9e)[e];
                                 MdmSaveIntReg(func, reg, (Tuple *)((char *)func->field_70 + slot * 8), &result, 0);
                                 count--;
                             }
@@ -115,7 +119,7 @@ Tuple *__fastcall SaveCallees(tagFUNC *func, Tuple *where, unsigned long *regs, 
             idx += 0x64;
             if (reg > 0x10) break;
         }
-        if (func->field_ac != 0 && (func->field_e4 & 0x80000) == 0) {
+        if (Read_field_ac(func) != 0 && (func->field_e4 & 0x80000) == 0) {
             int slot = (int)func->field_70 % 0x10;
             if (slot == 0) {
                 int off = (int)result - (int)where;

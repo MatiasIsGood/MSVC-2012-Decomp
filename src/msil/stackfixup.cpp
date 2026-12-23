@@ -40,7 +40,7 @@ extern TupleType g_103fa184;
 char *getmem(unsigned, unsigned);
 Tuple *RdrAddCvts(Tuple **, TupleType, Tuple **);
 
-// @ 0x101fdaf0 open 97% frame: padding and duplicated insertion link load
+// @ 0x101fdaf0 forced frame align pad
 Tuple *__fastcall MSILHandleNonEmptyStack(Tuple *stack, unsigned offset,
                                          tag_TARGETFIXUPLIST **fixups, Tuple *where)
 {
@@ -72,13 +72,9 @@ Tuple *__fastcall MSILHandleNonEmptyStack(Tuple *stack, unsigned offset,
         p = (tag_TARGETFIXUPLIST *)getmem(8, sizeof(*p));
         p->offset = offset;
         p->stack = expected;
-        for (;;) {
-            tag_TARGETFIXUPLIST *q = *fixups;
-            if (!q)
+        for (; *fixups; fixups = &(*fixups)->next) {
+            if ((*fixups)->offset > offset)
                 break;
-            if (q->offset > offset)
-                break;
-            fixups = &q->next;
         }
         p->next = *fixups;
         *fixups = p;

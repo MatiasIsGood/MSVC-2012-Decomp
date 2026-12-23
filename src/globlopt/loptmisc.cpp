@@ -2,6 +2,9 @@
 // loop optimiser. The offsets, opcodes and callees are read off the
 // disassembly of 17.00.61030.
 #include "loptint.h"
+#include "accessors.h"
+
+CHECKED_READ(kind)
 
 static unsigned char BoundOkTest(Tuple *a, Tuple *b, TupleType bound)
 {
@@ -44,12 +47,12 @@ static unsigned char BoundOkTest(Tuple *a, Tuple *b, TupleType bound)
 
 unsigned char LoptBoundOk(TupleType bound, unsigned long flags, Tuple *lhs, Tuple *rhs, tagLOOP *loop);
 
-// @ 0x10160e20 open layout: the original moves the seven SbvTestBit/SbvSetBit cases into a cold piece; the build keeps them in line with a different loop rotation
+// @ 0x10160e20 open 75% layout: the original moves the seven SbvTestBit/SbvSetBit cases into a cold piece; the build keeps them in line with a different loop rotation
 void LoptChangeLeafType(Tuple *t, TupleType type)
 {
     int wasRC = 0, wasIV = 0;
     tagSYM *sym = 0;
-    if ((1 << t->kind) & 6) {
+    if ((1 << Read_kind(t)) & 6) {
         sym = (tagSYM *)t->sym;
         unsigned short bits = sym->field_3a;
         wasRC = bits & 1;
@@ -58,9 +61,9 @@ void LoptChangeLeafType(Tuple *t, TupleType type)
     ChangeLeafType(t, type);
     if (!wasIV && !wasRC)
         return;
-    if ((1 << t->kind) & 6)
+    if ((1 << Read_kind(t)) & 6)
         t->sym = (tagSYM *)sym;
-    if (wasRC && ((1 << t->kind) & 6)) {
+    if (wasRC && ((1 << Read_kind(t)) & 6)) {
         tagSYM *now = (tagSYM *)t->sym;
         now->field_3a |= 2;
     }

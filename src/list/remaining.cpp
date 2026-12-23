@@ -1,5 +1,8 @@
 // build: /GS
 #include "list.h"
+#include "accessors.h"
+
+CHECKED_READ(flags3)
 
 extern int utcIsPrint(unsigned c);
 extern int csize(void *p);
@@ -109,11 +112,11 @@ struct tagSYMBOL {
     int storage;
 };
 
-// @ 0x101cf160 open
+// @ 0x101cf160 open 67%
 // type: tagSYMBOL field offsets and the segment-end / masm-size helper sequence are only partially known.
 void LiPrintExtern(tagSYMBOL *sym)
 {
-    if (!(sym->flags3 & 1) && !(sym->flags3 & 4) && tls_0.module->field_394) {
+    if (!(Read_flags3(sym) & 1) && !(Read_flags3(sym) & 4) && tls_0.module->field_394) {
         tls_0.segment = (tagSYMBOL *)LiPrintSegEnd(tls_0.segment, tls_0.segment);
         const char *sz;
         if (sym->flags == 4)

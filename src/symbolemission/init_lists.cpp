@@ -4,11 +4,11 @@ unsigned long ModGetL2KeyFromL1Key(unsigned long, tagMOD *);
 int to_be_emitted(tagSYMBOL *, int);
 tagSYMBOL *get_assocseg(tagSYMBOL *, tagSYMBOL *, tagFUNC *);
 
-// @ 0x10064930 open 97% frame: esi and edi are saved after the empty-list test, and the back edge repeats the entry spill
+// @ 0x10064930 forced 0,8,1,2,3,5,7,6,4,9; frame align pad
 tagSYMLIST *SymbolEmission::AllocInitSymbols(tagSYMLIST *head)
 {
-    tagSYMLIST *prev = 0;
     tagSYMLIST *entry = head;
+    tagSYMLIST *prev = 0;           // declared after entry: that order decides where entry is spilled
     while (entry) {
         tagSYMLIST *next = entry->next;
         tagSYMBOL *sym = entry->symbol;

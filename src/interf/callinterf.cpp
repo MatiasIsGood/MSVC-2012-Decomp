@@ -1,5 +1,8 @@
 // Call interference and the propagation of escaping arguments (interf.obj).
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(info)
 
 enum tagMEMPOOL : int;
 struct tagSYM {
@@ -111,7 +114,7 @@ static __forceinline tagBV *ParamSet(int pool)
     return set;
 }
 
-// @ 0x100d0d40 open 84% frame: 0x44 vs 0x48. Padding and dropping the unused callee argument still leave a shared zero in ebx and different summary dispatch.
+// @ 0x100d0d40 open 87% frame: 0x44 vs 0x48. Padding and dropping the unused callee argument still leave a shared zero in ebx and different summary dispatch.
 void __fastcall ItfBuildCallInterf(Tuple *call, tagBV *defs, unsigned pas, tagSYM *, tagBLOCK *block)
 {
     int fixed = 0;
@@ -130,10 +133,10 @@ void __fastcall ItfBuildCallInterf(Tuple *call, tagBV *defs, unsigned pas, tagSY
     int useSummary = 0;
     if (CGnodes.value && !tls_dd00 && callee && callee != tls_dd24 && callee->kind == 4) {
         int checkSafe = (callee->field_3b >> 15) & 1;
-        if ((!checkSafe || (callee->field_5c & 2)) && callee->info &&
+        if ((!checkSafe || (callee->field_5c & 2)) && Read_info(callee) &&
             (checkSafe || !WpaTupIsNoAliasCall(call)) &&
             (!checkSafe || SSGetIsBottomUpSafe(callee)) &&
-            callee->info->summary.get_ipRefDerefParamsBv()) {
+            Read_info(callee)->summary.get_ipRefDerefParamsBv()) {
             useSummary = 1;
             if (callee->flags & 0x40) {
                 variadic = 1;
@@ -154,7 +157,7 @@ void __fastcall ItfBuildCallInterf(Tuple *call, tagBV *defs, unsigned pas, tagSY
         return;
     }
 
-    if (useSummary && callee->info->summary.get_ipNotGlobalParamsBv()) {
+    if (useSummary && Read_info(callee)->summary.get_ipNotGlobalParamsBv()) {
         int index = call->kind == 0xe && (call->field_40 & 0x800) ? 1 : 0;
         if (call->kind == 0x12) {
             ProcessOprGoingGlobal(Definition(call->src)->src, defs);
@@ -164,8 +167,8 @@ void __fastcall ItfBuildCallInterf(Tuple *call, tagBV *defs, unsigned pas, tagSY
             if (!IsArgument(arg))
                 continue;
             if ((variadic && index >= fixed) ||
-                !SbvTestBit(callee->info->summary.get_ipNotGlobalParamsBv(), index) ||
-                (call->dst && SbvTestBit(callee->info->summary.get_ipReturnedParamsBv(), index))) {
+                !SbvTestBit(Read_info(callee)->summary.get_ipNotGlobalParamsBv(), index) ||
+                (call->dst && SbvTestBit(Read_info(callee)->summary.get_ipReturnedParamsBv(), index))) {
                 ProcessOprGoingGlobal(Definition(arg)->src, defs);
             }
             ++index;
@@ -198,21 +201,21 @@ void __fastcall ItfBuildCallInterf(Tuple *call, tagBV *defs, unsigned pas, tagSY
         safeNotKilled = safeNotRefd = 0;
         safeRefs = safeKills = 0;
     } else {
-        knownKills = callee->info->summary.get_ipNoUnknownKills() != 0;
-        knownRefs = callee->info->summary.get_ipNoUnknownRefs() != 0;
-        refs = callee->info->summary.get_ipRefDerefParamsBv();
-        kills = callee->info->summary.get_ipKillDerefParamsBv();
-        refGlobals = callee->info->summary.get_ipRefdGlobs();
-        killGlobals = callee->info->summary.get_ipKilledGlobs();
-        safeNotKilled = callee->info->summary.get_ipSafeGlobalNotKilled();
+        knownKills = Read_info(callee)->summary.get_ipNoUnknownKills() != 0;
+        knownRefs = Read_info(callee)->summary.get_ipNoUnknownRefs() != 0;
+        refs = Read_info(callee)->summary.get_ipRefDerefParamsBv();
+        kills = Read_info(callee)->summary.get_ipKillDerefParamsBv();
+        refGlobals = Read_info(callee)->summary.get_ipRefdGlobs();
+        killGlobals = Read_info(callee)->summary.get_ipKilledGlobs();
+        safeNotKilled = Read_info(callee)->summary.get_ipSafeGlobalNotKilled();
         if (tls_dccc->flags & 0x800) {
             safeNotRefd = 0;
             safeRefs = 0;
         } else {
-            safeNotRefd = callee->info->summary.get_ipSafeGlobalNotRefd();
-            safeRefs = callee->info->summary.get_ipRefdSafeGlobs();
+            safeNotRefd = Read_info(callee)->summary.get_ipSafeGlobalNotRefd();
+            safeRefs = Read_info(callee)->summary.get_ipRefdSafeGlobs();
         }
-        safeKills = callee->info->summary.get_ipKilledSafeGlobs();
+        safeKills = Read_info(callee)->summary.get_ipKilledSafeGlobs();
         if (variadic) {
             int index = 0;
             for (Tuple *arg = args; arg; arg = arg->next) {
@@ -222,12 +225,12 @@ void __fastcall ItfBuildCallInterf(Tuple *call, tagBV *defs, unsigned pas, tagSY
                 if (index >= fixed && IsPointerArg(arg)) {
                     if (refs) {
                         refs = ParamSet(8);
-                        SbvCopy(refs, callee->info->summary.get_ipRefDerefParamsBv());
+                        SbvCopy(refs, Read_info(callee)->summary.get_ipRefDerefParamsBv());
                         SbvSetBit(refs, (unsigned long)index);
                     }
                     if (kills) {
                         kills = ParamSet(8);
-                        SbvCopy(kills, callee->info->summary.get_ipKillDerefParamsBv());
+                        SbvCopy(kills, Read_info(callee)->summary.get_ipKillDerefParamsBv());
                         SbvSetBit(kills, (unsigned long)index);
                     }
                 }

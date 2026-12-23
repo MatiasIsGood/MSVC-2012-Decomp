@@ -1,4 +1,7 @@
 #include <stddef.h>
+#include "accessors.h"
+
+CHECKED_READ(opcode)
 
 struct tagSYMBOL {
     char pad[0x20];
@@ -44,18 +47,18 @@ static int reg_class(unsigned n)
     return 3;
 }
 
-// @ 0x100755c0 open layout: the profiled build moves the register-class comparisons into a cold block at 0x102ceea0; ours keeps them inline
+// @ 0x100755c0 open 60% layout: the profiled build moves the register-class comparisons into a cold block at 0x102ceea0; ours keeps them inline
 int __fastcall PpSsaMdRegCopySubstWorthIt(Tuple *a, Tuple *b, Tuple *c)
 {
     if (c->kind != 1)
         return 0;
     tagSYM *cr = c->reg;
-    if (!cr || cr->opcode != 1)
+    if (!cr || Read_opcode(cr) != 1)
         return 0;
     if (b->kind != 1)
         return 0;
     tagSYM *br = b->reg;
-    if (!br || br->opcode != 1)
+    if (!br || Read_opcode(br) != 1)
         return 0;
     if (cr == br)
         return 0;

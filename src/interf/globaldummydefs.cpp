@@ -1,6 +1,9 @@
 // Insert call-site references and definitions for tracked globals.
 // With a kill tree, emit a reference alone when the call can only read.
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(summary)
 
 struct tagCALLGRAPHNODE;
 class ValidateNoWorkerWrite;
@@ -67,7 +70,7 @@ int SsrTreeFindSymInTree(tagSSRTREE *, tagSYMBOL *);
 void CreateDummyGlobalRef(tagSYM *, Tuple *);
 void CreateDummyGlobalDef(tagSYM *, Tuple *);
 
-// @ 0x10051fc0 open 92% layout: the reference-only tree checks are in a separate cold block in the original
+// @ 0x10051fc0 open 94% layout: the reference-only tree checks are in a separate cold block in the original
 void InsertGlobalDummyDefs(tagFUNC *func)
 {
     if (!tls_0.globals)
@@ -85,11 +88,11 @@ void InsertGlobalDummyDefs(tagFUNC *func)
             continue;
 
         tagSSRTREE *refs = 0;
-        if (useSummary && !fe->summary->info.get_ipNoUnknownRefs())
-            refs = fe->summary->info.get_ipRefdGlobs();
+        if (useSummary && !Read_summary(fe)->info.get_ipNoUnknownRefs())
+            refs = Read_summary(fe)->info.get_ipRefdGlobs();
         tagSSRTREE *kills = 0;
-        if (useSummary && !fe->summary->info.get_ipNoUnknownKills())
-            kills = fe->summary->info.get_ipKilledGlobs();
+        if (useSummary && !Read_summary(fe)->info.get_ipNoUnknownKills())
+            kills = Read_summary(fe)->info.get_ipKilledGlobs();
 
         for (GlobalNode *g = tls_0.globals; g; g = g->next) {
             tagSYMBOL *global = g->sym->fe;

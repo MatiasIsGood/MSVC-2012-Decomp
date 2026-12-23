@@ -1,4 +1,7 @@
 #include "tuple.h"
+#include "accessors.h"
+
+CHECKED_READ(intrinNum)
 
 struct tagSYM {
     char field_0[8];
@@ -43,12 +46,12 @@ int SduTreeHasSideEffect(Tuple *t)
     return Tuple::QuerySideEffectHelper(t, 1);
 }
 
-// @ 0x1005fd20 open 91% regalloc: a read barrier after the first intrinNum gives movzx but loses the shared kind load; caching kind explicitly eliminates the repeated comparison
+// @ 0x1005fd20 forced 0,8,13,9,10,11,12,1,3,4,5,7,2,6,14; reg t193 ecx; reg t194 eax
 int SduHasMballo(Tuple *t, int depth)
 {
-    if (t->kind == 0x12 && t->intrinNum == 0xdf)
+    if (t->kind == 0x12 && Read_intrinNum(t) == 0xdf)
         ++depth;
-    if (t->kind == 0x12 && t->intrinNum == 0xde) {
+    if (t->kind == 0x12 && Read_intrinNum(t) == 0xde) {
         if (!depth)
             return 1;
         --depth;
@@ -75,21 +78,6 @@ static __forceinline int leafKindMaskKept(unsigned kind)
     if (!mask)
         return 0;
     return mask;
-}
-
-// @ 0x10061010 open 93% regalloc: dst->sym is kept in edi up to the call where the original loads it again into edx; the checks of the second destination sit in a block after the return
-Tuple *SduTreeRoot(Tuple *t)
-{
-    for (;;) {
-        Tuple *dst = t->dst;
-        if (!dst || !(regKindMaskKept(dst) && dst->sym->definition))
-            return t;
-        Tuple *other = dst->next;
-        if (other && !(leafKindMaskKept(other->kind) && (other->operandFlags & 0x80))
-                  && other->kind != KIND_PAS && other->kind != 0xa)
-            return t;
-        t = Tuple::FindUseSym(t, dst->sym, 0);
-    }
 }
 
 // @ 0x10184cf0 open 92% other: the switch comes out as a range check (mov al, cl; cmp al, 1; je; sub al, 0xa; cmp al, 1; jbe) where the original compares 0xb, 0xa and 1 one by one, and this build has no frame (speed on gives the frame)

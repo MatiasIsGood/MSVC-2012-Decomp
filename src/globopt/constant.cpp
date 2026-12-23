@@ -1,49 +1,78 @@
-// Constant-return block optimisation.
-#include "globopt.h"
+// Clears tls_de5e unless what a returning block returns is a constant along every arc into the block (not necessarily the
+// same one).
+#include "tuple.h"
 
-extern __declspec(thread) unsigned char tls[0xde80];
+struct tagBV;
 
-// @ 0x101c3140 open other: the build simplifies the opcode range test and keeps the tuple argument in a different register
-void GoptConstantReturnBlk(tagBLOCK *blk, tagFUNC *fn)
+struct tagARC {
+    tagARC *nextOut;                        // +00
+    tagARC *nextIn;                         // +04
+    tagBLOCK *source;                       // +08
+    tagBLOCK *destination;                  // +0c
+};
+
+struct tagBLOCK {
+    tagBLOCK *next;                         // +00
+    tagBLOCK *prev;                         // +04
+    tagARC *incoming;                       // +08
+    tagARC *outgoing;                       // +0c
+    char field_10[0xc];
+    Tuple *marker;                          // +1c
+    Tuple *last;                            // +20
+    char field_24[0x30];
+    tagBV *availOut;                        // +54
+};
+
+extern __declspec(thread) tagBV *tls_de08;          // the expressions available here
+extern __declspec(thread) bool tls_de5e;            // every return so far gives a constant
+
+unsigned char GoptCopyPropagation(Tuple *t);
+int ItfKilledInRange(Tuple *first, Tuple *last, Tuple *value);
+
+enum { KIND_RETURN = 0xf, KIND_BRANCH = 0x11 };
+
+// The mask in a local, returned by value, keeps the full-width `and` of the original (docs/codegen.md).
+static __forceinline int ConstKindMask(Tuple *operand)
 {
-    Tuple *t = FindPrevLabelOrInstrBB(blk->first);
-    if (!t)
+    int mask = (1 << operand->kind) & 0x180;
+    if (!mask)
+        return 0;
+    return mask;
+}
+
+static __forceinline bool IsBranchOpcode(unsigned op)
+{
+    return op >= 0x71d || op == 0x627 || op == 0x63f || op == 0x6ae || op == 0x6af;
+}
+
+// @ 0x101c3140 forced reg _ret$1 esi
+void GoptConstantReturnBlk(tagBLOCK *blk, tagFUNC *)
+{
+    Tuple *ret = Tuple::FindPrevLabelOrInstrBB(blk->last);
+    if (!ret)
         return;
-    if (t->kind == 0x11 && t->field_3c == 0) {
-        unsigned op = t->opcode;
-        if (op != 0x54d && op > 0x5bb && op < 0x71d &&
-            op != 0x627 && op != 0x63f && op != 0x6ae && op == 0x6af) {
-            t = FindPrevLabelOrInstrBB(t);
-            if (!t || t->kind != 0xf)
-                return;
-            Tuple *d = t->src;
-            if (((1u << d->kind) & 0x180) == 0) {
-                unsigned base = d->type.BaseType();
-                if (base != 6 && base != 7 &&
-                    !ItfKilledInRange(d, t->prev, blk->field_1c)) {
-                    for (void *f = blk->field_8; f; f = *(void **)((char *)f + 4)) {
-                        struct F {
-                            void *next;
-                            void *field_4;
-                            void *field_8;
-                            unsigned char pad[0x4c];
-                        } *fp = (F *)f;
-                        *(void **)&tls[0xde08] = *(void **)((char *)fp->field_8 + 0x54);
-                        Tuple *r = MakeTmpUnary(0x510, t->type, d,
-                                                Tuple::InsertAfter, t);
-                        if (GoptCopyPropagation(r)) {
-                            Tuple *s = r->src;
-                            if (((1u << s->kind) & 0x180) != 0) {
-                                Tuple::Free(r);
-                                continue;
-                            }
-                        }
-                        Tuple::Free(r);
-                        tls[0xde5e] = 0;
-                        return;
-                    }
-                }
-            }
+    if (ret->kind == KIND_BRANCH && !ret->field_3c) {
+        unsigned op = ret->opcode;
+        if (op != 0x54d && (op <= 0x5bb || IsBranchOpcode(op)))
+            ret = Tuple::FindPrevLabelOrInstrBB(ret);
+    }
+    if (!ret || ret->kind != KIND_RETURN)
+        return;
+    Tuple *value = ret->src;
+    if (ConstKindMask(value))
+        return;
+    if (value->type.BaseType() == 6 || value->type.BaseType() == 7 || ItfKilledInRange(blk->marker, ret->prev, value)) {
+        tls_de5e = false;
+        return;
+    }
+    for (tagARC *arc = blk->incoming; arc; arc = arc->nextIn) {
+        tls_de08 = arc->source->availOut;
+        Tuple *copy = Tuple::MakeTmpUnary(0x510, value->type, value, 0, 0);
+        if (!GoptCopyPropagation(copy) || !((1 << copy->src->kind) & 0x180)) {
+            Tuple::Free(copy);
+            tls_de5e = false;
+            return;
         }
+        Tuple::Free(copy);
     }
 }

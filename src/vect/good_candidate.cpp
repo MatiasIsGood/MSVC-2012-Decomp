@@ -1,5 +1,8 @@
 // Vectoriser: decide whether a loop is a good vectorisation candidate.
 #include "vect.h"
+#include "accessors.h"
+
+CHECKED_READ(field_c)
 
 extern "C" {
     bool __fastcall EquivType(TupleType *a, TupleType *b);
@@ -58,7 +61,7 @@ static inline bool Report(Tuple *loop, unsigned code) {
     return false;
 }
 
-// @ 0x10163320 open other: the many profile-split diagnostic returns and the STL set lookup keep this from being byte-exact
+// @ 0x10163320 open 61% other: the many profile-split diagnostic returns and the STL set lookup keep this from being byte-exact
 bool __fastcall VECT_LoopIsGoodCandidate(Tuple *t, int trip)
 {
     Vt *a = V(t);
@@ -88,7 +91,7 @@ bool __fastcall VECT_LoopIsGoodCandidate(Tuple *t, int trip)
         if (base != 0xc000 && base != 0xd000 && base != 0xe000 &&
             base != 0x6000 && base != 0x7000) {
             Vt *m = P(vi->field_1c);
-            if (m->field_c != 7 || m->field_28 != 1 || m->field_2c != 0)
+            if (Read_field_c(m) != 7 || m->field_28 != 1 || m->field_2c != 0)
                 return false;
             if ((flags->flags_398 & 0x40) != 0)
                 return false;
@@ -97,7 +100,7 @@ bool __fastcall VECT_LoopIsGoodCandidate(Tuple *t, int trip)
 
     Vt *b0 = P(vi->field_0);
     Vt *b1 = P(vi->field_4);
-    if (!b0 || !b1 || b0->field_c != 7 || b1->field_c != 7)
+    if (!b0 || !b1 || Read_field_c(b0) != 7 || Read_field_c(b1) != 7)
         return false;
 
     int start = FixIval(b0->field_28, b0->field_2c, b0->field_24, b0->field_20);
@@ -136,7 +139,7 @@ bool __fastcall VECT_LoopIsGoodCandidate(Tuple *t, int trip)
         Vt *q = V(p);
         if ((q->field_d & 1) == 0)
             break;
-        unsigned char k = q->field_c;
+        unsigned char k = Read_field_c(q);
         if (k == 0xe || k == 0x12) {
             if (VECT_IsMemoryOperation(p)) {
                 if (VECT_VectorizeMemoryAccess(p, t, &found)) {
@@ -163,7 +166,7 @@ bool __fastcall VECT_LoopIsGoodCandidate(Tuple *t, int trip)
                 badCount++;
         } else if (q->field_8 == 0x512) {
             Vt *d = P(q->field_34);
-            if (d && d->field_c == 7 && d->field_28) {
+            if (d && Read_field_c(d) == 7 && d->field_28) {
                 if (VECT_KilledInLoop(p, (Tuple *)P(vi->field_20)))
                     return Report(t, 0x45);
                 killCount++;

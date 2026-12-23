@@ -3,10 +3,24 @@
 
 struct _GUID;
 struct IUnknown;
-struct ICLRRuntimeInfo;
 struct IStream;
+struct ClrUnknown {
+    virtual void __stdcall slot0() = 0;
+    virtual void __stdcall slot1() = 0;
+    virtual void __stdcall Release() = 0;
+};
+struct ICLRRuntimeInfo : ClrUnknown {
+    virtual void __stdcall slot3() = 0;
+    virtual void __stdcall slot4() = 0;
+    virtual void __stdcall slot5() = 0;
+    virtual void __stdcall slot6() = 0;
+    virtual long __stdcall LoadLibrary(const unsigned short *, void **) = 0;
+    virtual void __stdcall slot8() = 0;
+    virtual long __stdcall GetInterface(const _GUID &, const _GUID &, void **) = 0;
+};
 
 extern "C" __declspec(dllimport) long __stdcall CoInitialize(void *reserved);
+extern "C" __declspec(dllimport) long __stdcall CoCreateInstance(const _GUID &, void *, unsigned long, const _GUID &, void **);
 __declspec(noreturn) void __cdecl fatal(int error, ...);
 
 // The class and interface of the metadata dispenser, and the dispenser itself.
@@ -17,6 +31,7 @@ extern IMetaUnknown *g_103fa950;
 
 namespace LegacyActivationShim {
     namespace Util {
+        bool HasNewActivationAPIs();
         // What the runtime info starts as: the interface, one reference of it.
         struct RuntimeInfo {
             IMetaUnknown *runtime;
@@ -30,13 +45,20 @@ namespace LegacyActivationShim {
                                         const _GUID &iid, void **out);
 }
 
-// A stand-in for IMetaInit's sake with the callee's meaning, not the original's code (64 bytes; the real one is
-// open in imeta.obj). What matters is that it reads none of its arguments, so the whole-program build lets the
-// call in IMetaInit skip all of them: the original passes nothing but the argument space.
-__declspec(noinline) long __fastcall LegacyActivationShim::ClrCoCreateInstance(const _GUID &, IUnknown *,
-                                                                               unsigned long, const _GUID &, void **)
+// Creates the metadata dispenser through the CLR runtime when the new activation APIs exist, or directly.
+// @ 0x1013df20 forced 0,2,3,4/1
+long __fastcall LegacyActivationShim::ClrCoCreateInstance(const _GUID &, IUnknown *,
+                                                           unsigned long, const _GUID &, void **)
 {
-    return -1;
+    if (!Util::HasNewActivationAPIs())
+        return CoCreateInstance(CLSID_CorMetaDataDispenser, 0, 1, IID_IMetaDataDispenserEx,
+                                (void **)&g_103fa950);
+    ICLRRuntimeInfo *runtime = 0;
+    long hr = Util::GetCLRRuntimeInfo(&runtime, 0, 0, 0, 0);
+    if (hr < 0)
+        return hr;
+    return runtime->GetInterface(CLSID_CorMetaDataDispenser, IID_IMetaDataDispenserEx,
+                                 (void **)&g_103fa950);
 }
 
 // A stand-in for GetCLRRuntimeInfo's sake with the callee's meaning, not the original's code (183 bytes; the real
