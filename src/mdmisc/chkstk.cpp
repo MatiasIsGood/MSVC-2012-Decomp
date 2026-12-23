@@ -1,4 +1,3 @@
-// build: ltcg
 // Growing the stack by an amount that may need its pages touched (mdmisc.obj).
 class TupleType {
 public:
@@ -51,29 +50,15 @@ public:
 tagSYMBOL *libentry(const char *name, int, unsigned long);
 Tuple *LoMakeTmpVarReg(TupleType type);
 
-// src/lower/makecall.cpp has this one's match. The body stands here too because the original's link knew which of its
-// arguments nobody reads.
-__declspec(noinline) Tuple *LoMakeCall(unsigned long opcode, TupleType type, Tuple *dst, Tuple *address,
-                                       unsigned char convention, void (__fastcall *insert)(Tuple *, Tuple *),
-                                       Tuple *where)
-{
-    Tuple *call = Tuple::MakeCall(0x18, type, dst, address, 0, Tuple::InsertBefore, where);
-    ThreadState *state = &tls_8;
-    __assume(state != 0);
-    if (state->probe != 0 && (where->flags & 1) && where->reg) {
-        call->reg = where->reg;
-        where->reg = 0;
-    }
-    return call;
-}
-
+Tuple *LoMakeCall(unsigned long opcode, TupleType type, Tuple *dst, Tuple *address, unsigned char convention,
+                  void (__fastcall *insert)(Tuple *, Tuple *), Tuple *where);
 int MdmNeedChkstk(unsigned __int64 size);
 
 enum { REG_AX = 1, REG_SP = 5, REG_R10 = 0xb, REG_R11 = 0xc, REG_FLAGS = 0x161 };
 
 // Subtracts size from the stack pointer in front of `where`; a call of __chkstk goes first unless size is a constant
 // that needs none. Returns the subtraction.
-// @ 0x100e8a90 open 82% frame: with `frame align on` only the padding of one call is missing: the original keeps the stack 8-aligned for MakeCodeAddr too (`sub esp, 0xc` and `pop ecx` for our two `push ecx`)
+// @ 0x100e8a90 open 82% frame: byte-exact with `conv ?LoMakeCall@@YIPAVTuple@@KVTupleType@@PAV1@1EP6IX11@Z1@Z dead=0,4,5; conv ?MakeCodeAddr@Tuple@@SIPAV1@KPAUtagSYMBOL@@@Z align; frame align on`; waits for c2force to learn the `conv CALLEE align` line
 Tuple *MdmGenChkstk(Tuple *size, Tuple *where)
 {
     Tuple *amount = LoMakeTmpVarReg(g_103fa808);

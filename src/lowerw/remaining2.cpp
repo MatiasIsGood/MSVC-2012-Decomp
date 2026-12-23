@@ -87,7 +87,7 @@ void WvmLowerSrcIndir(Tuple *t, Tuple *src, int useVar)
     Tuple::ReplaceSrc(t, src, load->dst);
 }
 
-// @ 0x101f2930 open 90% frame: the original has push ecx / pop ecx around the call of MakeCodeAddr, which nothing forces; the rest is scheduling
+// @ 0x101f2930 open 91% frame: byte-exact with `conv ?MakeCodeAddr@Tuple@@SIPAV1@KPAUtagSYMBOL@@@Z align; frame align pad`; waits for c2force to learn the `conv CALLEE align` line
 Tuple *WvmChangeToSystemMath(Tuple *t, const unsigned short *name, int count, int isDouble, int size, char *what)
 {
     tagCORSIG *sig = (tagCORSIG *)getmem(0, 5);
@@ -104,18 +104,19 @@ Tuple *WvmChangeToSystemMath(Tuple *t, const unsigned short *name, int count, in
     }
     sig->length = 1;
     tagSYMBOL *method;
-    if (count == 1)
+    if (count == 1) {
         method = GetCorMethodSym(L"System.Math", name, 3, what, sig, 1, arg);
-    else
+    } else {
         method = GetCorMethodSym(L"System.Math", name, 3, what, sig, 2, arg, arg);
-    if (g_102e7678[t->intrinNum].flags & 0x20) {
-        // The arguments of the call stand in the reverse order.
-        Tuple *next;
-        Tuple *src = t->src->next;
-        t->src->next = 0;
-        for (; src; src = next) {
-            next = src->next;
-            Tuple::InsertSrc1(t, src);
+        if (g_102e7678[t->intrinNum].flags & 0x20) {
+            // The arguments of the call stand in the reverse order.
+            Tuple *next;
+            Tuple *src = t->src->next;
+            t->src->next = 0;
+            for (; src; src = next) {
+                next = src->next;
+                Tuple::InsertSrc1(t, src);
+            }
         }
     }
     Tuple *call = Tuple::ChangeToCall(t, 0x545, Tuple::MakeCodeAddr(0x505, method), 0xc);
@@ -123,7 +124,7 @@ Tuple *WvmChangeToSystemMath(Tuple *t, const unsigned short *name, int count, in
     return call;
 }
 
-// @ 0x101f27f0 open 91% frame: padding, and push ecx / pop ecx around the call of MakeCodeAddr, which nothing forces; the rest is scheduling
+// @ 0x101f27f0 open 91% frame: byte-exact with `conv ?MakeCodeAddr@Tuple@@SIPAV1@KPAUtagSYMBOL@@@Z align; frame align pad`; waits for c2force to learn the `conv CALLEE align` line
 Tuple *WvmChangeToInterlocked(Tuple *t, const unsigned short *name, int count, CorElementType)
 {
     tagCORSIG *result = (tagCORSIG *)getmem(0, 5);

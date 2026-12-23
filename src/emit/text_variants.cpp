@@ -73,13 +73,13 @@ static __forceinline tagSYMBOL *textVariant(tagSYMBOL *base)
     return seg;
 }
 
-// @ 0x100f34f0 open 86% frame: with layout 0,11,12,13/1,2,3,4,5,6,7,8,9,10 and dead lock args 2,3 only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
+// @ 0x100f34f0 open 86% frame: byte-exact with `0,11,12,13/1,2,3,4,5,6,7,8,9,10; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?add_sect_completer@@YIPADPAUtagSYMBOL@@PAD@Z align; frame align pad`; waits for c2force to learn the `conv CALLEE align` line
 tagSYMBOL *build_deadtext_segm(tagSYMBOL *base)
 {
     return textVariant<false>(base);
 }
 
-// @ 0x100f3530 open 80% frame: with layout 0,11,12,13/1,2,3,4,5,6,7,8,9,10, dead lock args 2,3 and frame align on only the padding around the nested call is left (MdmAlignCallTree in the link: a callee and callers with doubles in this file gave it, which the rules exclude; c2force has no line for it)
+// @ 0x100f3530 open 80% frame: byte-exact with `0,11,12,13/1,2,3,4,5,6,7,8,9,10; conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?add_sect_completer@@YIPADPAUtagSYMBOL@@PAD@Z align; frame align on`; waits for c2force to learn the `conv CALLEE align` line
 tagSYMBOL *build_septext_segm(tagSYMBOL *base)
 {
     return textVariant<true>(base);
