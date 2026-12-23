@@ -1,0 +1,4 @@
+# InlBenefit (src/inline/benefit.cpp): the guessed profile of the two helpers it has in line, for its marker's `lines`.
+# The keys are the ones of the in-line copies.
+counts ?WpaWpaParamIsConst@@YIHIPAUtagSYMBOL@@PAE@Z entry=1000 fill L99#1=1/99 L99#2=1/99 L99#3=1/99 L99#4=99/1 L102#1=1/999 L103#1=87/13 L105#2=2/8
+counts ?IsOwnStorage@@YIHPAUtagSYM@@@Z entry=1000 fill L99#1=8/92 L99#2=75/25
