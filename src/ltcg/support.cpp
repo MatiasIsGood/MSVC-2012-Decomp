@@ -227,22 +227,25 @@ public:
 };
 extern AccessControlled<tagMOD *, ValidateNoWorkerWrite> ModListHead;
 
-extern AccessControlled<int, ValidateNoWorkerWrite> AllocationGranularity;
-char *__fastcall FMapFile(unsigned *a1, int *a2, int a3, int a4);
-int __fastcall roundUp(int);
+extern AccessControlled<unsigned, ValidateNoWorkerWrite> AllocationGranularity;
+char *__fastcall FMapFile(unsigned short *name, unsigned *handle, unsigned offset, unsigned size);
+unsigned __fastcall roundUp(unsigned);
 void __fastcall LtcgCachePolicy(unsigned, int);
 void __fastcall LtcgAddToMappedILByteCount(unsigned);
 
-// @ 0x101d1800 open regalloc: the original keeps `mapped` in ebx (pushed in the prologue) and the out pointer at
-// [ebp-4], so it computes mapped-aligned directly; the build keeps `mapped` in ecx, spills it to [ebp-4] and saves
-// ebx only in the branch, changing the else-block register and stack-slot choices
+// @ 0x101d1800 forced reg _aligned$1 eax; reg _index$1 eax; frame align pad; reg t261 ebx; order 0 10 < 8
+// Both arms store the size through p4: c2 merges the two heads between the compare and its jump, as in the original.
 char *__fastcall LtcgMapILSection(unsigned short *out, tagOBJMAPLIST *map, int index, int *p4)
 {
     int idx = index;
     index = 0;   // the argument's stack slot is reused as FMapFile's output
-    int mapped = map->field_4c[idx];
-    *p4 = mapped;
-    if (map->field_ac[idx] == -1) {
+    int mapped;
+    if (map->field_ac[idx] != -1) {
+        mapped = map->field_4c[idx];
+        *p4 = mapped;
+    } else {
+        mapped = map->field_4c[idx];
+        *p4 = mapped;
         int other = LtcgFindMappingIndex(map, idx);
         if (other != idx) {
             unsigned base = map->field_6c[other] - map->field_c[other] + map->field_2c[other];
@@ -252,11 +255,13 @@ char *__fastcall LtcgMapILSection(unsigned short *out, tagOBJMAPLIST *map, int i
         } else {
             unsigned size = map->field_6c[idx];
             unsigned aligned = size - size % AllocationGranularity.ptr;
-            char *addr = FMapFile((unsigned *)out, &index, (int)aligned, roundUp((int)size + (mapped - (int)aligned)));
+            mapped -= aligned;
+            __assume(mapped != 0);  // keeps the subtraction apart from the addition in roundUp's argument
+            char *addr = FMapFile(out, (unsigned *)&index, aligned, roundUp(size + mapped));
             if (idx != 7)
                 LtcgCachePolicy(index, 0);
             map->field_2c[idx] = (unsigned)addr;
-            map->field_c[idx] = (unsigned)addr - (int)aligned + size;
+            map->field_c[idx] = (unsigned)addr - aligned + size;
             map->field_ac[idx] = idx;
             map->field_8c[idx] = index;
             LtcgAddToMappedILByteCount(index);
