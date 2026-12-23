@@ -20,6 +20,7 @@ p2dpc/memory.cpp  ??$GenMemoryOp@$03@DPCCodeEmitter@@IAEXIABUptrInfo@@PAVTuple@@
 p2dpc/memory.cpp  ??$GenMemoryOp@$04@DPCCodeEmitter@@IAEXIABUptrInfo@@PAVTuple@@IIW4BASE_TYPE_ID_TYPE@@I@Z  102276d0
 p2dpc/noop0.cpp  ??$GenNoOp@$03@DPCCodeEmitter@@IAEHIABUptrInfo@@PAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  10227d80
 p2dpc/sizecheck.cpp  ??$GenSizeCheck@$03@DPCCodeEmitter@@IAEXPAVTuple@@IW4BASE_TYPE_ID_TYPE@@I@Z  102281b0  ltcg
+p2dpc/subq_10228300.cpp  ??$_Allocate@U_Loop_vals_t@std@@@std@@YIPAU_Loop_vals_t@0@IPAU10@@Z  10228300
 p2dpc/library_map_ltcg.cpp  ??$_Buynode@U?$pair@IUptrInfo@@@std@@@?$_Tree_buy@U?$pair@$$CBIUptrInfo@@@std@@V?$UTCPoolAllocator@$0A@U?$pair@IUptrInfo@@@std@@@@@std@@QAEPAU?$_Tree_node@U?$pair@$$CBIUptrInfo@@@std@@PAX@1@$$QAU?$pair@IUptrInfo@@@1@@Z  10228330  ltcg
 p2dpc/library_regex.cpp  ??$_Fill_n@PAIII@std@@YIPAIPAIIABI@Z  10228690
 p2dpc/library_vector_extra.cpp  ??$_Find@PBDD@std@@YIPBDPBD0ABD@Z  102286b0
