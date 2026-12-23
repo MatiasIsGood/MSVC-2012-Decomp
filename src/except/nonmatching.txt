@@ -1,4 +1,3 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-101a1340  open  52% schedule: the minus-one store and the copy of func into edi precede the four initial TLS clears
 10225950  open  -
 10225cf0  open  -

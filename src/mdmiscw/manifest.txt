@@ -1,10 +1,16 @@
 # byte-exact: source  symbol  va  [cl options]   (written by tools/manifests.py from the // @ markers)
 mdmiscw/freelocals.cpp  ?WvmFreeLocals@@YIXXZ  100f1640
 mdmiscw/thunksegment.cpp  ?WvmChangeNativeToManagedThunkSegment@@YIXPAUtagSYMBOL@@@Z  1014d1c0
+mdmiscw/rest.cpp  ?WvmBreakupOneOverlay@@YIPAUtagWVMOVERLAY@@PAU1@@Z  101f6330
+mdmiscw/rest.cpp  ?WvmCanInlineFunc@@YIHPAUtagFUNC@@@Z  101f64c0
+mdmiscw/rest.cpp  ?WvmCastArgumentFromVoidPtr@@YIXPAPAVTuple@@PAUtagSYMBOL@@PAUtagSYM@@2@Z  101f6870
+mdmiscw/rest.cpp  ?WvmCastArgumentToVoidPtr@@YIXPAVTuple@@@Z  101f6900
 mdmiscw/wvmcheckforlifedef_101f69b0.cpp  ?WvmCheckForLifeDef@@YIXPAVTuple@@0@Z  101f69b0
+mdmiscw/rest.cpp  ?WvmCollectDirectSubstCandidates@@YIXPAUtagFUNC@@@Z  101f6a80
 mdmiscw/liveondef.cpp  ?WvmComputeLiveOnDef@@YIXPAUtagFUNC@@PAUtagSYM@@@Z  101f6b70  ltcg /Ob1
 mdmiscw/overlay.cpp  ?WvmExtractRegCandidates@@YIPAUtagSYM@@PAU1@PAPAU1@@Z  101f7290
 mdmiscw/loops.cpp  ?WvmGetDefLifetime@@YIPAUtagBV@@PAUtagSYM@@I@Z  101f74b0
+mdmiscw/rest.cpp  ?WvmGetUnsupportedNativeFromMSIL@@YIHPAUtagFUNC@@@Z  101f7790
 mdmiscw/hash.cpp  ?WvmHashLookupToken@@YIPAUtagSYMBOL@@K@Z  101f7810
 mdmiscw/hash.cpp  ?WvmHashStoreToken@@YIXKPAUtagSYMBOL@@@Z  101f7850
 mdmiscw/loops.cpp  ?WvmHideAddressOfHandleTypes@@YIXPAVTuple@@@Z  101f78e0
@@ -19,3 +25,4 @@ mdmiscw/rest.cpp  ?WvmReplaceSyms@@YIXPAUtagFUNC@@PAPAUtagSYM@@@Z  101f85c0
 mdmiscw/rpc.cpp  ?WvmSymIsRPCandidate@@YIHPAUtagSYM@@PAK@Z  101f8810
 mdmiscw/rpc.cpp  ?WvmTupIsRPCandidate@@YIHPAVTuple@@PAK@Z  101f8870
 mdmiscw/lifetimes.cpp  ?WvmUndoGetUndoInfo@@YIPAUtagWVMUNDOINFO@@PAUtagSYM@@PAVTuple@@@Z  101f9450
+mdmiscw/rest.cpp  ?WvmUndoRemoveDeadPhis@@YIXPAUtagFUNC@@@Z  101f95b0
