@@ -61,7 +61,6 @@
 101b1860  open  other: the TLS tables are cleared and the expression parsed, but the exact stores differ
 101b18f0  open  92% regalloc: t in edi and layout 0,1,2,3,4,33,34,5/6 through 32 recover the hot switch; the cold shift seed stays in ebx and the byte test excludes esi
 101b1930  open  88% regalloc: original keeps the constant one in ebx across the calls; this build keeps it in edx and rematerialises it, with a frame and different instruction scheduling
-101b2b10  open  84% frame: the original keeps the list's index strengthened (0xf054 + 4 * i) in ebx and in a
 101d1c90  open  other: not attempted yet
 101d1d30  open  other: not attempted yet
 101d1dd0  open  other: not attempted yet
