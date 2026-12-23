@@ -38,7 +38,7 @@ public:
     int Validate(_GUID, unsigned);
 };
 
-// @ 0x101b3f10 open 86% frame: layout 0,2,3,4/1 and frame align pad recover the locals but not the argument order (age at +8, signature at +0xc) or the separate cold return
+// @ 0x101b3f10 forced 0,3,4,2/1; counts entry=1000 fill; speed off; frame align pad
 int PdbTRP::Validate(_GUID signature, unsigned age)
 {
     _GUID actual;

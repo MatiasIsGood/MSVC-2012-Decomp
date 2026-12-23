@@ -28,7 +28,7 @@
 100c8860  open  82% regalloc: range cursor and output index spill differently
 100c8a70  open  90% regalloc: the original saves esi after the type test and keeps start in it across three calls. This build saves esi up front, reloads start and uses esi for the register overlap checks.
 100c8ef0  open  90% regalloc: the original keeps the range in edi and its start in ecx. The build uses esi for the range and saves edi after the null check.
-100c9060  open  95% schedule: c2 swaps the base and index in the cluster accesses and reverses the two spill stores. The isolated link also assigns placeholder offsets to the TLS externs and keeps the minimum update inline.
+100c9060  open  95% schedule: with counts entry=1000 fill and speed off only the block order is left, and that the original adds the offset to hot ([ecx+eax], ours [eax+ecx]) and spills it first; reading tls_f680 anew at each use gives [ecx+eax] at the first
 100c9120  open  82% regalloc: the build hoists the TLS table and limit, while the original keeps the TLS base at ebp-4 and the row offset in ebx.
 100c9200  open  94% regalloc: the signed loop matches the nonpositive-count exit, but the build advances the address of count in eax and saves ebx late
 100c96a0  open  89% regalloc: moving the block-entry load to cold code and swapping the region and block slots leaves different TLS loads and edge-loop registers

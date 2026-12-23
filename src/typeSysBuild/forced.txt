@@ -42,6 +42,7 @@ typeSysBuild/artificial_function.cpp  ?MakeArtificialFunctionSymbol@Builder@Type
 typeSysBuild/dependency.cpp  ??$WalkDependenciesOfEnumRecord@UlfEnum@@VTIDependencyVisitor@TypeSystem@@@TypeSystem@@YIXPAUlfEnum@@AAVTIDependencyVisitor@0@@Z  101a5720  0,1,3/2; frame align pad
 typeSysBuild/dependency.cpp  ??$WalkDependenciesOfVirtualBaseClassLeaf@$$CBUlfVBClass@@VTIDependencyVisitor@TypeSystem@@@TypeSystem@@YIXPBUlfVBClass@@AAVTIDependencyVisitor@0@@Z  101acac0  frame align pad
 typeSysBuild/agentq08_list_nodes.cpp  ?_Buynode0@?$_List_alloc@$0A@U?$_List_base_types@U?$pair@QAGPAVPdbTRP@TypeSystem@@@std@@V?$UTCPoolAllocator@$0CF@U?$pair@PAGPAVPdbTRP@TypeSystem@@@std@@@@@std@@@std@@QAEPAU?$_List_node@U?$pair@QAGPAVPdbTRP@TypeSystem@@@std@@PAX@2@PAU32@0@Z  101af7c0  0,1,3,4,5,6,7,2
+typeSysBuild/pdb_validate.cpp  ?Validate@PdbTRP@TypeSystem@@QAEHU_GUID@@I@Z  101b3f10  0,3,4,2/1; counts entry=1000 fill; speed off; frame align pad
 typeSysBuild/dependency.cpp  ??$WalkDependenciesOfBaseSymbol@$$CBUSYMTYPE@@VTIDependencyVisitor@TypeSystem@@@TypeSystem@@YIXPBUSYMTYPE@@AAVTIDependencyVisitor@0@@Z  101e6bb0  0,2,1,3; frame align pad
 typeSysBuild/dependency.cpp  ??$WalkDependenciesOfClassRecord@$$CBUlfClass@@VTIDependencyVisitor@TypeSystem@@@TypeSystem@@YIXPBUlfClass@@AAVTIDependencyVisitor@0@@Z  101e6bf0  frame align pad
 typeSysBuild/dependency.cpp  ??$WalkDependenciesOfFunctionArgumentList@$$CBUlfArgList@@VTIDependencyVisitor@TypeSystem@@@TypeSystem@@YIXPBUlfArgList@@AAVTIDependencyVisitor@0@@Z  101e6c30  frame align pad

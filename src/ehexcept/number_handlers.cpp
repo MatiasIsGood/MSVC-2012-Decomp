@@ -64,7 +64,7 @@ void NumOPCATCH(Tuple *t)
         EhGenFunclet(t);
 }
 
-// @ 0x101a4840 open 96% schedule: second line load precedes the TLS store; end-state arithmetic swaps ECX and EDX.
+// @ 0x101a4840 forced 0,2,3,4,5,6,1; reg t210 edx; reg t213 ecx
 void NumOPEHENDTRY(Tuple *t, tagFUNC *func)
 {
     _eh_try_info *owner = exceptData(t)->tryInfo;
@@ -76,8 +76,8 @@ void NumOPEHENDTRY(Tuple *t, tagFUNC *func)
         exceptData(t)->tryInfo->endState = tls_0.nextState - 1;
         Tuple *next = Tuple::FindNextInstr(t);
         if (next) {
-            // Read the line again after updating the thread's current line.
-            tls_0.relativeLine = ((volatile Tuple *)next)->line;
+            // volatile: the original reads the line again after it has stored the current one.
+            *(volatile unsigned *)&tls_0.relativeLine = ((volatile Tuple *)next)->line;
             if (next->line)
                 tls_0.line = func->lineBase + next->line;
         }

@@ -3,6 +3,7 @@
 100f16b0  open  89% regalloc: size and attributes trade registers, the entry spill moves past the loads and the linked TLS offset differs.
 1011f890  open  87% layout: the assert exits are folded into CoffUpdateChecksum's cold piece in the original, so they cannot be followed; the TLS block and the roles of n and the buffer pointer differ too
 101ace70  open  95% layout: block order: the original tests the range with ja and falls through to its return 0 ahead of the switch; here the return 0 is last and the range is tested with sub ecx,-0x80 / jbe (the switch case order follows the source)
+100f16b0  open  89% other: 0,2,3,4,5,6,7,9,10,12,1,8/11 forced gives the original, but the check reads the cold piece without its last byte, the int3 behind assert (pull request 519)
 101f63a0  open  -
 101f6560  open  -
 101f6eb0  open  -
