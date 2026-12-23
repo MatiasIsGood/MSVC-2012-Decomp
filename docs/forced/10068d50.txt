@@ -1,0 +1,13 @@
+# NColDeterminePhysregUseable (src/ncolor/physreguseable.cpp). The profile: how often each branch of the shipped
+# c2.dll went each way while it compiled C++ files with /O2 and /GL (c2scope, tools/c2count.py), with the last loop's
+# two branches changed by hand and small counts in place of zeros, so that the blocks come into the original's order.
+# The inlined helpers have counts of their own. The block order in the marker only makes the cold piece begin where
+# the original's does.
+speed ?NColDeterminePhysregUseable@@YIPAUtagBV@@PAUtagNCOLREGION@@PAUtagSYM@@PAPAU3@PAI@Z off
+prio ?NColDeterminePhysregUseable@@YIPAUtagBV@@PAUtagNCOLREGION@@PAUtagSYM@@PAPAU3@PAI@Z t764 34
+reg ?NColDeterminePhysregUseable@@YIPAUtagBV@@PAUtagNCOLREGION@@PAUtagSYM@@PAPAU3@PAI@Z t740 ecx
+counts ?FindSrcOperand@@YIPAVTuple@@PAV1@PAUtagSYM@@@Z entry=221 fill @1=1 @2=346 @9=272 @10=73 @17=54 @18=218 @25=50 @26=3
+counts ?ExtentsOverlap@@YIHPAUtagSYM@@0@Z entry=3 fill @5=1 @6=3
+counts ?TrimUseable@@YIXPAUtagBV@@PAVTuple@@@Z entry=225276 fill @1=10 @2=225266
+counts ?NColDeterminePhysregUseable@@YIPAUtagBV@@PAUtagNCOLREGION@@PAUtagSYM@@PAPAU3@PAI@Z entry=91194 fill @11=3323 @12=87871 L9#1=112240/1 L16#1=112241/1 @41=91026 @42=134273 @43=168 @44=91026 L28#1=221978/3321 L33#1=225276/23 L36#1=23/1 L43#1=225276/1 L55#2=20234/5845 L55#4=4178/490 @121=87871 @122=24370 @123=3323 @124=87871 L60#1=20000/92240 L63#1=16570/3430
+counts ??$NextOperand@$00@@YIPAVTuple@@PAV0@PAUtagSYM@@@Z entry=3 fill @5=3 @6=1
