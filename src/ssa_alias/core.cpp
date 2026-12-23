@@ -364,40 +364,6 @@ int __fastcall SsaDetermineRewrittenDef(Tuple *a, Tuple *b, Tuple **out1, Tuple 
 
 void __fastcall SsaPostPass(tagFUNC *func, int arg1, int arg2);
 
-// @ 0x10169320 open other: the forward-vector pass over a block's instructions and the recursive successor walk are reconstructed, but the opcode sets and the cold block for register operands differ
-void __fastcall SsaComputeForwardVectSizes(tagBLOCK *block)
-{
-    if (!tls_0.fwdCount)
-        return;
-    for (Tuple *t = *(Tuple **)((char *)block + 0x1c);
-         t != *(Tuple **)((char *)block + 0x20); t = t->next) {
-        if (!(t->flags & 1))
-            continue;
-        unsigned char k = t->kind;
-        if (k == 0x15 || *(unsigned char *)((char *)t + 0x25) == 0x12)
-            continue;
-        if (k == 1) {
-            RenameNode *u = (RenameNode *)t->field_28;
-            if (u && u->kind == 1 && (RegAttrib[u->field_20 * 4] & 4))
-                continue;
-        }
-        for (Tuple *src = t->src; src; src = src->next) {
-            unsigned char sk = src->kind;
-            if (!(sk == 3 || sk == 4 || sk == 6))
-                continue;
-            int d = ((RenameNode *)src->field_24)->field_14 >> 2;
-            ++tls_0.fwdSizes[d * 3 + 1];
-        }
-    }
-    for (tagBLOCK *succ = *(tagBLOCK **)((char *)block + 0xc); succ; succ = *(tagBLOCK **)succ) {
-        unsigned char *mark = (unsigned char *)*(void **)((char *)succ + 0xc);
-        if (!(mark[0x18] & 1)) {
-            mark[0x18] |= 1;
-            SsaComputeForwardVectSizes(succ);
-        }
-    }
-}
-
 // @ 0x1016f160 open 64% other: the aliased-end walk over a function's blocks, the RegAttrib test and the RemoveDst/Remove calls are reconstructed, but the two cold opcode tables do not match
 void __fastcall SsaOptimizeAliasedEnd(tagFUNC *func)
 {

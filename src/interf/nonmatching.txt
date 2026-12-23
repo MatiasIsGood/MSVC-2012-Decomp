@@ -15,8 +15,6 @@
 100d1a70  open  92% regalloc: the saved defs pointer reloads at the loop latch and after the managed-intrinsic test
 100d1bc0  open  87% layout: the managed intrinsic and nested operand cases are split into cold blocks
 100d3150  open  86% layout: alias counts and the two symbol allocation paths diverge in block order
-100d36e0  open  regalloc: the original keeps the sym in esi and the TLS base in edi, tests `byte [edi+0xec90]` with two separate `test`/`jne` instructions and reaches SbvGetOrAddNode with the bit count in esi; this build folds the kind tests and uses different registers for the two bit-set paths. The `CGnodes`/tls_dd00 early exits are also placed differently.
-100dcfd0  open  94% regalloc: the build keeps other in ebx. The original reloads it into edx after each interference call and keeps the source cursor in ebx.
 100ddb70  open  85% layout: nested operand dispatch and shared false returns differ in the overlay and register paths
 100de090  open  90% layout: the kind switch and the three membership walks are ordered differently
 100de4f0  open  79% layout: bit intersection and field comparisons have different block order and cold splitting

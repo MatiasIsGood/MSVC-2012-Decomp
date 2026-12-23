@@ -83,13 +83,6 @@ void __fastcall OtlCopyUnsharedSymbol(tagSYM *sym, tagFUNC *f1, tagFUNC *f2, tag
     (void)sym; (void)f1; (void)f2; (void)tab;
 }
 
-// @ 0x101de460 open other: a 251-byte enqueuer with a lock xadd; not reduced to source
-int __fastcall OtlEnqueueOutlinedFuncs(tagFUNC *f, unsigned char flag)
-{
-    (void)f; (void)flag;
-    return 0;
-}
-
 // @ 0x101dfae0 open other: a 189-byte debug-info splitter with linked-list manipulation; not reduced to source
 void __fastcall OtlSplitDebugInfo(tagFUNC *a, tagFUNC *b, tagBLKNEST *nest)
 {

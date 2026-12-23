@@ -18,7 +18,6 @@
 10166d60  open  60%
 10166e90  open  87% inline: pair converting constructor inlined here, a call in the original
 10167010  layout  -
-10167260  open  other: the original shares bases in callee-saved registers and has no null checks at these points; source structure differs
 10177ff0  open  other: full 788-byte body present (a state machine); instruction selection, register
 10184900  open  91% frame: the original has an extra stack slot and separates register and SSA cleanup
 10197990  open  87% regalloc: whole body; with 7 registers forced (hops edx, p edi, t esi, t338 esi, t339 ecx, t342 ecx,

@@ -1,5 +1,6 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
 sizeopt/reset.cpp  ?SzoResetLeafHiZero@@YIXPAVTuple@@@Z  10141ef0  0,1,2,3,5,6,7,4
+sizeopt/szohizeros.cpp  ?SzoHiZeros@@YIHPAVTuple@@@Z  10142920  0,1,2,10,12,13,14,15,27,28,3,4,6,22,26,25,7,8,9,11,24,5,16,18,19,20,21,17,23
 sizeopt/leafsx32.cpp  ?SzoLeafHiSignExtensionOfLo32@@YIHPAVTuple@@@Z  101429f0  0,1,7,9,2,8,3,4,6,5; conv ?Init@TupleType@@AAEXW4TyBaseType@@GW4TyFEAlign@@@Z dead=3
 sizeopt/prophigarb.cpp  ?SzoInstrPropagatesHiGarbage@@YIHPAVTuple@@@Z  10142b60  0,3,4,1,2
 sizeopt/hizero_t170.cpp  ?SzoLeafHiZero@@YIHPAVTuple@@@Z  10142fc0  0,2,5,7,3,4,6,1

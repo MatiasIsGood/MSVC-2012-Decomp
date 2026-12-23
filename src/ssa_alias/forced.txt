@@ -10,6 +10,7 @@ ssa_alias/ssa_t152.cpp  ?SsaOptPutPhiInTupleStream@@YIXPAVTuple@@PAUtagBLOCK@@W4
 ssa_alias/peepholes.cpp  ?SsaMarkIndirPhi@@YIXPAVTuple@@0@Z  10112630  0,1,2,4,5,3
 ssa_alias/more.cpp  ?SsaRewritePhiLval@@YIPAVTuple@@PAV1@00HPAPAV1@@Z  10158720  frame align pad
 ssa_alias/more.cpp  ?SsaComputeForwardEdges@@YIXPAUtagFUNC@@@Z  10168f10  frame align pad
+ssa_alias/ssacomputeforwardvectsizes.cpp  ?SsaComputeForwardVectSizes@@YIXPAUtagBLOCK@@@Z  10169320  0,1,2,3,5,6,7,8,9,10,17,18,19,20,21,25,26,27,28,29,30,31,32,33,34,22,23,24~,11,12,13,14,15,16,4~
 ssa_alias/ssa_t152.cpp  ?SsaGoptProbeTos@@YIPAUtagOPTRENAME@@PAVTuple@@PAUtagBLOCK@@@Z  101699b0  0,5,1,2,3,6/4; reg index esi
 ssa_alias/ssa_t154.cpp  ?SsaOptHshConst@@YIHPAVTuple@@@Z  1017b750  0,1,2,3,4,5,6,8,11,10,7,9; counts entry=1000 fill; speed off
 ssa_alias/more.cpp  ?SsaOptRangeCheck@@YIXPAUtagFUNC@@@Z  1017b7f0  conv ?SsaIsIndirRangeChecked@@YI_NPAVTuple@@PAUtagBLOCK@@I_N@Z dead=0

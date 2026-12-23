@@ -3,7 +3,6 @@
 100ee120  open  98% layout: with size in EDI and n in EBX the first iteration still jumps past mov ecx,esi.
 1013db90  open  86% frame: with the fallback cold the holder starts at ebp-20 rather than ebp-16 and the name pointer is above it; GS prevents a slot swap
 101ee530  open  95% other: only the flag byte differs: the original loads it, inverts it and then widens it (mov al / not al / movsx), here it is widened first
-101ee860  open  97% regalloc: the original keeps the signature in esi, the size used in edi and the count in ebx, here ebx, esi and edi
 101ee8d0  open  93% regalloc: the original keeps the signature in esi and reads its size from the argument each time
 101eecb0  open  regalloc: the original keeps pbSig in ebx, the running offset in esi and pcch in edi and uses a 0x14-byte frame; this build spills them differently and shares the element type with the loop count
 101ef710  open  other: COM interface calls and security-cookie code need the exact source layout to match; this reconstruction differs in register allocation

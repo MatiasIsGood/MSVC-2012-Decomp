@@ -103,25 +103,4 @@ int __fastcall CanAvoidTempCopy(Tuple *a, Tuple *b)
     return 0;
 }
 
-// @ 0x101369b0 open 76% layout: every instruction is there (crossjump L17#1 off for the shared -3); the original has the constants copy right after the fourth range and tests PogoMasterFlag inside it
-void __fastcall InlInitLtcgSetting(unsigned __int64 v)
-{
-    if (v <= 0xc350u) {
-        g_10304e94 += 20;
-        g_10304e98 += 10;
-    } else if (v <= 0x186a0u) {
-        g_10304e94 += 10;
-        g_10304e98 += 5;
-    } else if (v <= 0x7a120u) {
-        g_10304e94 += 5;
-    } else if (v <= 0x16e360u) {
-        g_10304e94 -= 3;
-    } else if (v <= 0x2625a0u) {
-        g_10304e94 -= 5;
-    } else {
-        g_10304e94 -= 10;
-    }
-    tls_eae4 = PogoMasterFlag.value ? InlNativeConsts : InlNativeByteConsts;
-}
-
 void __fastcall RewriteFormals(Tuple *t);

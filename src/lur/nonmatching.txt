@@ -1,8 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-10049c70  open  layout: the profiled compiler reordered the invariant tests and the prologue differs
 1004a170  open  layout: the profiled compiler moved the opcode-range and zero-trip blocks to a cold area
 1004a240  open  92% frame: the original saves ebx and esi after the early tests on the type, so that its
-1004a470  open  other: the build keeps the loop in esi and the tuple in edi but lets the recursive helper spill the
 1004a8c0  open  other: the list/array walks, the hash-table calls and the
 1004ab70  open  layout: the action switch and the range check live in a cold block in the original; the build keeps
 1004ac50  open  other: needs the exact opcode/kind tables and the profiled block order
@@ -15,7 +13,6 @@
 10086ac0  open  other: the heuristic tree is reconstructed but its many
 10087170  open  other: the allocation and field stores are reproduced; the profile has placed the blocks differently
 10087f90  open  other: the nested walks, opcode tables and the twelve
-100882d0  open  layout: the build shares the return epilogues and places the cold 0x528 block differently
 10088650  open  layout: the prefetch guards are profile-cold and moved to the far block in the original; the build
 10088700  open  other: needs TLS state and the profiled block order
 100888f0  open  layout: the build shares the linear/side-effect tests the original duplicates in a cold block
@@ -28,7 +25,6 @@
 1008a140  open  80%
 1008a3a0  open  94% regalloc: profiled build keeps t in esi and value in edi and moves the NoCodeGenPass kind checks to a cold area; the plain build swaps esi/edi, inlines those checks and keeps a zero register
 1008a5e0  open  layout: the build shares the two LurProcessIndirInterf calls and the prologue registers differ
-1008a910  open  frame: the build reserves one dword less and shares the two rename calls
 1008ac50  open  other: needs the exact type/opcode layout and the profiled block order
 101728a0  open  other: the guard/peel helper-call sequence and its cold blocks are not reproduced
 10172e90  open  other: the copy chain, SSA list walks and frame shape are
@@ -46,7 +42,6 @@
 101a5120  open  layout: the build shares the profile-driven cold branches and reserves one dword less
 101a8610  open  other: the NoCodeGenPass guard and kind dispatch are reproduced; the cold block is inline here
 101aa560  open  layout: this function has cold blocks moved to the far area; the build keeps the flag in a register
-101ac190  open  frame: the build pushes ecx instead of reserving 0xc and shares the two leaf walks
 101b1860  open  other: the TLS tables are cleared and the expression parsed, but the exact stores differ
 101b18f0  open  92% regalloc: t in edi and layout 0,1,2,3,4,33,34,5/6 through 32 recover the hot switch; the cold shift seed stays in ebx and the byte test excludes esi
 101b1930  open  88% regalloc: original keeps the constant one in ebx across the calls; this build keeps it in edx and rematerialises it, with a frame and different instruction scheduling

@@ -110,6 +110,7 @@ misc/sse_masks.cpp  ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVr
 misc/sse_masks.cpp  ??B?$SingletonPtr@PAUtagSYMBOL@@$E?global_symtab_lock@@3PAVrwlock@@AVInitSSEConstantNegFloatMask256@@@@QAEPAUtagSYMBOL@@XZ  101d5500  conv ??0AutoWriteLock@@QAE@PAVrwlock@@PADH@Z dead=2,3; conv ?MscCreateSpecialSSEConstant@@YIPAUtagSYMBOL@@QADHHEE@Z dead=0
 misc/warning.cpp  ?MscEmitWarning@@YIXPAUtagFUNC@@PAVTuple@@K@Z  101d5f70  frame align pad
 misc/guarded_constants.cpp  ?MscIsYmmConst@@YIPAUtagSYMBOL@@PAU1@PATtagYMMVALTYPE@@@Z  101d6060  conv ??0AutoReadLock@@QAE@PAVrwlock@@PADH@Z dead=2,3
+misc/mscmovefma3src3.cpp  ?MscMoveFMA3Src3@@YIHPAVTuple@@H@Z  101d60d0  frame align pad
 misc/filename_maps.cpp  ?MscProcessPchMap@@YIXXZ  101d62e0  frame align pad; conv @sub_101d61a0@12 dead=2
 misc/filename_maps.cpp  ?MscProcessPdbMap@@YIXXZ  101d6300  frame align pad; conv @sub_101d61a0@12 dead=2
 misc/filename_maps.cpp  ?MscProcessWinmdMap@@YIXXZ  101d6320  frame align pad; conv @sub_101d61a0@12 dead=2

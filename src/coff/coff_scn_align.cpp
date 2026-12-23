@@ -1,6 +1,6 @@
 // Maps a section alignment byte count to its COFF SCN_ALIGN flag.
 
-// @ 0x101219c0 open 96% layout: whole body; original splits at 0x80 under PGO and assumes power-of-two in the 0x20/0x40 cold path; the reversed ternary (align != 0x1000 ? 0xe00000 : 0xd00000) gives the sete / and 0x100000 / add 0xd00000 tail
+// @ 0x101219c0 forced 0,1,2,3,4,12,5,6,10,11,14,13,15/7,8,9,16,17,18,19,20,21,22,23,24,25
 unsigned long __fastcall coff_scn_align(unsigned int align)
 {
     switch (align) {
@@ -16,6 +16,8 @@ unsigned long __fastcall coff_scn_align(unsigned int align)
     case 512:  return 0xa00000;
     case 1024: return 0xb00000;
     case 2048: return 0xc00000;
-    default:   return align != 0x1000 ? 0xe00000 : 0xd00000;
+    case 4096: return 0xd00000;
+    case 8192: return 0xe00000;
+    default:   __assume(0);
     }
 }
