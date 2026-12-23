@@ -524,7 +524,7 @@ tagBV *__fastcall InitialSplitPoints(tagFUNC *func, GLOBREGLASS_ENUM cls, tagBV 
     return result;
 }
 
-// @ 0x101ba150 open 95% regalloc: the source walk has the operand in esi and its register in ebx, the reverse of the original, and pseudos instead of uses in edx
+// @ 0x101ba150 open 98% regalloc: size exact and 164 of 184 blocks equal; the operand of the source walk is in esi and its register in ebx, the reverse of the original (reg _src$1#3 ebx; reg _omit$1 ebx: 169 blocks); left then: t->src loaded again after the test of the conflict set, needed in ecx, defs through esi
 tagBV *InsertSplitPoints(tagFUNC *func, tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV *candidates,
                          tagBV *conflicts, tagBV *exclude, int limit)
 {
@@ -609,7 +609,7 @@ tagBV *InsertSplitPoints(tagFUNC *func, tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV
                                     ++defs;
                                     unsigned long omit = 0;
                                     if (MscIsTupCopy(t, 0) && IsGlobreg(t->src)) {
-                                        tagSYM *from = RegOf(t->src);
+                                        tagSYM *from = t->src->reg;
                                         if (from->assigned) {
                                             AddDef(tlsState.copyDefs, t);
                                         } else {
@@ -659,7 +659,7 @@ tagBV *InsertSplitPoints(tagFUNC *func, tagSYM *sym, GLOBREGLASS_ENUM cls, tagBV
             int before = pressure + pseudos;
             int extra = 0;
             for (Tuple *src = t->src; src; src = src->next) {
-                if (src->kind != 1)
+                if (KindOf(src) != 1)
                     continue;
                 if (RegClass[src->type.BaseType()] != cls)
                     continue;

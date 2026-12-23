@@ -4,7 +4,7 @@
 101b7860  open  93% regalloc: sym stays in edi across the split walk. The original reloads it from the frame and drops arguments 2 and 4 of ReplaceDstVolatile
 101b8990  open  94% regalloc: the instructions agree, but t and the operand have each other's register and live and ended each other's slot; with those forced, one reload of block and the store of t stand elsewhere, and the block order
 101b9d50  open  98% regalloc: after a split exit the original still tests the pending list, which here is known to be empty; pending = 0 is stored directly there and through eax here
-101ba150  open  95% regalloc: the source walk has the operand in esi and its register in ebx, the reverse of the original, and pseudos instead of uses in edx
+101ba150  open  98% regalloc: size exact and 164 of 184 blocks equal; the operand of the source walk is in esi and its register in ebx, the reverse of the original (reg _src$1#3 ebx; reg _omit$1 ebx: 169 blocks); left then: t->src loaded again after the test of the conflict set, needed in ecx, defs through esi
 101bb100  open  97% regalloc: the original keeps the list node (ecx) and the saved next one (eax) apart; here they share eax, and the block is reloaded into eax at the head of the instruction loop, which swaps two stack slots
 101bc640  open  94% regalloc: the pseudo gets ebx, where the original has the copy and keeps the pseudo on the stack
 101bc990  open  100% layout: byte-exact with the block order and three registers forced (reg s1638 dl; reg _p$1#2 edx; reg _t$1#1 ecx; the blocks from 119 on: 119-127,129,130,132,133,134,131,135-157); the order (158 blocks) is longer than the 255 characters c2scope reads
