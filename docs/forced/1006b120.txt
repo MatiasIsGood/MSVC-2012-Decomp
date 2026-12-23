@@ -1,0 +1,25 @@
+# NColUpdatePhysregAvail (src/ncolor/update_physreg.cpp). The profile is the measured one: how often each branch of
+# the shipped c2.dll went each way while it compiled C++ files with /O2 and /GL (c2scope, tools/c2count.py). It gives
+# the whole block order; the inlined helpers need their own counts, one set for each place of use. Set by hand: the
+# last search meets a register or symbol a little less often, its overlap test goes on more often, and the way back to
+# the next free range is taken now and then.
+reg ?NColUpdatePhysregAvail@@YIXPAUtagSYM@@PAUtagNCOLREGION@@PAUtagNCOLLIFETIME@@HH@Z _row$1 ecx
+reg ?NColUpdatePhysregAvail@@YIXPAUtagSYM@@PAUtagNCOLREGION@@PAUtagNCOLLIFETIME@@HH@Z _later$1 edx
+prio ?NColUpdatePhysregAvail@@YIXPAUtagSYM@@PAUtagNCOLREGION@@PAUtagNCOLLIFETIME@@HH@Z _t$1 first
+reg ?NColUpdatePhysregAvail@@YIXPAUtagSYM@@PAUtagNCOLREGION@@PAUtagNCOLLIFETIME@@HH@Z t1273 ecx
+reg ?NColUpdatePhysregAvail@@YIXPAUtagSYM@@PAUtagNCOLREGION@@PAUtagNCOLLIFETIME@@HH@Z t1317 edx
+reg ?NColUpdatePhysregAvail@@YIXPAUtagSYM@@PAUtagNCOLREGION@@PAUtagNCOLLIFETIME@@HH@Z t1250 ecx
+recalc ?NColUpdatePhysregAvail@@YIXPAUtagSYM@@PAUtagNCOLREGION@@PAUtagNCOLLIFETIME@@HH@Z t1320 off
+reg ?NColUpdatePhysregAvail@@YIXPAUtagSYM@@PAUtagNCOLREGION@@PAUtagNCOLLIFETIME@@HH@Z t1320 esi
+counts ?NColUpdatePhysregAvail@@YIXPAUtagSYM@@PAUtagNCOLREGION@@PAUtagNCOLLIFETIME@@HH@Z entry=874 fill L4#1=751/123 @31=0 @32=874 L15#1=6836/48 L18#1=6836/0 L29#1=2912/3923 L35#1=0/3923 L43#1=671/6165 L49#1=92/6072 L57#1=15/6821 @33=1485 @34=5399 @29=874 @30=611 L5#1=5/88 L35#2=723/3200 L35#3=52/3147 L35#4=6/3141 L35#7=108/3033 L49#2=22/6049 L49#3=2399/3650 L49#4=3260/390 L49#5=277/113 L49#6=91/21 L35#6=1/3033
+counts ??$Overlap@$0A@@@YIHPAUtagSYM@@0@Z entry=10 fill @1=1485 @2=5399
+counts ?FirstOverlapping@@YIPAUtagNCOLTUPRGN@@PAUtagSYM@@II@Z entry=1000 fill @9=676336 @10=7280 @41=720970 @42=0 @21=676336 @22=0 @25=462517 @26=213819 @29=246813 @30=213819 @37=246813 @38=0 @49=251173 @50=0
+counts ?Reindex@@YIXPAUtagNCOLTUPRGN@@0I@Z entry=10 fill @3=0 @4=6836 @5=13773 @6=158989 @7=3151 @8=13773 @1=6836 @2=10089
+counts ?FindSrc@@YIPAVTuple@@PAV1@PAUtagSYM@@@Z entry=10 fill @3=112 @4=3087 @17=50 @18=2945 @29=2943 @30=2
+counts ??$Control@$01@@YIHPAVTuple@@@Z entry=1 fill @1=1 @2=314
+counts ??$FindDst@$01@@YIPAVTuple@@PAV0@PAUtagSYM@@@Z entry=1000 fill @9=0 @10=303317 @21=800 @22=302517
+counts ??$FindDst@$02@@YIPAVTuple@@PAV0@PAUtagSYM@@@Z entry=1000 fill @3=241152 @4=366106 @1=363831 @2=25530 @9=191000 @10=200000 @21=197725 @22=2275 @33=0 @34=2275
+counts ??$Control@$02@@YIHPAVTuple@@@Z entry=1 fill 
+counts ??$Overlap@$00@@YIHPAUtagSYM@@0@Z entry=1 fill @1=0 @2=1 @5=0 @6=1
+counts ??$SharesStorage@$01@@YIHPAUtagSYM@@0@Z entry=1 fill @1=1 @2=302
+counts ??$Overlap@$01@@YIHPAUtagSYM@@0@Z entry=1000 fill @1=301321 @2=1196 @5=0 @6=1196

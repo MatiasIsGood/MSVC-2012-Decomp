@@ -1,0 +1,21 @@
+# RewriteAsGlobregs (src/globregs/rewriteregs.cpp). The counts add up (what goes into a block comes out of it) but they are not a measured
+# profile: they began with the counts of the shipped c2.dll while it compiled a set of C++ files and were then changed until the
+# register allocator gave the values the registers of the original. The counts of the helpers hold for each inlined copy.
+counts ?RewriteAsGlobregs@@YIXPAUtagFUNC@@PAPAUtagSYM@@@Z entry=11033 fill @3=0 @4=11033 @23=2 @24=514739 L21#1=6340632/858821 @171=0 @172=11033 L104#1=0/514741 @169=11033 @170=503708 @35=1177 @36=6339455 L28#1=9477268/1216575 L28#2=138603/1077972 L30#1=1075719/2253 L37#1=1077956/16 L47#1=747/1077225 @33=6339455 @34=4354388 @127=5976 @128=6334656 L69#1=3500240/384 @125=6334656 @126=0 L50#1=9549024/66847 L52#1=0/66847 L54#1=63126/3721 L52#2=0/66847 L40#1=538893/539063 L43#1=0/538893 L43#2=538893/0 L40#2=0/539063 L40#3=539063/0 vflags@1=2 v@1=2:3500624,4:1013,6:2577486,8:249196 switch@L67=0:3500624,1:1013,5:2577486,10:249196,default:6337 @1=11033 @2=503708 @21=514739 @22=6684714
+counts ?release@@YIXPAUtagBV@@@Z entry=1085375 fill @1=1085375 @2=0
+counts ?freeNodes@@YIXPAUtagBV@@@Z entry=1302450 fill @1=940374 @2=362076 @9=0 @10=362076 @23=0 @24=362076 @25=3620 @26=362076 @21=0 @22=362076
+counts ?restoreSet@@YIXPAUtagBV@@0PAUtagBLOCK@@PAPAUtagSYM@@@Z entry=434150 fill @11=248332 @12=185818 @9=185818 @10=742760
+counts ?noteBlock@@YIXPAUtagSYM@@PAUtagBLOCK@@@Z entry=1559930 fill @1=1421230 @2=138700
+counts ?findOrAdd@@YIPAUtagSBV@@PAUtagBV@@K@Z entry=1000000 fill @3=310327 @4=689673 @5=150935 @6=545634 @9=4631 @10=541003
+counts ?setLine@@YIXPAUtagFUNC@@PAVTuple@@@Z entry=648709 fill @9=43305 @10=605404
+counts ?clearBit@@YIXPAUtagBV@@K@Z entry=1000000 fill @3=17757 @4=982243 @5=1675677 @6=904564 @9=78306 @10=826258 @13=824211 @14=2047
+counts ?clearCovered@@YIXPAUtagBV@@PAUtagSYM@@1@Z entry=63873 fill @3=0 @4=63873 @5=63873 @6=12774 @9=1023 @10=11751 @13=7631 @14=4120 @17=283 @18=3837 @21=3601 @22=236
+counts ?readAliases@@YIXPAUtagBV@@I@Z entry=515491 fill @7=1543 @8=121550 @9=365152 @10=150339 @17=114419 @18=400108 @29=360682 @30=153845 @33=4470 @34=149375 @13=149375 @14=964 @5=117080 @6=33259 @21=372758 @22=27350
+counts ?readOverlaps@@YIXPAUtagBV@@PAUtagSYM@@@Z entry=15203 fill @3=0 @4=11847 @5=11847 @6=3356 @17=434 @18=13121 @9=637 @10=2719 @13=1011 @14=1708 @21=889 @22=12232 @25=7255 @26=4977
+prio ?RewriteAsGlobregs@@YIXPAUtagFUNC@@PAPAUtagSYM@@@Z _sym$1 140
+reg ?RewriteAsGlobregs@@YIXPAUtagFUNC@@PAPAUtagSYM@@@Z _sym$1#3 edx
+reg ?RewriteAsGlobregs@@YIXPAUtagFUNC@@PAPAUtagSYM@@@Z _sym$1#5 edx
+reg ?RewriteAsGlobregs@@YIXPAUtagFUNC@@PAPAUtagSYM@@@Z s2512 ebx
+reg ?RewriteAsGlobregs@@YIXPAUtagFUNC@@PAPAUtagSYM@@@Z _p$1#5 ecx
+reg ?RewriteAsGlobregs@@YIXPAUtagFUNC@@PAPAUtagSYM@@@Z _p$1#10 ecx
+reg ?RewriteAsGlobregs@@YIXPAUtagFUNC@@PAPAUtagSYM@@@Z _sym$1#2 edx
