@@ -77,28 +77,25 @@ tagWVMOVERLAY *WvmOverlayLocals(tagFUNC *func, tagSYM *sym)
     return result;
 }
 
-// The overlay record's current candidate is at +4 and the pending
-// one at +8; each candidate's offset is folded into r before r is
-// linked into the head list in offset order.
-// @ 0x101f84c0 open regalloc: the original keeps the overlay pointer in a callee-saved register
-tagSYM *WvmReinsertRegCandidates(tagSYM *head, tagWVMOVERLAY *ov)
+// Every overlay gives its first symbol back to the list, which is kept in the order of the weights, with the weights of
+// all symbols of the overlay added up.
+// @ 0x101f84c0 exact
+tagSYM *WvmReinsertRegCandidates(tagSYM *head, tagWVMOVERLAY *overlays)
 {
-    if (ov) {
-        RegSym *r = (RegSym *)*(void **)ov;
-        *(void **)ov = r->candidate;
-        if (r->candidate) {
-            r->offset += r->candidate->offset;
-            if (!r->candidate->candidate) {
-                RegSym **link = &r;
-                RegSym *p = (RegSym *)head;
-                while (p && p->offset >= r->offset) {
-                    link = &p->candidate;
-                    p = p->candidate;
-                }
-                r->candidate = p;
-                *link = r;
-            }
+    for (Overlay *overlay = (Overlay *)overlays; overlay; overlay = overlay->next) {
+        RegSym *sym = overlay->current;
+        overlay->pending = sym;
+        overlay->current = sym->candidate;
+        for (RegSym *other = overlay->current; other; other = other->candidate)
+            sym->offset += other->offset;
+        RegSym **link = (RegSym **)&head;
+        RegSym *next = *link;
+        while (next && next->offset >= sym->offset) {
+            link = &next->candidate;
+            next = *link;
         }
+        sym->candidate = *link;
+        *link = sym;
     }
     return head;
 }

@@ -28,6 +28,7 @@ msil/misc_s025.cpp  ?MSILGetSegType@@YIHPAURVAMapStruct@@@Z  101fda80  ltcg
 msil/helpers.cpp  ?MSILGetTargetLabel@@YIPAVTuple@@PAUtagLABELOFFSETLIST@@I@Z  101fdad0  ltcg
 msil/helpers.cpp  ?MSILJmpI@@YIPAVTuple@@PAV1@0@Z  101fe5f0  ltcg
 msil/ehscope.cpp  ?MSILLeaveTargetToSameEHScope@@YIHHIIKKPAUtagCOMEHMARKER@@@Z  101fe610
+msil/control.cpp  ?MSILLeaveTargetToStartOfParentTry@@YIHHIIKKPAUtagCOMEHMARKER@@@Z  101fe6c0  ltcg /Ob1
 msil/helpers.cpp  ?MSILLoadElemA@@YIPAVTuple@@PAV1@00@Z  101fe8d0  ltcg
 msil/intrinsic.cpp  ?MSILLoadLen@@YIPAVTuple@@PAV1@0@Z  101feae0  ltcg
 msil/intrinsic.cpp  ?MSILLoadNull@@YIPAVTuple@@PAV1@@Z  101feb60  ltcg

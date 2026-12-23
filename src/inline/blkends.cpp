@@ -12,7 +12,7 @@ struct TlsState {
 };
 extern __declspec(thread) TlsState tls_0;
 
-// @ 0x100b8a10 open 88% regalloc: the original keeps the tree root in esi and the walk cursor in ebx; the build swaps them
+// @ 0x100b8a10 forced 0,1,2,5,7,6,3,4; counts entry=1000 bi@9.0=0:0:0 fill; speed off
 void __fastcall MoveBlkends(Tuple *t, Tuple *list, tagFUNC *func)
 {
     (void)func;

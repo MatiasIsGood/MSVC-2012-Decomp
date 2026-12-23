@@ -1,32 +1,46 @@
 // build: ltcg
-// Marking symbols live from instrumentation data.
-#include "layout.h"
+// Marking the data symbols that a live symbol's initializer refers to.
+extern "C" unsigned char _interlockedbittestandset(long volatile *, long);
+#pragma intrinsic(_interlockedbittestandset)
 
-// The real symlook does not read its mod argument here; keep that fact local so
-// the whole-program build may pass only the key.
-__declspec(noinline) tagSYMBOL *symlook(unsigned __int64 key, tagMOD *)
-{
-    return (tagSYMBOL *)key;
-}
+struct tagMOD;
 
-union tagKEY {
-    struct { unsigned lo, hi; } part;
-    unsigned __int64 full;
+// One item of a data symbol's initializer.
+struct InitItem {
+    int kind;                       // +0; 2: the address of another symbol
+    InitItem *next;                 // +4
+    unsigned long key;              // +8
 };
 
-// @ 0x10213110 open other: the build passes the 64-bit key on the stack rather than in ecx:edx, and lacks the aligned prolog
+#pragma pack(push, 1)
+struct tagSYMBOL {
+    char field_0[8];
+    tagMOD *module;                 // +0x08
+    char field_c[0x34 - 0xc];
+    unsigned char storage;          // +0x34
+    char field_35[2];
+    InitItem *initializer;          // +0x37
+    char field_3b[7];
+    long pogoLive;                  // +0x42, bit 0: marked live by PGO
+};
+#pragma pack(pop)
+
+tagSYMBOL *symlook(unsigned long key, tagMOD *module);
+
+// In this file so that the link knows it leaves ecx alone (src/p2symtab-accessors/symtab.cpp).
+__declspec(noinline) bool SSMarkIsPogoLive(tagSYMBOL *sym)
+{
+    return !_interlockedbittestandset(&sym->pogoLive, 0);
+}
+
+// @ 0x10213110 forced frame align on
 void LayoutSetLiveInitData(tagSYMBOL *sym)
 {
-    tagSRGLINK *l = ((tagINVOC *)sym)->srg;
-    while (l) {
-        if (l->field_0 == 2) {
-            tagKEY k;
-            k.part.hi = *(unsigned *)((char *)sym + 8);
-            k.part.lo = (unsigned)l->field_8;
-            tagSYMBOL *s = symlook(k.full, *(tagMOD **)((char *)sym + 8));
-            if (s && *(unsigned char *)((char *)s + 0x34) == 1 && SSMarkIsPogoLive(s) && *(int *)((char *)s + 0x37))
-                LayoutSetLiveInitData(s);
+    for (InitItem *item = sym->initializer; item; item = item->next) {
+        if (item->kind == 2) {
+            tagSYMBOL *target = symlook(item->key, sym->module);
+            if (target && target->storage == 1 && SSMarkIsPogoLive(target) && target->initializer)
+                LayoutSetLiveInitData(target);
         }
-        l = l->next;
     }
 }

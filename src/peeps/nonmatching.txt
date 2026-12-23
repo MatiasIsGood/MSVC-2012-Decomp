@@ -4,7 +4,6 @@
 10080950  open  layout: the two long transform paths share a cold block in the original; the plain build lays
 10080a40  open  layout: the original shares several early-exit blocks under the profile's block placement;
 10080fb0  open  layout: the original moves a rare tail block into the cold area and threads the use list through
-10081320  open  other: the two 16-entry jump tables of the original could not be read from the public data; a plain switch builds its own tables and the case-to-value assignment is not confirmed.
 10081650  open  other: the original splits the opcode rewrite by a 0x4f5 bound and has a separate 0x10/0x11/tls path, with profile-driven block order; this source covers all the paths but the compiler chooses a different layout
 10082390  open  other: the original threads several candidate lists through shared exit blocks; the structured
 100e8410  open  regalloc: the original keeps the function pointer in ebx and shares the two instruction walks'

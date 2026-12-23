@@ -10,7 +10,7 @@ tagSEHINFO *current_try();
 tagSEHINFO *find_ti(tagSEHINFO *, int);
 tagSYM *SehSymLook(sehSymFilterDefTab *, unsigned long);
 
-// @ 0x101a1340 open 52% schedule: the minus-one store and the copy of func into edi precede the four initial TLS clears
+// @ 0x101a1340 forced order 0 9 < 10 < 11 < 12 < 13 < 14 < 4 < 15 < 17 < 18 < 19 < 20
 void canon_SEH(tagFUNC *func)
 {
     tls_dbe0 = 0;

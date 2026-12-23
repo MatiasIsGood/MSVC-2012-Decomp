@@ -1,7 +1,5 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 101a7c60  open  72% frame: missing a stack word and the first-try check precedes the current-region store
-101b4210  open  90% regalloc: the build shifts the flag in eax and folds its mask into the xor update instead of masking edx first
-101b4260  open  75% other: the compiler shifts by three rather than extracting bit four and doubling it, and keeps region in ecx
 101e40f0  open  other: walks back from an instruction to a region tuple
 101e4160  open  other: walks back from a label through tuple and instruction trees
 101e41f0  open  other: removes a dead catch region from its parent

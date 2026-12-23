@@ -6,7 +6,7 @@ struct tagSYMBOL {
 
 struct Tls850 {
     char pad_00[0x398];
-    unsigned char flags;   // 0x398
+    unsigned char flag0 : 1; // 0x398
 };
 
 extern __declspec(thread) Tls850 *tls_850;
@@ -23,15 +23,15 @@ static __forceinline decltype(tls_850) &State_850()
     __assume(state != 0);
     return *(decltype(tls_850) *)(state + 0x848);
 }
+static __forceinline bool Flag0() { return State_850()->flag0; }
 
-// @ 0x100c4ad0 open 60% frame: whole body; original drops unused param under LTCG, uses branchless neg/sbb for type (1 or 13), and reserves a push ecx slot
-void __fastcall coff_fixWvmoffset(unsigned long off, tagSYMBOL *sym, tagSYMBOL *sym2, tagSYMBOL *sym3, int flag)
+// @ 0x100c4ad0 forced 0,1,2,4,3; frame align pad
+void __fastcall coff_fixWvmoffset(unsigned long, tagSYMBOL *sym, tagSYMBOL *, tagSYMBOL *, int flag)
 {
-    unsigned short type = 1;
-    (void)off;
-    (void)sym2;
-    (void)flag;
-    if (!sym3 && sym->cls == 4 && (State_850()->flags & 1))
-        type = 13;
+    int type;
+    if (!flag && sym->cls == 4)
+        type = Flag0() ? 13 : 1;
+    else
+        type = 1;
     coff_fixup(0, sym, type);
 }

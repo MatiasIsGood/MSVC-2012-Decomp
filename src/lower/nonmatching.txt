@@ -1,10 +1,8 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10044f60  open  schedule: the original walks both source lists in one pass with a shared insert-move tail; this build has two separate tails and a different order of the kind tests
 100463c0  open  layout: the original sends the kind-1 and opcode-0x504 paths to a cold area; this build keeps both inline, so the blocks and the branch directions differ
-10046470  open  schedule: the original pushes esi at entry and keeps the rare base-type-7 check in a trailing block that jumps back to the shared body; every source form here starts the body only after both leading checks and pushes esi inside it
 100645c0  open  other: 150 bytes of this function live in the cold area and encode the VM-safe and x86-64 register-save rules with a chain of overlapping tests; this build covers the paths but with a different layout
 10064e40  open  layout: profiled; the preallocated-register and exception cases were moved cold.
-100b2520  open  96% regalloc: the original keeps the tuple in edi, the shift result in esi and spills one to [ebp-4]; the build assigns the first two the other way round and needs no spill
 100c0550  open  layout: profiled; the rebuild of the register/op tuples and the rare copy path were moved cold.
 10142750  open  schedule: the original walks the two bit vectors and the destination list in one interleaved loop with the allocations in the cold area; this build keeps the three walks separate
 10144830  open  schedule: the original runs the destination pass before the source pass and shares one insert-a-copy tail; this build duplicates that tail and orders the two loops differently
@@ -17,7 +15,7 @@
 1014d410  open  regalloc: the original keeps the tuple in edi, the operand bits in esi and the 0xfff mask in ebx across LoDivBody; every source form here assigns those three values to other registers and moves the rare bits-1 block to the cold area
 1014d4a0  open  other: the original has three intertwined loops over the divisor symbol and keeps the sign test in the cold area; this build expresses the same checks with a single helper and different branches
 1014dfb0  open  other: the original walks each instruction of the function with a security cookie and three shape-dependent conversion tails; this build expresses the same conversions with a single pass and no cookie
-10152db0  open  82% layout: the two base-type-6/7 cases sit in the original's cold area and share their tail; this build leaves them inline and emits a different order of the symbol tests
+10152db0  open  92% regalloc: with layout 0,1,2,17,18,19,3,4,5,6,8,9,10,11,14,16,12,13,15/7 only the save of edi differs: the original pushes it with ebx, ahead of the first early return, here it is delayed to the block that loads sym (shrinkwrap off saves all three at the entry, frame align pad too)
 10153950  open  regalloc: the original uses edx for the opcode and folds the comparisons into 16-bit tests, with part of the switch in the cold area; this build uses eax and a different block order
 10153fe0  open  79% layout: the original has two conversion tails chosen by a 16-bit type comparison and keeps the stack frame eight-byte aligned; this build chooses the tails in the opposite order and uses a plain frame
 101860b0  open  layout: profiled; the floating-point and swapped-operand cases were moved cold.
@@ -28,4 +26,3 @@
 101aab60  open  89% layout: the original tests the class with `sub eax, 0` and `sub eax, 3` where ours has test and cmp; the rest is the order of the blocks, with one shared setne for both comparisons
 102510e0  open  other: the original builds the load with a long sequence of stack-passed constructor calls; reproducing the stack layout byte-for-byte is impractical
 10251350  open  other: the original builds the store with a long sequence of stack-passed constructor calls; reproducing the stack layout byte-for-byte is impractical
-102515f0  open  other: register allocation keeps the argument list in edi and the thread block in esi; the original is the reverse

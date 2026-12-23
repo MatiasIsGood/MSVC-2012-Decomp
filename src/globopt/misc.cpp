@@ -45,9 +45,13 @@ struct tagGOPTLIST;
 tagGOPTLIST *__fastcall GoptListRemove(tagGOPTLIST *head, tagGOPTLIST *node, void *extra);
 void __fastcall GoptRemove(Tuple *t);
 void __fastcall GdfNoteDeadStore(Tuple *t);
-void __fastcall FgCorrectDominatorsGraph(void *graph);
-void *__fastcall GrFindEdge(void *a, void *b);
-void __fastcall GrDeleteEdge(void *graph, void *edge);
+struct tagGRAPH;
+struct tagFLOWGRAPH;
+struct tagGRAPHEDGE;
+struct tagGRAPHNODE;
+void __fastcall FgCorrectDominatorsGraph(tagFLOWGRAPH *graph);
+tagGRAPHEDGE *__fastcall GrFindEdge(tagGRAPHNODE *from, tagGRAPHNODE *to);
+void __fastcall GrDeleteEdge(tagGRAPH *graph, tagGRAPHEDGE *edge);
 void __fastcall SymFree(tagSYM *sym);
 void __fastcall GdfUpdateRangeAvail(tagBLOCK *a, tagBLOCK *b);
 void __fastcall GdfAvailableExpressions(tagBLOCK *a, tagBLOCK *b);
@@ -253,39 +257,65 @@ void __fastcall GoptSingleUseCopyPropRebuildCandidateList(tagFUNC *func)
         SbvFree(list);
 }
 
-// Delete a flow arc, fixing dominators and the destination block's tuple list when it becomes unreachable.
-// @ 0x10156f10 open other: the build reloads the destination block through a different register and merges the two "no dominators" paths
-void __fastcall GoptDeleteFlowArc(tagBLOCK *src, tagBLOCK *dst, tagFUNC *func, int flag)
+struct tagGRAPHEDGE {
+    void *field_0;
+    tagGRAPHEDGE *next;             // 0x04
+};
+struct tagGRAPHNODE {
+    tagGRAPHNODE *next;
+    tagGRAPHNODE *prev;             // 0x04
+    tagGRAPHEDGE *preds;            // 0x08
+    tagGRAPHEDGE *succs;            // 0x0c
+};
+// A block as the flow graph sees it.
+struct FlowBlock : tagGRAPHNODE {
+    char field_10[8];
+    unsigned flags;                 // 0x18: 0x2000000 when its tuples are deleted
+    char field_1c[0x80];
+    BitWord **dominators;           // 0x9c: a bit for every block that dominates this one
+    char field_a0[0x18];
+    unsigned long number;           // 0xb8
+};
+struct tagGRAPH { tagGRAPHNODE *first; };
+struct tagFLOWGRAPH : tagGRAPH {};
+struct FlowFunc {
+    char field_0[8];
+    tagFLOWGRAPH *graph;             // 0x08
+};
+
+struct FlowTls {
+    char field_0[0xde48];
+    unsigned char changed;          // arcs were deleted since the graph was built
+};
+extern __declspec(thread) FlowTls tls_8;
+CHECKED_READ(changed)
+
+// Delete a flow arc. When the block it led to is left without predecessors, delete the tuples and arcs of every block
+// that it dominates.
+// @ 0x10156f10 forced 0,1,2,3,4,5,6,16,7,8,9,14,15,11,12,13,17,10; reg _arc$1 edx
+void __fastcall GoptDeleteFlowArc(tagBLOCK *from, tagBLOCK *to, tagFUNC *f, int flag)
 {
-    if (!src)
-        return;
-    GloboptTls *tls = &tls_0;
-    if (tls->domValid && *(int *)((char *)dst + 8) == 0)
-        FgCorrectDominatorsGraph(*(void **)((char *)func + 8));
-    void *edge = GrFindEdge(*(void **)((char *)src + 8), *(void **)((char *)dst + 8));
-    GrDeleteEdge(*(void **)((char *)func + 8), edge);
-    if (*(void **)((char *)dst + 8) == 0) {
-        tagBLOCK *blk = *(tagBLOCK **)(*(void **)((char *)func + 8));
-        while (blk) {
-            if (((unsigned char *)blk)[0x18] & 0x2) {
-                blk = *(tagBLOCK **)blk;
-                continue;
-            }
-            unsigned bit = *(unsigned *)((char *)dst + 0xb8);
-            unsigned *set = (unsigned *)*(void **)((char *)blk + 0x9c);
-            unsigned chunk = bit >> 6;
-            unsigned lo = set[chunk * 2] & (unsigned)BIT_masks[bit & 63];
-            unsigned hi = set[chunk * 2 + 1] & (unsigned)g_100013b4[bit & 63];
-            if (!(lo | hi)) {
-                ((unsigned char *)blk)[0x18] |= 0x2;
-                GoptDeleteTuples(blk, flag);
-                if (*(void **)((char *)blk + 0xc))
-                    GrDeleteEdge(*(void **)((char *)func + 8), *(void **)((char *)blk + 0xc));
-            }
-            blk = *(tagBLOCK **)blk;
-        }
-        tls->rebuildFlowGraph = 1;
+    FlowFunc *func = (FlowFunc *)f;
+    FlowBlock *target = (FlowBlock *)to;
+    if (from) {
+        if (Read_changed(&tls_8) && !target->preds->next)
+            FgCorrectDominatorsGraph(func->graph);
+        GrDeleteEdge(func->graph, GrFindEdge((tagGRAPHNODE *)from, target));
     }
+    if (!target->preds) {
+        for (FlowBlock *block = (FlowBlock *)func->graph->first; block; block = (FlowBlock *)block->next) {
+            if (block->flags & 0x2000000)
+                continue;
+            unsigned long number = target->number;
+            if (((*block->dominators)[number >> 6] & BIT_masks[number & 63]) || (!block->preds && block->prev)) {
+                block->flags |= 0x2000000;
+                GoptDeleteTuples((tagBLOCK *)block, flag);
+                while (tagGRAPHEDGE *arc = block->succs)
+                    GrDeleteEdge(func->graph, arc);
+            }
+        }
+    }
+    tls_8.changed = 1;
 }
 
 // Remove all tuples of a block, handling the special tuple kinds on the way.

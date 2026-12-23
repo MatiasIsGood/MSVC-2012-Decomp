@@ -5,7 +5,7 @@
 
 // The two memory references and their subscript lists are separate locals (VECT_GetSubscriptedMemref returns the
 // reference and sets a Subscript pointer; VECT_MatchLeafs takes both): the frame is the original's 0x20 bytes.
-// @ 0x101eae00 open 95% other: calls, opcode choice and tail right; left: the original pushes esi in the prologue (this build delays it past the first exit: frame 0x1c, the original 0x20) and keeps b20/b24 in [ebp-0x18]/[ebp-0x14]
+// @ 0x101eae00 open 95% other: with frame align pad 5 lines differ: after the first match the original loads sub2 into eax ahead of the branch both ways use it on, and pushes eax; here each way pushes it from memory. A named copy (one, or one per way) does not give it
 bool __fastcall VECT_TryCreateMinMaxStmt(Tuple *t, QuestionInfo &b, Tuple *extra)
 {
     unsigned char op = b.field_28;
@@ -17,13 +17,10 @@ bool __fastcall VECT_TryCreateMinMaxStmt(Tuple *t, QuestionInfo &b, Tuple *extra
     Tuple *ref2 = VECT_GetSubscriptedMemref(base->next, sub2);
     Tuple *b20 = b.field_20, *b24 = b.field_24;
     Subscript *m = 0;
-    bool direct = false;
-    if (b24->kind == 6 && b.field_18 == 0) {
+    if (b24->kind == 6 && b.field_18 == 0)
         m = (Subscript *)b.field_14->field_14;
-        direct = VECT_MatchLeafs(b20, 0, ref1, sub1) && VECT_MatchLeafs(b24, m, ref2, sub2);
-    }
     unsigned long which;
-    if (direct) {
+    if (VECT_MatchLeafs(b20, 0, ref1, sub1) && VECT_MatchLeafs(b24, m, ref2, sub2)) {
         which = (op == 6 || op == 4) ? 0x558 : 0x557;
     } else if (VECT_MatchLeafs(b20, 0, ref2, sub2) && VECT_MatchLeafs(b24, m, ref1, sub1)) {
         // The sources matched the other way round: the other opcode.

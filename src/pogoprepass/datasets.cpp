@@ -117,7 +117,7 @@ void PogoPrepUpdateDynInst(tagCALLGRAPHNODE *caller, tagCALLGRAPHNODE *callee, t
     }
 }
 
-// @ 0x10218870 open 95%
+// @ 0x10218870 open 95% schedule: the stack is popped after each memcpy in the original, once after the second here (as in PogoPrepCopyDataSet), and the reloads of from follow from that
 tagPROBEINFO *PogoPrepCopyValueInfo(tagPROBEINFO *from)
 {
     tagPROBEINFO *copy = PogoAnnotateValueOpFromPool(0, 0, 1, 0x14);
@@ -154,7 +154,7 @@ void PogoPrepMergeValueInfo(tagPROBEINFO *into, tagPROBEINFO *from)
     }
 }
 
-// @ 0x10219530 open 96%
+// @ 0x10219530 open 96% regalloc: only the reload of data at the end of the loop differs: the original has it after those of at and i, this build before the flag test
 void PogoPrepOutputValueData(tagPGDVALUECOUNTRECORD *counts, tagPGDVALUEDATARECORD *data,
                              tagPGDFUNCRECORD *function, unsigned long offset)
 {
@@ -185,7 +185,7 @@ void PogoPrepOutputValueData(tagPGDVALUECOUNTRECORD *counts, tagPGDVALUEDATARECO
     }
 }
 
-// @ 0x1021a000 open 82%
+// @ 0x1021a000 open 81% other: the original compares valueProbes in memory three times and falls through after fatal, which it knows does not return; this build keeps the value in a register and moves the call to the end
 int PogoPrepReadValueCounts(tagFLOWGRAPH *graph)
 {
     tls_107c0->valueProbes = tls_107c0->valueCount;
@@ -193,7 +193,6 @@ int PogoPrepReadValueCounts(tagFLOWGRAPH *graph)
         if (PogoIncrementalAllowed.value)
             return 0;
         fatal(0x133, PogoPGDName.value);
-        __assume(0);
     }
     if (tls_107c0->valueProbes) {
         tagPROBEINFO **probes = (tagPROBEINFO **)getmem(8, tls_107c0->valueProbes * sizeof(tagPROBEINFO *));
@@ -244,14 +243,20 @@ int PogoPrepMassageSwitchInfo(tagFLOWGRAPH *graph)
     return 1;
 }
 
-// @ 0x10217d80 open 99%
+static __forceinline void SetArc(tagPOGODATASET *data, int arc, __int64 count)
+{
+    if (arc >= 0 && (unsigned)arc < data->node->pogo->arcCount)
+        data->arcs[arc] = count * 2;
+}
+
+// @ 0x10217d80 forced frame align pad
 void PogoPrepAnnotateDataSet(tagSYMBOL *symbol, tagPOGODATASET *data, tagFLOWGRAPH *graph)
 {
     tagCALLGRAPHNODE *node = symbol->node;
     data->count = graph->blocks->count;
     data->field_20 = node->pogo->field_5c;
-    int live = 0;
     __int64 dynamic = 0;
+    int live = 0;
     for (tagBLOCK *block = graph->blocks; block; block = block->next) {
         int instructions = block->info->instructions;
         __int64 executed = block->count * instructions;
@@ -260,18 +265,68 @@ void PogoPrepAnnotateDataSet(tagSYMBOL *symbol, tagPOGODATASET *data, tagFLOWGRA
             live += instructions;
         tagPROBEINFO *probe = block->info->probe;
         if (probe) {
-            int arc;
             if (block->info->kind == 0 && block->info->call->flags & 0x800)
-                arc = PogoInlineFoldableNum(node, block->info->call->index, block->info->call->argument);
+                SetArc(data, PogoInlineFoldableNum(node, block->info->call->index, block->info->call->argument), executed);
             else if (block->info->kind == 2 && probe->flags & 1)
-                arc = PogoInlineFoldableNum(node, probe->index, -1);
-            else
-                continue;
-            if (arc >= 0 && (unsigned)arc < data->node->pogo->arcCount)
-                data->arcs[arc] = executed * 2;
+                SetArc(data, PogoInlineFoldableNum(node, probe->index, -1), executed);
         }
     }
-    data->dynamicInstructions = dynamic;
     data->liveInstructions = live;
+    data->dynamicInstructions = dynamic;
     PogoPrepAddDataSetArcs(symbol, graph, data);
+}
+
+// @ 0x10219440 forced conv ?CanWriteRealValue@BottomUpInformation@@AAE_NXZ dead=0; frame align pad
+void PogoPrepOptimization()
+{
+    for (tagCALLGRAPHNODE *node = CGnodes.value; node; node = node->next) {
+        tagSYMBOL *symbol = node->symbol;
+        if (Read_node(symbol)->bottomUp.get_ipRefDerefParamsBv()) {
+            SbvFree(Read_node(symbol)->bottomUp.get_ipRefDerefParamsBv());
+            symbol->node->bottomUp.set_ipRefDerefParamsBv(0);
+        }
+        if (Read_node(symbol)->bottomUp.get_ipKillDerefParamsBv()) {
+            SbvFree(Read_node(symbol)->bottomUp.get_ipKillDerefParamsBv());
+            symbol->node->bottomUp.set_ipKillDerefParamsBv(0);
+        }
+        symbol->node->bottomUp.set_ipNoGlobalStateMods(false);
+        symbol->node->bottomUp.set_ipNoGlobalStateRefs(false);
+        if (node->pathsDone)
+            continue;
+        if ((symbol->flags & 0x60) != 0x20 && node->pogo->data)
+            node->pogo->data->path = node->path;
+        if (node->flags & 0x1000 && node->combinedPath != -1)
+            PogoPrepCombineDataSetsOnPath(node, node->path, node->combinedPath);
+    }
+}
+
+// The two returns keep the loops' tests at their tops; a plain comparison would be repeated at the bottom.
+static __forceinline int IsNode(unsigned i)
+{
+    if (i >= PogoPrepNodeCount.value)
+        return 0;
+    return 1;
+}
+
+// @ 0x10218bc0 forced frame align pad
+void PogoPrepDynamicInfo()
+{
+    PogoPrepOptimization();
+    PogoInlinePruneBadPICallSites();
+    for (unsigned i = 0; IsNode(i); ++i) {
+        tagCALLGRAPHNODE *node = g_103fa260[i];
+        if (node->pogo->data)
+            PogoPrepDynamicInfoDataSet(node, node->pogo->data);
+        __int64 count = 0;
+        for (tagPOGODATASET *data = node->pogo->dataSets; data; data = data->next) {
+            PogoPrepDynamicInfoDataSet(node, data);
+            if (node->flags & 0x100 && data->callers->field_0)
+                count += data->count;
+        }
+        if (node->flags & 0x100 && (count == 0 || count < node->pogo->count * 9 / 10))
+            PogoInlineUndoPartialInlinee(node->symbol);
+    }
+    PogoPrepTotalDynInst.value = 0;
+    for (unsigned i = 0; IsNode(i); ++i)
+        PogoPrepTotalDynInst += g_103fa260[i]->pogo->dynamicInstructions;
 }

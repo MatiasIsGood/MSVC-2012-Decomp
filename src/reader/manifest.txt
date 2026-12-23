@@ -7,4 +7,5 @@ reader/fix_ldobj.cpp  ?RdrFixLdObjArgs@@YIXPAUtagTUPSTACK@@@Z  101e1de0  ltcg
 reader/fix.cpp  ?RdrFixVolatileStore@@YIPAVTuple@@PAV1@0@Z  101e1e80
 reader/fix.cpp  ?RdrHoistMbAssign@@YIXPAPAUtagTUPSTACK@@@Z  101e1f90
 reader/value.cpp  ?RdrMemcmpValue@@YIHPAD0I@Z  101e2080
+reader/tls.cpp  ?RdrTLSAccess@@YIXPAUtagTUPSTACK@@@Z  101e2430
 reader/value.cpp  ?RdrTopStackIsCall@@YIHPAUtagTUPSTACK@@@Z  101e25b0

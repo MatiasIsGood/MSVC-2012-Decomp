@@ -1,11 +1,18 @@
-#include <stddef.h>
-
 enum TyBaseType { TY_UNKNOWN = 0 };
 enum TyFEAlign { TY_ALIGN_DEFAULT = 0, TY_ALIGN_8 = 8 };
 
 class TupleType {
 public:
     unsigned bits;
+    TupleType() {}
+    TupleType(const TupleType &other) : bits(other.bits) {}
+    static __forceinline TupleType Make(TyBaseType base, unsigned short size)
+    {
+        TupleType type;
+        type.Init(base, size, TY_ALIGN_DEFAULT);
+        return TupleType(type);                         // a copy, which can live in a register
+    }
+private:
     void __thiscall Init(TyBaseType, unsigned short, TyFEAlign);
 };
 
@@ -20,16 +27,15 @@ struct tagSYM {
     unsigned char opcode;           // +8
     char pad[3];
     RegInfo *info;                  // +0xc
+    char field_10[0x54];            // +0x10
 };
-
-extern __declspec(thread) char *tls_113f4;
 
 class Tuple {
 public:
     void *vtable;                   // 0x00
     Tuple *next;                    // 0x04
-    unsigned opcode;                // 0x08
-    volatile unsigned char kind;    // 0x0c
+    unsigned long opcode;           // 0x08
+    unsigned char kind;    // 0x0c
     char field_d[3];
     TupleType type;                 // 0x10
     char field_14[0x14];
@@ -39,33 +45,27 @@ public:
     Tuple *dst;                     // 0x34
 };
 
-unsigned __fastcall MapOpcode(unsigned op);
-tagSYM *__fastcall RegGetSubReg(tagSYM *base, int subreg, int flag);
-void __fastcall SzoRetypeLeaf(Tuple *t, TupleType type, int flag);
+unsigned long MapOpcode(unsigned long op);
+tagSYM *RegGetSubReg(tagSYM *base, int bits, int offset);
+Tuple *SzoRetypeLeaf(Tuple *t, TupleType type, int flag);
 
-extern __declspec(thread) char tls_8[];
+struct CompilerState {
+    char field_0[0x113ec];
+    tagSYM *registers;              // 0x113f4 of the thread's block: the register symbols, by number
+};
+extern __declspec(thread) CompilerState tls_8;
 
-// Reached through the address of the thread's state, which the assumption keeps in a register of its own
-// (docs/codegen.md, "Thread-local state").
-static __forceinline decltype(tls_113f4) &State_113f4()
+// Changes a move into an eight-byte sign or zero extension from the four-byte register.
+// @ 0x101add10 open 82% regalloc: the original keeps t in [ebp-4] and gives ebx to dst, edi to the register symbol; Init ignores its last argument (conv dead=3)
+void PpSsaExtendMov(Tuple *t)
 {
-    char *state = tls_8;
-    __assume(state != 0);
-    return *(decltype(tls_113f4) *)(state + 0x113ec);
-}
-
-// @ 0x101add10 open 76% frame: the original keeps t at [ebp-4] and the type at [ebp-8] with a 0xc frame; ours uses a push and 0x4
-void __fastcall PpSsaExtendMov(Tuple *t)
-{
-    unsigned align = 0x161;
     t->opcode = MapOpcode(0x161);
-    TupleType ty;
-    ty.Init((TyBaseType)((t->type.bits >> 12) & 0x1f), 8, (TyFEAlign)align);
+    TupleType type = TupleType::Make((TyBaseType)((t->type.bits >> 12) & 0x1f), 8);
     Tuple *dst = t->dst;
-    t->type.bits = ty.bits;
-    unsigned index = dst->reg->info->number;
-    index *= 0x64;
-    index += (unsigned)State_113f4();
-    dst->reg = RegGetSubReg((tagSYM *)index, 0x40, 0);
-    SzoRetypeLeaf(dst, ty, 0);
+    t->type = type;
+    CompilerState *state = &tls_8;
+    __assume(state != 0);
+    tagSYM *reg = &state->registers[dst->reg->info->number];
+    dst->reg = RegGetSubReg(reg, 0x40, 0);
+    SzoRetypeLeaf(t->dst, type, 0);
 }

@@ -20,7 +20,7 @@ struct InlineInfo {
 };
 void InlCreateWarning(unsigned, int, tagSYMBOL *);
 
-// @ 0x10196350 open 78% regalloc: with padding and sym in EDI the flag test still uses EDX instead of EAX.
+// @ 0x10196350 forced 0,4,6,7,8,9,5/1,2,3; frame align pad; reg _sym$1 edi
 void WarnForFailedInline(tagSYMBOL *sym, Tuple *t)
 {
     ThreadState *state = &tls_8;
@@ -29,8 +29,9 @@ void WarnForFailedInline(tagSYMBOL *sym, Tuple *t)
         t->field_28 = 0;
         return;
     }
-    // The profile test produces a mask, not a second Boolean.
-    int required = ((sym->flags & 0x2040) == 0x2040) & (PogoMasterFlag.value == 1 ? 0 : -1);
+    int required = (sym->flags & 0x2040) == 0x2040;
+    if (PogoMasterFlag.value == 1)
+        required = 0;
     int warning;
     if (required)
         warning = 0x2ca;

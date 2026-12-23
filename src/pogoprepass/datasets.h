@@ -22,6 +22,31 @@ union tagPGDVALUECOUNTRECORD {
     };
 };
 
+// What is known of a function from its callees. The values can be read and written only at certain times.
+class BottomUpInformation {
+    char field_0[0x1c];
+    tagBV *ipKillDerefParamsBv;         // +0x1c
+    tagBV *ipRefDerefParamsBv;          // +0x20
+    char field_24[0x2c - 0x24];
+
+    bool CanWriteRealValue();
+public:
+    tagBV *get_ipKillDerefParamsBv();
+    tagBV *get_ipRefDerefParamsBv();
+    void set_ipKillDerefParamsBv(tagBV *params)
+    {
+        if (CanWriteRealValue())
+            ipKillDerefParamsBv = params;
+    }
+    void set_ipRefDerefParamsBv(tagBV *params)
+    {
+        if (CanWriteRealValue())
+            ipRefDerefParamsBv = params;
+    }
+    void set_ipNoGlobalStateMods(bool value);
+    void set_ipNoGlobalStateRefs(bool value);
+};
+
 #pragma pack(push, 1)
 struct tagPOGOFUNCDATA {
     __int64 count;                      // +0x00
@@ -46,11 +71,14 @@ struct tagCALLGRAPHNODE {
     tagSYMBOL *symbol;                  // +0x04
     int field_8;
     struct tagCALLEE *callees;          // +0x0c
-    char field_10[0x9e - 0x10];
+    char field_10[0x50 - 0x10];
+    BottomUpInformation bottomUp;       // +0x50
+    char field_7c[0x9e - 0x7c];
     tagPOGOFUNCDATA *pogo;              // +0x9e
     char field_a2[0xc7 - 0xa2];
     unsigned path;                      // +0xc7
-    char field_cb[0xdb - 0xcb];
+    unsigned combinedPath;              // +0xcb
+    char field_cf[0xdb - 0xcf];
     int liveInstructions;               // +0xdb
     char field_df[0xfc - 0xdf];
     union {
@@ -196,13 +224,20 @@ extern __declspec(thread) PogoProbeCounts *tls_107c0;
 extern __declspec(thread) tagPGDFUNCRECORD *tls_10814;
 
 class ValidateNoWorkerWrite;
-template<class T, class V> class AccessControlled { public: T value; };
+template<class T, class V> class AccessControlledBase {
+public:
+    T value;
+    const T operator+=(T);
+};
+template<class T, class V> class AccessControlled : public AccessControlledBase<T, V> {};
 extern AccessControlled<tagCALLGRAPHNODE *, ValidateNoWorkerWrite> CGnodes;
 extern AccessControlled<int, ValidateNoWorkerWrite> FPogoOptDeadFunc;
 extern AccessControlled<int, ValidateNoWorkerWrite> FPogoNotOptEditedFunc;
 
 extern AccessControlled<__int64, ValidateNoWorkerWrite> PogoPrepTotalDynInst;
 
+extern AccessControlled<unsigned long, ValidateNoWorkerWrite> PogoPrepNodeCount;
+extern tagCALLGRAPHNODE **g_103fa260; // the nodes, PogoPrepNodeCount of them
 extern AccessControlled<tagPOGODATASET *, ValidateNoWorkerWrite> PogoDataSetsFreeList;
 extern AccessControlled<int, ValidateNoWorkerWrite> PogoIncrementalAllowed;
 extern AccessControlled<unsigned short *, ValidateNoWorkerWrite> PogoPGDName;
@@ -212,8 +247,13 @@ __declspec(dllimport) unsigned long __stdcall PogoDbStreamQueryCb(int, void *);
 __declspec(dllimport) void __stdcall PogoDbStreamAppend(int, void *, int);
 __declspec(dllimport) void __cdecl free(void *);
 }
-void __cdecl fatal(int, ...);
+__declspec(noreturn) void __cdecl fatal(int, ...);
 char *getmem(unsigned, unsigned);
+void SbvFree(tagBV *);
+void PogoInlinePruneBadPICallSites();
+void PogoInlineUndoPartialInlinee(tagSYMBOL *);
+void PogoPrepCombineDataSetsOnPath(tagCALLGRAPHNODE *, unsigned, unsigned);
+void PogoPrepDynamicInfoDataSet(tagCALLGRAPHNODE *, tagPOGODATASET *);
 tagBV *BvAllocPbv(tagMEMPOOL);
 void SbvFreeList(tagBV *);
 tagPROBEINFO *PogoAnnotateValueOpFromPool(Tuple *, __int64, unsigned, int);
@@ -237,7 +277,10 @@ void PogoPrepMergeSimpleProbes(unsigned short, tagPGDSIMPLECOUNTRECORD *, tagPGD
                                tagPGDVALUECOUNTRECORD **, tagPGDVALUECOUNTRECORD **);
 void PogoPrepMergeValueProbes(unsigned short, tagPGDVALUECOUNTRECORD *, tagPGDVALUECOUNTRECORD *, int);
 
+CHECKED_READ(node)
 CHECKED_READ(pogo)
+CHECKED_READ(valueCount)
+CHECKED_READ(valueProbes)
 
 static __forceinline void AllocateValues(tagPROBEINFO *info, unsigned count)
 {

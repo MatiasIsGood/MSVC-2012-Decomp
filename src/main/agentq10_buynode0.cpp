@@ -37,6 +37,6 @@ inline bool operator==(const UTCPoolAllocator<P, T> &, const UTCPoolAllocator<Q,
 template <int P, class T, int Q, class U>
 inline bool operator!=(const UTCPoolAllocator<P, T> &, const UTCPoolAllocator<Q, U> &) { return false; }
 
-// @ 0x100960a0 open 92% frame: 4 bytes of stack padding; the original keeps the stack 8-aligned before the p2malloc call
+// @ 0x100960a0 forced frame align pad
 template class std::map<SymPtr, std::pair<_LARGE_INTEGER, _LARGE_INTEGER>, std::less<SymPtr>,
     UTCPoolAllocator<48, std::pair<SymPtr, std::pair<_LARGE_INTEGER, _LARGE_INTEGER> > > >;

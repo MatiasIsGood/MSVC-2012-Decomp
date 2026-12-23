@@ -4,13 +4,11 @@
 10064da0  open  84% regalloc: the aligned offset spills instead of staying in EBX and STls leaves EAX.
 1006c270  open  57% other: register-class walks and save scheduling not reproduced byte-exactly
 1006caa0  open  76% layout: profiled placement of the two rare store blocks; induction variables stay in edi/ebx
-1006cef0  open  schedule: the two register-class loops and their TLS base loads are ordered differently
 10086410  open  schedule: the XMM fallback and the two register-class tests are ordered differently
 100864f0  open  schedule: the XMM fallback and the two register-class tests are ordered differently
 1008fa80  open  other: the operand-chain walk and the two return blocks are placed differently in the original
 100b27d0  open  other: interleaved clamp/TLS arithmetic not reproduced byte-exactly
 100e8a90  open  82% frame: with `frame align on` only the padding of one call is missing: the original keeps the stack 8-aligned for MakeCodeAddr too (`sub esp, 0xc` and `pop ecx` for our two `push ecx`)
-100f6960  open  regalloc: delta in esi and useSym in eax only with a short-circuit &&; room stays in eax, not edi, and the and-6 idiom is missed
 101046e0  open  56% layout: the cold repair path and the 0x59f search were moved away by the profile
 10105020  open  other: the original's ud_link walk, spilled func and multi-entry cold area do not come out of the structured loop
 101191a0  open  other: flag blocks are emitted after the return in the original, and its TLS-index reference is absolute where this build has a reloc
@@ -27,11 +25,8 @@
 101a0b20  open  100% regalloc: ecx holds 0xff instead of edx, and the two return paths are laid out differently.
 101aa4d0  open  regalloc: the original keeps an index in ecx and reloads it into esi with mov esi,[edi+ecx*4]; the build strength-reduces the index into a moving edi and loses the xor ecx,ecx and the trailing jmp
 101aef20  open  layout: the split profile moves the range and complex blocks to the cold area; the build keeps them inline and uses setge where the original branches on cmp 0x10
-101b1ab0  open  regalloc: opcode sits in edx in the original but eax here, and the hot/cold block order differs
+101b1ab0  open  90% regalloc: opcode sits in edx in the original but eax here, and the hot/cold block order differs
 10252be0  open  other: symbol walk not yet reconstructed
 10252c60  open  other: large early-exit rewrite not yet reconstructed
-10252fb0  open  schedule: TLS block pointer and field arithmetic not reproduced
 10253030  open  other: large profile instrumentation not yet reconstructed
 10253490  open  other: profile exit insertion not yet reconstructed
-10253610  open  layout: branch order and byte-range idiom not reproduced
-10253690  open  other: function walk not yet reconstructed

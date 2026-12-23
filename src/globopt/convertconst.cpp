@@ -1,39 +1,36 @@
+// build: /GS
 // Converting a tuple's integer constant to the type of an instruction.
 #include "tuple.h"
+#include "real_constant.h"
 
-extern "C" unsigned long __security_cookie;
-extern "C" void __cdecl __security_check_cookie(unsigned long);
-extern "C" __int64 __cdecl FixIval(__int64, TupleType);
-extern "C" TupleType g_103e7930;
-extern "C" TupleType g_103e7920;
-extern "C" Tuple *__fastcall MakeFloatConst(TupleType, void *);
+extern TupleType g_103e7930;
+extern TupleType g_103e7920;
 
-// build: /GS
+// An integer constant keeps its value where a register operand has its symbols.
+static __forceinline __int64 &IntValue(Tuple *t) { return *(__int64 *)&t->field_28; }
 
-// @ 0x10192ca0 open other: the original has a /GS cookie frame and an x87 fild/fadd sequence that the plain build does not emit
+// @ 0x10192ca0 open 93% frame: layout 0,1,2,3,10,4/5,6,7,8,9 leaves `sub esp, 0x14` for 0x18 (the cookie stays at -4, so it is not the padding) and ecx for eax in the copy of the type
 Tuple *__fastcall GoptConvertConstant(TupleType type, Tuple *t)
 {
-    unsigned base = type.BaseType();
-    if (((1u << base) & 0x1e) != 0) {
-        unsigned lo = (unsigned)t->field_28, hi = (unsigned)t->field_2c;
-        __int64 v = FixIval(*(__int64 *)&t->field_28, type);
-        t->field_28 = (long)v;
-        t->field_2c = (long)(v >> 32);
-        if (lo != (unsigned)v || hi != (unsigned)(v >> 32))
-            t->field_3c |= 0x10000;
-        else
+    if ((1 << type.BaseType()) & 0x1e) {
+        __int64 old = IntValue(t);
+        IntValue(t) = Tuple::FixIval(IntValue(t), type);
+        if (old == IntValue(t))
             t->type = type;
-        return t;
-    }
-    unsigned kind = (unsigned)t->type.bits & 0x1f000;
-    double d;
-    if (kind == 0x1000) {
-        GoptConvertConstant(g_103e7930, t);
-        d = (double)(__int64)t->field_28;
+        else
+            t->operandFlags |= 0x10000;
     } else {
-        GoptConvertConstant(g_103e7920, t);
-        d = (double)(__int64)(((__int64)t->field_2c << 32) | (unsigned)t->field_28);
+        s_realt real;
+        int low = t->field_28;
+        if ((t->type.bits & 0x1f000) == 0x1000) {
+            GoptConvertConstant(g_103e7930, t);
+            real.value = low;
+        } else {
+            GoptConvertConstant(g_103e7920, t);
+            real.value = (unsigned)low;
+        }
+        real.precision = 4;
+        t = Tuple::MakeFloatConst(type, &real);
     }
-    struct Real { double value; } r = { d };
-    return MakeFloatConst(type, &r);
+    return t;
 }

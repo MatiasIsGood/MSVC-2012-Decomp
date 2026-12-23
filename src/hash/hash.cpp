@@ -135,6 +135,25 @@ void __cdecl HshMakeSrcList(unsigned count, ...)
     tls_e2b4[i] = 0;
 }
 
+// @ 0x1019d210 forced 0,2,3,4,5,6/1
+tagSYM *__cdecl HshEnterSrcList(unsigned long key, const TupleType type, unsigned count, ...)
+{
+    if (count >= 0x200)
+        assert(g_100168a0, 0x36e);
+    unsigned i = 0;
+    if (count) {
+        unsigned *arg = &count;
+        do {
+            Tuple *t = (Tuple *)*++arg;
+            if (!t)
+                break;
+            tls_e2b4[i++] = t;
+        } while (i < count);
+    }
+    tls_e2b4[i] = 0;
+    return HshEnterLocal(key, type);
+}
+
 // @ 0x10164f90 forced 0,1,2,3,4,5,10,11,9,8,7,6
 unsigned long __fastcall HshGetAssertionOpcode(unsigned char kind)
 {

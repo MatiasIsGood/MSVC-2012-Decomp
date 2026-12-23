@@ -1,42 +1,34 @@
 // Lowering: aligned loads and stores.
-#include "globopt.h"
+#include "tuple.h"
 
-extern __declspec(thread) unsigned char tls_0[0x12000];
-extern int g_100068e8[];
-extern int g_100068d8[];
-Tuple *FindNext(Tuple *t, unsigned char kind);
-unsigned LoFindArgReg();
-tagSYM *RegGetSubReg(tagSYM *reg, int lo8, int zero);
-Tuple *ChangeToReg(Tuple *t, Tuple *where, tagSYM *reg);
+struct tagSYM { char pad_0[0x64]; };                        // one entry of the register table
+struct tagBLOCK { char pad_0[0x1c]; Tuple *firstTuple; };   // 1c
+struct tagFLOWGRAPH { tagBLOCK *first; };
+struct tagFUNC { char pad_0[8]; tagFLOWGRAPH *graph; };     // 8
 
-struct LowerArg {
-    LowerArg *next;
-    void *field_4;
-    void *field_8;
-    void *field_c;
-    unsigned type;
-};
+extern __declspec(thread) int tls_116bc;                    // argument registers taken so far
+extern __declspec(thread) tagSYM *tls_113f4;                // the register symbols, by number
+extern int g_100068e8[];                                    // register numbers for the arguments of base type 5
+extern int g_100068d8[];                                    // register numbers for the other arguments
+int LoFindArgReg();
+tagSYM *RegGetSubReg(tagSYM *reg, int bits, int offset);
 
-// @ 0x102515f0 open other: register allocation keeps the argument list in edi and the thread block in esi; the original is the reverse
-void LoMakeFormalRegisterParamsExplicit(tagFUNC *fn)
+// @ 0x102515f0 exact
+void LoMakeFormalRegisterParamsExplicit(tagFUNC *func)
 {
-    void *p = *(void **)((char *)fn + 8);
-    Tuple *t = FindNext(*(Tuple **)p, 0x17);
-    *(int *)&tls_0[0x116bc] = 0;
-    for (LowerArg *a = (LowerArg *)((char *)fn + 0x2c); a; a = a->next) {
-        unsigned reg = LoFindArgReg();
-        if (reg == (unsigned)-1)
+    Tuple *entry = Tuple::FindNext(func->graph->first->firstTuple, 0x17);
+    tls_116bc = 0;
+    for (Tuple *arg = entry->parameters; arg; arg = arg->next) {
+        int n = LoFindArgReg();
+        if (n == -1)
             break;
-        unsigned bits = a->type;
-        int hi = bits & 0x1f000;
-        int lo = (bits & 0xfff) << 3;
-        tagSYM *sym;
-        if (hi == 0x5000)
-            sym = (tagSYM *)g_100068e8[reg];
+        unsigned type = arg->type.bits;
+        tagSYM *reg;
+        if ((type & 0x1f000) == 0x5000)
+            reg = RegGetSubReg(&tls_113f4[g_100068e8[n]], (type & 0xfff) * 8, 0);
         else
-            sym = (tagSYM *)(g_100068d8[reg] * 0x64 + *(int *)&tls_0[0x113f4]);
-        tagSYM *sub = RegGetSubReg(sym, lo, 0);
-        ChangeToReg((Tuple *)a, t, sub);
+            reg = RegGetSubReg(&tls_113f4[g_100068d8[n]], (type & 0xfff) * 8, 0);
+        Tuple::ChangeToReg(arg, reg);
     }
 }
 

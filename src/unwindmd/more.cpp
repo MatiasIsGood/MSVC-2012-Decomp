@@ -49,20 +49,6 @@ int __fastcall UWIsInitialPopRCXTuple(Tuple *a, Tuple *b)
 
 struct tagUWLIST { int field_0; unsigned char field_4; unsigned char field_5; char pad[6]; tagUWLIST *field_c; };
 
-// @ 0x10254240 open
-// other: 413 bytes; builds the epilogue unwind-op list by walking tuples and
-// calling UWGetNextEpilogStart, UWIsInitialPopRCXTuple and UWMakeEpilogUnwindOp.
-// Matching the full control flow needs the tuple/segment layouts and is beyond
-// the tries budget; this stub only sets the three output parameters.
-tagUWLIST *__fastcall UWBuildEpilogUnwindOpList(tagFUNC *f, tagWRAPRGN *w,
-                                                unsigned int &a, int &b, int &c)
-{
-    a = 0x7fffffff;
-    b = 0;
-    c = 1;
-    return 0;
-}
-
 // @ 0x10254570 forced frame align pad; order 0 9 < 13 < 10 < 14 < 15
 // frame: the original has an empty push ecx/pop ecx frame (no [ebp-4] access).
 // Any local we add either disappears or emits a store and a `leave`.

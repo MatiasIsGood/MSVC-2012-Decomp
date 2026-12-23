@@ -1,52 +1,90 @@
-// Dominator-tree setup and the forward-edge list.
-#include "ssa.h"
+// The dominator tree, and a new entry in the table of definitions for a forward edge.
+struct tagBLOCK {
+    tagBLOCK *next;                                     // 0x00
+    tagBLOCK *prev;                                     // 0x04
+    int field_8[0x1a];                                  // 0x08
+    tagBLOCK *field_70;                                 // 0x70, zero for the blocks collected below
+};
 
-// @ 0x10084c10 open schedule: the three allocations and the block walk are ordered differently in the original
+struct tagGRAPH {
+    tagBLOCK *first;                                    // 0x00
+    tagBLOCK *last;                                     // 0x04
+};
+
+struct tagFUNC {
+    int field_0[2];                                     // 0x00
+    tagGRAPH *graph;                                    // 0x08
+};
+
+struct tagBV {
+    int field_0;                                        // 0x00
+    int pool : 8;                                       // 0x04
+    unsigned size : 24;
+};
+
+enum tagMEMPOOL { MEMPOOL_17 = 0x17 };
+
+struct SsaUse;
+struct SsaDefUses {
+    unsigned count;                                     // 0x0
+    unsigned capacity;                                  // 0x4
+    SsaUse *list;                                       // 0x8, two words each
+};
+
+extern __declspec(thread) unsigned tls_dc50;            // the number of blocks
+extern __declspec(thread) SsaDefUses *tls_114cc;        // the uses, by definition number
+extern __declspec(thread) tagBLOCK **tls_114d0;         // blocks without a field_70
+extern __declspec(thread) unsigned tls_114d4;           // and how many
+extern __declspec(thread) unsigned tls_114dc;           // the last definition number
+extern __declspec(thread) unsigned tls_114e0;           // the room in tls_114cc
+extern __declspec(thread) char *tls_114ec;
+extern __declspec(thread) char *tls_114f0;
+extern __declspec(thread) tagBV *tls_114f4;
+
+char *getmem(unsigned pool, unsigned size);
+extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned n);
+tagBV *BvAllocPbv(tagMEMPOOL pool);
+void GrInitUnvisited(tagGRAPH *graph);
+void GrInitUnvisited2(tagGRAPH *graph);
+void SsaDeriveDomTree(tagBLOCK *block);
+
+// @ 0x10084c10 forced 0,4,1,3,2,5; frame align pad; order 0 13 < 14; order 0 7 < 8; order 0 19 < 20
 void SsaComputeDomTree(tagFUNC *func)
 {
     tls_114d4 = 0;
-    unsigned bytes = tls_dc50 * 4;
-    tls_114d0 = (int *)getmem(MEMPOOL_17, bytes);
-    tls_114ec = getmem(MEMPOOL_17, bytes);
-    tls_114f0 = getmem(MEMPOOL_17, bytes);
-    tagBV *bv = (tagBV *)BvAllocPbv(MEMPOOL_17);
-    *(unsigned char *)((char *)bv + 4) = 0x17;
+    tls_114d0 = (tagBLOCK **)getmem(MEMPOOL_17, tls_dc50 * sizeof(tagBLOCK *));
+    tls_114ec = getmem(MEMPOOL_17, tls_dc50 * 4);
+    tls_114f0 = getmem(MEMPOOL_17, tls_dc50 * 4);
+    tagBV *bv = BvAllocPbv(MEMPOOL_17);
+    bv->pool = MEMPOOL_17;
     tls_114f4 = bv;
-    tagGRAPH *graph = func->graph;
-    GrInitUnvisited(graph);
-    GrInitUnvisited2(graph);
-    SsaDeriveDomTree(*(tagBLOCK **)graph);
-    for (tagBLOCK *b = *(tagBLOCK **)((char *)graph + 4); b; b = b->next) {
-        if (*(int *)((char *)b + 0x70) == 0)
-            tls_114d0[tls_114d4++] = (int)b;
+    GrInitUnvisited(func->graph);
+    GrInitUnvisited2(func->graph);
+    SsaDeriveDomTree(func->graph->first);
+    for (tagBLOCK *block = func->graph->last; block; block = block->prev) {
+        if (!block->field_70) {
+            tls_114d0[tls_114d4] = block;
+            ++tls_114d4;
+        }
     }
 }
 
-struct ForwardEdge {
-    int field_0;                                        // 0x0
-    int field_4;                                        // 0x4, kind
-    void *field_8;                                      // 0x8
-};
-
-// @ 0x1008f680 open schedule: the build uses a frame pointer and a different set of registers for the growth path
+// @ 0x1008f680 open 74% schedule: the loads and stores of the thread's variables change places, as in SsaComputeDomTree
 unsigned SsaAddForwardEdge()
 {
-    unsigned count = tls_114dc;
-    unsigned capacity = tls_114e0;
-    if (count + 2 == capacity) {
-        unsigned newcap = capacity * 6 / 5;
-        if (newcap < count + 12)
-            newcap = count + 12;
-        ForwardEdge *fresh = (ForwardEdge *)getmem(MEMPOOL_1a, newcap * sizeof(ForwardEdge));
-        memcpy(fresh, tls_114cc, (count + 2) * sizeof(ForwardEdge));
-        tls_114e0 = newcap;
-        tls_114cc = (SsaDefUses *)(void *)fresh;
+    unsigned last = tls_114dc;
+    if (last + 2 == tls_114e0) {
+        unsigned room = tls_114e0 * 6 / 5;
+        if (room < last + 12)
+            room = last + 12;
+        SsaDefUses *table = (SsaDefUses *)getmem(0x1a, room * sizeof(SsaDefUses));
+        memcpy(table, tls_114cc, (tls_114dc + 2) * sizeof(SsaDefUses));
+        tls_114e0 = room;
+        tls_114cc = table;
     }
-    ++tls_114dc;
-    unsigned index = tls_114dc;
-    ForwardEdge *table = (ForwardEdge *)(void *)tls_114cc;
-    table[index].field_4 = 2;
-    table[index].field_0 = 0;
-    table[index].field_8 = getmem(MEMPOOL_1a, 0x10);
-    return index;
+    unsigned defNo = ++tls_114dc;
+    tls_114cc[defNo].capacity = 2;
+    tls_114cc[defNo].count = 0;
+    tls_114cc[defNo].list = (SsaUse *)getmem(0x1a, 2 * 8);
+    return defNo;
 }

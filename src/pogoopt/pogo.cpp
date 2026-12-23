@@ -236,7 +236,20 @@ void __fastcall freemem(tagMEMPOOL);
 int __fastcall PogoOptCanonBlock(tagFUNC *, tagBLOCK *, int);
 int __fastcall FgNumberBlocksHelper(tagFLOWGRAPH *, tagSYMBOL *, int);
 char *__fastcall PogoOptExtractSegName(tagSYMBOL *, int);
-int __fastcall PogoCollectStatistics(void);
+class ValidateNoWorkerWrite;
+template<class T, class V> class AccessControlled { public: T value; };
+extern AccessControlled<unsigned short *, ValidateNoWorkerWrite> PogoLogFilename;
+struct MODULEOPTIONS { char pad_0[0x394]; unsigned char flags_394; };
+extern __declspec(thread) MODULEOPTIONS *tls_850;
+// The body from pogo/pogo.cpp, here so the linked build sees that it leaves edx alone.
+__declspec(noinline) int __fastcall PogoCollectStatistics()
+{
+    if (!PogoLogFilename.value) {
+        if (!(tls_850->flags_394 & 2))
+            return 0;
+    }
+    return 1;
+}
 int __fastcall PogoPrint(int, const char *, ...);
 __int64 __fastcall PogoOptTotalTaken(tagFUNC *, char *, __int64 &);
 void __fastcall PogoOptPeeps(tagFUNC *);
@@ -617,6 +630,14 @@ int __fastcall PogoOptTraceIsDead(tagTRACE *t)
             return 0;
     }
     return 1;
+}
+
+// An unconditional branch.
+static __forceinline bool IsGoto(Tuple *t)
+{
+    return t->kind == 0x11 && !t->field_3c && t->opcode != 0x54d &&
+           ((unsigned)t->opcode <= 0x5bb || (unsigned)t->opcode >= 0x71d || t->opcode == 0x627 || t->opcode == 0x63f ||
+            t->opcode == 0x6ae || t->opcode == 0x6af);
 }
 
 // @ 0x10216210 open regalloc: the original keeps the name argument in ebx and the function pointer in edx, and compares the 64-bit counts high word first; the build allocates differently

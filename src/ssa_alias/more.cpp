@@ -185,36 +185,6 @@ int __fastcall SsaOptHshIndir(Tuple *t)
 }
 
 // Drop phi definitions that have no real uses, unlinking their source and destination lists.
-// @ 0x1008edb0 open other: the original drives the walk from a handle in func->field_8 with several shared block ends, the build uses an ordinary pointer walk
-void __fastcall SsaRemoveDeadPhis(tagFUNC *func)
-{
-    Tuple *q = *func->head;
-    while (q) {
-        bool remove = false;
-        if (func->opcode == 0x529 && q == func->first) {
-            q = *(Tuple **)q;
-            if (!q)
-                break;
-            if (((Tuple *)q->block)->next == (Tuple *)q->field_24)
-                remove = true;
-        }
-        if (!remove && q->field_24 & 1) {
-            q->condition = (unsigned char)q->field_24;
-            q = q->next;
-            continue;
-        }
-        if (q->src)
-            q->src->next = q->next;
-        if (q->prev)
-            ((Tuple *)q->prev)->src = q->src;
-        q->src = 0;
-        q->prev = 0;
-        SsaRemoveAllUses(q);
-        Tuple::Free(q);
-        q = q->next;
-    }
-}
-
 // Rewrite an aliased use, changing the leaf type and opcode of the instruction that reads it.
 // @ 0x1008d6f0 forced reg _copy$1 ebx; reg _t$1 edi; frame align pad
 Tuple *__fastcall SsaRewriteAliasedUse(Tuple *t, Tuple *b, Tuple *c)

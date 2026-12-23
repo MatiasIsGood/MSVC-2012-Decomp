@@ -1,7 +1,5 @@
+// build: ltcg /Ob1 /EHs-c-
 // Constructs a VectorizerDiagnosticManager, disabling its flag unless module flag 0x400000 is set.
-#include "pool.h"
-#include <list>
-
 struct tagFUNC;
 
 struct TagModule {
@@ -9,11 +7,38 @@ struct TagModule {
     unsigned long flags; // 0x398
 };
 
-extern __declspec(thread) TagModule *tls_850;
+// The thread's block from its start: the link of this file alone lays it out.
+__declspec(thread) struct ThreadState {
+    char field_0[0x850];
+    TagModule *module; // tls_850
+} tls_0;
+
+template<int Pool, class T> class UTCPoolAllocator {};
+namespace std {
+template<class T, class A> struct _List_base_types;
+template<class T, class P> struct _List_node;
+template<bool, class Types> class _List_alloc;
+template<class T, class A> class _List_alloc<false, _List_base_types<T, A> > {
+    _List_node<T, void *> *head;
+    unsigned size;
+public:
+    _List_node<T, void *> *_Buynode0(_List_node<T, void *> *next, _List_node<T, void *> *prev);
+    _List_alloc(const A &);
+};
+// The library's constructor, defined outside the class so that /Ob1 keeps the call.
+template<class T, class A>
+_List_alloc<false, _List_base_types<T, A> >::_List_alloc(const A &)
+    : head(0), size(0)
+{
+    head = _Buynode0(0, 0);
+}
+}
+typedef UTCPoolAllocator<0x21, unsigned short *> MessageAllocator;
+typedef std::_List_alloc<false, std::_List_base_types<unsigned short *, MessageAllocator> > MessageList;
 
 class VectorizerDiagnosticManager {
 public:
-    std::list<unsigned short *, UTCPoolAllocator<0x21, unsigned short *> > messages; // 0x00
+    MessageList messages; // 0x00
     tagFUNC *fn;          // 0x08
     unsigned int field_c; // 0x0c
     unsigned int enabled; // 0x10
@@ -21,10 +46,10 @@ public:
     VectorizerDiagnosticManager(tagFUNC *fn, unsigned int a, unsigned int b);
 };
 
-// @ 0x10164de0 open 78% inline: whole body; original keeps std::list _List_alloc constructor out-of-line instead of inlining _Buynode0
+// @ 0x10164de0 exact
 VectorizerDiagnosticManager::VectorizerDiagnosticManager(tagFUNC *f, unsigned int a, unsigned int b)
-    : fn(f), field_c(a), enabled(b)
+    : messages(MessageAllocator()), fn(f), field_c(a), enabled(b)
 {
-    if (!(tls_850->flags & 0x400000u))
+    if (!(tls_0.module->flags & 0x400000u))
         enabled = 0;
 }

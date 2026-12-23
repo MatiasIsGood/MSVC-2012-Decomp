@@ -1,33 +1,6 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
-1014d160  open  84% other: with frame padding and t169 in edx only the two linked TLS displacements differ.
-101f62c0  open  other: the original needs the exact MSIL type-signature field layout
-101f6330  open  94% other: the original finds the largest candidate before allocating
-101f63a0  open  -
-101f64c0  open  other: the original checks two capability flags through TLS
-101f6560  open  -
-101f6870  open  other: the original builds a chain of unary tuples
-101f6900  open  other: the original builds a cast tuple through iltype and newname
-101f6a80  open  other: the original walks the tuple list calling FindNext
-101f6d10  open  other: the original tests and sets bits in a bit vector
-101f6e20  open  other: the original has a branch between the symlook and direct-symbol paths
-101f6eb0  open  -
-101f70d0  open  -
-101f7310  open  -
-101f74e0  open  75%
-101f75d0  open  -
-101f7790  open  regalloc: the original keeps the function in edi and the flags in edx
-101f7b20  open  other: the original needs the exact SSR descriptor layout
-101f7c10  open  -
-101f7e60  open  other: the original tests and merges bit vectors
-101f7f50  open  -
-101f84c0  open  regalloc: the original keeps the overlay pointer in a callee-saved register
-101f8640  open  -
-101f88c0  open  other: the original walks the tuple list undoing address CSEs
-101f89b0  open  -
-101f8ca0  open  -
-101f8e40  open  regalloc: the original keeps the TLS base in ebx and reuses edi as zero; call sequence matches
-101f8f30  open  -
-101f90c0  open  -
-101f9470  open  68%
-101f95b0  open  other: the original walks the tuple list undoing dead phis
-101f9640  open  other: the original walks uses through FindUse
+101f7b20  open  88% regalloc: with conv dead=1 of CiGetFormalDescrSym the original still keeps sym in a spill slot and reads nativeEntry twice
+101f7e60  open  95% regalloc: the original loads the local's type again at the loop bottom, this build spills it
+101f8f30  open  94% regalloc: the original keeps 0 in edi over the second loop, here the constant is used in place
+101f90c0  open  99% regalloc: position is in ebx and block in memory in the original, the other way round here
+101f9640  open  97% regalloc: 0x114 is in edi in the original, in ebx here

@@ -35,7 +35,7 @@ __declspec(noinline) int PogoPrepGetCombinedValueInfoSize(tagPROBEINFO *a, tagPR
     }
     return total;
 }
-// @ 0x10217580 open 97%
+// @ 0x10217580 open 97% schedule: with frame align pad only the stack clean-up differs: the original pops after each memcpy, this build once after the second
 void PogoPrepAddDataSet(tagCALLGRAPHNODE *node, tagPOGODATASET *into, tagPOGODATASET *from)
 {
     unsigned n = node->pogo->blockCount;

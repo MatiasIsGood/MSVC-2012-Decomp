@@ -226,6 +226,7 @@ public:
     static void ChangeSDSUtoSDMU(Tuple *t);
     static void FreeList(Tuple *t);
     static Tuple *MakeFloatConst(TupleType type, struct s_realt *r);
+    static __int64 FixIval(__int64 value, TupleType type);
     static Tuple *CopyUniqueList(Tuple *t, Tuple **p);
     static Tuple *MakeInstr(unsigned long op, TupleType type,
                             void (__fastcall *insert)(Tuple *, Tuple *), Tuple *t);

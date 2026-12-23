@@ -35,6 +35,7 @@ wpautl/entries.cpp  ?WpaGenConstGlobAssume@@YIPAVTuple@@PAV1@0VTupleType@@@Z  10
 wpautl/possymlist.cpp  ?WpaAddSymToPosSymList@@YIPAUtagPOSSYMLIST@@PAU1@PAUtagSYM@@EH@Z  101b2fe0
 wpautl/params.cpp  ?WpaClearEntryConstParamInfo@@YIXPAUtagSYMBOL@@@Z  101b3db0
 wpautl/params.cpp  ?WpaClearEntryMemRefAlignParamInfo@@YIXPAUtagSYMBOL@@@Z  101b3dd0
+wpautl/restrict_call.cpp  ?WpaIsWvmRestrictCall@@YIHPAVTuple@@@Z  101ed2f0
 wpautl/tautology.cpp  ?WpaMakeCmpTautology@@YIXPAVTuple@@E@Z  101ed3a0
 wpautl/initializers.cpp  sub_102952d0  102952d0
 wpautl/initializers.cpp  sub_102952e0  102952e0

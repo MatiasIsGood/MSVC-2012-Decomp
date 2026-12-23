@@ -1,25 +1,31 @@
 # byte-exact with these lines forced (docs/acceptance.md): source  symbol  va  lines   (tools/manifests.py)
+inline/math.cpp  ?ApproxMulDiv@@YI_K_K00@Z  10042440  0,1,2,3,4,6,7,8,16,9,11,12,13,14,10,5,15; slot _b$1$2675 -4; slot _b$2$2676 12; slot _shift$1$2671 20
 inline/candidate_entry.cpp  ?GetCandidateInsertionPoint@@YIPAVTuple@@PAV1@PAUtagFUNC@@PAH@Z  100600f0  0,5/1,2,3,4; shrinkwrap off
 inline/actuals.cpp  ?ActualsToFormals@@YIPAVTuple@@PAV1@PAUtagARGMAP@@00PAPAUtagSYM@@HPAPAUtagTUPLELIST@@@Z  10060930  frame align on; speed off; counts entry=1000 fill L7#1=3/7 L10#1=3/7 L11#1=9/1 L17#1=8/2 L21#1=999/1 L32#1=1/0 L38#1=1/0 L48#1=1/0 L55#1=1/9 L66#1=1/0 L75#1=9/1 L80#1=9/1 L84#2=1/0 L106#1=4/6 L107#1=99/1 L109#1=17/3 L111#1=19/1 L123#1=999/1 L130#1=3/7 L136#1=99/1 L138#1=8/2 L144#1=1/0; reg _leaf$1 esi; cse L84#6 off; cse L86#2 off; reg _next$1 esi; reg _value$1 ecx; reg _temporary$1 eax; lines docs/forced/10060930.txt
 inline/listnew.cpp  ??$MscListNew@UtagSYMLIST@@@@YIPAUtagSYMLIST@@HPAPAU0@@Z  1007b7b0  0,1,3,4,2
 inline/paramsrc.cpp  ?InlParamBasedSrc@@YIHPAVTuple@@0PAPAUtagSYM@@PAH@Z  100845d0  0,3,1,2
+inline/tables.cpp  ?InlGetMaxLoopSize@@YIEPAUtagFUNC@@@Z  10084790  0,12,13,15,16,1,2,3,7,4,5,6,8,9,10,11,14
 inline/cmpsize.cpp  ?InlFixRelativeCmpSize@@YIXPAY0A@UtagPARAMCMP@@KK@Z  10084f50  0,12,1,2,3,4,6,7,8,10,11,9,5
 inline/consts.cpp  ?InlSetConsts@@YIXXZ  10093be0  0,2,4,5,1/3
 inline/entry.cpp  ?GetCandidateEntry@@YIPAUtagSYMBOL@@PAVTuple@@@Z  10095950  0,2,1
 inline/alloca.cpp  ?InlAllocaRelatedChecks@@YIHPAUtagFUNC@@PAUtagSYMBOL@@HHH@Z  10095c10  0,1,9/2,4,5,6,7,8,3
 inline/returnudt.cpp  ?EntryHasReturnUDT@@YIPAUtagSYM@@PAVTuple@@@Z  10095c30  0,1,2,3,8,9,10,12,13,4,5,6,7,11
 inline/inline_main.cpp  ?Inline@@YIXPAUtagFUNC@@@Z  100969c0  0,4,21,22,23,42,43,46,45,1,3,5,6,7,8,10,12,14,26,29,30,31,16,17,18,19,20,32,33,2,34,35,36,37,38,9,44,11/13,15,24,39,25,27,40,41,28; counts entry=1000 fill; speed off; conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; cse L32#9 off; cse L32#10 off; cse L41#4 off
+inline/blkends.cpp  ?MoveBlkends@@YIXPAVTuple@@0PAUtagFUNC@@@Z  100b8a10  0,1,2,5,7,6,3,4; counts entry=1000 bi@9.0=0:0:0 fill; speed off
 inline/tree_kills.cpp  ?TreeKilledBetween@@YIHPAVTuple@@00@Z  100b9830  0,1,4,10,11,12,13,5,8,9,6,7,3,14,2
 inline/expensive.cpp  ?ExpressionIsTooExpensive@@YIHPAVTuple@@@Z  100b98b0  0,2,7,3,4,6,1,8,5~
+inline/propflags.cpp  ?PropagateFlags@@YIXPAUtagFUNC@@0@Z  100ba640  0,1,2,7,9,8,3,6/4,5
 inline/killonly.cpp  ?KilledBetween@@YIHPAVTuple@@00@Z  100bb090  0,5,6,1,2,3,4,8,9,7
 inline/candidate_entry.cpp  ?InlMightInlineEntry@@YIHPAUtagSYMBOL@@0@Z  100bb9f0  0,2,3,4,5,6,7,8,13,14,15,16,1/9,10,11,12; frame align pad
 inline/extract.cpp  ?InlExtractFuncSize@@YIHPAUtagCALLGRAPHNODE@@@Z  1010af20  0,1,2,4,5,6/3
 inline/attribs.cpp  ?InlCheckInlineeAttribsPostCanon@@YIHPAUtagFUNC@@PAVTuple@@HH@Z  1017f980  0,6,7,1,2,5/3,4
+inline/failed_warning.cpp  ?WarnForFailedInline@@YIXPAUtagSYMBOL@@PAVTuple@@@Z  10196350  0,4,6,7,8,9,5/1,2,3; frame align pad; reg _sym$1 edi
 inline/warning_t177.cpp  ?InlAllocWarning@@YIPAUtagINL_WARNING@@XZ  10196440  0,1,3,2
 inline/killref.cpp  ?KilledOrRefdBetween@@YIHPAVTuple@@00@Z  10197db0  0,4,5,7,8,1,3,2,6
 inline/tree_kills.cpp  ?CallKilledBetween@@YIHPAVTuple@@0@Z  10198990  0,22,1,2,3,4,7,8,10,23,25,26,11,18,19,20,21,9,12,13,14,15,16,17,24/5,6; speed off
 inline/warning_t177.cpp  ?InlFreeAllWarnings@@YIXPAUtagINL_WARNING@@PAPAU1@@Z  1019ddb0  0,2,1
 inline/move.cpp  ?MoveExprTuple@@YIPAVTuple@@PAV1@0H@Z  101a3290  reg _a$1 esi
+inline/validateinlineeswitches.cpp  ?ValidateInlineeSwitches@@YIHPAUtagMOD@@PAUtagSYMBOL@@@Z  101a9bf0  0,1,2,5,6,3,4
 inline/reaches.cpp  ?AsmReachesExit@@YIHPAVTuple@@@Z  101c9aa0  0,1,4,6,7,8,10,11,12,13,9,5,2,3; counts entry=1000 bi@1.0=0:0:0 fill; speed off; shrinkwrap off
 inline/flagasmaliased.cpp  ?FlagAsmAliasedVars@@YIXPAVTuple@@@Z  101c9b00  0,1,2,3,4,6,7,5,8,9,10,11,12,13,14,15; reg _s$1 esi
 inline/dllimport.cpp  ?InlCanInlineDllImport@@YIHPAUtagSYMBOL@@H@Z  101c9b50  frame align pad

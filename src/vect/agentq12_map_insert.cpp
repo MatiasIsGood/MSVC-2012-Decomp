@@ -1,5 +1,5 @@
 // build: ltcg
-// @ 0x10174630 open 95% frame: 4-byte pad, needs frame:align=pad
+// @ 0x10174630 forced frame align pad
 // The map's insert of a pair by rvalue, from vect.obj.
 #include "tuple.h"
 #include "pool.h"

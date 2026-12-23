@@ -15,10 +15,8 @@
 100b4d10  open  93% regalloc: whole body, all but one jmp of the original's instructions. Left: ours pushes ebx and edi
 100b4e10  open  91% other: whole body; the walk, the size rule and the merge as the original. Left: the size
 100b6d60  open  other: full 782-byte body present (a state machine); the compiler's register allocation
-10166ad0  open  92% inline: the original passes the dead deleting-destructor flag in ecx, ours pushes 0
 10166c10  open  other: too many instructions; source structure and register allocation differ
 10166d60  open  60%
-10166d90  open  95% frame: 4-byte pad, needs frame:align=pad
 10166e90  open  87% inline: pair converting constructor inlined here, a call in the original
 10167010  layout  -
 10167260  open  other: the original shares bases in callee-saved registers and has no null checks at these points; source structure differs
