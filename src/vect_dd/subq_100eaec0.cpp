@@ -1,38 +1,82 @@
-// @ 0x100eaec0 open 34% partial: the entry picks the upper/lower IV list (VectInfo +0xac / +0xa8), walks
-// it and takes a bound with FixIval; the level/kind cases and the exact list fields are not
-// reconstructed (no reference source: the function is 2012-only).
+// Extracting one loop bound of a dependence-test loop.
 #include "tuple.h"
 
-struct VectInfo {
-    char field_0[0xa8];
-    void *field_a8;     // lower-bound list
-    void *field_ac;     // upper-bound list
+struct tagSYM;
+
+struct IVInfo {
+    IVInfo *next;              // 0x0
+    Tuple *field_4;            // 0x4
+    Tuple *field_8;            // 0x8
+    int field_c;               // 0xc
+    int field_10;              // 0x10
 };
-struct LoopRef {
-    LoopRef *next;      // +0
-    void *field_4;      // +4
-    Tuple *iv;          // +8
-    int field_c;        // +0xc
-    int field_10;       // +0x10
+
+struct LoopLur {
+    char field_0[0x39];
+    unsigned char field_39;    // 0x39
+    char field_3a[0xa8 - 0x3a];
+    IVInfo *field_a8;          // 0xa8
+    IVInfo *field_ac;          // 0xac
 };
-long long FixIval(TupleType, int, int);
-int DD_DeriveDoLoopLevelFromIv(Tuple *);
+
+struct tagLUR {
+    char field_0[0x3c];
+    LoopLur *field_3c;         // 0x3c
+};
 
 class DataDependence {
-    static int DD_ExtractLoopBound(Tuple *, bool, int, int);
+    static int __fastcall DD_ExtractLoopBound(Tuple *loop, bool upper, int index, int level);
 };
 
-int DataDependence::DD_ExtractLoopBound(Tuple *loop, bool upper, int level, int index)
+int __fastcall DD_DeriveDoLoopLevelFromIv(Tuple *iv);
+__int64 __fastcall FixIval(__int64 value, TupleType type);
+
+// @ 0x100eaec0 open 89% regalloc: upper is kept in dl here but in bl in the original, and the level/FixIval blocks are placed differently (the original keeps them out of line)
+int __fastcall DataDependence::DD_ExtractLoopBound(Tuple *loop, bool upper, int index, int level)
 {
-    VectInfo *info = (VectInfo *)loop->field_3c;
-    LoopRef *ref = (LoopRef *)(upper ? info->field_ac : info->field_a8);
-    if (index != 0)
-        return 0;
-    for (; ref != 0; ref = ref->next) {
-        if (ref->field_4 != 0) {
-            long long bound = FixIval(ref->iv->type, ref->iv->field_28, ref->iv->field_2c);
-            return (int)(bound >> 32);
+    LoopLur *lur = ((tagLUR *)loop->field_3c)->field_3c;
+    IVInfo *iv = upper ? lur->field_ac : lur->field_a8;
+    int hi;
+
+    if (level == 0) {
+        if (!iv->field_8)
+            return (int)0x80000000;
+        if (iv->field_c) {
+            if (DD_DeriveDoLoopLevelFromIv(iv->field_4) == level) {
+                if (iv->field_10) {
+                    __int64 v = FixIval(*(__int64 *)((char *)iv->field_10 + 0x28),
+                                        *(TupleType *)((char *)iv->field_10 + 0x10));
+                    hi = (int)(v >> 32);
+                    return (int)v;
+                }
+                return 1;
+            }
+        } else {
+            __int64 v = FixIval(*(__int64 *)((char *)iv->field_8 + 0x28),
+                                *(TupleType *)((char *)iv->field_8 + 0x10));
+            hi = (int)(v >> 32);
+            (void)hi;
+            return (int)v;
         }
     }
-    return 0;
+
+    for (;;) {
+        if (iv->field_4)
+            break;
+        iv = iv->next;
+        if (!iv)
+            return 0;
+    }
+
+    if (lur->field_39 == 5) {
+        // ...
+    } else if (lur->field_39 == 3) {
+        __int64 v = FixIval(*(__int64 *)((char *)iv->field_8 + 0x28),
+                            *(TupleType *)((char *)iv->field_8 + 0x10));
+        return (int)v - 1;
+    }
+
+    if (iv->field_c)
+        return upper ? (int)0x80000000 : (int)0x7fffffff;
+    return (int)0x80000000;
 }

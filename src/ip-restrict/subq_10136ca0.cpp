@@ -1,51 +1,58 @@
-// @ 0x10136ca0 open 51%
-// ip-restrict.obj: InterProceduralRestrictAnalysis::GetSymbolRestrictnessNode - the
-// restrictness node of a symbol, made and entered into the symbol's map on first use.
-#include "pool.h"
-#include <map>
-#include <utility>
+// @ 0x10136ca0 open 67%
+// The restrictness node of a symbol, made on first use (ip-restrict.obj).
+#include "nodes.h"
 
-struct tagSYMBOL {
-    char field_0[0x24];
-    unsigned long field_24;
-    unsigned long field_28;     // the symbol's unique id, the map key
+template<int Pool, class T> class UTCPoolAllocator;
+template<int Pool, class T> T *Allocate();
+template<int Pool, class T, class A> T *Allocate(A &&);
+namespace std {
+template<class T> struct less;
+template<class K, class V> struct pair;
+template<class K, class V, class C, class A, bool Multi> class _Tmap_traits;
+template<class Traits> class _Tree {
+public:
+    unsigned count(const unsigned long &) const;
 };
+template<class K, class V, class C, class A> class map : public _Tree<_Tmap_traits<K, V, C, A, false> > {
+public:
+    V &operator[](const K &);
+};
+}
 
-struct tagFUNC;
+namespace InterProceduralRestrictAnalysis {
+typedef std::map<unsigned long, RestrictnessNode *, std::less<unsigned long>,
+    UTCPoolAllocator<45, std::pair<unsigned long, RestrictnessNode *> > > SymbolMap;
+struct Pending {
+    char field_0[0x14];
+    void *edges;
+    void *effects;
+    SymbolMap *symbols;
+};
+}
+
+#pragma pack(push, 1)
+struct tagCALLGRAPHNODE {
+    char field_0[0x96];
+    InterProceduralRestrictAnalysis::Pending *pending;
+};
+#pragma pack(pop)
+struct tagFUNC { tagSYMBOL *symbol; };
 extern __declspec(thread) tagFUNC *tls_dccc;
 
 namespace InterProceduralRestrictAnalysis {
 
-class RestrictnessNode {
-public:
-    char field_0[0x24];
-    unsigned field_24;
-};
-
-class SymbolRestrictnessNode : public RestrictnessNode {
-};
-
-typedef std::map<unsigned long, RestrictnessNode *, std::less<unsigned long>,
-    UTCPoolAllocator<45, std::pair<unsigned long, RestrictnessNode *> > > RestrictnessMap;
-
-struct SymbolTable {
-    char field_0[0x1c];
-    RestrictnessMap restrictness;   // 0x1c
-};
-
-template <int Pool, class T> T *Allocate(tagSYMBOL *&symbol);   // 0x10137170, ip-restrict.obj
-
-RestrictnessNode *GetSymbolRestrictnessNode(tagSYMBOL *symbol)
+RestrictnessNode *__fastcall GetSymbolRestrictnessNode(tagSYMBOL *symbol)
 {
-    SymbolTable *table = *(SymbolTable **)((char *)*(void **)tls_dccc + 0x58);
-    SymbolTable *holder = *(SymbolTable **)((char *)table + 0x96);
-    unsigned long key = symbol->field_28;
-    if (holder->restrictness.count(key) != 0)
-        return holder->restrictness[key];
+    SymbolMap *symbols = tls_dccc->symbol->entry->pending->symbols;
+    if (!symbols) {
+        symbols = Allocate<45, SymbolMap>();
+        tls_dccc->symbol->entry->pending->symbols = symbols;
+    }
+    if (symbols->count(symbol->id))
+        return (*symbols)[symbol->id];
     SymbolRestrictnessNode *node = Allocate<45, SymbolRestrictnessNode>(symbol);
-    holder->restrictness[symbol->field_28] = node;
+    (*symbols)[symbol->id] = node;
     return node;
 }
 
-} // namespace InterProceduralRestrictAnalysis
-
+}

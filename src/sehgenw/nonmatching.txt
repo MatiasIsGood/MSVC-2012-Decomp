@@ -1,8 +1,9 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100c4df0  open  91% other: rebuilt from the 2005 source (sehgenw.c) and the 17.00 listing; remaining differences are profile block placement (the early return jumps to the shared epilogue here) and register allocation of the TLS/line bookkeeping
 100c60d0  open  75% regalloc: original saves ebx (idx) and has a 4-byte frame pad; TLS base +8 is not kept separate; the MakeCall type is passed through a stack temp
-100c6160  open  75% inline: wcscmp not inlined (original inlines the CRT loop), MakeCall's where/insert/0xc args pushed after instead of before GetCorMethodSym; frame needs align pad 75%
+100c6160  open  92%
 10182670  open  86% other: rebuilt from the 2005 source (sehgenw.c) and the 17.00 listing; the EH state machine details, the opcode mapping and the profile block placement still differ
 10182c00  open  92% regalloc: the loop tuple sits in edi where the original has it in esi (h/after swapped), and the rare handler blocks are not split to the cold area
-10182ef0  open  85% regalloc: frame differs (original spills state to [ebp-4] and pushes esi/edi, then ebx in the block); register allocation of the 2005 reference body 85%
+10182ef0  open  95%
+101834f0  open  84% layout: whole body ported from the 2005 source with the 2012 opcodes recovered from the original's switch table; the profiled original moved its rare blocks to the cold piece, and register/slot assignment in the finally/except paths still differs
 101f9890  open  92% frame: double alignment and cursor spills differ

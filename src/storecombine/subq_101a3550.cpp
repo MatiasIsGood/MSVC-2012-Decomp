@@ -1,118 +1,89 @@
-// @ 0x101a3550 open
-// PpSsaCanCreatePackedRegLeafChainTable from storecombine.obj: decides whether
-// the packed register leaf chain table of a Chaintbl can be created, by walking
-// the chain rows for the entry tuple and checking its SSA definition and uses.
+// PpSsaCanCreatePackedRegLeafChainTable (storecombine.obj): can the chain table's leaves be
+// packed as register operands? Walks the store chain and checks every leaf's uses against the
+// table's total size.
 #include "tuple.h"
-
-struct Chaintbl {
-    int rows;                       // 0
-    int index;                      // 4
-    Tuple *chain[4][10];            // 8
-    unsigned field_a8;              // 0xa8
-    int total;                      // 0xac
-    int elemSize;                   // 0xb0
-    int field_b4;                   // 0xb4
-    Tuple *entries[11];             // 0xb8
-    Tuple *field_e4;                // 0xe4
-    char field_e8[0x4c];
-    Tuple *field_134;               // 0x134
-};
 
 struct tagSYM {
     int field_0;
     int field_4;
-    unsigned char kind;             // 8
+    unsigned char kind;             // 0x08
     char field_9[3];
-    tagSYM *base;                   // 0xc
+    tagSYM *base;                   // 0x0c
     char field_10[0x10];
     unsigned number;                // 0x20
 };
-
-struct SsaUse {
-    Tuple **slot;
-    Tuple *use;
-};
 struct SsaDefUses {
-    unsigned count;
-    unsigned capacity;
-    SsaUse *list;
+    unsigned count;                 // 0x00
+    unsigned capacity;              // 0x04
+    void *list;                     // 0x08
+};
+struct Chaintbl {
+    int chains;                     // 0x00
+    int length;                     // 0x04
+    Tuple *entries[4][10];          // 0x08
+    int type;                       // 0xa8
+    int total;                      // 0xac
+    int elemSize;                   // 0xb0
+    int field_b4;                   // 0xb4
+    Tuple *stores[11];              // 0xb8
+    Tuple *last;                    // 0xe4
+    char field_e8[0x134 - 0xe8];
+    Tuple *result;                  // 0x134
 };
 
 extern __declspec(thread) SsaDefUses *tls_114cc;
 extern const unsigned long RegAttrib[];
 
-int ItfUseOrDefInRange(Tuple *, Tuple *, Tuple *);
-int ItfPartialInterf(Tuple *, Tuple *);
+int __fastcall ItfUseOrDefInRange(Tuple *a, Tuple *b, Tuple *c);
+int __fastcall ItfPartialInterf(Tuple *a, Tuple *b);
 
-static __forceinline int In(unsigned kind, int kinds)
+// @ 0x101a3550 open 78% regalloc: body reconstructed from the listing (chain-table search for the store chain, symref/memref leaf checks, use-count times element size against the table total, ItfPartialInterf); the original jumps straight out of the search to the hit path (jump) so our flag-based loops and registers differ
+int __fastcall PpSsaCanCreatePackedRegLeafChainTable(Chaintbl &table)
 {
-    int found = 1 << kind & kinds;
-    if (found)
-        found = 1;
-    return found;
-}
+    Tuple *leaf = table.entries[0][0]->src;
+    Tuple *end = table.last->next;
+    Tuple *t = table.stores[table.length];
+    int row;
+    int col;
 
-int __fastcall PpSsaCanCreatePackedRegLeafChainTable(Chaintbl &tbl)
-{
-    Tuple *entry = tbl.entries[tbl.index];
-    Tuple *last = tbl.field_e4;
-    int row = 0;
-    Tuple **rowPtr = &tbl.chain[0][0];
-
-    if (tbl.rows <= 0)
+    if (table.chains <= 0)
         return 0;
-
-    Tuple *end = last->next;
     for (;;) {
-        Tuple *src = (*rowPtr)->src;
-        if (entry == end) {
-            tbl.field_134 = src;
+        int found = 0;
+
+        if (t == end) {
+            table.result = leaf;
             return 1;
         }
-        // Look for the entry tuple in the chain rows.
-        {
-            int r = 0;
-            Tuple **p = rowPtr;
-            bool found = false;
-            for (; r < tbl.rows; r++) {
-                for (int c = 0; c < tbl.index; c++) {
-                    if (p[c] == entry) {
-                        found = true;
-                        break;
-                    }
-                }
-                if (found)
+        for (row = 0; row < table.chains && !found; row++) {
+            for (col = 0; col < table.length; col++) {
+                if (table.entries[row][col] == t) {
+                    found = 1;
                     break;
-                p += 10;
+                }
             }
-            bool nextRow = false;
-            if (found) {
-                Tuple *t = entry->src;
-                Tuple *def = t->next;
-                if (def && In(def->kind, 0x66) && def->kind == 1) {
-                    tagSYM *reg = def->reg;
-                    if (reg && reg->kind == 1 && !(RegAttrib[reg->number] & 4)) {
-                        Tuple *ud = def->prev;
-                        if (ud) {
-                            unsigned idx = ud->field_14 >> 2;
-                            if ((int)(tls_114cc[idx].count * tbl.elemSize) >= tbl.total
-                                && ItfPartialInterf(def, src))
-                                nextRow = true;
+        }
+        if (found) {
+            Tuple *u = t->src->next;
+            if (u != 0) {
+                unsigned char k = u->kind;
+                if ((1u << k) & 0x66) {
+                    if (k != 1 || u->reg == 0 || u->reg->kind != 1
+                        || (RegAttrib[u->reg->number] & 4) == 0) {
+                        if (u->prev != 0) {
+                            unsigned def = u->prev->field_14 >> 2;
+                            unsigned uses = ((SsaDefUses *)tls_114cc)[def].count;
+                            if ((int)(uses * table.elemSize) >= table.total) {
+                                if (ItfPartialInterf(leaf, u) != 0)
+                                    return 0;
+                            }
                         }
                     }
                 }
-            } else {
-                ItfUseOrDefInRange(entry, entry, src);
             }
-            if (nextRow) {
-                if (++row >= tbl.rows)
-                    break;
-                rowPtr += 10;
-                continue;
-            }
+        } else {
+            ItfUseOrDefInRange(t, t, leaf);
         }
-        entry = entry->next;
-        end = last->next;
+        t = t->next;
     }
-    return 0;
 }

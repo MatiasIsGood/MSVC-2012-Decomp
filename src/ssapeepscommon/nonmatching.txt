@@ -6,10 +6,12 @@
 10073580  open  98% layout: one byte is left with `layout 0,1,21,2,3,4,5,6,7,8,9,11,16,17,10,12,13,14,18,20,15,19; conv ?MscIsTupCopy@@YIHPAVTuple@@H@Z dead=1`: the first `cmp al, 6 / je` goes to the second test of the same value, ours past it
 10074ed0  open  other: reconstructed body is ~288 bytes shorter than the original; the use loop and cold compare block differ
 100756b0  open  layout: the original splits the opcode range checks and the 0x13b/0xf5 operand comparisons into cold blocks; the build keeps one hot chain
+10075800  open  75% layout: profile-split block order, the deep EA-rewrite tail and one missing stack temp; the opcode dispatch, operand checks and SSA use walk match
 100763a0  open  other: the operand checks and the unlink/copy/retype rewrite are not reproduced byte for byte
 10076630  open  77% regalloc: the use-list walk and the call-graph node live in different registers; the opcode rewrite paths are simplified
 10077c70  open  other: the address-range and bit-test branches and the MakeEa rewrite are not reproduced
 10077f70  open  other: the operand-pair tests, cold tests and the definition-list rewrite are not reproduced byte for byte
+10078170  open  82%
 10078c20  open  other: the nested interference walks and opcode tests are not reproduced
 10078f20  open  other: the SSA/type decision chain and rewrite calls are reconstructed but the register allocation, stack frame and profiled block order are not
 100793c0  open  layout: the original places the PpSsaCanRewrite failure paths in a cold piece; the build keeps them inline

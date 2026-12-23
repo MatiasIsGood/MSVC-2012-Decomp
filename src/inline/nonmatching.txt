@@ -1,17 +1,21 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 10084600  open  other: the opcode dispatch table and the two recursive helper calls do not match byte-exactly
 1008ba80  open  53%
+10094bc0  open  66% regalloc: whole decision chain reconstructed from the 2012 call sites and the 2005 ShouldInlineInlinee; the original is a profiled LTCG build (values kept in ecx across calls, rare blocks cold) so registers and block order differ
 10094e80  open  98% schedule: with layout 0,2,5,6,8,7,3,4,1 the same instructions; the original computes and tests base1 first, then base2, and the build interleaves them the other way
 10094f00  open  90%
 100951f0  open  86% layout: whole body; the profiled cold blocks (16 jmps back to the hot path) are not reproduced and the registers follow them: func's flags stay in ecx while cand's are tested from memory; the frame is 4 bytes short (forceable pad) and the TLS base loads differ
 10095a00  open  layout: profiled cold blocks and the base-block scan do not match byte-exactly
 100b58e0  open  80% layout: the guard chain and the interference walks are rebuilt; the profile block order and register choices differ
+100b9ac0  open  64% regalloc: reconstructed from the 2005 RewriteFormal (inline.c) with the 2012 names (Tuple::FindMemRef/Unlink/InsertBefore/MoveExpr, SymMakeEquiv, MakeSym/MakeReg/MakeDataAddr/MakeIntConst/MakeFloatConst); mine is 602 bytes vs the original's 471 hot, the prolog saves ebx/esi where the original uses ebx for l and esi for instr, the hoist tail is duplicated, and the destination block's sym-chain loop is not recovered
 100b9e10  open  75% regalloc: the two-list walk is rebuilt; c2 keeps the function, the parameter and the argument in other registers and slots (frame 0x1c against 0x18), and the profile block order is not reproduced
 100ba1a0  open  64%
 100baf10  open  layout: the original walks the actual arguments and the source list together, with the rare
 100bb180  open  71% other: whole body; the original recomputes 1 << kind at each test and keeps more values in memory where this build reuses a register; block order comes from the profile
 100bb710  open  layout: the profiled rare blocks are moved to the cold area; the reference walk and kind tests do not match byte-exactly
+100bba70  open  41% regalloc: the 2012 signature adds the candidate head and a TUPLELIST out-param, and the non-real tuple cases (labels, blocks, asm) are only partly reproduced against the 2005 reference; profile block order and register allocation differ
 100bc2a0  open  layout: whole body present; the two probes of the candidate list and the warning path sit in cold blocks in the original
+100bc330  open  82% layout: whole body present; the original is a profiled build whose rare blocks sit in cold areas,
 100bc4c0  open  layout: whole body present; the long string-comparison path is in the original's cold area
 100bc550  open  regalloc: whole body present; the build keeps the two list walkers in opposite registers
 10100f60  open  other: the recursive scope walk and the comparison helper do not match byte-exactly
@@ -19,7 +23,6 @@
 1010bc30  open  layout: 301 bytes of rare blocks were moved away; the decision chain does not match byte-exactly
 1016eb60  open  76% regalloc: with `speed on` and `shrinkwrap off` forced the instructions are the original's but for the enclosing scope, which the original keeps in edi over the loop and stores to its stack slot as well; no register or priority forced gave both
 1017c9f0  open  83%
-10186020  open  93%
 1018e810  open  layout: the profiled cold blocks and the TLS current-scope swap do not match byte-exactly
 10191ac0  open  65% regalloc: case bodies follow the 2005 source adapted to the 2012 helpers, so register roles, EquivType/SymMakeEquiv call shapes and the frame (0x10 here vs 0xc) differ; block order follows the profile
 10192070  open  94% regalloc: c2 keeps the callee, the argument and the loop tuple in other registers and slots (same frame); the profile block order and cold piece are not reproduced

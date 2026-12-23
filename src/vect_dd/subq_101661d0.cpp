@@ -1,86 +1,57 @@
-// DD_SecondaryIVIncrementedProperly from vect_dd.obj: is the secondary induction variable of a
-// candidate incremented properly?
-#include "pool.h"
-
-struct tagSYM;
-class Tuple;
-
-class TupleType {
-public:
-    unsigned bits;
-    unsigned BaseType() const { return (bits >> 12) & 0x1f; }
-    TupleType() {}
-    TupleType(const TupleType &other) : bits(other.bits) {}
-};
-
-class Tuple {
-public:
-    void *field_0;                  // 0x00
-    Tuple *next;                    // 0x04
-    int opcode;                     // 0x08
-    unsigned char kind;             // 0x0c
-    unsigned char flags;            // 0x0d
-    unsigned char field_e;          // 0x0e
-    unsigned char condition;        // 0x0f
-    TupleType type;                 // 0x10
-    int field_14;                   // 0x14
-    Tuple *prev;                    // 0x18
-    void *block;                    // 0x1c
-    int line;                       // 0x20
-    union { tagSYM *sym; unsigned char size; };              // 0x24
-    union { int field_28; tagSYM *reg; };                    // 0x28
-    union { int field_2c; tagSYM *indirect; };               // 0x2c
-    Tuple *src;                     // 0x30
-    Tuple *dst;                     // 0x34
-};
+// @ 0x101661d0 open 97% regalloc: the source shape is right (mask, ud_link->prev chain, the volatile definition reads and both loops); the register assignment swaps add/store (edi/esi) and spills phi to [ebp-8] instead of [ebp-4]
+// DataDependence::DD_SecondaryIVIncrementedProperly: the secondary induction variable's
+// increment is proper when the phi has a positive step and a use in the same addition.
+#include "vect.h"
 
 struct tagSYM {
     char field_0[0x18];
-    Tuple *def;                     // 0x18
+    Tuple *volatile definition;
 };
 
 class DataDependence {
     static Tuple *__fastcall DD_SecondaryIVIncrementedProperly(Tuple *, Tuple *, Tuple **);
 };
 
-// @ 0x101661d0 open 91%
-Tuple *__fastcall DataDependence::DD_SecondaryIVIncrementedProperly(Tuple *t, Tuple *use, Tuple **out)
+static __forceinline int BaseTypeMask(const TupleType &type)
 {
-    if (!((1 << t->type.BaseType()) & 0x1e))
+    int mask = (1 << type.BaseType()) & 0x1e;
+    if (!mask)
         return 0;
-    Tuple *def = 0;
-    for (Tuple *p = t->src; p; p = p->next) {
-        Tuple *prev = p->prev;
-        if (!prev || !prev->prev)
-            return 0;
-        prev = prev->prev;
-        if (prev->opcode != 0x510)
-            return 0;
-        Tuple *src = prev->src;
-        if (!((1 << src->kind) & 6))
-            return 0;
-        if (!src->sym->def || src->sym->def->opcode != 0x52c)
-            return 0;
-        def = src->sym->def;
-        *out = prev;
-        use = def;
-    }
-    if (!def)
+    return mask;
+}
+
+static __forceinline int KindMask(unsigned char kind)
+{
+    int mask = (1 << kind) & 6;
+    if (!mask)
         return 0;
-    Tuple *found = 0;
-    Tuple *last = 0;
-    for (Tuple *q = def->src; q; q = q->next) {
-        if (q->kind == 7)
-            {
-            if (*(__int64 *)&q->field_28 > 0)
-                found = q;
+    return mask;
+}
+
+Tuple *DataDependence::DD_SecondaryIVIncrementedProperly(Tuple *phi, Tuple *, Tuple **update)
+{
+    if (!BaseTypeMask(phi->type))
+        return 0;
+    Tuple *add = 0;
+    for (Tuple *s = phi->src; s; s = s->next) {
+        Tuple *store = s->ud_link ? s->ud_link->prev : 0;
+        if (store && store->opcode == 0x510) {
+            Tuple *operand = store->src;
+            if (KindMask(operand->kind) && operand->sym->definition &&
+                operand->sym->definition->opcode == 0x52c) {
+                add = operand->sym->definition;
+                *update = store;
             }
-        else if (q->kind == 2 && q->prev && q->prev->prev == t && q->prev->prev)
-            last = q;
-        else if (*(__int64 *)&q->field_28 > 0)
-            found = q;
+        }
     }
-    if (!found || !last)
+    if (!add)
         return 0;
-    return def;
+    Tuple *step = 0, *use = 0;
+    for (Tuple *s = add->src; s; s = s->next) {
+        if (s->kind == 7 && (s->field_2c > 0 || (!s->field_2c && s->field_28)))
+            step = s;
+        if (s->kind == 2 && s->ud_link && s->ud_link->prev == phi && s->ud_link->prev)
+            use = s;
+    }
+    return step && use ? add : 0;
 }

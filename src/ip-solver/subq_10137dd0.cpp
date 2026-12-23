@@ -1,58 +1,107 @@
-// Run from ip-solver.obj: one pass of the call-graph solver over the callee and caller lists.
-#include "pool.h"
+// build: ltcg /Ob1
+// ip-solver.obj: CallGraphPass::Run - runs the solvers over the work lists.
+
+struct tagBV {
+    unsigned __int64 *words;
+};
+
+struct tagCALLGRAPHNODE {
+    tagCALLGRAPHNODE *next;
+    char field_4[0x8c];
+    unsigned index : 31;
+    unsigned : 1;
+    char field_90[0x23];
+    unsigned char flags;
+};
 
 namespace InterProceduralSolver {
+class CallGraphPass;
+class CallGraphSolver {
+public:
+    const char *name;
+    CallGraphPass *pass;
+    char field_c[4];
+    unsigned passLimit;
+    virtual bool IsEnabled();
+};
 
 class UniqueCallGraphNodeList {
 public:
-    class iterator {
-    public:
-        void *field_0;
-        iterator(void *_P = 0) : field_0(_P) {}
-        bool operator!=(const iterator &) const;
-        iterator &operator++();
-        iterator &operator--();
-        void *pop();
+    tagBV *members;
+    unsigned limit;
+    struct iterator {
+        UniqueCallGraphNodeList *list;
+        unsigned index;
+        iterator(UniqueCallGraphNodeList *owner, unsigned position)
+            : list(owner), index(position) {}
+        bool operator!=(const iterator &other) const;
+        void operator++(int);
+        void operator--(int);
+        tagCALLGRAPHNODE *pop();
     };
-    bool IsEmpty();
     iterator begin();
-    iterator end();
     iterator rbegin();
-    iterator rend();
-private:
-    void *_Myhead;
-    unsigned long _Mysize;
+    iterator end() { return iterator(this, limit); }
+    iterator rend() { return iterator(this, 0); }
+    bool IsEmpty();
+};
+
+namespace std {
+template <class T> struct _Simple_types {};
+template <class T> class _String_val {};
+template <class Val> class _String_const_iterator {
+public:
+    void *position;
+    bool operator!=(const _String_const_iterator &) const;
+};
+}
+
+struct SolverLink {
+    SolverLink *next, *prev;
+    CallGraphSolver *value;
+};
+struct SolverIterator : std::_String_const_iterator<std::_String_val<std::_Simple_types<char> > > {
+    SolverIterator(SolverLink *link) { position = link; }
+    SolverIterator &operator++() { position = ((SolverLink *)position)->next; return *this; }
+    CallGraphSolver *operator*() const { return ((SolverLink *)position)->value; }
+};
+struct SolverList {
+    SolverLink *head;
+    unsigned size;
+    SolverIterator begin() { return SolverIterator((*(SolverLink *volatile *)&head)->next); }
+    SolverIterator end() { return SolverIterator(head); }
 };
 
 class CallGraphPass {
+    void *graph;
+    UniqueCallGraphNodeList bottomUp, topDown;
+    SolverList solvers;
+    unsigned calleePasses, callerPasses;
 public:
     void Run();
-    void PropagateToAllCallees(void *node);
-    void PropagateToAllCallers(void *node);
-private:
-    int field_0;
-    UniqueCallGraphNodeList callees;    // 0x04
-    UniqueCallGraphNodeList callers;    // 0x0c
-    void *field_14;                     // 0x14
-    int field_18;
-    int field_1c;                       // 0x1c
-    int field_20;                       // 0x20
+    void PropagateToAllCallees(tagCALLGRAPHNODE *);
+    void PropagateToAllCallers(tagCALLGRAPHNODE *);
 };
 
-}
-
-// @ 0x10137dd0 open 83%
-void InterProceduralSolver::CallGraphPass::Run()
+// @ 0x10137dd0 open 96%
+void CallGraphPass::Run()
 {
-    if (this->callees.IsEmpty() && this->callers.IsEmpty())
-        return;
-    for (UniqueCallGraphNodeList::iterator it = this->callees.rbegin(); it != this->callees.rend(); --it)
-        this->PropagateToAllCallees(it.pop());
-    ++this->field_1c;
-    for (UniqueCallGraphNodeList::iterator it = this->callers.begin(); it != this->callers.end(); ++it)
-        this->PropagateToAllCallers(it.pop());
-    for (UniqueCallGraphNodeList::iterator it((void *)(*(void **)this->field_14)); it != UniqueCallGraphNodeList::iterator(this->field_14); ++it) {
-        if (this->field_1c < *(int *)((char *)it.pop() + 0x10))
-            return;
+    if (!bottomUp.IsEmpty()) {
+        for (UniqueCallGraphNodeList::iterator i = bottomUp.rbegin(); i != bottomUp.rend(); i--)
+            PropagateToAllCallees(i.pop());
+        calleePasses++;
     }
+    if (!topDown.IsEmpty()) {
+        for (UniqueCallGraphNodeList::iterator i = topDown.begin(); i != topDown.end(); i++)
+            PropagateToAllCallers(i.pop());
+        callerPasses++;
+    }
+    SolverIterator i = solvers.begin();
+    while (i != solvers.end()) {
+        CallGraphSolver *solver = *i;
+        if (calleePasses < solver->passLimit)
+            break;
+        ++i;
+    }
+}
 }

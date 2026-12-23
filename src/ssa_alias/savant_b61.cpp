@@ -506,55 +506,5 @@ static __forceinline int SbvNext(tagSBVNEXTPOS *pos)
     }
 }
 
-// @ 0x10169cc0 open 28% partial: the walk of each block's dominance-frontier bit vector and the
-// per-frontier bit set are reconstructed, but the bit-set bookkeeping (the tagSBV hash with
-// BIT_masks, the entry at tls_114ec and its cached key at +0xc8), the special kind==4 path and the
-// worklist of blocks are simplified, and the pool allocation is not written.
-void __fastcall SsaInsertVirtualDominanceFrontier(tagOPTRENAME *p, tagBLOCK *block, int kind)
-{
-    int number = p->field_c;
-    tagBLOCK *b = block;
-    for (;;) {
-        tagBV *frontier = b->domFrontier;
-        if (frontier) {
-            tagSBVNEXTPOS pos;
-            pos.node = frontier->nodes;
-            pos.bits0 = pos.node ? pos.node->bits0 : 0;
-            pos.bits1 = pos.node ? pos.node->bits1 : 0;
-            int bit;
-            while ((bit = SbvNext(&pos)) != -1) {
-                tagOPTRENAME *entry = tls_114ec[bit];
-                tagSBV **bucket;
-                switch (kind) {
-                case 1: bucket = &entry->field_88; break;
-                case 2: bucket = &entry->field_8c; break;
-                case 4: bucket = &entry->field_84; break;
-                default: bucket = &entry->field_90; break;
-                }
-                unsigned word = (unsigned)number & ~0x3f;
-                unsigned mask = (unsigned)number & 0x3f;
-                tagSBV *node = *bucket;
-                while (node && node->index < (int)word)
-                    node = node->next;
-                if (!node || node->index != (int)word) {
-                    node = SbvAlloc(frontier);
-                    node->index = word;
-                    node->next = *bucket;
-                    *bucket = node;
-                }
-                node->bits0 |= BIT_masks[mask];
-                node->bits1 |= g_100011b4[mask];
-                ++tls_114f8;
-                int key = ((number << 0xe) | b->number) << 2 | kind;
-                if (entry->field_c8 != key) {
-                    entry->field_c8 = key;
-                }
-            }
-        }
-        if (b->next) {
-            b = b->next;
-            continue;
-        }
-        break;
-    }
-}
+void __fastcall SsaInsertVirtualDominanceFrontier(tagOPTRENAME *p, tagBLOCK *block, int kind);
+

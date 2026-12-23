@@ -27,8 +27,10 @@
 10166f60  open  83% inline: insert and pair ctor are calls in the original, vector ctor inlined; this whole-program LTCG build inlines insert and _Buynode instead
 10166fb0  open  92%
 10167070  open  91% regalloc: whole body present; c2 holds the inner tuple in ebx, the path anchor in a stack slot and the flag in al, while this source spills the inner tuple and keeps the flag in bl
+1016b3f0  open  88% regalloc: full body reconstructed from the 2005 fgopt.c source; the original is a profiled build
 10177ff0  open  other: full 788-byte body present (a state machine); instruction selection, register
 10184900  open  91% frame: the original has an extra stack slot and separates register and SSA cleanup
+10186020  open  94% regalloc: the dense setcc jump tables' opcode-to-body assignment cannot be read from the binary (bodies kept from the observed set); t lands in ebp against the original's edi, an extra push ecx slot, and the second Opcode_dope load is CSEd into edi
 101892a0  open  84%
 10189530  open  86% layout: profile-chosen block order (cold area) and register choices; whole body
 1018e9a0  layout  -

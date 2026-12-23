@@ -1,28 +1,39 @@
 # whole bodies, not byte-exact: va  state  note   (tools/manifests.py)
 100e86c0  open  59% layout: profile block order and the whole-program frame alignment (`and esp,-8` is an LTCG link decision this standalone build does not make); the middle Make* argument interleaving is approximate
 100e8880  open  56% regalloc: helper call shapes (RegGetSubReg/MakeUnary/SymMakeTmpVar/MakeUserAddr) not yet matching; profiled block order
+1014cba0  open  3%
 1014d300  open  76% frame: the original aligns the frame (and esp,-8, 0x1c locals) and moves the non-constant path to the cold area; the 64-bit shift loop and the MakeBinary fixup chain are only approximate
+1014e1d0  open  19%
 1014e600  open  81% other: reconstructed from the listing only (no 2005 reference); the aligned frame (and esp,-8) and the MakeBinary/MakeIntConst argument shapes in the middle still differ
 1014e870  open  regalloc: the low remainder stays in esi instead of edi and the last two additions regroup
 1014ee70  open  44%
 1014f120  open  92% layout: the profile keeps the loop-entry test, moves the cc!=2 block to a cold piece and orders the && blocks; the rest is close
+1014f260  open  11% other: no 2005 source exists for this function; only the prologue's source-list pass (CgiEnsureAlignedArg over the src leaves) and the first two LoMakeTmpVarReg/LoMOVorLEA/MakeUnary sequences are reproduced, the 64-bit memcmp unrolling and the cold tail are not
 10150660  open  63%
 10150b40  open  85% regalloc: the original uses an 8-aligned esp frame (forceable: frame align on gives 384 of 420 bytes) and different registers; a few instructions still differ (the second dword of the packed value, the x87 double temp, a 16-bit mask). Body: packs constant args into one vector constant tuple.
-10150e10  open  91% frame: our frame is 4 bytes larger (sub esp,0x18 vs 0x14) and the block order differs
+10150e10  open  95% schedule: the original pushes the MakeBinary where/fn arguments before the nested SymMakeEquiv call, ours pushes them after MakeSym; the _t/_uv frame slots are also swapped (forced layout 0,1,3,2 + sswap gets within 37 bytes)
 10150f00  open  12%
 10151120  open  67% regalloc: frame (0x4 vs 0x10) and the case-block order/layout differ; the profile moved most of the switch's return blocks cold
-10151710  open  78%
+10151250  open  18% other: only the hot entry path is reconstructed (dst checks, MakeInstr from IntrinOpcodeMap, attribute branches, src/dst appends, the SzoRetypeLeaf block); the 2012 signature is (Tuple *t, int op, Tuple **const args), very different from the 2005 single-argument form, and the 1742-byte cold area with the MMX special cases is not attempted.
+10151710  open  79%
 10151930  open  85% layout: counts entry=1 fill and speed off recover idiv for the signed remainder but split off cold blocks; ordinary compilation expands the remainder.
+10151a10  open  51% other: no reference source; reconstructed from the listing - the 0x96/0x97/0xac dispatch and the align/PAS/oracle/indir/equiv helper sequences are approximate, the repeated-pattern inits and the 97-byte cold area are not reproduced
 10152e80  open  47% frame: the original aligns the frame (and esp,-8) and keeps 0x1c bytes of locals; only the block-expansion dispatch skeleton (CgiBestBlockIntrinExpansionMethod cases, MakeUnary/MakeMultiSrc tails) is reconstructed
+10153030  open  24% type: only the entry/argument checks and the unroll skeleton reproduced; the XMM move generation loop is not
 10153860  open  66% regalloc: two locals and bytes in esi:edi in the original; ours spills differently (cold XMM/float-copy layout)
 10153c40  open  71% regalloc: the original aligns the frame (and esp,-8) for an 8-byte stack argument and
 10153e30  open  72% regalloc: the esp-aligned frame and block order are profile-decided; TupleType by-value slots, saved registers and the prologue order differ
+10154110  open  60%
 10155280  open  87%
 10155900  open  71% regalloc: the four flag branches and their helper calls are placed, but the original duplicates them per branch with its own registers and cold layout; the branch bodies are only partly decoded
+1016c6f0  open  56% layout: 13-case switch over the intrinsic id; the case bodies are reconstructed from the cold blocks (operand must be a sym with a def, then SymSetSyDef/ChangeToSym and a MscString* helper), but the exact case grouping and the profile-moved block order differ 56%
 101a93e0  open  92% layout: 396 of 437 bytes are the profiled-cold body; with shrinkwrap:off the prologue matches, the remaining gap is block order and the global-reference offsets
+101ab280  open  21%
 101ac5e0  open  92% regalloc: the sibling cgilockcmpxchg.cpp declarations give every helper,
 101ac9a0  open  69% regalloc: frame 0xc vs 0x1c (the original keeps owner, found, srcs, t and pas in slots), t/srcs stay in registers here, and the opcode range test folds to one compare instead of the original's two 69%
+101af860  open  58% other: the tuple-building arms (Vex_Opcodes, MakeTernary 0x315, MakeBinary 0x1f9/0x1fc->0x3cb, MakeInstrNoSrc 0x111, MapOpcode 0x13f/0x329/0x239->0x3aa) are sketched from the cold listing in guessed order; the profile build has 673 cold bytes and the exact arms are unknown.
 101b0660  open  59% other: body reconstructed from the listing only (no reference source); helper signatures guessed from registers, so call names and the size/shift chain differ
+101b3260  open  61% regalloc: hot-path call sequence reconstructed from the listing (MakeTmpVar, MakeUnary 0x13b, MakeIndir 0x4fe, LoForceOprToType, MakeBinary, Volatilize, MakeTmpReg + MakeUnary 0x278 tail, MakeSymSet/AppendSrc/AppendDst/MakePhysReg 0x161 epilogue); prologue frame still differs (original `and esp,-8; sub esp,0x34`, ours `sub esp,0x1c`), registers differ throughout, and the 64-bit signed-division block (original cold piece at 102d4446) is only approximated
 101b35c0  open  82% other: reconstructed from the listing; the retype loop shape, the Init dead argument and the TLS base offset still differ
 10240e50  open  other: 32 KB static data initializer; not attempted
 10248e20  open  78% regalloc: with frame align on and Remove's second argument dead (conv), the original does the 64-bit addition in registers and stores the sum, ours adds to memory; two stack slots are not shared

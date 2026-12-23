@@ -1,35 +1,56 @@
-// @ 0x100621d0 open 68% layout: profile-arranged blocks and loop rotation (original tests at the top, keeps t in esi with ebx for the overlap math); our leaf-match sequence checks base before overlap 68%
-// Tuple::FindUseSym from tuple.obj: the first operand of t's list (from t->next on) that
-// shares storage with a symbol; *out gets the matching leaf. Same shape as FindSrcSym
-// (src/tuple/findsrcsym.cpp); no 2005 source for it.
-#include "tuple.h"
-
+// @ 0x100621d0 open 76% layout: loop rotation and block order of the profiled original differ; the two match paths are merged by our build
+// Tuple::FindUseSym (tuple.obj): the first operand of t's list that shares
+// storage with a symbol; *out gets the matching leaf. Same shape as the
+// matched FindSrcSym.
+struct tagSYM;
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    int opcode;
+    unsigned char kind;
+    unsigned char flags;
+    char field_e[10];
+    Tuple *prev;
+    int type;
+    char field_20[4];
+    tagSYM *sym;
+    char field_28[8];
+    Tuple *src;
+    Tuple *dst;
+    static Tuple *FindUseSym(Tuple *t, tagSYM *sym, Tuple **out);
+};
 struct tagSYM {
     char field_0[0xc];
-    tagSYM *base;                              // 0x0c
+    void *base;
     char field_10[0x14];
-    int size;                                  // 0x24
-    int offset;                                // 0x28
+    int size;
+    int offset;
 };
 
-static __forceinline bool SameStorage(tagSYM *s, tagSYM *sym)
+Tuple *__fastcall Tuple::FindUseSym(Tuple *t, tagSYM *sym, Tuple **out)
 {
-    return s == sym || (s->base == sym->base &&
-        s->offset < sym->offset + sym->size && sym->offset < s->offset + s->size);
-}
-
-Tuple *Tuple::FindUseSym(Tuple *t, tagSYM *sym, Tuple **out)
-{
-    for (t = t->next; t != 0; t = t->next) {
+    Tuple *leaf;
+    int symOff = sym->offset;
+    int symSize = sym->size;
+    for (t = t->next; t; t = t->next) {
         if (t->flags & 1) {
-            for (Tuple *leaf = t->src; leaf != 0; leaf = leaf->next)
-                if (((1 << leaf->kind) & 6) && SameStorage(leaf->sym, sym)) {
-                    if (out)
-                        *out = leaf;
-                    return t;
+            for (leaf = t->src; leaf; leaf = leaf->next)
+                if ((1 << leaf->kind) & 6) {
+                    tagSYM *s = leaf->sym;
+                    if (s == sym || (s->base == sym->base &&
+                                     s->offset < symSize + symOff &&
+                                     symOff < s->size + s->offset)) {
+                        if (out)
+                            *out = leaf;
+                        return t;
+                    }
                 }
         } else if ((1 << t->kind) & 0xffe) {
-            if (SameStorage(t->sym, sym)) {
+            tagSYM *s = t->sym;
+            if (s == sym || (s->base == sym->base &&
+                             s->offset < symSize + symOff &&
+                             symOff < s->size + s->offset)) {
                 if (out)
                     *out = t;
                 return t;

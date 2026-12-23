@@ -17,13 +17,15 @@
 10131160  open  5%
 10131710  open  36% inline: inlining lower_bound and _Hashval with reg __Where$1 ecx and block order recovers all but the iterator store to the flags slot before loading second.
 101317b0  open  15%
-10131c90  open  60%
+10131c90  open  76%
 10131dc0  open  90%
+10131f10  open  72% other: the original lowers the sparse switch to a two-level jump table (byte map + table) with a profile-ordered compare chain for the low leaves; ours is a plain compare chain, so the dispatch and case order differ. The arm bodies (AddToWorkList tail, template tail calls) match.
 101320e0  open  48% inline: the original inlines _Hashval (FNV-1a), _Buynode_if_nil (call _Buynode0 + _Incsize) and the splice pointer fixups; this explicit instantiation keeps _Hashval, _List::_Insert and _Unchecked_splice as calls
 101321e0  open  71% schedule: _Done compare sunk after _Insert (this/_Last/_First in ebx/edi/esi, not edi/esi/eax); frame needs align on
 10132240  open  97% regalloc: the hash block gets other registers (this in edi, _Val in esi, hash in edx) and the _Maxidx adjust block stays hot instead of moving to the cold area
 10132460  open  95% regalloc: `this` is in ebx where the original has it in edi (and _Bucket takes edi), and the cold arm order follows; the hand-declared body has every instruction of the original.
 10132570  open  78% regalloc: the whole flow is reconstructed (parameter appends, type array scan, map lower_bound loop, ellipsis tail), but c2 rotates one/idx/func through esi/edi/ebx differently and inlines the list-iterator comparison the original calls; the profile's block order is also not reproduced
+10132710  open  19%
 10133280  open  41%
 101333d0  open  91% schedule: the original computes _First == _Last before the _Insert call and keeps the bool in bl; this build rematerializes the compare after the call and keeps both iterators in callee-saved registers (c2 under the recorded profile).
 10133420  open  90% regalloc: the hash block and _this/_Val get other registers and the _Maxidx adjust and discard blocks stay hot instead of moving to the cold area
@@ -43,12 +45,12 @@
 1013b180  open  97% regalloc: the original keeps `readers`, then the node, in esi, this in edi, and reads readers again on entering the loop, whose step is shared with the entry; here the first pass uses the value already loaded (a checked accessor and `cse` lines do not change it)
 1013beb0  open  69%
 10191670  open  76% other: the original's profile build dropped the try/catch EH prolog of _Insert_n; the real header keeps it (LTCG does not remove it) 76%
-1019d9a0  open  86%
+1019d9a0  open  92% layout: profile function; with `shrinkwrap off` and `layout:0,4,5,7,8/6,1,2,3` forced it is 95 of the original's 96 bytes, only the merged `add esp` differs 92%
 101a8cd0  open  87% layout: the original's profile keeps the two construct calls apart (ours tail-merges the shared push/call, 8 bytes) and has a 4-byte frame pad; ftail/tailmerge forces could not reach the site
 101abdd0  open  92% regalloc: the original keeps _p in ebx and the two pointer args in edi/esi; store order differs too (profile build)
 101af3f0  open  88% layout: block placement only (error path, the two size_t->float sign-fixup blocks and the final rehash branch are cold/shared differently); prove_layout cannot map the blocks (158 vs 136 hot bytes)
 101af4c0  open  76%
 101af660  open  86% layout: the plain vector instantiation has every piece, but the profile's cold blocks (shift/fill/copy_backward arm) are inline in ours and the frame is 4 bytes short; `counts ... fill` with `speed off` changed the entry instead of restoring the order.
-101b3830  open  84%
+101b3830  open  89% layout: the profile block order (io_fatal after the epilogue), the 4-byte frame align pad and one movsd scheduling slot differ
 101e6d90  open  58% inline: the original's older STL kept _End, operator!=, _Uhash_compare::operator() and erase as calls (two are ICF-merged names); /Ob0 is closest, it also loses the tiny accessors the original inlined
 101e6e80  open  57% inline: the original's older STL kept _End, operator!=, _Uhash_compare::operator() and the node erase as calls while inlining _Begin and the splice

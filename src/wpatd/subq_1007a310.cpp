@@ -1,101 +1,116 @@
-// @ 0x1007a310 open 66% regalloc: prologue/frame differ (two push ecx vs sub esp,0x10), the TLS setup is scheduled after the saves instead of before, and the memRef/const tail blocks are allocated differently; the block order is profile-driven
+// wpatd.obj: collect the SSA based information: restrict facts, constants, ranges and memory reference
+// alignment. The per-instruction analysis passes are shared with other callers, so they stay out of line.
 #include "tuple.h"
 
 struct tagBV;
-struct tagSYMBOL;
-struct tagGRAPH;
-struct tagBLOCK;
-struct tagFUNC;
-
 struct tagWPACONSTINFO {
-    unsigned char kind;
+    unsigned char kind;             // +0
     char field_1[15];
 };
-struct tagBLOCK {
-    tagBLOCK *next;        // 0x00
-    char field_4[0x18];
-    Tuple *marker;         // 0x1c
-    Tuple *last;           // 0x20
+struct GRNODE {
+    GRNODE *next;                   // +0
 };
-struct tagGRAPH {
-    tagBLOCK *first;
-    tagBLOCK *last;
+struct BLOCK {
+    GRNODE g;                       // +0
+    char pad_4[0x18];
+    Tuple *first;                   // +0x1c
+    Tuple *end;                     // +0x20
+};
+struct FG {
+    GRNODE *first;                  // +0
 };
 struct tagFUNC {
-    char field_0[8];
-    tagGRAPH *graph;       // 0x08
-    int field_c;           // 0x0c
-    char field_10[0xd4];
-    unsigned field_e4;     // 0xe4
+    char pad_0[8];
+    FG *fg;                         // +8
+    int loops;                      // +0xc
+    char pad_10[0xd4];
+    unsigned field_e4;              // +0xe4
 };
-struct tagMOD {
-    char field_0[0x398];
-    unsigned char field_398;   // 0x398
+struct WpaTls {
+    char pad_0[0x850];
+    char *field_850;                // +0x850
+    char pad_854[0x123f4 - 0x854];
+    int field_123f4;                // +0x123f4
 };
+
 extern tagWPACONSTINFO *g_103f985c;
-extern __declspec(thread) int tls_123f4;
-extern __declspec(thread) tagMOD *tls_850;
-class ValidateNoWorkerWrite;
-template <class T, class V> class AccessControlled { public: T value; };
-extern AccessControlled<int, ValidateNoWorkerWrite> PogoMasterFlag;
-unsigned char WpaAnalyzeConstInfo(Tuple *, tagWPACONSTINFO *, int);
-void WpaSSAConstPropOptOnFly(unsigned);
-void WpaTDPrepareFuncForConstPropAnalysis();
+extern __declspec(thread) WpaTls tls_wpa;
+extern int PogoMasterFlag;
+
+void WpaTDPrepareFuncForConstPropAnalysis(tagFUNC *);
 void WpaTDPrepareFuncForRangePropAnalysis(tagFUNC *);
 void WpaTDPrepareFuncForMemRefAlignAnalysis(tagFUNC *);
-int WpaTDCollectMemRefAlignInfoInstr(Tuple *);
+unsigned char WpaAnalyzeConstInfo(Tuple *, tagWPACONSTINFO *, int);
+void WpaSSAConstPropOptOnFly(unsigned);
 int WpaTDCollectSSAConstInfoInstr(Tuple *, int);
+int WpaTDCollectMemRefAlignInfoInstr(Tuple *);
 
 static __forceinline unsigned SsaNumber(Tuple *t)
 {
     return (unsigned)t->field_14 >> 2;
 }
 
-// Collects the SSA-based information of a function: restrict facts, constants
-// and ranges, then folds constants into their uses until nothing changes.
-void __fastcall WpaTDCollectSSABasedInfo(tagFUNC *func, int arg2, int doConst, int arg4, int doRange)
+// The constant analysis of one instruction: propagate a known constant, and
+// note the SSA name for the on-the-fly pass when its record says it is one.
+static __forceinline int CollectConstInfo(Tuple *t, int mode)
 {
+    unsigned char r = WpaAnalyzeConstInfo(t, g_103f985c, mode);
+    if (r) {
+        unsigned n = SsaNumber(t->dst);
+        unsigned char kind = g_103f985c[n].kind;
+        if (kind == 1 || kind == 2)
+            WpaSSAConstPropOptOnFly(n);
+    }
+    return r;
+}
+
+// @ 0x1007a310 open 86% regalloc: the structure (prepare calls, two loops, `x = call(...) || x` flags, the
+// second pass guarded per analysis) is decoded from the listing and the 2005 wpatd.c; the frame slots
+// (doAlign kept in a register instead of [ebp-0x10], the second pass's accumulators in [ebp+8]/[ebp+0x10]),
+// the register roles (g/t/f) and the profile's cold-block placement differ. The tls mask idiom was matched
+// exactly with `~(... & 1 ? -1 : 0)`.
+void __fastcall WpaTDCollectSSABasedInfo(tagFUNC *f, int, int doConst, int, int doRange)
+{
+    int doAlign = 1;
     int changed = 0;
-    int memRefAlign = 1;
-    if (tls_123f4 != 0)
-        memRefAlign = (tls_850->field_398 & 1) == 0;
+    int alignChanged = 0;
+    if (tls_wpa.field_123f4)
+        // The all-ones mask keeps alignment off when the mode flag says so.
+        doAlign &= ~(((unsigned char *)tls_wpa.field_850)[0x398] & 0x1 ? -1 : 0);
     if (doConst)
-        WpaTDPrepareFuncForConstPropAnalysis();
+        WpaTDPrepareFuncForConstPropAnalysis(f);
     if (doRange)
-        WpaTDPrepareFuncForRangePropAnalysis(func);
-    if (memRefAlign)
-        WpaTDPrepareFuncForMemRefAlignAnalysis(func);
-    for (tagBLOCK *block = func->graph->first; block; block = block->next) {
-        for (Tuple *instr = block->marker->next; instr != block->last; instr = instr->next) {
-            if (!(instr->flags & TUPLE_IS_INSTR))
+        WpaTDPrepareFuncForRangePropAnalysis(f);
+    if (doAlign)
+        WpaTDPrepareFuncForMemRefAlignAnalysis(f);
+    for (GRNODE *g = f->fg->first; g; g = g->next) {
+        BLOCK *b = (BLOCK *)g;
+        for (Tuple *t = b->first->next; t != b->end; t = t->next) {
+            if (!(t->flags & 1))
                 continue;
-            if (doConst && PogoMasterFlag.value != 1) {
-                int r = WpaAnalyzeConstInfo(instr, g_103f985c, !((func->field_e4 >> 11) & 1));
-                if (r) {
-                    unsigned id = SsaNumber(instr->dst);
-                    unsigned char kind = g_103f985c[id].kind;
-                    if (kind == 1 || kind == 2)
-                        WpaSSAConstPropOptOnFly(id);
-                }
-                changed |= r;
-            }
-            if (memRefAlign && PogoMasterFlag.value != 1) {
-                if (WpaTDCollectMemRefAlignInfoInstr(instr))
-                    changed = 1;
-            }
+            if (doConst && PogoMasterFlag != 1)
+                changed = CollectConstInfo(t, !((f->field_e4 >> 11) & 1)) || changed;
+            if (doAlign && PogoMasterFlag != 1)
+                alignChanged = WpaTDCollectMemRefAlignInfoInstr(t) || alignChanged;
         }
     }
-    if (func->field_c != 0 && changed != 0) {
-        do {
-            changed = 0;
-            for (tagBLOCK *block = func->graph->first; block; block = block->next) {
-                for (Tuple *instr = block->marker->next; instr != block->last; instr = instr->next) {
-                    if (!(instr->flags & TUPLE_IS_INSTR))
+    if (f->loops != 0) {
+        while (changed || alignChanged) {
+            int thisAlign = 0;
+            int thisConst = 0;
+            for (GRNODE *g = f->fg->first; g; g = g->next) {
+                BLOCK *b = (BLOCK *)g;
+                for (Tuple *t = b->first->next; t != b->end; t = t->next) {
+                    if (!(t->flags & 1))
                         continue;
-                    if (WpaTDCollectSSAConstInfoInstr(instr, !((func->field_e4 >> 11) & 1)))
-                        changed = 1;
+                    if (changed)
+                        thisConst = WpaTDCollectSSAConstInfoInstr(t, !((f->field_e4 >> 11) & 1)) || thisConst;
+                    if (alignChanged)
+                        thisAlign = WpaTDCollectMemRefAlignInfoInstr(t) || thisAlign;
                 }
             }
-        } while (changed);
+            changed = thisConst;
+            alignChanged = thisAlign;
+        }
     }
 }
