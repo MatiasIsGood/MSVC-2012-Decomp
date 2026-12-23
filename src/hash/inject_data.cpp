@@ -1,3 +1,4 @@
+// build: ltcg
 // Adds each pair's vector to the entries of every expression that its index touches (hash.obj).
 #include <intrin.h>
 #pragma intrinsic(_BitScanForward)
@@ -44,28 +45,48 @@ struct tagSBVNEXTPOS {
 };
 #pragma pack(pop)
 
-unsigned long SbvNextEx(tagBV *bv, tagSBVNEXTPOS *pos);
 void SbvOr(tagBV *dst, tagBV *src);
 void SbvCopy(tagBV *dst, tagBV *src);
 tagSBV *SbvAlloc(tagBV *bv);
 
 extern const BitWord BIT_clear_masks[];
-extern __declspec(thread) tagBV **tls_ebc8;
-extern __declspec(thread) tagBV **tls_e294;
-extern __declspec(thread) tagBV **tls_e298;
 
-// The number of the lowest bit, or -1.
-static __forceinline unsigned long LowestBit(BitWord bits)
+// SbvNextEx (bitvect.obj, bitvect/iterate.cpp) as the whole program's build sees it: it does not keep `pos`.
+__declspec(noinline) unsigned long SbvNextEx(tagBV *bv, tagSBVNEXTPOS *pos)
 {
-    unsigned long word = (unsigned long)bits, base = 0, bit;
-    if (!word) {
+    if (bv) {
+        pos->node = bv->head;
+        if (pos->node)
+            pos->remaining = pos->node->bits;
+        else
+            pos->remaining = 0;
+    } else if (!pos->remaining) {
+        if (!pos->node)
+            return ~0UL;
+        pos->node = pos->node->next;
+        if (!pos->node)
+            return ~0UL;
+        pos->remaining = pos->node->bits;
+    }
+    unsigned long low = (unsigned long)pos->remaining;
+    unsigned long base, word, bit;
+    if (low) {
+        word = low;
+        base = 0;
+    } else {
+        word = (unsigned long)(pos->remaining >> 32);
         base = 32;
-        word = (unsigned long)(bits >> 32);
     }
     if (!_BitScanForward(&bit, word))
         return ~0UL;
-    return bit + base;
+    unsigned long index = pos->node->firstBit + bit + base;
+    pos->remaining &= BIT_clear_masks[index & 63];
+    return index;
 }
+
+extern __declspec(thread) tagBV **tls_ebc8;
+extern __declspec(thread) tagBV **tls_e294;
+extern __declspec(thread) tagBV **tls_e298;
 
 // SbvNextEx for a vector that is already being read.
 static __forceinline unsigned long NextBit(tagSBVNEXTPOS *pos)
@@ -78,7 +99,19 @@ static __forceinline unsigned long NextBit(tagSBVNEXTPOS *pos)
             return ~0UL;
         pos->remaining = pos->node->bits;
     }
-    unsigned long bit = LowestBit(pos->remaining);
+    unsigned long low = (unsigned long)pos->remaining;
+    unsigned long word, base, bit;
+    if (low) {
+        base = 0;
+        word = low;
+    } else {
+        base = 32;
+        word = (unsigned long)(pos->remaining >> 32);
+    }
+    if (_BitScanForward(&bit, word))
+        bit += base;
+    else
+        bit = ~0UL;
     if (bit == ~0UL)
         return ~0UL;
     bit += pos->node->firstBit;
@@ -148,7 +181,7 @@ static __forceinline void Or(tagBV *dst, tagBV *src)
     }
 }
 
-// @ 0x101399e0 open 83% layout: the original keeps the test of -1 after the inlined bit scan, reached from its failing path by or esi, -1, where ours jumps past it; esi and edi are saved at the start (shrinkwrap off); the refill of the node pool, the or and the copy of the tail are far blocks
+// @ 0x101399e0 open 90% layout: with a guessed profile, c2's size costs and the original's block order forced, only the two arguments of SbvOr are loaded in the other order
 void HshInjectMassiveData(tagPASBVPAIR *pair)
 {
     for (; pair; pair = pair->next) {
