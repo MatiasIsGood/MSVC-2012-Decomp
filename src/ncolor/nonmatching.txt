@@ -47,4 +47,3 @@
 10220fd0  open  96% frame: the compiler reserves 0x28 rather than 0x2c bytes and keeps the transfer pointer in edi instead of esi
 102214b0  open  92% regalloc: the first tuple spills from ecx instead of staying in ebx across UnlinkList and getmem
 10221640  open  95% regalloc: the numbering loop keeps the thread state in ebx and position in edi where the original uses edi and ebx. Set iteration and branch order also differ.
-10222880  open  100% regalloc: 407B exact size, 7 bytes differ at +80: the reload of the spilled &r->end for the first maximum takes edx, not ebx, and so stands after the store to n->start; no reg, prio or unspill line tried moves it
