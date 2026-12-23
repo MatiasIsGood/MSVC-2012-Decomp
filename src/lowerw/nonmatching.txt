@@ -16,6 +16,5 @@
 101f27f0  open  91% frame: byte-exact with `conv ?MakeCodeAddr@Tuple@@SIPAV1@KPAUtagSYMBOL@@@Z align; frame align pad`; waits for c2force to learn the `conv CALLEE align` line
 101f2930  open  91% frame: byte-exact with `conv ?MakeCodeAddr@Tuple@@SIPAV1@KPAUtagSYMBOL@@@Z align; frame align pad`; waits for c2force to learn the `conv CALLEE align` line
 101f2a30  open  81% other: the original keeps the outer loop's `again` flag in memory and tests it; ours turns every assignment into a jump
-101f2fe0  open  95% regalloc: the original clears all of ebx for isAddress and uses it as the zero of the compare, and sets it through al; with the padding and WvmWriteCEEType dead=1 the rest is equal
 101f3880  open  76% regalloc: with frame align on; shrinkwrap off; counts entry=0 bi@17.0=0:0:0 fill; speed off; reg count edx; reg c ecx only the stores of count and value are left: the original stores both at the start and count in the first loop, the build after it
 101f3ff0  open  97% other: c2force makes every instruction and both switch tables equal (conv ?FgBuildFlowGraphMinimal@@YIXPAUtagFUNC@@_N@Z dead=1; reg _func$1#1 esi), but the check cuts an ltcg function at its $LN table labels, so it cannot prove it

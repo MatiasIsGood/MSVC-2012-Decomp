@@ -5,6 +5,7 @@
 100eeaa0  open  95%
 100eebe0  open  85% regalloc: len/pos/sig swapped in registers vs original (ebx holds len there), _pos temp slots differ, block layout profile-arranged 85%
 100eedf0  open  95%
+100fad00  open  77% frame: the original realigns the stack (and esp,-8, locals from esp; needs the link-wide alignment decision) and takes its argument in ecx although its public name is cdecl (the whole-program build changed the convention); CheckAndSet is called with no this, and ForEachAllocator's lambda name cannot be written
 100ff920  open  91% frame: the original's frame is 4 bytes larger (an alignment pad) and its block order is the profiled one; db_envblock's argument is pushed from ecx there.
 1010e1e0  open  85% regalloc: the original keeps the thread-state base in ebx (lea [eax+8]) and rotates the entry loop the other way; ours folds the +8 into every access and keeps the chunk in a register.
 1013c0f0  open  67% layout: COM vtable call sequence and error/fatal paths are reconstructed but the profiled block order and register roles differ

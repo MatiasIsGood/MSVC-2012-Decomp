@@ -36,6 +36,7 @@ mod/new_definition.cpp  ?ModKeepNewDef@@YIHPAUtagSYMBOL@@0@Z  10196480  0,2,3,4,
 mod/new_definition.cpp  ?NewMap@tagSSRMAP@@SIPAU1@PAUtagSYMBOL@@K@Z  101ab490  conv ??$MscListNew@UtagSSRMAP@@@@YIPAUtagSSRMAP@@HPAPAU0@@Z dead=0
 mod/native_only.cpp  ?ModManagedGlobalDefIsNativeOnly@@YIHPAUtagSYMBOL@@@Z  101abda0  0,13,14/1,2,3,4,5,6,7,8,9,10,11,12
 mod/symbol_walks.cpp  ?ModProcessNotReadyList@@YIXXZ  101af0a0  0,5/1,2,3,4; reg sym ecx; reg next edx
+mod/modopenpch.cpp  ?ModOpenPch@@YIXPAGPAD@Z  101b13d0  0,3,4,11,12,13,15,16,17,18,1,5,6,7,2/8,9,10,14
 mod/pch_match.cpp  ?ModPchMatches@@YIHPAGPADPAUtagPCHFILELIST@@@Z  101b14e0  0,1,2,3,4,5,7,8,9,10,11,13,6,12
 mod/pch_data.cpp  ?ModMapPch@@YIPAUtagILMAP@@PAUtagPCHFILELIST@@@Z  101b1550  0,3,4/1,2
 mod/references.cpp  ?ModFreePendingNativeSymsReplacedByManaged@@YIXXZ  101b36d0  0,2,3,1

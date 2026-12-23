@@ -49,24 +49,6 @@ Tuple *CgiBinaryInstr(Tuple *instr, Tuple **args, unsigned long opcode)
     return t;
 }
 
-// @ 0x1024dc50 open 94% schedule: with `frame align pad; order 0 14 < 19` only 2 bytes differ: the original loads dst back into eax, which c2 refuses here because the flags operand is still in it when registers are chosen
-Tuple *CgiPopCount(Tuple *instr, Tuple **args)
-{
-    Tuple *dst = instr->dst;
-    Tuple *source = args[0];
-    Tuple *flags = Tuple::MakePhysReg(0x161, g_103fa608);
-    Tuple *operand = source;
-    if (!HasSymbol(dst))
-        assert(CGINTRIN_FILE, 0x145d);
-    if (!HasSymbol(source) && source->kind != KIND_INDIR) {
-        operand = LoMakeTmpVarReg(source->type);
-        Tuple::MakeUnary(LoMOVorLEA(source), source->type, operand, source, Tuple::InsertBefore, instr);
-    }
-    Tuple *t = Tuple::MakeUnary(0x2cd, instr->type, dst, operand, Tuple::InsertBefore, instr);
-    Tuple::AppendDst(t, flags);
-    return t;
-}
-
 // @ 0x10249690 open 94% regalloc: with frame align pad only the temporary for the data differs: the original stores it on the stack before it goes to esi
 Tuple *CgiCRC32(Tuple *instr, Tuple **args)
 {

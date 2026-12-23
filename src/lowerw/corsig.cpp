@@ -138,24 +138,3 @@ static __forceinline int ConstKindMask(Tuple *t)
         return 0;
     return mask;
 }
-
-// @ 0x101f2fe0 open 95% regalloc: the original clears all of ebx for isAddress and uses it as the zero of the compare, and sets it through al; with the padding and WvmWriteCEEType dead=1 the rest is equal
-tagCORSIG *WvmGetCorsigFromLeafTuple(Tuple *t)
-{
-    tagCORSIG *sig = 0;
-    bool isAddress = false;
-    if (LeafKindMask(t) && Read_definition(t->sym))
-        t = Read_definition(t->sym)->src;
-    if (!ConstKindMask(t)) {
-        isAddress = t->kind == 3;
-        sig = WvmGetCorsigFromSymbol(t->sym->home, isAddress);
-    }
-    if (!sig) {
-        sig = (tagCORSIG *)getmem(8, 5);
-        sig->length = 1;
-        WvmWriteCEEType(sig->data, 1, t->type);
-        if (isAddress)
-            sig = WvmGetAddrOfSig(sig, 0);
-    }
-    return sig;
-}

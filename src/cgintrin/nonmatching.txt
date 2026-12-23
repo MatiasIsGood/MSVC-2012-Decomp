@@ -35,7 +35,6 @@
 101b35c0  open  82% other: reconstructed from the listing; the retype loop shape, the Init dead argument and the TLS base offset still differ
 10240e50  open  other: 32 KB static data initializer; not attempted
 10248fb0  open  other: 747-byte expansion; requires the original's instruction selection
-10249400  open  88% regalloc: with `cse L26#1 off; frame align pad` only two register choices of the kind == 3 branch are left (args[0] in eax for ecx, and the size computed in edx, not in ecx and copied); the build shares the size of the two SymMakeEquiv calls, the original computes it twice
 10249690  open  94% regalloc: with frame align pad only the temporary for the data differs: the original stores it on the stack before it goes to esi
 1024b630  open  other: 955-byte expansion; requires the original's register allocation
 1024bd80  open  other: 992-byte expansion with stack arguments; frame layout differs
@@ -43,7 +42,6 @@
 1024c400  open  96% other: with `frame align pad; reg _low$1 ecx; reg _leaf$1 ecx` only the null test of the symbol set found by DestinationPas is missing
 1024ca20  open  other: 1092-byte expansion; requires the original's temporaries and scheduling
 1024ce70  open  other: 1912-byte loop unroller; requires the original's control-flow layout
-1024dc50  open  94% schedule: with `frame align pad; order 0 14 < 19` only 2 bytes differ: the original loads dst back into eax, which c2 refuses here because the flags operand is still in it when registers are chosen
 1024e0a0  open  other: large intrinsic expansion; the build spills ecx/edx in the prologue and sets up the
 1024f2a0  open  90% regalloc: the original keeps three copies of the size (ebx, edi, ecx) and spills the symbol in the kind == 3 branch; the build has one, in edi
 1024fdd0  open  74% type: the original reads both halves of the value again for each comparison, against a zero in eax

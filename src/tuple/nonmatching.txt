@@ -7,7 +7,6 @@
 100a2480  open  9%
 100a7260  open  90%
 100b55e0  open  89%
-100bcd90  open  93% layout: the original was built with a profile, so its memref handler is split into a
 100bebc0  open  54% regalloc: the list walk that finds the insert point is not reconstructed; the original links b after the last register leaf and relinks the rest
 100bfc70  open  44% other: reconstructed from the listing only; the auxiliary-tail walk, the t->kind==0xe path and the opcode-specific gc-ref updates are simplified, and the profile moved 94 bytes to the cold area
 100d1650  open  78% layout: the profile moves the SymSet allocation block and the two MarkBit expansions differently; the found-PAS path and the tail link are not settled (the AppendDstSymSet twin is still open)

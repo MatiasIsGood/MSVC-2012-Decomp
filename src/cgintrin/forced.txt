@@ -36,6 +36,7 @@ cgintrin/cgiaddmask.cpp  ?CgiAddMask@@YIXPAVTuple@@PAUtagSYMBOL@@PAPAV1@@Z  1024
 cgintrin/cgiadjustthis.cpp  ?CgiAdjustThis@@YIPAVTuple@@PAV1@@Z  10248e20  conv ?Remove@Tuple@@SIXPAV1@H@Z dead=1; frame align on
 cgintrin/rest.cpp  ?CgiBinaryImmInstr@@YIPAVTuple@@PAV1@PAPAV1@K@Z  102492a0  frame align pad
 cgintrin/operands.cpp  ?CgiBinaryInstr@@YIPAVTuple@@PAV1@PAPAV1@K@Z  10249320  frame align pad; reg _first$1 ebx
+cgintrin/cgibitscan.cpp  ?CgiBitScan@@YIPAVTuple@@PAV1@VTupleType@@KPAPAV1@@Z  10249400  frame align pad
 cgintrin/cpuid.cpp  ?CgiCpuID@@YIPAVTuple@@PAV1@PAPAV1@H@Z  10249770  frame align on
 cgintrin/cgidebugbreak.cpp  ?CgiDebugBreak@@YIPAVTuple@@PAV1@@Z  102499e0  frame align on
 cgintrin/expand.cpp  ?CgiExpandBswap@@YIPAVTuple@@PAV1@PAPAV1@@Z  10249af0  frame align on

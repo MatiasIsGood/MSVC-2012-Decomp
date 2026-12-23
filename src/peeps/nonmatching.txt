@@ -2,7 +2,6 @@
 100805c0  open  layout: the original interleaves the opcode cases with shared block exits under the profile;
 10080760  open  layout: the original moves a rare failure path into the cold area; the plain build leaves it in
 10080950  open  layout: the two long transform paths share a cold block in the original; the plain build lays
-10080a40  open  layout: the original shares several early-exit blocks under the profile's block placement;
 10080fb0  open  layout: the original moves a rare tail block into the cold area and threads the use list through
 10082390  open  other: the original threads several candidate lists through shared exit blocks; the structured
 100b17c0  open  84% layout: profile-split block order and 619 cold bytes; the whole body is reconstructed

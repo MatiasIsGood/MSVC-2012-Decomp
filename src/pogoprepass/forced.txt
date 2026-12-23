@@ -8,4 +8,5 @@ pogoprepass/init.cpp  ?PogoPrepInit@@YIXXZ  10218f30  frame align pad
 pogoprepass/lookupfg.cpp  ?PogoPrepLookupFG@@YIHPAUtagSYMBOL@@PAPAUtagFLOWGRAPH@@PAPAUtagPGDFUNCRECORD@@PAPAUtagPGDFLOWGRAPHINFO@@@Z  10218f70  frame align pad
 pogoprepass/datasets.cpp  ?PogoPrepMergePGDDataSet@@YIXPAUtagCALLGRAPHNODE@@PAUtagPOGODATASET@@1@Z  102190e0  frame align pad
 pogoprepass/datasets.cpp  ?PogoPrepOptimization@@YIXXZ  10219440  conv ?CanWriteRealValue@BottomUpInformation@@AAE_NXZ dead=0; frame align pad
+pogoprepass/pogoprepstaticinfo.cpp  ?PogoPrepStaticInfo@@YIXPAUtagCALLGRAPHNODE@@PAUtagFLOWGRAPH@@@Z  1021a0f0  frame align on
 pogoprepass/datasets.cpp  ?PogoPrepUpdateDynInst@@YIXPAUtagCALLGRAPHNODE@@0PAUtagPOGODATASET@@@Z  1021a320  frame align pad

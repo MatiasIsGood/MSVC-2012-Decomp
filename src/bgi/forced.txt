@@ -11,6 +11,7 @@ bgi/bitpattern.cpp  ?BitPattern@@YI_K_JW4MemoryType@@H@Z  101c4fb0  0,1,2,3,4,6,
 bgi/breakbranchsdsu.cpp  ?BreakBranchSDSU@@YIXPAVTuple@@@Z  101c5010  reg s25 ecx
 bgi/break_sdsu.cpp  ?BreakSDSU@@YIPAVTuple@@PAV1@@Z  101c5670  frame align pad
 bgi/sdsu_break.cpp  ?BreakSDSUList@@YIXPAVTuple@@@Z  101c56b0  frame align pad
+bgi/caninsertrangecheck.cpp  ?CanInsertRangeCheck@@YIHPAUtagFUNC@@PAVTuple@@1_J@Z  101c5870  conv ?FindDefSymBBLimited@Tuple@@SIPAV1@PAV1@PAUtagSYM@@PAPAV1@H@Z dead=3; conv ?CanInsertRangeCheckForSym@@YIHPAUtagFUNC@@PAUtagSYM@@PAVTuple@@2_J@Z dead=0; conv ?CanInsertRangeCheckForFixupSym@@YIHPAUtagFUNC@@PAUtagSYM@@PAVTuple@@2_J@Z dead=0; reg _index$1 ecx; reg _def$1 edx; reg _address$1 edi; reg t272 edx
 bgi/lists.cpp  ?CloneList@@YIPAU_tag_NSYMLIST@@PAU1@@Z  101c5ec0  frame align pad; reg pool ecx
 bgi/color_s028.cpp  ?ColorLocal@@YIXPAUtagFUNC@@PAUtagSYMBOL@@H_KPAVTuple@@@Z  101c5f80  conv ?ColorMemory@@YIXPAUtagFUNC@@PAVTuple@@1H_K1W4MemoryType@@@Z dead=0; frame align pad
 bgi/color_s028.cpp  ?ColorLocals@@YIXPAUtagFUNC@@PAU_tag_NSYMLIST@@PAVTuple@@@Z  101c5fe0  conv ?ColorLocal@@YIXPAUtagFUNC@@PAUtagSYMBOL@@H_KPAVTuple@@@Z dead=0,2
