@@ -1,30 +1,99 @@
+// build: ltcg
 // Unroll a do loop by a fixed amount (lur.obj): the body is copied `amount - 1` times before the loop's test,
 // the induction variables of each copy are renamed, and the variables are advanced once at the bottom.
-enum tagMEMPOOL { MEMPOOL_DEFAULT = 0 };
-// The shared Tuple layout declares Copy's pool as int; its public type is tagMEMPOOL.
-#define Copy(tupleArg, poolArg) Copy(tupleArg, tagMEMPOOL pool)
-#include "tuple.h"
-#undef Copy
-#include "lur.h"
-#include "sym.h"
+//
+// Some callees stand in this file under their own names because the link used what it knew of them: which arguments
+// they do not read (the original pushes whatever is in ecx there), which registers they leave alone, and that
+// LurPeelBody only stores through its third parameter.
+#include "accessors.h"
 
-struct IntConstant {
-    char pad_0[0x28];
-    __int64 value;
+CHECKED_READ(prev)
+CHECKED_READ(last)
+
+struct tagSYM;
+struct tagFUNC;
+enum tagMEMPOOL { MEMPOOL_DEFAULT = 0 };
+
+class TupleType {
+public:
+    unsigned bits;
+    __forceinline TupleType(const TupleType &other) : bits(other.bits) {}
 };
 
-// The loop unroller's record of the loop (tagLUR), as far as this function reads it.
-struct LurIvInfo {
+class Tuple {
+public:
+    void *vtable;
+    Tuple *next;
+    int opcode;
+    unsigned char kind;
+    unsigned char flags;
+    unsigned char field_e;
+    unsigned char condition;
+    TupleType type;
+    int field_14;
+    Tuple *prev;
+    int field_1c;
+    unsigned short line;
+    unsigned short field_22;
+    tagSYM *sym;
+    __int64 value;                                   // 0x28: of an integer constant
+    Tuple *src;
+    Tuple *dst;
+    char field_38[0x10];
+    unsigned short intrinNum;                        // 0x48
+
+    static Tuple *FindNextInstr(Tuple *t);
+    static Tuple *Copy(Tuple *t, tagMEMPOOL pool);
+    static Tuple *CopyUniqueList(Tuple *t, tagMEMPOOL pool);
+    static Tuple *Unlink(Tuple *t);
+    static void InsertAfter(Tuple *where, Tuple *t);
+    static void InsertBefore(Tuple *where, Tuple *t);
+    static Tuple *MakeIntConst(TupleType type, __int64 value);
+    static Tuple *MakeTmpBinary(unsigned long opcode, TupleType type, Tuple *a, Tuple *b,
+                                void (*insert)(Tuple *, Tuple *), Tuple *where);
+    static Tuple *MakeUnary(unsigned long opcode, TupleType type, Tuple *dst, Tuple *src,
+                            void (*insert)(Tuple *, Tuple *), Tuple *where);
+    static Tuple *MakeBranch(unsigned long opcode, unsigned char condition, Tuple *label, Tuple *test, Tuple *setter,
+                             void (*insert)(Tuple *, Tuple *), Tuple *where);
+};
+
+enum { TUPLE_IS_INSTR = 1 };                         // Tuple::flags
+enum { KIND_BRANCH = 0x11, KIND_INTRINSIC = 0x12 };  // Tuple::kind
+enum { OP_ASSIGN = 0x510, OP_ADD = 0x52c, OP_JUMP = 0x547, INTRIN_PREFETCH = 0x20b };
+
+struct tagBLOCK {
+    char pad_0[0x1c];
+    Tuple *first;                                    // 0x1c
+    Tuple *last;                                     // 0x20
+};
+
+struct tagSEC;
+struct tagLUR;
+
+struct tagLOOP {
+    tagLOOP *next;
+    char pad_4[0x10];
+    tagBLOCK *header;                                // 0x14
+    tagBLOCK *latch;                                 // 0x18
+    char pad_1c[0x24];
+    tagLUR *lur;                                     // 0x40
+    tagSEC *secondaryIvs;                            // 0x44
+};
+
+// The loop unroller's record of the loop, as far as this function reads it.
+struct tagLUR {
     char pad_0[0x44];
-    IntConstant *stride;                             // 0x44
+    Tuple *stride;                             // 0x44
     Tuple *iv;                                       // 0x48
 };
 
 // A secondary induction variable.
 struct tagSEC {
     Tuple *iv;                                       // 0x0
-    IntConstant *stride;                             // 0x4
-    char pad_8[0xc];
+    Tuple *stride;                             // 0x4
+    char pad_8[4];
+    int field_c;                                     // 0xc
+    int field_10;                                    // 0x10
     tagSEC *next;                                    // 0x14
 };
 
@@ -35,9 +104,18 @@ struct LabelSymbol {
 };
 #pragma pack(pop)
 
-extern __declspec(thread) int tls_1073c;             // profile mode
-extern __declspec(thread) int tls_efa8;              // rename induction variables
-extern __declspec(thread) int tls_efb0;
+struct ThreadState {
+    char field_0[0xefa8];
+    int renameIvs;                                   // 0xefa8: every copy gets induction variables of its own
+    int field_efac;
+    int field_efb0;                                  // 0xefb0
+    char field_efb4[0xf058 - 0xefb4];
+    int renamedCount;                                // 0xf058
+    int renamed[0x20];                               // 0xf05c
+    char field_f0dc[0x1073c - 0xf0dc];
+    int profileMode;                                 // 0x1073c
+};
+__declspec(thread) ThreadState tls_0;                 // the thread's block
 
 Tuple *__fastcall LurDeriveExitLabel(tagLOOP *loop);
 void __fastcall PogoLurUnrollFixed(tagLOOP *loop, int count, Tuple *unused);
@@ -57,42 +135,120 @@ int __fastcall LurCanRenameSecondaryIV(tagSEC *sec);
 void __fastcall LurFinalReductionCode(tagLOOP *loop, Tuple *t);
 void __fastcall LurInitialReductionCode(tagLOOP *loop);
 
+Tuple *__fastcall LurDeriveBottomOfCopy(Tuple *copy);
+Tuple *__fastcall LurRenameReductionInstrs(Tuple *a, Tuple *b);
+void __fastcall PogoPlaceLoopScaleProbes(tagLOOP *loop);
+void __fastcall SduRemoveTree(Tuple *t);
+
+// As in search.cpp.
+__declspec(noinline) Tuple *Tuple::FindNextInstr(Tuple *t)
+{
+    for (t = t->next; t; t = t->next)
+        if (t->flags & TUPLE_IS_INSTR)
+            return t;
+    return 0;
+}
+
+// As in small.cpp.
+__declspec(noinline) int LurCanRenameSecondaryIV(tagSEC *sec)
+{
+    if (sec->field_c || sec->field_10)
+        return 1;
+    return 0;
+}
+
+// As in renaming.cpp.
+__declspec(noinline) void LurRenameResetReductionRenaming()
+{
+    tls_0.renamedCount = 0;
+    int *dst = tls_0.renamed;
+    for (int i = 0; i < 0x20; ++i)
+        dst[i] = 0;
+}
+
+// As in peel_t114.cpp.
+__declspec(noinline) Tuple *LurPeelBody(tagLOOP *loop, Tuple *t, Tuple **out, Tuple *, int)
+{
+    Tuple *first = loop->header->first->next;
+    if (first != t) {
+        Tuple::Unlink(first);
+        Tuple *saved = t->next;
+        t->next = 0;
+        Tuple *copy = Tuple::CopyUniqueList(loop->header->first, MEMPOOL_DEFAULT);
+        t->next = saved;
+        Tuple::InsertAfter(loop->header->first, first);
+        *out = LurDeriveBottomOfCopy(copy);
+        return copy;
+    }
+    first->next = 0;
+    *out = first;
+    return first;
+}
+
+// Stand-ins: they leave unread the same parameters as the real functions.
+__declspec(noinline) Tuple *LurRenameReductions(tagLOOP *loop, Tuple *copy, int)
+{
+    Tuple *result = 0;
+    for (tagLOOP *l = loop; l; l = l->next)
+        result = LurRenameReductionInstrs(copy, l->header->first);
+    return result;
+}
+
+__declspec(noinline) void LurRemoveExtraPrefetches(tagLOOP *, Tuple *copy, int number, int)
+{
+    if (!number || !copy)
+        return;
+    for (Tuple *t = copy; t; ) {
+        Tuple *next = t->next;
+        if (t->kind == KIND_INTRINSIC && t->intrinNum == INTRIN_PREFETCH)
+            SduRemoveTree(t);
+        t = next;
+    }
+}
+
+__declspec(noinline) void PogoLurUnrollFixed(tagLOOP *loop, int count, Tuple *)
+{
+    if (count)
+        PogoPlaceLoopScaleProbes(loop);
+    else
+        SduRemoveTree(loop->header->first->next);
+}
+
 static __forceinline void setSourceLine(Tuple *t, unsigned line)
 {
     __assume(line <= 0xffff);
     t->line = (unsigned short)line;
 }
 
-// Append `iv = iv + amount` after `after`; returns the store.
-static __forceinline Tuple *advanceIv(Tuple *iv, __int64 count, IntConstant *stride, Tuple *after)
+// Append `iv = iv + count * stride` after `after`; returns the store.
+static __forceinline Tuple *advanceIv(Tuple *iv, int count, __int64 stride, Tuple *after)
 {
-    Tuple *step = Tuple::MakeTmpBinary(0x52c, iv->type, Tuple::Copy(iv, MEMPOOL_DEFAULT),
-                                       Tuple::MakeIntConst(iv->type, count * stride->value), Tuple::InsertAfter, after);
+    Tuple *step = Tuple::MakeTmpBinary(OP_ADD, iv->type, Tuple::Copy(iv, MEMPOOL_DEFAULT),
+                                       Tuple::MakeIntConst(iv->type, count * stride), Tuple::InsertAfter, after);
     setSourceLine(step, after->line);
     Tuple *value = step->dst;
-    Tuple *store = Tuple::MakeUnary(0x510, value->type, Tuple::Copy(iv, MEMPOOL_DEFAULT), value,
+    Tuple *store = Tuple::MakeUnary(OP_ASSIGN, value->type, Tuple::Copy(iv, MEMPOOL_DEFAULT), value,
                                     Tuple::InsertAfter, step);
     setSourceLine(store, step->line);
     return store;
 }
 
-// The last two arguments of LurPeelBody and the last one of LurRenameReductions and LurRemoveExtraPrefetches are
-// not read by those functions (the original pushes whatever is in ecx there), so what is passed here is a guess.
-// @ 0x10173b60 open 89% regalloc: c2 keeps the loop counter in a register and spills the thread pointer (frame 0x3c, not 0x40); the profile's cold blocks and block order are not reproduced
+// What is passed for an argument that the callee does not read is a guess.
+// @ 0x10173b60 forced 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,40,31,32,33,34,35,36,37,30,38,39,41,42,43; speed off; counts entry=1000 fill L3#1=1/0 L5#1=1/9 L18#1=1/9 L22#1=1/9 L24#1=1/9 L26#1=9/1 L27#1=1/9 L33#1=9/1 L45#1=1/9 L49#1=1/9 L61#1=1/9 L61#2=9/1 L68#1=1/9 L69#1=9/1 L69#2=9/1 L73#1=1/0; frame align pad
 void __fastcall LurUnrollDoFixedAmount(tagLOOP *loop, int amount, int reductions)
 {
     Tuple *exitLabel = LurDeriveExitLabel(loop);
-    if (tls_1073c == 2)
+    if (tls_0.profileMode == 2)
         PogoLurUnrollFixed(loop, amount, 0);
-    if (tls_efa8)
+    if (tls_0.renameIvs)
         LurRemoveIvStride(loop);
 
     // The loop's last two tuples (its test and branch) are taken off the end and put back after the copies.
-    Tuple *branch = loop->latch->field_20->prev;
-    Tuple *end = branch->next;
+    Tuple *branch = loop->latch->last->prev;
     Tuple *test = branch->prev;
-    Tuple *originalEnd = loop->latch->field_20->prev->prev->prev;
-    Tuple *tail = originalEnd;
+    Tuple *end = branch->next;
+    Tuple *tail = test->prev;
+    Tuple *originalEnd = Read_prev(Read_prev(Read_prev(Read_last(loop->latch))));
 
     if (reductions)
         LurRenameResetReductionRenaming();
@@ -101,21 +257,20 @@ void __fastcall LurUnrollDoFixedAmount(tagLOOP *loop, int amount, int reductions
         LoptScratchClear();
         Tuple *copyEnd;
         Tuple *copy = LurPeelBody(loop, originalEnd, &copyEnd, originalEnd, i);
-        if (tls_efa8) {
-            LurTieDupToOriginal(Tuple::FindNextInstr(copy), Tuple::FindNextInstr(loop->header->field_1c));
-            if (tls_efb0) {
-                Tuple *iv = ((LurIvInfo *)loop->lur)->iv;
+        if (tls_0.renameIvs) {
+            LurTieDupToOriginal(Tuple::FindNextInstr(copy), Tuple::FindNextInstr(loop->header->first));
+            if (tls_0.field_efb0) {
+                Tuple *iv = loop->lur->iv;
                 if (LurMultipleExits(loop)) {
                     for (Tuple *t = copy; t; t = t->next)
-                        if (t->kind == 0x11 && LurEarlyExit(loop, t))
+                        if (t->kind == KIND_BRANCH && LurEarlyExit(loop, t))
                             LurGenFinalValueCode(loop, t, exitLabel, iv, i + 1);
                 }
             }
             LurRenameIvs(loop, copy, i + 1);
             if (reductions)
                 LurRenameReductions(loop, copy, i);
-            else
-                LurModifyInterf(loop, copy, 0);
+            LurModifyInterf(loop, copy, 0);
             LurRemoveExtraPrefetches(loop, copy, i + 1, i);
         }
         tail->next = copy;
@@ -125,14 +280,13 @@ void __fastcall LurUnrollDoFixedAmount(tagLOOP *loop, int amount, int reductions
         tail->next = end;
     }
 
-    if (tls_efa8) {
-        LurIvInfo *info = (LurIvInfo *)loop->lur;
+    if (tls_0.renameIvs) {
+        tagLUR *info = loop->lur;
         Tuple *iv = info->iv;
-        __int64 count = amount;
-        tail = advanceIv(iv, count, info->stride, tail);
-        for (tagSEC *sec = (tagSEC *)loop->field_44; sec; sec = sec->next) {
+        tail = advanceIv(iv, amount, info->stride->value, tail);
+        for (tagSEC *sec = loop->secondaryIvs; sec; sec = sec->next) {
             if (LurCanRenameSecondaryIV(sec))
-                tail = advanceIv(sec->iv, count, sec->stride, tail);
+                tail = advanceIv(sec->iv, amount, sec->stride->value, tail);
         }
     }
 
@@ -142,18 +296,18 @@ void __fastcall LurUnrollDoFixedAmount(tagLOOP *loop, int amount, int reductions
         LurFinalReductionCode(loop, branch);
         LurInitialReductionCode(loop);
     }
-    if (tls_efa8 && LurMultipleExits(loop))
-        Tuple::MakeBranch(0x547, 0, exitLabel, 0, 0, Tuple::InsertAfter, branch);
+    if (tls_0.renameIvs && LurMultipleExits(loop))
+        Tuple::MakeBranch(OP_JUMP, 0, exitLabel, 0, 0, Tuple::InsertAfter, branch);
 
     // Give the original body its final-value code on the early exits, as if it were the whole list.
     Tuple *saved = originalEnd->next;
     originalEnd->next = 0;
-    LurRenameIvs(loop, loop->header->field_1c, 0);
-    for (Tuple *t = loop->header->field_1c; t; t = t->next)
-        if (t->kind == 0x11 && ((LabelSymbol *)t->src->sym)->target == exitLabel)
-            LurGenFinalValueCode(loop, t, exitLabel, ((LurIvInfo *)loop->lur)->iv, 0);
+    LurRenameIvs(loop, loop->header->first, 0);
+    for (Tuple *t = loop->header->first; t; t = t->next)
+        if (t->kind == KIND_BRANCH && ((LabelSymbol *)t->src->sym)->target == exitLabel)
+            LurGenFinalValueCode(loop, t, exitLabel, loop->lur->iv, 0);
     originalEnd->next = saved;
 
-    if (tls_1073c == 2)
+    if (tls_0.profileMode == 2)
         PogoLurUnrollFixed(loop, 0, 0);
 }
